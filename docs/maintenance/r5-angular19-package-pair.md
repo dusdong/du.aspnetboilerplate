@@ -167,3 +167,4 @@ printf '%s\n' "$work"
 ## 后续消费验收
 
 - **TENANT-01 匿名租户切换。** 双侧正式实跑通过，比较为 `equal`，命令退出 `0`。每侧通过模板弹窗完成宿主 → `Default` → 宿主，三个主文档的导航类型为 `navigate → reload → reload`，应用配置、GetAll 和 Session 都由各自文档取得。初始及返回宿主的当前语言均为 `en`。独立离线复核每侧拒绝六个反例，共 12 次拒绝。正式报告 SHA-256 为 `6b9d7fb77c8af3904a9dcf3c1c1366eac5be277b5f9435b573707b20f9a140ae`。四项任务已在本地归档，五个场景已同步至稳定规范。[正式实测及复跑命令](r5-angular19-anonymous-bootstrap.md#tenant-01-匿名租户切换) · [归档任务](../../openspec/changes/archive/2026-11-28-validate-r5-angular19-anonymous-tenant-switch/tasks.md)
+- **LANG-01 匿名宿主语言切换。** 两份 production 前端在同一 R5 Host 通过实际语言链接完成 `en → fr → en`，两侧独立通过且语义一致。普通克隆复跑需要两份封存原件。单独重包装任一包并更新相应锁时，BOOT-01 接受，LANG-01 阻止双包侧，全公开侧仍完成整个往返。[正式实测与复跑命令](r5-angular19-anonymous-bootstrap.md#lang-01-匿名宿主语言切换) · [稳定规范](../../openspec/specs/template-maintenance-package-consumption/spec.md#requirement-固定-angular-19-模板可对照双包候选的匿名宿主语言切换) · [归档任务](../../openspec/changes/archive/2026-11-29-validate-r5-angular19-anonymous-language-switch/tasks.md)

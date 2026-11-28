@@ -275,6 +275,14 @@ API 相同不能单独证明完整业务行为相同。
 
 组合证据记录 Node、包管理器、锁文件、Angular、适配器及资源包版本、源码提交和实际结果。
 
+#### R5 验收收尾与后续维护（2026-11-29）
+
+TENANT-01 已交付至 GitHub `main` 的 `b1dd9a2`，该提交的 R0 CI 已通过。两侧匿名租户往返使用本机的 Chrome 和 SQL Server 验收证据。[TENANT-01 归档与交付核对](r5-angular19-anonymous-bootstrap.md#tenant-01-归档与交付核对)
+
+LANG-01 已完成本机双侧验收并归档。两份固定 production 前端在同一 R5 Host 上分别完成匿名宿主 `en → fr → en`，逐阶段回执、文化头和可见译文一致。两份封存 tarball 的放行及重包装输入的分侧处理均已复验。[LANG-01 实测与复跑](r5-angular19-anonymous-bootstrap.md#lang-01-匿名宿主语言切换) · [稳定规范](../../openspec/specs/template-maintenance-package-consumption/spec.md#requirement-固定-angular-19-模板可对照双包候选的匿名宿主语言切换) · [归档任务](../../openspec/changes/archive/2026-11-29-validate-r5-angular19-anonymous-language-switch/tasks.md)
+
+11 月 28 日的上游、依赖、运行时公告及消费者反馈续查已完成。按登记的水位继续查询，优先核实公告对实际加载组件的影响和存量应用的升级、回退阻塞。后续组合按具体消费者需求排期，R6 继续以可说明的消费者收益和迁移成本立项。[最新检查点及下轮水位](r5-public-patch-review.md#2026-11-28-公告与消费者反馈检查点)
+
 ### 8.3 Web Resources
 
 2026-11-28，从框架生产 gitlink `7933e71` 的 40 个资源原字节制成 `abp-web-resources 6.1.0` 本地候选，包装源自 `aspnetboilerplate/bower-abp-resources` 固定提交。在 Angular `19.2.1` 免费模板和公开适配器 `12.1.0` 环境中，仅替换资源包即通过冻结安装、声明解析和 production 新构建。浏览器验证了实收全局脚本、`formatString` 返回值与两个 SignalR 静态 URL 的原字节。验收要求已同步到稳定规范，六项任务已归档。候选供本地复验。[Web Resources 实测](r5-angular19-web-resources-plan.md#实测结果) · [稳定规范](../../openspec/specs/template-maintenance-package-consumption/spec.md#requirement-固定-angular-19-模板可验收从经典框架-git-制成的资源包) · [归档任务](../../openspec/changes/archive/2026-11-28-validate-r5-angular19-web-resources/tasks.md)

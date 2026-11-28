@@ -223,6 +223,9 @@ def check_selection(evidence, frontend, host):
 
 
 class TenantTraffic:
+    phases = PHASES
+    selection_path = SELECT
+
     def __init__(self, page, evidence, frontend, host, files, seed, font_urls):
         self.page, self.evidence = page, evidence
         self.frontend, self.host, self.files, self.seed, self.font_urls = frontend, host, files, seed, font_urls
@@ -282,7 +285,7 @@ class TenantTraffic:
                 self.requests[request_id]["redirected"] = True
             return
         if method == "OPTIONS":
-            if origin != self.host or path not in (*INIT[1:], SELECT):
+            if origin != self.host or path not in (*INIT[1:], self.selection_path):
                 self.unexpected("preflight")
                 return
             row = {"requestId": request_id, "initiatorRequestId": event["initiator"].get("requestId"),
@@ -294,10 +297,11 @@ class TenantTraffic:
         font = kind == "Font" and request["url"] in self.font_urls
         local_asset = origin == self.frontend and path.lstrip("/") in self.files
         allowed_static = method == "GET" and (embedded or font or local_asset and kind not in ("Fetch", "XHR", "EventSource"))
-        interested = main_document or kind == "Script" or path in (*INIT, SELECT)
+        interested = main_document or kind == "Script" or path in (*INIT, self.selection_path)
         allowed = (allowed_static or main_document and origin == self.frontend and method == "GET" and path in ("/", LOGIN)
                    or origin == self.frontend and path == APP_CONFIG and method == "GET"
-                   or origin == self.host and (path in INIT[1:] and method == "GET" or path == SELECT and method == "POST"))
+                   or origin == self.host and (path in INIT[1:] and method == "GET"
+                                               or path == self.selection_path and method == "POST"))
         if not allowed:
             self.unexpected(kind or "unclassified")
         headers = request_identity(request["headers"], self.seed)
@@ -308,7 +312,7 @@ class TenantTraffic:
                "kind": kind, "method": method, "sequence": next(self.sequence), "responses": [],
                "redirected": "redirectResponse" in event, "failed": False, "finishedSequence": 0,
                "wireHeadersObserved": False, "headers": headers}
-        if path == SELECT:
+        if path == self.selection_path:
             try:
                 payload = json.loads(request.get("postData", "null"))
             except ValueError:
@@ -323,12 +327,15 @@ class TenantTraffic:
 
     def extra(self, event):
         request_id = event["requestId"]
-        headers = request_identity(event["headers"], self.seed)
+        headers = self.wire_headers(event["headers"])
         if request_id in self.requests:
             self.apply_wire_headers(self.requests[request_id], headers)
         else:
             self.extras[request_id] = headers
             self.observe_other_auth(headers)
+
+    def wire_headers(self, headers):
+        return request_identity(headers, self.seed)
 
     def observe_other_auth(self, headers):
         if headers["authorization"] or headers["authCookie"]:
@@ -384,15 +391,21 @@ class TenantTraffic:
             check_business(reply | {"success": result["success"]}, self.frontend, self.host)
             payload = payload["result"]
             if row["path"] == USER_CONFIG:
-                result["userConfig"] = observed_config(payload, self.seed)
+                result["userConfig"] = self.user_config(payload)
             elif row["path"] == SESSION:
-                result["session"] = observed_identity(payload, self.seed)
-            elif row["path"] == SELECT:
+                result["session"] = self.session_config(payload)
+            elif row["path"] == self.selection_path:
                 state = payload.get("state")
                 result["availability"] = state if type(state) is int else "invalid"
                 result["tenantMatchesSeed"] = type(payload.get("tenantId")) is int and payload["tenantId"] == self.seed["id"]
                 if result["tenantMatchesSeed"]:
                     result["tenantId"] = payload["tenantId"]
+
+    def user_config(self, payload):
+        return observed_config(payload, self.seed)
+
+    def session_config(self, payload):
+        return observed_identity(payload, self.seed)
 
     def wait_for_phase(self, index, scripts):
         deadline = time.monotonic() + 12
@@ -406,7 +419,7 @@ class TenantTraffic:
                 if {document[index]["path"], *INIT, *scripts} <= finished and complete:
                     return loader
             self.page.wait_for_timeout(40)
-        require(False, f"{PHASES[index]} 未收到本阶段的必要回执")
+        require(False, f"{self.phases[index]} 未收到本阶段的必要回执")
 
     def navigation_timing(self):
         def main_loader():
@@ -426,11 +439,11 @@ class TenantTraffic:
             path = row["path"]
             if row["loaderId"] == loader and (row["kind"] in ("Document", "Script") or path in INIT):
                 self.read_body(row)
-            if phase == "tenant" and path == SELECT and row["method"] == "POST":
+            if phase == "tenant" and path == self.selection_path and row["method"] == "POST":
                 self.read_body(row)
 
-    def action(self, kind):
-        self.evidence["actions"].append({"kind": kind, "sequence": next(self.sequence)})
+    def action(self, kind, **observation):
+        self.evidence["actions"].append({"kind": kind, "sequence": next(self.sequence), **observation})
 
 
 def simple_text(locator):
@@ -525,7 +538,7 @@ def browser_switch(browser, frontend, host, original, files, config, label, evid
             evidence["preflightCount"] = len(evidence["preflight"])
 
 
-def finish_switch(report):
+def finish_switch(report, phases=PHASES):
     sides = report["sides"]
     states = [sides[label]["status"] for label in LABELS]
     if report.get("cleanupError"):
@@ -547,7 +560,7 @@ def finish_switch(report):
         attempted = {row["name"] for row in evidence.get("phases", [])}
         if evidence.get("activePhase"):
             attempted.add(evidence["activePhase"])
-        record["notRun"] = [phase for phase in PHASES if phase not in attempted]
+        record["notRun"] = [phase for phase in phases if phase not in attempted]
     report.update(status=status, exitCode=0 if status == "passed" else 1)
     return report["exitCode"]
 

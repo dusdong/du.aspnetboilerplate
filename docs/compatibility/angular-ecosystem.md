@@ -405,7 +405,7 @@ src/assets/abp-web-resources/abp.freeze-ui.js
 | AUTH-01 | 正常请求与已有认证头 | 保持约定认证行为，不误覆盖业务主动设置 |
 | AUTH-02 | 多请求同时 401 | 刷新成功时请求正确恢复；失败或异常时等待请求结束且状态可恢复 |
 | TENANT-01 | 宿主、租户与切换 | 上下文及请求信息一致；不沿用错误租户状态。[匿名路径实测](../maintenance/r5-angular19-anonymous-bootstrap.md#tenant-01-匿名租户切换) |
-| LANG-01 | 切换语言并刷新页面 | Cookie、请求头、界面与后端响应按预期一致 |
+| LANG-01 | 切换语言并刷新页面 | Cookie、请求头、界面与后端响应按预期一致。[固定组合匿名英法往返实测](../maintenance/r5-angular19-anonymous-bootstrap.md#lang-01-匿名宿主语言切换) · [稳定规范](../../openspec/specs/template-maintenance-package-consumption/spec.md#requirement-固定-angular-19-模板可对照双包候选的匿名宿主语言切换) |
 | ERROR-01 | 普通与 Blob JSON 错误 | 错误可以被业务处理；提示、重定向和传播符合约定 |
 | UI-01 | 消息、确认和加载状态 | 模板本地适配脚本与资源包协同，操作可以正常结束 |
 | REALTIME-01 | 已启用的实时连接 | 认证、重连及对应租户上下文符合应用约定 |

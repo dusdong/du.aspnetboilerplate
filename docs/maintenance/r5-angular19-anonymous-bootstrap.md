@@ -100,3 +100,43 @@ python -B eng/r5_angular_anonymous_tenant_switch.py \
 2026-11-28，本地归档前已按最终清单核对 11 份候选文件及上列正式报告摘要。一条要求及五个场景已同步至稳定规范，四项实施任务已归档。39 项定向回归、124 项全套 Python 回归、双侧 Chrome / SQL Server 实跑和 12 次离线反例回放均为本地证据。[稳定规范](../../openspec/specs/template-maintenance-package-consumption/spec.md#requirement-固定-angular-19-模板可对照双包候选的匿名租户切换) · [归档任务](../../openspec/changes/archive/2026-11-28-validate-r5-angular19-anonymous-tenant-switch/tasks.md)
 
 2026-11-28，TENANT-01 已交付至 GitHub `main` 的 `b1dd9a27528db78bac5cfa33787a23f439e8ba03`。回读远端提交树，13 个交付文件的 Git blob 均一致。该提交触发的 `verify-r0` 已完成并通过，R0 Python 定向验证与 R0 完整复验均成功。CI 的 Python 入口只运行 `test_verify_r0.py`。本节的 TENANT-01 浏览器、SQL Server 和定向回归结果来自本地验收。[GitHub 交付提交](https://github.com/dusdong/du.aspnetboilerplate/commit/b1dd9a27528db78bac5cfa33787a23f439e8ba03) · [GitHub Actions 回执](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46157795310) · [工作流](../../.github/workflows/verify-r0.yml) · [CI 测试入口](../../eng/tests/run_verify_r0_tests.py)
+
+## LANG-01 匿名宿主语言切换
+
+2026-11-28，两侧各用新 Chrome 上下文，通过登录页实际显示的 `Français` 和 `English` 链接完成 `en → fr → en`。全公开侧和双包侧均为 `passed`，跨侧为 `equal`，命令退出 `0`。[稳定规范](../../openspec/specs/template-maintenance-package-consumption/spec.md#requirement-固定-angular-19-模板可对照双包候选的匿名宿主语言切换) · [归档任务](../../openspec/changes/archive/2026-11-29-validate-r5-angular19-anonymous-language-switch/tasks.md)
+
+| 实测项目 | 初始英语 | 切至法语 | 返回英语 |
+| --- | --- | --- | --- |
+| Chrome 主文档导航类型 | `navigate`，根路径 HTTP 200 并在同一文档进入登录页 | `reload` | `reload` |
+| 前端语言 Cookie | 缺省 | `fr` | 显式 `en` |
+| GetAll 实发 `.AspNetCore.Culture` | `c=null\|uic=null` | `c=fr\|uic=fr` | `c=en\|uic=en` |
+| 应用配置和 Session 实发 `.AspNetCore.Culture` | 缺省 | `fr` | `en` |
+| 三条初始化 GET 实发 `Accept-Language` | 浏览器默认 `en-US` | `fr` | `en` |
+| GetAll 当前语言与独立核对的登录标题和按钮 | `en`，`Log in` | `fr`，`Se connecter` | `en`，`Log in` |
+| 英法链接中可点击的入口 | `Français` | `English` | `Français` |
+
+每侧的三个主文档各有独立 loader 和请求标识。每个文档实收本侧 production index、入口、全局脚本及应用配置，双包侧还实收候选适配器 chunk。应用配置 → GetAll → Session 各一次 HTTP 200，GetAll 和 Session 的响应允许各自前端来源。每侧有六条独立记录的 OPTIONS。三阶段均为匿名宿主（2），用户、租户和模拟身份均为空。两侧共 18 条初始化 GET 按各自请求标识读到 Chrome 实发头，`Abp-TenantId` Cookie 均缺省。登录页作用域的 Cookie 快照也没有租户值。三个文档显示的空表单占位文本与各阶段响应相符，每阶段可见语言入口与该文档的 GetAll 对齐。初始 Chrome 首选语言独立实读为 `en-US`。首文档的实发头按缺省、已知值或其他表示记录，跨侧比较只区分该默认头是否发出。法语和返回英语阶段继续逐条要求实发 `fr` 或 `en`。
+
+实际环境为 macOS ARM64 `27.2.1`、Chrome `158.0.8127.37`、Python `3.14.7`、Playwright `1.59.0`、pymssql `2.3.13`、SDK `10.0.404` 和 .NET 共享运行时 `10.0.15`。两份封存包的 `matchesSealedArchive` 均为 `true`，两侧各使用 1193 个冻结 production 文件。标准 Migrator 在隔离的 SQL Server Developer `16.0.4236.2` 实例 `r5-role-2914bb8bb5e1bfec` 建立专用新库 `r5_role_2914bb8bb5e1bfec_r5`，数据库 ID `5`、GUID `C6C72C52-8A83-47EB-941D-950A8A36443F`。浏览器运行前后库身份、30 条迁移和宿主 `en`（`English`）、`fr`（`Français`）种子一致，两条种子均唯一、启用且未删除。Web.Host PID `71129` 的实际 SQL 会话在两侧对账到同一个新库。
+
+### 复跑 LANG-01
+
+按[普通克隆准备说明](#从普通克隆复跑)准备全公开冻结前端、后端报告和独立报告摘要。双包侧需要与[固定输入登记](r5-angular19-package-pair.md#固定输入)摘要匹配的两份封存 tarball，以及相应冻结实装、production、同次统计和实际脚本读取记录。在主仓根目录使用三个空闲环回端口运行。
+
+```sh
+WORK="$(mktemp -d "${TMPDIR:-/tmp}/r5-angular-language-switch.XXXXXXXX")"
+python -B eng/r5_angular_anonymous_language_switch.py \
+  --prepared "$PREPARED" --report-sha256 "$REPORT_SHA256" \
+  --public-source "$PUBLIC_SOURCE" --pair-build "$PAIR_ANGULAR" \
+  --pair-inputs "$PAIR_INPUTS" --global-reads "$PAIR_READS" \
+  --chrome "$CHROME" --host-port 52461 --public-port 52462 --pair-port 52463 \
+  --output "$WORK/formal"
+```
+
+正式证据保存在验收机的 `.git/plan-r5-angular19-language-switch/implementation/review-revision/formal/`，`report.json` 的 SHA-256 为 `ce6a76549392c95a91bf312a27ad50009970eed2ea16eb3961ec0d9ebef9977d`。报告及兄弟目录的命令回执保留两个生产清单、白名单 DOM 和网络证据、Host 与 Migrator 的运行身份、SQL 前后读回及退出码。成功与失败运行均读回本轮资源终态。正式运行的两个浏览器上下文、Chrome、两个静态服务、Host 和 Migrator 已关闭，专用 SQL 容器及库已移除，四个端口释放，临时服务目录已清理，无残留卷。原件摘要和后端准备输入复核通过。
+
+单独重包装适配器和资源包后，各只更新对应的锁定位。两组分别从无 `dist` 和 Angular 构建缓存的独立冻结实装副本完整运行 production 构建。各组的九条全局脚本读取、`stats.json` 和产物来自同一次构建，两个 `dist` 均有 1196 个文件并与原固定目录逐文件吻合。两组输入均通过校验，标记依次为 `(false, true)` 和 `(true, false)`，BOOT-01 双侧均通过。LANG-01 分别报告不匹配的包名和实际 SHA-256，并在创建双包侧上下文前阻止该侧。全公开侧完成整个往返，整体退出 `1`，预先占用的双包侧监听仍可连接。独立反例中，仅应用配置实际携带路径限定的租户 Cookie 时，登录页 Cookie 快照依然干净，GetAll 和 Session 依然为匿名宿主，LANG-01 仍拒绝该侧。对应用配置屏蔽实发头采集也拒绝该侧，两次的另一侧均通过。错误的双包构建统计摘要也使该侧在输入阶段受阻，全公开侧通过。错库身份和停用法语种子分别使两侧在 Chrome 启动前受阻。
+
+匿名入口定向 Python 回归通过 54 项，全套通过 139 项。OpenSpec 定向及全仓严格校验均通过。
+
+实测到返回英语的匿名空登录页为止。登录提交、已鉴权语言设置、租户语言配置、其他文化或平台与发行属于各自验收范围。
