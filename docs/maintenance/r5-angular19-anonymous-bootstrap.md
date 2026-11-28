@@ -139,4 +139,6 @@ python -B eng/r5_angular_anonymous_language_switch.py \
 
 匿名入口定向 Python 回归通过 54 项，全套通过 139 项。OpenSpec 定向及全仓严格校验均通过。
 
+2026-11-29，LANG-01 已交付至 GitHub `main` 的 `bc55f69ea31dc30fea646cca5e6600e908e11824`。该提交推送触发的 `verify-r0` 完成了 R0 Python 定向验证、完整基线复验及证据上传，其中 Python 步骤只运行 `test_verify_r0.py`。本节的 LANG-01 双侧 Chrome、SQL Server 和匿名入口定向回归结果来自本地验收。[GitHub 交付提交](https://github.com/dusdong/du.aspnetboilerplate/commit/bc55f69ea31dc30fea646cca5e6600e908e11824) · [GitHub Actions 回执](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46201942464)
+
 实测到返回英语的匿名空登录页为止。登录提交、已鉴权语言设置、租户语言配置、其他文化或平台与发行属于各自验收范围。
