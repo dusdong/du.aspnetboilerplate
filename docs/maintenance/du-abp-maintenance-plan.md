@@ -298,6 +298,10 @@ LANG-01 的实现、测试及归档随 `bc55f69` 交付，远端 R0 完整复验
 
 各阶段的请求、页面和反例判定见[验收设计](../../openspec/changes/archive/2026-11-29-validate-r5-angular19-anonymous-user-configuration/design.md)，覆盖范围见[Angular 验收矩阵](../compatibility/angular-ecosystem.md#72-首轮验收用例)。
 
+#### 主仓维护工具 Python 回归已交付
+
+`c90863e` 接入 `verify-maintenance-python`，每次 `main` 推送使用与普通克隆相同的入口。实施推送和仅登记实施回执的 `7444e5e` 各自通过 CONF-01 49 项与全套 201 项，均退出 `0`。维护基线已同步一项要求和六个场景，四项任务已归档。[回执与复跑](r5-angular19-anonymous-bootstrap.md#主仓维护工具-python-回归) · [维护基线规范](../../openspec/specs/maintenance-baseline/spec.md#requirement-主仓持续验证-conf-01-定向及维护工具-python-全套) · [归档任务](../../openspec/changes/archive/2026-11-29-add-maintenance-python-regression-ci/tasks.md)
+
 #### 下一轮 R5 工作计划
 
 **R5 匿名判定回归 CI 已交付。** 实施提交 `a799247` 和单实现文件推送各自触发的检查均实际执行 BOOT-01、TENANT-01、LANG-01 三组共 54 项并通过。`4157b6d` 将两次运行和实施提交的 R0 完整复验回执登记在现有指南。主仓检查的两项要求和五个场景已同步，八项任务已归档。Chrome 和 SQL Server 验收继续引用相应场景的正式报告。 [R5 CI 回执及复跑](r5-angular19-anonymous-bootstrap.md#主仓-r5-匿名判定回归) · [维护基线规范](../../openspec/specs/maintenance-baseline/spec.md#requirement-主仓-ci-按组验证-r5-匿名判定) · [归档任务](../../openspec/changes/archive/2026-11-29-add-r5-anonymous-regression-ci/tasks.md)

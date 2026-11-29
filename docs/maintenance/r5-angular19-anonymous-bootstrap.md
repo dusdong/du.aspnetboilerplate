@@ -250,3 +250,9 @@ python3 -E -S -B eng/tests/run_verify_maintenance_python_tests.py
 同一交付树在 macOS ARM64 的无子模块干净浅克隆中，以 Python `3.12.14` 实际执行 CONF-01 49 项与全套 201 项，两项和整体验证均退出 `0`。
 
 同次推送的 `verify-r0` 通过 17 项 Python 定向、完整基线复验及证据上传，产物为 `verify-r0-1`（ID `15296003847`）。`verify-r5-anonymous` 实际执行 BOOT-01 17 项、TENANT-01 22 项、LANG-01 15 项，合计 54 项通过，退出 `0`。CONF-01 的 Chrome for Testing 与 SQL Server 双侧结果见正式实测。[R0 运行](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46226582696) · [R5 匿名运行](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46226582724) · [CONF-01 实测](#conf-01-随身份变化加载用户配置)
+
+### 仅更新回执文档的推送
+
+`main` 的独立 `push` 从 `c90863e8b9126ea0278f830d93a6f867f63a6162` 更新到 `7444e5e9924c1723cd7ed45ce383f72f111f0e73`，唯一改动是本指南的实施回执。变更路径在既有 R5 匿名工作流的触发范围之外。`verify-maintenance-python` 自动运行，`head_sha` 与实际检出均等于该次 `after`。Python `3.12.10` 实际执行 CONF-01 49 项和全套 201 项，发现数与实际执行数一致，均零失败、错误和跳过，各范围及作业均退出 `0`，检查结论为 `success`。[GitHub Actions 运行](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46226824583) · [作业日志](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46226824583/job/141233654340)
+
+一项要求与六个场景已同步到维护基线，四项任务已归档。[维护基线规范](../../openspec/specs/maintenance-baseline/spec.md#requirement-主仓持续验证-conf-01-定向及维护工具-python-全套) · [归档任务](../../openspec/changes/archive/2026-11-29-add-maintenance-python-regression-ci/tasks.md)
