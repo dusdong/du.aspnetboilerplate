@@ -14,7 +14,7 @@ UI-01 已在 macOS ARM64 完成全公开和本地双包前端的双侧本地验�
 
 模板修复提交 `c09eac5` 的全公开和本地双包前端均通过 ERROR-01。两侧关闭重名提示后，原表单保留，保存和取消在首次就绪时均可用，普通 JSON 与 Blob 的实包夹具也通过。原冻结模板 `2e953687` 的两侧仍保留页脚恢复失败结论。修复随主仓 `7c51bed` 归档。[原冻结实测](r5-angular19-user-dialog-lifecycle.md#error-01-重名后的表单恢复) · [修复候选实测](r5-angular19-user-dialog-lifecycle.md#error-01-模板修复候选)
 
-模板提交 `13687f3` 已恢复 `ng test`。两套固定依赖各通过两例，撤回页脚刷新会使错误后的两个按钮断言失败。[Karma 实测与复跑](r5-angular19-user-dialog-lifecycle.md#模板-karma-组件回归) · [维护状态](du-abp-maintenance-plan.md#下一轮-r5-工作计划)
+模板 `13687f3` 已恢复 `ng test`，全公开与封存双包各通过两例。模板 `048cb540` 已在公开锁组件套件加入改名重试。同一 PR 撤回刷新行时仅原页脚用例失败，恢复后与合入后的 `master` 均通过三例。[模板 CI 回执](r5-angular19-user-dialog-lifecycle.md#模板-karma-ci-和改名重试) · [封存双包实测与复跑](r5-angular19-user-dialog-lifecycle.md#模板-karma-组件回归)
 
 公开版 `v10.5.2` 已在 `0d42db5` 完成收尾。2026-11-27 已按四张公开消费依赖图完成补丁后维护审查，决定为**维护包无需补丁**。存量 .NET 9 部署继续迁往受支持的 .NET 10 组合。遇到适用的上游变动、依赖变更或新服务公告时，从本次记录续查。[收尾交付](#2026-11-27-公开发行收尾) · [维护决定与行动](r5-public-patch-review.md#本轮维护决定) · [下轮检查点](r5-public-patch-review.md#2026-11-28-公告与消费者反馈检查点)
 

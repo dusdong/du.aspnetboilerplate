@@ -192,3 +192,33 @@ CHROME_BIN="$CHROME" yarn --no-default-rc test --watch=false --browsers=ChromeHe
 模板提交已推送到 GitHub `master`，主仓以 gitlink 固定。 GitHub 对该模板 SHA 返回零次 Actions 运行和零项检查。表中的组件结果来自本地 ChromeHeadless。[模板提交](https://github.com/dusdong/module-zero-core-template/commit/13687f3b4198fcf83d47181413795fe5aacc188a) · [模板测试说明](https://github.com/dusdong/module-zero-core-template/blob/13687f3b4198fcf83d47181413795fe5aacc188a/angular/README.md#running-unit-tests)
 
 主仓实施提交 `7d1c0549b078d88ff000902efcd7f6cd70d429bc` 的 GitHub Actions 确认实际检出同一 SHA。维护工具 Python 回归的 CONF-01 为 49/49，全套为 282/282，零失败、零错误、零跳过。 上表的 ChromeHeadless 组件结果由本地独立实跑取得。[主仓实施提交](https://github.com/dusdong/du.aspnetboilerplate/commit/7d1c0549b078d88ff000902efcd7f6cd70d429bc) · [实施 CI 作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46279208038/job/141397314355) · [归档任务](../../openspec/changes/archive/2026-11-29-restore-r5-angular19-template-karma-regression/tasks.md)
+
+## 模板 Karma CI 和改名重试
+
+2026-11-30，在模板 `13687f3b4198fcf83d47181413795fe5aacc188a` 之上构建的本地候选中，使用 macOS `27.2.1`（`26B131`）ARM64、Node.js `22.22.0`、Yarn Classic `1.22.22` 与 Chrome for Testing `158.0.8127.88` 实跑。公开 `yarn.lock` 在空缓存冻结安装前后的 SHA-256 均为 `3e55c44022c5c15bf2c474eb483f8161945151261f06d00218fffbdb86c0d14f`。实装 Angular core 和 CLI 均为 `19.2.1`，`abp-ng2-module` 为 `12.1.0`，`abp-web-resources` 为 `6.1.0`。[验收设计](../../openspec/changes/add-r5-template-karma-ci/design.md)
+
+新增用例在首次受控创建失败后读回原表单和输入，只更改用户名并再次点击保存。两次请求快照的其他字段和角色相同，第二次成功响应后，`SavedSuccessfully` 通知、弹窗关闭请求和 `onSave` 各一次。旧页脚用例继续在用户再次编辑前检查两个按钮。
+
+| 本地完整套件 | 应用创建 | 错误后页脚恢复 | 改名重试 | 执行 / 失败 / 跳过 | test / 判定退出码 |
+| --- | --- | --- | --- | --- | --- |
+| 公开锁候选 | 通过 | 通过 | 通过 | 3 / 0 / 0 | 0 / 0 |
+| 同一隔离副本仅撤回刷新行 | 通过 | 仅 Save、Cancel 两条 DOM 断言失败 | 通过 | 3 / 1 / 0 | 1 / 1 |
+| 原样恢复刷新行 | 通过 | 通过 | 通过 | 3 / 0 / 0 | 0 / 0 |
+
+三轮均无浏览器报错或断连。判定脚本的 15 项定向测试覆盖三例通过、新增第四例，以及缺失、重复、失败、跳过、断连、缺汇总和退出非零。验收机的 `.git/r5-template-karma-ci/local/` 保存冻结安装日志、三轮原始 Karma 日志、判定退出码和候选文件摘要。
+
+### GitHub 模板 CI 回执
+
+2026-11-30（北京时间），模板 PR #1 的首轮只撤回创建失败回调中的 `this.cd.detectChanges();`。错误返回后，原表单中的 `Save in the original form after create failed` 与 `Cancel in the original form after create failed` 两条 DOM 断言读到按钮仍禁用。同一 PR 下一轮只恢复该行。两次实际检出的合并树仅在 `angular/src/app/users/create-user/create-user-dialog.component.ts` 相差这一行，工作流、测试、依赖声明和锁均相同。[模板 PR #1](https://github.com/dusdong/module-zero-core-template/pull/1)
+
+| 模板作业 | PR head | 实际检出 SHA | 应用创建 | 错误后页脚恢复 | 改名重试 | 执行 / 通过 / 失败 / 跳过 | test / 作业退出码 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| [PR #1 撤回刷新行](https://github.com/dusdong/module-zero-core-template/actions/runs/46323521476/job/141536917478) | `7292bd723ef71f0ba18dbc38070018cd1665e152` | `a5c7fa9157ad6c8e20db463a163f6c2c079d8510` | 通过 | 两条 DOM 断言失败 | 通过 | 3 / 2 / 1 / 0 | 1 / 1 |
+| [PR #1 恢复刷新行](https://github.com/dusdong/module-zero-core-template/actions/runs/46323849416/job/141537969164) | `8f142d3c5bdd13e24a2fc32f07598ca6cbbd40ab` | `b7896da2eeccc005b059daff20884563191d0353` | 通过 | 通过 | 通过 | 3 / 3 / 0 / 0 | 0 / 0 |
+| [master 合入后推送](https://github.com/dusdong/module-zero-core-template/actions/runs/46324151094/job/141538926740) | — | `048cb5401a409979f5ac2fca532a486a61b66ec8` | 通过 | 通过 | 通过 | 3 / 3 / 0 / 0 | 0 / 0 |
+
+三个作业都使用 `macos-26` ARM64 runner，日志记录 macOS `26.7.2`（`25G332`）、Node.js `22.22.0`、Yarn Classic `1.22.22` 和 Chrome for Testing `158.0.8127.88`，浏览器 ZIP SHA-256 为 `6caf16b007aafaf6d4a4db252262be8ebbf0d91a2af005257e388996dbe463d6`。各作业从当次检出的公开锁空缓存冻结安装，安装前后锁的 SHA-256 均为 `3e55c44022c5c15bf2c474eb483f8161945151261f06d00218fffbdb86c0d14f`。实装 Angular core 和 CLI 均为 `19.2.1`，`abp-ng2-module` 为 `12.1.0`，`abp-web-resources` 为 `6.1.0`。各次 Jasmine 明细和 Karma 汇总相符，三项各执行一次，浏览器均无报错或断连。验收机的 `.git/r5-template-karma-ci/remote/` 保存三轮原始作业日志、组件日志和回执。
+
+主仓 gitlink 指向从 [`.gitmodules`](../../.gitmodules) 登记远端取得的模板 `master` 提交 `048cb5401a409979f5ac2fca532a486a61b66ec8`。该提交与 PR 恢复作业的树均为 `4b3d45f76ac4e5ae4ce84c122ab3ddac97702ac2`，1,347 个文件与本地通过候选对应。主仓推送触发的[维护工具 Python 回归](r5-angular19-anonymous-bootstrap.md#主仓维护工具-python-回归)核验 CONF-01 与维护工具。模板组件结果均由本节和前述本机记录提供。[模板提交](https://github.com/dusdong/module-zero-core-template/commit/048cb5401a409979f5ac2fca532a486a61b66ec8) · [模板本地复跑入口](https://github.com/dusdong/module-zero-core-template/blob/048cb5401a409979f5ac2fca532a486a61b66ec8/angular/README.md#running-unit-tests)
+
+封存双包沿用 `13687f3` 的[实测与独立复跑步骤](#模板-karma-组件回归)。公开锁组件使用受控响应。HTTP、重名提示和 SQL 写入的证据仍由[原冻结现场报告](#error-01-重名后的表单恢复)和[修复候选现场报告](#error-01-模板修复候选)提供。原冻结 ERROR-01 保留 4/5。[本轮 OpenSpec 任务](../../openspec/changes/add-r5-template-karma-ci/tasks.md)
