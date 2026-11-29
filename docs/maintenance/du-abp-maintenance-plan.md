@@ -304,7 +304,7 @@ LANG-01 的实现、测试及归档随 `bc55f69` 交付，远端 R0 完整复验
 
 #### PROXY-01 重新生成 Angular 服务代理
 
-**PROXY-01 已完成双侧本地验收。** 在同一公开 R5 Host、专用 SQL 库及公开 npm 组合下，锁定 NSwag 的新代理与 Git 原件字节一致。两侧各自新建 production，Chrome 实收脚本、两次 Users 查询和可见分页器均通过。[实测与复跑](r5-angular19-service-proxies.md) · [提案](../../openspec/changes/validate-r5-angular19-regenerated-service-proxies/proposal.md) · [实施任务](../../openspec/changes/validate-r5-angular19-regenerated-service-proxies/tasks.md)
+**PROXY-01 已完成双侧本地验收，GitHub 实施检查通过，五项任务已归档。** 在同一公开 R5 Host、专用 SQL 库及公开 npm 组合下，锁定 NSwag 的新代理与 Git 原件字节一致。两侧各自新建 production，Chrome 实收脚本、两次 Users 查询和可见分页器均通过。[实测与复跑](r5-angular19-service-proxies.md) · [提案](../../openspec/changes/archive/2026-11-29-validate-r5-angular19-regenerated-service-proxies/proposal.md) · [稳定规范](../../openspec/specs/template-maintenance-package-consumption/spec.md#requirement-固定-angular-19-消费者可从公开-r5-host-重新生成并使用服务代理) · [归档任务](../../openspec/changes/archive/2026-11-29-validate-r5-angular19-regenerated-service-proxies/tasks.md)
 
 | 顺序 | 工作 | 完成条件 |
 | --- | --- | --- |

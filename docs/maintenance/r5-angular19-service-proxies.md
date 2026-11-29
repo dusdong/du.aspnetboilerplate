@@ -1,6 +1,6 @@
 # R5 Angular 19 服务代理重新生成验收
 
-PROXY-01 比较固定免费模板提交中的代理与当轮公开 R5 Web.Host 实际生成的代理。两侧使用相同公开 npm 依赖，在同一专用 SQL Server 测试库上走模板的租户选择、登录和 Users 查询。[兼容矩阵](../compatibility/angular-ecosystem.md) · [OpenSpec 任务](../../openspec/changes/validate-r5-angular19-regenerated-service-proxies/tasks.md)
+PROXY-01 比较固定免费模板提交中的代理与当轮公开 R5 Web.Host 实际生成的代理。两侧使用相同公开 npm 依赖，在同一专用 SQL Server 测试库上走模板的租户选择、登录和 Users 查询。[兼容矩阵](../compatibility/angular-ecosystem.md) · [稳定规范](../../openspec/specs/template-maintenance-package-consumption/spec.md#requirement-固定-angular-19-消费者可从公开-r5-host-重新生成并使用服务代理) · [OpenSpec 归档任务](../../openspec/changes/archive/2026-11-29-validate-r5-angular19-regenerated-service-proxies/tasks.md)
 
 ## 2026-11-29 本地实测
 
@@ -35,6 +35,18 @@ python -B eng/r5_angular_service_proxies.py \
 ```
 
 入口从固定 Git 对象分别导出两份构建源码。每份冻结安装使用独立的 `node_modules`，共用本轮 Yarn 下载缓存。构建前逐路径比较完整源码和构建配置。运行时从网络回执实读应用脚本，每一项都与本侧 production 清单核对服务来源、路径及实收摘要。Users 分页器的读数直接来自可见页面。以 `report.json` 的退出码、阶段和清理读回判断当轮结果。
+
+## GitHub 实施回执
+
+实现提交 `792e24cea21787264dd59fe9d218232a11fc9988` 推送至 `main` 后，以下三个作业均按该 SHA 检出并通过。
+
+| 工作流 | 实际检查 | 回执 |
+| --- | --- | --- |
+| 维护工具 Python 回归 | Python `3.12.10`，CONF-01 定向 49/49 和全套 226/226，退出 `0` | [运行 46235430000](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46235430000) |
+| R5 匿名回归 | Python `3.12.10`，BOOT-01 17 项、TENANT-01 22 项、LANG-01 15 项，共 54/54，退出 `0` | [运行 46235429963](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46235429963) |
+| R0 基线复验 | Python 定向 17/17、完整 R0 复验与证据上传均成功，产物 `verify-r0-1`（ID `15300410160`） | [运行 46235430002](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46235430002) |
+
+本页的两侧 Chrome 和专用 SQL Server 结果来自本地正式验收。
 
 ## 回归命令
 
