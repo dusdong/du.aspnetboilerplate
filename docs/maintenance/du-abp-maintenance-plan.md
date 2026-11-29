@@ -314,7 +314,7 @@ LANG-01 的实现、测试及归档随 `bc55f69` 交付，远端 R0 完整复验
 
 #### UI-01 用户创建、确认框与删除通知
 
-UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本地验收。两侧共用公开 R5 Host 与专用 SQL 新库，各自创建一个普通用户，取消后再次筛选，确认后核对该用户软删除。[实测与复跑](r5-angular19-user-dialog-lifecycle.md)
+UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本地验收。两侧共用公开 R5 Host 与专用 SQL 新库，各自创建一个普通用户，取消后再次筛选，确认后核对该用户软删除。[实测与复跑](r5-angular19-user-dialog-lifecycle.md) 实现随 `2759e6e` 交付，适用 CI 均通过。一条要求与五个场景已同步，五项任务已归档。[实施 CI 回执](r5-angular19-user-dialog-lifecycle.md#github-实施回执) · [归档任务](../../openspec/changes/archive/2026-11-29-validate-r5-angular19-user-dialog-lifecycle/tasks.md)
 
 | 顺序 | 用户操作 | 两侧实际结果 |
 | --- | --- | --- |

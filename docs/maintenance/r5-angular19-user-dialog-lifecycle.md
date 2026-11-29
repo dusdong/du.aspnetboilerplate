@@ -35,6 +35,18 @@ python -B eng/r5_angular_user_dialog_lifecycle.py \
 
 入口从固定模板读取新库的登录种子，创建表单使用随机口令。它在 SQL 预读两侧的用户名和邮箱，核对实际 Host 连接和登录 Session，再运行各侧页面。Chrome 从实际发起事件计数，允许的创建请求在读取两按钮禁用后原样放行。确认删除仅允许本侧已与 SQL 核对的新用户 ID。报告记录请求 ID、响应状态、新出现的可见通知和各阶段 SQL 读回，口令、认证内容及 Cookie 值不留存。检查 `report.json` 的逐侧状态、当前阶段、比较结果和资源终态。
 
+## GitHub 实施回执
+
+实现提交 `2759e6e56efd5aa1584454b71eb5d81180e55e4b` 推送到 GitHub `main`。三个作业都按该提交检出并通过。[实施提交](https://github.com/dusdong/du.aspnetboilerplate/commit/2759e6e56efd5aa1584454b71eb5d81180e55e4b)
+
+| 工作流 | 实际检查 | 回执 |
+| --- | --- | --- |
+| 维护工具 Python 回归 | Python `3.12.10`，CONF-01 49/49，全套 254/254，含 UI-01 28 项，退出 `0` | [运行 46247406786](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46247406786) |
+| R5 匿名回归 | Python `3.12.10`，BOOT-01 17 项，TENANT-01 22 项，LANG-01 15 项，共 54/54，退出 `0` | [运行 46247406720](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46247406720) |
+| R0 基线复验 | Python 定向 17/17，R0 完整复验通过并上传 `verify-r0-1`（ID `15303989654`） | [运行 46247406749](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46247406749) |
+
+UI-01 双侧 Chrome、公开 R5 Host 和 SQL Server 专用库的观察来自本地正式运行。归档保留五项已完成任务，并把一条要求及五个场景同步到稳定规范。[归档任务](../../openspec/changes/archive/2026-11-29-validate-r5-angular19-user-dialog-lifecycle/tasks.md) · [稳定规范](../../openspec/specs/template-maintenance-package-consumption/spec.md#requirement-固定-angular-19-模板可对照验收创建用户与确认删除的页面反馈)
+
 ## 回归
 
 Python `3.12.14` 通过 UI-01 定向 28 项、PROXY-01 定向 25 项、R5 匿名回归 54 项、CONF-01 定向 49 项及主仓全套 254 项。独立 Chrome 夹具模拟空表单已就绪时 Save 可用、随后才禁用。新取样立即失败并保存首次状态，旧等待方式则会通过。其余定向反例覆盖已存在的目标、时序不符、待完成取样绑定错请求、一败一成的重复写请求、错误用户 ID 或 SQL 租户、旧提示、旧列表请求、旧分页器、缺少实际业务回执和共享 Chrome 上下文。
