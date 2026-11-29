@@ -73,7 +73,7 @@ openspec-cn validate --all --strict --no-interactive
 | 该租户的完整用户 ID 集合 | 对照成功后和重名后都是 `[2, 3]`，改名成功变为 `[2, 3, 4]`。 | 对照成功后和重名后都是 `[2, 3, 4, 5]`，改名成功变为 `[2, 3, 4, 5, 6]`。 |
 | 独立受控 Angular 夹具 | JSON 和 Blob 各收到一次错误、零成功，同保留真实 HTTP 500、Content-Type 和 ABP 业务内容。JSON 对象无提示，真实 Blob 恰一次可见提示。 | 同左 |
 
-两侧处理冲突期间均无保存成功通知、重载或重定向。重试后原对照行和种子管理员仍有效。**真实页面的 ERROR-01 验收未通过。** 仅改用户名后保存证明用户能绕过暂时禁用状态，关闭错误后的首次就绪采样仍触发失败。固定模板使用 zoneless 变更检测，创建错误回调直接修改 `saving`，页脚以该字段作为禁用条件。结合输入事件后的读回，现有证据指向错误回调后的视图更新。此轮在固定原件上定位行为。[应用注册](../../module-zero-core-template/angular/src/main.ts) · [创建弹窗错误回调](../../module-zero-core-template/angular/src/app/users/create-user/create-user-dialog.component.ts) · [页脚绑定](../../module-zero-core-template/angular/src/app/users/create-user/create-user-dialog.component.html)
+两侧处理冲突期间均无保存成功通知、重载或重定向。重试后原对照行和种子管理员仍有效。**真实页面的 ERROR-01 验收未通过。** 仅改用户名后保存证明用户能绕过暂时禁用状态，关闭错误后的首次就绪采样仍触发失败。原冻结模板 `2e953687` 使用 zoneless 变更检测，创建错误回调直接修改 `saving`，页脚以该字段作为禁用条件。结合输入事件后的读回，现有证据指向错误回调后的视图更新。此轮在固定原件上定位行为。[旧模板应用注册](https://github.com/dusdong/module-zero-core-template/blob/2e9536872673a7ff1986a19e798c51684d16afe5/angular/src/main.ts#L49-L51) · [旧模板创建弹窗错误回调](https://github.com/dusdong/module-zero-core-template/blob/2e9536872673a7ff1986a19e798c51684d16afe5/angular/src/app/users/create-user/create-user-dialog.component.ts#L100-L109) · [旧模板页脚绑定](https://github.com/dusdong/module-zero-core-template/blob/2e9536872673a7ff1986a19e798c51684d16afe5/angular/src/app/users/create-user/create-user-dialog.component.html#L171-L174)
 
 受控夹具从各侧实际冻结实装构建，加载对应资源包的 `abp.js` 和实际适配器 FESM。两条请求由同一个注入的 Angular `HttpClient` 发出，调用方均未设置 `X-Requested-With`。受控 backend 分别观察到 `XMLHttpRequest`。撤掉拦截器注册时，两条请求均缺少该头，Blob 同时失去提示，两侧对照均复现。公开归档按原锁 SRI 核对，双包归档分别匹配封存摘要。结果覆盖该固定组合下的非认证重名回包。
 
@@ -129,6 +129,8 @@ Python 3.12 的 ERROR-01 定向回归 28 项、维护工具全套 282 项通过�
 | 维护工具 Python 回归 | CONF-01 49/49，主仓全套 282/282，零失败、零错误、零跳过 | [实施运行](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46255761721) |
 | R5 匿名回归 | BOOT-01 17/17，TENANT-01 22/22，LANG-01 15/15，共 54/54 | [实施运行](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46255761792) |
 | R0 基线复验 | Python 定向 17/17，完整 R0 复验通过，上传证据 ID `15308400254` | [实施运行](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46255761702) |
+
+主仓归档提交 `7c51bed130e71f73953d24873b9f9d191a78678d` 的维护工具 Python 回归通过。CONF-01 定向 49/49 项均计入全套 282/282 项，零失败、零错误、零跳过。[归档提交](https://github.com/dusdong/du.aspnetboilerplate/commit/7c51bed130e71f73953d24873b9f9d191a78678d) · [归档 CI](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46256140630)
 
 原冻结 ERROR-01 仍保留为 4/5 的活动变更，已完成的模板修复及新候选验收共五项，单独归档。
 
