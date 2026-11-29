@@ -118,7 +118,7 @@ python -B eng/r5_angular_user_error_recovery.py replay-fixture \
 
 候选准备报告 `prepare-01/report.json` 的 SHA-256 为 `1a6905566118f22cddefa3aac788ea92f48d90c639a30708959cd6296fb0c5d0`。最终 `formal-03`（`9112a0f242b698a7`）报告的 SHA-256 为 `58702109e712f13db9ee06955ddbd98c7bd65655cb9dee8fc8294414ff6033fb`。两份报告、各侧构建回执及首次失败保存在验收机 `.git/plan-r5-angular19-user-error-recovery/template-fix/`。Host、Migrator、Chrome、各前端服务、夹具和专用 SQL 均已释放。
 
-Python 3.12 的 ERROR-01 定向回归 28 项、维护工具全套 282 项通过。模板单文件 ESLint 关闭 Prettier 规则后通过。原配置的格式化插件等待未返回，冻结安装未提供独立 Prettier。原树与修复树的 Karma 均在初始化时因 `karma.conf.js` 的 CommonJS 导出与 `type: module` 冲突，未进入用例。
+Python 3.12 的 ERROR-01 定向回归 28 项、维护工具全套 282 项通过。模板单文件 ESLint 关闭 Prettier 规则后通过。原配置的格式化插件等待未返回，冻结安装未提供独立 Prettier。原树与修复树的 Karma 均在初始化时因 `karma.conf.js` 的 CommonJS 导出与 `type: module` 冲突，未进入用例。[后续 Karma 组件回归](#模板-karma-组件回归)
 
 ### GitHub 交付回执
 
@@ -158,3 +158,35 @@ python -B eng/r5_angular_user_error_candidate.py run \
 ```
 
 原冻结入口仍使用原固定清单及封存约束。新建的公开产物即使提供原公开清单，也会被原入口拒绝。新建的双包产物同样会被原双包入口拒绝。模板候选入口要求匹配独立登记的准备报告摘要。
+
+## 模板 Karma 组件回归
+
+2026-11-29，在模板 `c09eac5b86c7a7a75d9e731575161e2371c078bf` 复现了 `ReferenceError: module is not defined in ES module scope`，标准测试命令退出 `127`，用例尚未启动。完成测试配置和引导修复后，两侧使用同一模板提交 `13687f3b4198fcf83d47181413795fe5aacc188a`，Git 树为 `8074b4a0b242625e50b8791f15534ad43473b3ff`，其中 165 个 Angular 源码文件按字节登记。环境为 macOS `27.2.1`（`26B131`）ARM64、Node.js `22.22.0`、Yarn Classic `1.22.22`、Angular core 和 CLI `19.2.1`、Chrome for Testing `158.0.8127.88`。Chrome 可执行文件 SHA-256 为 `61c256bd09e73a6a17198764d8c1965b58bc8de140c264f4175e798a087f2d97`。
+
+两组独立使用空缓存及冻结锁安装。全公开侧按锁从 npm Registry 安装，两个实装包均与锁定归档文件匹配。封存双包侧用冻结 manifest 和锁中的两条 `file:` 引用，适配器源自 `a8ca4b37800565357f201e83d19333a9a7008887`，资源来自经典框架 `7933e71f5646d2447af3502ecbea9a3f1aba8184` 与包装提交 `fb79b7d44bc9dfce0ae600c8170961f182b05e76`。本轮重新核对完整实装和分别登记的原归档。[双包来源和复跑](r5-angular19-package-pair.md#固定输入)
+
+| 实物 SHA-256 | 全公开 | 封存双包 |
+| --- | --- | --- |
+| `yarn.lock` | `3e55c44022c5c15bf2c474eb483f8161945151261f06d00218fffbdb86c0d14f` | `7de1c23211a5e91ff9c337102feba00905192fe74735a1150ddbaf62418fd096` |
+| `abp-ng2-module 12.1.0` 归档 | `f41d5dcfaa09101c8b616f38726a4b11a844d9990f03994e3bd75c9a3c159684` | `b8939f43e0c05afafcbfb8371c99646006565dc4a613698fd39b6c6b4aa3a2bd` |
+| `abp-web-resources 6.1.0` 归档 | `febc9b3cbc1809c7bc12235fff92b31157521ca8177289c3864e6db17bc39400` | `93c66026539a1c22740b893f4ff8b6213b80e5a9ccbee247c79f651e2648a126` |
+
+| 一次完整运行 | `AppComponent should create the app` | `CreateUserDialogComponent restores the original form footer after an asynchronous create error` | 执行 / 失败 / 跳过 | 退出码 |
+| --- | --- | --- | --- | ---: |
+| 全公开 | 通过 | 通过 | 2 / 0 / 0 | 0 |
+| 封存双包 | 通过 | 通过 | 2 / 0 / 0 | 0 |
+| 全公开隔离副本撤回刷新 | 通过 | 失败，异步错误后 Save 和 Cancel 仍禁用 | 2 / 1 / 0 | 1 |
+| 同一副本原样恢复 | 通过 | 通过 | 2 / 0 / 0 | 0 |
+
+反例仅删除 `create` 失败回调中的 `this.cd.detectChanges();`。失败日志指向错误返回后原表单内两个按钮的 DOM 断言。原表单及输入检查通过。恢复该行后源码清单与正例相同，实装依赖摘要在正例、撤回与恢复中一致。
+
+复跑时，从上述模板提交分别导出 `angular/`，令 `CHROME` 指向已核验的 Chrome 可执行文件的绝对路径。全公开侧使用模板的 manifest 和锁，封存双包侧按双包指南放置归档并使用封存的 manifest 和锁。各在 Angular 根目录执行相同命令。
+
+```sh
+yarn --no-default-rc install --frozen-lockfile --non-interactive
+CHROME_BIN="$CHROME" yarn --no-default-rc test --watch=false --browsers=ChromeHeadless
+```
+
+验收机的证据目录为 `.git/plan-r5-angular19-template-karma-regression/implementation/`。`baseline-config-failure.log` 保存原始失败，`public-final`、`pair-final`、`public-refresh-removed` 和 `public-refresh-restored` 的命令回执分别绑定原始日志、源码清单和实装。日志中的 `JASMINE_SPEC` 和 `KARMA_RUN` 可逐项回读结果。组件测试使用受控异步响应。HTTP、重名提示和 SQL 写入沿用上文两轮 ERROR-01 现场记录。[恢复入口的增量规范](../../openspec/changes/restore-r5-angular19-template-karma-regression/specs/template-maintenance-package-consumption/spec.md)
+
+模板提交已推送到 GitHub `master`，主仓以 gitlink 固定。 GitHub 对该模板 SHA 返回零次 Actions 运行和零项检查。表中的组件结果来自本地 ChromeHeadless。[模板提交](https://github.com/dusdong/module-zero-core-template/commit/13687f3b4198fcf83d47181413795fe5aacc188a) · [模板测试说明](https://github.com/dusdong/module-zero-core-template/blob/13687f3b4198fcf83d47181413795fe5aacc188a/angular/README.md#running-unit-tests)
