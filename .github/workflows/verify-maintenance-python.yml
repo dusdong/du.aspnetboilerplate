@@ -1,0 +1,52 @@
+name: 维护工具 Python 回归
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  verify-maintenance-python:
+    runs-on: macos-26
+    timeout-minutes: 10
+    steps:
+      - name: 检出推送提交
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: 准备 Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+
+      - name: 执行 CONF-01 定向与主仓 Python 全套
+        env:
+          PUSH_BEFORE: ${{ github.event.before }}
+          PUSH_AFTER: ${{ github.event.after }}
+        run: |
+          checkout_sha=$(git rev-parse HEAD)
+          printf 'event=%s\nref=%s\nbefore=%s\nafter=%s\ncheckout_sha=%s\n' \
+            "$GITHUB_EVENT_NAME" "$GITHUB_REF" "$PUSH_BEFORE" "$PUSH_AFTER" "$checkout_sha"
+          test "$checkout_sha" = "$PUSH_AFTER"
+          python3 --version
+
+          log="$RUNNER_TEMP/verify-maintenance-python.log"
+          status=0
+          python3 -E -S -B eng/tests/run_verify_maintenance_python_tests.py > "$log" 2>&1 || status=$?
+          cat "$log"
+          printf '作业退出状态=%s\n' "$status"
+          {
+            printf '### 维护工具 Python 回归\n\n```text\n'
+            printf 'checkout_sha=%s\n' "$checkout_sha"
+            awk '/^Maintenance Python /' "$log"
+            printf '作业退出状态=%s\n```\n' "$status"
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"

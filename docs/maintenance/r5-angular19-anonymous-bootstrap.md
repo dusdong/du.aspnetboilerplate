@@ -222,3 +222,18 @@ Chrome for Testing 补验报告为 `.git/plan-r5-angular19-user-configuration/im
 ```sh
 python3 -E -S -B eng/tests/run_verify_r5_anonymous_tests.py
 ```
+
+## 主仓维护工具 Python 回归
+
+保留 Git 元数据，从普通主仓克隆的根目录用 Python 3.12 标准库复跑。主仓浅克隆即可，无需初始化子模块或准备浏览器、SQL Server 和现场报告。[本地入口](../../eng/tests/run_verify_maintenance_python_tests.py)
+
+```sh
+python3 --version
+python3 -E -S -B eng/tests/run_verify_maintenance_python_tests.py
+```
+
+入口分别输出 `CONF-01` 和 `FULL` 的发现、实际执行、失败、错误、跳过和退出状态，最后输出 `TOTAL` 退出状态。全套按 `eng/tests` 下的 `test_*.py` 发现，包含 CONF-01。两个范围均实际执行且通过时退出 `0`，发现数和实际执行数随测试变化。
+
+`verify-maintenance-python` 检查每次 `main` 推送。核对运行链接与推送 SHA，确认日志中的 `after` 和 `checkout_sha` 一致，并读取同次运行的两份计数及退出状态。[工作流](../../.github/workflows/verify-maintenance-python.yml)
+
+既有 R0、R5 匿名回归和 CONF-01 的 Chrome for Testing／SQL Server 现场结果见对应回执。[CONF-01 实测](#conf-01-随身份变化加载用户配置) · [原 CONF-01 提交的 R0 与 R5 回执](#conf-01-github-ci-回执) · [R5 匿名判定](#主仓-r5-匿名判定回归)
