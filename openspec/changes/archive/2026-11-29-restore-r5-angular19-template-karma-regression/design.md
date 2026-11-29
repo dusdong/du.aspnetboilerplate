@@ -6,7 +6,7 @@
 
 ## Goals / Non-Goals
 
-组件回归覆盖模板自身的错误回调和 DOM 更新。服务调用采用受控异步响应，开发者可以在没有 Host 和 SQL Server 的环境里复跑。HTTP 500、重名提示、SQL 写入及真实重试仍由已有的 ERROR-01 页面验收负责。[双侧正式实测](../../../docs/maintenance/r5-angular19-user-dialog-lifecycle.md#error-01-模板修复候选)
+组件回归覆盖模板自身的错误回调和 DOM 更新。服务调用采用受控异步响应，开发者可以在没有 Host 和 SQL Server 的环境里复跑。HTTP 500、重名提示、SQL 写入及真实重试仍由已有的 ERROR-01 页面验收负责。[双侧正式实测](../../../../docs/maintenance/r5-angular19-user-dialog-lifecycle.md#error-01-模板修复候选)
 
 ## Decisions
 

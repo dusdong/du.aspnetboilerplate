@@ -187,6 +187,8 @@ yarn --no-default-rc install --frozen-lockfile --non-interactive
 CHROME_BIN="$CHROME" yarn --no-default-rc test --watch=false --browsers=ChromeHeadless
 ```
 
-验收机的证据目录为 `.git/plan-r5-angular19-template-karma-regression/implementation/`。`baseline-config-failure.log` 保存原始失败，`public-final`、`pair-final`、`public-refresh-removed` 和 `public-refresh-restored` 的命令回执分别绑定原始日志、源码清单和实装。日志中的 `JASMINE_SPEC` 和 `KARMA_RUN` 可逐项回读结果。组件测试使用受控异步响应。HTTP、重名提示和 SQL 写入沿用上文两轮 ERROR-01 现场记录。[恢复入口的增量规范](../../openspec/changes/restore-r5-angular19-template-karma-regression/specs/template-maintenance-package-consumption/spec.md)
+验收机的证据目录为 `.git/plan-r5-angular19-template-karma-regression/implementation/`。`baseline-config-failure.log` 保存原始失败，`public-final`、`pair-final`、`public-refresh-removed` 和 `public-refresh-restored` 的命令回执分别绑定原始日志、源码清单和实装。日志中的 `JASMINE_SPEC` 和 `KARMA_RUN` 可逐项回读结果。组件测试使用受控异步响应。HTTP、重名提示和 SQL 写入沿用上文两轮 ERROR-01 现场记录。[恢复入口的增量规范](../../openspec/changes/archive/2026-11-29-restore-r5-angular19-template-karma-regression/specs/template-maintenance-package-consumption/spec.md)
 
 模板提交已推送到 GitHub `master`，主仓以 gitlink 固定。 GitHub 对该模板 SHA 返回零次 Actions 运行和零项检查。表中的组件结果来自本地 ChromeHeadless。[模板提交](https://github.com/dusdong/module-zero-core-template/commit/13687f3b4198fcf83d47181413795fe5aacc188a) · [模板测试说明](https://github.com/dusdong/module-zero-core-template/blob/13687f3b4198fcf83d47181413795fe5aacc188a/angular/README.md#running-unit-tests)
+
+主仓实施提交 `7d1c0549b078d88ff000902efcd7f6cd70d429bc` 的 GitHub Actions 确认实际检出同一 SHA。维护工具 Python 回归的 CONF-01 为 49/49，全套为 282/282，零失败、零错误、零跳过。 上表的 ChromeHeadless 组件结果由本地独立实跑取得。[主仓实施提交](https://github.com/dusdong/du.aspnetboilerplate/commit/7d1c0549b078d88ff000902efcd7f6cd70d429bc) · [实施 CI 作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46279208038/job/141397314355) · [归档任务](../../openspec/changes/archive/2026-11-29-restore-r5-angular19-template-karma-regression/tasks.md)

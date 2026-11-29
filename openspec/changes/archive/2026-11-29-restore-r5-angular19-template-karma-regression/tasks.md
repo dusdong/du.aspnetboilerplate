@@ -15,4 +15,4 @@
 
 ## Workflow follow-up
 
-- 取得 Git 交付授权后先核对模板远端提交，再登记主仓 gitlink。按实际通过的范围同步稳定规范并归档本变更，保留旧冻结 ERROR-01 的历史任务状态。
+- 模板提交 `13687f3b4198fcf83d47181413795fe5aacc188a` 和主仓实施提交 `7d1c0549b078d88ff000902efcd7f6cd70d429bc` 已交付。已将一项要求和三个场景逐字同步到稳定规范并归档本变更。旧冻结 ERROR-01 保持活动状态 4/5。[现行稳定规范](../../../specs/template-maintenance-package-consumption/spec.md#requirement-固定-angular-19-模板可从标准测试入口检出创建用户页脚回归) · [交付及测试回执](../../../../docs/maintenance/r5-angular19-user-dialog-lifecycle.md#模板-karma-组件回归)

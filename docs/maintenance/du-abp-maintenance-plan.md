@@ -328,7 +328,7 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 
 #### 下一轮 R5 工作计划
 
-**模板 Angular 组件测试已恢复。** 模板提交 `13687f3` 的全公开与封存双包各通过两例。全公开隔离副本撤回错误回调的一行刷新后，应用创建通过，页脚用例读到两按钮仍禁用并失败。原样恢复后两例均通过。[Karma 实测与复跑](r5-angular19-user-dialog-lifecycle.md#模板-karma-组件回归) · [任务清单](../../openspec/changes/restore-r5-angular19-template-karma-regression/tasks.md)
+**模板 Angular 组件测试已恢复。** 模板提交 `13687f3` 的全公开与封存双包各通过两例。全公开隔离副本撤回错误回调的一行刷新后，应用创建通过，页脚用例读到两按钮仍禁用并失败。原样恢复后两例均通过。[Karma 实测与复跑](r5-angular19-user-dialog-lifecycle.md#模板-karma-组件回归) · [任务清单](../../openspec/changes/archive/2026-11-29-restore-r5-angular19-template-karma-regression/tasks.md)
 
 **R5 匿名判定回归 CI 已交付。** 实施提交 `a799247` 和单实现文件推送各自触发的检查均实际执行 BOOT-01、TENANT-01、LANG-01 三组共 54 项并通过。`4157b6d` 将两次运行和实施提交的 R0 完整复验回执登记在现有指南。主仓检查的两项要求和五个场景已同步，八项任务已归档。Chrome 和 SQL Server 验收继续引用相应场景的正式报告。 [R5 CI 回执及复跑](r5-angular19-anonymous-bootstrap.md#主仓-r5-匿名判定回归) · [维护基线规范](../../openspec/specs/maintenance-baseline/spec.md#requirement-主仓-ci-按组验证-r5-匿名判定) · [归档任务](../../openspec/changes/archive/2026-11-29-add-r5-anonymous-regression-ci/tasks.md)
 
