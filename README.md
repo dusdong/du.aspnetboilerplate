@@ -29,6 +29,8 @@ git submodule update --init --recursive
 
 截至 2026-11-29，项目处于 R5 持续维护。固定 Angular 19.2.1 双包与全公开冻结前端已完成匿名首次启动、租户往返和宿主英法切换。LANG-01 随 `bc55f69` 交付，`92d1c9e` 登记该提交的 R0 CI 回执。三组匿名判定的 Python 回归已接入 GitHub Actions，实施和单实现文件触发各通过 54 项。下一轮按登记水位续查公告及消费者反馈。 [LANG-01 实测与范围](docs/maintenance/r5-angular19-anonymous-bootstrap.md#lang-01-匿名宿主语言切换) · [R5 CI 回执](docs/maintenance/r5-angular19-anonymous-bootstrap.md#主仓-r5-匿名判定回归) · [后续维护计划](docs/maintenance/du-abp-maintenance-plan.md#下一轮-r5-工作计划)
 
+CONF-01 已在 macOS ARM64 的 Chrome for Testing `158.0.8127.88` 通过双侧本地验收。Angular `19.2.1` 双包和全公开冻结前端均完成选择 `Default`、登录、授权查询及退出，完整存储与实发请求证据齐备。原版 Chrome 的历史报告缺少全上下文存储证据。稳定规范已同步，六项任务已归档。[CONF-01 实测](docs/maintenance/r5-angular19-anonymous-bootstrap.md#conf-01-随身份变化加载用户配置) · [归档任务](openspec/changes/archive/2026-11-29-validate-r5-angular19-anonymous-user-configuration/tasks.md)
+
 R5 首轮维护审查已在 `4d051e8` 归档。存量 `net9.0` 应用迁往 `net10.0` 的指引已交付，迁移与增量审查变更已归档。增量审查记录了六条上游分支、依赖公告与两套共享运行时的续查结果。[存量迁移指引](docs/maintenance/r5-r4-net10-migration.md) · [增量审查](docs/maintenance/r5-runtime-migration-review.md) · [迁移与审查归档](openspec/changes/archive/2026-11-26-review-r5-runtime-migration-readiness/)
 
 集合映射补丁的 7 项本地验收已完成，变更已归档。三个冻结候选与十个 R4 公开包通过固定模板的 `net10.0` 新库安装、`net9.0` 至 `net10.0` 同库接续。固定 `net10.0` 的公开 R4、候选、公开 R4 三阶段均读到首阶段通过应用写入的同一租户用户。公开发行设有独立交接条件。[固定模板结果与复跑](docs/maintenance/r5-automapper-template.md) · [三包冻结与独立消费](openspec/changes/archive/2026-11-26-fix-r5-automapper-collection-context/three-package-validation.md)

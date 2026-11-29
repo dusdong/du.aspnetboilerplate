@@ -542,7 +542,7 @@ SELECT name FROM sys.databases WHERE database_id > 4 ORDER BY name
             self.owned_ports.append(self.args.host_port)
             self.verify_host_database(side, shared)
             with sync_playwright() as driver:
-                browser = driver.chromium.launch(executable_path=str(self.args.chrome), headless=True)
+                browser = driver.chromium.launch(**self.browser_launch_options())
                 try:
                     cdp = browser.new_browser_cdp_session()
                     processes = cdp.send("SystemInfo.getProcessInfo")["processInfo"]
@@ -571,6 +571,9 @@ SELECT name FROM sys.databases WHERE database_id > 4 ORDER BY name
             require(shared["finalIdentity"] == side.identity, "浏览器运行后共享库身份改变")
             shared["databaseAfterBrowser"] = self.database_state(side)
             require(shared["databaseAfterBrowser"] == shared["databaseBeforeBrowser"], "浏览器运行后共享库状态改变")
+
+    def browser_launch_options(self):
+        return {"executable_path": str(self.args.chrome), "headless": True}
 
     def database_state(self, side):
         return self.database.identify(side.name)
@@ -656,7 +659,7 @@ SELECT name FROM sys.databases WHERE database_id > 4 ORDER BY name
         return self.report["exitCode"]
 
 
-def parse_arguments(description):
+def parse_arguments(description, *, add_options=None):
     parser = argparse.ArgumentParser(description=description)
     for name in ("output", "prepared", "chrome", "public-source", "pair-build", "pair-inputs", "global-reads"):
         parser.add_argument(f"--{name}", type=Path, required=True)
@@ -664,6 +667,8 @@ def parse_arguments(description):
         parser.add_argument(f"--{name}", type=int, required=True)
     parser.add_argument("--report-sha256", required=True)
     parser.add_argument("--stats-sha256", default=PAIR_STATS)
+    if add_options is not None:
+        add_options(parser)
     args = parser.parse_args()
     ports = (args.host_port, args.public_port, args.pair_port)
     if len(set(ports)) != 3 or not all(1024 <= port <= 65535 for port in ports):

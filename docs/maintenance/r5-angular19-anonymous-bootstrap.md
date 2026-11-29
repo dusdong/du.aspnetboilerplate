@@ -143,6 +143,60 @@ python -B eng/r5_angular_anonymous_language_switch.py \
 
 实测到返回英语的匿名空登录页为止。登录提交、已鉴权语言设置、租户语言配置、其他文化或平台与发行属于各自验收范围。
 
+## CONF-01 随身份变化加载用户配置
+
+2026-11-29 正式运行 `0776d2107a1f968d` 在 macOS ARM64 使用 Chrome for Testing `158.0.8127.88`。Angular `19.2.1` 的全公开和双包冻结前端各核验 1193 个生产文件，双包侧的适配器和资源包均匹配封存原件。两侧使用独立隐私上下文，共用公开 `v10.5.2` R5 Web.Host 和标准 Migrator 创建的专用 SQL Server `16.0.4236.2` 新库 `r5_role_0776d2107a1f968d_r5`。运行前后库标识相同，库内有 30 个标准迁移、零条宿主 `App.UiTheme` 覆盖。两侧 Host 实际连接与该库一致。SQL 只读核对到 `Default` 租户 ID `1`、`admin` 用户 ID `2`、Admin 角色和 `Pages.Users` 授权。
+
+| 实际操作 | 两侧一致的普通业务观察 |
+| --- | --- |
+| 从根路径打开匿名宿主，再在租户弹窗选择 `Default` | 宿主 GetAll、页面设置表及设置 API 均读到 `red`。租户选择触发一次成功 POST 和整页重载。两份主文档均无用户，页面权限为 `false`。 |
+| 从登录表单登录并打开 Users | 登录后的两份初始化请求带 Bearer，GetAll 和 Session 对应 SQL 种子，页面权限为 `true`。Users 菜单触发独立的自动列表请求。 |
+| 依次搜索零命中词和 `admin` | `conf01-no-match-74b89e231` 返回总数 `0`、空结果和零条真实数据行。随后 `admin` 返回总数 `1`、唯一用户 ID `2`，同页显示一条 `admin` 数据行。 |
+| 从 Users 页顶部菜单正常退出 | 新主文档显示空登录表单，`Default` 仍被选中，GetAll 和 Session 无用户。两处权限定义仍在，授予消失，页面权限恢复为 `false`。 |
+
+**Chrome for Testing 的 CONF-01 双侧本地补验通过。** 两侧各自的初始隐私上下文无认证 Cookie。退出前，完整清单均显示 `/` 作用路径上的 `Abp.AuthToken` 和 `enc_auth_token` 非空。退出后，全上下文清单均只剩空的 `Abp.AuthToken`。新 GetAll 和 Session 各自无 Bearer 和非空认证 Cookie，`Default` 保留，匿名权限恢复。原版 Chrome `158.0.8127.37` 历史报告的全上下文存储仍为缺项。稳定规范已同步，六项任务已归档。适用 CI 回执在 Git 交付后按实际提交补录。[稳定规范](../../openspec/specs/template-maintenance-package-consumption/spec.md#requirement-固定-angular-19-模板可从匿名宿主进入租户用户列表并退出) · [归档场景](../../openspec/changes/archive/2026-11-29-validate-r5-angular19-anonymous-user-configuration/specs/template-maintenance-package-consumption/spec.md) · [归档任务](../../openspec/changes/archive/2026-11-29-validate-r5-angular19-anonymous-user-configuration/tasks.md)
+
+请求证据绑定打开 Users 后的正常第一方请求、退出后的新主文档和两条初始化请求。存储证据由测试浏览器在自身隐私上下文中按环回域枚举所有路径及分区，浏览器内投影为空或非空。同名同路径只要有一项非空，存储投影就为非空；实发请求逐项核对发送状态和空值状态。流程核对两侧上下文相异，各侧三份主文档隶属同一标签页及上下文。报告只存状态、作用路径和归属标识。[Chrome 请求和 Cookie 类型](https://raw.githubusercontent.com/ChromeDevTools/devtools-protocol/master/pdl/domains/Network.pdl) · [Chrome Cookie 存储接口](https://developer.chrome.com/docs/extensions/reference/api/cookies)
+
+### 复跑 CONF-01
+
+按[普通克隆准备说明](#从普通克隆复跑)取固定前端、两份封存 tarball 和公开后端准备报告。确认模板子模块已初始化，三个示例端口可供本轮独占使用。从主仓根目录执行。
+
+全上下文存储补验使用官方发行的 macOS ARM64 Chrome for Testing `158.0.8127.88`。归档 SHA-256 为 `6caf16b007aafaf6d4a4db252262be8ebbf0d91a2af005257e388996dbe463d6`。将 `CHROME` 指向解包后的测试浏览器可执行文件，加上 `--test-browser`。入口校验实际浏览器可执行文件及框架摘要。[Chrome for Testing 发行清单](https://googlechromelabs.github.io/chrome-for-testing/158.0.8127.88.json)
+
+本机深度签名校验退出 `1`，本次浏览器身份核验依据官方下载对象的 MD5、归档 SHA-256，以及实际可执行文件和框架的 SHA-256。
+
+```sh
+WORK="$(mktemp -d "${TMPDIR:-/tmp}/r5-angular-user-configuration.XXXXXXXX")"
+python -B eng/r5_angular_anonymous_user_configuration.py \
+  --prepared "$PREPARED" --report-sha256 "$REPORT_SHA256" \
+  --public-source "$PUBLIC_SOURCE" --pair-build "$PAIR_ANGULAR" \
+  --pair-inputs "$PAIR_INPUTS" --global-reads "$PAIR_READS" \
+  --test-browser --chrome "$CHROME" --host-port 52501 --public-port 52502 --pair-port 52503 \
+  --output "$WORK/formal"
+```
+
+### 只读复核正式报告
+
+从主仓根目录指定原始报告及其独立登记的 SHA-256，保留报告同目录的两份服务清单。
+
+```sh
+python -B eng/r5_angular_anonymous_user_configuration.py review \
+  --report "$CONF_REPORT" --report-sha256 "$CONF_REPORT_SHA256"
+```
+
+复核命令从已封存的正式报告读回模板、双侧服务及 Host/SQL 身份，重新核对页面、请求和回包。它与现场入口使用同一个退出判定器。若报告已有同次运行的状态观测，则按侧、退出前后主文档和两条新请求 ID 核对归属，再判断 Cookie 状态。摘要区分证据缺失、归属错误和状态不符。总判定还核对报告中的进程、专用 SQL、监听端口和临时目录终态。曾在浏览器阶段失败的一侧保留现场首个失败及阶段，另一侧独立复核。复核期间原始报告保持只读。
+
+验收机返修实跑报告为 `.git/plan-r5-angular19-user-configuration/implementation/formal-review-revision/report.json`，SHA-256 为 `c79b4c09283f85673ece13e818cb3455cabb65ac4496b57fcc9d53a879577126`。上轮报告 `formal-candidate/report.json` 的 SHA-256 仍为 `03e4f61232b5c793a6d947f63a984265bd4020656491387b3b6b5451fbb4222b`。两份报告复核均退出 `1`，上轮报告中新初始化请求的 `Authorization` 头状态为未观测。返修实跑的两个上下文、Chrome、Host 和 Migrator 已关闭，专用 SQL 容器已移除，四个环回端口释放，无遗留任务卷或临时服务目录。
+
+本次复核入口修订复用了上述实跑报告。Python 3.12 的单文件发现运行无需额外模块路径，CONF-01 定向 30/30、既有 R5 三组 54/54、全套 Python 173/173 通过。
+
+正常会话原始报告为 `.git/plan-r5-angular19-user-configuration/implementation/normal-session-final/report.json`，SHA-256 为 `6ab4a0b759d66154912bdb898d84d7c62a6373b84d3212447a16a64c15b36438`。旧入口当时退出 `0`，已撤回该整体通过结论。按修正后的判定器只读复核，两侧实发认证状态通过，全上下文存储状态均为缺失，整体退出 `1`。原始报告和双侧资源终态保持原样。本轮复用现场证据，修正后的 Python 3.12 单文件定向回归 41/41、既有 R5 三组 54/54、全套 Python 184/184 通过。
+
+Chrome for Testing 补验报告为 `.git/plan-r5-angular19-user-configuration/implementation/test-browser-formal-final/report.json`，SHA-256 为 `b24821fce253a449b8ae82b4130d2553e814adb37ff11c99143d29d86ef5c9e2`。两侧均通过，普通业务观察一致，正式入口与只读复核均退出 `0`。两侧隐私上下文、测试浏览器、Host 和 Migrator 已关闭，专用数据库容器已移除，四个环回端口已释放。Python 定向 46/46、既有 R5 三组 54/54、全套 Python 189/189 通过。
+
+分区归并修正后的正式报告为 `.git/plan-r5-angular19-user-configuration/implementation/test-browser-formal-partitions/report.json`，SHA-256 为 `3ec6b3d0834959eb6586693848252571ad5dba2239f540d10c142feddf5c7931`。新一轮退出 `0`，双侧各自通过且业务观察一致。新旧两份 Chrome for Testing 报告均通过只读复核。同名同路径的两空、两种空与非空顺序及单侧不符合用合成数据验证。修正后定向 49/49、既有 R5 三组 54/54、全套 Python 192/192 通过。
+
 ## 主仓 R5 匿名判定回归
 
 2026-11-29，GitHub Actions 在完整主仓检出上使用标准库 Python `3.12.10` 执行 `verify-r5-anonymous`。两次自动运行都退出 `0`，检查结论均为 `success`。 [维护基线规范](../../openspec/specs/maintenance-baseline/spec.md#requirement-主仓-ci-按组验证-r5-匿名判定) · [归档任务](../../openspec/changes/archive/2026-11-29-add-r5-anonymous-regression-ci/tasks.md)

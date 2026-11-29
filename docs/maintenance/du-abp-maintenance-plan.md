@@ -285,6 +285,19 @@ LANG-01 的实现、测试及归档随 `bc55f69` 交付，远端 R0 完整复验
 
 11 月 28 日的上游、依赖、运行时公告及消费者反馈续查已完成。按登记的水位继续查询，优先核实公告对实际加载组件的影响和存量应用的升级、回退阻塞。后续组合按具体消费者需求排期，R6 继续以可说明的消费者收益和迁移成本立项。[最新检查点及下轮水位](r5-public-patch-review.md#2026-11-28-公告与消费者反馈检查点)
 
+#### CONF-01 随身份变化加载用户配置
+
+2026-11-29，Chrome for Testing `158.0.8127.88` 在 macOS ARM64 通过运行 `0776d2107a1f968d` 的双侧本地验收。Angular `19.2.1` 双包和全公开冻结前端共用公开 `v10.5.2` R5 Host 及专用 SQL Server 新库。两侧各自的正常业务、全上下文存储和两条退出后实发初始化请求均通过，业务观察一致。原版 Chrome 历史报告保留实发请求证据，全上下文存储仍为缺项。稳定规范已同步，六项任务已归档。适用 CI 回执在 Git 交付后按实际提交补录。[实测与复跑](r5-angular19-anonymous-bootstrap.md#conf-01-随身份变化加载用户配置) · [稳定规范](../../openspec/specs/template-maintenance-package-consumption/spec.md#requirement-固定-angular-19-模板可从匿名宿主进入租户用户列表并退出) · [归档任务](../../openspec/changes/archive/2026-11-29-validate-r5-angular19-anonymous-user-configuration/tasks.md)
+
+| 顺序 | 验收内容 | 复跑判定 |
+| --- | --- | --- |
+| 1. 确定输入 | 核对固定前端、Host 实际库、应用级主题覆盖数、`Default/admin` 种子及角色授权。 | 双包侧两包封存标记均为布尔值 `true`。按列表有效过滤条件只读确认两个关键字分别零命中及唯一命中指定 `admin`，并确定匿名宿主的主题值。 |
+| 2. 匿名启动和选租户 | 从根路径读权限与主题，用真实弹窗选 `Default`。 | 主题在响应、页面设置表和 API 均为 `"red"`。选租户前后均有 `Pages.Users` 定义、无授予；选定后租户身份与 SQL 一致。 |
+| 3. 租户登录和查询 | 从模板表单登录，从 Users 菜单进入列表，依次搜索零命中词和 `admin`。 | 新 GetAll、Session 和页面对应已授权账号。两次筛选响应分别为空及唯一命中本租户预期行，同页真实数据行从零变为一且用户名正确。 |
+| 4. 退出和结项 | 退出前确认两种认证 Cookie 均非空，再从用户列表顶部菜单退出。 | `Default` 保留，用户为空，页面权限为 `false`。同一上下文的两种 Cookie 均为空或缺失，新 GetAll 和 Session 各自均无 Bearer 或非空认证 Cookie。两侧须完整通过，并登记回归、浏览器实跑及资源收尾结果。 |
+
+各阶段的请求、页面和反例判定见[验收设计](../../openspec/changes/archive/2026-11-29-validate-r5-angular19-anonymous-user-configuration/design.md)，覆盖范围见[Angular 验收矩阵](../compatibility/angular-ecosystem.md#72-首轮验收用例)。
+
 #### 下一轮 R5 工作计划
 
 **R5 匿名判定回归 CI 已交付。** 实施提交 `a799247` 和单实现文件推送各自触发的检查均实际执行 BOOT-01、TENANT-01、LANG-01 三组共 54 项并通过。`4157b6d` 将两次运行和实施提交的 R0 完整复验回执登记在现有指南。主仓检查的两项要求和五个场景已同步，八项任务已归档。Chrome 和 SQL Server 验收继续引用相应场景的正式报告。 [R5 CI 回执及复跑](r5-angular19-anonymous-bootstrap.md#主仓-r5-匿名判定回归) · [维护基线规范](../../openspec/specs/maintenance-baseline/spec.md#requirement-主仓-ci-按组验证-r5-匿名判定) · [归档任务](../../openspec/changes/archive/2026-11-29-add-r5-anonymous-regression-ci/tasks.md)
@@ -293,7 +306,7 @@ LANG-01 的实现、测试及归档随 `bc55f69` 交付，远端 R0 完整复验
 
 **下一步续查公告和反馈。** 从 11 月 28 日的各来源水位接续上游、包公告和运行时公告，按四份消费依赖图及实际加载版本判断影响。11 月 29 日 07:42（北京时间）只读复查主仓 GitHub Issues 和评论，自反馈检查点起两项均为 0。出现影响实际组件的公告或可复现的升级、回退阻塞时优先处置，交付对应入口、影响范围和维护决定。 [公告来源、消费图及反馈水位](r5-public-patch-review.md#2026-11-28-公告与消费者反馈检查点)
 
-若固定模板仍是优先消费者，且能明确一个实际权限名、一个对客户端可见的设置及两者在 GetAll 与前端初始化后的预期读取值，CONF-01 可作为后续业务候选。现有匿名实测已核对会话和本地化。新增平台、Provider 或 Angular 版本按消费者需求另排。 [Angular 验收矩阵](../compatibility/angular-ecosystem.md#72-首轮验收用例)
+新增平台、Provider 或 Angular 版本按消费者需求另排。 [Angular 验收矩阵](../compatibility/angular-ecosystem.md#72-首轮验收用例)
 
 ### 8.3 Web Resources
 
