@@ -2,7 +2,7 @@
 
 ## Context
 
-主仓 `92d1c9e103004964b70d46cc5dfca3545e17e000` 的 `verify-r0` 使用 Python 3.12，定向入口只发现 `test_verify_r0.py`，之后执行完整 R0。主仓的匿名测试直接调用判定器，以夹具和模拟观测覆盖输入、匿名语义和对照结果。LANG-01 导入 TENANT-01 的测试夹具。三个匿名实现通过 `eng/r3_web_host.py` 和 `eng/r1_restore_inventory.py` 导入 `docs/maintenance/baseline-tools/inventory.py`，因此运行位置需要完整的主仓文件树。[R0 工作流](../../../.github/workflows/verify-r0.yml) · [R0 定向入口](../../../eng/tests/run_verify_r0_tests.py) · [共享清单导入](../../../eng/r1_restore_inventory.py)
+主仓 `92d1c9e103004964b70d46cc5dfca3545e17e000` 的 `verify-r0` 使用 Python 3.12，定向入口只发现 `test_verify_r0.py`，之后执行完整 R0。主仓的匿名测试直接调用判定器，以夹具和模拟观测覆盖输入、匿名语义和对照结果。LANG-01 导入 TENANT-01 的测试夹具。三个匿名实现通过 `eng/r3_web_host.py` 和 `eng/r1_restore_inventory.py` 导入 `docs/maintenance/baseline-tools/inventory.py`，因此运行位置需要完整的主仓文件树。[R0 工作流](../../../../.github/workflows/verify-r0.yml) · [R0 定向入口](../../../../eng/tests/run_verify_r0_tests.py) · [共享清单导入](../../../../eng/r1_restore_inventory.py)
 
 用该基线的完整 Git 导出及本机 Python 3.14.7 禁用第三方包执行旧通配命令，三组实际执行 `17/22/15`，总计 54，退出 `0`。只移走 LANG-01 测试模块后，BOOT-01 与 TENANT-01 共 39 项仍全部通过，命令仍退出 `0`。这两次记录用于确认漏组风险和对照测试数量。Python 3.12 的新入口结果须由实施验证取得。[提案](proposal.md) · [增量规范](specs/maintenance-baseline/spec.md)
 
@@ -15,7 +15,7 @@
 
 ### 范围边界
 
-- 工作流范围限于主仓 Python 判定回归。R0 继续复验其固定框架输入，固定 Angular 19.2.1 的 Chrome、Web.Host 和专用 SQL 现场验收继续按各自指南复跑。[匿名验收指南](../../../docs/maintenance/r5-angular19-anonymous-bootstrap.md) · [消费者稳定规范](../../specs/template-maintenance-package-consumption/spec.md)
+- 工作流范围限于主仓 Python 判定回归。R0 继续复验其固定框架输入，固定 Angular 19.2.1 的 Chrome、Web.Host 和专用 SQL 现场验收继续按各自指南复跑。[匿名验收指南](../../../../docs/maintenance/r5-angular19-anonymous-bootstrap.md) · [消费者稳定规范](../../../specs/template-maintenance-package-consumption/spec.md)
 - `CONF-01`、发行物、组件 gitlink、分支保护和必需检查设置均在本次计划范围之外。
 
 ## Decisions

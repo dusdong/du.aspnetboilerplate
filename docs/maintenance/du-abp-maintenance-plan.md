@@ -7,11 +7,13 @@
 > 证据范围：前两次对话中对固定源码、文档、OpenSpec、基线工具和工作流定义的只读审查。测试数字引用仓库已提交记录，本次文档整理未重新执行构建、测试、发包或修改远程仓库。\
 > 配套文档：[Du ASP.NET Boilerplate 文档组织与治理规范](du-abp-documentation-governance.md)。
 
+当前排期见[下一轮 R5 工作计划](#下一轮-r5-工作计划)。
+
 ## 1. 建议结论
 
 继续将主仓定位为**经典 ASP.NET Boilerplate 维护发行版的协调仓**。保留六个子模块、现有文档分组和 OpenSpec，以已完成的 R0 为对照，推进 R1 核心维护和 R2 独立包交付。
 
-下一个明确里程碑是：
+2026-11-24 审查时确定的首个里程碑如下。
 
 > 首批五个 `Du.Abp*` 候选包能够被干净消费者正确还原和运行；命名空间、程序集身份、内部依赖和关键行为由同一套检查验证；结论能够追溯到实际源码提交与最终包产物。
 
@@ -279,9 +281,19 @@ API 相同不能单独证明完整业务行为相同。
 
 TENANT-01 已交付至 GitHub `main` 的 `b1dd9a2`，该提交的 R0 CI 已通过。两侧匿名租户往返使用本机的 Chrome 和 SQL Server 验收证据。[TENANT-01 归档与交付核对](r5-angular19-anonymous-bootstrap.md#tenant-01-归档与交付核对)
 
-LANG-01 已完成本机双侧验收并归档。两份固定 production 前端在同一 R5 Host 上分别完成匿名宿主 `en → fr → en`，逐阶段回执、文化头和可见译文一致。两份封存 tarball 的放行及重包装输入的分侧处理均已复验。[LANG-01 实测与复跑](r5-angular19-anonymous-bootstrap.md#lang-01-匿名宿主语言切换) · [稳定规范](../../openspec/specs/template-maintenance-package-consumption/spec.md#requirement-固定-angular-19-模板可对照双包候选的匿名宿主语言切换) · [归档任务](../../openspec/changes/archive/2026-11-29-validate-r5-angular19-anonymous-language-switch/tasks.md)
+LANG-01 的实现、测试及归档随 `bc55f69` 交付，远端 R0 完整复验与证据上传成功，`92d1c9e` 补录该回执。11 月 29 日复核时，本地与 GitHub `main` 同为 `92d1c9e`。归档的一项要求、六个场景与稳定规范逐字一致，三项任务均已完成，活动变更为零。正式报告的 SHA-256 与验收指南一致，所列 13 份源码摘要均与实现提交相符。两份固定 production 前端在同一 R5 Host 上分别完成匿名宿主 `en → fr → en`，逐阶段回执、文化头和可见译文一致。两份封存 tarball 的放行及重包装输入的分侧处理均已复验。[LANG-01 实测与复跑](r5-angular19-anonymous-bootstrap.md#lang-01-匿名宿主语言切换) · [稳定规范](../../openspec/specs/template-maintenance-package-consumption/spec.md#requirement-固定-angular-19-模板可对照双包候选的匿名宿主语言切换) · [归档任务](../../openspec/changes/archive/2026-11-29-validate-r5-angular19-anonymous-language-switch/tasks.md)
 
 11 月 28 日的上游、依赖、运行时公告及消费者反馈续查已完成。按登记的水位继续查询，优先核实公告对实际加载组件的影响和存量应用的升级、回退阻塞。后续组合按具体消费者需求排期，R6 继续以可说明的消费者收益和迁移成本立项。[最新检查点及下轮水位](r5-public-patch-review.md#2026-11-28-公告与消费者反馈检查点)
+
+#### 下一轮 R5 工作计划
+
+**R5 匿名判定回归 CI 已交付。** 实施提交 `a799247` 和单实现文件推送各自触发的检查均实际执行 BOOT-01、TENANT-01、LANG-01 三组共 54 项并通过。`4157b6d` 将两次运行和实施提交的 R0 完整复验回执登记在现有指南。主仓检查的两项要求和五个场景已同步，八项任务已归档。Chrome 和 SQL Server 验收继续引用相应场景的正式报告。 [R5 CI 回执及复跑](r5-angular19-anonymous-bootstrap.md#主仓-r5-匿名判定回归) · [维护基线规范](../../openspec/specs/maintenance-baseline/spec.md#requirement-主仓-ci-按组验证-r5-匿名判定) · [归档任务](../../openspec/changes/archive/2026-11-29-add-r5-anonymous-regression-ci/tasks.md)
+
+接入前，`bc55f69` 的远端 Python 步骤只发现 `test_verify_r0.py`。本机当时复跑匿名判定 54/54、主仓 Python 全套 139/139。用 Python 3.14.7 禁用第三方包，从该提交完整导出主仓后，匿名用例仍为 54/54。只导出 `eng/` 会缺少 `docs/maintenance/baseline-tools/inventory.py`。 [R0 当期回执](r5-angular19-anonymous-bootstrap.md#lang-01-匿名宿主语言切换) · [R5 CI 归档设计](../../openspec/changes/archive/2026-11-29-add-r5-anonymous-regression-ci/design.md)
+
+**下一步续查公告和反馈。** 从 11 月 28 日的各来源水位接续上游、包公告和运行时公告，按四份消费依赖图及实际加载版本判断影响。11 月 29 日 07:42（北京时间）只读复查主仓 GitHub Issues 和评论，自反馈检查点起两项均为 0。出现影响实际组件的公告或可复现的升级、回退阻塞时优先处置，交付对应入口、影响范围和维护决定。 [公告来源、消费图及反馈水位](r5-public-patch-review.md#2026-11-28-公告与消费者反馈检查点)
+
+若固定模板仍是优先消费者，且能明确一个实际权限名、一个对客户端可见的设置及两者在 GetAll 与前端初始化后的预期读取值，CONF-01 可作为后续业务候选。现有匿名实测已核对会话和本地化。新增平台、Provider 或 Angular 版本按消费者需求另排。 [Angular 验收矩阵](../compatibility/angular-ecosystem.md#72-首轮验收用例)
 
 ### 8.3 Web Resources
 

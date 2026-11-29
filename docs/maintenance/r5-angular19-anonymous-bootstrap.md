@@ -145,7 +145,7 @@ python -B eng/r5_angular_anonymous_language_switch.py \
 
 ## 主仓 R5 匿名判定回归
 
-2026-11-29，GitHub Actions 在完整主仓检出上使用标准库 Python `3.12.10` 执行 `verify-r5-anonymous`。两次自动运行都退出 `0`，检查结论均为 `success`。
+2026-11-29，GitHub Actions 在完整主仓检出上使用标准库 Python `3.12.10` 执行 `verify-r5-anonymous`。两次自动运行都退出 `0`，检查结论均为 `success`。 [维护基线规范](../../openspec/specs/maintenance-baseline/spec.md#requirement-主仓-ci-按组验证-r5-匿名判定) · [归档任务](../../openspec/changes/archive/2026-11-29-add-r5-anonymous-regression-ci/tasks.md)
 
 - **main 实施**。推送事件为 `push`，分支为 `refs/heads/main`，`before` 为 `92d1c9e103004964b70d46cc5dfca3545e17e000`。`after`、运行的 `head_sha` 和日志的实际检出均为 `a7992472f60f3d54e9b63726ae285497a9436a48`。 [实施提交](https://github.com/dusdong/du.aspnetboilerplate/commit/a7992472f60f3d54e9b63726ae285497a9436a48) · [R5 运行](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46208631386) · [作业日志](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46208631386/job/141177035685)
 - **单文件自动触发**。向已存在的 `refs/heads/codex/r5-anonymous-ci-evidence-9ba99c4d847f` 第二次推送，事件为 `push`。`before` 为 `a7992472f60f3d54e9b63726ae285497a9436a48`。`after`、运行的 `head_sha` 和日志的实际检出均为 `9ba99c4d847f8260e773b41d1dedece4553b4a9d`。两提交间唯一变更为 `eng/r5_angular_anonymous_language_switch.py` 的注释。取证提交未进入 `main`，取证分支已清理并回读确认。 [单文件提交](https://github.com/dusdong/du.aspnetboilerplate/commit/9ba99c4d847f8260e773b41d1dedece4553b4a9d) · [R5 运行](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46208770214) · [作业日志](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46208770214/job/141177485583)

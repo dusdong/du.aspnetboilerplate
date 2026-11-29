@@ -2,7 +2,7 @@
 
 ## abp-ng2-module、abp-web-resources 与 module-zero-core-template
 
-## 当前状态（2026-11-28）
+## 当前状态（2026-11-29）
 
 - 适配器与免费启动模板已接入主仓。主仓 `8dcdca6f5aaa892225bcef74846eefce24f4f0d0` 固定的适配器源码声明 `13.0.0`、Angular peer `^21.0.0`。固定模板声明 Angular `^19.2.1`、适配器 `12.1.0` 和资源包 `^6.1.0`。已为模板选定适配器 `12.1.0` 的独立参考提交，其 peer 为 `^19.1.7`。[组件参考与模板依赖](../maintenance/release-baseline.json) · [gitlink 核对方法](../README.md#子模块分工)
 - 固定免费模板已在 macOS ARM64 从空缓存安装公开 `abp-ng2-module 12.1.0` 和 `abp-web-resources 6.1.0`，并以 Angular `19.2.1` 重建冻结 production 前端。公开 R4 和 R5 的浏览器角色编辑另有同一冻结前端下的实测记录。[公开冷构建](../maintenance/r5-public-angular-rebuild.md#实测结果) · [角色编辑实测](../maintenance/r5-angular-user-role-edit.md)
@@ -10,6 +10,8 @@
 - 独立资源包试验从框架 Git 原字节制成 `abp-web-resources 6.1.0`，同一模板沿用公开适配器 `12.1.0`。macOS ARM64 冻结安装、Angular `19.2.1` production 新构建、两个声明和静态资源的消费已通过。Chrome 实收全局脚本并运行 `formatString`，两个 SignalR 资产 URL 返回 HTTP 200 且原字节逐项匹配候选。验收要求已同步，六项任务已归档。[Web Resources 实测与复跑](../maintenance/r5-angular19-web-resources-plan.md#实测结果) · [稳定规范](../../openspec/specs/template-maintenance-package-consumption/spec.md#requirement-固定-angular-19-模板可验收从经典框架-git-制成的资源包) · [归档任务](../../openspec/changes/archive/2026-11-28-validate-r5-angular19-web-resources/tasks.md)
 - 两份本地候选在固定 Angular `19.2.1` 模板同时通过 macOS ARM64 冻结实装和 production 构建。同阶段与仅换资源的 1193 个浏览器产物逐字节一致。本轮最小页复跑获得三个 HTTP 200、匹配正文及精确 `formatString` 返回。验收要求已同步到稳定规范，六项任务已归档。[双包实测与复跑](../maintenance/r5-angular19-package-pair.md) · [稳定规范](../../openspec/specs/template-maintenance-package-consumption/spec.md#requirement-固定-angular-19-模板可同时验收两份本地-npm-候选) · [归档任务](../../openspec/changes/archive/2026-11-28-validate-r5-angular19-package-pair/tasks.md)
 - BOOT-01 匿名首次访问及相关初始化已通过本机双侧对照。双包和全公开冻结前端分别在同一 R5 Host 上从根路径到达匿名登录表单。[实测和复跑](../maintenance/r5-angular19-anonymous-bootstrap.md) · [稳定规范](../../openspec/specs/template-maintenance-package-consumption/spec.md#requirement-固定-angular-19-模板可对照双包候选的匿名首次启动) · [归档任务](../../openspec/changes/archive/2026-11-28-validate-r5-angular19-anonymous-bootstrap/tasks.md)
+- TENANT-01 已在两侧验证匿名宿主与 `Default` 往返。LANG-01 已在相同固定组合验证 `en → fr → en`，法语阶段登录标题、按钮和 GetAll 译文一致，返回英语时读到显式 `en` Cookie。两项均已归档并交付。[租户切换](../maintenance/r5-angular19-anonymous-bootstrap.md#tenant-01-匿名租户切换) · [语言切换](../maintenance/r5-angular19-anonymous-bootstrap.md#lang-01-匿名宿主语言切换)
+- BOOT-01、TENANT-01、LANG-01 的证据判定已接入主仓的 `verify-r5-anonymous`。实施与单实现文件触发各执行 54 项并通过。浏览器和数据库的实测适用范围见各场景的报告。 [R5 CI 回执及复跑](../maintenance/r5-angular19-anonymous-bootstrap.md#主仓-r5-匿名判定回归) · [维护基线规范](../../openspec/specs/maintenance-baseline/spec.md#requirement-主仓-ci-按组验证-r5-匿名判定)
 
 ### Web Resources 分发维护登记
 
@@ -427,7 +429,7 @@ TENANT-01 已在本机通过匿名租户切换实测。两种固定 production �
 - 资源文件及加载顺序。
 - 构建输出与包依赖。
 
-源码检查可以提出风险和用例，但不能替代运行结果。本指南没有执行上述矩阵，也没有认定任何候选已满足生产要求。
+固定组合的双侧实测已覆盖 BOOT-01、TENANT-01 匿名租户往返和 LANG-01 匿名宿主英法切换。各项适用范围以对应报告的前端、后端、平台和操作路径为准。
 
 
 ## 八、仓库组织、包名与依赖管理
@@ -529,7 +531,9 @@ Windows、Linux、macOS 原生支持要由自己的构建和运行记录证明�
 
 本维护范围不自动包含 SSR、Native AOT、全部浏览器、所有 Angular 大版本或所有历史后端组合。
 
-## 十一、下一轮可直接使用的工作清单
+## 十一、接入其他消费项目时的工作清单
+
+维护者可按下面的清单登记新消费者。固定免费模板已有的证据见[当前状态](#当前状态2026-11-29)，主仓当期排期见[下一轮 R5 工作计划](../maintenance/du-abp-maintenance-plan.md#下一轮-r5-工作计划)。
 
 ### 优先级一：建立证据与版本组合
 
@@ -555,7 +559,7 @@ Windows、Linux、macOS 原生支持要由自己的构建和运行记录证明�
 - [ ] 完成一个真实业务应用的回归。
 - [ ] 形成预发布包、支持矩阵、已知限制与回退记录。
 
-这些清单均为待办，不表示本报告已经执行。当前交付是公开源码调研及维护方案；没有替换项目依赖、修改远程仓库或发布任何包。
+各项目按自己的包图、平台和实测结果填写清单，并关联相应的验收记录。
 
 ---
 
