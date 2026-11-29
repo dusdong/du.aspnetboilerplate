@@ -9,10 +9,10 @@
 ## 2. GitHub Actions 接入与远端取证
 
 - [x] 2.1 新增 `.github/workflows/verify-r5-anonymous.yml`，核对 `verify-r5-anonymous` 作业从触发提交的完整主仓检出以 Python 3.12 运行 1.1 的同一命令，失败原样传播，分组日志及摘要可见。检查 `main` 与取证分支共用的 `push.paths` 命中三份实现、三组测试及夹具、共享与传递依赖（包括 `docs/maintenance/baseline-tools/inventory.py`）、CI 入口和工作流自身。核对 R0 的工作流与定向入口差异为空。
-- [ ] 2.2 实施进入 GitHub `main` 后，按准确实施 SHA 回读 R5 检查实际名称、运行链接、Python 版本、三个组的完整计数、退出状态和运行结论，确认日志检出的 SHA 与实施 SHA 一致。
-- [ ] 2.3 优先核对已有的单实现脚本 `push`。无合格事件时，在原工作树按设计使用独立临时索引和 Git 对象，获授权后通过临时远端分支的第二次推送补做取证。记录 `push` 事件、分支、`before`、`after`、唯一文件差异、`head_sha` 和实际检出 SHA、R5 运行链接及三组结果。补做探针时确认探针提交未进入 `main`，保存回执后清理本轮自建的临时索引及远端取证分支。
+- [x] 2.2 实施进入 GitHub `main` 后，按准确实施 SHA 回读 R5 检查实际名称、运行链接、Python 版本、三个组的完整计数、退出状态和运行结论，确认日志检出的 SHA 与实施 SHA 一致。
+- [x] 2.3 优先核对已有的单实现脚本 `push`。无合格事件时，在原工作树按设计使用独立临时索引和 Git 对象，获授权后通过临时远端分支的第二次推送补做取证。记录 `push` 事件、分支、`before`、`after`、唯一文件差异、`head_sha` 和实际检出 SHA、R5 运行链接及三组结果。补做探针时确认探针提交未进入 `main`，保存回执后清理本轮自建的临时索引及远端取证分支。
 
 ## 3. 证据登记与集成核对
 
-- [ ] 3.1 在现有匿名验收指南登记 `main` 实施和单文件触发证据各自的完整 SHA、检查名、运行链接、按组发现／实际执行／失败／错误／跳过计数、退出状态与结论。保留 R0 基线和三项 Chrome / SQL Server 实测证据入口，核对链接与记录的证据身份。
-- [ ] 3.2 用 `openspec-cn validate add-r5-anonymous-regression-ci --strict --no-interactive`、`openspec-cn validate --all --strict --no-interactive` 和 Git 差异检查复核集成，核对只存在计划范围内的变更，登记实际命令、环境、运行和证据终态。
+- [x] 3.1 在现有匿名验收指南登记 `main` 实施和单文件触发证据各自的完整 SHA、检查名、运行链接、按组发现／实际执行／失败／错误／跳过计数、退出状态与结论。保留 R0 基线和三项 Chrome / SQL Server 实测证据入口，核对链接与记录的证据身份。
+- [x] 3.2 用 `openspec-cn validate add-r5-anonymous-regression-ci --strict --no-interactive`、`openspec-cn validate --all --strict --no-interactive` 和 Git 差异检查复核集成，核对只存在计划范围内的变更，登记实际命令、环境、运行和证据终态。

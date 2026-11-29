@@ -142,3 +142,25 @@ python -B eng/r5_angular_anonymous_language_switch.py \
 2026-11-29，LANG-01 已交付至 GitHub `main` 的 `bc55f69ea31dc30fea646cca5e6600e908e11824`。该提交推送触发的 `verify-r0` 完成了 R0 Python 定向验证、完整基线复验及证据上传，其中 Python 步骤只运行 `test_verify_r0.py`。本节的 LANG-01 双侧 Chrome、SQL Server 和匿名入口定向回归结果来自本地验收。[GitHub 交付提交](https://github.com/dusdong/du.aspnetboilerplate/commit/bc55f69ea31dc30fea646cca5e6600e908e11824) · [GitHub Actions 回执](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46201942464)
 
 实测到返回英语的匿名空登录页为止。登录提交、已鉴权语言设置、租户语言配置、其他文化或平台与发行属于各自验收范围。
+
+## 主仓 R5 匿名判定回归
+
+2026-11-29，GitHub Actions 在完整主仓检出上使用标准库 Python `3.12.10` 执行 `verify-r5-anonymous`。两次自动运行都退出 `0`，检查结论均为 `success`。
+
+- **main 实施**。推送事件为 `push`，分支为 `refs/heads/main`，`before` 为 `92d1c9e103004964b70d46cc5dfca3545e17e000`。`after`、运行的 `head_sha` 和日志的实际检出均为 `a7992472f60f3d54e9b63726ae285497a9436a48`。 [实施提交](https://github.com/dusdong/du.aspnetboilerplate/commit/a7992472f60f3d54e9b63726ae285497a9436a48) · [R5 运行](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46208631386) · [作业日志](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46208631386/job/141177035685)
+- **单文件自动触发**。向已存在的 `refs/heads/codex/r5-anonymous-ci-evidence-9ba99c4d847f` 第二次推送，事件为 `push`。`before` 为 `a7992472f60f3d54e9b63726ae285497a9436a48`。`after`、运行的 `head_sha` 和日志的实际检出均为 `9ba99c4d847f8260e773b41d1dedece4553b4a9d`。两提交间唯一变更为 `eng/r5_angular_anonymous_language_switch.py` 的注释。取证提交未进入 `main`，取证分支已清理并回读确认。 [单文件提交](https://github.com/dusdong/du.aspnetboilerplate/commit/9ba99c4d847f8260e773b41d1dedece4553b4a9d) · [R5 运行](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46208770214) · [作业日志](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46208770214/job/141177485583)
+
+| 组 | main 实施与单文件触发各自的发现／实际执行／失败／错误／跳过 |
+| --- | --- |
+| BOOT-01 | 17 / 17 / 0 / 0 / 0 |
+| TENANT-01 | 22 / 22 / 0 / 0 / 0 |
+| LANG-01 | 15 / 15 / 0 / 0 / 0 |
+| 总计 | 54 / 54 / 0 / 0 / 0 |
+
+同一 `main` 实施提交的 `verify-r0` 成功完成 17 项 Python 定向验证、完整基线复验和证据上传。R5 检查覆盖匿名证据判定。固定 Angular 模板的 Chrome 和 SQL Server 实测分别见本页的 BOOT-01、TENANT-01 和 LANG-01 记录。 [R0 运行](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46208631303) · [BOOT-01](#浏览器实测) · [TENANT-01](#tenant-01-匿名租户切换) · [LANG-01](#lang-01-匿名宿主语言切换)
+
+从主仓根目录用 Python 3.12 复跑。 [工作流](../../.github/workflows/verify-r5-anonymous.yml) · [入口](../../eng/tests/run_verify_r5_anonymous_tests.py)
+
+```sh
+python3 -E -S -B eng/tests/run_verify_r5_anonymous_tests.py
+```
