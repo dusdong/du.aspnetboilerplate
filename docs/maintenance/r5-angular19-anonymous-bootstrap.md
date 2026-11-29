@@ -237,3 +237,16 @@ python3 -E -S -B eng/tests/run_verify_maintenance_python_tests.py
 `verify-maintenance-python` 检查每次 `main` 推送。核对运行链接与推送 SHA，确认日志中的 `after` 和 `checkout_sha` 一致，并读取同次运行的两份计数及退出状态。[工作流](../../.github/workflows/verify-maintenance-python.yml)
 
 既有 R0、R5 匿名回归和 CONF-01 的 Chrome for Testing／SQL Server 现场结果见对应回执。[CONF-01 实测](#conf-01-随身份变化加载用户配置) · [原 CONF-01 提交的 R0 与 R5 回执](#conf-01-github-ci-回执) · [R5 匿名判定](#主仓-r5-匿名判定回归)
+
+### 实施推送回执
+
+2026-11-29，`main` 的 `push` 从 `60ef3945f2210c55689fcf0d0c1609686899226c` 更新到 `c90863e8b9126ea0278f830d93a6f867f63a6162`。`verify-maintenance-python` 的 `head_sha`、实际检出 SHA 和事件 `after` 一致。作业用 Python `3.12.10` 执行，整体退出 `0`，结论为 `success`。[GitHub Actions 运行](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46226582742) · [作业日志](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46226582742/job/141232895789)
+
+| 范围 | 发现 | 实际执行 | 失败 | 错误 | 跳过 | 退出状态 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| CONF-01 | 49 | 49 | 0 | 0 | 0 | 0 |
+| FULL | 201 | 201 | 0 | 0 | 0 | 0 |
+
+同一交付树在 macOS ARM64 的无子模块干净浅克隆中，以 Python `3.12.14` 实际执行 CONF-01 49 项与全套 201 项，两项和整体验证均退出 `0`。
+
+同次推送的 `verify-r0` 通过 17 项 Python 定向、完整基线复验及证据上传，产物为 `verify-r0-1`（ID `15296003847`）。`verify-r5-anonymous` 实际执行 BOOT-01 17 项、TENANT-01 22 项、LANG-01 15 项，合计 54 项通过，退出 `0`。CONF-01 的 Chrome for Testing 与 SQL Server 双侧结果见正式实测。[R0 运行](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46226582696) · [R5 匿名运行](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46226582724) · [CONF-01 实测](#conf-01-随身份变化加载用户配置)
