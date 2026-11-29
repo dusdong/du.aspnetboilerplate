@@ -33,6 +33,8 @@ CONF-01 已在 macOS ARM64 的 Chrome for Testing `158.0.8127.88` 通过双侧�
 
 主仓维护工具 Python 回归已接入每次 `main` 推送。实施及仅更新回执文档的两次检查均通过 CONF-01 49 项和全套 201 项，四项任务已归档。[回执与复跑](docs/maintenance/r5-angular19-anonymous-bootstrap.md#主仓维护工具-python-回归) · [维护基线规范](openspec/specs/maintenance-baseline/spec.md#requirement-主仓持续验证-conf-01-定向及维护工具-python-全套) · [归档任务](openspec/changes/archive/2026-11-29-add-maintenance-python-regression-ci/tasks.md)
 
+PROXY-01 已在 macOS ARM64 完成本地双侧验收。[PROXY-01 实测与复跑](docs/maintenance/r5-angular19-service-proxies.md)
+
 R5 首轮维护审查已在 `4d051e8` 归档。存量 `net9.0` 应用迁往 `net10.0` 的指引已交付，迁移与增量审查变更已归档。增量审查记录了六条上游分支、依赖公告与两套共享运行时的续查结果。[存量迁移指引](docs/maintenance/r5-r4-net10-migration.md) · [增量审查](docs/maintenance/r5-runtime-migration-review.md) · [迁移与审查归档](openspec/changes/archive/2026-11-26-review-r5-runtime-migration-readiness/)
 
 集合映射补丁的 7 项本地验收已完成，变更已归档。三个冻结候选与十个 R4 公开包通过固定模板的 `net10.0` 新库安装、`net9.0` 至 `net10.0` 同库接续。固定 `net10.0` 的公开 R4、候选、公开 R4 三阶段均读到首阶段通过应用写入的同一租户用户。公开发行设有独立交接条件。[固定模板结果与复跑](docs/maintenance/r5-automapper-template.md) · [三包冻结与独立消费](openspec/changes/archive/2026-11-26-fix-r5-automapper-collection-context/three-package-validation.md)

@@ -536,11 +536,12 @@ SELECT name FROM sys.databases WHERE database_id > 4 ORDER BY name
         static = side.root / "api-only.staticwebassets.runtime.json"
         write_json(static, {"ContentRoots": [], "Root": {"Children": {}}})
         shared["hostStaticAssets"] = artifact(static, side.root)
-        origins = [f"http://127.0.0.1:{self.frontends[label]}" for label in LABELS]
+        origins = [f"http://127.0.0.1:{port}" for port in self.frontends.values()]
         with side.host_process(self.args.host_port, origins[0], ",".join(origins),
                                ASPNETCORE_STATICWEBASSETS=str(static)):
             self.owned_ports.append(self.args.host_port)
             self.verify_host_database(side, shared)
+            sources = self.sources_for_host(side, sources)
             with sync_playwright() as driver:
                 browser = driver.chromium.launch(**self.browser_launch_options())
                 try:
@@ -571,6 +572,9 @@ SELECT name FROM sys.databases WHERE database_id > 4 ORDER BY name
             require(shared["finalIdentity"] == side.identity, "浏览器运行后共享库身份改变")
             shared["databaseAfterBrowser"] = self.database_state(side)
             require(shared["databaseAfterBrowser"] == shared["databaseBeforeBrowser"], "浏览器运行后共享库状态改变")
+
+    def sources_for_host(self, side, sources):
+        return sources
 
     def browser_launch_options(self):
         return {"executable_path": str(self.args.chrome), "headless": True}

@@ -411,7 +411,7 @@ src/assets/abp-web-resources/abp.freeze-ui.js
 | ERROR-01 | 普通与 Blob JSON 错误 | 错误可以被业务处理；提示、重定向和传播符合约定 |
 | UI-01 | 消息、确认和加载状态 | 模板本地适配脚本与资源包协同，操作可以正常结束 |
 | REALTIME-01 | 已启用的实时连接 | 认证、重连及对应租户上下文符合应用约定 |
-| PROXY-01 | 生成并消费服务代理 | 生成结果可编译，关键接口可调用 |
+| PROXY-01 | 生成并消费服务代理 | 2026-11-29，macOS ARM64 本地双侧通过。NSwag `14.2.0` 从公开 R5 Host 的当轮 Swagger 生成与 Git 原版字节一致的代理。两侧独立重建，在 Chrome 逐次核对实收脚本、SQL 唯一用户、HTTP、数据行和可见分页器总数 `0`、`1`。[实测与复跑](../maintenance/r5-angular19-service-proxies.md) · [验收任务](../../openspec/changes/validate-r5-angular19-regenerated-service-proxies/tasks.md) |
 | PACK-01 | 从待发行包重建应用 | 与验收源码和文件清单一致，无旧资源覆盖 |
 | OS-01 | 计划支持的原生环境 | 构建和部署结果有明确记录，不把平台能力当作实测结论 |
 
