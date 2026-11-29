@@ -2,7 +2,7 @@
 
 ## Why
 
-ERROR-01 在模板 `2e953687` 的全公开和封存双包前端复现同一个页面缺陷。关闭重名提示后，原表单保留且有效，保存和取消仍禁用，直到用户修改用户名。操作者应在关闭提示后即可继续处理原表单。[旧输入实测](../../../docs/maintenance/r5-angular19-user-dialog-lifecycle.md#error-01-重名后的表单恢复)
+ERROR-01 在模板 `2e953687` 的全公开和封存双包前端复现同一个页面缺陷。关闭重名提示后，原表单保留且有效，保存和取消仍禁用，直到用户修改用户名。操作者应在关闭提示后即可继续处理原表单。[旧输入实测](../../../../docs/maintenance/r5-angular19-user-dialog-lifecycle.md#error-01-重名后的表单恢复)
 
 ## What Changes
 
@@ -15,7 +15,7 @@ ERROR-01 在模板 `2e953687` 的全公开和封存双包前端复现同一个�
 
 ### Modified Capabilities
 
-- `template-maintenance-package-consumption` 为创建用户页脚修复登记新候选来源与正式验收归属，引用现行 ERROR-01 判定标准。[原 ERROR-01 验收要求](../validate-r5-angular19-user-error-recovery/specs/template-maintenance-package-consumption/spec.md)
+- `template-maintenance-package-consumption` 为创建用户页脚修复登记新候选来源与正式验收归属，引用现行 ERROR-01 判定标准。[原 ERROR-01 验收要求](../../validate-r5-angular19-user-error-recovery/specs/template-maintenance-package-consumption/spec.md)
 
 ## Impact
 

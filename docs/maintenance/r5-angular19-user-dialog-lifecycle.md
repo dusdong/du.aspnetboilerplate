@@ -110,7 +110,7 @@ python -B eng/r5_angular_user_error_recovery.py replay-fixture \
 
 ## ERROR-01 模板修复候选
 
-模板修复提交 `c09eac5b86c7a7a75d9e731575161e2371c078bf` 已推送到模板子仓 `master`，其 Git 树为正式验收的 `fd0ee609164da2e797dd2fb6bba0bdf0b2b39c03`。相对原 `2e953687` 只改创建弹窗的一个 TypeScript 文件。[模板修复提交](https://github.com/dusdong/module-zero-core-template/commit/c09eac5b86c7a7a75d9e731575161e2371c078bf)请求失败时，组件在清除 `saving` 后用已有的 `ChangeDetectorRef.detectChanges()` 更新原表单。两侧用此树重新冻结安装并构建 production。每侧完整核对 164 个 Angular 构建输入文件及 1193 个 production 文件，核对该侧锁、两个实装 npm 包、同次 stats 及 Chrome 实收的修复组件懒加载脚本。[修复设计](../../openspec/changes/fix-r5-angular19-create-user-error-footer/design.md)
+模板修复提交 `c09eac5b86c7a7a75d9e731575161e2371c078bf` 已推送到模板子仓 `master`，其 Git 树为正式验收的 `fd0ee609164da2e797dd2fb6bba0bdf0b2b39c03`。相对原 `2e953687` 只改创建弹窗的一个 TypeScript 文件。[模板修复提交](https://github.com/dusdong/module-zero-core-template/commit/c09eac5b86c7a7a75d9e731575161e2371c078bf)请求失败时，组件在清除 `saving` 后用已有的 `ChangeDetectorRef.detectChanges()` 更新原表单。两侧用此树重新冻结安装并构建 production。每侧完整核对 164 个 Angular 构建输入文件及 1193 个 production 文件，核对该侧锁、两个实装 npm 包、同次 stats 及 Chrome 实收的修复组件懒加载脚本。[修复设计](../../openspec/changes/archive/2026-11-29-fix-r5-angular19-create-user-error-footer/design.md)
 
 新候选的两份前端在 macOS ARM64 Chrome 共用公开 R5 Host 和专用 SQL 新库，两侧 ERROR-01 页面和夹具均通过。关闭重名错误后，首次独立就绪采样即见 Save 和 Cancel 可用，发生于更改用户名之前。原文档、原表单节点与全部输入保留。三次真实 Create POST 依次为 200、500、200；冲突后全量 SQL 用户 ID 未变，重试只改 `userName` 且恰增加成功回执的新 ID。新列表请求、可见行和分页器 `Total: 1` 与该 ID 一致。两侧普通 JSON 与 Blob 的实包受控对照通过，移除拦截器的对照检出缺请求头及 Blob 缺提示。原冻结组合继续引用 [ERROR-01 原输入实测](#error-01-重名后的表单恢复)。
 
@@ -119,6 +119,18 @@ python -B eng/r5_angular_user_error_recovery.py replay-fixture \
 候选准备报告 `prepare-01/report.json` 的 SHA-256 为 `1a6905566118f22cddefa3aac788ea92f48d90c639a30708959cd6296fb0c5d0`。最终 `formal-03`（`9112a0f242b698a7`）报告的 SHA-256 为 `58702109e712f13db9ee06955ddbd98c7bd65655cb9dee8fc8294414ff6033fb`。两份报告、各侧构建回执及首次失败保存在验收机 `.git/plan-r5-angular19-user-error-recovery/template-fix/`。Host、Migrator、Chrome、各前端服务、夹具和专用 SQL 均已释放。
 
 Python 3.12 的 ERROR-01 定向回归 28 项、维护工具全套 282 项通过。模板单文件 ESLint 关闭 Prettier 规则后通过。原配置的格式化插件等待未返回，冻结安装未提供独立 Prettier。原树与修复树的 Karma 均在初始化时因 `karma.conf.js` 的 CommonJS 导出与 `type: module` 冲突，未进入用例。
+
+### GitHub 交付回执
+
+主仓实施提交 `f89c7fa6b3b3a9af28a628ae16c3afc0f96a38aa` 已推送到 `main`。该提交的模板 gitlink 为 `c09eac5b86c7a7a75d9e731575161e2371c078bf`，远端提交的树与正式验收树一致。模板仓库在该 SHA 无匹配的 push 工作流运行。[主仓实施提交](https://github.com/dusdong/du.aspnetboilerplate/commit/f89c7fa6b3b3a9af28a628ae16c3afc0f96a38aa) · [修复归档](../../openspec/changes/archive/2026-11-29-fix-r5-angular19-create-user-error-footer/tasks.md) · [稳定规范](../../openspec/specs/template-maintenance-package-consumption/spec.md#requirement-创建用户页脚修复的通过结论须归属实测模板候选)
+
+| 主仓工作流 | 实际检查 | 回执 |
+| --- | --- | --- |
+| 维护工具 Python 回归 | CONF-01 49/49，主仓全套 282/282，零失败、零错误、零跳过 | [实施运行](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46255761721) |
+| R5 匿名回归 | BOOT-01 17/17，TENANT-01 22/22，LANG-01 15/15，共 54/54 | [实施运行](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46255761792) |
+| R0 基线复验 | Python 定向 17/17，完整 R0 复验通过，上传证据 ID `15308400254` | [实施运行](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46255761702) |
+
+原冻结 ERROR-01 仍保留为 4/5 的活动变更，已完成的模板修复及新候选验收共五项，单独归档。
 
 ### 复跑修复候选
 

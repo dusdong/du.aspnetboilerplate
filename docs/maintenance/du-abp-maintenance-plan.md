@@ -324,7 +324,7 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 
 #### ERROR-01 重名后的表单恢复
 
-原冻结组合关闭重名提示后，原表单可见且有效，Save 和 Cancel 仍禁用。仅改用户名后恢复操作，重试各只新增成功回执对应的用户。模板修复提交 `c09eac5` 的全公开与封存双包重建均在更改输入前恢复页脚，完整页面与实包夹具验收通过。[原冻结实测](r5-angular19-user-dialog-lifecycle.md#error-01-重名后的表单恢复) · [修复候选实测](r5-angular19-user-dialog-lifecycle.md#error-01-模板修复候选)
+原冻结组合关闭重名提示后，原表单可见且有效，Save 和 Cancel 仍禁用。仅改用户名后恢复操作，重试各只新增成功回执对应的用户。模板修复提交 `c09eac5` 的全公开与封存双包重建均在更改输入前恢复页脚，完整页面与实包夹具验收通过。[原冻结实测](r5-angular19-user-dialog-lifecycle.md#error-01-重名后的表单恢复) · [修复候选实测](r5-angular19-user-dialog-lifecycle.md#error-01-模板修复候选) 修复随主仓 `f89c7fa` 交付并单独归档。原冻结验收继续保留失败结果。[交付回执](r5-angular19-user-dialog-lifecycle.md#github-交付回执) · [修复归档](../../openspec/changes/archive/2026-11-29-fix-r5-angular19-create-user-error-footer/tasks.md)
 
 #### 下一轮 R5 工作计划
 

@@ -2,7 +2,7 @@
 
 ## Context
 
-模板注册 Angular zoneless 变更检测。创建用户进入失败回调后赋值 `saving = false`，页脚依赖该字段。原正式报告的直接读数显示两按钮持续禁用，随后的用户名输入事件恢复了页脚。这与异步回调的赋值尚未反映到视图相符。组件已在异步角色查询回调中显式调用注入的 `ChangeDetectorRef.detectChanges()`。[组件实现](../../../module-zero-core-template/angular/src/app/users/create-user/create-user-dialog.component.ts) · [原报告及复跑](../../../docs/maintenance/r5-angular19-user-dialog-lifecycle.md#error-01-重名后的表单恢复)
+模板注册 Angular zoneless 变更检测。创建用户进入失败回调后赋值 `saving = false`，页脚依赖该字段。原正式报告的直接读数显示两按钮持续禁用，随后的用户名输入事件恢复了页脚。这与异步回调的赋值尚未反映到视图相符。组件已在异步角色查询回调中显式调用注入的 `ChangeDetectorRef.detectChanges()`。[组件实现](../../../../module-zero-core-template/angular/src/app/users/create-user/create-user-dialog.component.ts) · [原报告及复跑](../../../../docs/maintenance/r5-angular19-user-dialog-lifecycle.md#error-01-重名后的表单恢复)
 
 ## Goals / Non-Goals
 

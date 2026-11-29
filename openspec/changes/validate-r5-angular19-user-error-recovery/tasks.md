@@ -14,7 +14,7 @@
 
 - [x] 3.1 在 macOS ARM64 用两套冻结前端完成 Chrome、公开 R5 Host 与专用 SQL 全程实跑，分别记录两侧的页面和夹具结果、资源释放情况以及定向与全套 Python 回归。严格校验 OpenSpec，将实际通过范围或可复现偏差写入兼容矩阵和维护指南。
 
-2026-11-29 双侧完成正式执行。真实页面在关闭错误后首次独立就绪时仍禁用两个按钮，静置 750 ms 后复现。仅改用户名后两侧均按原表单完成保存、列表和 SQL 核对。两侧实包夹具及移除拦截器的对照通过，正式运行按页脚偏差退出 `1`。此处保留原冻结组合的 1.3 失败状态。新模板候选在独立修复变更中完成双侧验收。 [修复候选](../fix-r5-angular19-create-user-error-footer/tasks.md) · [验收指南](../../../docs/maintenance/r5-angular19-user-dialog-lifecycle.md#error-01-重名后的表单恢复)。
+2026-11-29 双侧完成正式执行。真实页面在关闭错误后首次独立就绪时仍禁用两个按钮，静置 750 ms 后复现。仅改用户名后两侧均按原表单完成保存、列表和 SQL 核对。两侧实包夹具及移除拦截器的对照通过，正式运行按页脚偏差退出 `1`。此处保留原冻结组合的 1.3 失败状态。新模板候选在独立修复变更中完成双侧验收。 [修复候选](../archive/2026-11-29-fix-r5-angular19-create-user-error-footer/tasks.md) · [验收指南](../../../docs/maintenance/r5-angular19-user-dialog-lifecycle.md#error-01-重名后的表单恢复)。
 
 ## Workflow follow-up
 
