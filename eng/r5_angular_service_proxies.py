@@ -194,14 +194,15 @@ class ProxyTraffic(ConfigurationTraffic):
                 row["bytes"] = len(raw)
 
 
-def browser_workflow(browser, frontend, host, files, label, evidence, seed, password):
+def browser_workflow(browser, frontend, host, files, label, evidence, seed, password, *,
+                     traffic_factory=ProxyTraffic, users_workflow=None):
     from playwright.sync_api import expect
 
     require(not browser.contexts, "本侧启动前仍存在其他 Chrome 上下文")
     with browser.new_context(**BROWSER_OPTIONS, service_workers="block") as context:
         page = context.new_page()
         page.set_default_timeout(16000)
-        traffic = ProxyTraffic(page, frontend, host, label, evidence, seed)
+        traffic = traffic_factory(page, frontend, host, label, evidence, seed)
 
         def begin(name):
             evidence["phase"] = name
@@ -283,7 +284,8 @@ def browser_workflow(browser, frontend, host, files, label, evidence, seed, pass
         expect(rows).to_have_count(len(initial_body["items"]))
         pager = page.locator("p-paginator .p-paginator-current:visible")
         keyword_input = page.locator("input[name=keyword]")
-        for name, keyword in (("empty", ZERO), ("admin", ADMIN)):
+        searches = (("empty", ZERO), ("admin", ADMIN)) if users_workflow is None else ()
+        for name, keyword in searches:
             keyword_input.fill(keyword)
             action, phase = begin(name)
             phase.update(action="Enter", input=keyword_input.input_value())
@@ -308,6 +310,8 @@ def browser_workflow(browser, frontend, host, files, label, evidence, seed, pass
                     and traffic.document() == action["loader"], "筛选操作和页面读数不属于同一 Users 主文档")
             check_search(phase, keyword, matches)
 
+        if users_workflow is not None:
+            users_workflow(traffic, phase)
         evidence["phase"] = "scripts"
         traffic.receive_scripts()
         evidence["usersLazyScripts"] = check_scripts(evidence["scripts"], files, frontend, users_action, users_request)

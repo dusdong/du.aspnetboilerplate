@@ -35,6 +35,8 @@ CONF-01 已在 macOS ARM64 的 Chrome for Testing `158.0.8127.88` 通过双侧�
 
 PROXY-01 已完成 macOS ARM64 双侧本地验收。实现提交已通过 GitHub CI，稳定规范已同步，五项任务已归档。[PROXY-01 实测与复跑](docs/maintenance/r5-angular19-service-proxies.md)
 
+UI-01 的全公开和本地双包冻结前端在 macOS ARM64 Chrome 分别通过创建、取消删除、确认删除。两侧均确认保存等待状态、英语提示、列表刷新和 SQL 软删除。[UI-01 实测与复跑](docs/maintenance/r5-angular19-user-dialog-lifecycle.md)
+
 R5 首轮维护审查已在 `4d051e8` 归档。存量 `net9.0` 应用迁往 `net10.0` 的指引已交付，迁移与增量审查变更已归档。增量审查记录了六条上游分支、依赖公告与两套共享运行时的续查结果。[存量迁移指引](docs/maintenance/r5-r4-net10-migration.md) · [增量审查](docs/maintenance/r5-runtime-migration-review.md) · [迁移与审查归档](openspec/changes/archive/2026-11-26-review-r5-runtime-migration-readiness/)
 
 集合映射补丁的 7 项本地验收已完成，变更已归档。三个冻结候选与十个 R4 公开包通过固定模板的 `net10.0` 新库安装、`net9.0` 至 `net10.0` 同库接续。固定 `net10.0` 的公开 R4、候选、公开 R4 三阶段均读到首阶段通过应用写入的同一租户用户。公开发行设有独立交接条件。[固定模板结果与复跑](docs/maintenance/r5-automapper-template.md) · [三包冻结与独立消费](openspec/changes/archive/2026-11-26-fix-r5-automapper-collection-context/three-package-validation.md)
