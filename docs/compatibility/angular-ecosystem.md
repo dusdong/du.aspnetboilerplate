@@ -408,7 +408,7 @@ src/assets/abp-web-resources/abp.freeze-ui.js
 | AUTH-02 | 多请求同时 401 | 刷新成功时请求正确恢复；失败或异常时等待请求结束且状态可恢复 |
 | TENANT-01 | 宿主、租户与切换 | 上下文及请求信息一致；不沿用错误租户状态。[匿名路径实测](../maintenance/r5-angular19-anonymous-bootstrap.md#tenant-01-匿名租户切换) |
 | LANG-01 | 切换语言并刷新页面 | Cookie、请求头、界面与后端响应按预期一致。[固定组合匿名英法往返实测](../maintenance/r5-angular19-anonymous-bootstrap.md#lang-01-匿名宿主语言切换) · [稳定规范](../../openspec/specs/template-maintenance-package-consumption/spec.md#requirement-固定-angular-19-模板可对照双包候选的匿名宿主语言切换) |
-| ERROR-01 | 普通与 Blob JSON 错误 | 错误可以被业务处理；提示、重定向和传播符合约定 |
+| ERROR-01 | 重名表单恢复及普通与 Blob JSON 错误 | macOS ARM64 Chrome 双侧复现页脚偏差。关闭提示后保留原表单，已就绪的 Save 和 Cancel 均禁用。仅改用户名后可保存且 SQL 只新增成功回执的用户。两套实包夹具通过。模板修复提交 `c09eac5` 在两个原依赖组合中独立重建，双侧关闭错误后首次就绪的 Save 和 Cancel 均可用，完整 ERROR-01 通过。 [原冻结实测](../maintenance/r5-angular19-user-dialog-lifecycle.md#error-01-重名后的表单恢复) · [修复候选实测](../maintenance/r5-angular19-user-dialog-lifecycle.md#error-01-模板修复候选) |
 | UI-01 | 用户创建、取消及确认删除 | macOS ARM64 Chrome 双侧通过。创建等待时两个页脚按钮均禁用，英语通知及确认框符合预期。每侧只发起一次创建和一次确认后的删除，列表与分页器均为 0、1、1、0，SQL 原行软删除且管理员有效。[实测与复跑](../maintenance/r5-angular19-user-dialog-lifecycle.md) |
 | REALTIME-01 | 已启用的实时连接 | 认证、重连及对应租户上下文符合应用约定 |
 | PROXY-01 | 生成并消费服务代理 | 2026-11-29，macOS ARM64 本地双侧通过。NSwag `14.2.0` 从公开 R5 Host 的当轮 Swagger 生成与 Git 原版字节一致的代理。两侧独立重建，在 Chrome 逐次核对实收脚本、SQL 唯一用户、HTTP、数据行和可见分页器总数 `0`、`1`。[实测与复跑](../maintenance/r5-angular19-service-proxies.md) · [稳定规范](../../openspec/specs/template-maintenance-package-consumption/spec.md#requirement-固定-angular-19-消费者可从公开-r5-host-重新生成并使用服务代理) · [归档任务](../../openspec/changes/archive/2026-11-29-validate-r5-angular19-regenerated-service-proxies/tasks.md) |

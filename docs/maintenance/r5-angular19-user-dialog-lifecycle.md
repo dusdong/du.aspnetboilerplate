@@ -60,3 +60,87 @@ python3 -E -S -B eng/tests/run_verify_r5_anonymous_tests.py
 python3 -E -S -B eng/tests/run_verify_maintenance_python_tests.py
 openspec-cn validate --all --strict --no-interactive
 ```
+
+## ERROR-01 重名后的表单恢复
+
+两份 Angular `19.2.1` 冻结前端各用一个独立的 macOS ARM64 Chrome for Testing `158.0.8127.88` 上下文，共用公开 `v10.5.2` Web.Host 及本轮专用 SQL Server 新库。实际会话均为该库的 `Default` 管理员。四个本轮目标在 SQL 预读中均不存在，用户名与邮箱分别互异。前端、公开 Host、封存归档和运行期脚本的摘要随报告保存。[固定输入](r5-angular19-anonymous-bootstrap.md#固定输入与共享环境) · [ERROR-01 规范](../../openspec/changes/validate-r5-angular19-user-error-recovery/specs/template-maintenance-package-consumption/spec.md)
+
+| 验收点 | 全公开冻结前端 | 本地双包冻结前端 |
+| --- | --- | --- |
+| 创建请求与错误提示 | 三次真实保存及 Create POST，依次 HTTP 200、500、200。500 回包为 ABP 重名业务失败，实际可见标题与锁定英语字典及本侧对照用户名一致。 | 同左 |
+| 关闭错误后的首次独立就绪采样 | 原文档、原节点及全部输入保留。表单可见、动画结束且有效，Save 和 Cancel 仍禁用，静置 750 ms 后仍禁用。 | 同左 |
+| 仅改用户名后的继续操作 | 两按钮变为可用。重试载荷只改 `userName`，出现新的保存成功提示。新列表响应 ID、可见用户名、全名、邮箱及分页器 `Total: 1` 与 SQL 一致。 | 同左 |
+| 该租户的完整用户 ID 集合 | 对照成功后和重名后都是 `[2, 3]`，改名成功变为 `[2, 3, 4]`。 | 对照成功后和重名后都是 `[2, 3, 4, 5]`，改名成功变为 `[2, 3, 4, 5, 6]`。 |
+| 独立受控 Angular 夹具 | JSON 和 Blob 各收到一次错误、零成功，同保留真实 HTTP 500、Content-Type 和 ABP 业务内容。JSON 对象无提示，真实 Blob 恰一次可见提示。 | 同左 |
+
+两侧处理冲突期间均无保存成功通知、重载或重定向。重试后原对照行和种子管理员仍有效。**真实页面的 ERROR-01 验收未通过。** 仅改用户名后保存证明用户能绕过暂时禁用状态，关闭错误后的首次就绪采样仍触发失败。固定模板使用 zoneless 变更检测，创建错误回调直接修改 `saving`，页脚以该字段作为禁用条件。结合输入事件后的读回，现有证据指向错误回调后的视图更新。此轮在固定原件上定位行为。[应用注册](../../module-zero-core-template/angular/src/main.ts) · [创建弹窗错误回调](../../module-zero-core-template/angular/src/app/users/create-user/create-user-dialog.component.ts) · [页脚绑定](../../module-zero-core-template/angular/src/app/users/create-user/create-user-dialog.component.html)
+
+受控夹具从各侧实际冻结实装构建，加载对应资源包的 `abp.js` 和实际适配器 FESM。两条请求由同一个注入的 Angular `HttpClient` 发出，调用方均未设置 `X-Requested-With`。受控 backend 分别观察到 `XMLHttpRequest`。撤掉拦截器注册时，两条请求均缺少该头，Blob 同时失去提示，两侧对照均复现。公开归档按原锁 SRI 核对，双包归档分别匹配封存摘要。结果覆盖该固定组合下的非认证重名回包。
+
+正式运行 `formal-06`（`9db931ec7ecf2565`）及独立复跑 `fixture-replay-01` 保存在验收机 `.git/plan-r5-angular19-user-error-recovery/implementation/`。两份 `report.json` 的 SHA-256 分别为 `9545cf8688f39eef2778e45b1dd24bccf5dc83e6ab771e55e8b60a1e09385f64`、`cfe61e4a3bfbd354d826c1ee6ae7f3e79f0b49f7979a311990c6c9041825ee5f`，进程退出码分别为 `1` 和 `0`。正式运行的 Host、Migrator、Chrome、两个前端及两个夹具服务均已退出。专用 SQL 容器已移除，卷和六个环回端口的释放均已读回。独立复跑的 Chrome 与两个夹具端口均已释放。
+
+### 复跑 ERROR-01
+
+沿用上文 UI-01 准备的 Host、公开冻结前端、双包冻结实装及浏览器。另用固定模板 `2e9536872673a7ff1986a19e798c51684d16afe5` 的 Angular 导出，在独立目录用 Node.js `22.22.0` 与 Yarn Classic `1.22.22` 安装原锁，使用 `yarn --no-default-rc install --frozen-lockfile --non-interactive --cache-folder <本轮空目录>`。将 `PUBLIC_INSTALL` 指向此处的 Angular 根目录。取锁文件中两条 `resolved` 的公开 npm tarball 原件，放入 `PUBLIC_ARCHIVES`，入口会按锁内 SRI 和实装文件校验。将 `NODE22` 指向该 Node.js 可执行文件。[公开前端准备](r5-public-angular-rebuild.md#准备和离线核验) · [双包准备](r5-angular19-package-pair.md#从普通克隆复跑)
+
+```sh
+WORK="$(mktemp -d "${TMPDIR:-/tmp}/r5-angular-error01.XXXXXXXX")"
+python -B eng/r5_angular_user_error_recovery.py \
+  --prepared "$PREPARED" --report-sha256 "$REPORT_SHA256" \
+  --public-source "$PUBLIC_SOURCE" --pair-build "$PAIR_ANGULAR" \
+  --pair-inputs "$PAIR_INPUTS" --global-reads "$PAIR_READS" \
+  --node "$NODE22" --public-install "$PUBLIC_INSTALL" --public-archives "$PUBLIC_ARCHIVES" \
+  --chrome "$CHROME" --host-port 52821 --public-port 52822 --pair-port 52823 \
+  --output "$WORK/formal"
+```
+
+入口使用本轮独占库，只放行三次预期的本轮普通用户 Create 请求。冻结 production 原件在前后各核对一次。服务副本使用既有环回 URL 配置方式。运行证据只留比较结果及必要业务字段，创建口令在内存比对。查看报告各侧的 `pageFailurePhase`、原表单与页脚记录、实发请求、SQL 及夹具结果。当前固定组合因页脚偏差退出 `1`。
+
+仅复跑两侧受控夹具时，使用已独立记录并核对的正式报告 SHA-256。该命令读取各侧真实响应的脱敏投影并重新构建两个实包夹具。
+
+```sh
+python -B eng/r5_angular_user_error_recovery.py replay-fixture \
+  --report "$WORK/formal/report.json" --report-sha256 "$FORMAL_SHA256" \
+  --node "$NODE22" --public-install "$PUBLIC_INSTALL" --public-archives "$PUBLIC_ARCHIVES" \
+  --pair-build "$PAIR_ANGULAR" --pair-inputs "$PAIR_INPUTS" --chrome "$CHROME" \
+  --output "$WORK/fixture-replay"
+```
+
+定向 Python 回归从主仓根目录执行 `python3 -E -S -B -m unittest discover -s eng/tests -p test_r5_angular_user_error_recovery.py -v`。正式浏览器入口和定向回归分别验证现场行为与证据判定。
+
+## ERROR-01 模板修复候选
+
+模板修复提交 `c09eac5b86c7a7a75d9e731575161e2371c078bf` 已推送到模板子仓 `master`，其 Git 树为正式验收的 `fd0ee609164da2e797dd2fb6bba0bdf0b2b39c03`。相对原 `2e953687` 只改创建弹窗的一个 TypeScript 文件。[模板修复提交](https://github.com/dusdong/module-zero-core-template/commit/c09eac5b86c7a7a75d9e731575161e2371c078bf)请求失败时，组件在清除 `saving` 后用已有的 `ChangeDetectorRef.detectChanges()` 更新原表单。两侧用此树重新冻结安装并构建 production。每侧完整核对 164 个 Angular 构建输入文件及 1193 个 production 文件，核对该侧锁、两个实装 npm 包、同次 stats 及 Chrome 实收的修复组件懒加载脚本。[修复设计](../../openspec/changes/fix-r5-angular19-create-user-error-footer/design.md)
+
+新候选的两份前端在 macOS ARM64 Chrome 共用公开 R5 Host 和专用 SQL 新库，两侧 ERROR-01 页面和夹具均通过。关闭重名错误后，首次独立就绪采样即见 Save 和 Cancel 可用，发生于更改用户名之前。原文档、原表单节点与全部输入保留。三次真实 Create POST 依次为 200、500、200；冲突后全量 SQL 用户 ID 未变，重试只改 `userName` 且恰增加成功回执的新 ID。新列表请求、可见行和分页器 `Total: 1` 与该 ID 一致。两侧普通 JSON 与 Blob 的实包受控对照通过，移除拦截器的对照检出缺请求头及 Blob 缺提示。原冻结组合继续引用 [ERROR-01 原输入实测](#error-01-重名后的表单恢复)。
+
+首次候选执行已在两侧观察到按钮恢复。双包侧的全部输入比较失败，旧观察入口在用户角色异步加载完成前可能取得不完整的表单快照。复跑先按实际的同侧 GetRoles 回执核对角色控件已渲染，再持有原表单及输入快照。原模板候选及两套 production 产物保持同一次构建的身份。
+
+候选准备报告 `prepare-01/report.json` 的 SHA-256 为 `1a6905566118f22cddefa3aac788ea92f48d90c639a30708959cd6296fb0c5d0`。最终 `formal-03`（`9112a0f242b698a7`）报告的 SHA-256 为 `58702109e712f13db9ee06955ddbd98c7bd65655cb9dee8fc8294414ff6033fb`。两份报告、各侧构建回执及首次失败保存在验收机 `.git/plan-r5-angular19-user-error-recovery/template-fix/`。Host、Migrator、Chrome、各前端服务、夹具和专用 SQL 均已释放。
+
+Python 3.12 的 ERROR-01 定向回归 28 项、维护工具全套 282 项通过。模板单文件 ESLint 关闭 Prettier 规则后通过。原配置的格式化插件等待未返回，冻结安装未提供独立 Prettier。原树与修复树的 Karma 均在初始化时因 `karma.conf.js` 的 CommonJS 导出与 `type: module` 冲突，未进入用例。
+
+### 复跑修复候选
+
+从本节登记的模板修复提交取得 Git 树与对应源码，并核对源码摘要。使用原 ERROR-01 的 Node、Yarn Classic、公开 R5 Host、macOS ARM64 Chrome、公开 tarball 和双包封存输入。命令中的 `PAIR_ANGULAR` 为已登记双包冻结 Angular 目录，准备入口从中读取双包生效的 `package.json` 与 `yarn.lock`。指定每次执行的空输出目录和可独占的环回端口。[上文环境与归档准备](#复跑-error-01)
+
+```sh
+WORK="$(mktemp -d "${TMPDIR:-/tmp}/r5-angular-error01-fix.XXXXXXXX")"
+python -B eng/r5_angular_user_error_candidate.py prepare \
+  --tree "$CANDIDATE_TREE" --node "$NODE22" --yarn "$YARN_CLASSIC_JS" \
+  --public-archives "$PUBLIC_ARCHIVES" --pair-baseline "$PAIR_ANGULAR" \
+  --pair-archives "$PAIR_INPUTS" --output "$WORK/prepared"
+```
+
+独立登记并核对准备报告的 SHA-256，再运行两侧正式验收。
+
+```sh
+python -B eng/r5_angular_user_error_candidate.py run \
+  --candidate-report "$WORK/prepared/report.json" \
+  --candidate-report-sha256 "$CANDIDATE_REPORT_SHA256" \
+  --prepared "$PREPARED" --report-sha256 "$REPORT_SHA256" --node "$NODE22" \
+  --chrome "$CHROME" --host-port 52831 --public-port 52832 --pair-port 52833 \
+  --output "$WORK/formal"
+```
+
+原冻结入口仍使用原固定清单及封存约束。新建的公开产物即使提供原公开清单，也会被原入口拒绝。新建的双包产物同样会被原双包入口拒绝。模板候选入口要求匹配独立登记的准备报告摘要。

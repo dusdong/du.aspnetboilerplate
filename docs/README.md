@@ -18,6 +18,7 @@
 | 用 Angular 19 双包候选和全公开前端对照匿名首次启动 | [实测与复跑](maintenance/r5-angular19-anonymous-bootstrap.md) · [稳定规范](../openspec/specs/template-maintenance-package-consumption/spec.md#requirement-固定-angular-19-模板可对照双包候选的匿名首次启动) · [归档任务](../openspec/changes/archive/2026-11-28-validate-r5-angular19-anonymous-bootstrap/tasks.md) |
 | 从公开 R5 Host 重新生成 Angular 服务代理并验证 Users | [PROXY-01 实测与复跑](maintenance/r5-angular19-service-proxies.md) · [OpenSpec 归档任务](../openspec/changes/archive/2026-11-29-validate-r5-angular19-regenerated-service-proxies/tasks.md) |
 | 对照全公开和本地双包前端的用户创建、取消及确认删除 | [UI-01 实测与复跑](maintenance/r5-angular19-user-dialog-lifecycle.md) |
+| 对照重名后的表单恢复及普通 JSON 与 Blob 错误传播 | [ERROR-01 实测与复跑](maintenance/r5-angular19-user-dialog-lifecycle.md#error-01-重名后的表单恢复) |
 | 复跑 Angular 19 固定组合的匿名宿主语言往返 | [LANG-01 实测与复跑](maintenance/r5-angular19-anonymous-bootstrap.md#lang-01-匿名宿主语言切换) · [稳定规范](../openspec/specs/template-maintenance-package-consumption/spec.md#requirement-固定-angular-19-模板可对照双包候选的匿名宿主语言切换) · [归档任务](../openspec/changes/archive/2026-11-29-validate-r5-angular19-anonymous-language-switch/tasks.md) |
 | 核对 R5 发行验收、交付和缓存处置 | [公开发行验收记录](maintenance/r5-public-release.md) · [收尾交付](maintenance/fork-roadmap.md#2026-11-27-公开发行收尾) · [52 项缓存处置](maintenance/fork-roadmap.md#本轮缓存处置) |
 | 查阅 R4 首发证据与决定制备 R5 映射补丁的依据 | [R4 归档后复核](maintenance/r4-release-candidate.md#首发归档后复核) · [R5 首轮维护审查](maintenance/r5-first-maintenance-review.md#本轮决定) |

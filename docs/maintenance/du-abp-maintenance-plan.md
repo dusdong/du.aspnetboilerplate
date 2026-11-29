@@ -322,6 +322,10 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 | 2 | 从该用户行打开删除确认框，选择取消 | 警告点名正确用户；取消后无删除请求和删除成功提示。重查仍见同一用户，`IsDeleted=0`。 |
 | 3 | 再次开框并确认 | 点击 Yes 前零次删除，点击后对本侧新 ID 恰发起一次且回执成功。成功通知可见，自动刷新后列表及分页器均为零，SQL 原行仍在且 `IsDeleted=1`。 |
 
+#### ERROR-01 重名后的表单恢复
+
+原冻结组合关闭重名提示后，原表单可见且有效，Save 和 Cancel 仍禁用。仅改用户名后恢复操作，重试各只新增成功回执对应的用户。模板修复提交 `c09eac5` 的全公开与封存双包重建均在更改输入前恢复页脚，完整页面与实包夹具验收通过。[原冻结实测](r5-angular19-user-dialog-lifecycle.md#error-01-重名后的表单恢复) · [修复候选实测](r5-angular19-user-dialog-lifecycle.md#error-01-模板修复候选)
+
 #### 下一轮 R5 工作计划
 
 **R5 匿名判定回归 CI 已交付。** 实施提交 `a799247` 和单实现文件推送各自触发的检查均实际执行 BOOT-01、TENANT-01、LANG-01 三组共 54 项并通过。`4157b6d` 将两次运行和实施提交的 R0 完整复验回执登记在现有指南。主仓检查的两项要求和五个场景已同步，八项任务已归档。Chrome 和 SQL Server 验收继续引用相应场景的正式报告。 [R5 CI 回执及复跑](r5-angular19-anonymous-bootstrap.md#主仓-r5-匿名判定回归) · [维护基线规范](../../openspec/specs/maintenance-baseline/spec.md#requirement-主仓-ci-按组验证-r5-匿名判定) · [归档任务](../../openspec/changes/archive/2026-11-29-add-r5-anonymous-regression-ci/tasks.md)
