@@ -287,7 +287,7 @@ LANG-01 的实现、测试及归档随 `bc55f69` 交付，远端 R0 完整复验
 
 #### CONF-01 随身份变化加载用户配置
 
-2026-11-29，Chrome for Testing `158.0.8127.88` 在 macOS ARM64 通过运行 `0776d2107a1f968d` 的双侧本地验收。Angular `19.2.1` 双包和全公开冻结前端共用公开 `v10.5.2` R5 Host 及专用 SQL Server 新库。两侧各自的正常业务、全上下文存储和两条退出后实发初始化请求均通过，业务观察一致。原版 Chrome 历史报告保留实发请求证据，全上下文存储仍为缺项。稳定规范已同步，六项任务已归档。适用 CI 回执在 Git 交付后按实际提交补录。[实测与复跑](r5-angular19-anonymous-bootstrap.md#conf-01-随身份变化加载用户配置) · [稳定规范](../../openspec/specs/template-maintenance-package-consumption/spec.md#requirement-固定-angular-19-模板可从匿名宿主进入租户用户列表并退出) · [归档任务](../../openspec/changes/archive/2026-11-29-validate-r5-angular19-anonymous-user-configuration/tasks.md)
+2026-11-29，Chrome for Testing `158.0.8127.88` 在 macOS ARM64 通过运行 `0776d2107a1f968d` 的双侧本地验收。Angular `19.2.1` 双包和全公开冻结前端共用公开 `v10.5.2` R5 Host 及专用 SQL Server 新库。两侧各自的正常业务、全上下文存储和两条退出后实发初始化请求均通过，业务观察一致。原版 Chrome 历史报告保留实发请求证据，全上下文存储仍为缺项。稳定规范已同步，六项任务已归档。[实测与复跑](r5-angular19-anonymous-bootstrap.md#conf-01-随身份变化加载用户配置) · [GitHub CI 回执](r5-angular19-anonymous-bootstrap.md#conf-01-github-ci-回执) · [稳定规范](../../openspec/specs/template-maintenance-package-consumption/spec.md#requirement-固定-angular-19-模板可从匿名宿主进入租户用户列表并退出) · [归档任务](../../openspec/changes/archive/2026-11-29-validate-r5-angular19-anonymous-user-configuration/tasks.md)
 
 | 顺序 | 验收内容 | 复跑判定 |
 | --- | --- | --- |

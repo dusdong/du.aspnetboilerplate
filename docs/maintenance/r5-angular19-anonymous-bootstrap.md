@@ -154,7 +154,7 @@ python -B eng/r5_angular_anonymous_language_switch.py \
 | 依次搜索零命中词和 `admin` | `conf01-no-match-74b89e231` 返回总数 `0`、空结果和零条真实数据行。随后 `admin` 返回总数 `1`、唯一用户 ID `2`，同页显示一条 `admin` 数据行。 |
 | 从 Users 页顶部菜单正常退出 | 新主文档显示空登录表单，`Default` 仍被选中，GetAll 和 Session 无用户。两处权限定义仍在，授予消失，页面权限恢复为 `false`。 |
 
-**Chrome for Testing 的 CONF-01 双侧本地补验通过。** 两侧各自的初始隐私上下文无认证 Cookie。退出前，完整清单均显示 `/` 作用路径上的 `Abp.AuthToken` 和 `enc_auth_token` 非空。退出后，全上下文清单均只剩空的 `Abp.AuthToken`。新 GetAll 和 Session 各自无 Bearer 和非空认证 Cookie，`Default` 保留，匿名权限恢复。原版 Chrome `158.0.8127.37` 历史报告的全上下文存储仍为缺项。稳定规范已同步，六项任务已归档。适用 CI 回执在 Git 交付后按实际提交补录。[稳定规范](../../openspec/specs/template-maintenance-package-consumption/spec.md#requirement-固定-angular-19-模板可从匿名宿主进入租户用户列表并退出) · [归档场景](../../openspec/changes/archive/2026-11-29-validate-r5-angular19-anonymous-user-configuration/specs/template-maintenance-package-consumption/spec.md) · [归档任务](../../openspec/changes/archive/2026-11-29-validate-r5-angular19-anonymous-user-configuration/tasks.md)
+**Chrome for Testing 的 CONF-01 双侧本地补验通过。** 两侧各自的初始隐私上下文无认证 Cookie。退出前，完整清单均显示 `/` 作用路径上的 `Abp.AuthToken` 和 `enc_auth_token` 非空。退出后，全上下文清单均只剩空的 `Abp.AuthToken`。新 GetAll 和 Session 各自无 Bearer 和非空认证 Cookie，`Default` 保留，匿名权限恢复。原版 Chrome `158.0.8127.37` 历史报告的全上下文存储仍为缺项。稳定规范已同步，六项任务已归档。[稳定规范](../../openspec/specs/template-maintenance-package-consumption/spec.md#requirement-固定-angular-19-模板可从匿名宿主进入租户用户列表并退出) · [归档场景](../../openspec/changes/archive/2026-11-29-validate-r5-angular19-anonymous-user-configuration/specs/template-maintenance-package-consumption/spec.md) · [归档任务](../../openspec/changes/archive/2026-11-29-validate-r5-angular19-anonymous-user-configuration/tasks.md)
 
 请求证据绑定打开 Users 后的正常第一方请求、退出后的新主文档和两条初始化请求。存储证据由测试浏览器在自身隐私上下文中按环回域枚举所有路径及分区，浏览器内投影为空或非空。同名同路径只要有一项非空，存储投影就为非空；实发请求逐项核对发送状态和空值状态。流程核对两侧上下文相异，各侧三份主文档隶属同一标签页及上下文。报告只存状态、作用路径和归属标识。[Chrome 请求和 Cookie 类型](https://raw.githubusercontent.com/ChromeDevTools/devtools-protocol/master/pdl/domains/Network.pdl) · [Chrome Cookie 存储接口](https://developer.chrome.com/docs/extensions/reference/api/cookies)
 
@@ -196,6 +196,10 @@ python -B eng/r5_angular_anonymous_user_configuration.py review \
 Chrome for Testing 补验报告为 `.git/plan-r5-angular19-user-configuration/implementation/test-browser-formal-final/report.json`，SHA-256 为 `b24821fce253a449b8ae82b4130d2553e814adb37ff11c99143d29d86ef5c9e2`。两侧均通过，普通业务观察一致，正式入口与只读复核均退出 `0`。两侧隐私上下文、测试浏览器、Host 和 Migrator 已关闭，专用数据库容器已移除，四个环回端口已释放。Python 定向 46/46、既有 R5 三组 54/54、全套 Python 189/189 通过。
 
 分区归并修正后的正式报告为 `.git/plan-r5-angular19-user-configuration/implementation/test-browser-formal-partitions/report.json`，SHA-256 为 `3ec6b3d0834959eb6586693848252571ad5dba2239f540d10c142feddf5c7931`。新一轮退出 `0`，双侧各自通过且业务观察一致。新旧两份 Chrome for Testing 报告均通过只读复核。同名同路径的两空、两种空与非空顺序及单侧不符合用合成数据验证。修正后定向 49/49、既有 R5 三组 54/54、全套 Python 192/192 通过。
+
+### CONF-01 GitHub CI 回执
+
+实施提交 `db01920e826b45790f2ffa211834a39bae5d40aa` 推送到 `main` 后，R0 与 R5 均通过。R0 的 Python 定向 17/17、完整基线复验与证据上传均通过，产物为 `verify-r0-1`（ID `15293554731`）。R5 用 Python `3.12.10` 实跑 BOOT-01 17 项、TENANT-01 22 项和 LANG-01 15 项，共 54 项，零失败、零错误、零跳过，退出 `0`。CONF-01 的 Chrome for Testing 和 SQL Server 双侧验收、49 项定向测试及 192 项全套 Python 结果均来自本地。[R0 运行](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46221676263) · [R5 运行](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46221676249)
 
 ## 主仓 R5 匿名判定回归
 

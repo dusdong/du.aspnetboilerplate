@@ -12,4 +12,4 @@
 - [x] 2.1 增加 CONF-01 定向 Python 回归。覆盖完整通过、适配器或资源包单独不匹配时的单侧受阻、错库或授权种子缺失、缺权限定义但函数仍为 false、主题缺失或类型错误、登录身份错配、同名错误用户行、回包正确但 DOM 仍是旧结果、借用初始请求或其他阶段和侧的回执、两侧同错。退出覆盖任一 Cookie 的前置基线缺失或为空、空值清理可接受、非空残留、任一新请求仍携带认证及过期页面证据。运行定向回归、既有 R5 匿名分组和全套 Python，各自登记实跑数量和结果。
 - [x] 2.2 在 macOS ARM64 使用 Chrome 和 SQL Server 正式实跑双侧完整路径。登记固定输入与摘要、逐阶段判定、业务查询、退出与资源收尾以及复跑命令，更新维护指南和 Angular 矩阵。逐侧标记输入受阻、已执行失败或通过。两侧完整通过且业务观测一致后严格校验、同步稳定规范并归档，按实际 Git 交付登记适用 CI 回执。
 
-本地验收使用 macOS ARM64、Chrome for Testing `158.0.8127.88` 和 SQL Server `16.0.4236.2`。运行 `0776d2107a1f968d` 的双侧正式验收及只读复核均退出 `0`，已同步一项要求和七个场景。[实测与复跑](../../../../docs/maintenance/r5-angular19-anonymous-bootstrap.md#conf-01-随身份变化加载用户配置)。适用 CI 回执在 Git 交付之后按实际提交补录。
+本地验收使用 macOS ARM64、Chrome for Testing `158.0.8127.88` 和 SQL Server `16.0.4236.2`。运行 `0776d2107a1f968d` 的双侧正式验收及只读复核均退出 `0`，已同步一项要求和七个场景。[实测与复跑](../../../../docs/maintenance/r5-angular19-anonymous-bootstrap.md#conf-01-随身份变化加载用户配置) · [GitHub CI 回执](../../../../docs/maintenance/r5-angular19-anonymous-bootstrap.md#conf-01-github-ci-回执)
