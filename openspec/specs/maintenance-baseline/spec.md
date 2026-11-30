@@ -225,7 +225,8 @@ R0 命令 SHALL 仅在所有必需步骤成功且实际证据与基线一致时�
 #### Scenario: 关键用例及同次完整套件通过
 
 - **WHEN** 维护者查看作业的成功结果
-- **THEN** 同一次运行的 Jasmine 明细 SHALL 按全名分别识别应用创建、异步创建错误后的页脚恢复、在原表单改名重试成功三个独立用例，各执行一次并通过。全部逐例状态、执行数与 Karma 汇总一致，零失败、零跳过，浏览器没有报错或断开，测试进程退出 0。新增用例也计入全套。
+- **THEN** 同一次运行中，该受测版本要求的关键用例 SHALL 按 Jasmine 全名各执行一次并通过。全部逐例状态、执行数与 Karma 汇总一致，零失败、零跳过，浏览器没有报错或断开，测试进程退出 0。新增用例也计入全套。
+- **AND** 对仅纳入创建回归的受测版本，三项关键用例为应用创建、异步创建错误后的页脚恢复和在原表单改名重试成功。
 
 #### Scenario: 测试失败或有效结果缺失
 
@@ -245,6 +246,18 @@ R0 命令 SHALL 仅在所有必需步骤成功且实际证据与基线一致时�
 
 #### Scenario: 编辑用户回归纳入公开锁组件 CI
 
-- **WHEN** 受测版本已引入编辑用户重名恢复回归，并触发同一公开锁组件 CI
+- **WHEN** 受测版本已引入编辑用户重名后改名重试回归、尚未纳入失败后取消用例，并触发同一公开锁组件 CI
 - **THEN** 判定脚本 SHALL 在原有应用创建、创建失败后的页脚恢复和创建改名重试三项之外，按 Jasmine 全名核对编辑用户重名恢复。四项须在同一次完整套件中各执行一次并通过，逐例结果须与 Karma 汇总和进程退出码一致。
 - **AND** 编辑用例缺失、重复、失败或跳过均使作业失败。后续新增的用例仍计入全套。首次接入的三例、同一 PR 撤回刷新行的反例以及恢复与合入的回执，继续按其原受测版本核对。
+
+#### Scenario: 取消用例纳入公开锁组件 CI
+
+- **WHEN** 受测版本引入编辑用户重名失败后取消的独立用例，并运行公开锁 Karma 完整套件
+- **THEN** 下列五项 SHALL 在同一次完整套件中按各自的 Jasmine 全名各执行一次并通过。
+  - `AppComponent should create the app`
+  - `CreateUserDialogComponent restores the original form footer after an asynchronous create error`
+  - `CreateUserDialogComponent saves once after correcting the user name and retrying`
+  - `EditUserDialogComponent restores the original form after a duplicate user name and saves the same user on retry`
+  - `EditUserDialogComponent cancels from the original form after a duplicate user name without saving`
+- **AND** 任一关键用例缺失、重复、跳过或失败均须使判定失败。全部用例按实际结果计入全套，逐例状态和计数须与 Karma 汇总及进程退出状态一致。
+- **AND** 历史回执 SHALL 按实际受测的输入和当时适用的三例或四例核对，包括三例接入的撤回反例、恢复与合入，以及四例接入的编辑改名重试。

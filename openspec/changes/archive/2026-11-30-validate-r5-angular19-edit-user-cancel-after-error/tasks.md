@@ -13,3 +13,7 @@
 ## 3. 跨仓复核
 
 - [x] 3.1 在验收指南登记组件和现场各自的结论；复跑主仓维护工具、严格 OpenSpec 和文档链接检查。两仓交付时核对模板实际 CI 检出、逐例结果，以及主仓提交树记录的模板 gitlink。
+
+## Workflow follow-up
+
+- 2026-11-30 归档 5/5 项任务。维护基线同步公开锁 CI 五项按全名同跑及三例、四例历史口径，模板消费规范同步取消、重开和模拟 SQL 反例三个场景。原冻结 ERROR-01 保留活动状态和 4/5 项结果。[实施与归档回执](../../../../docs/maintenance/r5-angular19-user-dialog-lifecycle.md#主仓实施与归档) · [公开锁 CI 稳定规范](../../../../openspec/specs/maintenance-baseline/spec.md#scenario-取消用例纳入公开锁组件-ci) · [取消与重开稳定规范](../../../../openspec/specs/template-maintenance-package-consumption/spec.md#requirement-编辑用户重名失败后可取消修改并重开原账号)

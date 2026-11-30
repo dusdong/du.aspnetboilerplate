@@ -313,7 +313,7 @@ python -B eng/r5_angular_edit_user_error.py run \
 
 ## 编辑用户重名后取消并重开
 
-2026-11-30 在 macOS 27.2.1 ARM64、Chrome for Testing `158.0.8127.88`、公开 R5 `v10.5.2` Web.Host 和 Migrator、SQL Server Developer `16.0.4236.2` 上完成初次现场运行与新库复验，取消入口均退出 `0`。production 与公开锁组件输入来自同一模板 Git 树 `f3b8451b1f0084c37543a810c5ac2f2ab420ff07`。公开锁实装 Angular `19.2.1`、`abp-ng2-module 12.1.0` 和 `abp-web-resources 6.1.0`。产物清单包含 1,193 个文件，Chrome 实收编辑组件所在的 `chunk-M4ES3WWD.js` 返回 HTTP 200，SHA-256 `c4f7853fd0e46e6ca64116fb073a472c901aa415aaca10db573921b1e6ace550` 与清单一致。[本轮验收任务](../../openspec/changes/validate-r5-angular19-edit-user-cancel-after-error/tasks.md)
+2026-11-30 在 macOS 27.2.1 ARM64、Chrome for Testing `158.0.8127.88`、公开 R5 `v10.5.2` Web.Host 和 Migrator、SQL Server Developer `16.0.4236.2` 上完成初次现场运行与新库复验，取消入口均退出 `0`。production 与公开锁组件输入来自同一模板 Git 树 `f3b8451b1f0084c37543a810c5ac2f2ab420ff07`。公开锁实装 Angular `19.2.1`、`abp-ng2-module 12.1.0` 和 `abp-web-resources 6.1.0`。产物清单包含 1,193 个文件，Chrome 实收编辑组件所在的 `chunk-M4ES3WWD.js` 返回 HTTP 200，SHA-256 `c4f7853fd0e46e6ca64116fb073a472c901aa415aaca10db573921b1e6ace550` 与清单一致。[归档任务](../../openspec/changes/archive/2026-11-30-validate-r5-angular19-edit-user-cancel-after-error/tasks.md) · [取消与重开稳定规范](../../openspec/specs/template-maintenance-package-consumption/spec.md#requirement-编辑用户重名失败后可取消修改并重开原账号)
 
 | 实测阶段 | 页面与 HTTP | 独立 SQL |
 | --- | --- | --- |
@@ -335,9 +335,23 @@ python -B eng/r5_angular_edit_user_error.py run \
 | [PR #3 作业](https://github.com/dusdong/module-zero-core-template/actions/runs/46349107233/job/141618251842) | `59228c27a599347002694e35c16484f194d17760` | 5/5，退出 `0` | 20/20 |
 | [`master` 作业](https://github.com/dusdong/module-zero-core-template/actions/runs/46349426683/job/141619273526) | `870828ac916c8a7e56e320777a904232f9d64aca` | 5/5，退出 `0` | 20/20 |
 
-两次作业均逐项核对五个 Jasmine 全名，零失败、零跳过，无浏览器报错或断连。PR 来源 `5eab404bdc12ebf09ff3775c6844c7f0504b1221`、PR 实际检出及合入 `master` 的 Git 树均为 `f3b8451b1f0084c37543a810c5ac2f2ab420ff07`，主仓 gitlink 固定合入提交。原始作业与 Karma 回执见验收机 `.git/r5-edit-user-cancel/delivery/`。[模板 PR](https://github.com/dusdong/module-zero-core-template/pull/3) · [模板提交](https://github.com/dusdong/module-zero-core-template/commit/870828ac916c8a7e56e320777a904232f9d64aca) · [组件复跑](https://github.com/dusdong/module-zero-core-template/blob/870828ac916c8a7e56e320777a904232f9d64aca/angular/README.md#running-unit-tests) · [公开锁 CI 增量](../../openspec/changes/validate-r5-angular19-edit-user-cancel-after-error/specs/maintenance-baseline/spec.md#scenario-取消用例纳入公开锁组件-ci)
+两次作业均逐项核对五个 Jasmine 全名，零失败、零跳过，无浏览器报错或断连。PR 来源提交为 `5eab404bdc12ebf09ff3775c6844c7f0504b1221`。PR 实际检出和合入 `master` 的 Git 树均为 `f3b8451b1f0084c37543a810c5ac2f2ab420ff07`，主仓 gitlink 固定合入提交。原始作业与 Karma 回执见验收机 `.git/r5-edit-user-cancel/delivery/`。[模板 PR](https://github.com/dusdong/module-zero-core-template/pull/3) · [模板提交](https://github.com/dusdong/module-zero-core-template/commit/870828ac916c8a7e56e320777a904232f9d64aca) · [组件复跑](https://github.com/dusdong/module-zero-core-template/blob/870828ac916c8a7e56e320777a904232f9d64aca/angular/README.md#running-unit-tests) · [公开锁 CI 稳定规范](../../openspec/specs/maintenance-baseline/spec.md#scenario-取消用例纳入公开锁组件-ci)
 
 主仓用 Python `3.12.14` 复跑相关回归 49/49，包含本入口的 18 项。维护工具入口通过 CONF-01 49/49 与全套 300/300，零失败、零错误、零跳过。运行 `python3 -E -S -B eng/tests/run_verify_maintenance_python_tests.py` 可复验维护工具全套。
+
+### 主仓实施与归档
+
+2026-11-30，主仓功能交付提交 `ed895470ba2b4e03b6294c943c2ef03941a6dbe2` 的首轮 `verify-maintenance-python` 实际执行 300 项，十项模拟用例因测试夹具在未初始化框架子模块的浅检出中读取英文词典而出错，子仓 `git show` 退出 `128`，作业退出 `1`。后续提交仅给模拟夹具提供固定英文模板，正式验收继续读取框架固定词典。[功能交付提交](https://github.com/dusdong/du.aspnetboilerplate/commit/ed895470ba2b4e03b6294c943c2ef03941a6dbe2) · [首轮维护工具作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46350007947/job/141621117404)
+
+以下推送作业实际检出实施阶段的最终提交 `6b7f04ee47f44c7d249445667359321dd634c9d7`，该提交的模板 gitlink 为 `870828ac916c8a7e56e320777a904232f9d64aca`。[最终实施提交](https://github.com/dusdong/du.aspnetboilerplate/commit/6b7f04ee47f44c7d249445667359321dd634c9d7)
+
+| 主仓检查 | 实际结果 | 退出 |
+| --- | --- | --- |
+| [`verify-maintenance-python`](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46350408703/job/141622397418) | CONF-01 49/49、全套 300/300，十项修复的模拟用例均通过 | `0` |
+| [`verify-r5-anonymous`](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46350408815/job/141622398168) | BOOT-01 17/17、TENANT-01 22/22、LANG-01 15/15，合计 54/54 | `0` |
+| [`verify-r0`](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46350408763/job/141622397886) | Python 定向 17/17。固定 R0 的三套 .NET 回归通过 1313 项，零失败，两项历史跳过 | `0` |
+
+2026-11-30 同步稳定规范并归档五项任务。公开锁组件、真实页面与 SQL 沿用上文实施阶段的原作业和正式报告。本次归档复核规范、历史制品和链接，验收源码、工作流及模板 gitlink 沿用最终实施提交。[归档任务](../../openspec/changes/archive/2026-11-30-validate-r5-angular19-edit-user-cancel-after-error/tasks.md)
 
 ### 复跑重名后取消
 

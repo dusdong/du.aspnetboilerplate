@@ -2,7 +2,7 @@
 
 ## Why
 
-编辑用户重名被拒后，上一轮验证了原弹窗可以改名重试。实跑也读到了可用的 Cancel，但操作者如果此时放弃修改，角色 B 是否会留在列表或下次打开的弹窗里，还缺少直接证据。[编辑恢复实测](../../../docs/maintenance/r5-angular19-user-dialog-lifecycle.md#编辑用户重名后的页面恢复)
+编辑用户重名被拒后，上一轮验证了原弹窗可以改名重试。实跑也读到了可用的 Cancel，但操作者如果此时放弃修改，角色 B 是否会留在列表或下次打开的弹窗里，还缺少直接证据。[编辑恢复实测](../../../../docs/maintenance/r5-angular19-user-dialog-lifecycle.md#编辑用户重名后的页面恢复)
 
 ## What Changes
 

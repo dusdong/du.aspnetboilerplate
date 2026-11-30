@@ -20,7 +20,7 @@ UI-01 已在 macOS ARM64 完成全公开和本地双包前端的双侧本地验�
 
 2026-11-30，编辑用户的重名恢复通过公开锁 Karma 四项检查及公开 R5 `v10.5.2` 的真实页面验收。重名提交失败后，原表单恢复操作并保留待保存的角色 B，专用 SQL 库仍为原名及角色 A。改名重试成功后，原用户 ID、邮箱筛选结果、重开编辑和同库 SQL 相符，角色为 B。编辑恢复是同一公开锁 CI 的第四例。主仓 `8d52043` 固定通过验收的模板 `b8deeca`，五项任务已同步规范并归档。[实测及 Git 交付](r5-angular19-user-dialog-lifecycle.md#编辑用户重名后的页面恢复) · [OpenSpec 任务](../../openspec/changes/archive/2026-11-30-validate-r5-angular19-edit-user-error-recovery/tasks.md)
 
-2026-11-30，模板 `870828a` 的 PR 和 `master` 均通过公开锁 Karma 五例。本机以相同模板树构建公开 production，真实重名更新返回 HTTP 500，页脚 Cancel 关闭原表单。重开同一用户后，详情、勾选和三次 SQL 均为原名、仅 A。[组件、现场与复跑](r5-angular19-user-dialog-lifecycle.md#编辑用户重名后取消并重开)
+2026-11-30，模板 `870828a` 的 PR 和 `master` 均通过公开锁 Karma 五例。本机以相同模板树构建公开 production，真实重名更新返回 HTTP 500，页脚 Cancel 关闭原表单。重开同一用户后，详情、勾选和三次 SQL 均为原名、仅 A。五项任务已归档。[组件、现场与复跑](r5-angular19-user-dialog-lifecycle.md#编辑用户重名后取消并重开) · [归档任务](../../openspec/changes/archive/2026-11-30-validate-r5-angular19-edit-user-cancel-after-error/tasks.md)
 
 公开版 `v10.5.2` 已在 `0d42db5` 完成收尾。2026-11-27 已按四张公开消费依赖图完成补丁后维护审查，决定为**维护包无需补丁**。存量 .NET 9 部署继续迁往受支持的 .NET 10 组合。遇到适用的上游变动、依赖变更或新服务公告时，从本次记录续查。[收尾交付](#2026-11-27-公开发行收尾) · [维护决定与行动](r5-public-patch-review.md#本轮维护决定) · [下轮检查点](r5-public-patch-review.md#2026-11-28-公告与消费者反馈检查点)
 

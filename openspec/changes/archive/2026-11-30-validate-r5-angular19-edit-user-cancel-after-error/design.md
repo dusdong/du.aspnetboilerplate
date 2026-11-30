@@ -2,11 +2,11 @@
 
 ## Context
 
-模板 `b8deeca` 的编辑页脚将 Cancel 绑定到 `bsModalRef.hide()`。成功更新时，编辑组件另外发出保存提示和 `onSave`，父列表订阅该事件并刷新。重新打开编辑框会按目标 ID 加载详情和角色目录。这些入口分别给出组件计数与真实页面的观察点。[编辑模板](../../../module-zero-core-template/angular/src/app/users/edit-user/edit-user-dialog.component.html) · [编辑组件](../../../module-zero-core-template/angular/src/app/users/edit-user/edit-user-dialog.component.ts) · [父列表](../../../module-zero-core-template/angular/src/app/users/users.component.ts)
+模板 `b8deeca` 的编辑页脚将 Cancel 绑定到 `bsModalRef.hide()`。成功更新时，编辑组件另外发出保存提示和 `onSave`，父列表订阅该事件并刷新。重新打开编辑框会按目标 ID 加载详情和角色目录。这些入口分别给出组件计数与真实页面的观察点。[编辑模板](../../../../module-zero-core-template/angular/src/app/users/edit-user/edit-user-dialog.component.html) · [编辑组件](../../../../module-zero-core-template/angular/src/app/users/edit-user/edit-user-dialog.component.ts) · [父列表](../../../../module-zero-core-template/angular/src/app/users/users.component.ts)
 
 ## Goals / Non-Goals
 
-沿用 macOS ARM64、Chrome for Testing `158.0.8127.88`、Angular `19.2.1`、公开锁中的 `abp-ng2-module 12.1.0` 与 `abp-web-resources 6.1.0`，以及公开 R5 Host、Migrator 和隔离 SQL 库。验证的操作入口是页脚 Cancel。成功重试沿用现有独立用例，封存双包和旧冻结 ERROR-01 由各自的历史报告界定。[既有环境与复跑命令](../../../docs/maintenance/r5-angular19-user-dialog-lifecycle.md#复跑编辑用户现场)
+沿用 macOS ARM64、Chrome for Testing `158.0.8127.88`、Angular `19.2.1`、公开锁中的 `abp-ng2-module 12.1.0` 与 `abp-web-resources 6.1.0`，以及公开 R5 Host、Migrator 和隔离 SQL 库。验证的操作入口是页脚 Cancel。成功重试沿用现有独立用例，封存双包和旧冻结 ERROR-01 由各自的历史报告界定。[既有环境与复跑命令](../../../../docs/maintenance/r5-angular19-user-dialog-lifecycle.md#复跑编辑用户现场)
 
 ## Decisions
 
