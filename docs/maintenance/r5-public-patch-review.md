@@ -197,3 +197,26 @@ MSRC 单条 UI 返回前端壳，MSRC API、CVE Program API、官方 CVEProject 
 | 消费者反馈 | 从 R5 公开时刻 `2026-11-27T01:31:09Z` 查主仓全部状态的新增或更新 Issues 及评论，查询结束于 `2026-11-28T15:39:39Z`，均为 0，仓库 Discussions 未启用。同时核对本仓维护计划及已登记的升级、回退记录，无新增外部反馈。已有记录仍区分原库切回与按备份恢复，切回 R4 会恢复既有集合映射限制。[主仓 Issues](https://github.com/dusdong/du.aspnetboilerplate/issues) · [维护计划](du-abp-maintenance-plan.md#82-angular-组合) · [消费者回退指南](r5-consumer-package-rollback.md) |
 
 下轮用上表的六条相同完整 SHA、三个分页终点及两页 NuGet 水位接续。GitHub 包公告从 `2026-11-28T15:39:34Z`、Microsoft 服务公告从 `2026-11-28T15:39:30Z`、消费者 Issues 与评论从 `2026-11-28T15:39:38Z` 起重叠查询。CVE-2026-56158 保留上述独立入口，官方范围可读时优先与实际加载组件对账。原始命令、UTC 水位、响应、固定图校验和区间结果保存在验证机主仓 `.git/plan-r5-angular19-language-switch/r5-checkpoint/`。
+
+## 2026-12-01 公告与消费者反馈检查点
+
+**本轮在固定 `v10.5.2` 的四个已验消费入口中，未发现需要追加维护包补丁的依据。** 北京时间 12 月 1 日 06:30:31–06:30:45 读回公开来源。四张历史还原图和两份消费报告的摘要与上轮一致。对 194 个实际包身份及版本、13 个原上游身份及基点版本重新匹配，共比较 403 条逐入口记录。实际身份均无命中，原名仍仅 `AutoMapper 14.0.0` 命中三条，继续适用公开 `Du.AutoMapper 14.0.1` 的同 DLL 回补结论。[四入口依赖清单](r5-public-patch-dependencies.tsv) · [原名命中与实际发行 DLL](#四入口包公告复核)
+
+| 来源 | 本次变化与维护决定 |
+| --- | --- |
+| 三仓上游 | 六条分支中，仅 AutoMapper `main` 从 `79d10dee` 前进至 `586532c6`。两笔提交分别改文档徽章和测试项目的 xUnit v3、测试运行器及构建命令，未改映射引擎生产源码。三仓发行、标签及仓库公告清单与前次一致。维护分支沿用当前版本。[上游两笔提交](https://github.com/LuckyPennySoftware/AutoMapper/compare/79d10deec5881a617c38e7373f354694044bf83d...586532c663fb48393f38b35664b3f446fa455c42) |
+| NuGet 与 GitHub 包公告 | NuGet 的 `base` 和 `update` 两页内容摘要均与上轮一致，`update` 时间推进至 `2026-11-30T11:35:26.8615154Z`。GitHub 增量返回 1 条已审查公告修订、4 条恶意包公告，其余分类与补查撤回的查询均为空。五条均未命中固定包图。另核对 Brotli 公告对 `Microsoft.NETCore.App.Runtime.osx-arm64` 所列区间为 `>= 6.0.0, < 6.0.3`，四入口历史加载的 `9.0.10` 和 `10.0.15` 均在该区间外。[NuGet 公告索引](https://apiprod-mscdn.azureedge.net/v3/vulnerabilities/index.json) · [Brotli 公告](https://github.com/advisories/GHSA-5v8v-66v8-mwm7) |
+| Microsoft 服务公告 | 公告仓增量为空，Runtime、ASP.NET Core、SDK、EF Core 四仓公告清单及逐条回读的 110 项既有公告均无变化。.NET 9 末版为 `9.0.23`，已结束支持。.NET 10 服务版为 `10.0.15`。保留存量 .NET 9 应用迁移安排。CVE-2026-56158 仍见于两代 7 月发行记录，单条来源仍未给出现代 .NET 的精确组件与版本范围，适用性继续待核实。[官方发行索引](https://builds.dotnet.microsoft.com/dotnet/release-metadata/releases-index.json) · [既有运行时判定](#共享运行时与-cve-2026-56158) |
+| 消费者反馈 | 从北京时间 11 月 29 日 09:20 起与上次查询重叠，查到 12 月 1 日 06:30:39。主仓新增或更新的 Issues 为 0，Issue 评论为 0，Discussions 未启用。已查渠道未报告新的升级或回退阻塞。[主仓 Issues](https://github.com/dusdong/du.aspnetboilerplate/issues) · [同库回退指南](r5-consumer-package-rollback.md) |
+
+**06:30 查询起点交接。** 上游以本次六分支终点为起点。GitHub 包公告、Microsoft 服务公告、主仓 Issues 与评论分别从 `2026-11-30T22:30:35Z`、`22:30:31Z`、`22:30:38Z` 起重叠查。出现命中时对照实际还原图与进程加载记录决定是否需补丁。
+
+验收机 `.git/r5-checkpoint-20261201/pass-01/` 保留各次读取的命令、起止时间、退出码及原始响应，`summary.json` 记录逐来源差异和固定图摘要，`match.json` 记录区间重算结果。本次使用既有消费者实测，未重启浏览器、SQL Server 或应用进程。
+
+### 07:05 增量复核
+
+12 月 1 日北京时间 07:05:28 至 07:05:51，从 06:30 的各来源起点续查。经典 ABP 的 `master`、`dev` 停在 `6c4580c5`、`21f57d28`，AutoMapper 的 `release/15.x`、`release/16.x`、`main` 停在 `c73acdd9`、`c121622b`、`586532c6`，Collection 的 `master` 停在 `5301edbc`。三仓的发行、标签及仓库公告清单一致。
+
+NuGet 两页内容摘要与 06:30 相同，GitHub 包公告六项增量查询均为空。核对原始四张还原图后重算 403 条逐入口记录，匹配结果与 06:30 逐项一致。Microsoft 公告仓无更新，四仓服务公告清单及逐项回读的 110 项既有公告均无变化。CVE-2026-56158 在现代 .NET 的精确适用范围继续待核实。主仓 Issues 和评论增量均为零。维持本日四入口的维护包决定。
+
+下轮沿用上述六条分支提交，按 UTC 从 GitHub 包公告 `2026-11-30T23:05:31Z`、Microsoft 服务公告 `2026-11-30T23:05:28Z`、主仓 Issues 与评论 `2026-11-30T23:05:33Z` 重叠查询。验收机本轮原始响应和汇总位于 `.git/r5-checkpoint-20261201/pass-02.NprnQPAa/`，区间匹配文件 `match.json` 的 SHA-256 为 `c709c28a6be754c0d955061f46fcc2fa2017aa247c786f084955b8282f025d4a`。

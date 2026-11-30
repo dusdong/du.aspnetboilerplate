@@ -283,7 +283,7 @@ TENANT-01 已交付至 GitHub `main` 的 `b1dd9a2`，该提交的 R0 CI 已通�
 
 LANG-01 的实现、测试及归档随 `bc55f69` 交付，远端 R0 完整复验与证据上传成功，`92d1c9e` 补录该回执。11 月 29 日复核时，本地与 GitHub `main` 同为 `92d1c9e`。归档的一项要求、六个场景与稳定规范逐字一致，三项任务均已完成，活动变更为零。正式报告的 SHA-256 与验收指南一致，所列 13 份源码摘要均与实现提交相符。两份固定 production 前端在同一 R5 Host 上分别完成匿名宿主 `en → fr → en`，逐阶段回执、文化头和可见译文一致。两份封存 tarball 的放行及重包装输入的分侧处理均已复验。[LANG-01 实测与复跑](r5-angular19-anonymous-bootstrap.md#lang-01-匿名宿主语言切换) · [稳定规范](../../openspec/specs/template-maintenance-package-consumption/spec.md#requirement-固定-angular-19-模板可对照双包候选的匿名宿主语言切换) · [归档任务](../../openspec/changes/archive/2026-11-29-validate-r5-angular19-anonymous-language-switch/tasks.md)
 
-11 月 28 日的上游、依赖、运行时公告及消费者反馈续查已完成。按登记的水位继续查询，优先核实公告对实际加载组件的影响和存量应用的升级、回退阻塞。后续组合按具体消费者需求排期，R6 继续以可说明的消费者收益和迁移成本立项。[最新检查点及下轮水位](r5-public-patch-review.md#2026-11-28-公告与消费者反馈检查点)
+11 月 28 日的上游、依赖、运行时公告及消费者反馈续查已完成。按登记的水位继续查询，优先核实公告对实际加载组件的影响和存量应用的升级、回退阻塞。后续组合按具体消费者需求排期，R6 继续以可说明的消费者收益和迁移成本立项。[最新检查点及下轮水位](r5-public-patch-review.md#2026-12-01-公告与消费者反馈检查点)
 
 #### CONF-01 随身份变化加载用户配置
 
@@ -350,7 +350,7 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 
 接入前，`bc55f69` 的远端 Python 步骤只发现 `test_verify_r0.py`。本机当时复跑匿名判定 54/54、主仓 Python 全套 139/139。用 Python 3.14.7 禁用第三方包，从该提交完整导出主仓后，匿名用例仍为 54/54。只导出 `eng/` 会缺少 `docs/maintenance/baseline-tools/inventory.py`。 [R0 当期回执](r5-angular19-anonymous-bootstrap.md#lang-01-匿名宿主语言切换) · [R5 CI 归档设计](../../openspec/changes/archive/2026-11-29-add-r5-anonymous-regression-ci/design.md)
 
-**下一步续查公告和反馈。** 从 11 月 28 日的各来源水位接续上游、包公告和运行时公告，按四份消费依赖图及实际加载版本判断影响。11 月 29 日 07:42（北京时间）只读复查主仓 GitHub Issues 和评论，自反馈检查点起两项均为 0。出现影响实际组件的公告或可复现的升级、回退阻塞时优先处置，交付对应入口、影响范围和维护决定。 [公告来源、消费图及反馈水位](r5-public-patch-review.md#2026-11-28-公告与消费者反馈检查点)
+**12 月 1 日 R5 续查已完成。** 06:30 核对 AutoMapper 上游的文档与测试变更。07:05 再查六条分支均无前移，四图的 403 条匹配结果相同，主仓 Issues 及评论增量均为零。后续按各来源起点续查，优先核对实际加载组件，以及消费者的升级和回退阻塞。[维护决定与下轮查询起点](r5-public-patch-review.md#0705-增量复核)
 
 新增平台、Provider 或 Angular 版本按消费者需求另排。 [Angular 验收矩阵](../compatibility/angular-ecosystem.md#72-首轮验收用例)
 

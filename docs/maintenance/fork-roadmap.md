@@ -22,7 +22,7 @@ UI-01 已在 macOS ARM64 完成全公开和本地双包前端的双侧本地验�
 
 2026-11-30，模板 `870828a` 的 PR 和 `master` 均通过公开锁 Karma 五例。本机以相同模板树构建公开 production，真实重名更新返回 HTTP 500，页脚 Cancel 关闭原表单。重开同一用户后，详情、勾选和三次 SQL 均为原名、仅 A。五项任务已归档。[组件、现场与复跑](r5-angular19-user-dialog-lifecycle.md#编辑用户重名后取消并重开) · [归档任务](../../openspec/changes/archive/2026-11-30-validate-r5-angular19-edit-user-cancel-after-error/tasks.md)
 
-公开版 `v10.5.2` 已在 `0d42db5` 完成收尾。2026-11-27 已按四张公开消费依赖图完成补丁后维护审查，决定为**维护包无需补丁**。存量 .NET 9 部署继续迁往受支持的 .NET 10 组合。遇到适用的上游变动、依赖变更或新服务公告时，从本次记录续查。[收尾交付](#2026-11-27-公开发行收尾) · [维护决定与行动](r5-public-patch-review.md#本轮维护决定) · [下轮检查点](r5-public-patch-review.md#2026-11-28-公告与消费者反馈检查点)
+公开版 `v10.5.2` 已在 `0d42db5` 完成收尾。2026-11-27 已按四张公开消费依赖图完成补丁后维护审查，决定为**维护包无需补丁**。存量 .NET 9 部署继续迁往受支持的 .NET 10 组合。遇到适用的上游变动、依赖变更或新服务公告时，从本次记录续查。[收尾交付](#2026-11-27-公开发行收尾) · [维护决定与行动](r5-public-patch-review.md#本轮维护决定) · [下轮检查点](r5-public-patch-review.md#2026-12-01-公告与消费者反馈检查点)
 
 固定模板已按消费者指南用公开输入完成 `v10.5.1 → v10.5.2 → v10.5.1` 同库回退。保存的 R4 在一次管理员新登录后分别查回两版写入的用户，替换映射 DLL 的副本在启动迁移前被拒绝。[消费者指南](r5-consumer-package-rollback.md) · [独立验收与适用范围](r5-automapper-template.md#独立消费者验收) · [公开包同库回退历史](#公开包同库回退与后续检查)
 
@@ -357,7 +357,7 @@ R4 的交接基线是已公开的 `v10.5.1`。macOS ARM64、SQL Server Developer
 | 运行环境 | .NET 9 已停止服务，迁至支持中的 .NET 10。当前两套共享框架的基线为 `10.0.15`，按官方后续服务版复查，并继续跟踪 CVE-2026-56158 原始范围。 |
 | 应用 | 按部署实测两个入口的加载版本并复核包图，结合实际配置验证集合映射与回退点。更换平台、Provider 或 Angular 产物后形成对应实测。 |
 
-[四方详细行动](r5-public-patch-review.md#本轮维护决定) · [最近一次完整续查水位](r5-public-patch-review.md#2026-11-28-公告与消费者反馈检查点)
+[四方详细行动](r5-public-patch-review.md#本轮维护决定) · [最近一次完整续查水位](r5-public-patch-review.md#2026-12-01-公告与消费者反馈检查点)
 
 审查收尾提交 `800cdbe` 已交付至 GitHub `main`。稳定规范新增一条要求和四个场景，归档任务 6/6。归档前全仓严格校验 16/16。该提交下活动变更为零，稳定规范 15/15、归档 21/21，收尾记录检查了 64 组本地链接和 38 个锚点。该提交的改动未命中 R0 推送触发路径，GitHub Actions 运行数为零。[收尾提交](https://github.com/dusdong/du.aspnetboilerplate/commit/800cdbea50fe7ed2b481f2d1303a1d0c64a3c37c) · [稳定规范](../../openspec/specs/maintenance-release-review/spec.md#requirement-跨公开补丁的审查能说明既有结论的适用范围) · [审查任务归档](../../openspec/changes/archive/2026-11-27-review-r5-public-patch-baseline/tasks.md)
 
@@ -377,7 +377,7 @@ R4 的交接基线是已公开的 `v10.5.1`。macOS ARM64、SQL Server Developer
 
 2026-11-27，收尾提交 `75ca30d` 已交付至 GitHub `main`。该提交下五项任务全部归档，稳定规范新增三个场景，活动变更为零。Python 回归 56/56，稳定规范 15/15，归档检查 22/22。归档后的 CLI 探针读到五份规划制品。同库业务结论来自此前 22/22 阶段的正式实跑。GitHub Actions 为此提交通过了 R0 基线复验。[收尾提交](https://github.com/dusdong/du.aspnetboilerplate/commit/75ca30d93ebe3855c03d85f5020d202f4e1371f9) · [R0 运行](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/45947407474) · [同库实跑与清理边界](r5-automapper-template.md#公开-r4r5-同库回退实测)
 
-**公告续查按来源变化启动。** 11 月 28 日检查点已接续前轮水位。下次分别使用[各来源最近一次完整检查的起点](r5-public-patch-review.md#2026-11-28-公告与消费者反馈检查点)。CVE-2026-56158 等待 MSRC、CVRF 或 CVE Program 提供现代 .NET 的产品、组件和版本范围，再对照四入口实际加载资产。若指向独立包，再按包图判断维护包责任。Windows .NET Framework 的文档更正单独保留。上游六条分支与四项待核实或暂缓的兼容问题按原检查点复查。[服务公告证据](r5-public-patch-review.md#共享运行时与-cve-2026-56158) · [各来源续查条件](r5-public-patch-review.md#下轮检查点与验证边界)
+**公告续查按来源变化启动。** 12 月 1 日检查点已记录 AutoMapper 上游的文档与测试变更、包公告重算结果及消费者反馈。下次分别使用[各来源最近一次完整检查的起点](r5-public-patch-review.md#2026-12-01-公告与消费者反馈检查点)。CVE-2026-56158 等待 MSRC、CVRF 或 CVE Program 提供现代 .NET 的产品、组件和版本范围，再对照四入口实际加载资产。若指向独立包，再按包图判断维护包责任。Windows .NET Framework 的文档更正单独保留。上游六条分支与四项待核实或暂缓的兼容问题按原检查点复查。[服务公告证据](r5-public-patch-review.md#共享运行时与-cve-2026-56158) · [各来源续查条件](r5-public-patch-review.md#下轮检查点与验证边界)
 
 #### 消费者指南的独立验收
 
