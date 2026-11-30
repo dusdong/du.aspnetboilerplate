@@ -43,6 +43,8 @@ Angular 模板提交 `13687f3` 恢复了标准组件测试。全公开与封存�
 
 模板 `048cb540` 的公开锁 Karma CI 首轮通过三例，主仓 `12fc963` 固定该模板。模板 `b8deeca` 增加编辑用户重名恢复作为第四例，其 CI 和公开 R5 的真实 Users 页面与 SQL 均通过，由主仓 `8d52043` 固定。两项变更已同步规范并归档。[三例 CI 交付](docs/maintenance/r5-angular19-user-dialog-lifecycle.md#主仓接入与复核) · [四例与现场验收](docs/maintenance/r5-angular19-user-dialog-lifecycle.md#编辑用户重名后的页面恢复) · [后续维护计划](docs/maintenance/du-abp-maintenance-plan.md#下一轮-r5-工作计划)
 
+2026-11-30，模板 `870828a` 的公开锁 Karma CI 通过五例。新增用例覆盖编辑重名失败后取消，公开 R5 现场从原邮箱筛选重开同一用户，详情和三次 SQL 均读到原名及仅角色 A。本轮五项任务已完成，变更仍活动。[组件和现场验收](docs/maintenance/r5-angular19-user-dialog-lifecycle.md#编辑用户重名后取消并重开) · [OpenSpec 任务](openspec/changes/validate-r5-angular19-edit-user-cancel-after-error/tasks.md)
+
 R5 首轮维护审查已在 `4d051e8` 归档。存量 `net9.0` 应用迁往 `net10.0` 的指引已交付，迁移与增量审查变更已归档。增量审查记录了六条上游分支、依赖公告与两套共享运行时的续查结果。[存量迁移指引](docs/maintenance/r5-r4-net10-migration.md) · [增量审查](docs/maintenance/r5-runtime-migration-review.md) · [迁移与审查归档](openspec/changes/archive/2026-11-26-review-r5-runtime-migration-readiness/)
 
 集合映射补丁的 7 项本地验收已完成，变更已归档。三个冻结候选与十个 R4 公开包通过固定模板的 `net10.0` 新库安装、`net9.0` 至 `net10.0` 同库接续。固定 `net10.0` 的公开 R4、候选、公开 R4 三阶段均读到首阶段通过应用写入的同一租户用户。公开发行设有独立交接条件。[固定模板结果与复跑](docs/maintenance/r5-automapper-template.md) · [三包冻结与独立消费](openspec/changes/archive/2026-11-26-fix-r5-automapper-collection-context/three-package-validation.md)

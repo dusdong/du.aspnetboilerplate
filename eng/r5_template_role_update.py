@@ -294,6 +294,8 @@ def finish(report):
 
 
 class LiveSide:
+    seed_fields = SEED_FIELDS
+
     def __init__(self, run, label, launches, record):
         self.run, self.label, self.launches, self.record = run, label, launches, record
         self.db = run.database
@@ -551,7 +553,7 @@ FROM dbo.AbpPermissions WHERE RoleId = %s AND IsGranted = 1""", (role_id,))
         require(self.roles["A"]["id"] != self.roles["B"]["id"], "A、B 角色 ID 重复")
         password = "DuA!" + secrets.token_hex(12)
         self.run.secrets.append(password)
-        evidence["create"] = self.http(APP + "User/Create", body=SEED_FIELDS | {
+        evidence["create"] = self.http(APP + "User/Create", body=self.seed_fields | {
             "roleNames": [self.roles["A"]["name"]], "password": password})[0]
         receipt = result(evidence["create"])
         self.user_id = receipt["id"]
@@ -562,7 +564,7 @@ FROM dbo.AbpPermissions WHERE RoleId = %s AND IsGranted = 1""", (role_id,))
         require(len(evidence["sql"]["users"]) == 1, "初态未找到唯一的普通用户")
         self.original_time = evidence["sql"]["users"][0]["creationTime"]
         require(time_value(self.original_time) != time_value(KEEP_TIME), "更新请求的创建时间与初态相同")
-        expected = evidence["expected"] = self.expected(SEED_FIELDS, "A")
+        expected = evidence["expected"] = self.expected(self.seed_fields, "A")
         evidence["connection"] = connection = {}
         self.bind(evidence["get"], connection, True)
         check_sql(evidence["sql"], expected, self.identity)

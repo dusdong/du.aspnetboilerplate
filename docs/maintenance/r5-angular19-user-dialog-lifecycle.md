@@ -310,3 +310,48 @@ python -B eng/r5_angular_edit_user_error.py run \
 ```
 
 组件回归按[模板公开锁测试入口](../../module-zero-core-template/angular/README.md#running-unit-tests)复跑。现场入口按模板 Git 树导出构建输入，冻结安装后逐文件核对两份公开 npm 实物。现场使用候选模板的 production 页面、真实 HTTP 响应和独立 SQL 读回。组件用例中受控响应、历史冻结创建路径与本轮编辑实测各自对应其原始回执。
+
+## 编辑用户重名后取消并重开
+
+2026-11-30 在 macOS 27.2.1 ARM64、Chrome for Testing `158.0.8127.88`、公开 R5 `v10.5.2` Web.Host 和 Migrator、SQL Server Developer `16.0.4236.2` 上完成初次现场运行与新库复验，取消入口均退出 `0`。production 与公开锁组件输入来自同一模板 Git 树 `f3b8451b1f0084c37543a810c5ac2f2ab420ff07`。公开锁实装 Angular `19.2.1`、`abp-ng2-module 12.1.0` 和 `abp-web-resources 6.1.0`。产物清单包含 1,193 个文件，Chrome 实收编辑组件所在的 `chunk-M4ES3WWD.js` 返回 HTTP 200，SHA-256 `c4f7853fd0e46e6ca64116fb073a472c901aa415aaca10db573921b1e6ace550` 与清单一致。[本轮验收任务](../../openspec/changes/validate-r5-angular19-edit-user-cancel-after-error/tasks.md)
+
+| 实测阶段 | 页面与 HTTP | 独立 SQL |
+| --- | --- | --- |
+| 打开原用户 | `ducanceltarget@example.invalid` 筛出唯一行，打开 ID `3`，表单仅 A 勾选 | 目标 ID `3` 为 `ducanceltarget`、仅 A。对照 ID `4` 为 `ducancelcontrol`，无直接角色 |
+| 重名被拒 | 本次唯一 `User/Update` PUT 提交 ID `3`、重名 `ducancelcontrol` 和仅 `DU-ROLE-B`，HTTP 500 返回同一重名提示。关闭提示后首次就绪时，原表单仍连接，保留重名且仅 B 勾选，页脚 Cancel 可用 | 取消前读回，目标和对照与初始快照一致 |
+| 取消并重开 | 保持当前输入及角色页签，直接点击一次页脚 Cancel，原表单退出。列表保留原邮箱筛选，唯一可见行仍显示 ID `3` 对应的原用户名和邮箱，从当前行触发新的 `User/Get?Id=3`。响应和新表单均为原名，角色目录中 Admin 与 B 未勾选，仅 A 勾选 | 重开后读回，目标和对照与前两次一致 |
+
+从首次打开到重开完成只出现上述一次 PUT，保存成功提示和意外写入均为零。修订后正式报告 SHA-256 为 `c4bb5dceb82888198fec5f69ab47fe70b4c3f27b2c140094bf0762e93e56b2fc`，验收机 `.git/r5-edit-user-cancel/field/confirmed/` 留存报告、浏览器实收脚本、Host 请求关联日志和独立 SQL 命令。此前正式运行的原始回执留在同级 `formal/`。Chrome、Host、Migrator、静态服务及本轮 SQL 容器均已停止，相应监听端口已释放，该容器没有卷。
+
+定向判定允许表格重绘或同一邮箱下返回同一账号的只读刷新，并检出筛选词、列表响应或当前可见行错误。额外 PUT、复用首次详情、重开仍勾选 B，以及详情和表单均为原值但最终 SQL 角色变成 B 的反例也会判失败。成功重试沿用默认入口及原账号夹具，在本次 production 上另用独立库复验，两笔 PUT 依次返回 500 和 200，产生一次保存成功提示，最终为更正后的新名、仅 B。取消现场结论限于本节记录的公开组合。历史创建场景和封存双包分别查阅各自的实跑记录。[重试现场](#编辑用户重名后的页面恢复) · [旧冻结实测](#error-01-重名后的表单恢复)
+
+
+### 组件回归与 Git 交付
+
+本机在 `b8deeca` 的生产组件上新增取消用例，首次公开锁 ChromeHeadless 即通过 5/5。完整候选再次通过 5/5，判定器通过 20/20。取消用例确认原表单保留重名和仅 B，点击前后更新调用各为一次，被拒实参为同一原 ID、重名与仅 B。一次实际页脚点击使 `hide` 计数从零到一，成功通知和保存事件均为零。模板的四处修改均为组件测试、判定器及复跑说明。
+
+| 模板检查 | 实际检出 SHA | 公开锁 ChromeHeadless | 判定器测试 |
+| --- | --- | --- | --- |
+| [PR #3 作业](https://github.com/dusdong/module-zero-core-template/actions/runs/46349107233/job/141618251842) | `59228c27a599347002694e35c16484f194d17760` | 5/5，退出 `0` | 20/20 |
+| [`master` 作业](https://github.com/dusdong/module-zero-core-template/actions/runs/46349426683/job/141619273526) | `870828ac916c8a7e56e320777a904232f9d64aca` | 5/5，退出 `0` | 20/20 |
+
+两次作业均逐项核对五个 Jasmine 全名，零失败、零跳过，无浏览器报错或断连。PR 来源 `5eab404bdc12ebf09ff3775c6844c7f0504b1221`、PR 实际检出及合入 `master` 的 Git 树均为 `f3b8451b1f0084c37543a810c5ac2f2ab420ff07`，主仓 gitlink 固定合入提交。原始作业与 Karma 回执见验收机 `.git/r5-edit-user-cancel/delivery/`。[模板 PR](https://github.com/dusdong/module-zero-core-template/pull/3) · [模板提交](https://github.com/dusdong/module-zero-core-template/commit/870828ac916c8a7e56e320777a904232f9d64aca) · [组件复跑](https://github.com/dusdong/module-zero-core-template/blob/870828ac916c8a7e56e320777a904232f9d64aca/angular/README.md#running-unit-tests) · [公开锁 CI 增量](../../openspec/changes/validate-r5-angular19-edit-user-cancel-after-error/specs/maintenance-baseline/spec.md#scenario-取消用例纳入公开锁组件-ci)
+
+主仓用 Python `3.12.14` 复跑相关回归 49/49，包含本入口的 18 项。维护工具入口通过 CONF-01 49/49 与全套 300/300，零失败、零错误、零跳过。运行 `python3 -E -S -B eng/tests/run_verify_maintenance_python_tests.py` 可复验维护工具全套。
+
+### 复跑重名后取消
+
+按[复跑编辑用户现场](#复跑编辑用户现场)准备 Chrome、Node、Yarn、Python、公开后端和两份公开 npm 归档。从包含已验收模板对象的克隆执行以下命令。先执行 `git submodule update --init -- module-zero-core-template`，由主仓 gitlink 取得模板 `master` 的已验收提交 `870828ac916c8a7e56e320777a904232f9d64aca`。先从该树构建 production，再以 `--after-error cancel` 运行取消路径，现场输出目录须独立于前端及后端准备目录。
+
+```bash
+CANCEL_TREE=f3b8451b1f0084c37543a810c5ac2f2ab420ff07
+python -B eng/r5_angular_edit_user_error.py prepare \
+  --tree "$CANCEL_TREE" --node "$NODE" --yarn "$YARN_JS" --archives "$WORK/npm" \
+  --output "$WORK/frontend-cancel"
+FRONTEND_SHA=$(shasum -a 256 "$WORK/frontend-cancel/report.json" | cut -d ' ' -f 1)
+
+python -B eng/r5_angular_edit_user_error.py run \
+  --after-error cancel --prepared "$PREPARED" --report-sha256 "$BACKEND_SHA" \
+  --candidate-report "$WORK/frontend-cancel/report.json" --candidate-report-sha256 "$FRONTEND_SHA" \
+  --chrome "$CHROME" --host-port 52981 --frontend-port 52982 --output "$WORK/cancel"
+```

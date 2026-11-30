@@ -22,6 +22,7 @@
 | 复跑免费模板的应用创建及错误后页脚恢复组件测试 | [Karma 实测与复跑](maintenance/r5-angular19-user-dialog-lifecycle.md#模板-karma-组件回归) · [OpenSpec 任务](../openspec/changes/archive/2026-11-29-restore-r5-angular19-template-karma-regression/tasks.md) |
 | 核对免费模板公开锁的 Karma CI 与改名重试 | [同一 PR 与 master 实测](maintenance/r5-angular19-user-dialog-lifecycle.md#模板-karma-ci-和改名重试) · [OpenSpec 任务](../openspec/changes/archive/2026-11-30-add-r5-template-karma-ci/tasks.md) |
 | 验证编辑用户重名后保留表单和角色，在原弹窗更新同一账号 | [组件、现场与复跑](maintenance/r5-angular19-user-dialog-lifecycle.md#编辑用户重名后的页面恢复) · [OpenSpec 任务](../openspec/changes/archive/2026-11-30-validate-r5-angular19-edit-user-error-recovery/tasks.md) |
+| 验证编辑用户重名后直接取消并从原邮箱筛选重开 | [组件、现场与复跑](maintenance/r5-angular19-user-dialog-lifecycle.md#编辑用户重名后取消并重开) · [OpenSpec 任务](../openspec/changes/validate-r5-angular19-edit-user-cancel-after-error/tasks.md) |
 | 复跑 Angular 19 固定组合的匿名宿主语言往返 | [LANG-01 实测与复跑](maintenance/r5-angular19-anonymous-bootstrap.md#lang-01-匿名宿主语言切换) · [稳定规范](../openspec/specs/template-maintenance-package-consumption/spec.md#requirement-固定-angular-19-模板可对照双包候选的匿名宿主语言切换) · [归档任务](../openspec/changes/archive/2026-11-29-validate-r5-angular19-anonymous-language-switch/tasks.md) |
 | 核对 R5 发行验收、交付和缓存处置 | [公开发行验收记录](maintenance/r5-public-release.md) · [收尾交付](maintenance/fork-roadmap.md#2026-11-27-公开发行收尾) · [52 项缓存处置](maintenance/fork-roadmap.md#本轮缓存处置) |
 | 查阅 R4 首发证据与决定制备 R5 映射补丁的依据 | [R4 归档后复核](maintenance/r4-release-candidate.md#首发归档后复核) · [R5 首轮维护审查](maintenance/r5-first-maintenance-review.md#本轮决定) |

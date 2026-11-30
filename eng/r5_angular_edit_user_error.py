@@ -42,6 +42,8 @@ CHROME = "158.0.8127.88"
 EDIT = "src/app/users/edit-user/edit-user-dialog.component.ts"
 CONTROL = fields("durecoverycontrol", "Control", "User", True)
 RETRY = "durecoveryrenamed"
+CANCEL_TARGET = fields("ducanceltarget", "Cancel", "Target", True)
+CANCEL_CONTROL = fields("ducancelcontrol", "Cancel", "Control", True)
 
 
 def template_identity(tree):
@@ -210,6 +212,64 @@ def check_sql_continuity(samples):
     require(before["tenantUsers"] == failed["tenantUsers"] == final["tenantUsers"], "租户用户 ID 或软删除状态改变")
 
 
+def check_final_state(samples, expected, identity):
+    check_sql_continuity(samples)
+    check_sql(samples["final"]["target"], expected, identity)
+
+
+def check_filtered_result(call, binding, values):
+    require(keyword_for(call["request"]["url"]) == [values["emailAddress"]], "列表筛选未保持目标邮箱")
+    payload = browser_result(call, binding, "GET")
+    check_fields(payload, {"totalCount": 1})
+    require(len(payload["items"]) == 1, "邮箱筛选响应并非唯一行")
+    row, = payload["items"]
+    check_fields(row, {"id": binding["expected"]["id"], "userName": values["userName"],
+                       "fullName": f"{values['name']} {values['surname']}", "emailAddress": values["emailAddress"]})
+    return row
+
+
+def check_cancel(life, expected, role_b, duplicate, catalog, identity):
+    calls = life["fromFirstOpen"]
+    require(len(calls["put"]) == 1, "首次打开至重开须恰有一笔 PUT")
+    failed, = calls["put"]
+    check_fields(failed["request"]["json"], {"id": expected["id"], "userName": duplicate,
+                                             "roleNames": [role_b["normalizedName"]]})
+    check_conflict(failed, life["binding"], english_message().format(duplicate))
+    require(not life["toasts"] and not life["unexpectedWrites"], "取消路径发生额外写入或保存成功提示")
+    require(len(calls["get"]) == len(calls["roles"]) == 2, "取消前后的详情及角色请求须分别独立")
+    initial, reopened = calls["get"]
+    for detail in (initial, reopened):
+        check_fields(detail["request"], {"query": {"Id": [str(expected["id"])]}})
+    require(initial["request"]["id"] != reopened["request"]["id"]
+            and reopened == life["reopen"]["get"][0], "重开须使用新发的详情请求")
+    check_user(browser_result(reopened, life["binding"], "GET"), expected)
+    samples, sql = life["samples"], life["sql"]
+    values = expected["fields"]
+    check_sample(samples["recoveredFirstReady"], values | {"userName": duplicate}, catalog, role_b["name"])
+    check_sample(samples["reopen"], values, catalog, expected["roles"][0]["name"])
+    action = life["cancel"]
+    lists = [life["initialList"], *calls["list"]]
+    for call in lists:
+        check_filtered_result(call, life["binding"], values)
+    require(any(call["responseSequence"] == action["listResponseSequence"] < action["listSampled"]
+                for call in lists), "当前行须关联采样前原邮箱筛选的真实响应")
+    check_fields(action, {"clicks": [{"trusted": True}], "originalConnected": False,
+                          "distinctReopenedForm": True, "visibleRowCount": 1,
+                          "keyword": values["emailAddress"], "rowId": expected["id"],
+                          "displayedRow": [values["userName"], f"{values['name']} {values['surname']}",
+                                           values["emailAddress"]]})
+    pending = samples["conflictPending"]
+    require(initial["request"]["sequence"] < pending["requestSequence"] == failed["request"]["sequence"]
+            < pending["sampled"] < pending["released"] < failed["responseSequence"]
+            < life["error"]["sampled"] < life["error"]["dismissed"] < samples["recoveredFirstReady"]["sampled"]
+            < sql["conflict"]["sampled"] < action["clickStarted"] < action["closed"]
+            < action["listSampled"] < reopened["request"]["sequence"] < reopened["responseSequence"]
+            < samples["reopen"]["sampled"] < sql["final"]["sampled"]
+            and sql["before"]["sampled"] < initial["request"]["sequence"], "取消路径的页面、HTTP 和 SQL 时序不符")
+    check_final_state(sql, expected, identity)
+    require(sql["before"]["target"] == sql["final"]["target"], "取消后目标 SQL 原值或直接角色关联改变")
+
+
 def check_conflict(call, expected, message):
     request = call["request"]
     url = urlsplit(request["url"])
@@ -263,6 +323,12 @@ class EditTraffic(BrowserTraffic):
         self.life["unexpectedWrites"].append({"method": route.request.method, "url": route.request.url})
         route.abort()
 
+    def guard_writes(self, route):
+        if route.request.method in ("GET", "HEAD", "OPTIONS"):
+            route.fallback()
+        else:
+            self.reject_write(route)
+
     def on_response(self, response):
         super().on_response(response)
         if matches(response, self.frontend, "/" + self.chunk):
@@ -298,6 +364,10 @@ class EditTraffic(BrowserTraffic):
             self.page.wait_for_timeout(25)
         raise VerificationError(error)
 
+    def wait_for_lists(self, start):
+        self.wait(lambda: all(request in self.finished for request in self.requests[start:]
+                              if urlsplit(request.url).path == USERS), "原邮箱筛选列表回执未完成")
+
     def read(self, start, stop=None):
         observed = super().read(start, stop)
         put_requests = [request for request in self.requests[start:stop] if request.method == "PUT"]
@@ -309,22 +379,27 @@ class EditTraffic(BrowserTraffic):
 
 
 class EditSide(LiveSide):
+    control_fields = CONTROL
+    retry_name = RETRY
+
     def seed_business(self):
         super().seed_business()
         evidence = self.record["seed"]
+        control = self.control_fields
         remaining = self.db.query(self.name, """
 SELECT Id AS id FROM dbo.AbpUsers
 WHERE TenantId = %s AND (NormalizedUserName IN (%s, %s) OR NormalizedEmailAddress = %s)
-""", (self.tenant_id, CONTROL["userName"].upper(), RETRY.upper(), CONTROL["emailAddress"].upper()))
-        require(remaining == [], "对照用户名、邮箱或重试名在本轮库已占用")
-        # 仅准备阶段使用 API。正式两笔 PUT 均从页面点击发出。
+""", (self.tenant_id, control["userName"].upper(), self.retry_name and self.retry_name.upper(),
+      control["emailAddress"].upper()))
+        require(remaining == [], "对照账号的用户名、邮箱或重试名在本轮库已占用")
+        # 仅准备阶段使用 API 写入。编辑阶段的 PUT 均由页面点击发出。
         password = "DuA!" + os.urandom(12).hex()
         self.run.secrets.append(password)
         evidence["controlCreate"] = self.http(APP + "User/Create",
-                                              body=CONTROL | {"roleNames": [], "password": password})[0]
-        control = result(evidence["controlCreate"])
-        self.control_id = control["id"]
-        check_fields(control, CONTROL | {"roleNames": []})
+                                              body=control | {"roleNames": [], "password": password})[0]
+        created = result(evidence["controlCreate"])
+        self.control_id = created["id"]
+        check_fields(created, control | {"roleNames": []})
         require(len({self.admin_id, self.user_id, self.control_id}) == 3, "对照用户 ID 重复")
         self.record["setupWrites"] = {"roleCreate": 2, "userCreate": 2, "userUpdate": 0}
 
@@ -337,10 +412,10 @@ SELECT Id AS id, IsDeleted AS isDeleted FROM dbo.AbpUsers WHERE TenantId = %s OR
 """, (self.tenant_id,))
         state["emailOwners"] = self.db.query(self.name, """
 SELECT Id AS id FROM dbo.AbpUsers WHERE TenantId = %s AND NormalizedEmailAddress = %s ORDER BY Id
-""", (self.tenant_id, SEED_FIELDS["emailAddress"].upper()))
+""", (self.tenant_id, self.seed_fields["emailAddress"].upper()))
         state["sampled"] = next(self.traffic.network_order)
         check_sql(state["target"], self.expected(values, role), self.identity)
-        expected_control = self.expected(CONTROL, None) | {
+        expected_control = self.expected(self.control_fields, None) | {
             "id": self.control_id, "creationTime": state["control"]["users"][0]["creationTime"]}
         check_sql(state["control"], expected_control, self.identity)
         require(state["emailOwners"] == [{"id": self.user_id}], "目标完整邮箱在租户内不唯一")
@@ -424,31 +499,30 @@ SELECT Id AS id FROM dbo.AbpUsers WHERE TenantId = %s AND NormalizedEmailAddress
         require([row["status"] for row in proof["events"] if row["kind"] == "response"] == [call["status"]],
                 "业务观测与浏览器状态不属同一请求")
 
-    def get_list(self, call, values):
-        evidence = self.life["binding"]
-        require(keyword_for(call["request"]["url"]) == [SEED_FIELDS["emailAddress"]], "列表筛选未保持目标邮箱")
-        payload = browser_result(call, evidence, "GET")
-        check_fields(payload, {"totalCount": 1})
-        require(len(payload["items"]) == 1, "邮箱筛选响应并非唯一行")
-        full_name = f"{values['name']} {values['surname']}"
-        expected = {"id": self.user_id, "userName": values["userName"],
-                    "fullName": full_name, "emailAddress": values["emailAddress"]}
-        check_fields(payload["items"][0], expected)
+    def get_list(self, call, values, *, rows=None):
         from playwright.sync_api import expect
 
-        expect(self.rows).to_have_count(1)
-        for index, text in enumerate((expected["userName"], full_name, expected["emailAddress"])):
-            expect(self.rows.locator("td").nth(index)).to_have_text(text)
-        call["displayedRow"] = [item.strip() for item in self.rows.locator("td").all_text_contents()[:3]]
+        expected = check_filtered_result(call, self.life["binding"], values)
+        if rows is None:
+            rows = self.rows
+        expect(rows).to_have_count(1)
+        cells = rows.locator("td")
+        for index, text in enumerate((expected["userName"], expected["fullName"], expected["emailAddress"])):
+            expect(cells.nth(index)).to_have_text(text)
+        call["displayedRow"] = [item.strip() for item in cells.all_text_contents()[:3]]
+        return expected
 
-    def open_editor(self, label, expected):
+    def open_editor(self, label, expected, *, edit_button=None, allow_list=False):
         start = len(self.traffic.requests)
+        if edit_button is None:
+            edit_button = self.rows.locator("button:has(.fa-pencil-alt)")
         with self.page.expect_response(lambda response: matches(response, self.base, ROLES)) as roles_response:
-            self.rows.locator("button:has(.fa-pencil-alt)").click()
+            edit_button.click()
         self.traffic.wait(lambda: roles_response.value.request in self.traffic.finished, "角色加载回执未完成")
         observations = self.life[label] = self.traffic.read(start)
         require(len(observations["get"]) == len(observations["roles"]) == 1
-                and not observations["put"] and not observations["list"], "编辑弹窗须发出本次独立的详情和角色请求")
+                and not observations["put"] and (allow_list or not observations["list"]),
+                "编辑弹窗须发出本次独立的详情和角色请求")
         detail, = observations["get"]
         roles, = observations["roles"]
         require(detail["request"]["sequence"] < detail["responseSequence"] < roles["request"]["sequence"],
@@ -470,24 +544,32 @@ SELECT Id AS id FROM dbo.AbpUsers WHERE TenantId = %s AND NormalizedEmailAddress
         from playwright.sync_api import expect
 
         page, traffic, life = self.page, self.traffic, self.life
-        life["binding"] = {"expected": self.expected(SEED_FIELDS, "A"), "host": self.base, "frontend": self.frontend}
-        self.read_state("before", SEED_FIELDS, "A")
+        values = self.seed_fields
+        expected = self.expected(values, "A")
+        email = values["emailAddress"]
+        life["binding"] = {"expected": expected, "host": self.base, "frontend": self.frontend}
+        self.read_state("before", values, "A")
         life["language"] = page.evaluate("abp.localization.currentLanguage.name")
         require(life["language"] == "en", f"Users 页面实际语言为 {life['language']!r}")
         page.evaluate(TOAST_OBSERVER, {"tag": TOAST_TAG, "messages": [SAVED]})
         start = len(traffic.requests)
         keyword = page.locator("input[name=keyword]")
-        keyword.fill(SEED_FIELDS["emailAddress"])
+        keyword.fill(email)
         with page.expect_response(lambda response: matches(response, self.base, USERS)
-                                  and keyword_for(response.url) == [SEED_FIELDS["emailAddress"]]) as searched:
+                                  and keyword_for(response.url) == [email]) as searched:
             keyword.press("Enter")
         traffic.wait(lambda: searched.value.request in traffic.finished, "初次邮箱筛选回执未完成")
         traffic.search_auth = searched.value.request.header_value("authorization")
         require(traffic.search_auth and traffic.search_auth.startswith("Bearer "), "筛选请求缺少会话授权")
         first_search, = traffic.read(start)["list"]
         life["initialList"] = first_search
-        self.get_list(first_search, SEED_FIELDS)
-        _, names = self.open_editor("initial", self.expected(SEED_FIELDS, "A"))
+        self.get_list(first_search, values)
+        cancelling = self.run.args.after_error == "cancel"
+        if cancelling:
+            page.route(lambda url: urlsplit(url).path.startswith(APP) and urlsplit(url).path != PUT,
+                       traffic.guard_writes)
+        open_start = len(traffic.requests)
+        initial, names = self.open_editor("initial", expected, allow_list=cancelling)
         form = page.locator(FORM)
         original = form.element_handle()
         require(original is not None, "缺少可持有的原编辑表单")
@@ -497,9 +579,9 @@ SELECT Id AS id FROM dbo.AbpUsers WHERE TenantId = %s AND NormalizedEmailAddress
         popup = page.locator(ERROR_POPUP)
         a, b = self.roles["A"]["name"], self.roles["B"]["name"]
         role_names = [self.roles["B"]["normalizedName"]]
-        conflict = SEED_FIELDS | {"userName": CONTROL["userName"]}
-        retry = SEED_FIELDS | {"userName": RETRY}
-        message = english_message().format(CONTROL["userName"])
+        duplicate = self.control_fields["userName"]
+        conflict = values | {"userName": duplicate}
+        message = english_message().format(duplicate)
         try:
             username.fill(conflict["userName"])
             tab.nth(1).click()
@@ -535,13 +617,18 @@ SELECT Id AS id FROM dbo.AbpUsers WHERE TenantId = %s AND NormalizedEmailAddress
             recovered = self.sample("recoveredFirstReady", original)
             check_sample(recovered, conflict, names, b)
             check_fields(recovered, {"activeTab": ready["activeTab"]})
-            self.read_state("conflict", SEED_FIELDS, "A")
+            self.read_state("conflict", values, "A")
             require(life["sql"]["before"] | {"sampled": life["sql"]["conflict"]["sampled"]} == life["sql"]["conflict"],
-                    "重名拒绝至重试前 SQL 状态已改变")
+                    "重名拒绝后 SQL 状态已改变")
+            if cancelling:
+                require(not life["toasts"] and not life["unexpectedWrites"], "重名失败后发生意外写入或成功通知")
+                self.cancel(form, original, keyword, initial, failure, open_start, names)
+                return
             require(traffic.requests[edit_start:] == [first] and not life["toasts"],
                     "重名失败后发生额外请求、列表刷新或成功通知")
+            retry = values | {"userName": self.retry_name}
             tab.first.click()
-            username.fill(RETRY)
+            username.fill(self.retry_name)
             require(traffic.requests[edit_start:] == [first] and not life["toasts"],
                     "只改用户名已触发额外请求或成功通知")
             life["retryNameEntered"] = next(traffic.network_order)
@@ -563,7 +650,7 @@ SELECT Id AS id FROM dbo.AbpUsers WHERE TenantId = %s AND NormalizedEmailAddress
             check_user(browser_result(success, life["binding"], "PUT"), expected)
             self.bind_exchange(success)
             life["changedPutKeys"] = check_put_pair(failure["request"]["json"], success["request"]["json"],
-                                                   self.user_id, role_names[0], conflict["userName"], RETRY)
+                                                   self.user_id, role_names[0], duplicate, self.retry_name)
             require(life["retryNameEntered"] < success["request"]["sequence"] < success["responseSequence"]
                     < refreshed["request"]["sequence"], "列表刷新未归属本次保存成功")
             for label, call in (("conflictPending", failure), ("retryPending", success)):
@@ -577,9 +664,9 @@ SELECT Id AS id FROM dbo.AbpUsers WHERE TenantId = %s AND NormalizedEmailAddress
             traffic.wait(lambda: bool(life["toasts"]), "缺少真实保存成功提示")
             detail, reopened_names = self.open_editor("reopen", expected)
             require(names == reopened_names and refreshed["responseSequence"] < detail["request"]["sequence"]
-                    and keyword.input_value() == SEED_FIELDS["emailAddress"], "重开未使用自动刷新出的同一邮箱结果行")
+                    and keyword.input_value() == email, "重开未使用自动刷新出的同一邮箱结果行")
             self.read_state("final", retry, "B")
-            check_sql_continuity(life["sql"])
+            check_final_state(life["sql"], expected, self.identity)
             toast, = life["toasts"]
             require(success["responseSequence"] < toast["sequence"] < life["sql"]["final"]["sampled"],
                     "成功提示不属于本次重试")
@@ -587,6 +674,61 @@ SELECT Id AS id FROM dbo.AbpUsers WHERE TenantId = %s AND NormalizedEmailAddress
                     and not life["pageErrors"] and page.url == self.frontend + "/app/users", "现场出现额外写入、错误或导航")
         finally:
             original.dispose()
+
+    def cancel(self, form, original, keyword, initial, failure, open_start, names):
+        from playwright.sync_api import expect
+
+        traffic, life = self.traffic, self.life
+        action = life["cancel"] = {}
+        cancel = form.locator("abp-modal-footer button[type=button]")
+        listener = cancel.evaluate_handle("""button => {
+            const clicks = [];
+            button.addEventListener('click', event => clicks.push({trusted: event.isTrusted}), {capture: true});
+            return clicks;
+        }""")
+        try:
+            action["clickStarted"] = next(traffic.network_order)
+            cancel.click(timeout=4000)
+            expect(form).to_have_count(0)
+            action["closed"] = next(traffic.network_order)
+            action["clicks"] = listener.json_value()
+        finally:
+            listener.dispose()
+        action["originalConnected"] = original.evaluate("form => form.isConnected")
+        values = self.seed_fields
+        # 按原邮箱筛选的最新回执核对当前行，表格重绘后仍可从当前行打开。
+        traffic.wait_for_lists(open_start)
+        filtered = max([life["initialList"], *traffic.read(open_start)["list"]],
+                       key=lambda call: call["responseSequence"]).copy()
+        current = self.rows.filter(visible=True)
+        row = self.get_list(filtered, values, rows=current)
+        action["visibleRowCount"] = current.count()
+        action["keyword"] = keyword.input_value()
+        action["rowId"] = row["id"]
+        action["displayedRow"] = filtered["displayedRow"]
+        action["listResponseSequence"] = filtered["responseSequence"]
+        action["listSampled"] = next(traffic.network_order)
+        edit_button = current.filter(has=self.page.get_by_text(values["emailAddress"], exact=True)).locator(
+            "button:has(.fa-pencil-alt)")
+        expected = self.expected(values, "A")
+        reopened, catalog = self.open_editor("reopen", expected, edit_button=edit_button, allow_list=True)
+        require(names == catalog, "重开后的角色目录与首次打开不同")
+        action["distinctReopenedForm"] = form.evaluate("(form, original) => form !== original", original)
+        self.read_state("final", values, "A")
+        require(not life["pageErrors"] and self.page.url == self.frontend + "/app/users", "现场出现页面错误或导航")
+        traffic.wait_for_lists(open_start)
+        calls = life["fromFirstOpen"] = traffic.read(open_start)
+        connections = {call["request"]["id"]: call["connection"] for call in (initial, failure, reopened)}
+        for call in calls["get"] + calls["put"]:
+            if call["request"].get("id") in connections:
+                call["connection"] = connections[call["request"]["id"]]
+        check_cancel(life, expected, self.roles["B"], self.control_fields["userName"], catalog, self.identity)
+
+
+class CancelSide(EditSide):
+    seed_fields = CANCEL_TARGET
+    control_fields = CANCEL_CONTROL
+    retry_name = None
 
 
 class EditRun(AngularRun):
@@ -597,6 +739,7 @@ class EditRun(AngularRun):
         args = self.args
         require(os.uname().sysname == "Darwin" and os.uname().machine == "arm64", "现场要求 macOS ARM64")
         self.report.update(workflow=WORKFLOW, argv=sys.argv, playwright=version("playwright"),
+                           afterError=args.after_error,
                            python=sys.version.split()[0], system=list(os.uname()))
         self.report["chrome"] = artifact(args.chrome, args.chrome.parent)
         _, chrome = self.command([args.chrome, "--version"])
@@ -634,7 +777,8 @@ class EditRun(AngularRun):
             self.build_observer()
             with self.sql_server():
                 try:
-                    side = EditSide(self, "r5", launches, record)
+                    side_class = CancelSide if self.args.after_error == "cancel" else EditSide
+                    side = side_class(self, "r5", launches, record)
                     with sync_playwright() as driver, self.side_resources(
                             side, (self.args.host_port, self.args.frontend_port), driver):
                         side.exercise()
@@ -673,6 +817,7 @@ def main():
         run.add_argument(f"--{key}", required=True)
     for key in ("host-port", "frontend-port"):
         run.add_argument(f"--{key}", type=int, required=True)
+    run.add_argument("--after-error", choices=("retry", "cancel"), default="retry")
     args = parser.parse_args()
     require(not args.output.exists(), "证据目录必须尚不存在")
     if args.mode == "prepare":
