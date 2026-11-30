@@ -340,6 +340,8 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 
 **编辑用户重名后取消已验收。** 模板 `870828a` 的公开锁 Karma PR 与 `master` 检查均通过五例。同一模板树的公开 production 在 R5 Host 和专用 SQL 库确认一次重名 PUT 被拒后即可取消，重开同一用户显示原用户名和仅角色 A，三次 SQL 结果吻合。本轮五项任务已归档，稳定规范登记了五例同跑以及取消、重开和 SQL 反例的验收条件。[实施与归档回执](r5-angular19-user-dialog-lifecycle.md#主仓实施与归档) · [取消归档](../../openspec/changes/archive/2026-11-30-validate-r5-angular19-edit-user-cancel-after-error/tasks.md)
 
+**REALTIME-01 本地验收通过。** 公开模板 `870828ac` 的 production 在 macOS ARM64 Chrome 中为同一 Default 用户自动恢复 WebSocket。首发至关页前两条定向通知的实际发送、页面事件和可见提示分别各一次。同一公开 R5 Host 先读回旧登记移除，再在关闭唯一页面后读回新登记移除。五项任务已归档，一条需求与三个场景已同步至稳定规范。[现场与复跑](r5-angular19-realtime-reconnect.md#现场结果) · [稳定规范](../../openspec/specs/template-maintenance-package-consumption/spec.md#requirement-固定-angular-19-公开依赖模板能在实时连接恢复后继续接收租户用户通知) · [归档任务](../../openspec/changes/archive/2026-11-30-validate-r5-angular19-realtime-reconnect/tasks.md)
+
 原冻结 ERROR-01 是当前唯一活动的 OpenSpec 变更，任务仍为 4/5，保留原冻结模板的失败记录。[原冻结任务](../../openspec/changes/validate-r5-angular19-user-error-recovery/tasks.md)
 
 **R5 匿名判定回归 CI 已交付。** 实施提交 `a799247` 和单实现文件推送各自触发的检查均实际执行 BOOT-01、TENANT-01、LANG-01 三组共 54 项并通过。`4157b6d` 将两次运行和实施提交的 R0 完整复验回执登记在现有指南。主仓检查的两项要求和五个场景已同步，八项任务已归档。Chrome 和 SQL Server 验收继续引用相应场景的正式报告。 [R5 CI 回执及复跑](r5-angular19-anonymous-bootstrap.md#主仓-r5-匿名判定回归) · [维护基线规范](../../openspec/specs/maintenance-baseline/spec.md#requirement-主仓-ci-按组验证-r5-匿名判定) · [归档任务](../../openspec/changes/archive/2026-11-29-add-r5-anonymous-regression-ci/tasks.md)
