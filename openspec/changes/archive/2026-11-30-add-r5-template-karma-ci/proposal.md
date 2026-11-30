@@ -2,7 +2,7 @@
 
 ## Why
 
-模板 `13687f3` 的标准 `ng test` 已能在本机检出 ERROR-01 页脚回归。该模板提交当时没有 GitHub Actions 检查，主仓实施与归档作业执行的是 Python 维护工具。下一次修改模板时，维护者需要直接从模板提交或 PR 看到真实组件套件的结果。[本地实测与主仓回执](../../../docs/maintenance/r5-angular19-user-dialog-lifecycle.md#模板-karma-组件回归)
+模板 `13687f3` 的标准 `ng test` 已能在本机检出 ERROR-01 页脚回归。该模板提交当时没有 GitHub Actions 检查，主仓实施与归档作业执行的是 Python 维护工具。下一次修改模板时，维护者需要直接从模板提交或 PR 看到真实组件套件的结果。[本地实测与主仓回执](../../../../docs/maintenance/r5-angular19-user-dialog-lifecycle.md#模板-karma-组件回归)
 
 ## What Changes
 
@@ -22,4 +22,4 @@
 
 ## Impact
 
-实现位于 `module-zero-core-template`，基线为 `13687f3`。首轮范围为 macOS ARM64、Node.js `22.22.0`、Yarn Classic `1.22.22`、Chrome for Testing `158.0.8127.88` 与模板公开锁中的 Angular `19.2.1`、`abp-ng2-module 12.1.0`、`abp-web-resources 6.1.0`。主仓维护规范、路线和交付后的模板指针。适配器、资源包与 NuGet 的发行继续按原路线维护。[组件验收范围](../../../openspec/specs/template-maintenance-package-consumption/spec.md#requirement-固定-angular-19-模板可从标准测试入口检出创建用户页脚回归)
+实现位于 `module-zero-core-template`，基线为 `13687f3`。首轮范围为 macOS ARM64、Node.js `22.22.0`、Yarn Classic `1.22.22`、Chrome for Testing `158.0.8127.88` 与模板公开锁中的 Angular `19.2.1`、`abp-ng2-module 12.1.0`、`abp-web-resources 6.1.0`。主仓维护规范、路线和交付后的模板指针。适配器、资源包与 NuGet 的发行继续按原路线维护。[组件验收范围](../../../../openspec/specs/template-maintenance-package-consumption/spec.md#requirement-固定-angular-19-模板可从标准测试入口检出创建用户页脚回归)

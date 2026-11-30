@@ -41,6 +41,8 @@ ERROR-01 在原冻结组合复现关闭重名提示后页脚仍禁用。模板�
 
 Angular 模板提交 `13687f3` 恢复了标准组件测试。全公开与封存双包各通过两例，覆盖应用创建与异步创建失败后的页脚恢复。[组件测试实测与复跑](docs/maintenance/r5-angular19-user-dialog-lifecycle.md#模板-karma-组件回归)
 
+模板 `048cb540` 的公开锁 Karma CI 首轮通过三例，主仓 `12fc963` 固定该模板。模板 `b8deeca` 增加编辑用户重名恢复作为第四例，其 CI 和公开 R5 的真实 Users 页面与 SQL 均通过，由主仓 `8d52043` 固定。两项变更已同步规范并归档。[三例 CI 交付](docs/maintenance/r5-angular19-user-dialog-lifecycle.md#主仓接入与复核) · [四例与现场验收](docs/maintenance/r5-angular19-user-dialog-lifecycle.md#编辑用户重名后的页面恢复) · [后续维护计划](docs/maintenance/du-abp-maintenance-plan.md#下一轮-r5-工作计划)
+
 R5 首轮维护审查已在 `4d051e8` 归档。存量 `net9.0` 应用迁往 `net10.0` 的指引已交付，迁移与增量审查变更已归档。增量审查记录了六条上游分支、依赖公告与两套共享运行时的续查结果。[存量迁移指引](docs/maintenance/r5-r4-net10-migration.md) · [增量审查](docs/maintenance/r5-runtime-migration-review.md) · [迁移与审查归档](openspec/changes/archive/2026-11-26-review-r5-runtime-migration-readiness/)
 
 集合映射补丁的 7 项本地验收已完成，变更已归档。三个冻结候选与十个 R4 公开包通过固定模板的 `net10.0` 新库安装、`net9.0` 至 `net10.0` 同库接续。固定 `net10.0` 的公开 R4、候选、公开 R4 三阶段均读到首阶段通过应用写入的同一租户用户。公开发行设有独立交接条件。[固定模板结果与复跑](docs/maintenance/r5-automapper-template.md) · [三包冻结与独立消费](openspec/changes/archive/2026-11-26-fix-r5-automapper-collection-context/three-package-validation.md)

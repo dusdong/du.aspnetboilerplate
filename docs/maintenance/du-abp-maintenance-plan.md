@@ -330,11 +330,15 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 
 **模板 Angular 组件测试已恢复。** 模板提交 `13687f3` 的全公开与封存双包各通过两例。全公开隔离副本撤回错误回调的一行刷新后，应用创建通过，页脚用例读到两按钮仍禁用并失败。原样恢复后两例均通过。[Karma 实测与复跑](r5-angular19-user-dialog-lifecycle.md#模板-karma-组件回归) · [任务清单](../../openspec/changes/archive/2026-11-29-restore-r5-angular19-template-karma-regression/tasks.md)
 
-**模板 Karma CI 与改名重试已交付。** 同一模板 PR 撤回失败回调的刷新行后，应用创建和改名重试通过，只有页脚恢复的两条 DOM 断言失败。恢复后 PR 与合入后的 `master` 均通过三例。主仓 gitlink 固定经 `master` 作业检验的模板 `048cb540`，六项任务已完成。[本地实测和三份模板 CI 回执](r5-angular19-user-dialog-lifecycle.md#模板-karma-ci-和改名重试) · [OpenSpec 设计](../../openspec/changes/add-r5-template-karma-ci/design.md) · [任务清单](../../openspec/changes/add-r5-template-karma-ci/tasks.md)
+**模板 Karma CI 与改名重试已交付。** 同一模板 PR 撤回失败回调的刷新行后，应用创建和改名重试通过，只有页脚恢复的两条 DOM 断言失败。恢复后 PR 与合入后的 `master` 均通过三例。主仓 `12fc963` 固定经 `master` 作业检验的模板 `048cb540`，六项任务已同步规范并归档。[本地实测和三份模板 CI 回执](r5-angular19-user-dialog-lifecycle.md#模板-karma-ci-和改名重试) · [OpenSpec 设计](../../openspec/changes/archive/2026-11-30-add-r5-template-karma-ci/design.md) · [任务清单](../../openspec/changes/archive/2026-11-30-add-r5-template-karma-ci/tasks.md)
+
+#### 编辑用户重名恢复
+
+**编辑已有用户的重名恢复已验收。** 编辑更新失败后，原表单保留待保存的角色 B，Save 和 Cancel 立即恢复可用。在原弹窗只改用户名后，重试更新原 ID，自动刷新的邮箱筛选列表和重开弹窗均显示新名。公开 R5 `v10.5.2` 的专用 SQL 库确认失败后仍为原名和角色 A，成功后同一用户才改为新名和角色 B。公开锁 CI 在既有三例上新增编辑恢复用例。主仓 `8d52043` 固定模板 `b8deeca`，该模板的四项组件用例与 macOS ARM64 Chrome production 现场均通过。五项任务已同步规范并归档。[组件、现场与复跑](r5-angular19-user-dialog-lifecycle.md#编辑用户重名后的页面恢复) · [OpenSpec 任务](../../openspec/changes/archive/2026-11-30-validate-r5-angular19-edit-user-error-recovery/tasks.md)
 
 #### 下一轮 R5 工作计划
 
-**编辑已有用户的重名恢复已验收。** 编辑更新失败后，原表单保留待保存的角色 B，Save 和 Cancel 立即恢复可用。在原弹窗只改用户名后，重试更新原 ID，自动刷新的邮箱筛选列表和重开弹窗均显示新名。公开 R5 `v10.5.2` 的专用 SQL 库确认失败后仍为原名和角色 A，成功后同一用户才改为新名和角色 B。验收覆盖公开锁组件套件及 macOS ARM64 上的 Chrome production 现场，五项任务完成。[组件、现场与复跑](r5-angular19-user-dialog-lifecycle.md#编辑用户重名后的页面恢复) · [OpenSpec 任务](../../openspec/changes/validate-r5-angular19-edit-user-error-recovery/tasks.md)
+当前唯一活动 OpenSpec 是原冻结 ERROR-01，保留原报告的结论与 4/5 任务状态。[原冻结任务](../../openspec/changes/validate-r5-angular19-user-error-recovery/tasks.md)
 
 **R5 匿名判定回归 CI 已交付。** 实施提交 `a799247` 和单实现文件推送各自触发的检查均实际执行 BOOT-01、TENANT-01、LANG-01 三组共 54 项并通过。`4157b6d` 将两次运行和实施提交的 R0 完整复验回执登记在现有指南。主仓检查的两项要求和五个场景已同步，八项任务已归档。Chrome 和 SQL Server 验收继续引用相应场景的正式报告。 [R5 CI 回执及复跑](r5-angular19-anonymous-bootstrap.md#主仓-r5-匿名判定回归) · [维护基线规范](../../openspec/specs/maintenance-baseline/spec.md#requirement-主仓-ci-按组验证-r5-匿名判定) · [归档任务](../../openspec/changes/archive/2026-11-29-add-r5-anonymous-regression-ci/tasks.md)
 

@@ -195,7 +195,7 @@ CHROME_BIN="$CHROME" yarn --no-default-rc test --watch=false --browsers=ChromeHe
 
 ## 模板 Karma CI 和改名重试
 
-2026-11-30，在模板 `13687f3b4198fcf83d47181413795fe5aacc188a` 之上构建的本地候选中，使用 macOS `27.2.1`（`26B131`）ARM64、Node.js `22.22.0`、Yarn Classic `1.22.22` 与 Chrome for Testing `158.0.8127.88` 实跑。公开 `yarn.lock` 在空缓存冻结安装前后的 SHA-256 均为 `3e55c44022c5c15bf2c474eb483f8161945151261f06d00218fffbdb86c0d14f`。实装 Angular core 和 CLI 均为 `19.2.1`，`abp-ng2-module` 为 `12.1.0`，`abp-web-resources` 为 `6.1.0`。[验收设计](../../openspec/changes/add-r5-template-karma-ci/design.md)
+2026-11-30，在模板 `13687f3b4198fcf83d47181413795fe5aacc188a` 之上构建的本地候选中，使用 macOS `27.2.1`（`26B131`）ARM64、Node.js `22.22.0`、Yarn Classic `1.22.22` 与 Chrome for Testing `158.0.8127.88` 实跑。公开 `yarn.lock` 在空缓存冻结安装前后的 SHA-256 均为 `3e55c44022c5c15bf2c474eb483f8161945151261f06d00218fffbdb86c0d14f`。实装 Angular core 和 CLI 均为 `19.2.1`，`abp-ng2-module` 为 `12.1.0`，`abp-web-resources` 为 `6.1.0`。[验收设计](../../openspec/changes/archive/2026-11-30-add-r5-template-karma-ci/design.md)
 
 新增用例在首次受控创建失败后读回原表单和输入，只更改用户名并再次点击保存。两次请求快照的其他字段和角色相同，第二次成功响应后，`SavedSuccessfully` 通知、弹窗关闭请求和 `onSave` 各一次。旧页脚用例继续在用户再次编辑前检查两个按钮。
 
@@ -219,13 +219,21 @@ CHROME_BIN="$CHROME" yarn --no-default-rc test --watch=false --browsers=ChromeHe
 
 三个作业都使用 `macos-26` ARM64 runner，日志记录 macOS `26.7.2`（`25G332`）、Node.js `22.22.0`、Yarn Classic `1.22.22` 和 Chrome for Testing `158.0.8127.88`，浏览器 ZIP SHA-256 为 `6caf16b007aafaf6d4a4db252262be8ebbf0d91a2af005257e388996dbe463d6`。各作业从当次检出的公开锁空缓存冻结安装，安装前后锁的 SHA-256 均为 `3e55c44022c5c15bf2c474eb483f8161945151261f06d00218fffbdb86c0d14f`。实装 Angular core 和 CLI 均为 `19.2.1`，`abp-ng2-module` 为 `12.1.0`，`abp-web-resources` 为 `6.1.0`。各次 Jasmine 明细和 Karma 汇总相符，三项各执行一次，浏览器均无报错或断连。验收机的 `.git/r5-template-karma-ci/remote/` 保存三轮原始作业日志、组件日志和回执。
 
-主仓 gitlink 指向从 [`.gitmodules`](../../.gitmodules) 登记远端取得的模板 `master` 提交 `048cb5401a409979f5ac2fca532a486a61b66ec8`。该提交与 PR 恢复作业的树均为 `4b3d45f76ac4e5ae4ce84c122ab3ddac97702ac2`，1,347 个文件与本地通过候选对应。主仓推送触发的[维护工具 Python 回归](r5-angular19-anonymous-bootstrap.md#主仓维护工具-python-回归)核验 CONF-01 与维护工具。模板组件结果均由本节和前述本机记录提供。[模板提交](https://github.com/dusdong/module-zero-core-template/commit/048cb5401a409979f5ac2fca532a486a61b66ec8) · [模板本地复跑入口](https://github.com/dusdong/module-zero-core-template/blob/048cb5401a409979f5ac2fca532a486a61b66ec8/angular/README.md#running-unit-tests)
+主仓 `12fc963` 的 gitlink 指向从 [`.gitmodules`](../../.gitmodules) 登记远端取得的模板 `master` 提交 `048cb5401a409979f5ac2fca532a486a61b66ec8`。该提交与 PR 恢复作业的树均为 `4b3d45f76ac4e5ae4ce84c122ab3ddac97702ac2`，1,347 个文件与本地通过候选对应。主仓推送触发的[维护工具 Python 回归](r5-angular19-anonymous-bootstrap.md#主仓维护工具-python-回归)核验 CONF-01 与维护工具。模板组件结果均由本节和前述本机记录提供。[模板提交](https://github.com/dusdong/module-zero-core-template/commit/048cb5401a409979f5ac2fca532a486a61b66ec8) · [模板本地复跑入口](https://github.com/dusdong/module-zero-core-template/blob/048cb5401a409979f5ac2fca532a486a61b66ec8/angular/README.md#running-unit-tests)
 
-封存双包沿用 `13687f3` 的[实测与独立复跑步骤](#模板-karma-组件回归)。公开锁组件使用受控响应。HTTP、重名提示和 SQL 写入的证据仍由[原冻结现场报告](#error-01-重名后的表单恢复)和[修复候选现场报告](#error-01-模板修复候选)提供。原冻结 ERROR-01 保留 4/5。[本轮 OpenSpec 任务](../../openspec/changes/add-r5-template-karma-ci/tasks.md)
+### 主仓接入与复核
+
+2026-11-30 回读 GitHub，PR #1 已合入模板 `master`。比较两次 PR **实际检出的合并提交**，`a5c7fa91 → b7896da2` 仅增加创建失败回调的 `this.cd.detectChanges();`。恢复作业与合入后 `048cb540` 的完整树相同。三份原始日志各有三条 Jasmine 明细与一份汇总，只有撤回刷新行时的页脚用例失败。[模板 PR #1](https://github.com/dusdong/module-zero-core-template/pull/1) · [三份模板作业](#github-模板-ci-回执)
+
+主仓 `main` 的 `12fc963` 由 `git ls-tree` 读回的模板 gitlink 为 `048cb5401a409979f5ac2fca532a486a61b66ec8`。维护工具 CI 实际检出 `12fc96309706bab2de00cc57aaf219a944596a4a`，全套 282/282，含 CONF-01 49/49，零失败、零错误、零跳过。首次在缺少 Git 元数据的源码导出目录运行失败；应在主仓 Git 工作树根目录运行。复核时，在该提交的独立干净克隆中复跑得到了相同计数，模板判定器也在 Node.js `22.22.0` 上复跑通过 15/15。[主仓提交](https://github.com/dusdong/du.aspnetboilerplate/commit/12fc96309706bab2de00cc57aaf219a944596a4a) · [主仓 CI 作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46325307560/job/141542605658)
+
+交付时六项任务已完成，`12fc963` 的 OpenSpec 严格校验为 17/17。2026-11-30 已同步维护基线和模板消费规范，并归档 6/6 项任务。[Karma CI 任务归档](../../openspec/changes/archive/2026-11-30-add-r5-template-karma-ci/tasks.md)
+
+封存双包沿用 `13687f3` 的[实测与独立复跑步骤](#模板-karma-组件回归)。公开锁组件使用受控响应。HTTP、重名提示和 SQL 写入的证据仍由[原冻结现场报告](#error-01-重名后的表单恢复)和[修复候选现场报告](#error-01-模板修复候选)提供。原冻结 ERROR-01 保留为活动变更，任务为 4/5。[原冻结任务](../../openspec/changes/validate-r5-angular19-user-error-recovery/tasks.md)
 
 ## 编辑用户重名后的页面恢复
 
-2026-11-30 在 macOS 27.2.1 ARM64、Chrome for Testing `158.0.8127.88` 和公开 R5 `v10.5.2` Web.Host、Migrator 上验收。前端来自模板 Git 树 `c5ff9d0b00eebaeb090c548d147a204fa83ae8ba`，以 Node.js `22.22.0`、Yarn Classic `1.22.22` 按公开锁安装 Angular `19.2.1`、`abp-ng2-module 12.1.0` 和 `abp-web-resources 6.1.0`。本次 production 有 1,193 个文件。构建统计将编辑组件对应到 `chunk-M4ES3WWD.js`，Chrome 实收 HTTP 200，脚本 SHA-256 `c4f7853fd0e46e6ca64116fb073a472c901aa415aaca10db573921b1e6ace550` 与清单一致。[本轮验收任务](../../openspec/changes/validate-r5-angular19-edit-user-error-recovery/tasks.md)
+2026-11-30 在 macOS 27.2.1 ARM64、Chrome for Testing `158.0.8127.88` 和公开 R5 `v10.5.2` Web.Host、Migrator 上验收。前端来自模板 Git 树 `c5ff9d0b00eebaeb090c548d147a204fa83ae8ba`，以 Node.js `22.22.0`、Yarn Classic `1.22.22` 按公开锁安装 Angular `19.2.1`、`abp-ng2-module 12.1.0` 和 `abp-web-resources 6.1.0`。本次 production 有 1,193 个文件。构建统计将编辑组件对应到 `chunk-M4ES3WWD.js`，Chrome 实收 HTTP 200，脚本 SHA-256 `c4f7853fd0e46e6ca64116fb073a472c901aa415aaca10db573921b1e6ace550` 与清单一致。[本轮验收任务](../../openspec/changes/archive/2026-11-30-validate-r5-angular19-edit-user-error-recovery/tasks.md)
 
 ### 组件基线与修复
 
@@ -255,7 +263,9 @@ CHROME_BIN="$CHROME" yarn --no-default-rc test --watch=false --browsers=ChromeHe
 
 ### 模板 Git 交付与验收
 
-模板 PR #2 的来源提交为 `3a6b29eb5b40fbb783e2b551e47ef84eb29b8cd0`。PR 作业实际检出的合并引用是 `79668a84a1438f18d79e53428832cb75905834d5`。合入 `master` 后从 `.gitmodules` 登记的仓库取回 `b8deeca456cfa34ca3c99885b85738d825c72923`。这些提交的树均为上述实测树，主仓 gitlink 指向 `master` 合入提交。[模板 PR #2](https://github.com/dusdong/module-zero-core-template/pull/2) · [模板合入提交](https://github.com/dusdong/module-zero-core-template/commit/b8deeca456cfa34ca3c99885b85738d825c72923)
+编辑恢复在 PR #1 的[公开锁三例基线](#模板-karma-ci-和改名重试)上新增第四项必跑用例，沿用同一个模板 CI 入口和公开锁。
+
+模板 PR #2 的来源提交为 `3a6b29eb5b40fbb783e2b551e47ef84eb29b8cd0`。PR 作业实际检出的合并引用是 `79668a84a1438f18d79e53428832cb75905834d5`。合入 `master` 后从 `.gitmodules` 登记的仓库取回 `b8deeca456cfa34ca3c99885b85738d825c72923`。这些提交的树均为上述实测树，主仓 `8d52043` 的 gitlink 指向 `master` 合入提交。[模板 PR #2](https://github.com/dusdong/module-zero-core-template/pull/2) · [模板合入提交](https://github.com/dusdong/module-zero-core-template/commit/b8deeca456cfa34ca3c99885b85738d825c72923)
 
 | 公开锁作业 | 实际检出 | 回执 |
 | --- | --- | --- |
@@ -265,6 +275,10 @@ CHROME_BIN="$CHROME" yarn --no-default-rc test --watch=false --browsers=ChromeHe
 两次作业在 `macos-26` ARM64 上运行，实际系统版本为 `26.7.2`。均从空缓存冻结安装公开依赖，安装前后的锁文件 SHA-256 同为 `3e55c44022c5c15bf2c474eb483f8161945151261f06d00218fffbdb86c0d14f`。判定器各通过 16 项。应用创建、创建错误后页脚、创建改名重试及编辑重名恢复四例各执行一次，均通过。两次完整套件及判定均退出 `0`，零失败、零跳过、零浏览器错误或断连。验收机 `.git/r5-edit-user-recovery/delivery/` 留有两次作业日志、Karma 原始日志和实际退出码。
 
 主仓在 Git 工作树使用 Python `3.12.14` 复验，编辑恢复与相关创建恢复、角色编辑定向 39/39。维护工具入口中 CONF-01 49/49、全套 290/290。全套日志逐项列出新增编辑恢复的 8 个用例。两项维护回归均零失败、零错误、零跳过，退出 `0`。主仓可用 `git ls-tree HEAD -- module-zero-core-template` 查本次检出所登记的完整模板提交。[维护工具复跑入口](r5-angular19-anonymous-bootstrap.md#主仓维护工具-python-回归)
+
+主仓 GitHub 作业均实际检出 `8d52043198b90d92639c39469477f67e67989eec`。维护工具通过 CONF-01 49/49、全套 290/290，R5 匿名检查通过 54/54。R0 的 Python 自检通过 17/17，固定基线的三个 .NET 套件合计 1313 通过、0 失败、2 项历史基线跳过，复验退出 `0`。[主仓交付提交](https://github.com/dusdong/du.aspnetboilerplate/commit/8d52043198b90d92639c39469477f67e67989eec) · [维护工具作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46333320208/job/141567882620) · [R5 匿名作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46333320144/job/141567882652) · [R0 作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46333320210/job/141567882686)
+
+2026-11-30，编辑恢复 5/5 项任务已归档。稳定规范同步了组件和现场验收要求，维护基线登记了公开锁 CI 的第四项必跑用例。[编辑恢复任务归档](../../openspec/changes/archive/2026-11-30-validate-r5-angular19-edit-user-error-recovery/tasks.md) · [编辑恢复稳定规范](../../openspec/specs/template-maintenance-package-consumption/spec.md#requirement-固定-angular-19-公开依赖模板可在编辑用户重名失败后恢复并更新原账号) · [CI 稳定规范](../../openspec/specs/maintenance-baseline/spec.md#scenario-编辑用户回归纳入公开锁组件-ci)
 
 ### 复跑编辑用户现场
 

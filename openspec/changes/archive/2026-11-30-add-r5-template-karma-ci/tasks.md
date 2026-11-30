@@ -14,4 +14,4 @@
 
 ## Workflow follow-up
 
-- 本次交付保留此变更为活动制品。旧冻结模板 ERROR-01 的 4/5 继续归属原报告。[本轮交付与回执](../../../docs/maintenance/r5-angular19-user-dialog-lifecycle.md#模板-karma-ci-和改名重试)
+- 实施交付时保留为活动制品。2026-11-30 同步规范并归档 6/6 项任务。旧冻结模板 ERROR-01 的 4/5 继续归属原报告。[本轮交付与回执](../../../../docs/maintenance/r5-angular19-user-dialog-lifecycle.md#模板-karma-ci-和改名重试)

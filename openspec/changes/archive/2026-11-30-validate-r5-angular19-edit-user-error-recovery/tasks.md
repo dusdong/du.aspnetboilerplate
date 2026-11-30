@@ -13,4 +13,4 @@
 
 ## Workflow follow-up
 
-- 经复核并取得相应归档授权后，同步本变更的验收范围并检查归档链接。已完成的 Karma CI 活动变更与旧冻结 ERROR-01 分别保留其任务状态。
+- 2026-11-30 同步编辑恢复验收范围并归档 5/5 项任务。先行的公开锁 Karma CI 6/6 项已单独归档。旧冻结 ERROR-01 保留活动状态和 4/5 项结果。[编辑恢复实测与交付](../../../../docs/maintenance/r5-angular19-user-dialog-lifecycle.md#编辑用户重名后的页面恢复) · [先行 Karma CI 归档](../2026-11-30-add-r5-template-karma-ci/tasks.md)
