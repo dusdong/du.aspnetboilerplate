@@ -81,9 +81,9 @@ def fixture_failures(observed, receipt):
     return failures
 
 
-def build_fixture(node, install, work, evidence, log):
+def build_fixture(node, install, work, evidence, log, *, fixture=FIXTURE):
     (work / "node_modules").symlink_to(install / "node_modules", target_is_directory=True)
-    shutil.copyfile(FIXTURE, work / "fixture.ts")
+    shutil.copyfile(fixture, work / "fixture.ts")
     executable = install / "node_modules/esbuild/bin/esbuild"
     argv = [str(node), str(executable), "fixture.ts", "--bundle", "--format=esm", "--platform=browser",
             "--metafile=stats.json", "--outfile=fixture.js"]

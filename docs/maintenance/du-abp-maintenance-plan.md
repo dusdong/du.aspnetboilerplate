@@ -342,6 +342,8 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 
 **REALTIME-01 本地验收通过。** 公开模板 `870828ac` 的 production 在 macOS ARM64 Chrome 中为同一 Default 用户自动恢复 WebSocket。首发至关页前两条定向通知的实际发送、页面事件和可见提示分别各一次。同一公开 R5 Host 先读回旧登记移除，再在关闭唯一页面后读回新登记移除。五项任务已归档，一条需求与三个场景已同步至稳定规范。[现场与复跑](r5-angular19-realtime-reconnect.md#现场结果) · [稳定规范](../../openspec/specs/template-maintenance-package-consumption/spec.md#requirement-固定-angular-19-公开依赖模板能在实时连接恢复后继续接收租户用户通知) · [归档任务](../../openspec/changes/archive/2026-11-30-validate-r5-angular19-realtime-reconnect/tasks.md)
 
+**AUTH-01 正常请求认证头已验收，四项任务已归档。** 公开锁和封存双包各通过六格及一例去拦截器对照。调用方显式 Bearer 在两侧均保留。单值 `TestAuth fixture-custom` 在存储为空时保留，存储有令牌时被存储 Bearer 替换。公开模板 `870828ac` 的本轮 Users 筛选实发非空 Bearer，成功响应、页面唯一行、同次 Session 和专用库读数吻合。[实测与复跑](r5-angular19-request-authorization.md) · [稳定规范](../../openspec/specs/template-maintenance-package-consumption/spec.md#requirement-固定-angular-19-消费者可核对正常请求的认证头来源) · [归档任务](../../openspec/changes/archive/2026-11-30-validate-r5-angular19-request-authorization/tasks.md)
+
 原冻结 ERROR-01 是当前唯一活动的 OpenSpec 变更，任务仍为 4/5，保留原冻结模板的失败记录。[原冻结任务](../../openspec/changes/validate-r5-angular19-user-error-recovery/tasks.md)
 
 **R5 匿名判定回归 CI 已交付。** 实施提交 `a799247` 和单实现文件推送各自触发的检查均实际执行 BOOT-01、TENANT-01、LANG-01 三组共 54 项并通过。`4157b6d` 将两次运行和实施提交的 R0 完整复验回执登记在现有指南。主仓检查的两项要求和五个场景已同步，八项任务已归档。Chrome 和 SQL Server 验收继续引用相应场景的正式报告。 [R5 CI 回执及复跑](r5-angular19-anonymous-bootstrap.md#主仓-r5-匿名判定回归) · [维护基线规范](../../openspec/specs/maintenance-baseline/spec.md#requirement-主仓-ci-按组验证-r5-匿名判定) · [归档任务](../../openspec/changes/archive/2026-11-29-add-r5-anonymous-regression-ci/tasks.md)

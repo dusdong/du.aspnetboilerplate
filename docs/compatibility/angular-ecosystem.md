@@ -404,7 +404,7 @@ src/assets/abp-web-resources/abp.freeze-ui.js
 | DEP-01 | 在干净项目中安装打包产物 | 无意外依赖开发工作区；peer 与类型解析符合支持范围 |
 | BOOT-01 | 生产构建后首次访问 | 无 `abp` 未定义、脚本缺失、重复初始化或路径大小写错误 |
 | CONF-01 | 随身份变化加载用户配置 | BOOT-01 已实测部分启动字段。双包侧在浏览器前确认两份封存原件。核对匿名宿主的 `App.UiTheme` 及选择 `Default`、登录、退出过程中的 `Pages.Users`（`false → false → true → false`）。列表先核对零命中，再核对唯一的本租户 `admin`，同页数据行从零变一。退出前两种认证 Cookie 均非空，退出后均为空或缺失，新 GetAll 和 Session 各自无 Bearer 或非空认证 Cookie。2026-11-29，macOS ARM64 上 Chrome for Testing `158.0.8127.88` 的双侧本地验收通过，覆盖全上下文存储及两条实发初始化请求。[归档任务](../../openspec/changes/archive/2026-11-29-validate-r5-angular19-anonymous-user-configuration/tasks.md) · 原版 Chrome 历史报告的全上下文存储仍为缺项。[实测与证据](../maintenance/r5-angular19-anonymous-bootstrap.md#conf-01-随身份变化加载用户配置) |
-| AUTH-01 | 正常请求与已有认证头 | 保持约定认证行为，不误覆盖业务主动设置 |
+| AUTH-01 | 正常请求与已有认证头 | 公开锁与封存双包各通过六格并各检出一例去拦截器对照。两侧均按需补入存储 Bearer，并保留调用方显式 Bearer。单值 `TestAuth fixture-custom` 在存储为空时保留，有存储令牌时被存储 Bearer 替换，记录为兼容偏差。固定公开模板登录后的真实 Users 筛选实发非空 Bearer，响应、页面唯一行及专用库读数一致。[实测与复跑](../maintenance/r5-angular19-request-authorization.md) · [稳定规范](../../openspec/specs/template-maintenance-package-consumption/spec.md#requirement-固定-angular-19-消费者可核对正常请求的认证头来源) |
 | AUTH-02 | 多请求同时 401 | 刷新成功时请求正确恢复；失败或异常时等待请求结束且状态可恢复 |
 | TENANT-01 | 宿主、租户与切换 | 上下文及请求信息一致；不沿用错误租户状态。[匿名路径实测](../maintenance/r5-angular19-anonymous-bootstrap.md#tenant-01-匿名租户切换) |
 | LANG-01 | 切换语言并刷新页面 | Cookie、请求头、界面与后端响应按预期一致。[固定组合匿名英法往返实测](../maintenance/r5-angular19-anonymous-bootstrap.md#lang-01-匿名宿主语言切换) · [稳定规范](../../openspec/specs/template-maintenance-package-consumption/spec.md#requirement-固定-angular-19-模板可对照双包候选的匿名宿主语言切换) |
