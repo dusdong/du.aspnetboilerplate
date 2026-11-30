@@ -48,6 +48,12 @@ python -B eng/r5_angular_service_proxies.py \
 
 本页的两侧 Chrome 和专用 SQL Server 结果来自本地正式验收。
 
+## 归档提交复核
+
+2026-11-29，归档提交 `996a6806308c7a40d0d291ab898358916633d39a` 已进入 GitHub `main`。归档增量中的一项要求、五个场景与稳定规范逐字一致，五项任务全部完成。归档作业 `verify-maintenance-python` 的推送 SHA 与实际检出一致，Python `3.12.10` 实际执行 CONF-01 **49/49**、全套 **226/226**，均零失败、错误和跳过，作业退出 `0`。以同一提交的干净浅克隆在本地复跑，PROXY-01 定向 **25/25**、CONF-01 **49/49**、全套 **226/226**；两个定向范围均包含在全套内。[归档 CI](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46235899301) · [作业日志](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46235899301/job/141261755339) · [归档任务](../../openspec/changes/archive/2026-11-29-validate-r5-angular19-regenerated-service-proxies/tasks.md)
+
+`formal-01` 退出 `1`，对照侧通过，候选侧停在 Swagger 校验。`formal-02` 是双侧通过的正式报告；本次对原件重新执行只读复核，退出 `0`。两次运行的资源回执均确认无遗留专用卷；复审时两个专用容器及临时工作目录均已移除，所列服务和 SQL 端口均无监听。
+
 ## 回归命令
 
 本轮在 Python 3.12 通过 PROXY-01 定向 25 项、R5 匿名回归 54 项、维护工具入口的 CONF-01 定向 49 项及全套 226 项。定向用例覆盖错误 Swagger、无新产物、构建输入偏离、入口正确但 Users 按需脚本来源或内容错配、错误用户 ID、陈旧页面行和 HTTP 与数据行正确时的分页器错误。

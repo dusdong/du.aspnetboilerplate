@@ -37,6 +37,18 @@
 
 正式回执为验收机 `.git/r5-request-authorization/field/formal/report.json`，SHA-256 为 `d1efd1f49f8f070c342d2f5e7cc7c8d3d50e6b2393b9d6c70552fc943d91fb24`。首次独立实跑也通过。浏览器头观测留存认证方案和布尔值，保留请求、响应、页面和 SQL 的关联字段。Chrome 已退出，Host/Migrator 均退出 `0`，独占 SQL 容器已移除，本轮无独占卷，Host、前端、SQL 端口均释放。
 
+## 交付与 CI 回执
+
+2026-11-30，主仓 `main` 的归档提交 `bc8c098` 与复审候选的提交树均为 `ebf89681ea0a0f805a77fac07197e40ff22615a4`，模板 gitlink 为 `870828ac`。四项任务均已归档，一条需求及四个场景与稳定规范逐字一致。归档时严格校验 16/16（15 份稳定规范及原冻结 ERROR-01），历史归档 46/46。[交付提交](https://github.com/dusdong/du.aspnetboilerplate/commit/bc8c098d99b56e249fdd704704ca04829e4efc2d) · [归档任务](../../openspec/changes/archive/2026-11-30-validate-r5-angular19-request-authorization/tasks.md)
+
+三项 Actions 均在首次运行实际检出 `bc8c098`。双侧认证头及 Users 的 Chrome、Host、SQL 结果来自上文的实施阶段报告，交付版判定器对正式报告重放通过。
+
+| 作业 | 实际执行 |
+| --- | --- |
+| [维护工具 Python](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46370121610/job/141684775660) | 全套 328/328，含 AUTH-01 19 项、CONF-01 49 项，零失败、零错误、零跳过 |
+| [R5 匿名回归](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46370121605/job/141684775632) | 54/54，零跳过 |
+| [R0 基线复验](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46370121588/job/141684775956) | Python 17/17。三套 .NET 共 1,313 项通过、零失败，另有 2 项历史跳过 |
+
 ## 复跑实包夹具
 
 在主仓根目录操作。按 [ERROR-01 公开锁准备](r5-angular19-user-dialog-lifecycle.md#复跑-error-01)安装公开锁，准备锁内两份公开 npm 归档。可以使用从模板 `870828ac` 导出的公开冻结实装。若需重建，参考 [公开前端准备](r5-angular19-user-dialog-lifecycle.md#复跑重名后取消)中的 `prepare` 子命令。将 `PUBLIC_INSTALL` 指向 Angular 根目录，`PUBLIC_ARCHIVES` 指向对应归档目录。按[双包准备](r5-angular19-package-pair.md#从普通克隆复跑)用两份封存原件生成并冻结实装，将 `PAIR_INSTALL` 指向双包 `pair-frozen/source/angular`，`PAIR_ARCHIVES` 指向同轮 `inputs`。封存侧需要原件的 SHA-256 匹配登记值。

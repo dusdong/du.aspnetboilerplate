@@ -2,15 +2,17 @@
 
 ## 当前阶段（2026-11-29）
 
-TENANT-01 和 LANG-01 均已在 GitHub `main` 交付。LANG-01 实现提交为 `bc55f69`，R0 CI 回执收录于 `92d1c9e`。BOOT-01、TENANT-01 和 LANG-01 的 Python 回归已接入独立 R5 检查，规范已同步，八项任务已归档。后续按已有水位续查公告及消费者反馈。 [正式实测及交付回执](r5-angular19-anonymous-bootstrap.md#lang-01-匿名宿主语言切换) · [R5 CI 回执](r5-angular19-anonymous-bootstrap.md#主仓-r5-匿名判定回归) · [下一轮工作计划](du-abp-maintenance-plan.md#下一轮-r5-工作计划)
+TENANT-01 和 LANG-01 均已在 GitHub `main` 交付。LANG-01 实现提交为 `bc55f69`，R0 CI 回执收录于 `92d1c9e`。BOOT-01、TENANT-01 和 LANG-01 的 Python 回归已接入独立 R5 检查，规范已同步，八项任务已归档。该变更随 `ca5da8d` 收尾。公告和反馈按已有水位并行续查。 [正式实测及交付回执](r5-angular19-anonymous-bootstrap.md#lang-01-匿名宿主语言切换) · [R5 CI 回执](r5-angular19-anonymous-bootstrap.md#主仓-r5-匿名判定回归) · [下一轮工作计划](du-abp-maintenance-plan.md#下一轮-r5-工作计划)
 
 CONF-01 在 Chrome for Testing `158.0.8127.88` 通过双侧本地验收。两份固定前端共用公开 `v10.5.2` R5 Host 和专用 SQL Server 新库，分别完成租户选择、授权查询与退出。原版 Chrome 历史报告保留普通业务和实发请求证据，全上下文存储仍为缺项。稳定规范已同步，六项任务已归档。[实测与复跑](r5-angular19-anonymous-bootstrap.md#conf-01-随身份变化加载用户配置) · [稳定规范](../../openspec/specs/template-maintenance-package-consumption/spec.md#requirement-固定-angular-19-模板可从匿名宿主进入租户用户列表并退出) · [归档任务](../../openspec/changes/archive/2026-11-29-validate-r5-angular19-anonymous-user-configuration/tasks.md)
 
-主仓维护工具 Python 回归已接入每次 `main` 推送。实施及仅更新回执文档的两次检查均通过 CONF-01 49 项和全套 201 项，四项任务已归档。[回执与复跑](r5-angular19-anonymous-bootstrap.md#主仓维护工具-python-回归) · [维护基线规范](../../openspec/specs/maintenance-baseline/spec.md#requirement-主仓持续验证-conf-01-定向及维护工具-python-全套) · [归档任务](../../openspec/changes/archive/2026-11-29-add-maintenance-python-regression-ci/tasks.md)
+主仓维护工具 Python 回归已接入每次 `main` 推送。实施、回执文档及归档提交 `9bbd789` 的三次检查均通过 CONF-01 49 项和全套 201 项，四项任务已归档。[回执与复跑](r5-angular19-anonymous-bootstrap.md#主仓维护工具-python-回归) · [维护基线规范](../../openspec/specs/maintenance-baseline/spec.md#requirement-主仓持续验证-conf-01-定向及维护工具-python-全套) · [归档任务](../../openspec/changes/archive/2026-11-29-add-maintenance-python-regression-ci/tasks.md)
 
-PROXY-01 已在 macOS ARM64 完成双侧本地验收。GitHub 实施检查通过，一条要求及五个场景已同步，五项任务已归档。公开 R5 Host 当轮 Swagger 生成的代理与模板原件字节一致。两侧分别生产构建，在 Chrome 核对脚本、租户查询及可见分页器总数。[实测与复跑](r5-angular19-service-proxies.md)
+PROXY-01 已在 macOS ARM64 完成双侧本地验收。实施和归档提交的适用 CI 均通过，一条要求及五个场景已同步，五项任务已归档。公开 R5 Host 当轮 Swagger 生成的代理与模板原件字节一致。两侧分别生产构建，在 Chrome 核对脚本、租户查询及可见分页器总数。[实测与复跑](r5-angular19-service-proxies.md)
 
 UI-01 已在 macOS ARM64 完成全公开和本地双包前端的双侧本地验收。两侧的保存等待状态、取消删除、确认后自动刷新和 SQL 软删除结果一致。[实测与复跑](r5-angular19-user-dialog-lifecycle.md)
+
+UI-01 随 `bbd5cb2` 归档。[归档复核](r5-angular19-user-dialog-lifecycle.md#归档复核)
 
 模板修复提交 `c09eac5` 的全公开和本地双包前端均通过 ERROR-01。两侧关闭重名提示后，原表单保留，保存和取消在首次就绪时均可用，普通 JSON 与 Blob 的实包夹具也通过。原冻结模板 `2e953687` 的两侧仍保留页脚恢复失败结论。修复随主仓 `7c51bed` 归档。[原冻结实测](r5-angular19-user-dialog-lifecycle.md#error-01-重名后的表单恢复) · [修复候选实测](r5-angular19-user-dialog-lifecycle.md#error-01-模板修复候选)
 
@@ -44,7 +46,7 @@ Web Resources 单包验证在主仓 `4e1aabc` 交付。固定模板搭配公开�
 
 双包 production 与全公开冻结前端已在同一 `v10.5.2` Web.Host 和专用 SQL 新库完成真实匿名首次启动对照。两侧从根路径直接加载实际 index，在同一文档内导航到登录页。两条匿名初始化 API、当前语言、登录文案与应用元数据相符。[实测和复跑](r5-angular19-anonymous-bootstrap.md) · [稳定规范](../../openspec/specs/template-maintenance-package-consumption/spec.md#requirement-固定-angular-19-模板可对照双包候选的匿名首次启动) · [归档任务](../../openspec/changes/archive/2026-11-28-validate-r5-angular19-anonymous-bootstrap/tasks.md)
 
-2026-11-28 复审确认匿名首次启动交付提交 `a12126a` 的 `verify-r0` 通过。封存归档身份修复已通过本地验收，稳定规范已同步，三项任务已归档。用原件与原实装离线回放，双包输入唯一变化是适配器封存标记从 `false` 改为 `true`。原始正式报告保留，Chrome 和 SQL Server 未重跑。[历史 GitHub Actions 回执](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46118199403) · [复审勘误与离线回执](r5-angular19-anonymous-bootstrap.md#封存归档身份复审) · [稳定规范](../../openspec/specs/template-maintenance-package-consumption/spec.md#requirement-匿名启动双包输入报告准确标记封存归档) · [封存身份修复归档](../../openspec/changes/archive/2026-11-28-fix-r5-angular19-sealed-archive-identity/tasks.md)
+2026-11-28 复审确认匿名首次启动交付提交 `a12126a` 的 `verify-r0` 通过。封存归档身份修复已交付 GitHub `main` 的 `7e2a193`，该提交的 `verify-r0` 通过，三项任务已归档，一项要求及六个场景已同步至稳定规范。用原件与原实装离线回放，完整双包输入唯一变化是适配器封存标记从 `false` 改为 `true`。原始正式报告保留，Chrome 和 SQL Server 沿用历史实跑。[首次启动 CI](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46118199403) · [修复交付提交](https://github.com/dusdong/du.aspnetboilerplate/commit/7e2a193df4df6e91536e22438c722ee3331de9f4) · [修复 CI](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46129306876) · [复审勘误与离线回执](r5-angular19-anonymous-bootstrap.md#封存归档身份复审)
 
 TENANT-01 的匿名切换在 macOS ARM64 真实通过。双包 production 与全公开冻结前端分别在独立的新 Chrome 上下文使用真实弹窗完成宿主 → `Default` → 宿主，共用一个 R5 Web.Host 和独占 SQL 新库。三个文档的界面、Cookie、请求头与实际 API 身份符合预期，跨侧一致。四项任务已在本地归档，一条要求及五个场景已同步至稳定规范。[实测和复跑](r5-angular19-anonymous-bootstrap.md#tenant-01-匿名租户切换) · [归档任务](../../openspec/changes/archive/2026-11-28-validate-r5-angular19-anonymous-tenant-switch/tasks.md)
 

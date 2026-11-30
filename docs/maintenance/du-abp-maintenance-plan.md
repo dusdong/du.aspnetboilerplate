@@ -285,6 +285,10 @@ LANG-01 的实现、测试及归档随 `bc55f69` 交付，远端 R0 完整复验
 
 11 月 28 日的上游、依赖、运行时公告及消费者反馈续查已完成。按登记的水位继续查询，优先核实公告对实际加载组件的影响和存量应用的升级、回退阻塞。后续组合按具体消费者需求排期，R6 继续以可说明的消费者收益和迁移成本立项。[最新检查点及下轮水位](r5-public-patch-review.md#2026-12-01-公告与消费者反馈检查点)
 
+**R5 匿名判定回归 CI 已交付。** 实施提交 `a799247` 和单实现文件推送各自触发的检查均实际执行 BOOT-01、TENANT-01、LANG-01 三组共 54 项并通过。`4157b6d` 将两次运行和实施提交的 R0 完整复验回执登记在现有指南。收尾提交 `ca5da8d` 的两项要求、五个场景与稳定规范逐字一致，八项任务全部归档。2026-11-29 复核该提交时，本地与 GitHub `main` 一致，活动 OpenSpec 为零。收尾涉及的 10 份 Markdown 共检查 298 条本地链接、139 个锚点。实现、工作流和传递依赖所在目录与 `a799247` 同树。GitHub 按收尾 SHA 查询到 0 次运行，本地重新执行 R5 分组 54/54、全套 Python 143/143。Chrome 和 SQL Server 验收继续引用相应场景的正式报告。 [R5 CI 回执及复跑](r5-angular19-anonymous-bootstrap.md#主仓-r5-匿名判定回归) · [维护基线规范](../../openspec/specs/maintenance-baseline/spec.md#requirement-主仓-ci-按组验证-r5-匿名判定) · [归档任务](../../openspec/changes/archive/2026-11-29-add-r5-anonymous-regression-ci/tasks.md)
+
+接入前，`bc55f69` 的远端 Python 步骤只发现 `test_verify_r0.py`。本机当时复跑匿名判定 54/54、主仓 Python 全套 139/139。用 Python 3.14.7 禁用第三方包，从该提交完整导出主仓后，匿名用例仍为 54/54。只导出 `eng/` 会缺少 `docs/maintenance/baseline-tools/inventory.py`。 [R0 当期回执](r5-angular19-anonymous-bootstrap.md#lang-01-匿名宿主语言切换) · [R5 CI 归档设计](../../openspec/changes/archive/2026-11-29-add-r5-anonymous-regression-ci/design.md)
+
 #### CONF-01 随身份变化加载用户配置
 
 2026-11-29，Chrome for Testing `158.0.8127.88` 在 macOS ARM64 通过运行 `0776d2107a1f968d` 的双侧本地验收。Angular `19.2.1` 双包和全公开冻结前端共用公开 `v10.5.2` R5 Host 及专用 SQL Server 新库。两侧各自的正常业务、全上下文存储和两条退出后实发初始化请求均通过，业务观察一致。原版 Chrome 历史报告保留实发请求证据，全上下文存储仍为缺项。稳定规范已同步，六项任务已归档。[实测与复跑](r5-angular19-anonymous-bootstrap.md#conf-01-随身份变化加载用户配置) · [GitHub CI 回执](r5-angular19-anonymous-bootstrap.md#conf-01-github-ci-回执) · [稳定规范](../../openspec/specs/template-maintenance-package-consumption/spec.md#requirement-固定-angular-19-模板可从匿名宿主进入租户用户列表并退出) · [归档任务](../../openspec/changes/archive/2026-11-29-validate-r5-angular19-anonymous-user-configuration/tasks.md)
@@ -300,11 +304,11 @@ LANG-01 的实现、测试及归档随 `bc55f69` 交付，远端 R0 完整复验
 
 #### 主仓维护工具 Python 回归已交付
 
-`c90863e` 接入 `verify-maintenance-python`，每次 `main` 推送使用与普通克隆相同的入口。实施推送和仅登记实施回执的 `7444e5e` 各自通过 CONF-01 49 项与全套 201 项，均退出 `0`。维护基线已同步一项要求和六个场景，四项任务已归档。[回执与复跑](r5-angular19-anonymous-bootstrap.md#主仓维护工具-python-回归) · [维护基线规范](../../openspec/specs/maintenance-baseline/spec.md#requirement-主仓持续验证-conf-01-定向及维护工具-python-全套) · [归档任务](../../openspec/changes/archive/2026-11-29-add-maintenance-python-regression-ci/tasks.md)
+`c90863e` 接入 `verify-maintenance-python`，每次 `main` 推送使用与普通克隆相同的入口。实施推送、仅登记实施回执的 `7444e5e` 和归档提交 `9bbd789` 均通过 CONF-01 49 项与全套 201 项，均退出 `0`。维护基线已同步一项要求和六个场景，四项任务已归档。已从归档提交的干净浅克隆复跑同一入口，两项计数和退出状态均与远端一致。[回执与复跑](r5-angular19-anonymous-bootstrap.md#主仓维护工具-python-回归) · [维护基线规范](../../openspec/specs/maintenance-baseline/spec.md#requirement-主仓持续验证-conf-01-定向及维护工具-python-全套) · [归档任务](../../openspec/changes/archive/2026-11-29-add-maintenance-python-regression-ci/tasks.md)
 
 #### PROXY-01 重新生成 Angular 服务代理
 
-**PROXY-01 已完成双侧本地验收，GitHub 实施检查通过，五项任务已归档。** 在同一公开 R5 Host、专用 SQL 库及公开 npm 组合下，锁定 NSwag 的新代理与 Git 原件字节一致。两侧各自新建 production，Chrome 实收脚本、两次 Users 查询和可见分页器均通过。[实测与复跑](r5-angular19-service-proxies.md) · [提案](../../openspec/changes/archive/2026-11-29-validate-r5-angular19-regenerated-service-proxies/proposal.md) · [稳定规范](../../openspec/specs/template-maintenance-package-consumption/spec.md#requirement-固定-angular-19-消费者可从公开-r5-host-重新生成并使用服务代理) · [归档任务](../../openspec/changes/archive/2026-11-29-validate-r5-angular19-regenerated-service-proxies/tasks.md)
+**PROXY-01 已完成双侧本地验收，五项任务已随 `996a680` 归档，归档 CI 通过 CONF-01 49 项和全套 226 项。** 在同一公开 R5 Host、专用 SQL 库及公开 npm 组合下，锁定 NSwag 的新代理与 Git 原件字节一致。两侧各自新建 production，Chrome 实收脚本、两次 Users 查询和可见分页器均通过。[实测与归档回执](r5-angular19-service-proxies.md#归档提交复核) · [提案](../../openspec/changes/archive/2026-11-29-validate-r5-angular19-regenerated-service-proxies/proposal.md) · [稳定规范](../../openspec/specs/template-maintenance-package-consumption/spec.md#requirement-固定-angular-19-消费者可从公开-r5-host-重新生成并使用服务代理) · [归档任务](../../openspec/changes/archive/2026-11-29-validate-r5-angular19-regenerated-service-proxies/tasks.md)
 
 | 顺序 | 工作 | 完成条件 |
 | --- | --- | --- |
@@ -338,24 +342,20 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 
 #### 下一轮 R5 工作计划
 
+2026-11-30，主仓 `f32e961` 归档了模板 Karma CI（6/6）和编辑重名恢复（5/5），固定模板 `b8deeca`。收尾时原冻结 ERROR-01 为唯一活动变更，4/5 保留了旧模板的失败记录。[收尾回执](r5-angular19-user-dialog-lifecycle.md#两项归档的收尾回执) · [原冻结任务](../../openspec/changes/validate-r5-angular19-user-error-recovery/tasks.md)
+
 **编辑用户重名后取消已验收。** 模板 `870828a` 的公开锁 Karma PR 与 `master` 检查均通过五例。同一模板树的公开 production 在 R5 Host 和专用 SQL 库确认一次重名 PUT 被拒后即可取消，重开同一用户显示原用户名和仅角色 A，三次 SQL 结果吻合。本轮五项任务已归档，稳定规范登记了五例同跑以及取消、重开和 SQL 反例的验收条件。[实施与归档回执](r5-angular19-user-dialog-lifecycle.md#主仓实施与归档) · [取消归档](../../openspec/changes/archive/2026-11-30-validate-r5-angular19-edit-user-cancel-after-error/tasks.md)
 
-**REALTIME-01 本地验收通过。** 公开模板 `870828ac` 的 production 在 macOS ARM64 Chrome 中为同一 Default 用户自动恢复 WebSocket。首发至关页前两条定向通知的实际发送、页面事件和可见提示分别各一次。同一公开 R5 Host 先读回旧登记移除，再在关闭唯一页面后读回新登记移除。五项任务已归档，一条需求与三个场景已同步至稳定规范。[现场与复跑](r5-angular19-realtime-reconnect.md#现场结果) · [稳定规范](../../openspec/specs/template-maintenance-package-consumption/spec.md#requirement-固定-angular-19-公开依赖模板能在实时连接恢复后继续接收租户用户通知) · [归档任务](../../openspec/changes/archive/2026-11-30-validate-r5-angular19-realtime-reconnect/tasks.md)
+**REALTIME-01 已随主仓 `b91c7ff` 交付并归档。** 公开模板 `870828ac` 的 production 在 macOS ARM64 Chrome 中为同一 Default 用户自动恢复 WebSocket。首发至关页前两条定向通知的实际发送、页面事件和可见提示分别各一次。同一公开 R5 Host 先读回旧登记移除，再在关闭唯一页面后读回新登记移除。五项任务已归档，一条需求与三个场景已同步至稳定规范。[现场结果](r5-angular19-realtime-reconnect.md#现场结果) · [交付与 CI 回执](r5-angular19-realtime-reconnect.md#交付与-ci-回执) · [稳定规范](../../openspec/specs/template-maintenance-package-consumption/spec.md#requirement-固定-angular-19-公开依赖模板能在实时连接恢复后继续接收租户用户通知) · [归档任务](../../openspec/changes/archive/2026-11-30-validate-r5-angular19-realtime-reconnect/tasks.md)
 
-**AUTH-01 正常请求认证头已验收，四项任务已归档。** 公开锁和封存双包各通过六格及一例去拦截器对照。调用方显式 Bearer 在两侧均保留。单值 `TestAuth fixture-custom` 在存储为空时保留，存储有令牌时被存储 Bearer 替换。公开模板 `870828ac` 的本轮 Users 筛选实发非空 Bearer，成功响应、页面唯一行、同次 Session 和专用库读数吻合。[实测与复跑](r5-angular19-request-authorization.md) · [稳定规范](../../openspec/specs/template-maintenance-package-consumption/spec.md#requirement-固定-angular-19-消费者可核对正常请求的认证头来源) · [归档任务](../../openspec/changes/archive/2026-11-30-validate-r5-angular19-request-authorization/tasks.md)
+**AUTH-01 已随主仓 `bc8c098` 交付，四项任务已归档。** 公开锁和封存双包各通过六格及一例去拦截器对照。调用方显式 Bearer 在两侧均保留。单值 `TestAuth fixture-custom` 在存储为空时保留，存储有令牌时被存储 Bearer 替换。公开模板 `870828ac` 的本轮 Users 筛选实发非空 Bearer，成功响应、页面唯一行、同次 Session 和专用库读数吻合。[实测与复跑](r5-angular19-request-authorization.md) · [归档 CI 回执](r5-angular19-request-authorization.md#交付与-ci-回执) · [稳定规范](../../openspec/specs/template-maintenance-package-consumption/spec.md#requirement-固定-angular-19-消费者可核对正常请求的认证头来源) · [归档任务](../../openspec/changes/archive/2026-11-30-validate-r5-angular19-request-authorization/tasks.md)
 
 **2026-12-01 排期。** AUTH-02 的活动规范、工具和可重放局部原件已纳入主仓，活动任务 2/4。判定器回归已通过，正式报告重放退出 `2`，两种包来源的跨轮实包回执为 0/4。冻结的 ERROR-01 保持 4/5。本轮已完成 R5 公告与消费者反馈续查，固定组合继续使用公开维护包。主仓与模板当前工作流均无跨轮采集来源。主仓验收维护者收到可定位的新运行或任一侧原件后，按组核实来源及独立摘要。[AUTH-02 下一轮工作计划](r5-angular19-auth-refresh-plan.md#下一轮从哪一步开始) · [阶段复核](r5-angular19-auth-refresh.md#尚缺的完整回执) · [原冻结任务](../../openspec/changes/validate-r5-angular19-user-error-recovery/tasks.md)
 
 1. **取得任务 2.2 的实包回执。** 并发缺证与已证实偏差的离线回归已通过。从两种包来源取得四组真实跨轮回执，用双侧原件或两份单侧原件的索引复核。逐组登记首轮两项终态、第三个请求在原实例的结果、第二轮截止时首轮各自的累计重试次数。[并发复核](r5-angular19-auth-refresh.md#首轮两项请求的重叠复核) · [回执交付入口](r5-angular19-auth-refresh.md#交付可信双侧报告)
 2. **再完成任务 3.1 的兼容登记。** 四组均可判定后，在 Angular 兼容清单逐侧登记固定组合的结论及回执。全部符合时记录该组合无需追加修复；有实测偏差时保留原始失败，并据其消费者影响决定是否另立适配器修复。按任务清单复验回归、严格规范和文档链接后再评估归档。[Angular 兼容清单](../compatibility/angular-ecosystem.md#72-首轮验收用例) · [实施任务](../../openspec/changes/validate-r5-angular19-auth-refresh/tasks.md)
 
-**R5 匿名判定回归 CI 已交付。** 实施提交 `a799247` 和单实现文件推送各自触发的检查均实际执行 BOOT-01、TENANT-01、LANG-01 三组共 54 项并通过。`4157b6d` 将两次运行和实施提交的 R0 完整复验回执登记在现有指南。主仓检查的两项要求和五个场景已同步，八项任务已归档。Chrome 和 SQL Server 验收继续引用相应场景的正式报告。 [R5 CI 回执及复跑](r5-angular19-anonymous-bootstrap.md#主仓-r5-匿名判定回归) · [维护基线规范](../../openspec/specs/maintenance-baseline/spec.md#requirement-主仓-ci-按组验证-r5-匿名判定) · [归档任务](../../openspec/changes/archive/2026-11-29-add-r5-anonymous-regression-ci/tasks.md)
-
-接入前，`bc55f69` 的远端 Python 步骤只发现 `test_verify_r0.py`。本机当时复跑匿名判定 54/54、主仓 Python 全套 139/139。用 Python 3.14.7 禁用第三方包，从该提交完整导出主仓后，匿名用例仍为 54/54。只导出 `eng/` 会缺少 `docs/maintenance/baseline-tools/inventory.py`。 [R0 当期回执](r5-angular19-anonymous-bootstrap.md#lang-01-匿名宿主语言切换) · [R5 CI 归档设计](../../openspec/changes/archive/2026-11-29-add-r5-anonymous-regression-ci/design.md)
-
 **12 月 1 日 R5 续查已完成。** 06:30 核对 AutoMapper 上游的文档与测试变更。07:05 再查六条分支均无前移，四图的 403 条匹配结果相同，主仓 Issues 及评论增量均为零。后续按各来源起点续查，优先核对实际加载组件，以及消费者的升级和回退阻塞。[维护决定与下轮查询起点](r5-public-patch-review.md#0705-增量复核)
-
-新增平台、Provider 或 Angular 版本按消费者需求另排。 [Angular 验收矩阵](../compatibility/angular-ecosystem.md#72-首轮验收用例)
 
 ### 8.3 Web Resources
 

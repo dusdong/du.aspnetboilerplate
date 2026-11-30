@@ -29,15 +29,19 @@ git submodule update --init --recursive
 
 截至 2026-12-01，R0–R4 已完成，项目处于 R5 持续维护。AUTH-01 已确认固定模板 Users 查询成功。调用方显式传入非 Bearer 认证头 `TestAuth fixture-custom` 且存储已有令牌时，两种包来源均观察到该头被存储 Bearer 替换。AUTH-02 活动任务为 2/4，注册可选刷新服务的消费者仍缺四组跨轮回执。原冻结 ERROR-01 保留 4/5，修复模板按自己的提交记录双侧验收。[AUTH-01 实测](docs/maintenance/r5-angular19-request-authorization.md) · [AUTH-02 基线与重放](docs/maintenance/r5-angular19-auth-refresh.md) · [原冻结与修复验收](docs/maintenance/r5-angular19-user-dialog-lifecycle.md#error-01-模板修复候选)
 
-截至 2026-11-29，固定 Angular 19.2.1 双包与全公开冻结前端已完成匿名首次启动、租户往返和宿主英法切换。LANG-01 随 `bc55f69` 交付，`92d1c9e` 登记该提交的 R0 CI 回执。三组匿名判定的 Python 回归已接入 GitHub Actions，实施和单实现文件触发各通过 54 项。下一轮按登记水位续查公告及消费者反馈。 [LANG-01 实测与范围](docs/maintenance/r5-angular19-anonymous-bootstrap.md#lang-01-匿名宿主语言切换) · [R5 CI 回执](docs/maintenance/r5-angular19-anonymous-bootstrap.md#主仓-r5-匿名判定回归) · [后续维护计划](docs/maintenance/du-abp-maintenance-plan.md#下一轮-r5-工作计划)
+截至 2026-11-29，固定 Angular 19.2.1 双包与全公开冻结前端已完成匿名首次启动、租户往返和宿主英法切换。LANG-01 随 `bc55f69` 交付，`92d1c9e` 登记该提交的 R0 CI 回执。三组匿名判定的 Python 回归已接入 GitHub Actions，实施和单实现文件触发各通过 54 项。CI 规范随 `ca5da8d` 归档。R5 公告与反馈按现有水位续查。 [LANG-01 实测与范围](docs/maintenance/r5-angular19-anonymous-bootstrap.md#lang-01-匿名宿主语言切换) · [R5 CI 回执](docs/maintenance/r5-angular19-anonymous-bootstrap.md#主仓-r5-匿名判定回归) · [后续维护计划](docs/maintenance/du-abp-maintenance-plan.md#下一轮-r5-工作计划)
 
 CONF-01 已在 macOS ARM64 的 Chrome for Testing `158.0.8127.88` 通过双侧本地验收。Angular `19.2.1` 双包和全公开冻结前端均完成选择 `Default`、登录、授权查询及退出，完整存储与实发请求证据齐备。原版 Chrome 的历史报告缺少全上下文存储证据。稳定规范已同步，六项任务已归档。[CONF-01 实测](docs/maintenance/r5-angular19-anonymous-bootstrap.md#conf-01-随身份变化加载用户配置) · [归档任务](openspec/changes/archive/2026-11-29-validate-r5-angular19-anonymous-user-configuration/tasks.md)
 
-主仓维护工具 Python 回归已接入每次 `main` 推送。实施及仅更新回执文档的两次检查均通过 CONF-01 49 项和全套 201 项，四项任务已归档。[回执与复跑](docs/maintenance/r5-angular19-anonymous-bootstrap.md#主仓维护工具-python-回归) · [维护基线规范](openspec/specs/maintenance-baseline/spec.md#requirement-主仓持续验证-conf-01-定向及维护工具-python-全套) · [归档任务](openspec/changes/archive/2026-11-29-add-maintenance-python-regression-ci/tasks.md)
+CONF-01 随 `db01920` 交付，`60ef394` 已登记远端 R0 和 R5 匿名三组回执。
 
-PROXY-01 已完成 macOS ARM64 双侧本地验收。实现提交已通过 GitHub CI，稳定规范已同步，五项任务已归档。[PROXY-01 实测与复跑](docs/maintenance/r5-angular19-service-proxies.md)
+主仓维护工具 Python 回归已接入每次 `main` 推送。实施、回执文档及归档提交 `9bbd789` 的三次检查均通过 CONF-01 49 项和全套 201 项，四项任务已归档。[回执与复跑](docs/maintenance/r5-angular19-anonymous-bootstrap.md#主仓维护工具-python-回归) · [维护基线规范](openspec/specs/maintenance-baseline/spec.md#requirement-主仓持续验证-conf-01-定向及维护工具-python-全套) · [归档任务](openspec/changes/archive/2026-11-29-add-maintenance-python-regression-ci/tasks.md)
+
+PROXY-01 已在 macOS ARM64 完成双侧验收并随 `996a680` 归档。该提交的维护工具 CI 通过 CONF-01 49 项、全套 226 项。[PROXY-01 验收及归档回执](docs/maintenance/r5-angular19-service-proxies.md#归档提交复核)
 
 UI-01 的全公开和本地双包冻结前端在 macOS ARM64 Chrome 分别通过创建、取消删除、确认删除。两侧均确认保存等待状态、英语提示、列表刷新和 SQL 软删除。[UI-01 实测与复跑](docs/maintenance/r5-angular19-user-dialog-lifecycle.md)
+
+UI-01 已在 `bbd5cb2` 归档，归档 CI 通过 254 项主仓 Python 回归。
 
 ERROR-01 在原冻结组合复现关闭重名提示后页脚仍禁用。模板修复提交 `c09eac5` 的两套重建在关闭提示后首次就绪时均可保存或取消，完整页面和实包夹具验收通过。[原冻结实测](docs/maintenance/r5-angular19-user-dialog-lifecycle.md#error-01-重名后的表单恢复) · [修复候选实测](docs/maintenance/r5-angular19-user-dialog-lifecycle.md#error-01-模板修复候选)
 

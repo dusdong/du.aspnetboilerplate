@@ -29,6 +29,20 @@
 
 首次运行的 Chrome 调试协议文本回执丢失旧版 SignalR 资产的 BOM，现场入口改用页面上的 `ArrayBuffer` 核对原字节。后续报告记录了模板的桌面推送权限拒绝，验收范围为 Chrome 页面内的站内通知和 WebSocket。一次启动阶段等待超时已有失败回执。维护工具定向 9/9，Python 全套 309/309（其中 CONF-01 49/49）。
 
+## 交付与 CI 回执
+
+2026-11-30，主仓 `main` 交付 `b91c7ff`，提交树为复审候选 `389c6ccdd19c3f16dca9891eddcedc753522eba2`，模板 gitlink 为 `870828ac`。五项任务归档，一条需求与三个场景逐字进入稳定规范。归档时全仓严格校验 16/16（15 份稳定规范、1 项活动变更），历史归档 45/45。[交付提交](https://github.com/dusdong/du.aspnetboilerplate/commit/b91c7ffec61119b6ac2de3fb6e0c60e5fe967f36) · [归档任务](../../openspec/changes/archive/2026-11-30-validate-r5-angular19-realtime-reconnect/tasks.md)
+
+三项 GitHub Actions 均实际检出 `b91c7ff`，首次运行通过。
+
+| 作业 | 实际执行 |
+| --- | --- |
+| [维护工具 Python](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46359304199/job/141650601177) | 全套 309/309，包含 CONF-01 49/49 和 REALTIME-01 9/9，零跳过 |
+| [R5 匿名回归](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46359304308/job/141650601238) | 54/54，零跳过 |
+| [R0 完整回归](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46359304149/job/141650601249) | Python 17/17；三套 .NET 合计 1,313 通过、零失败、两项历史跳过 |
+
+Chrome、Host 和 SQL 结果来自上文的正式运行与独立复验。两份报告各列出的九项源码摘要均与交付提交中的文件一致，使用交付版判定器重放均通过。
+
 ## 复跑
 
 从主仓 Git 工作树根目录运行。按[编辑现场准备](r5-angular19-user-dialog-lifecycle.md#复跑编辑用户现场)准备固定的 Chrome、Node、Yarn、Playwright、pymssql、两份公开 npm 归档和 R5 后端。先按[模板 production 准备步骤](r5-angular19-user-dialog-lifecycle.md#复跑重名后取消)生成同一模板树的前端构建和报告。已有准备目录时可复用其完整产物与独立登记的摘要。以下变量分别指向前端报告、其 SHA-256、R5 后端准备目录、其报告的 SHA-256、Chrome 可执行文件及已存在的独立工作目录。本机 Docker 需要已准备的固定 SQL Server 镜像以及两个空闲环回端口。

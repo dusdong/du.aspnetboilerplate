@@ -63,6 +63,10 @@ python -B eng/r5_angular_anonymous_bootstrap.py \
 
 主仓 Python 回归通过 102 项。定向、全仓 16 项和历史归档 31 项 OpenSpec 严格校验、文档相对链接及锚点和差异检查均通过。
 
+### 修复交付读回
+
+2026-11-28 核对 GitHub `main` 为 `7e2a193df4df6e91536e22438c722ee3331de9f4`，该提交的 `verify-r0` 通过。10 个交付文件的 Git blob 全部对账，3 项归档任务已复核，稳定规范与增量的一项要求及六个场景逐字一致。归档后复核稳定规范 15/15、历史归档 32/32，Python 回归重跑 102 项通过。独立核对两份真实 tarball、原始正式报告及离线回执的摘要。Chrome 和 SQL Server 证据来自原匿名首次启动实跑。[GitHub 交付提交](https://github.com/dusdong/du.aspnetboilerplate/commit/7e2a193df4df6e91536e22438c722ee3331de9f4) · [GitHub Actions 回执](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46129306876) · [归档任务](../../openspec/changes/archive/2026-11-28-fix-r5-angular19-sealed-archive-identity/tasks.md)
+
 ## TENANT-01 匿名租户切换
 
 2026-11-28，两侧在 macOS ARM64 上分别用新 Chrome 上下文通过真实模板弹窗完成宿主 → `Default` → 宿主。两侧与跨侧分别为 `passed`、`passed` 和 `equal`，命令退出 `0`。BOOT-01 原有入口仍在首次到达未选择租户的空登录表单时结束。[验收设计](../../openspec/changes/archive/2026-11-28-validate-r5-angular19-anonymous-tenant-switch/design.md) · [实施任务](../../openspec/changes/archive/2026-11-28-validate-r5-angular19-anonymous-tenant-switch/tasks.md)
@@ -164,7 +168,7 @@ python -B eng/r5_angular_anonymous_language_switch.py \
 
 全上下文存储补验使用官方发行的 macOS ARM64 Chrome for Testing `158.0.8127.88`。归档 SHA-256 为 `6caf16b007aafaf6d4a4db252262be8ebbf0d91a2af005257e388996dbe463d6`。将 `CHROME` 指向解包后的测试浏览器可执行文件，加上 `--test-browser`。入口校验实际浏览器可执行文件及框架摘要。[Chrome for Testing 发行清单](https://googlechromelabs.github.io/chrome-for-testing/158.0.8127.88.json)
 
-本机深度签名校验退出 `1`，本次浏览器身份核验依据官方下载对象的 MD5、归档 SHA-256，以及实际可执行文件和框架的 SHA-256。
+本机 macOS 深度签名校验退出 `1`。本轮保留该结论，另核对了官方下载对象的 MD5、归档 SHA-256、可执行文件及框架摘要。复审逐项对照封存 ZIP 和解包副本，应用包内 341 个普通文件的内容和 5 个符号链接的目标均一致，共 346 项；ZIP 中应用包外另有 4 个普通文件也匹配。
 
 ```sh
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/r5-angular-user-configuration.XXXXXXXX")"
@@ -200,6 +204,8 @@ Chrome for Testing 补验报告为 `.git/plan-r5-angular19-user-configuration/im
 ### CONF-01 GitHub CI 回执
 
 实施提交 `db01920e826b45790f2ffa211834a39bae5d40aa` 推送到 `main` 后，R0 与 R5 均通过。R0 的 Python 定向 17/17、完整基线复验与证据上传均通过，产物为 `verify-r0-1`（ID `15293554731`）。R5 用 Python `3.12.10` 实跑 BOOT-01 17 项、TENANT-01 22 项和 LANG-01 15 项，共 54 项，零失败、零错误、零跳过，退出 `0`。CONF-01 的 Chrome for Testing 和 SQL Server 双侧验收、49 项定向测试及 192 项全套 Python 结果均来自本地。[R0 运行](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46221676263) · [R5 运行](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46221676249)
+
+2026-11-29 按回执提交 `60ef394` 重新核对。稳定规范与归档的一项要求、七个场景逐字一致，六项任务已完成。只读复核分区修正后的正式报告退出 `0`，原版 Chrome 的历史报告因全上下文存储缺项退出 `1`。独立导出主仓提交可复跑 CONF-01 49/49 和匿名三组 54/54；使用带 Git 元数据的干净浅克隆可复跑全套 192/192。[回执提交](https://github.com/dusdong/du.aspnetboilerplate/commit/60ef3945f2210c55689fcf0d0c1609686899226c)
 
 ## 主仓 R5 匿名判定回归
 
@@ -256,3 +262,7 @@ python3 -E -S -B eng/tests/run_verify_maintenance_python_tests.py
 `main` 的独立 `push` 从 `c90863e8b9126ea0278f830d93a6f867f63a6162` 更新到 `7444e5e9924c1723cd7ed45ce383f72f111f0e73`，唯一改动是本指南的实施回执。变更路径在既有 R5 匿名工作流的触发范围之外。`verify-maintenance-python` 自动运行，`head_sha` 与实际检出均等于该次 `after`。Python `3.12.10` 实际执行 CONF-01 49 项和全套 201 项，发现数与实际执行数一致，均零失败、错误和跳过，各范围及作业均退出 `0`，检查结论为 `success`。[GitHub Actions 运行](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46226824583) · [作业日志](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46226824583/job/141233654340)
 
 一项要求与六个场景已同步到维护基线，四项任务已归档。[维护基线规范](../../openspec/specs/maintenance-baseline/spec.md#requirement-主仓持续验证-conf-01-定向及维护工具-python-全套) · [归档任务](../../openspec/changes/archive/2026-11-29-add-maintenance-python-regression-ci/tasks.md)
+
+### 归档提交的 CI 回执
+
+2026-11-29，`main` 从 `7444e5e` 推送到 `9bbd7898d853a2f240fb201a36734c7456697498`。归档作业的事件 `after` 和实际检出 SHA 均为该提交。`verify-maintenance-python` 用 Python `3.12.10` 执行 CONF-01 **49/49**、主仓全套 **201/201**，两项均零失败、错误和跳过，作业退出 `0`。全套已包含定向用例。以同一 SHA 在 macOS ARM64 干净浅克隆中用 Python `3.12.14` 复跑，两个范围及整体的结果一致。[归档 CI 运行](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46227392885) · [作业日志](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46227392885/job/141235405049)

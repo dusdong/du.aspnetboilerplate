@@ -47,6 +47,12 @@ python -B eng/r5_angular_user_dialog_lifecycle.py \
 
 UI-01 双侧 Chrome、公开 R5 Host 和 SQL Server 专用库的观察来自本地正式运行。归档保留五项已完成任务，并把一条要求及五个场景同步到稳定规范。[归档任务](../../openspec/changes/archive/2026-11-29-validate-r5-angular19-user-dialog-lifecycle/tasks.md) · [稳定规范](../../openspec/specs/template-maintenance-package-consumption/spec.md#requirement-固定-angular-19-模板可对照验收创建用户与确认删除的页面反馈)
 
+## 归档复核
+
+2026-11-29 回读 GitHub，`main` 与本地 `HEAD` 均指向归档提交 `bbd5cb2`，父提交为 `2759e6e`。归档作业在该提交上执行 CONF-01 49/49、维护工具全套 254/254，其中含 UI-01 28 项，零失败、零错误、零跳过。在归档提交的临时干净克隆中，Python `3.12.14` 独立复跑 UI-01 28/28、CONF-01 49/49 和全套 254/254。归档增量中的一项要求和五个场景与稳定规范逐字一致，五项任务均已完成。[归档提交](https://github.com/dusdong/du.aspnetboilerplate/commit/bbd5cb2d1bb48a45b6d72218c277be7ac0d19644) · [归档 CI](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46247694899)
+
+现场复核沿用第七轮正式实跑。报告与上文登记的 SHA-256 相符，两个验收入口文件也匹配该轮摘要。Chrome 反例在空表单就绪时首次读到 Save 可用，当场判失败；随后按钮禁用时，旧等待方式会通过。七轮清理记录均登记了专用容器、卷和端口的释放结果。
+
 ## 回归
 
 Python `3.12.14` 通过 UI-01 定向 28 项、PROXY-01 定向 25 项、R5 匿名回归 54 项、CONF-01 定向 49 项及主仓全套 254 项。独立 Chrome 夹具模拟空表单已就绪时 Save 可用、随后才禁用。新取样立即失败并保存首次状态，旧等待方式则会通过。其余定向反例覆盖已存在的目标、时序不符、待完成取样绑定错请求、一败一成的重复写请求、错误用户 ID 或 SQL 租户、旧提示、旧列表请求、旧分页器、缺少实际业务回执和共享 Chrome 上下文。
@@ -120,6 +126,12 @@ python -B eng/r5_angular_user_error_recovery.py replay-fixture \
 
 Python 3.12 的 ERROR-01 定向回归 28 项、维护工具全套 282 项通过。模板单文件 ESLint 关闭 Prettier 规则后通过。原配置的格式化插件等待未返回，冻结安装未提供独立 Prettier。原树与修复树的 Karma 均在初始化时因 `karma.conf.js` 的 CommonJS 导出与 `type: module` 冲突，未进入用例。[后续 Karma 组件回归](#模板-karma-组件回归)
 
+在主仓归档后的干净克隆中，用 Python `3.12.14` 执行以下命令可复验完整的 ERROR-01 定向回归。`test_r5_angular_user_error_recovery.py` 执行 23 项，`test_r5_angular_user_error_candidate.py` 另执行 5 项，两份共 28 项。
+
+```sh
+python3 -E -S -B -m unittest discover -s eng/tests -p 'test_r5_angular_user_error*.py' -v
+```
+
 ### GitHub 交付回执
 
 主仓实施提交 `f89c7fa6b3b3a9af28a628ae16c3afc0f96a38aa` 已推送到 `main`。该提交的模板 gitlink 为 `c09eac5b86c7a7a75d9e731575161e2371c078bf`，远端提交的树与正式验收树一致。模板仓库在该 SHA 无匹配的 push 工作流运行。[主仓实施提交](https://github.com/dusdong/du.aspnetboilerplate/commit/f89c7fa6b3b3a9af28a628ae16c3afc0f96a38aa) · [修复归档](../../openspec/changes/archive/2026-11-29-fix-r5-angular19-create-user-error-footer/tasks.md) · [稳定规范](../../openspec/specs/template-maintenance-package-consumption/spec.md#requirement-创建用户页脚修复的通过结论须归属实测模板候选)
@@ -131,6 +143,8 @@ Python 3.12 的 ERROR-01 定向回归 28 项、维护工具全套 282 项通过�
 | R0 基线复验 | Python 定向 17/17，完整 R0 复验通过，上传证据 ID `15308400254` | [实施运行](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46255761702) |
 
 主仓归档提交 `7c51bed130e71f73953d24873b9f9d191a78678d` 的维护工具 Python 回归通过。CONF-01 定向 49/49 项均计入全套 282/282 项，零失败、零错误、零跳过。[归档提交](https://github.com/dusdong/du.aspnetboilerplate/commit/7c51bed130e71f73953d24873b9f9d191a78678d) · [归档 CI](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46256140630)
+
+2026-11-29 回读收尾提交 `a4a6e92`，GitHub `main` 与本地提交一致，gitlink 和模板远端 `master` 均为 `c09eac5`。此次只修改维护路线和本指南。收尾作业实际检出 `a4a6e92`，CONF-01 49/49 已包含在全套 282/282 中，零失败、零错误、零跳过。该提交的干净克隆独立复跑得到相同计数。Chrome 与 SQL 的结论沿用分别核对摘要的旧模板 `formal-06` 与修复模板 `formal-03`。[收尾提交](https://github.com/dusdong/du.aspnetboilerplate/commit/a4a6e92b32a847f6e05ec329e9f4363ced5bc668) · [收尾 CI 作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46262341229/job/141344625259)
 
 原冻结 ERROR-01 仍保留为 4/5 的活动变更，已完成的模板修复及新候选验收共五项，单独归档。
 
@@ -180,18 +194,23 @@ python -B eng/r5_angular_user_error_candidate.py run \
 
 反例仅删除 `create` 失败回调中的 `this.cd.detectChanges();`。失败日志指向错误返回后原表单内两个按钮的 DOM 断言。原表单及输入检查通过。恢复该行后源码清单与正例相同，实装依赖摘要在正例、撤回与恢复中一致。
 
-复跑时，从上述模板提交分别导出 `angular/`，令 `CHROME` 指向已核验的 Chrome 可执行文件的绝对路径。全公开侧使用模板的 manifest 和锁，封存双包侧按双包指南放置归档并使用封存的 manifest 和锁。各在 Angular 根目录执行相同命令。
+复跑时，从上述模板提交分别导出 `angular/`，令 `CHROME` 指向已核验的 Chrome 可执行文件的绝对路径。全公开侧使用模板的 manifest 和锁，封存双包侧按双包指南放置归档并使用封存的 manifest 和锁。在每侧新导出的 Angular 根目录执行以下命令，将 `KARMA_CACHE` 指向本侧临时工作目录中尚未创建的缓存目录。两侧各用一个目录，可随当轮工作目录一并清理。
 
 ```sh
-yarn --no-default-rc install --frozen-lockfile --non-interactive
+yarn --no-default-rc install --frozen-lockfile --non-interactive --cache-folder "${KARMA_CACHE:?请指定本侧新缓存目录}"
 CHROME_BIN="$CHROME" yarn --no-default-rc test --watch=false --browsers=ChromeHeadless
 ```
 
 验收机的证据目录为 `.git/plan-r5-angular19-template-karma-regression/implementation/`。`baseline-config-failure.log` 保存原始失败，`public-final`、`pair-final`、`public-refresh-removed` 和 `public-refresh-restored` 的命令回执分别绑定原始日志、源码清单和实装。日志中的 `JASMINE_SPEC` 和 `KARMA_RUN` 可逐项回读结果。组件测试使用受控异步响应。HTTP、重名提示和 SQL 写入沿用上文两轮 ERROR-01 现场记录。[恢复入口的增量规范](../../openspec/changes/archive/2026-11-29-restore-r5-angular19-template-karma-regression/specs/template-maintenance-package-consumption/spec.md)
 
-模板提交已推送到 GitHub `master`，主仓以 gitlink 固定。 GitHub 对该模板 SHA 返回零次 Actions 运行和零项检查。表中的组件结果来自本地 ChromeHeadless。[模板提交](https://github.com/dusdong/module-zero-core-template/commit/13687f3b4198fcf83d47181413795fe5aacc188a) · [模板测试说明](https://github.com/dusdong/module-zero-core-template/blob/13687f3b4198fcf83d47181413795fe5aacc188a/angular/README.md#running-unit-tests)
+模板提交已推送到 GitHub `master`，主仓实施与归档提交的 gitlink 均指向 `13687f3`。交付时 GitHub 对该模板 SHA 返回零次 Actions 运行和零项检查。表中的组件结果来自本地 ChromeHeadless。[模板提交](https://github.com/dusdong/module-zero-core-template/commit/13687f3b4198fcf83d47181413795fe5aacc188a) · [模板测试说明](https://github.com/dusdong/module-zero-core-template/blob/13687f3b4198fcf83d47181413795fe5aacc188a/angular/README.md#running-unit-tests)
 
-主仓实施提交 `7d1c0549b078d88ff000902efcd7f6cd70d429bc` 的 GitHub Actions 确认实际检出同一 SHA。维护工具 Python 回归的 CONF-01 为 49/49，全套为 282/282，零失败、零错误、零跳过。 上表的 ChromeHeadless 组件结果由本地独立实跑取得。[主仓实施提交](https://github.com/dusdong/du.aspnetboilerplate/commit/7d1c0549b078d88ff000902efcd7f6cd70d429bc) · [实施 CI 作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46279208038/job/141397314355) · [归档任务](../../openspec/changes/archive/2026-11-29-restore-r5-angular19-template-karma-regression/tasks.md)
+2026-11-30 用 GitHub 作业日志复核了主仓的两次交付。两次作业均通过维护工具 Python 全套 **282/282**，其中含 CONF-01 **49/49**，零失败、零错误、零跳过。[归档任务](../../openspec/changes/archive/2026-11-29-restore-r5-angular19-template-karma-regression/tasks.md)
+
+| 主仓提交 | 实际检出 SHA | 回执 |
+| --- | --- | --- |
+| 实施 | `7d1c0549b078d88ff000902efcd7f6cd70d429bc` | [实施 CI 作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46279208038/job/141397314355) |
+| 归档 | `9ea4d1a95bfe70f51cb7fb89f870a770d4a69bd8` | [归档 CI 作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46279482486/job/141398166354) |
 
 ## 模板 Karma CI 和改名重试
 
@@ -280,6 +299,12 @@ CHROME_BIN="$CHROME" yarn --no-default-rc test --watch=false --browsers=ChromeHe
 
 2026-11-30，编辑恢复 5/5 项任务已归档。稳定规范同步了组件和现场验收要求，维护基线登记了公开锁 CI 的第四项必跑用例。[编辑恢复任务归档](../../openspec/changes/archive/2026-11-30-validate-r5-angular19-edit-user-error-recovery/tasks.md) · [编辑恢复稳定规范](../../openspec/specs/template-maintenance-package-consumption/spec.md#requirement-固定-angular-19-公开依赖模板可在编辑用户重名失败后恢复并更新原账号) · [CI 稳定规范](../../openspec/specs/maintenance-baseline/spec.md#scenario-编辑用户回归纳入公开锁组件-ci)
 
+### 两项归档的收尾回执
+
+2026-11-30，主仓 `f32e961` 的提交树与复审候选树 `f2edd1a854863ad772f48f815d4896dbabd82731` 一致，模板 gitlink 为 `b8deeca`。模板 Karma CI 的 6 项任务与编辑重名恢复的 5 项任务均已归档。两个增量中的 3 项要求、12 个场景可在稳定规范中逐字核对；维护基线另登记了编辑恢复加入公开锁 CI 的场景。当时 OpenSpec 严格校验通过 16/16（15 份稳定规范、1 项活动变更），历史归档通过 43/43。[主仓归档提交](https://github.com/dusdong/du.aspnetboilerplate/commit/f32e9613efae25ff44def5e552448e3f8677379e) · [Karma CI 归档](../../openspec/changes/archive/2026-11-30-add-r5-template-karma-ci/tasks.md) · [编辑恢复归档](../../openspec/changes/archive/2026-11-30-validate-r5-angular19-edit-user-error-recovery/tasks.md)
+
+归档 CI 实际检出 `f32e961`，维护工具 Python 全套 290/290 通过，其中包含 CONF-01 49/49，失败、错误和跳过均为零。模板四项组件用例及真实页面与 SQL 的结论来自上文实施阶段的作业和正式报告。报告中重名被拒后 Cancel 可用，操作者随后改名保存，再从列表重开；直接点击 Cancel 的路径列入下一轮。[归档 CI 作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46336981234/job/141579465131) · [下一轮工作计划](du-abp-maintenance-plan.md#下一轮-r5-工作计划)
+
 ### 复跑编辑用户现场
 
 从主仓根目录执行。将 `CHROME` 指向 macOS ARM64 的 Chrome for Testing `158.0.8127.88`，`NODE` 与 `YARN_JS` 分别指向 Node.js `22.22.0` 和 Yarn Classic `1.22.22` 的可执行文件及 `yarn.js`。Python 环境需有 Playwright 和 pymssql，实际用 `1.59.0` 和 `2.3.13`。使用本地 Docker 和两个空闲环回端口。`PREPARED` 是已核对摘要的公开后端准备目录，`BACKEND_SHA` 为该目录通过报告的独立登记摘要。缺少目录时按公开准备步骤重建。[公开后端准备](r5-template-user-role-update-plan.md#复跑公开模板准备) · [Chrome for Testing 准备](r5-angular19-anonymous-bootstrap.md#复跑-conf-01)
@@ -351,7 +376,9 @@ python -B eng/r5_angular_edit_user_error.py run \
 | [`verify-r5-anonymous`](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46350408815/job/141622398168) | BOOT-01 17/17、TENANT-01 22/22、LANG-01 15/15，合计 54/54 | `0` |
 | [`verify-r0`](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46350408763/job/141622397886) | Python 定向 17/17。固定 R0 的三套 .NET 回归通过 1313 项，零失败，两项历史跳过 | `0` |
 
-2026-11-30 同步稳定规范并归档五项任务。公开锁组件、真实页面与 SQL 沿用上文实施阶段的原作业和正式报告。本次归档复核规范、历史制品和链接，验收源码、工作流及模板 gitlink 沿用最终实施提交。[归档任务](../../openspec/changes/archive/2026-11-30-validate-r5-angular19-edit-user-cancel-after-error/tasks.md)
+2026-11-30，主仓归档提交 `9b769e3` 的树与复审候选 `37e2a26f35d0e3a03a48473bd44114738c93c090` 一致，模板 gitlink 为 `870828ac`。五项任务均已归档，消费与 CI 两段增量要求分别与稳定规范逐字一致。当时严格校验 16/16（15 份稳定规范及原冻结 ERROR-01），历史归档 44/44。GitHub 归档作业实际检出 `9b769e3`，维护工具全套 300/300，包含 CONF-01 49/49，零失败、零错误、零跳过。[归档提交](https://github.com/dusdong/du.aspnetboilerplate/commit/9b769e39da8c9c8ae8e1c035d38d7e3b5e2ad246) · [归档 CI](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46352658428/job/141629481022) · [归档任务](../../openspec/changes/archive/2026-11-30-validate-r5-angular19-edit-user-cancel-after-error/tasks.md)
+
+组件、页面与 SQL 的结论来自实施阶段。清理临时目录后，按保留清单逐份复核 production 的 1,193 个文件，清单汇总 SHA-256 为 `29548975f05bc9bb8b68a69b6d46fd39cba33618a183ba1ea0ec27db1afbbacd`。取消路径的正式报告与本节登记的摘要一致。
 
 ### 复跑重名后取消
 
