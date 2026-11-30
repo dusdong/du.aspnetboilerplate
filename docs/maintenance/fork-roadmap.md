@@ -16,6 +16,8 @@ UI-01 已在 macOS ARM64 完成全公开和本地双包前端的双侧本地验�
 
 模板 `13687f3` 已恢复 `ng test`，全公开与封存双包各通过两例。模板 `048cb540` 已在公开锁组件套件加入改名重试。同一 PR 撤回刷新行时仅原页脚用例失败，恢复后与合入后的 `master` 均通过三例。[模板 CI 回执](r5-angular19-user-dialog-lifecycle.md#模板-karma-ci-和改名重试) · [封存双包实测与复跑](r5-angular19-user-dialog-lifecycle.md#模板-karma-组件回归)
 
+2026-11-30，编辑用户的重名恢复通过公开锁 Karma 四项检查及公开 R5 `v10.5.2` 的真实页面验收。重名提交失败后，原表单恢复操作并保留待保存的角色 B，专用 SQL 库仍为原名及角色 A。改名重试成功后，原用户 ID、邮箱筛选结果、重开编辑和同库 SQL 相符，角色为 B。五项任务保留为活动 OpenSpec。[实测及 Git 交付](r5-angular19-user-dialog-lifecycle.md#编辑用户重名后的页面恢复) · [OpenSpec 任务](../../openspec/changes/validate-r5-angular19-edit-user-error-recovery/tasks.md)
+
 公开版 `v10.5.2` 已在 `0d42db5` 完成收尾。2026-11-27 已按四张公开消费依赖图完成补丁后维护审查，决定为**维护包无需补丁**。存量 .NET 9 部署继续迁往受支持的 .NET 10 组合。遇到适用的上游变动、依赖变更或新服务公告时，从本次记录续查。[收尾交付](#2026-11-27-公开发行收尾) · [维护决定与行动](r5-public-patch-review.md#本轮维护决定) · [下轮检查点](r5-public-patch-review.md#2026-11-28-公告与消费者反馈检查点)
 
 固定模板已按消费者指南用公开输入完成 `v10.5.1 → v10.5.2 → v10.5.1` 同库回退。保存的 R4 在一次管理员新登录后分别查回两版写入的用户，替换映射 DLL 的副本在启动迁移前被拒绝。[消费者指南](r5-consumer-package-rollback.md) · [独立验收与适用范围](r5-automapper-template.md#独立消费者验收) · [公开包同库回退历史](#公开包同库回退与后续检查)

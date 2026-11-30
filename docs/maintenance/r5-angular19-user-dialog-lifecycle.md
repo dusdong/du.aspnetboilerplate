@@ -222,3 +222,77 @@ CHROME_BIN="$CHROME" yarn --no-default-rc test --watch=false --browsers=ChromeHe
 主仓 gitlink 指向从 [`.gitmodules`](../../.gitmodules) 登记远端取得的模板 `master` 提交 `048cb5401a409979f5ac2fca532a486a61b66ec8`。该提交与 PR 恢复作业的树均为 `4b3d45f76ac4e5ae4ce84c122ab3ddac97702ac2`，1,347 个文件与本地通过候选对应。主仓推送触发的[维护工具 Python 回归](r5-angular19-anonymous-bootstrap.md#主仓维护工具-python-回归)核验 CONF-01 与维护工具。模板组件结果均由本节和前述本机记录提供。[模板提交](https://github.com/dusdong/module-zero-core-template/commit/048cb5401a409979f5ac2fca532a486a61b66ec8) · [模板本地复跑入口](https://github.com/dusdong/module-zero-core-template/blob/048cb5401a409979f5ac2fca532a486a61b66ec8/angular/README.md#running-unit-tests)
 
 封存双包沿用 `13687f3` 的[实测与独立复跑步骤](#模板-karma-组件回归)。公开锁组件使用受控响应。HTTP、重名提示和 SQL 写入的证据仍由[原冻结现场报告](#error-01-重名后的表单恢复)和[修复候选现场报告](#error-01-模板修复候选)提供。原冻结 ERROR-01 保留 4/5。[本轮 OpenSpec 任务](../../openspec/changes/add-r5-template-karma-ci/tasks.md)
+
+## 编辑用户重名后的页面恢复
+
+2026-11-30 在 macOS 27.2.1 ARM64、Chrome for Testing `158.0.8127.88` 和公开 R5 `v10.5.2` Web.Host、Migrator 上验收。前端来自模板 Git 树 `c5ff9d0b00eebaeb090c548d147a204fa83ae8ba`，以 Node.js `22.22.0`、Yarn Classic `1.22.22` 按公开锁安装 Angular `19.2.1`、`abp-ng2-module 12.1.0` 和 `abp-web-resources 6.1.0`。本次 production 有 1,193 个文件。构建统计将编辑组件对应到 `chunk-M4ES3WWD.js`，Chrome 实收 HTTP 200，脚本 SHA-256 `c4f7853fd0e46e6ca64116fb073a472c901aa415aaca10db573921b1e6ace550` 与清单一致。[本轮验收任务](../../openspec/changes/validate-r5-angular19-edit-user-error-recovery/tasks.md)
+
+### 组件基线与修复
+
+| 本机公开锁 Karma 输入 | 实际通过 / 执行 | 失败 / 跳过 | 测试 / 判定退出码 |
+| --- | --- | --- | --- |
+| 模板 `048cb5401a409979f5ac2fca532a486a61b66ec8` | 3 / 3 | 0 / 0 | 0 / 0 |
+| 保留原生产源码，仅增加编辑用例 | 3 / 4 | 1 / 0 | 1 / 1 |
+| 同一编辑用例，更新错误回调增加一行视图刷新 | 4 / 4 | 0 / 0 | 0 / 0 |
+
+三轮均无浏览器报错或断连。第一次编辑用例在异步拒绝后只失败于原表单的 Save、Cancel 两条断言，两个按钮仍为禁用。原节点与字段保留，仅 B 勾选。回调已清除 `saving`，但在 zoneless 下页脚还停留在提交状态。修复沿用创建弹窗的实现，清除 `saving` 后立即调用 `this.cd.detectChanges()`。
+
+两次 `update` 的实参快照都指向 ID `42`，仅含 `ROLE_B`，只有 `userName` 不同。手动重试前只有一次调用。第二次响应待完成时，两次调用均已记录，成功通知、关闭和 `onSave` 均为零。成功后这三项各一次，调用总数仍为两次。判定器定向回归 16/16，覆盖缺少编辑用例和允许额外用例。原始 Karma 逐例回执、汇总与退出码留于验收机 `.git/r5-edit-user-recovery/component/`。
+
+### 真实页面与独立 SQL
+
+以 `Default` 租户管理员登录。目标 ID 为 `3`，对照 ID 为 `4`。两次实际 PUT 都携带 ID `3` 和唯一规范化角色名 `DU-ROLE-B`，完整载荷只有用户名不同。
+
+| 实测阶段 | 页面与 HTTP | 独立 SQL |
+| --- | --- | --- |
+| 打开原用户 | 使用 `durolecheck@example.invalid` 筛出唯一行，详情加载后仅 A 勾选 | 目标名 `durolecheck`，仅 A |
+| 重名提交 | PUT 待完成时 Save、Cancel 均禁用。HTTP 500 返回英语重名错误。关闭错误提示后，在首次就绪时一次读到原节点、输入和勾选均保留，Save、Cancel 均可用且仅 B 勾选 | 目标仍为原名且仅 A，对照用户原值保留 |
+| 原弹窗改名保存 | PUT HTTP 200，出现一次保存成功提示。保存自动触发带原邮箱的 `User/GetAll`，唯一结果是 ID `3` 和新名 `durecoveryrenamed`。从该行重开触发新的 `User/Get`，仍为 ID `3`、新名、仅 B | 同一有效行改为新名、仅 B。对照用户保持原值。查询包含软删除用户，租户用户 ID 和删除标记均保持原值 |
+
+正式入口退出 `0`。证据位于验收机的 `.git/r5-edit-user-recovery/field/`。`formal/report.json` 保存两次 PUT 和业务命令的同库观测、原表单首次采样、成功后列表与重开详情、登录 Session 和独立 SQL。`formal/sql-commands.json` 与 `formal/r5/user-requests.jsonl` 保存独立 SQL 实际调用和请求关联记录。`preparation/` 保存模板树、Angular 源码导出、构建输出清单、统计与日志，实收脚本在 `formal/r5/`。Chrome、Host、Migrator、静态服务及专用 SQL 容器均已停止，监听已释放，本轮 SQL 容器没有卷。首轮诊断在英语检查处退出。第二轮明确英语后，在等待提交渲染前采到了按钮仍可用，挂起请求未放行。后续轮次在放行请求前等两个渲染帧，以独立于按钮状态的时序采样。错误提示关闭后的首份就绪样本仍按表单可见、动画完成及 Angular 表单就绪读取。
+
+正式报告 SHA-256 为 `fd0644c46bf65d46fb45b5c377c3351bbd1903057e7d7db8120046d7a65b3931`，对应 SQL Server Developer `16.0.4236.2` 的本轮独占库。交付版验收入口移除了固定差异文件名的准入条件，继续核对完整模板树和生产实物。原 runner 与交付版对同一候选返回完全相同的树对象、公开锁实装、生产目录清单和编辑脚本摘要，正式页面和 SQL 报告直接沿用。复核在 `field/review-tree-admission/` 和 `delivery/` 留存。编辑实测覆盖这组公开依赖、浏览器、R5 Host 和 SQL Server。封存双包及旧冻结 ERROR-01 的证据沿用各自验收记录。[旧冻结实测](#error-01-重名后的表单恢复) · [创建修复候选](#error-01-模板修复候选)
+
+### 模板 Git 交付与验收
+
+模板 PR #2 的来源提交为 `3a6b29eb5b40fbb783e2b551e47ef84eb29b8cd0`。PR 作业实际检出的合并引用是 `79668a84a1438f18d79e53428832cb75905834d5`。合入 `master` 后从 `.gitmodules` 登记的仓库取回 `b8deeca456cfa34ca3c99885b85738d825c72923`。这些提交的树均为上述实测树，主仓 gitlink 指向 `master` 合入提交。[模板 PR #2](https://github.com/dusdong/module-zero-core-template/pull/2) · [模板合入提交](https://github.com/dusdong/module-zero-core-template/commit/b8deeca456cfa34ca3c99885b85738d825c72923)
+
+| 公开锁作业 | 实际检出 | 回执 |
+| --- | --- | --- |
+| PR #2 | `79668a84a1438f18d79e53428832cb75905834d5` | [Karma 作业](https://github.com/dusdong/module-zero-core-template/actions/runs/46332545086/job/141565443828) |
+| `master` 推送 | `b8deeca456cfa34ca3c99885b85738d825c72923` | [Karma 作业](https://github.com/dusdong/module-zero-core-template/actions/runs/46332864132/job/141566466073) |
+
+两次作业在 `macos-26` ARM64 上运行，实际系统版本为 `26.7.2`。均从空缓存冻结安装公开依赖，安装前后的锁文件 SHA-256 同为 `3e55c44022c5c15bf2c474eb483f8161945151261f06d00218fffbdb86c0d14f`。判定器各通过 16 项。应用创建、创建错误后页脚、创建改名重试及编辑重名恢复四例各执行一次，均通过。两次完整套件及判定均退出 `0`，零失败、零跳过、零浏览器错误或断连。验收机 `.git/r5-edit-user-recovery/delivery/` 留有两次作业日志、Karma 原始日志和实际退出码。
+
+主仓在 Git 工作树使用 Python `3.12.14` 复验，编辑恢复与相关创建恢复、角色编辑定向 39/39。维护工具入口中 CONF-01 49/49、全套 290/290。全套日志逐项列出新增编辑恢复的 8 个用例。两项维护回归均零失败、零错误、零跳过，退出 `0`。主仓可用 `git ls-tree HEAD -- module-zero-core-template` 查本次检出所登记的完整模板提交。[维护工具复跑入口](r5-angular19-anonymous-bootstrap.md#主仓维护工具-python-回归)
+
+### 复跑编辑用户现场
+
+从主仓根目录执行。将 `CHROME` 指向 macOS ARM64 的 Chrome for Testing `158.0.8127.88`，`NODE` 与 `YARN_JS` 分别指向 Node.js `22.22.0` 和 Yarn Classic `1.22.22` 的可执行文件及 `yarn.js`。Python 环境需有 Playwright 和 pymssql，实际用 `1.59.0` 和 `2.3.13`。使用本地 Docker 和两个空闲环回端口。`PREPARED` 是已核对摘要的公开后端准备目录，`BACKEND_SHA` 为该目录通过报告的独立登记摘要。缺少目录时按公开准备步骤重建。[公开后端准备](r5-template-user-role-update-plan.md#复跑公开模板准备) · [Chrome for Testing 准备](r5-angular19-anonymous-bootstrap.md#复跑-conf-01)
+
+```bash
+docker pull --platform linux/amd64 \
+  mcr.microsoft.com/mssql/server@sha256:0ec7739e1c5ec2f57861facbe1f2b74f1d3e147c7c97edf91eeea920c5944d9c
+
+WORK=$(mktemp -d)
+mkdir "$WORK/npm"
+curl -fL https://registry.npmjs.org/abp-ng2-module/-/abp-ng2-module-12.1.0.tgz \
+  -o "$WORK/npm/abp-ng2-module-12.1.0.tgz"
+curl -fL https://registry.npmjs.org/abp-web-resources/-/abp-web-resources-6.1.0.tgz \
+  -o "$WORK/npm/abp-web-resources-6.1.0.tgz"
+
+# 从本轮交付的模板提交解析模板树。
+TEMPLATE_COMMIT=b8deeca456cfa34ca3c99885b85738d825c72923
+TREE=$(git -C module-zero-core-template rev-parse "$TEMPLATE_COMMIT^{tree}")
+python -B eng/r5_angular_edit_user_error.py prepare \
+  --tree "$TREE" --node "$NODE" --yarn "$YARN_JS" --archives "$WORK/npm" \
+  --output "$WORK/frontend"
+FRONTEND_SHA=$(shasum -a 256 "$WORK/frontend/report.json" | cut -d ' ' -f 1)
+
+python -B eng/r5_angular_edit_user_error.py run \
+  --prepared "$PREPARED" --report-sha256 "$BACKEND_SHA" \
+  --candidate-report "$WORK/frontend/report.json" --candidate-report-sha256 "$FRONTEND_SHA" \
+  --chrome "$CHROME" --host-port 52981 --frontend-port 52982 --output "$WORK/formal"
+```
+
+组件回归按[模板公开锁测试入口](../../module-zero-core-template/angular/README.md#running-unit-tests)复跑。现场入口按模板 Git 树导出构建输入，冻结安装后逐文件核对两份公开 npm 实物。现场使用候选模板的 production 页面、真实 HTTP 响应和独立 SQL 读回。组件用例中受控响应、历史冻结创建路径与本轮编辑实测各自对应其原始回执。
