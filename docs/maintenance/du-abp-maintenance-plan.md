@@ -344,7 +344,10 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 
 **AUTH-01 正常请求认证头已验收，四项任务已归档。** 公开锁和封存双包各通过六格及一例去拦截器对照。调用方显式 Bearer 在两侧均保留。单值 `TestAuth fixture-custom` 在存储为空时保留，存储有令牌时被存储 Bearer 替换。公开模板 `870828ac` 的本轮 Users 筛选实发非空 Bearer，成功响应、页面唯一行、同次 Session 和专用库读数吻合。[实测与复跑](r5-angular19-request-authorization.md) · [稳定规范](../../openspec/specs/template-maintenance-package-consumption/spec.md#requirement-固定-angular-19-消费者可核对正常请求的认证头来源) · [归档任务](../../openspec/changes/archive/2026-11-30-validate-r5-angular19-request-authorization/tasks.md)
 
-原冻结 ERROR-01 是当前唯一活动的 OpenSpec 变更，任务仍为 4/5，保留原冻结模板的失败记录。[原冻结任务](../../openspec/changes/validate-r5-angular19-user-error-recovery/tasks.md)
+**2026-12-01 排期。** AUTH-02 的活动规范、工具和可重放局部原件已纳入主仓，活动任务 2/4。判定器回归已通过，正式报告重放退出 `2`，两种包来源的跨轮实包回执为 0/4。冻结的 ERROR-01 保持 4/5。本轮已完成 R5 公告与消费者反馈续查，固定组合继续使用公开维护包。主仓与模板当前工作流均无跨轮采集来源。主仓验收维护者收到可定位的新运行或任一侧原件后，按组核实来源及独立摘要。[AUTH-02 下一轮工作计划](r5-angular19-auth-refresh-plan.md#下一轮从哪一步开始) · [阶段复核](r5-angular19-auth-refresh.md#尚缺的完整回执) · [原冻结任务](../../openspec/changes/validate-r5-angular19-user-error-recovery/tasks.md)
+
+1. **取得任务 2.2 的实包回执。** 并发缺证与已证实偏差的离线回归已通过。从两种包来源取得四组真实跨轮回执，用双侧原件或两份单侧原件的索引复核。逐组登记首轮两项终态、第三个请求在原实例的结果、第二轮截止时首轮各自的累计重试次数。[并发复核](r5-angular19-auth-refresh.md#首轮两项请求的重叠复核) · [回执交付入口](r5-angular19-auth-refresh.md#交付可信双侧报告)
+2. **再完成任务 3.1 的兼容登记。** 四组均可判定后，在 Angular 兼容清单逐侧登记固定组合的结论及回执。全部符合时记录该组合无需追加修复；有实测偏差时保留原始失败，并据其消费者影响决定是否另立适配器修复。按任务清单复验回归、严格规范和文档链接后再评估归档。[Angular 兼容清单](../compatibility/angular-ecosystem.md#72-首轮验收用例) · [实施任务](../../openspec/changes/validate-r5-angular19-auth-refresh/tasks.md)
 
 **R5 匿名判定回归 CI 已交付。** 实施提交 `a799247` 和单实现文件推送各自触发的检查均实际执行 BOOT-01、TENANT-01、LANG-01 三组共 54 项并通过。`4157b6d` 将两次运行和实施提交的 R0 完整复验回执登记在现有指南。主仓检查的两项要求和五个场景已同步，八项任务已归档。Chrome 和 SQL Server 验收继续引用相应场景的正式报告。 [R5 CI 回执及复跑](r5-angular19-anonymous-bootstrap.md#主仓-r5-匿名判定回归) · [维护基线规范](../../openspec/specs/maintenance-baseline/spec.md#requirement-主仓-ci-按组验证-r5-匿名判定) · [归档任务](../../openspec/changes/archive/2026-11-29-add-r5-anonymous-regression-ci/tasks.md)
 

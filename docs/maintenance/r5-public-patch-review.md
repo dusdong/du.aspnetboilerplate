@@ -209,7 +209,7 @@ MSRC 单条 UI 返回前端壳，MSRC API、CVE Program API、官方 CVEProject 
 | Microsoft 服务公告 | 公告仓增量为空，Runtime、ASP.NET Core、SDK、EF Core 四仓公告清单及逐条回读的 110 项既有公告均无变化。.NET 9 末版为 `9.0.23`，已结束支持。.NET 10 服务版为 `10.0.15`。保留存量 .NET 9 应用迁移安排。CVE-2026-56158 仍见于两代 7 月发行记录，单条来源仍未给出现代 .NET 的精确组件与版本范围，适用性继续待核实。[官方发行索引](https://builds.dotnet.microsoft.com/dotnet/release-metadata/releases-index.json) · [既有运行时判定](#共享运行时与-cve-2026-56158) |
 | 消费者反馈 | 从北京时间 11 月 29 日 09:20 起与上次查询重叠，查到 12 月 1 日 06:30:39。主仓新增或更新的 Issues 为 0，Issue 评论为 0，Discussions 未启用。已查渠道未报告新的升级或回退阻塞。[主仓 Issues](https://github.com/dusdong/du.aspnetboilerplate/issues) · [同库回退指南](r5-consumer-package-rollback.md) |
 
-**06:30 查询起点交接。** 上游以本次六分支终点为起点。GitHub 包公告、Microsoft 服务公告、主仓 Issues 与评论分别从 `2026-11-30T22:30:35Z`、`22:30:31Z`、`22:30:38Z` 起重叠查。出现命中时对照实际还原图与进程加载记录决定是否需补丁。
+**06:30 查询起点交接。** 上游以本次六分支终点为起点。GitHub 包公告、Microsoft 服务公告、主仓 Issues 与评论分别从 `2026-11-30T22:30:35Z`、`22:30:31Z`、`22:30:38Z` 起重叠查。出现命中时对照实际还原图与进程加载记录决定是否需补丁。AUTH-02 另按可信采集运行或实包原件到件恢复。[AUTH-02 恢复条件](r5-angular19-auth-refresh-plan.md#下一轮从哪一步开始)
 
 验收机 `.git/r5-checkpoint-20261201/pass-01/` 保留各次读取的命令、起止时间、退出码及原始响应，`summary.json` 记录逐来源差异和固定图摘要，`match.json` 记录区间重算结果。本次使用既有消费者实测，未重启浏览器、SQL Server 或应用进程。
 

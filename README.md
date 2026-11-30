@@ -27,7 +27,9 @@ git submodule update --init --recursive
 
 ## 当前阶段
 
-截至 2026-11-29，项目处于 R5 持续维护。固定 Angular 19.2.1 双包与全公开冻结前端已完成匿名首次启动、租户往返和宿主英法切换。LANG-01 随 `bc55f69` 交付，`92d1c9e` 登记该提交的 R0 CI 回执。三组匿名判定的 Python 回归已接入 GitHub Actions，实施和单实现文件触发各通过 54 项。下一轮按登记水位续查公告及消费者反馈。 [LANG-01 实测与范围](docs/maintenance/r5-angular19-anonymous-bootstrap.md#lang-01-匿名宿主语言切换) · [R5 CI 回执](docs/maintenance/r5-angular19-anonymous-bootstrap.md#主仓-r5-匿名判定回归) · [后续维护计划](docs/maintenance/du-abp-maintenance-plan.md#下一轮-r5-工作计划)
+截至 2026-12-01，R0–R4 已完成，项目处于 R5 持续维护。AUTH-01 已确认固定模板 Users 查询成功。调用方显式传入非 Bearer 认证头 `TestAuth fixture-custom` 且存储已有令牌时，两种包来源均观察到该头被存储 Bearer 替换。AUTH-02 活动任务为 2/4，注册可选刷新服务的消费者仍缺四组跨轮回执。原冻结 ERROR-01 保留 4/5，修复模板按自己的提交记录双侧验收。[AUTH-01 实测](docs/maintenance/r5-angular19-request-authorization.md) · [AUTH-02 基线与重放](docs/maintenance/r5-angular19-auth-refresh.md) · [原冻结与修复验收](docs/maintenance/r5-angular19-user-dialog-lifecycle.md#error-01-模板修复候选)
+
+截至 2026-11-29，固定 Angular 19.2.1 双包与全公开冻结前端已完成匿名首次启动、租户往返和宿主英法切换。LANG-01 随 `bc55f69` 交付，`92d1c9e` 登记该提交的 R0 CI 回执。三组匿名判定的 Python 回归已接入 GitHub Actions，实施和单实现文件触发各通过 54 项。下一轮按登记水位续查公告及消费者反馈。 [LANG-01 实测与范围](docs/maintenance/r5-angular19-anonymous-bootstrap.md#lang-01-匿名宿主语言切换) · [R5 CI 回执](docs/maintenance/r5-angular19-anonymous-bootstrap.md#主仓-r5-匿名判定回归) · [后续维护计划](docs/maintenance/du-abp-maintenance-plan.md#下一轮-r5-工作计划)
 
 CONF-01 已在 macOS ARM64 的 Chrome for Testing `158.0.8127.88` 通过双侧本地验收。Angular `19.2.1` 双包和全公开冻结前端均完成选择 `Default`、登录、授权查询及退出，完整存储与实发请求证据齐备。原版 Chrome 的历史报告缺少全上下文存储证据。稳定规范已同步，六项任务已归档。[CONF-01 实测](docs/maintenance/r5-angular19-anonymous-bootstrap.md#conf-01-随身份变化加载用户配置) · [归档任务](openspec/changes/archive/2026-11-29-validate-r5-angular19-anonymous-user-configuration/tasks.md)
 

@@ -1,0 +1,1068 @@
+{
+  "argv": [
+    "/Volumes/程序开发/Framework_abp/du.aspnetboilerplate/.git/plan-r5-angular19-anonymous/implementation/tools/bin/python",
+    "-B",
+    "eng/r5_angular_auth_refresh.py",
+    "run",
+    "--node",
+    "/Volumes/程序开发/Framework_abp/du.aspnetboilerplate/.git/plan-r5-angular19-adapter/implementation/tools/node-v22.22.0-darwin-arm64/bin/node",
+    "--chrome",
+    "/Volumes/程序开发/Framework_abp/du.aspnetboilerplate/.git/plan-r5-angular19-user-configuration/implementation/test-browser-runtime/158-88/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing",
+    "--public-install",
+    "/Volumes/程序开发/Framework_abp/du.aspnetboilerplate/.git/r5-edit-user-cancel/field/preparation/angular",
+    "--public-archives",
+    "/Volumes/程序开发/Framework_abp/du.aspnetboilerplate/.git/r5-edit-user-cancel/field/preparation/archives",
+    "--pair-install",
+    "/Volumes/程序开发/Framework_abp/du.aspnetboilerplate/.git/plan-r5-angular19-pair/implementation/frozen/source/angular",
+    "--pair-archives",
+    "/Volumes/程序开发/Framework_abp/du.aspnetboilerplate/.git/plan-r5-angular19-pair/implementation/inputs",
+    "--output",
+    "/Volumes/程序开发/Framework_abp/du.aspnetboilerplate/.git/r5-auth-refresh/implementation/formal"
+  ],
+  "browser": {
+    "executable": "/Volumes/程序开发/Framework_abp/du.aspnetboilerplate/.git/plan-r5-angular19-user-configuration/implementation/test-browser-runtime/158-88/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing",
+    "pid": 98975,
+    "version": "158.0.8127.88"
+  },
+  "browserInput": {
+    "archiveSha256": "6caf16b007aafaf6d4a4db252262be8ebbf0d91a2af005257e388996dbe463d6",
+    "executableSha256": "61c256bd09e73a6a17198764d8c1965b58bc8de140c264f4175e798a087f2d97",
+    "frameworkSha256": "bcd72e130baede29e66b60f6fcdad5b69aeafa8432ab410f61edb51b138acde1",
+    "platform": "mac-arm64",
+    "product": "Google Chrome for Testing",
+    "release": "https://googlechromelabs.github.io/chrome-for-testing/158.0.8127.88.json",
+    "version": "158.0.8127.88"
+  },
+  "cleanup": {
+    "chromeStopped": true,
+    "portsReleased": {
+      "59703": true,
+      "59750": true
+    },
+    "temporaryDirectoriesRemaining": []
+  },
+  "cwd": "/Volumes/程序开发/Framework_abp/du.aspnetboilerplate",
+  "environment": {
+    "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "playwright": "1.59.0",
+    "python": "3.14.7"
+  },
+  "execution": "completed",
+  "exitCode": 0,
+  "fixture": {
+    "path": "/Volumes/程序开发/Framework_abp/du.aspnetboilerplate/eng/r5_angular_auth_refresh.ts",
+    "sha256": "6c3252f75c381cf1aad90e7b78c618a8b2cb17a983b3c6ebc3e076182714ca58"
+  },
+  "fullContract": "unverified",
+  "liveBehavior": "passed",
+  "mode": "real-browser-controlled-backend",
+  "purpose": "live-scope",
+  "sides": {
+    "pair": {
+      "build": {
+        "adapter": {
+          "path": "node_modules/abp-ng2-module/fesm2022/abp-ng2-module.mjs",
+          "sha256": "ba8cbe2796be3dd058029d8c70041881054d5b3551db68698ed254b9fc1662ec"
+        },
+        "adapterStats": {
+          "../../../../plan-r5-angular19-pair/implementation/frozen/source/angular/node_modules/abp-ng2-module/fesm2022/abp-ng2-module.mjs": 23157
+        },
+        "angularCore": {
+          "path": "node_modules/@angular/core/package.json",
+          "sha256": "c1c47b1f84d1cb0be9ac3ea753e412e3d2c4e9e9d8c75f2de02d23a00fe36a23"
+        },
+        "argv": [
+          "/Volumes/程序开发/Framework_abp/du.aspnetboilerplate/.git/plan-r5-angular19-adapter/implementation/tools/node-v22.22.0-darwin-arm64/bin/node",
+          "/Volumes/程序开发/Framework_abp/du.aspnetboilerplate/.git/plan-r5-angular19-pair/implementation/frozen/source/angular/node_modules/esbuild/bin/esbuild",
+          "fixture.ts",
+          "--bundle",
+          "--format=esm",
+          "--platform=browser",
+          "--metafile=stats.json",
+          "--outfile=fixture.js"
+        ],
+        "bundle": {
+          "path": "fixture.js",
+          "sha256": "7c76ff09f0e9bc9a8d97a0ab86acae8ecefccd7809128b9178b2ab8ee8e4ddae"
+        },
+        "cwd": "/Volumes/程序开发/Framework_abp/du.aspnetboilerplate/.git/r5-auth-refresh/implementation/formal/serve-pair-berjbhp7",
+        "exitCode": 0,
+        "log": {
+          "path": "pair-build.log",
+          "sha256": "6c444b2a350299dba422f713adf1a29312cc250f619fe647bcaa23720cf1a0fc"
+        },
+        "resourceScript": {
+          "path": "node_modules/abp-web-resources/Abp/Framework/scripts/abp.js",
+          "sha256": "16ef4dfbc69b9f0b8e4c8df2d8713f8d51be9f9e8256ccbab9867b8726e3a26b"
+        },
+        "stats": {
+          "path": "pair-stats.json",
+          "sha256": "9ffeee4365c8247fe0ee910111e5ca0db169ef2cfe900817a78cd80cdd58c98d"
+        }
+      },
+      "cases": {
+        "default": {
+          "assessment": {
+            "behavior": "passed",
+            "execution": "observed",
+            "failures": []
+          },
+          "observed": {
+            "angularVersion": "19.2.1",
+            "events": [
+              {
+                "kind": "subscribe",
+                "request": "first",
+                "scope": {
+                  "application": 1,
+                  "client": 2,
+                  "interceptor": 3
+                }
+              },
+              {
+                "authorization": [
+                  "old-bearer"
+                ],
+                "kind": "backend",
+                "method": "GET",
+                "request": "first",
+                "status": 401,
+                "url": "/controlled/first"
+              },
+              {
+                "error": "http",
+                "kind": "error",
+                "request": "first",
+                "status": 401
+              },
+              {
+                "kind": "first-checkpoint",
+                "pending": []
+              },
+              {
+                "kind": "subscribe",
+                "request": "following",
+                "scope": {
+                  "application": 1,
+                  "client": 2,
+                  "interceptor": 3
+                }
+              },
+              {
+                "authorization": [
+                  "old-bearer"
+                ],
+                "kind": "backend",
+                "method": "GET",
+                "request": "following",
+                "status": 200,
+                "url": "/controlled/following"
+              },
+              {
+                "kind": "next",
+                "request": "following",
+                "result": "following",
+                "status": 200
+              },
+              {
+                "kind": "complete",
+                "request": "following"
+              },
+              {
+                "kind": "observation-end",
+                "pending": []
+              },
+              {
+                "kind": "cleanup-end",
+                "storageEmpty": true
+              }
+            ],
+            "initialStorageEmpty": true,
+            "observationMs": 750,
+            "observedMs": 750,
+            "scenario": "default",
+            "serviceRegistered": false
+          },
+          "pageErrors": [],
+          "receivedScripts": {
+            "abp.js": {
+              "sha256": "16ef4dfbc69b9f0b8e4c8df2d8713f8d51be9f9e8256ccbab9867b8726e3a26b",
+              "status": 200
+            },
+            "fixture.js": {
+              "sha256": "7c76ff09f0e9bc9a8d97a0ab86acae8ecefccd7809128b9178b2ab8ee8e4ddae",
+              "status": 200
+            }
+          }
+        },
+        "shared-success": {
+          "assessment": {
+            "behavior": "passed",
+            "execution": "observed",
+            "failures": []
+          },
+          "observed": {
+            "angularVersion": "19.2.1",
+            "events": [
+              {
+                "kind": "subscribe",
+                "request": "first",
+                "scope": {
+                  "application": 1,
+                  "client": 2,
+                  "interceptor": 3
+                }
+              },
+              {
+                "authorization": [
+                  "old-bearer"
+                ],
+                "kind": "backend",
+                "method": "GET",
+                "request": "first",
+                "status": 401,
+                "url": "/controlled/first"
+              },
+              {
+                "kind": "refresh-call"
+              },
+              {
+                "kind": "subscribe",
+                "request": "second",
+                "scope": {
+                  "application": 1,
+                  "client": 2,
+                  "interceptor": 3
+                }
+              },
+              {
+                "authorization": [
+                  "old-bearer"
+                ],
+                "kind": "backend",
+                "method": "GET",
+                "request": "second",
+                "status": 401,
+                "url": "/controlled/second"
+              },
+              {
+                "kind": "refresh-pending",
+                "pending": [
+                  "first",
+                  "second"
+                ]
+              },
+              {
+                "kind": "refresh-result",
+                "outcome": "success"
+              },
+              {
+                "authorization": [
+                  "new-bearer"
+                ],
+                "kind": "backend",
+                "method": "GET",
+                "request": "second",
+                "status": 200,
+                "url": "/controlled/second"
+              },
+              {
+                "kind": "next",
+                "request": "second",
+                "result": "second",
+                "status": 200
+              },
+              {
+                "kind": "complete",
+                "request": "second"
+              },
+              {
+                "authorization": [
+                  "new-bearer"
+                ],
+                "kind": "backend",
+                "method": "GET",
+                "request": "first",
+                "status": 200,
+                "url": "/controlled/first"
+              },
+              {
+                "kind": "next",
+                "request": "first",
+                "result": "first",
+                "status": 200
+              },
+              {
+                "kind": "complete",
+                "request": "first"
+              },
+              {
+                "kind": "observation-end",
+                "pending": []
+              },
+              {
+                "kind": "cleanup-end",
+                "storageEmpty": true
+              }
+            ],
+            "initialStorageEmpty": true,
+            "observationMs": 750,
+            "observedMs": 751,
+            "scenario": "shared-success",
+            "serviceRegistered": true
+          },
+          "pageErrors": [],
+          "receivedScripts": {
+            "abp.js": {
+              "sha256": "16ef4dfbc69b9f0b8e4c8df2d8713f8d51be9f9e8256ccbab9867b8726e3a26b",
+              "status": 200
+            },
+            "fixture.js": {
+              "sha256": "7c76ff09f0e9bc9a8d97a0ab86acae8ecefccd7809128b9178b2ab8ee8e4ddae",
+              "status": 200
+            }
+          }
+        },
+        "single-error": {
+          "assessment": {
+            "behavior": "passed",
+            "execution": "observed",
+            "failures": []
+          },
+          "observed": {
+            "angularVersion": "19.2.1",
+            "events": [
+              {
+                "kind": "subscribe",
+                "request": "first",
+                "scope": {
+                  "application": 1,
+                  "client": 2,
+                  "interceptor": 3
+                }
+              },
+              {
+                "authorization": [
+                  "old-bearer"
+                ],
+                "kind": "backend",
+                "method": "GET",
+                "request": "first",
+                "status": 401,
+                "url": "/controlled/first"
+              },
+              {
+                "kind": "refresh-call"
+              },
+              {
+                "kind": "refresh-pending",
+                "pending": [
+                  "first"
+                ]
+              },
+              {
+                "kind": "refresh-result",
+                "outcome": "error"
+              },
+              {
+                "error": "refresh",
+                "kind": "error",
+                "request": "first",
+                "status": null
+              },
+              {
+                "kind": "observation-end",
+                "pending": []
+              },
+              {
+                "kind": "cleanup-end",
+                "storageEmpty": true
+              }
+            ],
+            "initialStorageEmpty": true,
+            "observationMs": 750,
+            "observedMs": 751,
+            "scenario": "single-error",
+            "serviceRegistered": true
+          },
+          "pageErrors": [],
+          "receivedScripts": {
+            "abp.js": {
+              "sha256": "16ef4dfbc69b9f0b8e4c8df2d8713f8d51be9f9e8256ccbab9867b8726e3a26b",
+              "status": 200
+            },
+            "fixture.js": {
+              "sha256": "7c76ff09f0e9bc9a8d97a0ab86acae8ecefccd7809128b9178b2ab8ee8e4ddae",
+              "status": 200
+            }
+          }
+        },
+        "single-false": {
+          "assessment": {
+            "behavior": "passed",
+            "execution": "observed",
+            "failures": []
+          },
+          "observed": {
+            "angularVersion": "19.2.1",
+            "events": [
+              {
+                "kind": "subscribe",
+                "request": "first",
+                "scope": {
+                  "application": 1,
+                  "client": 2,
+                  "interceptor": 3
+                }
+              },
+              {
+                "authorization": [
+                  "old-bearer"
+                ],
+                "kind": "backend",
+                "method": "GET",
+                "request": "first",
+                "status": 401,
+                "url": "/controlled/first"
+              },
+              {
+                "kind": "refresh-call"
+              },
+              {
+                "kind": "refresh-pending",
+                "pending": [
+                  "first"
+                ]
+              },
+              {
+                "kind": "refresh-result",
+                "outcome": "false"
+              },
+              {
+                "error": "http",
+                "kind": "error",
+                "request": "first",
+                "status": 401
+              },
+              {
+                "kind": "observation-end",
+                "pending": []
+              },
+              {
+                "kind": "cleanup-end",
+                "storageEmpty": true
+              }
+            ],
+            "initialStorageEmpty": true,
+            "observationMs": 750,
+            "observedMs": 751,
+            "scenario": "single-false",
+            "serviceRegistered": true
+          },
+          "pageErrors": [],
+          "receivedScripts": {
+            "abp.js": {
+              "sha256": "16ef4dfbc69b9f0b8e4c8df2d8713f8d51be9f9e8256ccbab9867b8726e3a26b",
+              "status": 200
+            },
+            "fixture.js": {
+              "sha256": "7c76ff09f0e9bc9a8d97a0ab86acae8ecefccd7809128b9178b2ab8ee8e4ddae",
+              "status": 200
+            }
+          }
+        }
+      },
+      "execution": "completed",
+      "input": {
+        "lock": {
+          "path": "yarn.lock",
+          "sha256": "7de1c23211a5e91ff9c337102feba00905192fe74735a1150ddbaf62418fd096"
+        },
+        "packages": {
+          "abp-ng2-module": {
+            "archive": "/Volumes/程序开发/Framework_abp/du.aspnetboilerplate/.git/plan-r5-angular19-pair/implementation/inputs/abp-ng2-module-12.1.0.tgz",
+            "files": 25,
+            "installed": "/Volumes/程序开发/Framework_abp/du.aspnetboilerplate/.git/plan-r5-angular19-pair/implementation/frozen/source/angular/node_modules/abp-ng2-module",
+            "integrity": "sha512-9zbkwFe/wILuSlxIRxJm6CTX0NIDACF574PwBjm161KN4EFaJD0W9CyJsFNqPbsCrhupS6C7qHfRJ3QTmi2TXQ==",
+            "sha256": "b8939f43e0c05afafcbfb8371c99646006565dc4a613698fd39b6c6b4aa3a2bd",
+            "version": "12.1.0"
+          },
+          "abp-web-resources": {
+            "archive": "/Volumes/程序开发/Framework_abp/du.aspnetboilerplate/.git/plan-r5-angular19-pair/implementation/inputs/abp-web-resources-6.1.0.tgz",
+            "files": 42,
+            "installed": "/Volumes/程序开发/Framework_abp/du.aspnetboilerplate/.git/plan-r5-angular19-pair/implementation/frozen/source/angular/node_modules/abp-web-resources",
+            "integrity": "sha512-JZrqADIH07g+AdQncWG5fByfsG6mt95A9BlG2chZoV3Zls4a06s1kgWNS6Z1t0bZwcHtyYm48jvUMcwNUzWtDg==",
+            "sha256": "93c66026539a1c22740b893f4ff8b6213b80e5a9ccbee247c79f651e2648a126",
+            "version": "6.1.0"
+          }
+        }
+      },
+      "inputUnchanged": true,
+      "node": {
+        "argv": [
+          "/Volumes/程序开发/Framework_abp/du.aspnetboilerplate/.git/plan-r5-angular19-adapter/implementation/tools/node-v22.22.0-darwin-arm64/bin/node",
+          "-p",
+          "process.version + ' ' + process.platform + '/' + process.arch"
+        ],
+        "cwd": "/Volumes/程序开发/Framework_abp/du.aspnetboilerplate/.git/r5-auth-refresh/implementation/formal/serve-pair-berjbhp7",
+        "exitCode": 0,
+        "version": "v22.22.0 darwin/arm64"
+      },
+      "phase": "complete",
+      "port": 59750,
+      "requiredFailureCases": {
+        "shared-error": {
+          "behavior": "unverified",
+          "execution": "unverified",
+          "failures": [
+            "receipt:missing"
+          ]
+        },
+        "shared-false": {
+          "behavior": "unverified",
+          "execution": "unverified",
+          "failures": [
+            "receipt:missing"
+          ]
+        }
+      },
+      "types": {
+        "argv": [
+          "/Volumes/程序开发/Framework_abp/du.aspnetboilerplate/.git/plan-r5-angular19-adapter/implementation/tools/node-v22.22.0-darwin-arm64/bin/node",
+          "node_modules/typescript/bin/tsc",
+          "--noEmit",
+          "--strict",
+          "--skipLibCheck",
+          "--target",
+          "ES2022",
+          "--module",
+          "ESNext",
+          "--moduleResolution",
+          "Bundler",
+          "fixture.ts"
+        ],
+        "cwd": "/Volumes/程序开发/Framework_abp/du.aspnetboilerplate/.git/r5-auth-refresh/implementation/formal/serve-pair-berjbhp7",
+        "exitCode": 0,
+        "log": {
+          "path": "pair-types.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      }
+    },
+    "public": {
+      "build": {
+        "adapter": {
+          "path": "node_modules/abp-ng2-module/fesm2022/abp-ng2-module.mjs",
+          "sha256": "ba8cbe2796be3dd058029d8c70041881054d5b3551db68698ed254b9fc1662ec"
+        },
+        "adapterStats": {
+          "../../../../r5-edit-user-cancel/field/preparation/angular/node_modules/abp-ng2-module/fesm2022/abp-ng2-module.mjs": 23157
+        },
+        "angularCore": {
+          "path": "node_modules/@angular/core/package.json",
+          "sha256": "c1c47b1f84d1cb0be9ac3ea753e412e3d2c4e9e9d8c75f2de02d23a00fe36a23"
+        },
+        "argv": [
+          "/Volumes/程序开发/Framework_abp/du.aspnetboilerplate/.git/plan-r5-angular19-adapter/implementation/tools/node-v22.22.0-darwin-arm64/bin/node",
+          "/Volumes/程序开发/Framework_abp/du.aspnetboilerplate/.git/r5-edit-user-cancel/field/preparation/angular/node_modules/esbuild/bin/esbuild",
+          "fixture.ts",
+          "--bundle",
+          "--format=esm",
+          "--platform=browser",
+          "--metafile=stats.json",
+          "--outfile=fixture.js"
+        ],
+        "bundle": {
+          "path": "fixture.js",
+          "sha256": "a56721be3fb6c7b0357bcc6773314e8d80f828d98ab8c59482c45a9ae3cdd0c3"
+        },
+        "cwd": "/Volumes/程序开发/Framework_abp/du.aspnetboilerplate/.git/r5-auth-refresh/implementation/formal/serve-public-ah9xr1w9",
+        "exitCode": 0,
+        "log": {
+          "path": "public-build.log",
+          "sha256": "3724b0cd3bafeb56341205db011d418bbdc8d5383f4ad1c738a26d68deedc425"
+        },
+        "resourceScript": {
+          "path": "node_modules/abp-web-resources/Abp/Framework/scripts/abp.js",
+          "sha256": "27ea4ad0225d084335ba6164d70ff2023c19d41a247e66741759141ece9beaa3"
+        },
+        "stats": {
+          "path": "public-stats.json",
+          "sha256": "9a186f85945bc0dfe7b43e85b6d7f445bf4e3bad6b4601759728860832ad2c15"
+        }
+      },
+      "cases": {
+        "default": {
+          "assessment": {
+            "behavior": "passed",
+            "execution": "observed",
+            "failures": []
+          },
+          "observed": {
+            "angularVersion": "19.2.1",
+            "events": [
+              {
+                "kind": "subscribe",
+                "request": "first",
+                "scope": {
+                  "application": 1,
+                  "client": 2,
+                  "interceptor": 3
+                }
+              },
+              {
+                "authorization": [
+                  "old-bearer"
+                ],
+                "kind": "backend",
+                "method": "GET",
+                "request": "first",
+                "status": 401,
+                "url": "/controlled/first"
+              },
+              {
+                "error": "http",
+                "kind": "error",
+                "request": "first",
+                "status": 401
+              },
+              {
+                "kind": "first-checkpoint",
+                "pending": []
+              },
+              {
+                "kind": "subscribe",
+                "request": "following",
+                "scope": {
+                  "application": 1,
+                  "client": 2,
+                  "interceptor": 3
+                }
+              },
+              {
+                "authorization": [
+                  "old-bearer"
+                ],
+                "kind": "backend",
+                "method": "GET",
+                "request": "following",
+                "status": 200,
+                "url": "/controlled/following"
+              },
+              {
+                "kind": "next",
+                "request": "following",
+                "result": "following",
+                "status": 200
+              },
+              {
+                "kind": "complete",
+                "request": "following"
+              },
+              {
+                "kind": "observation-end",
+                "pending": []
+              },
+              {
+                "kind": "cleanup-end",
+                "storageEmpty": true
+              }
+            ],
+            "initialStorageEmpty": true,
+            "observationMs": 750,
+            "observedMs": 752,
+            "scenario": "default",
+            "serviceRegistered": false
+          },
+          "pageErrors": [],
+          "receivedScripts": {
+            "abp.js": {
+              "sha256": "27ea4ad0225d084335ba6164d70ff2023c19d41a247e66741759141ece9beaa3",
+              "status": 200
+            },
+            "fixture.js": {
+              "sha256": "a56721be3fb6c7b0357bcc6773314e8d80f828d98ab8c59482c45a9ae3cdd0c3",
+              "status": 200
+            }
+          }
+        },
+        "shared-success": {
+          "assessment": {
+            "behavior": "passed",
+            "execution": "observed",
+            "failures": []
+          },
+          "observed": {
+            "angularVersion": "19.2.1",
+            "events": [
+              {
+                "kind": "subscribe",
+                "request": "first",
+                "scope": {
+                  "application": 1,
+                  "client": 2,
+                  "interceptor": 3
+                }
+              },
+              {
+                "authorization": [
+                  "old-bearer"
+                ],
+                "kind": "backend",
+                "method": "GET",
+                "request": "first",
+                "status": 401,
+                "url": "/controlled/first"
+              },
+              {
+                "kind": "refresh-call"
+              },
+              {
+                "kind": "subscribe",
+                "request": "second",
+                "scope": {
+                  "application": 1,
+                  "client": 2,
+                  "interceptor": 3
+                }
+              },
+              {
+                "authorization": [
+                  "old-bearer"
+                ],
+                "kind": "backend",
+                "method": "GET",
+                "request": "second",
+                "status": 401,
+                "url": "/controlled/second"
+              },
+              {
+                "kind": "refresh-pending",
+                "pending": [
+                  "first",
+                  "second"
+                ]
+              },
+              {
+                "kind": "refresh-result",
+                "outcome": "success"
+              },
+              {
+                "authorization": [
+                  "new-bearer"
+                ],
+                "kind": "backend",
+                "method": "GET",
+                "request": "second",
+                "status": 200,
+                "url": "/controlled/second"
+              },
+              {
+                "kind": "next",
+                "request": "second",
+                "result": "second",
+                "status": 200
+              },
+              {
+                "kind": "complete",
+                "request": "second"
+              },
+              {
+                "authorization": [
+                  "new-bearer"
+                ],
+                "kind": "backend",
+                "method": "GET",
+                "request": "first",
+                "status": 200,
+                "url": "/controlled/first"
+              },
+              {
+                "kind": "next",
+                "request": "first",
+                "result": "first",
+                "status": 200
+              },
+              {
+                "kind": "complete",
+                "request": "first"
+              },
+              {
+                "kind": "observation-end",
+                "pending": []
+              },
+              {
+                "kind": "cleanup-end",
+                "storageEmpty": true
+              }
+            ],
+            "initialStorageEmpty": true,
+            "observationMs": 750,
+            "observedMs": 752,
+            "scenario": "shared-success",
+            "serviceRegistered": true
+          },
+          "pageErrors": [],
+          "receivedScripts": {
+            "abp.js": {
+              "sha256": "27ea4ad0225d084335ba6164d70ff2023c19d41a247e66741759141ece9beaa3",
+              "status": 200
+            },
+            "fixture.js": {
+              "sha256": "a56721be3fb6c7b0357bcc6773314e8d80f828d98ab8c59482c45a9ae3cdd0c3",
+              "status": 200
+            }
+          }
+        },
+        "single-error": {
+          "assessment": {
+            "behavior": "passed",
+            "execution": "observed",
+            "failures": []
+          },
+          "observed": {
+            "angularVersion": "19.2.1",
+            "events": [
+              {
+                "kind": "subscribe",
+                "request": "first",
+                "scope": {
+                  "application": 1,
+                  "client": 2,
+                  "interceptor": 3
+                }
+              },
+              {
+                "authorization": [
+                  "old-bearer"
+                ],
+                "kind": "backend",
+                "method": "GET",
+                "request": "first",
+                "status": 401,
+                "url": "/controlled/first"
+              },
+              {
+                "kind": "refresh-call"
+              },
+              {
+                "kind": "refresh-pending",
+                "pending": [
+                  "first"
+                ]
+              },
+              {
+                "kind": "refresh-result",
+                "outcome": "error"
+              },
+              {
+                "error": "refresh",
+                "kind": "error",
+                "request": "first",
+                "status": null
+              },
+              {
+                "kind": "observation-end",
+                "pending": []
+              },
+              {
+                "kind": "cleanup-end",
+                "storageEmpty": true
+              }
+            ],
+            "initialStorageEmpty": true,
+            "observationMs": 750,
+            "observedMs": 751,
+            "scenario": "single-error",
+            "serviceRegistered": true
+          },
+          "pageErrors": [],
+          "receivedScripts": {
+            "abp.js": {
+              "sha256": "27ea4ad0225d084335ba6164d70ff2023c19d41a247e66741759141ece9beaa3",
+              "status": 200
+            },
+            "fixture.js": {
+              "sha256": "a56721be3fb6c7b0357bcc6773314e8d80f828d98ab8c59482c45a9ae3cdd0c3",
+              "status": 200
+            }
+          }
+        },
+        "single-false": {
+          "assessment": {
+            "behavior": "passed",
+            "execution": "observed",
+            "failures": []
+          },
+          "observed": {
+            "angularVersion": "19.2.1",
+            "events": [
+              {
+                "kind": "subscribe",
+                "request": "first",
+                "scope": {
+                  "application": 1,
+                  "client": 2,
+                  "interceptor": 3
+                }
+              },
+              {
+                "authorization": [
+                  "old-bearer"
+                ],
+                "kind": "backend",
+                "method": "GET",
+                "request": "first",
+                "status": 401,
+                "url": "/controlled/first"
+              },
+              {
+                "kind": "refresh-call"
+              },
+              {
+                "kind": "refresh-pending",
+                "pending": [
+                  "first"
+                ]
+              },
+              {
+                "kind": "refresh-result",
+                "outcome": "false"
+              },
+              {
+                "error": "http",
+                "kind": "error",
+                "request": "first",
+                "status": 401
+              },
+              {
+                "kind": "observation-end",
+                "pending": []
+              },
+              {
+                "kind": "cleanup-end",
+                "storageEmpty": true
+              }
+            ],
+            "initialStorageEmpty": true,
+            "observationMs": 750,
+            "observedMs": 752,
+            "scenario": "single-false",
+            "serviceRegistered": true
+          },
+          "pageErrors": [],
+          "receivedScripts": {
+            "abp.js": {
+              "sha256": "27ea4ad0225d084335ba6164d70ff2023c19d41a247e66741759141ece9beaa3",
+              "status": 200
+            },
+            "fixture.js": {
+              "sha256": "a56721be3fb6c7b0357bcc6773314e8d80f828d98ab8c59482c45a9ae3cdd0c3",
+              "status": 200
+            }
+          }
+        }
+      },
+      "execution": "completed",
+      "input": {
+        "lock": {
+          "path": "yarn.lock",
+          "sha256": "3e55c44022c5c15bf2c474eb483f8161945151261f06d00218fffbdb86c0d14f"
+        },
+        "packages": {
+          "abp-ng2-module": {
+            "archive": "/Volumes/程序开发/Framework_abp/du.aspnetboilerplate/.git/r5-edit-user-cancel/field/preparation/archives/abp-ng2-module-12.1.0.tgz",
+            "files": 25,
+            "installed": "/Volumes/程序开发/Framework_abp/du.aspnetboilerplate/.git/r5-edit-user-cancel/field/preparation/angular/node_modules/abp-ng2-module",
+            "integrity": "sha512-be8ZJI/7/S+Ur3lQTnIAcA2efZJ9a5f4ZAp/m8HsbJQ75DeMuuiS+K1/56pcW9A8C2GCNYyi1cHjVKqCeGOodQ==",
+            "sha256": "f41d5dcfaa09101c8b616f38726a4b11a844d9990f03994e3bd75c9a3c159684",
+            "version": "12.1.0"
+          },
+          "abp-web-resources": {
+            "archive": "/Volumes/程序开发/Framework_abp/du.aspnetboilerplate/.git/r5-edit-user-cancel/field/preparation/archives/abp-web-resources-6.1.0.tgz",
+            "files": 48,
+            "installed": "/Volumes/程序开发/Framework_abp/du.aspnetboilerplate/.git/r5-edit-user-cancel/field/preparation/angular/node_modules/abp-web-resources",
+            "integrity": "sha512-YIifjOSbLMznza1W94HMb4zz/kAGRTHvikd2i2DLIYkyLc5El0ai/3/oVQfeIQselXUVcfy+942r6kZqcO3Rrg==",
+            "sha256": "febc9b3cbc1809c7bc12235fff92b31157521ca8177289c3864e6db17bc39400",
+            "version": "6.1.0"
+          }
+        }
+      },
+      "inputUnchanged": true,
+      "node": {
+        "argv": [
+          "/Volumes/程序开发/Framework_abp/du.aspnetboilerplate/.git/plan-r5-angular19-adapter/implementation/tools/node-v22.22.0-darwin-arm64/bin/node",
+          "-p",
+          "process.version + ' ' + process.platform + '/' + process.arch"
+        ],
+        "cwd": "/Volumes/程序开发/Framework_abp/du.aspnetboilerplate/.git/r5-auth-refresh/implementation/formal/serve-public-ah9xr1w9",
+        "exitCode": 0,
+        "version": "v22.22.0 darwin/arm64"
+      },
+      "phase": "complete",
+      "port": 59703,
+      "requiredFailureCases": {
+        "shared-error": {
+          "behavior": "unverified",
+          "execution": "unverified",
+          "failures": [
+            "receipt:missing"
+          ]
+        },
+        "shared-false": {
+          "behavior": "unverified",
+          "execution": "unverified",
+          "failures": [
+            "receipt:missing"
+          ]
+        }
+      },
+      "types": {
+        "argv": [
+          "/Volumes/程序开发/Framework_abp/du.aspnetboilerplate/.git/plan-r5-angular19-adapter/implementation/tools/node-v22.22.0-darwin-arm64/bin/node",
+          "node_modules/typescript/bin/tsc",
+          "--noEmit",
+          "--strict",
+          "--skipLibCheck",
+          "--target",
+          "ES2022",
+          "--module",
+          "ESNext",
+          "--moduleResolution",
+          "Bundler",
+          "fixture.ts"
+        ],
+        "cwd": "/Volumes/程序开发/Framework_abp/du.aspnetboilerplate/.git/r5-auth-refresh/implementation/formal/serve-public-ah9xr1w9",
+        "exitCode": 0,
+        "log": {
+          "path": "public-types.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      }
+    }
+  },
+  "sourceInput": {
+    "adapterCommit": "24adbe2222c0965c3957cc6b45a59f8eb1dd6001",
+    "defaultInterceptorRegistered": true,
+    "defaultRefreshServiceRegistered": false,
+    "entry": "angular/src/main.ts",
+    "entrySha256": "cf4ad3d14d9a337e2daf2d71478d6eb1d587891c0829827a7a92921f1f051a9d",
+    "registrationSearch": {
+      "argv": [
+        "git",
+        "-C",
+        "/Volumes/程序开发/Framework_abp/du.aspnetboilerplate/module-zero-core-template",
+        "grep",
+        "-l",
+        "-e",
+        "RefreshTokenService",
+        "870828ac916c8a7e56e320777a904232f9d64aca",
+        "--",
+        "angular/src"
+      ],
+      "exitCode": 1
+    },
+    "templateCommit": "870828ac916c8a7e56e320777a904232f9d64aca"
+  },
+  "workflow": "angular19-auth-refresh"
+}
