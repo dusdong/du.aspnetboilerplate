@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from r5_angular_edit_user_error import (
     BASE, GET, PUT, USERS, candidate, check_cancel, check_final_state, check_put_pair, check_sample,
-    check_sql_continuity, english_message, template_identity,
+    check_sql_continuity, template_identity,
 )
 from verify import VerificationError
 
@@ -115,6 +115,8 @@ class EditUserEvidenceTests(unittest.TestCase):
 
 
 class CancelEvidenceTests(unittest.TestCase):
+    duplicate_message = "Username '{0}' is already taken."
+
     def setUp(self):
         self.values = {"name": "Cancel", "surname": "Target", "userName": "original",
                        "emailAddress": "target@example.invalid", "isActive": True}
@@ -134,7 +136,7 @@ class CancelEvidenceTests(unittest.TestCase):
         failure["request"]["json"] = self.values | {"id": 42, "userName": self.duplicate,
                                                     "roleNames": ["ROLE_B"]}
         failure["contentType"] = "application/json"
-        message = english_message().format(self.duplicate)
+        message = self.duplicate_message.format(self.duplicate)
         failure["body"] = {"__abp": True, "success": False, "unAuthorizedRequest": False, "result": None,
                            "error": {"message": message, "details": None, "validationErrors": None}}
         baseline = {"target": self.sql_target(self.expected),
@@ -203,7 +205,9 @@ class CancelEvidenceTests(unittest.TestCase):
                                "roleIsDeleted": False}]}
 
     def verify_cancel(self):
-        check_cancel(self.life, self.expected, self.role_b, self.duplicate, self.names, self.identity)
+        # 模拟回执使用固定文案，干净检出无需读取框架子模块的词典。
+        with patch("r5_angular_edit_user_error.english_message", return_value=self.duplicate_message):
+            check_cancel(self.life, self.expected, self.role_b, self.duplicate, self.names, self.identity)
 
     def test_cancel_accepts_new_original_detail_dom_and_unchanged_sql(self):
         self.verify_cancel()
