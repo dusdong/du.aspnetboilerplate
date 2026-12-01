@@ -52,7 +52,8 @@
 | 启用和复验 SimpleTaskSystem 的 Identity 会话续期 | [双侧实测](validation/samples.md#simpletasksystem-identity-会话续期实测) · [样例配置](../aspnetboilerplate-samples/SimpleTaskSystem/README.md#登录与续期) · [归档任务](../openspec/changes/archive/2026-12-01-add-sample-identity-session-refresh/tasks.md) |
 | 采集和离线复核 SimpleTaskSystem 的自然到期任务查询 | [两侧实测、采集与重放](validation/samples.md#simpletasksystem-自然到期证据采集与离线复核) · [归档任务](../openspec/changes/archive/2026-12-01-add-sample-auth-refresh-evidence/tasks.md) |
 | 复验 R5 样例的双 DbContext 路由及迁移 | [双库实测与复跑](validation/samples.md#45-r5-公开包双库实测) · [稳定规范](../openspec/specs/core-package-consumption/spec.md#requirement-r5-多-dbcontext-样例使用可追溯的公开包) |
-| 选择拦截器等专项消费验收场景 | [Samples 取舍与兼容验收](validation/samples.md) |
+| 复验 InterceptionDemo 默认计时拦截器的原版和公开 R5 行为 | [交付与复跑](validation/samples.md#复跑命令与原件位置) · [稳定规范](../openspec/specs/core-package-consumption/spec.md#requirement-拦截样例的原版与-r5-公开包对照可追溯) · [归档任务](../openspec/changes/archive/2026-12-01-validate-r5-sample-interception/tasks.md) |
+| 选择样例专项消费验收场景 | [Samples 取舍与兼容验收](validation/samples.md) |
 
 ## 权威来源
 

@@ -6,7 +6,9 @@
 
 `SimpleTaskSystem` 是本轮 Angular 19 消费样例，固定 `Angular 19.2.1`、`abp-ng2-module 12.1.0` 与 `abp-web-resources 6.1.0`。运行入口、实际任务业务验收和认证边界见样例说明。[SimpleTaskSystem](../../aspnetboilerplate-samples/SimpleTaskSystem/README.md#angular-19-维护入口)
 
-`MultipleDbContextEfCoreDemo` 已用 R5 公开包完成 SQL Server 双库实测。Person 和 Course 分别由正常仓储提交至 Default 和 Second，迁移、种子及业务记录在同库重跑后保持一致。Samples 已推送双库验证入口，8 项 OpenSpec 任务已归档。[双库实测与复跑](#45-r5-公开包双库实测) · [稳定规范](../../openspec/specs/core-package-consumption/spec.md#requirement-r5-多-dbcontext-样例使用可追溯的公开包) · [归档任务](../../openspec/changes/archive/2026-12-01-validate-r5-sample-multiple-dbcontext/tasks.md)
+`MultipleDbContextEfCoreDemo` 已用 R5 公开包完成 SQL Server 双库实测。Person 和 Course 分别由正常仓储提交至 Default 和 Second，迁移、种子及业务记录在同库重跑后保持一致。Samples 已推送双库验证入口，8 项 OpenSpec 任务已归档。[双库实测与复跑](#45-r5-公开包双库实测) · [双库交付与复核](#双库交付与复核) · [稳定规范](../../openspec/specs/core-package-consumption/spec.md#requirement-r5-多-dbcontext-样例使用可追溯的公开包) · [归档任务](../../openspec/changes/archive/2026-12-01-validate-r5-sample-multiple-dbcontext/tasks.md)
+
+`InterceptionDemo` 的默认计时拦截器已完成原版与 R5 公开包对照，INT-01 至 INT-05 的十个场景两侧均通过。定向入口随 Samples `5598ef6` 交付，5 项任务已归档。[拦截器实测与复跑](#interceptiondemo-原版与-r5-公开包实测) · [交付与复核](#拦截器交付与复核) · [原验收计划](#下一轮拦截器验收计划)
 
 ## SimpleTaskSystem Identity 会话续期实测
 
@@ -79,7 +81,9 @@ python3 -E -S -B eng/r5_sample_auth_refresh_evidence.py --side pair \
 
 样例正常操作未观察到两类共享失败及同实例跨轮复原，样例的续期运行故障仍交付 `false`。AUTH-02 活动任务为 2/4，两侧共享失败回执为 0/4，历史 `live-scope` 离线重放仍退出 2。[AUTH-02 回执](../maintenance/r5-angular19-auth-refresh.md#尚缺的完整回执)
 
-### 样例离线核验器随仓回归候选
+### 样例离线核验器随仓回归
+
+五例随主仓 `e27bb77` 交付，纳入维护工具 Python 全套 396/396，零跳过。[交付提交的维护 CI](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46577435893)
 
 **构造回归。** 普通克隆运行 `python3 -E -S -B eng/tests/run_verify_maintenance_python_tests.py` 即可自动发现五例。测试在临时目录构造公开侧回执、独立运行日志、最小冻结锁和微型归档，仅在测试作用域绑定构造输入的摘要，执行正式离线入口。通过例核对重试 HTTP 200、页面任务与原订阅完成，四个反例各自核对拒绝结果与原因。错侧、实收脚本与构建错配、原订阅终态缺失三例的原件 SHA-256 均先通过核对。以 `1b680327` 独立克隆并叠加本包候选，未初始化子模块且无验收机记录，定向 5/5、CONF-01 49/49、维护 Python 全套 388/388，均退出 `0` 且零跳过。含 AUTH-02 候选的工作树全套为 392/392。[随仓用例](../../eng/tests/test_r5_sample_auth_refresh_evidence.py)
 
@@ -89,11 +93,99 @@ python3 -E -S -B eng/r5_sample_auth_refresh_evidence.py --side pair \
 
 2026-12-01，Samples `master` 交付 `128c1ffa785b929fc61f710f8f6f01b25802084c`，主仓 `main` 的 `1b6803274bed172899de014917c5754ab558ddad` 记录了指向该 Samples 提交的 gitlink。用交付版核验器按上述命令各自读取两侧的运行日志重放，两侧均退出 `0`，均确认重试 HTTP 200、页面显示预期任务、原查询订阅 `complete` 及资源已释放。[Samples 交付提交](https://github.com/dusdong/aspnetboilerplate-samples/commit/128c1ffa785b929fc61f710f8f6f01b25802084c) · [主仓交付提交](https://github.com/dusdong/du.aspnetboilerplate/commit/1b6803274bed172899de014917c5754ab558ddad)
 
-主仓该提交触发的两条 Python 回归均通过。本地用 `python3 -E -S -B eng/tests/run_verify_maintenance_python_tests.py` 复验交付树，CONF-01 为 49/49、全套 383/383。候选工作树全套 387/387，差额为样例交付外的四项 AUTH-02 单侧入口测试。样例原件及基于原件的离线正反例留在验收机 `.git` 证据目录，随仓测试的补齐安排已列入下一轮计划。[维护工具 Python 回归](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46563831952) · [R5 匿名回归](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46563831973) · [下一轮 R5 工作计划](../maintenance/du-abp-maintenance-plan.md#下一轮-r5-工作计划)
+主仓该提交触发的两条 Python 回归均通过。本地用 `python3 -E -S -B eng/tests/run_verify_maintenance_python_tests.py` 复验交付树，CONF-01 为 49/49、全套 383/383。候选工作树全套 387/387，差额为样例交付外的四项 AUTH-02 单侧入口测试。样例原件及基于原件的离线正反例留在验收机 `.git` 证据目录。[维护工具 Python 回归](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46563831952) · [R5 匿名回归](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46563831973) · [后续交付的随仓回归](#样例离线核验器随仓回归)
 
 样例 Identity 会话续期 7/7 和自然到期证据 5/5 均已归档，两项变更的三条要求、十三个场景已同步至稳定规范。交付树 OpenSpec 全仓严格校验 17/17、历史归档严格校验 48/48。[稳定规范](../../openspec/specs/template-maintenance-package-consumption/spec.md#requirement-simpletasksystem-可用样例自身的-identity-会话续期) · [Identity 会话续期归档任务](../../openspec/changes/archive/2026-12-01-add-sample-identity-session-refresh/tasks.md) · [样例证据归档任务](../../openspec/changes/archive/2026-12-01-add-sample-auth-refresh-evidence/tasks.md)
 
-原调研已核对多 DbContext 示例的两个上下文注册，以及拦截器示例的同步与异步实现。使用候选 `Du.Abp.*` 包验证拦截器的两个实现仍待执行。[上下文注册源码][R06] · [拦截器注册源码][R08] · [R0 验证范围](../maintenance/release-baseline.json)
+## 下一轮拦截器验收计划
+
+本节保留现场验收前的计划。首轮已完成，实际回执记录了复跑入口与覆盖范围。[InterceptionDemo 原版与 R5 公开包实测](#interceptiondemo-原版与-r5-公开包实测)
+
+建议为 `InterceptionDemo` 单独提出 OpenSpec 变更，先在固定 Samples 目录树 `532e85f638af7731ce18406c86314202d2200295` 实跑原 `net8.0`、ABP `9.0.0`，再以 `net10.0` 和 R5 `v10.5.2` 公开包运行同一组定向用例。两侧都记录实际解析的包、关键加载程序集、入口与结果。现有用户、会话和 Home 控制器用例可供参考，首包补充针对代理参与、事件顺序和调用方终态的直接断言。[原 Core 项目][R07] · [公开 R5 发行](../maintenance/r5-public-release.md) · [现有测试入口](../../aspnetboilerplate-samples/InterceptionDemo/aspnet-core/InterceptionDemo.sln)
+
+加载实际 `InterceptionDemoApplicationModule`，由 Castle IoC 解析并调用实现 `IApplicationService` 的目标和普通服务对照，验证默认注册的 `AbpAsyncDeterminationInterceptor<MeasureDurationWithPostAsyncActionInterceptor>` 只介入目标。源码中的另两种注册已注释。[应用模块](../../aspnetboilerplate-samples/InterceptionDemo/aspnet-core/src/InterceptionDemo.Application/InterceptionDemoApplicationModule.cs) · [默认注册器](../../aspnetboilerplate-samples/InterceptionDemo/aspnet-core/src/InterceptionDemo.Application/Interceptors/MeasureDurationInterceptorRegistrar.cs)
+
+首包覆盖 INT-01 至 INT-05。核对同步调用和 `Task<T>` 的返回值、`Task` 与 `Task<T>` 的完成，以及同步异常和异步异常如何传回调用方。异步路径先执行 `proceed`，再等待 `TestActionAsync`，随后才等待原任务，两条异步活动可能重叠。用可控任务和逐调用日志记录目标开始与结束、附加动作起止、成功计时日志和调用方终态，验证成功调用等待两者结束，并按实跑结果比较异常路径。顺序由事件和任务状态判定。取消、工作单元或审计组合、并发隔离（INT-06 至 INT-08）、完整 UI 和数据库场景留待单独验收。[默认拦截器源码](../../aspnetboilerplate-samples/InterceptionDemo/aspnet-core/src/InterceptionDemo.Application/Interceptors/MeasureDurationWithPostAsyncActionInterceptor.cs) · [原调研用例表](#53-建议验收用例)
+
+## InterceptionDemo 原版与 R5 公开包实测
+
+2026-12-01 在 macOS 27.2.1（26B131，ARM64）使用 .NET SDK `10.0.404` 执行。实际 `InterceptionDemoApplicationModule` 与 Castle 容器加载样例默认注册的 `MeasureDurationWithPostAsyncActionInterceptor`。两侧使用逐字节相同的 `Program.cs` 和 `ProbeSupport.cs`，十个调用场景各通过一次。最终候选省略 `R5Sample` 的默认组合也通过十个场景。[稳定规范](../../openspec/specs/core-package-consumption/spec.md#requirement-拦截样例的原版与-r5-公开包对照可追溯) · [归档任务](../../openspec/changes/archive/2026-12-01-validate-r5-sample-interception/tasks.md)
+
+| 现场运行 | 运行编号 | 目标和实际共享运行时 | 还原 / Release 构建 / 运行 / 对账 |
+| --- | --- | --- | --- |
+| 正式原版对照 | `run-20261201T072830Z_f5f6f8` | `net8.0`、ABP `9.0.0`、.NET 和 ASP.NET Core `8.0.30` | `0 / 0 / 0 / 0`。239 条既有警告，零错误 |
+| 正式公开 R5 | `run-20261201T074508Z_5f081b` | `net10.0`、R5 `v10.5.2` 公开混合包、.NET 和 ASP.NET Core `10.0.15` | `0 / 0 / 0 / 0`。238 条既有警告，零错误 |
+| 最终候选默认组合复跑 | `run-20261201T074321Z_e9e12c` | `net8.0`、ABP `9.0.0`、.NET 和 ASP.NET Core `8.0.30` | `0 / 0 / 0 / 0`。三项目还原图与正式原版一致，附加的 `InterceptionDemo.Web.Core` 默认还原与构建也退出 `0` |
+
+### 候选源码身份
+
+现场起点为主仓 `main` 的 `d754f73ae0f7c7d0c69229965afc046d20474274`。当时 `aspnetboilerplate-samples` 的 `master` HEAD、主仓 HEAD 和主仓索引中的 gitlink 都指向 `f228feecfe55b2fa42bb76f5ab318026d8ebe83a`，其 `InterceptionDemo` 树与上游参考提交 `e53d60895d354eb066c39d73c9e38c0c133fc69b` 同为 `532e85f638af7731ce18406c86314202d2200295`。现场先在原工作树验收正式原版，然后在同一工作树接入 R5，运行两个最终组合。
+
+| 相对 Samples HEAD 的输入 | 跟踪补丁 SHA-256 | 新增文件补丁 SHA-256 |
+| --- | --- | --- |
+| 正式原版仅新增 `InterceptionProbe.csproj`、`Program.cs`、`ProbeSupport.cs`，沿用 Core、Application 和原包声明 | 空补丁 | `517769c2f8edd2485b14174735b90db32735774b48c660708d3ddf23baa81bff` |
+| R5 及最终默认复跑使用同一候选，改动 Core、Application 项目文件及样例 `Identity/SecurityStampValidator.cs`，四个新增文件含上述入口和 `validation/README.md` | `bbca028b2fd28b6c85843b46d801c541f306ab78c456b84eb1e6ef8071fac488` | `dc7590c21c288dee82fef416d9e974cbdfd8c34a271025f01451cfea8607b934` |
+
+`R5Sample=true` 将定向入口及其两个样例模块切至 `net10.0`，Core 直接引用 `Du.Abp.AutoMapper [10.5.2]` 和 `Du.Abp.ZeroCore.EntityFrameworkCore [10.5.1]`。省略该属性时保留 `net8.0` 和原包声明。两种组合复用模块、注册器和默认拦截器源码。
+
+### 拦截器交付与复核
+
+2026-12-01，Samples `master` 交付 `5598ef6f36f9caea3293a8d1bca844341e831f30`，`InterceptionDemo` 目录树为 `42f861af8e340321158b589f787d58f2f16f1620`。交付版包含现场最终候选的三个修改和四个新增文件。复核从远端另行克隆并检出该提交，按交付版 Bash 段在 macOS ARM64 上用 SDK `10.0.404` 分别从空缓存运行两种组合。[Samples 交付提交](https://github.com/dusdong/aspnetboilerplate-samples/commit/5598ef6f36f9caea3293a8d1bca844341e831f30) · [复跑命令](#复跑命令与原件位置)
+
+| 干净副本复跑 | 实际 .NET 与 ASP.NET Core | 还原 / Release 构建 / 运行 | 调用场景 |
+| --- | --- | --- | --- |
+| 默认组合（`net8.0`） | `8.0.30` | `0 / 0 / 0` | 10/10 |
+| 公开 R5（`net10.0`） | `10.0.15` | `0 / 0 / 0` | 10/10 |
+
+干净复跑的命令、退出码、场景日志、宿主跟踪和清理回执位于验收机的 `.git/r5-sample-interception/delivery/clean-replay-20261201T081912799326Z/`。复跑前后均核对工作树状态，临时副本和两套缓存已回收。包及程序集对账沿用下文登记的正式现场原件。
+
+### 包与程序集证据
+
+两侧从各自的空缓存经 `nuget.org` 还原。R5 的九份维护版 `.nupkg` 实际下载并与公开签后清单逐包核对 SHA-256，包括 `Du.Abp.AutoMapper 10.5.2`、`Du.AutoMapper 14.0.1`、`Du.AutoMapper.Collection 11.0.1`，以及 `10.5.1` 的 `Du.Abp`、`Du.Abp.Zero.Common`、`Du.Abp.ZeroCore`、`Du.Abp.ZeroCore.EntityFrameworkCore`、`Du.Abp.EntityFramework.Common`、`Du.Abp.EntityFrameworkCore`。R5 定向入口解析 43 个包，`.deps.json` 保留 35 个节点及 44 条依赖边。三个项目各自的还原图、运行图及所选编译和运行资产可逐项对账。[R5 公开清单与发行身份](../maintenance/r5-public-release.md)
+
+每侧对账 11 个实际加载 DLL，包括探针、Core、Application、`Abp`、`Abp.AutoMapper`、`Abp.Zero.Common`、`Abp.ZeroCore`、`AutoMapper` 及 Castle Core、Windsor、AsyncInterceptor。原版解析 `AutoMapper 12.0.1`、Castle Core `5.1.1`，R5 使用维护版映射包和 Castle Core `5.2.1`，两侧 Windsor `6.0.0` 与 AsyncInterceptor `2.1.0` 一致。R5 实载 `Abp.AutoMapper.dll` 源自 `Du.Abp.AutoMapper 10.5.2` 的 `lib/net9.0`，程序集版本为 `10.5.1.0`。加载记录核对全名、路径、目标框架和摘要，框架程序集来源唯一。R5 的六个静态输出为 `AutoMapper.Collection`、三个 Abp EF 组件、`Castle.Facilities.Logging` 和 `Castle.Windsor.MsDependencyInjection`，单独记录在 `static-origins.json`。
+
+### 逐项实测
+
+| 用例 | 正式原版与正式 R5 的共同观测 |
+| --- | --- |
+| INT-01 | 目标和普通服务均执行并返回 `1729`。目标代理链含一个默认计时拦截器并计时一次，普通服务代理链为空，产生零条计时和附加动作事件。 |
+| INT-02 | 同步目标执行一次并结束，再记录一次成功计时，调用方随后取得 `1729`，附加动作事件为零。 |
+| INT-03 | 目标先启动，附加动作随后启动。目标先结束和附加动作先结束均取得待完成的代理 `Task`。单侧结束时，代理仍待完成且成功计时为零。两侧完成后成功计时一次，随后调用方观察到 `RanToCompletion`。 |
+| INT-04 | `Task<int>` 也覆盖目标先结束和附加动作先结束，等待、计时和成功终态与 INT-03 一致，调用方取得原任务的 `1729`。 |
+| INT-05 | 同步异常从调用处抛出且附加动作事件为零。原 `Task`、`Task<int>` 先 `Faulted` 时，代理在附加动作结束前保持待完成，此后 `Faulted`。三条路径均收到对应的原 `ProbeFault` 类型及各自唯一标记，成功计时均为零。 |
+
+逐调用对账仅归一化计时耗时和逐次生成的异常标记值，三次异常各自在同一调用的目标与调用方之间保持同一标记。兼容结论限于上述两种组合及 macOS ARM64 的定向入口。INT-06 至 INT-08（取消、工作单元或审计组合、并发隔离）、另外两种拦截器、数据库、Web/UI 运行、映射业务及其他系统均未验收。
+
+### 复跑命令与原件位置
+
+**复跑交付版。** 使用 .NET SDK `10.0.404` 和所需的 .NET、ASP.NET Core 共享运行时。可从已推送的 Samples 提交直接复跑，无需取得现场补丁。在新目录检出该提交，然后按样例说明执行 Bash 段。`run_probe` 运行默认组合，`run_probe -p:R5Sample=true` 运行公开 R5。两个调用各自还原、构建和运行。若 SDK 宿主缺少 .NET 8 和 ASP.NET Core 8，默认组合用 `RUNTIME_DOTNET` 指向本机相应宿主。[交付版 Bash 复跑段](../../aspnetboilerplate-samples/InterceptionDemo/aspnet-core/validation/README.md)
+
+```bash
+git clone --no-checkout https://github.com/dusdong/aspnetboilerplate-samples.git
+git -C aspnetboilerplate-samples checkout --detach 5598ef6f36f9caea3293a8d1bca844341e831f30
+cd aspnetboilerplate-samples/InterceptionDemo/aspnet-core
+```
+
+**重现现场采集。** 在主仓历史提交 `d754f73ae0f7c7d0c69229965afc046d20474274` 及它固定的 Samples `f228feecfe55b2fa42bb76f5ab318026d8ebe83a` 的干净副本中应用已存档的候选补丁。正式原版只应用原版的 `new-files.patch`。重现最终候选时应用正式 R5 的 `tracked.patch` 和 `new-files.patch`。从主仓根目录用 `git -C aspnetboilerplate-samples apply` 传入补丁绝对路径。精确原版候选没有随附说明，可使用同一 Bash 复跑段并省略开关。重采包和程序集证据还需取得验收机本地脚本及正式原版运行目录，保持 `.git/r5-sample-interception/` 下的相对布局。在主仓根目录运行下列命令。第一条对应仅叠加三个新增入口文件的正式原版候选。第二、三条对应最终候选，其中第三条是默认行为回归。采集器在专用临时目录执行还原、构建和运行。命令中的 dotnet 绝对路径及各次 `commands.tsv` 内的临时路径属于验收机。另一台机器需使用本机的 SDK 与共享运行时路径。带 `--manifest` 的 R5 命令使用已留存的公开附件，省略该参数会尝试匿名下载。
+
+```sh
+evidence=.git/r5-sample-interception
+python3 "$evidence/original/replay.py" /Users/sdongdu/.dotnet/dotnet
+python3 "$evidence/r5/replay.py" r5 --dotnet /usr/local/share/dotnet/dotnet \
+  --manifest "$evidence/r5/run-20261201T074106Z_660f3c/R5-PACKAGE-CHECKSUMS.json"
+python3 "$evidence/r5/replay.py" original --dotnet /usr/local/share/dotnet/dotnet \
+  --runtime-dotnet /Users/sdongdu/.dotnet/dotnet
+```
+
+原件位于验收机 `.git/r5-sample-interception/`，普通克隆需另行取得。正式原版位于 `original/run-20261201T072830Z_f5f6f8/`，正式 R5 与最终默认复跑分别位于 `r5/run-20261201T074508Z_5f081b/` 和 `r5/run-20261201T074321Z_e9e12c/`。各目录的 `input-identity.txt`、补丁和文件摘要固定候选，`commands.tsv`、`exit-codes.tsv` 和 `run-environment.json` 记录实际命令、状态和环境。`package-origins.tsv`、`graphs/`、`selected-assets.tsv` 记录包与资产，`runtime.log` 保留逐事件原文，`loaded-origins.tsv`（原版）或 `loaded-origins.json`（最终候选）记录实载来源。正式 R5 另有 `verified-nupkgs/`、`R5-PACKAGE-CHECKSUMS.json`、`call-comparison.json` 及实际共享运行时记录。上述三个原件目录均来自现场原工作树。
+
+### 初次失败与修正
+
+- 原版辅助采集器初次因 Python 非 ASCII 字节字面量解析失败，退出 `1`，原件在 `original/runner-parse-failure/`。`run-20261201T072607Z_170ff5` 还原、构建退出 `0`，系统 dotnet 缺 ASP.NET Core 8 使启动退出 `150`。下一次换用已有 `8.0.30` 宿主，十例通过。对账器当时错误要求进程实际加载 `AutoMapper.Collection`，退出 `1`。正式原版保留相同探针输入，并按静态输出登记该 DLL。
+- R5 首轮 `run-20261201T073816Z_0a3755` 还原退出 `0`、构建退出 `1`。样例 `SecurityStampValidator` 的旧五参数基类调用触发 CS1729，R5 基类提供四参数构造函数。按目标框架适配样例构造函数，`net10.0` 使用四参数，默认组合保留五参数。修正后的 `run-20261201T074106Z_660f3c` 还原、构建、运行、附件匿名下载及对账均退出 `0`。
+- 默认复跑 `run-20261201T074106Z_374199` 十例通过，对账器因缓存路径尾斜线假设退出 `1`。更正路径比较后，`run-20261201T074321Z_e9e12c` 对账通过并补采宿主运行时选择。
+- R5 `run-20261201T074321Z_011cc9` 十例通过，重复下载清单先超时，随后因 HTTP/2 分帧错误退出 `16`。正式 R5 从新空缓存还原包，并用先前成功匿名下载的清单完成对账。该清单 SHA-256 为 `be08d2d354d71dcb09802f8161496f213ebdd257826ed5adbf6af77fe9000dd5`。
 
 **下文保留原调研建议和当时的实施状态。**
 
@@ -256,7 +348,7 @@ DB-05 至 DB-07 是建议补充的要求。**现有样例与本次调研均没�
 
 2026-12-01 验收时，主仓基准 `1f1780c38cd7fa02e35d1e2bf8f1c5ed30852f89` 的 gitlink 记录 Samples `128c1ffa785b929fc61f710f8f6f01b25802084c`。原样例目录树为 `29cfc21458f01e2ec94e02d2245f76bd1e491f9b`，与上游 `e53d60895d354eb066c39d73c9e38c0c133fc69b` 的同目录一致。R5 实跑使用该 Samples 提交加本地候选，跟踪文件差异与新增构建输入随回执保存。
 
-实跑候选核对后以 `f228feecfe55b2fa42bb76f5ab318026d8ebe83a` 交付，已推送到 Samples fork 的 `master`。[Samples 交付提交](https://github.com/dusdong/aspnetboilerplate-samples/commit/f228feecfe55b2fa42bb76f5ab318026d8ebe83a) · [验收设计](../../openspec/changes/archive/2026-12-01-validate-r5-sample-multiple-dbcontext/design.md)
+候选构建输入已对照交付提交逐项核对。[双库交付与复核](#双库交付与复核) · [验收设计](../../openspec/changes/archive/2026-12-01-validate-r5-sample-multiple-dbcontext/design.md)
 
 下表各次测试均使用独立 SQL Server 2022 Developer `16.0.4236.2` 测试库。原版和最终 R5 均以 macOS ARM64 原生 .NET 进程运行，SDK 为 `10.0.404`。原版两项共享运行时为 `8.0.30`，原 `Abp.* 9.3.0`、EF Core SQL Server `8.0.7`、SqlClient `5.1.5`。R5 两项共享运行时均为 `10.0.15`，目标 `net10.0`、EF Core SQL Server `10.0.15`、SqlClient `6.1.7`。
 
@@ -306,6 +398,12 @@ python3 -B aspnetboilerplate-samples/MultipleDbContextEfCoreDemo/aspnet-core/val
 本机最终回执为 `.git/r5-sample-multiple-dbcontext/r5/run-20261201T060544Z_8c9102/`。在 `commands.log`、`exits.tsv`、`graphs/`、`*-loaded-reconciliation.json`、`probe.log` 以及 `empty-*.log`、`first-*.log`、`before-rerun-*.log`、`after-rerun-*.log` 依次核对命令、包、程序集和分库结果。运行候选见 `samples-head.log`、`samples-diff.log`、`candidate-files/` 及 `candidate-files-sha256.json`。专用容器及库已回收，NuGet 缓存和构建临时目录已清理。
 
 原版见同一证据根的 `baseline/run-20261201T053821Z_07b6d4/`，其 `baseline/README.md` 记录原版构建与复跑命令。R5 首次迁移失败和修正模型后的路由偏差分别见 `r5/run-20261201T054724Z_b9e584/` 与 `r5/run-20261201T054917Z_da44f0/`。首个成功轮 `r5/run-20261201T055551Z_3ab315/` 保留原样。两个图单独缺边、运行边版本错误和权限种子同计数变体的定向反例见 `r5/review-fix/counterexamples.log`。失败路径和资源终态见 `r5/README.md`。
+
+#### 双库交付与复核
+
+主仓 `main` 提交 `d754f73ae0f7c7d0c69229965afc046d20474274` 的 Samples gitlink 固定到已推送的 `master` 提交 `f228feecfe55b2fa42bb76f5ab318026d8ebe83a`。该 Samples 提交的 8 个已修改和 7 个新增构建输入与交付前正式候选 `20261201T060544Z_8c9102` 的记录逐一吻合。双库结论沿用该候选的实跑，复核时两库重跑前后的 SQL 原件分别逐字节一致。[主仓交付提交](https://github.com/dusdong/du.aspnetboilerplate/commit/d754f73ae0f7c7d0c69229965afc046d20474274) · [Samples 交付提交](https://github.com/dusdong/aspnetboilerplate-samples/commit/f228feecfe55b2fa42bb76f5ab318026d8ebe83a) · [本地回执入口](#复跑与原件)
+
+主仓该提交的 push CI 执行维护工具 Python 回归，CONF-01 为 49/49，全套为 396/396，零跳过。按 Samples 交付提交查询到 0 次 push CI 运行。主仓 8 项双库任务已归档，OpenSpec 全仓严格校验 17/17、历史归档严格校验 49/49。[主仓维护 CI](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46589968320) · [双库归档任务](../../openspec/changes/archive/2026-12-01-validate-r5-sample-multiple-dbcontext/tasks.md)
 
 ## 五、首批候选二：InterceptionDemo
 
