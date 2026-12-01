@@ -354,9 +354,9 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 
 **AUTH-02 单侧核验与五项样例随仓回归已随 `e27bb77` 交付。** 单侧原件可独立重放，双侧原件和索引沿用同一准入判据。本地 AUTH-02 定向为 63/63，交付提交的维护工具 Python 回归为 396/396，零跳过。[AUTH-02 验收记录](r5-angular19-auth-refresh.md#尚缺的完整回执) · [样例随仓回归](../validation/samples.md#样例离线核验器随仓回归) · [主仓交付 CI](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46577435893)
 
-**2026-12-01，InterceptionDemo 定向入口已随 Samples `5598ef6` 交付。** 原 `net8.0`、ABP `9.0.0` 与 `net10.0`、R5 `v10.5.2` 走同一 Castle 路径。默认计时拦截器在两侧现场验收及交付版干净复跑中各通过 INT-01 至 INT-05 的十个场景。5 项任务已归档，三条要求和八个场景已同步至稳定规范。[拦截器实测与复跑](../validation/samples.md#interceptiondemo-原版与-r5-公开包实测) · [原拦截器验收计划](../validation/samples.md#下一轮拦截器验收计划) · [稳定规范](../../openspec/specs/core-package-consumption/spec.md#requirement-拦截样例的原版与-r5-公开包对照可追溯) · [归档任务](../../openspec/changes/archive/2026-12-01-validate-r5-sample-interception/tasks.md)
+**2026-12-01，InterceptionDemo 定向入口最初随主仓 `cc13eb83` 和 Samples `5598ef6` 交付。** 原 `net8.0`、ABP `9.0.0` 与 `net10.0`、R5 `v10.5.2` 走同一 Castle 路径。默认计时拦截器在两侧现场验收及交付版干净复跑中各通过 INT-01 至 INT-05 的十个场景。5 项任务已归档，三条要求和八个场景已同步至稳定规范。探针计数与退出状态修复已随 Samples `3cf1c6be` 交付并通过双侧干净复跑，五种实测结果见 8.4。[拦截器首次交付与 CI](../validation/samples.md#拦截器交付与复核) · [计数与退出状态实测](#84-samples) · [原拦截器验收计划](../validation/samples.md#下一轮拦截器验收计划) · [稳定规范](../../openspec/specs/core-package-consumption/spec.md#requirement-拦截样例的原版与-r5-公开包对照可追溯) · [归档任务](../../openspec/changes/archive/2026-12-01-validate-r5-sample-interception/tasks.md)
 
-AUTH-02 活动任务为 2/4，两侧共享失败跨轮实包回执为 0/4，历史正式报告重放退出 `2`。冻结 ERROR-01 为 4/5。固定组合继续使用公开维护包，主仓与模板工作流尚无共享失败跨轮采集来源。[AUTH-02 回执状态](r5-angular19-auth-refresh.md#尚缺的完整回执) · [冻结 ERROR-01 任务](../../openspec/changes/validate-r5-angular19-user-error-recovery/tasks.md)
+AUTH-02 活动任务为 2/4，两侧共享失败跨轮实包回执为 0/4，历史正式报告重放退出 `2`。冻结 ERROR-01 保留旧模板页脚失败实测及 4/5 的活动状态。固定组合继续使用公开维护包，主仓与模板工作流尚无共享失败跨轮采集来源。[AUTH-02 回执状态](r5-angular19-auth-refresh.md#尚缺的完整回执) · [冻结 ERROR-01 任务](../../openspec/changes/validate-r5-angular19-user-error-recovery/tasks.md)
 
 **AUTH-02 实包验收随可信自然证据推进。** 任务 2.2 需要两种包来源的四组共享失败跨轮回执，使用双侧原件或两份单侧原件的索引复核。收到可信采集运行的脱敏原件和独立摘要后，逐组核对首轮两项终态、第三个请求在原实例的独立续期结果，以及第二轮截止时首轮各自的累计重试次数。四组均可判定后，任务 3.1 再逐侧登记兼容结论、实测偏差与维护决定，按活动任务复验。[回执交付入口](r5-angular19-auth-refresh.md#交付可信双侧报告) · [Angular 兼容清单](../compatibility/angular-ecosystem.md#72-首轮验收用例) · [活动任务](../../openspec/changes/validate-r5-angular19-auth-refresh/tasks.md)
 
@@ -371,6 +371,22 @@ AUTH-02 活动任务为 2/4，两侧共享失败跨轮实包回执为 0/4，历�
 ### 8.4 Samples
 
 以 Samples fork 的选定样例维护真实消费者。SimpleTaskSystem 已升级到 Angular 19，并用样例业务验证了可选 Identity 会话续期。多 DbContext 样例已通过 macOS ARM64 的公开 R5 双库验收，8 项任务随主仓 `d754f73` 归档。InterceptionDemo 的公开包对照已在 macOS ARM64 完成首轮定向实测。[样例维护状态](../validation/samples.md#当前状态2026-12-01) · [双库交付复核](../validation/samples.md#双库交付与复核) · [拦截器实测与复跑](../validation/samples.md#interceptiondemo-原版与-r5-公开包实测)
+
+**InterceptionProbe 计数与退出状态修复已随 Samples `3cf1c6be` 交付。** 冻结提交 `5598ef6f` 用 `10 - failed` 推算通过数。修复版按每次调用记录 `case`、标识及 `PASS` 或 `FAIL`，分别统计执行、通过、失败数。探针逐项对照冻结的十个标识，并在覆盖异常时列出具体标识。只有十个场景各执行一次、断言全部通过且宿主正常结束时，进程才退出 `0`。[探针入口](../../aspnetboilerplate-samples/InterceptionDemo/aspnet-core/validation/InterceptionProbe/Program.cs)
+
+首行是计数修复候选和交付版在原版、公开 R5 分别取得的实包结果，交付版两次 Bash 均退出 `0`。后四行是在原版组合隔离副本上执行的候选受控反例。
+
+| 运行情况 | 实际执行数 | 通过数 | 失败数 | 进程退出码 |
+| --- | ---: | ---: | ---: | --- |
+| 十个约定场景各执行一次，全部通过 | 10 | 10 | 0 | `0` |
+| 漏跑 `INT-05-generic-fault` | 9 | 9 | 0 | `1` |
+| 重复执行 `INT-05-task-fault` 顶替 `INT-05-generic-fault` | 10 | 10 | 0 | `1` |
+| 零执行，报告全部十个缺失标识 | 0 | 0 | 0 | `1` |
+| 十个场景各一次，`INT-02-sync-return` 的实际断言失败 | 10 | 9 | 1 | `1` |
+
+候选六个进程的原始 `case`、汇总和退出码均已逐个核对。重复替代产生十条 `PASS`，同时报告漏项与重复项。真实断言失败留下了调用返回值 `1729`、反例期望值 `1730` 及对应栈。首次交付结论以冻结版原始 `case` 记录为准。[候选与修复版复跑回执](../validation/samples.md#探针计数与退出状态复核) · [拦截器首次交付与复核](../validation/samples.md#拦截器交付与复核)
+
+按现有规范维护探针，无需新建 OpenSpec 变更。兼容范围仍限于 macOS ARM64 上的原 `net8.0`、ABP `9.0.0` 与 `net10.0`、公开 R5 `v10.5.2` 两组定向入口及默认计时拦截器的 INT-01 至 INT-05。INT-06 至 INT-08、其他拦截器、数据库、Web/UI、映射业务及其他系统留待独立验收。R5 依赖与消费者反馈继续沿用已登记的下轮查询起点。[稳定规范](../../openspec/specs/core-package-consumption/spec.md#requirement-拦截样例的原版与-r5-公开包对照可追溯) · [R5 续查](r5-public-patch-review.md#0705-增量复核)
 
 ## 9. CI 与发行证据
 

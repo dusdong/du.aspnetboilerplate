@@ -8,7 +8,7 @@
 
 `MultipleDbContextEfCoreDemo` 已用 R5 公开包完成 SQL Server 双库实测。Person 和 Course 分别由正常仓储提交至 Default 和 Second，迁移、种子及业务记录在同库重跑后保持一致。Samples 已推送双库验证入口，8 项 OpenSpec 任务已归档。[双库实测与复跑](#45-r5-公开包双库实测) · [双库交付与复核](#双库交付与复核) · [稳定规范](../../openspec/specs/core-package-consumption/spec.md#requirement-r5-多-dbcontext-样例使用可追溯的公开包) · [归档任务](../../openspec/changes/archive/2026-12-01-validate-r5-sample-multiple-dbcontext/tasks.md)
 
-`InterceptionDemo` 的默认计时拦截器已完成原版与 R5 公开包对照，INT-01 至 INT-05 的十个场景两侧均通过。定向入口随 Samples `5598ef6` 交付，5 项任务已归档。[拦截器实测与复跑](#interceptiondemo-原版与-r5-公开包实测) · [交付与复核](#拦截器交付与复核) · [原验收计划](#下一轮拦截器验收计划)
+`InterceptionDemo` 的默认计时拦截器已完成原版与 R5 公开包对照，INT-01 至 INT-05 的十个场景两侧均通过。定向入口最初随 Samples `5598ef6` 交付，5 项任务已归档。计数与退出状态修复已随 Samples `3cf1c6be` 交付并完成双侧干净复跑。[计数与退出状态复核](#探针计数与退出状态复核) · [拦截器实测与复跑](#interceptiondemo-原版与-r5-公开包实测) · [首次交付与复核](#拦截器交付与复核) · [原验收计划](#下一轮拦截器验收计划)
 
 ## SimpleTaskSystem Identity 会话续期实测
 
@@ -130,14 +130,24 @@ python3 -E -S -B eng/r5_sample_auth_refresh_evidence.py --side pair \
 
 ### 拦截器交付与复核
 
-2026-12-01，Samples `master` 交付 `5598ef6f36f9caea3293a8d1bca844341e831f30`，`InterceptionDemo` 目录树为 `42f861af8e340321158b589f787d58f2f16f1620`。交付版包含现场最终候选的三个修改和四个新增文件。复核从远端另行克隆并检出该提交，按交付版 Bash 段在 macOS ARM64 上用 SDK `10.0.404` 分别从空缓存运行两种组合。[Samples 交付提交](https://github.com/dusdong/aspnetboilerplate-samples/commit/5598ef6f36f9caea3293a8d1bca844341e831f30) · [复跑命令](#复跑命令与原件位置)
+2026-12-01，主仓 `main` 交付 `cc13eb837c9d2bf313d782634b3882e338b55c51`，其 `aspnetboilerplate-samples` gitlink 固定 Samples `master` 的交付提交 `5598ef6f36f9caea3293a8d1bca844341e831f30`。该提交的 `InterceptionDemo` 目录树为 `42f861af8e340321158b589f787d58f2f16f1620`，包含现场最终候选的三个修改和四个新增文件。复核从远端另行克隆并检出该提交，在 macOS ARM64 上用 SDK `10.0.404` 从空缓存分别启动两组 Bash 复跑。[主仓交付提交](https://github.com/dusdong/du.aspnetboilerplate/commit/cc13eb837c9d2bf313d782634b3882e338b55c51) · [Samples 交付提交](https://github.com/dusdong/aspnetboilerplate-samples/commit/5598ef6f36f9caea3293a8d1bca844341e831f30) · [复跑命令](#复跑命令与原件位置)
+
+主仓推送触发的维护工具 Python 回归核对了同一主仓提交，CONF-01 通过 49/49，全套通过 396/396，均为零失败、零错误、零跳过，总退出码为 `0`。Samples 本次推送未触发工作流。[主仓交付 CI](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46607054418)
 
 | 干净副本复跑 | 实际 .NET 与 ASP.NET Core | 还原 / Release 构建 / 运行 | 调用场景 |
 | --- | --- | --- | --- |
 | 默认组合（`net8.0`） | `8.0.30` | `0 / 0 / 0` | 10/10 |
 | 公开 R5（`net10.0`） | `10.0.15` | `0 / 0 / 0` | 10/10 |
 
-干净复跑的命令、退出码、场景日志、宿主跟踪和清理回执位于验收机的 `.git/r5-sample-interception/delivery/clean-replay-20261201T081912799326Z/`。复跑前后均核对工作树状态，临时副本和两套缓存已回收。包及程序集对账沿用下文登记的正式现场原件。
+首次交付干净复跑的命令、退出码、场景日志、宿主跟踪和清理回执位于验收机的 `.git/r5-sample-interception/delivery/clean-replay-20261201T081912799326Z/`，主仓 CI 日志节选在同级的 `delivery-ci.log`。两侧通过数以 `original-default.log` 与 `r5.log` 的 `case` 原文为准。相同的十个不同场景各有一条 `PASS`，包含 INT-03、INT-04 各两种完成顺序及 INT-05 三条异常路径。复跑前后均核对工作树状态，临时副本和两套缓存已回收。包及程序集对账沿用下文登记的正式现场原件。
+
+### 探针计数与退出状态复核
+
+2026-12-01，先在 macOS ARM64 上采集计数修复候选的回执。输入为 Samples `5598ef6f` 加当时的工作树差异，`InterceptionProbe/Program.cs` 的 SHA-256 为 `5bc0e2b72ea8920442298e3ad130a456acf37982af965b49ab3da20fea17dd3a`。候选与后续交付版复跑使用相同的 SDK、空缓存策略和共享运行时版本。原版 ABP `9.0.0` 和公开 R5 `v10.5.2` 各有十条 `PASS`，逐项匹配冻结提交中的十个标识。两侧 `summary` 均为执行 10、通过 10、失败 0，还原、构建、探针均退出 `0`。
+
+修复随 Samples `master` 的 `3cf1c6be8ae88ec2afa657d8d629b0aede7f1a7f` 交付。从远端另行克隆并检出该提交，复跑前核对输入摘要与候选一致。按交付版 README 的双宿主说明，两侧独立从空缓存经 nuget.org 还原，用 SDK `10.0.404` 作 Release 构建。原版实际使用 .NET 与 ASP.NET Core `8.0.30`，R5 使用 `10.0.15`。两侧均按冻结版的十个标识核对原始 `case`，每项恰有一条 `PASS`，实际汇总均为执行 10、通过 10、失败 0，Bash 均退出 `0`。复跑前后检出目录均干净，临时副本与两套缓存已回收。[计数修复提交](https://github.com/dusdong/aspnetboilerplate-samples/commit/3cf1c6be8ae88ec2afa657d8d629b0aede7f1a7f) · [复跑命令](#复跑命令与原件位置)
+
+验收机证据目录为 `.git/r5-sample-interception/count-exit-20261201/`。候选正常实包回执位于 `normal.FxUDevWy/original/` 和 `normal.FxUDevWy/r5/`。四个受控反例位于 `controlled.x4xxqudj/`，各有输入补丁、逐调用原文 `runtime.log` 和进程回执 `exits.tsv`。在证据目录执行 `bash run-normal.bash` 或 `python3 run-counterexamples.py`，可使用已检出的修复版分别重现正常路径与受控反例。候选首次离线对账读取 Bash 命令转义时遇到编码错误，原始错误已保留。修正读取方式后，同批回执重新核对通过。交付版干净复跑位于 `delivery/clean-replay/`，含 `commands.tsv`、`exit-codes.tsv`、`checkout-head.log`、`input.sha256`、两侧原始日志、`cases.tsv`、`summaries.tsv` 及 `cleanup.tsv`。[五种实测结果](../maintenance/du-abp-maintenance-plan.md#84-samples)
 
 ### 包与程序集证据
 
@@ -159,15 +169,33 @@ python3 -E -S -B eng/r5_sample_auth_refresh_evidence.py --side pair \
 
 ### 复跑命令与原件位置
 
-**复跑交付版。** 使用 .NET SDK `10.0.404` 和所需的 .NET、ASP.NET Core 共享运行时。可从已推送的 Samples 提交直接复跑，无需取得现场补丁。在新目录检出该提交，然后按样例说明执行 Bash 段。`run_probe` 运行默认组合，`run_probe -p:R5Sample=true` 运行公开 R5。两个调用各自还原、构建和运行。若 SDK 宿主缺少 .NET 8 和 ASP.NET Core 8，默认组合用 `RUNTIME_DOTNET` 指向本机相应宿主。[交付版 Bash 复跑段](../../aspnetboilerplate-samples/InterceptionDemo/aspnet-core/validation/README.md)
+**复跑计数修复版。** 在独立目录克隆 Samples 并检出固定提交。
+
+```bash
+git clone --no-checkout https://github.com/dusdong/aspnetboilerplate-samples.git
+git -C aspnetboilerplate-samples checkout --detach 3cf1c6be8ae88ec2afa657d8d629b0aede7f1a7f
+cd aspnetboilerplate-samples/InterceptionDemo/aspnet-core
+```
+
+使用 .NET SDK `10.0.404` 和对应的 .NET、ASP.NET Core 共享运行时。共用宿主时原样执行 README 的 Bash 段。若需两个宿主，按 README 分两次运行，每次只保留末尾对应的 `run_probe` 调用，并在首行用 `RUNTIME_DOTNET=/path/to/dotnet bash <<'BASH'` 指定该组的宿主。每次还原、构建或启动失败都会返回相应非零退出码，Bash 行为曾以 dotnet 替身单独验证。实包复跑逐侧核对十个标识各一条 `PASS`、汇总执行 10、通过 10、失败 0，以及 Bash 退出 `0`。[修复版 README](https://github.com/dusdong/aspnetboilerplate-samples/blob/3cf1c6be8ae88ec2afa657d8d629b0aede7f1a7f/InterceptionDemo/aspnet-core/validation/README.md) · [计数修复回执](#探针计数与退出状态复核)
+
+**复跑首次交付版。** 使用同一 SDK 和相应共享运行时。将冻结 README 中的 Bash 正文原样保存到样例目录外的 `probe.bash`，保留末尾两条 `run_probe` 调用。若同一个宿主具备两组运行时，在样例的 `aspnet-core` 目录用 `bash -e` 执行，并将 `/path/to/probe.bash` 换成脚本的实际绝对路径。`-e` 使原版失败时立即返回非零，否则 R5 成功可能掩盖该失败。若共用宿主需要显式指定，在 `bash -e` 前加上 `RUNTIME_DOTNET=/path/to/dotnet`。[首次交付版 README](https://github.com/dusdong/aspnetboilerplate-samples/blob/5598ef6f36f9caea3293a8d1bca844341e831f30/InterceptionDemo/aspnet-core/validation/README.md)
 
 ```bash
 git clone --no-checkout https://github.com/dusdong/aspnetboilerplate-samples.git
 git -C aspnetboilerplate-samples checkout --detach 5598ef6f36f9caea3293a8d1bca844341e831f30
 cd aspnetboilerplate-samples/InterceptionDemo/aspnet-core
+bash -e /path/to/probe.bash
 ```
 
-**重现现场采集。** 在主仓历史提交 `d754f73ae0f7c7d0c69229965afc046d20474274` 及它固定的 Samples `f228feecfe55b2fa42bb76f5ab318026d8ebe83a` 的干净副本中应用已存档的候选补丁。正式原版只应用原版的 `new-files.patch`。重现最终候选时应用正式 R5 的 `tracked.patch` 和 `new-files.patch`。从主仓根目录用 `git -C aspnetboilerplate-samples apply` 传入补丁绝对路径。精确原版候选没有随附说明，可使用同一 Bash 复跑段并省略开关。重采包和程序集证据还需取得验收机本地脚本及正式原版运行目录，保持 `.git/r5-sample-interception/` 下的相对布局。在主仓根目录运行下列命令。第一条对应仅叠加三个新增入口文件的正式原版候选。第二、三条对应最终候选，其中第三条是默认行为回归。采集器在专用临时目录执行还原、构建和运行。命令中的 dotnet 绝对路径及各次 `commands.tsv` 内的临时路径属于验收机。另一台机器需使用本机的 SDK 与共享运行时路径。带 `--manifest` 的 R5 命令使用已留存的公开附件，省略该参数会尝试匿名下载。
+若两组需要不同的宿主，把 `probe.bash` 另存为 `probe-one.bash`，将最后两条调用替换为一条 `run_probe "$@"`。在同一 `aspnet-core` 目录执行以下命令，填入脚本与两个运行时宿主的实际绝对路径。原版成功后才启动 R5。
+
+```bash
+RUNTIME_DOTNET=/path/to/dotnet8 bash /path/to/probe-one.bash &&
+  RUNTIME_DOTNET=/path/to/dotnet10 bash /path/to/probe-one.bash -p:R5Sample=true
+```
+
+**重现现场采集。** 在主仓历史提交 `d754f73ae0f7c7d0c69229965afc046d20474274` 及它固定的 Samples `f228feecfe55b2fa42bb76f5ab318026d8ebe83a` 的干净副本中应用已存档的候选补丁。正式原版只应用原版的 `new-files.patch`。重现最终候选时应用正式 R5 的 `tracked.patch` 和 `new-files.patch`。从主仓根目录用 `git -C aspnetboilerplate-samples apply` 传入补丁绝对路径。精确原版候选没有随附说明，可使用上文的分侧脚本 `probe-one.bash`，只启动默认组合。重采包和程序集证据还需取得验收机本地脚本及正式原版运行目录，保持 `.git/r5-sample-interception/` 下的相对布局。在主仓根目录运行下列命令。第一条对应仅叠加三个新增入口文件的正式原版候选。第二、三条对应最终候选，其中第三条是默认行为回归。采集器在专用临时目录执行还原、构建和运行。命令中的 dotnet 绝对路径及各次 `commands.tsv` 内的临时路径属于验收机。另一台机器需使用本机的 SDK 与共享运行时路径。带 `--manifest` 的 R5 命令使用已留存的公开附件，省略该参数会尝试匿名下载。
 
 ```sh
 evidence=.git/r5-sample-interception
