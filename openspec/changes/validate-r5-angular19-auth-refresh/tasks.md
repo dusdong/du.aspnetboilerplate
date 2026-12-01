@@ -18,3 +18,5 @@
 任务 2.2 的判定器检查点已复验，AUTH-02 定向 55/55。两类失败的成对构造回执均区分并发缺证与完整观测中的待决偏差。交换触发方和待决成员顺序的两组独立对照、双侧原件重放及索引准入和重放均通过。两侧默认配置和共享刷新成功已实测，两类失败已有单请求实测。双侧正式报告重放仍未验证完整契约，退出码为 `2`。四组共享失败跨轮实包回执仍为 0/4，任务 2.2 和 3.1 待验收，活动变更为 2/4。[实测、范围及复跑](../../../docs/maintenance/r5-angular19-auth-refresh.md) · [最新并发复核](../../../docs/maintenance/r5-angular19-auth-refresh.md#首轮两项请求的重叠复核) · [可信报告的交付方式](../../../docs/maintenance/r5-angular19-auth-refresh.md#交付可信双侧报告)
 
 本地及主仓、模板 GitHub Actions 的来源核查已记录。四组仍待取得可定位的采集运行、脱敏原件和独立摘要。先到的单侧完整原件可通过 `replay --side` 独立核验并登记，双侧总体留待两侧实包回执。2026-12-01 本机的只读检查未取得新原件。[来源及四组状态](../../../docs/maintenance/r5-angular19-auth-refresh.md#尚缺的完整回执) · [单侧重放与登记](../../../docs/maintenance/r5-angular19-auth-refresh.md#先核验一份单侧原件)
+
+2026-12-01，主仓提交 `e27bb77` 已交付单侧回执核验。本地 AUTH-02 定向回归 63/63，交付提交的维护工具 Python 回归 396/396，零跳过。四组共享失败跨轮实包回执仍为 0/4，活动变更仍为 2/4，任务 2.2 和 3.1 待验收。[验收记录](../../../docs/maintenance/r5-angular19-auth-refresh.md#尚缺的完整回执) · [交付提交的维护 CI](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46577435893)
