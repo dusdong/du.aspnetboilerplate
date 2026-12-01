@@ -7,6 +7,7 @@
 | 任务 | 入口 |
 | --- | --- |
 | 安装 R5 映射补丁，在新 SQL Server 测试库运行 `net10.0` 模板 | [R5 新库安装指南](maintenance/r5-public-install.md) · [发行说明](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.5.2) · [校验清单](https://github.com/dusdong/du.aspnetboilerplate/releases/download/v10.5.2/R5-PACKAGE-CHECKSUMS.json) |
+| 在隔离副本验证 R5 应用视图保护候选、新装、升级及公开包回退 | [候选消费指南](maintenance/r5-app-view-protection.md) · [验收机原件与复跑](maintenance/r5-app-view-protection.md#验收机原件与复跑) |
 | 安装 R4 稳定维护包，在新 SQL Server 测试库运行 `net10.0` 模板 | [发行说明与包链接](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.5.1) · [已实跑安装指南](maintenance/r4-public-install.md) · [公开包与符号校验清单](https://github.com/dusdong/du.aspnetboilerplate/releases/download/v10.5.1/R4-PACKAGE-CHECKSUMS.json) |
 | 查看各阶段目标、当前进度与发行条件 | [维护型 fork 路线](maintenance/fork-roadmap.md) |
 | 用公开 R4 与 R5 对照已有用户更新、按键集合与 SQLite 投影 | [逐项实测和公开复跑](maintenance/r5-public-mapping-behavior.md) · [对照计划](maintenance/r5-public-mapping-consumer-plan.md) |
@@ -117,6 +118,8 @@ git submodule status
 2026-11-27，公开 R4、R5 的固定 Angular 用户角色编辑验收已完成并归档，一条要求及七个场景已同步至模板维护包消费规范。[稳定规范](../openspec/specs/template-maintenance-package-consumption/spec.md#requirement-两代公开包可通过固定-angular-模板对照用户角色编辑) · [归档任务](../openspec/changes/archive/2026-11-27-validate-r5-angular-user-role-edit/tasks.md)
 
 2026-11-27，冻结 Angular 前端的公开重建、隔离读回和字体诊断回放通过独立复核，七项任务已归档。一条要求及七个场景已同步至模板维护包消费规范。[稳定规范](../openspec/specs/template-maintenance-package-consumption/spec.md#requirement-公开消费者可独立准备冻结-angular-前端) · [归档任务](../openspec/changes/archive/2026-11-27-prepare-r5-public-angular-rebuild/tasks.md)
+
+2026-12-01，R5 应用视图保护本地候选验收的九项任务已归档，六条需求和十三个场景已同步到稳定规范。[核心包规范](../openspec/specs/core-package-consumption/spec.md#requirement-旧-angularjs-应用视图加载由宿主显式开启) · [模板消费规范](../openspec/specs/template-maintenance-package-consumption/spec.md#requirement-冻结模板的两代-host-可追溯到同一应用视图保护候选) · [归档任务](../openspec/changes/archive/2026-12-01-backport-r5-aspnetcore-app-view-protection/tasks.md)
 
 - 新能力、重大行为变化或跨子模块架构调整，先核对 `openspec/specs/` 和 `openspec/changes/`。可用 `openspec-cn list --specs` 和 `openspec-cn list` 查看。
 - 用 `openspec-cn new change <name>` 创建变更，在 `openspec/changes/<name>/` 中完成提案、增量规范、设计和任务清单。

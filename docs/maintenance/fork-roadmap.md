@@ -1,6 +1,6 @@
 # 参考 Silo：一条适合维护型 fork 的路线
 
-## 当前阶段（2026-11-29）
+## 当前阶段（2026-12-01）
 
 TENANT-01 和 LANG-01 均已在 GitHub `main` 交付。LANG-01 实现提交为 `bc55f69`，R0 CI 回执收录于 `92d1c9e`。BOOT-01、TENANT-01 和 LANG-01 的 Python 回归已接入独立 R5 检查，规范已同步，八项任务已归档。该变更随 `ca5da8d` 收尾。公告和反馈按已有水位并行续查。 [正式实测及交付回执](r5-angular19-anonymous-bootstrap.md#lang-01-匿名宿主语言切换) · [R5 CI 回执](r5-angular19-anonymous-bootstrap.md#主仓-r5-匿名判定回归) · [下一轮工作计划](du-abp-maintenance-plan.md#下一轮-r5-工作计划)
 
@@ -24,7 +24,7 @@ UI-01 随 `bbd5cb2` 归档。[归档复核](r5-angular19-user-dialog-lifecycle.m
 
 2026-11-30，模板 `870828a` 的 PR 和 `master` 均通过公开锁 Karma 五例。本机以相同模板树构建公开 production，真实重名更新返回 HTTP 500，页脚 Cancel 关闭原表单。重开同一用户后，详情、勾选和三次 SQL 均为原名、仅 A。五项任务已归档。[组件、现场与复跑](r5-angular19-user-dialog-lifecycle.md#编辑用户重名后取消并重开) · [归档任务](../../openspec/changes/archive/2026-11-30-validate-r5-angular19-edit-user-cancel-after-error/tasks.md)
 
-公开版 `v10.5.2` 已在 `0d42db5` 完成收尾。2026-11-27 已按四张公开消费依赖图完成补丁后维护审查，决定为**维护包无需补丁**。存量 .NET 9 部署继续迁往受支持的 .NET 10 组合。遇到适用的上游变动、依赖变更或新服务公告时，从本次记录续查。[收尾交付](#2026-11-27-公开发行收尾) · [维护决定与行动](r5-public-patch-review.md#本轮维护决定) · [下轮检查点](r5-public-patch-review.md#2026-12-01-公告与消费者反馈检查点)
+公开版 `v10.5.2` 已在 `0d42db5` 完成收尾。2026-11-27 的四入口审查结论为「维护包无需补丁」。2026-12-01 18:16 根据新合入的上游 #7223 和实际沿用包，将当前维护决定更新为「需补丁」。`Du.Abp.AspNetCore` 应用视图保护的本地双目标候选已通过固定模板消费及保留宿主保护的 R4/R5 回退验收，验收规范已同步并归档。正式版本与公开发布待决定。存量 .NET 9 部署继续迁往受支持的 .NET 10 组合。[收尾交付](#2026-11-27-公开发行收尾) · [11 月 27 日审查](r5-public-patch-review.md#本轮维护决定) · [18:16 增量复核](r5-public-patch-review.md#1816-增量复核) · [候选消费指南](r5-app-view-protection.md)
 
 固定模板已按消费者指南用公开输入完成 `v10.5.1 → v10.5.2 → v10.5.1` 同库回退。保存的 R4 在一次管理员新登录后分别查回两版写入的用户，替换映射 DLL 的副本在启动迁移前被拒绝。[消费者指南](r5-consumer-package-rollback.md) · [独立验收与适用范围](r5-automapper-template.md#独立消费者验收) · [公开包同库回退历史](#公开包同库回退与后续检查)
 
@@ -379,7 +379,9 @@ R4 的交接基线是已公开的 `v10.5.1`。macOS ARM64、SQL Server Developer
 
 2026-11-27，收尾提交 `75ca30d` 已交付至 GitHub `main`。该提交下五项任务全部归档，稳定规范新增三个场景，活动变更为零。Python 回归 56/56，稳定规范 15/15，归档检查 22/22。归档后的 CLI 探针读到五份规划制品。同库业务结论来自此前 22/22 阶段的正式实跑。GitHub Actions 为此提交通过了 R0 基线复验。[收尾提交](https://github.com/dusdong/du.aspnetboilerplate/commit/75ca30d93ebe3855c03d85f5020d202f4e1371f9) · [R0 运行](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/45947407474) · [同库实跑与清理边界](r5-automapper-template.md#公开-r4r5-同库回退实测)
 
-**公告续查按来源变化启动。** 12 月 1 日检查点已记录 AutoMapper 上游的文档与测试变更、包公告重算结果及消费者反馈。下次分别使用[各来源最近一次完整检查的起点](r5-public-patch-review.md#2026-12-01-公告与消费者反馈检查点)。CVE-2026-56158 等待 MSRC、CVRF 或 CVE Program 提供现代 .NET 的产品、组件和版本范围，再对照四入口实际加载资产。若指向独立包，再按包图判断维护包责任。Windows .NET Framework 的文档更正单独保留。上游六条分支与四项待核实或暂缓的兼容问题按原检查点复查。[服务公告证据](r5-public-patch-review.md#共享运行时与-cve-2026-56158) · [各来源续查条件](r5-public-patch-review.md#下轮检查点与验证边界)
+**公告续查按来源变化启动。** 12 月 1 日早间检查记录了 AutoMapper 上游的文档与测试变更。18:16 的复核更新了三仓六分支、包公告、服务公告及消费者反馈的接续水位。四项待核实或暂缓的兼容问题仍按已登记触发条件复查。[07:05 记录](r5-public-patch-review.md#0705-增量复核) · [18:16 水位与接续](r5-public-patch-review.md#1816-增量复核) · [原兼容事项](r5-public-patch-review.md#三仓六分支与上轮未决项)
+
+CVE-2026-56158 等待 MSRC、CVRF 或 CVE Program 提供现代 .NET 的产品、组件、版本和 RID 范围，再对照四入口实际加载资产。若指向独立包，再按包图判断维护包责任。Windows .NET Framework 的文档更正单独保留。[CVE 范围记录](r5-public-patch-review.md#共享运行时与-cve-2026-56158) · [18:16 单项续查回执](r5-public-patch-review.md#1816-增量复核)
 
 #### 消费者指南的独立验收
 
