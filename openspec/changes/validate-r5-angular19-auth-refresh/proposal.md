@@ -20,3 +20,5 @@ AUTH-01 验证了成功请求的认证头。页面同时加载多份数据时，
 ## Impact
 
 主仓以 `bc8c098` 的验证工具为起点，沿用 Angular `19.2.1`、`abp-ng2-module 12.1.0` 和 `abp-web-resources 6.1.0` 的公开锁与封存组合。免费模板 `870828ac` 注册了 HTTP 拦截器，模板源码中未见具体的 `RefreshTokenService` 提供者。有刷新服务的结果归属于配置该扩展的包级消费者。AUTH-01 已记录的自定义认证头偏差继续按其原输入追踪。[模板启动入口](../../../module-zero-core-template/angular/src/main.ts) · [刷新服务契约](../../../abp-ng2-module/projects/abp-ng2-module/src/lib/interceptors/refresh-token.service.ts)
+
+真实样例正常任务查询的采集与离线核验已独立归档，样例回执计入该次样例运行的覆盖。[样例续期证据归档提案](../archive/2026-12-01-add-sample-auth-refresh-evidence/proposal.md)

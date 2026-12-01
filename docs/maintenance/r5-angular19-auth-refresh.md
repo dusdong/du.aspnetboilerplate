@@ -46,6 +46,8 @@ python3 -E -S -B eng/r5_angular_auth_refresh.py replay --report docs/maintenance
 | 主仓 GitHub Actions | 核查 2026-11-29 起的 43 次运行和仓库可列出的 39 份制品元数据。固定主仓提交的维护 Python 和匿名作业无制品，R0 作业的制品为 `verify-r0-1`。三种工作流分别提供 Python 回归、匿名回归和 R0 基线，未定位到共享失败的实包采集运行或制品。[维护 Python](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46370121610) · [匿名回归](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46370121605) · [R0 基线](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46370121588) |
 | 模板 GitHub Actions | 核查同日起的 7 次运行及可列出的 7 份制品，全部为 Angular Karma 作业及 `angular-karma-log`。固定模板及其对应 PR 的已登记作业运行模板组件测试，未提供三项请求、同实例续期或首轮重试累计的实包回执。[固定模板运行](https://github.com/dusdong/module-zero-core-template/actions/runs/46349426683) · [模板 PR 运行](https://github.com/dusdong/module-zero-core-template/actions/runs/46349107233) |
 
+**2026-12-01，独立的样例运行。** 本项目维护的 SimpleTaskSystem 已接入自己的可选 Identity 会话。公开锁和封存双包分别实装，以真实 Host 和 SQL 验证单个任务请求在访问令牌自然到期后从 401 经续期 200、重试 200 恢复同一任务。两侧也通过普通会话重载及 Host 单侧关闭后的本地退出。样例的刷新服务将运行故障转为 `false`，两类共享失败的跨轮原件均仍缺失。[样例双侧实测](../validation/samples.md#simpletasksystem-identity-会话续期实测)
+
 当前最少需要可定位的可信采集运行、脱敏原件以及可独立取得的原件 SHA-256。可提供一份双侧完整回执，或先提供任一侧包含本侧四个契约场景的原件及摘要。每组须保留包与构建及实收脚本对应、首轮两项共同等待和对应失败输入、第二轮前的订阅终态和业务结果数、同一实例第三项请求的独立续期结果，以及第二轮结束或截止时首轮两项**各自**的重试累计。四组未取得前，基线和维护决定待定。[活动任务](../../openspec/changes/validate-r5-angular19-auth-refresh/tasks.md) · [可信报告的交付方式](#交付可信双侧报告) · [下一轮工作计划](r5-angular19-auth-refresh-plan.md)
 
 **本地回归通过。** AUTH-02 定向 55/55、AUTH-01 定向 19/19，维护工具全套 383/383。命令行用例验证了双侧原件直接重放、单侧原件索引准入和索引重放。明确标记的合成材料在两条路径上的实测结论均为 `unverified`。带完整构造证据的行为分类保留在构造判定中，缺证的单侧原件会被索引入口拒绝。[双侧原件](#交付可信双侧报告) · [单侧原件索引](#从两份单侧原件交付索引)

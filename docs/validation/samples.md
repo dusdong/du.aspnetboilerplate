@@ -1,10 +1,83 @@
 # ASP.NET Boilerplate Samples：Fork 取舍与兼容验收样例规划
 
-## 当前状态（2026-11-24）
+## 当前状态（2026-12-01）
 
-主仓已接入 Samples 参考 fork，固定源码为 `e53d60895d354eb066c39d73c9e38c0c133fc69b`。首批候选是 `MultipleDbContextEfCoreDemo` 与 `InterceptionDemo`，维护范围以选定并验收的场景为准。[子模块地址](../../.gitmodules) · [R0 样例参考和状态](../maintenance/release-baseline.json)
+主仓已接入由本项目维护的 Samples fork。上游参考基线为 `e53d60895d354eb066c39d73c9e38c0c133fc69b`。按选定场景维护消费者，可以在对应样例中修正接入、按需升级依赖，并使用样例现有业务入口验证兼容性。[子模块地址](../../.gitmodules) · [R0 样例参考和状态](../maintenance/release-baseline.json)
 
-已核对多 DbContext 示例的两个上下文注册，以及拦截器示例的同步与异步实现。迁移精选样例、还原和运行候选 `Du.Abp.*` 包、验证多个上下文和拦截器的行为仍待执行。[上下文注册源码][R06] · [拦截器注册源码][R08] · [R0 验证范围](../maintenance/release-baseline.json)
+`SimpleTaskSystem` 是本轮 Angular 19 消费样例，固定 `Angular 19.2.1`、`abp-ng2-module 12.1.0` 与 `abp-web-resources 6.1.0`。运行入口、实际任务业务验收和认证边界见样例说明。[SimpleTaskSystem](../../aspnetboilerplate-samples/SimpleTaskSystem/README.md#angular-19-维护入口)
+
+## SimpleTaskSystem Identity 会话续期实测
+
+2026-12-01，在 macOS ARM64 用样例 Web.Host、ASP.NET Core `8.0.22`、独立 SQL Server 2022 样例库和 Chrome for Testing `158.0.8127.88` 复验。输入为 Samples `e53d6089` 加已验收的 Angular 19 工作树及本轮续期改动。两侧分别实际安装和构建，验证浏览器收到的主脚本和资源脚本与对应构建一致。[样例配置](../../aspnetboilerplate-samples/SimpleTaskSystem/README.md#登录与续期) · [双包封存身份](../maintenance/r5-angular19-package-pair.md#固定输入) · [归档提案](../../openspec/changes/archive/2026-12-01-add-sample-identity-session-refresh/proposal.md)
+
+| 包来源 | 登录与任务 | 访问令牌到期后 | 退出 |
+| --- | --- | --- | --- |
+| 公开冻结锁，构建 `a50c7d2e13450c1f` | HTTP 200，创建并查询指派给当前账号的任务 | 原 Bearer 查询 401，续期 200，新 Bearer 重试一次 200，返回原任务 | HTTP 204，已撤销的票据续期返回 401 |
+| 封存双包，构建 `4a40d50ad850ef0e` | HTTP 200，创建并查询指派给当前账号的任务 | 原 Bearer 查询 401，续期 200，新 Bearer 重试一次 200，返回原任务 | HTTP 204，已撤销的票据续期返回 401 |
+
+两侧关闭会话功能时，登录与任务查询仍为 200，登录不发会话 cookie，Angular 无续期请求。启用时，两侧拒绝错误来源、缺标记、错租户、仅凭过期 Bearer 的续期以及仅带 cookie 的任务请求。两侧还实测普通会话重载、Host 单侧关闭后的本地退出。普通会话重载时，过期访问令牌仍存于浏览器会话 cookie，Host 返回匿名配置，Angular 续期并重新取得同账号配置和原任务。Host 单侧关闭时，退出 404 后仅清理浏览器凭据。封存侧额外验证记住登录的 JWT 自然到期后重新加载能恢复任务，以及普通会话在绝对截止后拒绝续期。
+
+两侧 Karma 各 14/14，含续期 HTTP、网络、超时及凭据写入失败的脱敏诊断，以及退出 404、网络错误和 HTTP 503 的不同处理。后端代码及 Host 构建摘要一致，复用原 `SimpleTaskSystem.Tests.csproj` 的 9/9。该结果覆盖安全戳撤销、停用账号及租户和锁定账号。样例的 `SimpleTaskSystem.Web.Tests.csproj` 位于解决方案外，本轮未运行。
+
+验收机保留初次回执，新构建、定向回执和退出码位于 `.git/r5-auth-refresh/sample-identity-20261201/review-fix/`。样例将续期错误映射为固定扩展接口的 `false`，上述定向用例验证样例如何处理失败。AUTH-02 的 Observable 报错输入和双请求共享失败跨轮观测仍按该基线登记，四组实包回执为 0/4。[AUTH-02 回执](../maintenance/r5-angular19-auth-refresh.md#尚缺的完整回执)
+
+## SimpleTaskSystem 自然到期证据采集与离线复核
+
+公开锁和封存双包各用新构建、独立 Chrome 上下文、真实 Web.Host 和隔离 SQL Server 实跑一次。登录后，Chrome 页面先读到两个验收任务中的活动任务。原访问令牌自然到期后，页面切换到全部任务，只发起一次新的只读操作。原请求返回 HTTP 401，Identity 续期一次并返回 HTTP 200 及 `true`，同一查询用新 Bearer 重试一次并返回 HTTP 200。两侧页面都显示同账号的活动和已完成任务，原查询订阅均直接发出一次 `complete`。数据库读回的任务与预置一致，浏览器实际收到的主脚本和全局脚本与本轮 production 构建一致。两轮各自的浏览器、静态服务、Web.Host、SQL 容器和临时目录均已回收。
+
+| 包来源 | 正式运行 | 同次日志登记的原件 SHA-256 |
+| --- | --- | --- |
+| 公开冻结锁 | `20261201T021348Z-edf7ebaf` | `e81bb2eef1b8ea36046d06235512b3496eadd1a465ff590e9302d2f9e2bd9c53` |
+| 封存双包 | `20261201T022516Z-3827c6b5` | `85fbc5275781ec7da146564a9f163f6c8cb86bff61cf0d22a2fdd7574b70d9da` |
+
+### 复跑采集
+
+在主仓根目录运行。准备 Node.js `22.22.0`、Yarn Classic `1.22.22` 的 `bin/yarn.js`、能构建 .NET 8 的 SDK、包含 `Microsoft.NETCore.App` 与 `Microsoft.AspNetCore.App 8.0.22` 的运行时、安装 Playwright `1.59.0` 的 Python、已登记的 macOS ARM64 Chrome for Testing `158.0.8127.88`、OpenSSL 和可运行 Linux AMD64 容器的 Docker。Docker 须已有镜像 `mcr.microsoft.com/mssql/server@sha256:0ec7739e1c5ec2f57861facbe1f2b74f1d3e147c7c97edf91eeea920c5944d9c`。从 npm 登记准备公开归档，分别保存为 `abp-ng2-module-12.1.0.tgz` 和 `abp-web-resources-6.1.0.tgz`。入口核对样例冻结锁后安装，再逐包核对归档摘要、锁内完整性和已安装的包本体文件。[适配器公开归档](https://registry.npmjs.org/abp-ng2-module/-/abp-ng2-module-12.1.0.tgz) · [资源包公开归档](https://registry.npmjs.org/abp-web-resources/-/abp-web-resources-6.1.0.tgz)
+
+将环境变量设为上述工具绝对路径及归档目录。采集器用原工作树实际文件建立会自动删除的临时源目录，使用空 Yarn 缓存冻结安装并执行 production 构建。启动专用环回 HTTPS 静态站和 Web.Host、专用 SQL Server、临时 Chrome 上下文。Web.Host 将运行主目录和数据保护文件留在本次临时目录。访问令牌测试时长 15 秒，页面等真实凭据到期后才操作，待观察区间结束后回收资源。原件包含请求标记、顺序、状态、计数、布尔观察和资源状态。执行失败时保留已取得的读数和阶段。采集退出 0 表示运行到观察截止，证据链结论由离线入口给出。子进程的输出和 stderr 原文留在内存或丢弃，执行记录只保留批准字段。
+
+```sh
+"$PLAYWRIGHT_PYTHON" -B eng/r5_sample_auth_refresh_capture.py \
+  --output .git/sample-auth-refresh-runs \
+  --node "$NODE22" --yarn "$YARN_CLASSIC_JS" \
+  --sdk "$DOTNET_SDK" --runtime "$DOTNET8_RUNTIME" \
+  --chrome "$CHROME_FOR_TESTING" --archives "$PUBLIC_ARCHIVES"
+```
+
+封存侧使用样例历史冷装保留的 `package.json` 和 `yarn.lock`。验收机的样例封存输入位于 `.git/r5-auth-refresh/sample-identity-20261201/inputs/pair/`，两个封存归档位于同一证据根的 `inputs/archives/`。用这两个目录的绝对路径设置 `SAMPLE_PAIR_INPUTS` 和 `SEALED_ARCHIVES`。采集器把两份封存归档分别复制到本轮安装目录的相邻 `archives/`，按 manifest 和锁中的 `file:../archives/` 定位，以空缓存冻结安装。逐包核对锁内 SHA-1、已登记的归档 SHA-256、独立计算的 SHA-512 SRI 和实装文件。样例封存锁的 SHA-256 为 `c973ec25e9ad068694a802741671e29a726559028e8c0bbe7c6fe93c21886619`，安装和构建后均一致。相对样例公开锁，其余 1294 条锁记录一致。封存适配器和资源包分别核对 25 和 42 个实装文件。[样例冷装背景](#simpletasksystem-identity-会话续期实测) · [两份封存归档及摘要](../maintenance/r5-angular19-package-pair.md#固定输入)
+
+```sh
+"$PLAYWRIGHT_PYTHON" -B eng/r5_sample_auth_refresh_capture.py \
+  --side pair --pair-inputs "$SAMPLE_PAIR_INPUTS" \
+  --output .git/sample-auth-refresh-runs \
+  --node "$NODE22" --yarn "$YARN_CLASSIC_JS" \
+  --sdk "$DOTNET_SDK" --runtime "$DOTNET8_RUNTIME" \
+  --chrome "$CHROME_FOR_TESTING" --archives "$SEALED_ARCHIVES"
+```
+
+### 独立复核本轮原件
+
+每侧以各自的运行目录单独复核。若搬移回执，请一并保留整个目录。离线入口从同次 `run.log.json` 读取预期 SHA-256 和运行编号，先核对 `original.json` 原字节，再核对两仓候选、冻结安装、production 构建、Chrome 页面实际收到的主脚本和全局脚本、业务与资源终态。完整通过退出 0，缺证或失配退出 2。
+
+```sh
+run=.git/r5-auth-refresh/sample-evidence-implementation-20261201/public-fix/runs/20261201T021348Z-edf7ebaf
+python3 -E -S -B eng/r5_sample_auth_refresh_evidence.py --side public \
+  --report "$run/original.json" --log "$run/run.log.json"
+
+run=.git/r5-auth-refresh/sample-evidence-implementation-20261201/pair/runs/20261201T022516Z-3827c6b5
+python3 -E -S -B eng/r5_sample_auth_refresh_evidence.py --side pair \
+  --report "$run/original.json" --log "$run/run.log.json"
+```
+
+分别核对输出的 `retryHttpStatus: 200`、`pageShowsExpectedTasks: true`、`callerTerminal: "complete"`。原件的 `observation.events` 保存实际关联和原订阅通知，`observation.receivedScripts` 保存浏览器实收字节摘要，`production.json` 保存同轮产物摘要。`candidate.json` 保存主仓和 Samples 的完整 HEAD、gitlink、工作树候选及实际使用文件。两仓已跟踪文件的差异和本轮采集或构建使用的未跟踪源码副本随回执保存。未跟踪源码位于 `untracked-sources/`，复核时按候选清单逐个核对摘要。缺少请求或续期因果证据时，离线结果标为 `incomplete`，并保留直接观察到的调用方终态。
+
+两次正式采集的主仓起点为 `36c65b669825fb41315b82492f9ce7183bea104f`，Samples HEAD 与主仓 gitlink 均为 `e53d60895d354eb066c39d73c9e38c0c133fc69b`，各轮实际工作树输入见对应的 `candidate.json`。样例源码已随 Samples 提交 `128c1ffa785b929fc61f710f8f6f01b25802084c` 交付。两侧均已按上面的命令独立重放，退出 0。候选验收时，主仓维护 Python 全套 387 项通过，全仓 OpenSpec 严格校验 19/19。
+
+样例正常操作未观察到两类共享失败及同实例跨轮复原，样例的续期运行故障仍交付 `false`。AUTH-02 活动任务为 2/4，两侧共享失败回执为 0/4，历史 `live-scope` 离线重放仍退出 2。[AUTH-02 回执](../maintenance/r5-angular19-auth-refresh.md#尚缺的完整回执)
+
+2026-12-01，样例 Identity 会话续期 7/7 和自然到期证据 5/5 均已归档。会话续期、脱敏原件采集和独立离线核验三条要求已进入稳定规范。归档后全仓 OpenSpec 严格校验 17/17，历史归档校验 48/48。[稳定规范](../../openspec/specs/template-maintenance-package-consumption/spec.md#requirement-simpletasksystem-可用样例自身的-identity-会话续期) · [Identity 会话续期归档任务](../../openspec/changes/archive/2026-12-01-add-sample-identity-session-refresh/tasks.md) · [样例证据归档任务](../../openspec/changes/archive/2026-12-01-add-sample-auth-refresh-evidence/tasks.md)
+
+已核对多 DbContext 示例的两个上下文注册，以及拦截器示例的同步与异步实现。使用候选 `Du.Abp.*` 包验证这两个场景仍待执行。[上下文注册源码][R06] · [拦截器注册源码][R08] · [R0 验证范围](../maintenance/release-baseline.json)
 
 **下文保留原调研建议和当时的实施状态。**
 

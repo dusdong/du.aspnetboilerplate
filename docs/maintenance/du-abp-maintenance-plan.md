@@ -350,7 +350,9 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 
 **AUTH-01 已随主仓 `bc8c098` 交付，四项任务已归档。** 公开锁和封存双包各通过六格及一例去拦截器对照。调用方显式 Bearer 在两侧均保留。单值 `TestAuth fixture-custom` 在存储为空时保留，存储有令牌时被存储 Bearer 替换。公开模板 `870828ac` 的本轮 Users 筛选实发非空 Bearer，成功响应、页面唯一行、同次 Session 和专用库读数吻合。[实测与复跑](r5-angular19-request-authorization.md) · [归档 CI 回执](r5-angular19-request-authorization.md#交付与-ci-回执) · [稳定规范](../../openspec/specs/template-maintenance-package-consumption/spec.md#requirement-固定-angular-19-消费者可核对正常请求的认证头来源) · [归档任务](../../openspec/changes/archive/2026-11-30-validate-r5-angular19-request-authorization/tasks.md)
 
-**2026-12-01 排期。** AUTH-02 的活动规范、工具和可重放局部原件已纳入主仓，活动任务 2/4。判定器回归已通过，正式报告重放退出 `2`，两种包来源的跨轮实包回执为 0/4。冻结的 ERROR-01 保持 4/5。本轮已完成 R5 公告与消费者反馈续查，固定组合继续使用公开维护包。主仓与模板当前工作流均无跨轮采集来源。主仓验收维护者收到可定位的新运行或任一侧原件后，按组核实来源及独立摘要。[AUTH-02 下一轮工作计划](r5-angular19-auth-refresh-plan.md#下一轮从哪一步开始) · [阶段复核](r5-angular19-auth-refresh.md#尚缺的完整回执) · [原冻结任务](../../openspec/changes/validate-r5-angular19-user-error-recovery/tasks.md)
+**2026-12-01 排期。** AUTH-02 的活动规范、工具和可重放局部原件已纳入主仓，活动任务 2/4。判定器回归已通过，正式报告重放退出 `2`，两种包来源的跨轮实包回执为 0/4。冻结的 ERROR-01 保持 4/5。本轮已完成 R5 公告与消费者反馈续查，固定组合继续使用公开维护包。主仓与模板当前工作流均无跨轮采集来源。样例后续正常运行若有可信自然观测，或收到任一侧附独立摘要的实包原件，主仓验收维护者按组核实来源及读数。[AUTH-02 下一轮工作计划](r5-angular19-auth-refresh-plan.md#下一轮从哪一步开始) · [阶段复核](r5-angular19-auth-refresh.md#尚缺的完整回执) · [原冻结任务](../../openspec/changes/validate-r5-angular19-user-error-recovery/tasks.md)
+
+**SimpleTaskSystem Angular 19 与可选 Identity 会话续期已验收。** 公开锁与封存双包分别实装，访问令牌自然到期后，单个任务查询先收到 401，续期 200 后重试一次得到 200 和原任务。两侧也通过普通会话重载和 Host 单侧关闭后的本地退出。两类共享失败跨轮原件仍待取得，AUTH-02 任务 2.2 和 3.1 继续待验。[样例双侧实测](../validation/samples.md#simpletasksystem-identity-会话续期实测)
 
 1. **取得任务 2.2 的实包回执。** 并发缺证与已证实偏差的离线回归已通过。从两种包来源取得四组真实跨轮回执，用双侧原件或两份单侧原件的索引复核。逐组登记首轮两项终态、第三个请求在原实例的结果、第二轮截止时首轮各自的累计重试次数。[并发复核](r5-angular19-auth-refresh.md#首轮两项请求的重叠复核) · [回执交付入口](r5-angular19-auth-refresh.md#交付可信双侧报告)
 2. **再完成任务 3.1 的兼容登记。** 四组均可判定后，在 Angular 兼容清单逐侧登记固定组合的结论及回执。全部符合时记录该组合无需追加修复；有实测偏差时保留原始失败，并据其消费者影响决定是否另立适配器修复。按任务清单复验回归、严格规范和文档链接后再评估归档。[Angular 兼容清单](../compatibility/angular-ecosystem.md#72-首轮验收用例) · [实施任务](../../openspec/changes/validate-r5-angular19-auth-refresh/tasks.md)
@@ -365,7 +367,7 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 
 ### 8.4 Samples
 
-继续将 Samples 作为参考仓与精选验收来源。首批关注多 DbContext 与拦截器场景，按实际实现扩大维护范围；保留完整 fork 不构成整仓全部样例可运行的承诺。[R19]
+以 Samples fork 的选定样例维护真实消费者。SimpleTaskSystem 已升级到 Angular 19，并用样例业务验证了可选 Identity 会话续期。多 DbContext 与拦截器仍是首批专项候选，支持范围按各样例的实际验证登记。[样例维护状态](../validation/samples.md#当前状态2026-12-01)
 
 ## 9. CI 与发行证据
 
