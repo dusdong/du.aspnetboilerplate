@@ -51,7 +51,8 @@
 | 核对 Angular 适配器、Web Resources 与模板的版本组合 | [Angular 生态维护](compatibility/angular-ecosystem.md) · [Web Resources 实测与复跑](maintenance/r5-angular19-web-resources-plan.md#实测结果) · [稳定规范](../openspec/specs/template-maintenance-package-consumption/spec.md#requirement-固定-angular-19-模板可验收从经典框架-git-制成的资源包) · [归档任务](../openspec/changes/archive/2026-11-28-validate-r5-angular19-web-resources/tasks.md) |
 | 启用和复验 SimpleTaskSystem 的 Identity 会话续期 | [双侧实测](validation/samples.md#simpletasksystem-identity-会话续期实测) · [样例配置](../aspnetboilerplate-samples/SimpleTaskSystem/README.md#登录与续期) · [归档任务](../openspec/changes/archive/2026-12-01-add-sample-identity-session-refresh/tasks.md) |
 | 采集和离线复核 SimpleTaskSystem 的自然到期任务查询 | [两侧实测、采集与重放](validation/samples.md#simpletasksystem-自然到期证据采集与离线复核) · [归档任务](../openspec/changes/archive/2026-12-01-add-sample-auth-refresh-evidence/tasks.md) |
-| 选择多 DbContext、拦截器等专项消费验收场景 | [Samples 取舍与兼容验收](validation/samples.md) |
+| 复验 R5 样例的双 DbContext 路由及迁移 | [双库实测与复跑](validation/samples.md#45-r5-公开包双库实测) · [稳定规范](../openspec/specs/core-package-consumption/spec.md#requirement-r5-多-dbcontext-样例使用可追溯的公开包) |
+| 选择拦截器等专项消费验收场景 | [Samples 取舍与兼容验收](validation/samples.md) |
 
 ## 权威来源
 

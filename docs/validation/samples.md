@@ -6,6 +6,8 @@
 
 `SimpleTaskSystem` 是本轮 Angular 19 消费样例，固定 `Angular 19.2.1`、`abp-ng2-module 12.1.0` 与 `abp-web-resources 6.1.0`。运行入口、实际任务业务验收和认证边界见样例说明。[SimpleTaskSystem](../../aspnetboilerplate-samples/SimpleTaskSystem/README.md#angular-19-维护入口)
 
+`MultipleDbContextEfCoreDemo` 已用 R5 公开包完成 SQL Server 双库实测。Person 和 Course 分别由正常仓储提交至 Default 和 Second，迁移、种子及业务记录在同库重跑后保持一致。Samples 已推送双库验证入口，8 项 OpenSpec 任务已归档。[双库实测与复跑](#45-r5-公开包双库实测) · [稳定规范](../../openspec/specs/core-package-consumption/spec.md#requirement-r5-多-dbcontext-样例使用可追溯的公开包) · [归档任务](../../openspec/changes/archive/2026-12-01-validate-r5-sample-multiple-dbcontext/tasks.md)
+
 ## SimpleTaskSystem Identity 会话续期实测
 
 2026-12-01，在 macOS ARM64 用样例 Web.Host、ASP.NET Core `8.0.22`、独立 SQL Server 2022 样例库和 Chrome for Testing `158.0.8127.88` 复验。输入为 Samples `e53d6089` 加已验收的 Angular 19 工作树及本轮续期改动。两侧分别实际安装和构建，验证浏览器收到的主脚本和资源脚本与对应构建一致。[样例配置](../../aspnetboilerplate-samples/SimpleTaskSystem/README.md#登录与续期) · [双包封存身份](../maintenance/r5-angular19-package-pair.md#固定输入) · [归档提案](../../openspec/changes/archive/2026-12-01-add-sample-identity-session-refresh/proposal.md)
@@ -91,7 +93,7 @@ python3 -E -S -B eng/r5_sample_auth_refresh_evidence.py --side pair \
 
 样例 Identity 会话续期 7/7 和自然到期证据 5/5 均已归档，两项变更的三条要求、十三个场景已同步至稳定规范。交付树 OpenSpec 全仓严格校验 17/17、历史归档严格校验 48/48。[稳定规范](../../openspec/specs/template-maintenance-package-consumption/spec.md#requirement-simpletasksystem-可用样例自身的-identity-会话续期) · [Identity 会话续期归档任务](../../openspec/changes/archive/2026-12-01-add-sample-identity-session-refresh/tasks.md) · [样例证据归档任务](../../openspec/changes/archive/2026-12-01-add-sample-auth-refresh-evidence/tasks.md)
 
-已核对多 DbContext 示例的两个上下文注册，以及拦截器示例的同步与异步实现。使用候选 `Du.Abp.*` 包验证这两个场景仍待执行。[上下文注册源码][R06] · [拦截器注册源码][R08] · [R0 验证范围](../maintenance/release-baseline.json)
+原调研已核对多 DbContext 示例的两个上下文注册，以及拦截器示例的同步与异步实现。使用候选 `Du.Abp.*` 包验证拦截器的两个实现仍待执行。[上下文注册源码][R06] · [拦截器注册源码][R08] · [R0 验证范围](../maintenance/release-baseline.json)
 
 **下文保留原调研建议和当时的实施状态。**
 
@@ -249,6 +251,61 @@ DB-05 至 DB-07 是建议补充的要求。**现有样例与本次调研均没�
 首轮只承诺一个已选定的 .NET 与数据库组合。确认价值后，再扩大版本或 Provider 范围。
 
 应用应在目标操作系统原生运行；数据库使用符合实际部署方式的原生服务或现有测试实例。不要为了跑这个样例额外引入容器前提。
+
+### 4.5 R5 公开包双库实测
+
+2026-12-01 验收时，主仓基准 `1f1780c38cd7fa02e35d1e2bf8f1c5ed30852f89` 的 gitlink 记录 Samples `128c1ffa785b929fc61f710f8f6f01b25802084c`。原样例目录树为 `29cfc21458f01e2ec94e02d2245f76bd1e491f9b`，与上游 `e53d60895d354eb066c39d73c9e38c0c133fc69b` 的同目录一致。R5 实跑使用该 Samples 提交加本地候选，跟踪文件差异与新增构建输入随回执保存。
+
+实跑候选核对后以 `f228feecfe55b2fa42bb76f5ab318026d8ebe83a` 交付，已推送到 Samples fork 的 `master`。[Samples 交付提交](https://github.com/dusdong/aspnetboilerplate-samples/commit/f228feecfe55b2fa42bb76f5ab318026d8ebe83a) · [验收设计](../../openspec/changes/archive/2026-12-01-validate-r5-sample-multiple-dbcontext/design.md)
+
+下表各次测试均使用独立 SQL Server 2022 Developer `16.0.4236.2` 测试库。原版和最终 R5 均以 macOS ARM64 原生 .NET 进程运行，SDK 为 `10.0.404`。原版两项共享运行时为 `8.0.30`，原 `Abp.* 9.3.0`、EF Core SQL Server `8.0.7`、SqlClient `5.1.5`。R5 两项共享运行时均为 `10.0.15`，目标 `net10.0`、EF Core SQL Server `10.0.15`、SqlClient `6.1.7`。
+
+| 阶段 | 原版观察与 R5 预修复 | R5 正式运行 |
+| --- | --- | --- |
+| 空库与首迁 | 原版双库各从 0 张表开始，Migrator 退出 0。R5 第一次首迁退出 1，EF 模型差分指向 `AbpAuditLogs.Parameters` 的历史 1024 长度与 R5 默认 4096 长度。样例沿用 1024 的数据库模型及审计截断后，两上下文均通过 EF 待迁移模型检查。 | 两库首跑前 0 张表。Migrator `-q` 退出 0。Default 逐条对上 29 个迁移 ID，末条为 `20240806111637_Added_Person_Entity`。Second 只有 `20240806111703_Added_Course_Entity`。`Persons` 和 `Courses` 各在对应库且初始 0 行。 |
+| 初始化 | 原版 Default 生成宿主和共享默认租户种子，Second 无种子表。 | Default 有 Standard 版本和共享 Default 租户，宿主及租户各有 admin、Admin 及成员关系，权限数分别为 4 和 3，逐条核对权限键、角色归属、用户归属和授予状态。Second 只有 `Courses` 和迁移表。 |
+| 正常 DI 仓储 | 原版及使用 R5 包但尚未修正路由的样例中，Course 的 EF 次上下文实际连到 Default，写入、读回均收到 SQL 208。两次原样例式诊断入口均捕获该异常。 | Probe 退出 0。Person 与 Course 分别在活动事务中提交，在新 DI 作用域和独立工作单元异步读回。独立 SQL 确认两实体 ID 都为 1、标记分别以 `-person` 和 `-course` 结尾，反向表查询均实得 SQL 208。 |
+| 连接 | 原版显式连接字符串和外部已有连接均可命中各自的目标。 | 两个上下文分别实测字符串建立的连接由上下文释放。传入另一库的连接字符串及调用方已打开的连接对象时，两个上下文均使用原对象并命中调用方的库。释放上下文后调用方在原连接继续查询，再自行关闭和释放。 |
+| 同库重跑 | 原版及 R5 预路由修复轮均退出 0，重跑前后只有 Person 业务行。 | Migrator `-q` 再次退出 0。两库重跑前后的独立 SQL 快照逐行相等，迁移、种子及两条业务行保留。 |
+
+R5 样例通过 ABP 工作单元的 `DbContextType` 参数选取 `Second`，其余调用继续使用 ABP 原有解析器。旧版 `Web.Core` 使用默认 `net8.0`、原包引用的还原和构建均退出 0。验收覆盖 DB-01 至 DB-04 及单库成功提交和独立读回。Web 与 UI 运行、InMemory 用例、其他操作系统与 Provider、异常回滚、跨库原子性、多租户隔离矩阵、拦截器和 AUTH-02 均未执行。
+
+#### 公开包与加载对账
+
+官方 R5 校验附件的 SHA-256 为 `be08d2d354d71dcb09802f8161496f213ebdd257826ed5adbf6af77fe9000dd5`。只用 nuget.org，从同一对独立空全局包缓存和空 HTTP 缓存还原一次 Probe 项目图，再分别对账 Probe 与其项目引用 Migrator 的资产。两入口各解析 66 个包，10 个 Du 包的下载文件逐项匹配官方签后 SHA-256。下表中的 EF Core 与 SqlClient 是此次下载实物的摘要。完整闭包连同所有包摘要由各项目的 `package-inventory.json` 保存。[R5 公开发行](../maintenance/r5-public-release.md) · [官方校验附件](https://github.com/dusdong/du.aspnetboilerplate/releases/download/v10.5.2/R5-PACKAGE-CHECKSUMS.json)
+
+| 包 | 版本 | 下载文件 SHA-256 |
+| --- | --- | --- |
+| `Du.Abp` | `10.5.1` | `25f28a24f254242062dd2f3832137fc32c4196237a22e693afb987af578d3141` |
+| `Du.Abp.AutoMapper` | `10.5.2` | `0dff890160a7d7acfdea7a45fb642fdb8f753185810abd28f5c53599b33a660a` |
+| `Du.Abp.Castle.Log4Net` | `10.5.1` | `c39cc82003dad710176a3a11d550e6f7243787b6e4486ca04f0507952e24b114` |
+| `Du.Abp.EntityFramework.Common` | `10.5.1` | `14c3269f6151cc795290beb8d94b0e781d47c9621f5850049ca5f78b6db748c6` |
+| `Du.Abp.EntityFrameworkCore` | `10.5.1` | `4c5d0d45bd2b32d364463942e077013f6cdc54c078d075edfda947fb5ea493d8` |
+| `Du.Abp.Zero.Common` | `10.5.1` | `33b2293af780bcaa2184c7fd7e6d49efd0f614be74ce82fbe5f69ba6d2ba3d8e` |
+| `Du.Abp.ZeroCore` | `10.5.1` | `9d6813a02d146f7e8606b706fb5ee27904a29ea8f983accccab149e194257742` |
+| `Du.Abp.ZeroCore.EntityFrameworkCore` | `10.5.1` | `f7cd57d79039cd4f07368bbde08afd7efa7be1adc1e1a042628790c71e4c7285` |
+| `Du.AutoMapper` | `14.0.1` | `e93025f85ccbf1c68738fd2a14a741ec62b482ea8f9a825b019b7b13d1345bd4` |
+| `Du.AutoMapper.Collection` | `11.0.1` | `1a18668579da5051d6df46d7c7b00afd3186ab50a41df3bd5a91a64db2532004` |
+| `Microsoft.Data.SqlClient` | `6.1.7` | `fb285ea5d1f882c38b071dbf0d5c397116b41dac1cf9fd34d162240102c079fb` |
+| `Microsoft.EntityFrameworkCore` | `10.0.15` | `b8290df4495eca015bcfed8a5c8fe0518df0484ceceac4c1e8a83962811ef8ae` |
+| `Microsoft.EntityFrameworkCore.Abstractions` | `10.0.15` | `69c0298bec2a031223696630ef224464d5872130023f229bf57e75e7d4224284` |
+| `Microsoft.EntityFrameworkCore.Relational` | `10.0.15` | `04f267c9fa04ffc95769abdfdc963c0dea061a9d47e87d84a8a96f1f0301e421` |
+| `Microsoft.EntityFrameworkCore.SqlServer` | `10.0.15` | `f1b7d944984104eb95c78e6c64dffd5196f5e28a3c14534287c1a42c7fae16c3` |
+
+两套 `.deps.json` 的包版本、依赖边与运行资产分别对回 `project.assets.json`，再对照包内 `.nuspec` 和选中的 DLL。两个运行节点间的依赖边和解析版本双向核对，未带入运行图的包记录共享框架提供的资产或无运行资产的原因。SDK 对 SqlClient 声明的 `System.Diagnostics.DiagnosticSource 9.0.11` 应用已登记剪枝。EF 的 Design、Tools 和 Analyzers 是还原图中的工具依赖，两个入口的运行依赖图中均无这些包。实际加载的框架 DLL 保留 `Abp.*` 程序集名。Migrator 实际加载 Log4Net 适配器，三个映射包均未加载。Probe 实际加载 `Abp.AutoMapper` 和 `AutoMapper`，其 Log4Net 适配器及 `AutoMapper.Collection` 未加载。两入口均实载 EF Core、Abstractions、Relational 和 SQL Server Provider 的 `net10.0` 资产，以及 SqlClient 的 `runtimes/unix/lib/net9.0/Microsoft.Data.SqlClient.dll`。实际加载全名、加载路径、文件版本、目标框架及 DLL 摘要见运行回执。
+
+#### 复跑与原件
+
+在已检出 Samples 交付提交的主仓克隆中，从主仓根目录运行。Python、SDK 与 SQL Server 镜像要求见样例说明。[Samples 复跑说明](../../aspnetboilerplate-samples/MultipleDbContextEfCoreDemo/README.md#r5-双库验收)
+
+```sh
+python3 -B aspnetboilerplate-samples/MultipleDbContextEfCoreDemo/aspnet-core/validation/verify-r5.py \
+  --output /绝对路径/验收回执
+```
+
+本机最终回执为 `.git/r5-sample-multiple-dbcontext/r5/run-20261201T060544Z_8c9102/`。在 `commands.log`、`exits.tsv`、`graphs/`、`*-loaded-reconciliation.json`、`probe.log` 以及 `empty-*.log`、`first-*.log`、`before-rerun-*.log`、`after-rerun-*.log` 依次核对命令、包、程序集和分库结果。运行候选见 `samples-head.log`、`samples-diff.log`、`candidate-files/` 及 `candidate-files-sha256.json`。专用容器及库已回收，NuGet 缓存和构建临时目录已清理。
+
+原版见同一证据根的 `baseline/run-20261201T053821Z_07b6d4/`，其 `baseline/README.md` 记录原版构建与复跑命令。R5 首次迁移失败和修正模型后的路由偏差分别见 `r5/run-20261201T054724Z_b9e584/` 与 `r5/run-20261201T054917Z_da44f0/`。首个成功轮 `r5/run-20261201T055551Z_3ab315/` 保留原样。两个图单独缺边、运行边版本错误和权限种子同计数变体的定向反例见 `r5/review-fix/counterexamples.log`。失败路径和资源终态见 `r5/README.md`。
 
 ## 五、首批候选二：InterceptionDemo
 

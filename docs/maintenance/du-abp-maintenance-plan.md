@@ -371,7 +371,7 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 
 ### 8.4 Samples
 
-以 Samples fork 的选定样例维护真实消费者。SimpleTaskSystem 已升级到 Angular 19，并用样例业务验证了可选 Identity 会话续期。多 DbContext 与拦截器仍是首批专项候选，支持范围按各样例的实际验证登记。[样例维护状态](../validation/samples.md#当前状态2026-12-01)
+以 Samples fork 的选定样例维护真实消费者。SimpleTaskSystem 已升级到 Angular 19，并用样例业务验证了可选 Identity 会话续期。多 DbContext 样例已在 macOS ARM64 上用 R5 公开包验证 SQL Server 双库路由、连接归属及同库迁移重跑，8 项任务已归档。拦截器的候选包实测仍待执行。[样例维护状态](../validation/samples.md#当前状态2026-12-01) · [双库实测与复跑](../validation/samples.md#45-r5-公开包双库实测) · [归档任务](../../openspec/changes/archive/2026-12-01-validate-r5-sample-multiple-dbcontext/tasks.md)
 
 ## 9. CI 与发行证据
 
