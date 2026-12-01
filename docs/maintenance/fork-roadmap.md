@@ -1,6 +1,6 @@
 # 参考 Silo：一条适合维护型 fork 的路线
 
-## 当前阶段（2026-12-01）
+## 当前阶段（2026-12-02）
 
 TENANT-01 和 LANG-01 均已在 GitHub `main` 交付。LANG-01 实现提交为 `bc55f69`，R0 CI 回执收录于 `92d1c9e`。BOOT-01、TENANT-01 和 LANG-01 的 Python 回归已接入独立 R5 检查，规范已同步，八项任务已归档。该变更随 `ca5da8d` 收尾。公告和反馈按已有水位并行续查。 [正式实测及交付回执](r5-angular19-anonymous-bootstrap.md#lang-01-匿名宿主语言切换) · [R5 CI 回执](r5-angular19-anonymous-bootstrap.md#主仓-r5-匿名判定回归) · [下一轮工作计划](du-abp-maintenance-plan.md#下一轮-r5-工作计划)
 
@@ -24,7 +24,9 @@ UI-01 随 `bbd5cb2` 归档。[归档复核](r5-angular19-user-dialog-lifecycle.m
 
 2026-11-30，模板 `870828a` 的 PR 和 `master` 均通过公开锁 Karma 五例。本机以相同模板树构建公开 production，真实重名更新返回 HTTP 500，页脚 Cancel 关闭原表单。重开同一用户后，详情、勾选和三次 SQL 均为原名、仅 A。五项任务已归档。[组件、现场与复跑](r5-angular19-user-dialog-lifecycle.md#编辑用户重名后取消并重开) · [归档任务](../../openspec/changes/archive/2026-11-30-validate-r5-angular19-edit-user-cancel-after-error/tasks.md)
 
-公开版 `v10.5.2` 已在 `0d42db5` 完成收尾。2026-11-27 的四入口审查结论为「维护包无需补丁」。2026-12-01 18:16 根据新合入的上游 #7223 和实际沿用包，将当前维护决定更新为「需补丁」。`Du.Abp.AspNetCore` 应用视图保护的本地双目标候选已通过固定模板消费及保留宿主保护的 R4/R5 回退验收，验收规范已同步并归档。正式版本与公开发布待决定。存量 .NET 9 部署继续迁往受支持的 .NET 10 组合。[收尾交付](#2026-11-27-公开发行收尾) · [11 月 27 日审查](r5-public-patch-review.md#本轮维护决定) · [18:16 增量复核](r5-public-patch-review.md#1816-增量复核) · [候选消费指南](r5-app-view-protection.md)
+公开映射补丁 `v10.5.2` 已在 `0d42db5` 完成收尾。2026-11-27 的四入口审查结论为「维护包无需补丁」。2026-12-01 18:16 根据新合入的上游 #7223 和实际沿用包，维护决定更新为「需补丁」。应用视图保护回补已随主仓 `299ed089` 交付源码，固定框架 `24eabea21`。当时的双目标预发行候选通过固定模板消费及带宿主保护的 R4/R5 回退，相关验收已同步规范并归档。存量 .NET 9 部署继续迁往受支持的 .NET 10 组合。[映射补丁发行收尾](#2026-11-27-公开发行收尾) · [11 月 27 日审查](r5-public-patch-review.md#本轮维护决定) · [18:16 增量复核](r5-public-patch-review.md#1816-增量复核) · [回补源码与 CI](r5-app-view-protection.md#源码交付与-ci) · [回补归档](../../openspec/changes/archive/2026-12-01-backport-r5-aspnetcore-app-view-protection/tasks.md)
+
+2026-12-02，正式包号 `Du.Abp.AspNetCore 10.5.2` 已核定。框架生产提交 `7d9a9d88` 已交付至 `dev`，冻结主包和符号包已核验，实际待发主包通过两代四入口、新装、同库接续和带宿主保护的两条回退。正式制备的 11/11 项任务已完成并归档，状态为本地待发。主仓接入该框架生产 gitlink，现场原件继续以 `main@299ed089` 和当时的 gitlink `24eabea21` 复核。拟用附注 tag `v10.5.3` 的目标待核定，公开主包及双目标符号回读、纯 nuget.org 消费与独立新装待获准接续。[本地验收](r5-app-view-protection.md#正式候选的本地消费验收) · [归档任务](../../openspec/changes/archive/2026-12-02-prepare-r5-aspnetcore-app-view-release/tasks.md) · [发行接续条件](r5-app-view-protection.md#发行接续条件) · [R5 维护计划](du-abp-maintenance-plan.md#下一轮-r5-工作计划)
 
 固定模板已按消费者指南用公开输入完成 `v10.5.1 → v10.5.2 → v10.5.1` 同库回退。保存的 R4 在一次管理员新登录后分别查回两版写入的用户，替换映射 DLL 的副本在启动迁移前被拒绝。[消费者指南](r5-consumer-package-rollback.md) · [独立验收与适用范围](r5-automapper-template.md#独立消费者验收) · [公开包同库回退历史](#公开包同库回退与后续检查)
 

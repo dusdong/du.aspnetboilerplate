@@ -342,7 +342,15 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 
 #### 下一轮 R5 工作计划
 
-**`Du.Abp.AspNetCore` 应用视图保护已完成本地候选验收并归档。** 2026-12-01 18:16 增量复核确认 #7223 已合入上游 `dev`，公开 R4 和 R5 沿用的 `Du.Abp.AspNetCore 10.5.1` 缺少本项保护。双目标候选已通过框架回归、冻结模板 Web.Core 精确换包、两代四入口独立空缓存还原、两代 Host 的默认和隔离启用行为、新装及 Migrator 同库接续、保留宿主保护的 R4/R5 回退。正式版本号和发布需独立授权。[18:16 增量复核](r5-public-patch-review.md#1816-增量复核) · [候选消费指南](r5-app-view-protection.md) · [验收任务](../../openspec/changes/archive/2026-12-01-backport-r5-aspnetcore-app-view-protection/tasks.md)
+**2026-12-02，`Du.Abp.AspNetCore 10.5.2` 已完成本地验收，状态为本地待发。** 唯一一对正式主包和符号包来自框架生产提交 `7d9a9d88e491567bc36c7e8d14c5ed930574e69b`。固定模板的两代 Web.Host 与 Migrator 四入口均通过独立冷还原和 Release 构建。两代 Host 的正常视图、`net10.0` 空库新装、`net9.0 → net10.0` 同库接续，以及公开 R4 和 R5 在宿主保护生效后的两条同库回退均通过。[正式候选验收与复跑](r5-app-view-protection.md#正式候选的本地消费验收)
+
+主仓接入本轮实际制包的框架 gitlink，并同步规范、归档 11 项已完成的本地任务。现场验收原件仍登记主仓 `main@299ed089` 和当时的框架 gitlink `24eabea21`。拟用附注 tag `v10.5.3` 的目标与公开发行待维护者决定及相应授权。[归档任务](../../openspec/changes/archive/2026-12-02-prepare-r5-aspnetcore-app-view-release/tasks.md) · [发行接续条件](r5-app-view-protection.md#发行接续条件)
+
+**2026-12-01 计划记录（历史）。**
+
+**应用视图保护已随主仓 `299ed089` 交付源码并归档。** 主仓固定与本地实测树一致的框架提交 `24eabea21`，维护工具 Python 回归和 R0 基线复验均通过。冻结本地预发行包通过框架回归、两代四入口、正常视图、业务和带宿主保护的 R4/R5 回退。2026-12-01 公开索引仍只列 `Du.Abp.AspNetCore 10.5.1`，公开 R4、R5 继续依赖宿主保护。[18:16 增量复核](r5-public-patch-review.md#1816-增量复核) · [源码、CI 与候选证据](r5-app-view-protection.md#源码交付与-ci) · [验收任务](../../openspec/changes/archive/2026-12-01-backport-r5-aspnetcore-app-view-protection/tasks.md)
+
+**下一轮建议仅准备 `Du.Abp.AspNetCore` 的正式发行。** 正式版本号和发布另行决定。从干净交付源码生成主包和符号包，核对实际生产提交及 Source Link、PDB 与 DLL 的对应关系。以实际待发件和冻结组合复验两代四入口、代表性业务及保留宿主保护的两条回退。[正式发包准备](r5-app-view-protection.md#正式发包准备)
 
 下轮公告审查从 18:16 记录的分支与逐来源水位接续。部署入口暴露和 Razor 运行时编译生效状态仍待部署方核实。CVE-2026-56158 的现代 .NET 组件、版本和 RID 缺口沿服务公告记录独立续查。[18:16 水位与接续](r5-public-patch-review.md#1816-增量复核) · [CVE 范围记录](r5-public-patch-review.md#共享运行时与-cve-2026-56158)
 

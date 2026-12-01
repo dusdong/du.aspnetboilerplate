@@ -7,7 +7,8 @@
 | 任务 | 入口 |
 | --- | --- |
 | 安装 R5 映射补丁，在新 SQL Server 测试库运行 `net10.0` 模板 | [R5 新库安装指南](maintenance/r5-public-install.md) · [发行说明](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.5.2) · [校验清单](https://github.com/dusdong/du.aspnetboilerplate/releases/download/v10.5.2/R5-PACKAGE-CHECKSUMS.json) |
-| 在隔离副本验证 R5 应用视图保护候选、新装、升级及公开包回退 | [候选消费指南](maintenance/r5-app-view-protection.md) · [验收机原件与复跑](maintenance/r5-app-view-protection.md#验收机原件与复跑) |
+| 核对 `Du.Abp.AspNetCore 10.5.2` 本地待发实物、新装、升级和公开包回退 | [正式候选消费验收](maintenance/r5-app-view-protection.md#正式候选的本地消费验收) · [离线核验与现场重跑](maintenance/r5-app-view-protection.md#正式候选的验收机回执) · [发行接续条件](maintenance/r5-app-view-protection.md#发行接续条件) |
+| 复核 R5 应用视图保护的历史预发行候选与源码交付 | [源码交付与 CI](maintenance/r5-app-view-protection.md#源码交付与-ci) · [历史候选原件与复跑](maintenance/r5-app-view-protection.md#验收机原件与复跑) |
 | 安装 R4 稳定维护包，在新 SQL Server 测试库运行 `net10.0` 模板 | [发行说明与包链接](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.5.1) · [已实跑安装指南](maintenance/r4-public-install.md) · [公开包与符号校验清单](https://github.com/dusdong/du.aspnetboilerplate/releases/download/v10.5.1/R4-PACKAGE-CHECKSUMS.json) |
 | 查看各阶段目标、当前进度与发行条件 | [维护型 fork 路线](maintenance/fork-roadmap.md) |
 | 用公开 R4 与 R5 对照已有用户更新、按键集合与 SQLite 投影 | [逐项实测和公开复跑](maintenance/r5-public-mapping-behavior.md) · [对照计划](maintenance/r5-public-mapping-consumer-plan.md) |
@@ -70,6 +71,7 @@
 | 当时的组织和实施建议 | [文档组织与治理建议稿](maintenance/du-abp-documentation-governance.md) · [主仓改进建议与实施路线](maintenance/du-abp-maintenance-plan.md)，两稿均基于 R0 快照 `92a31c2` |
 | 某一版本实际交付的源码、包与支持范围 | 对应版本的发行清单和验收证据，由该次发行记录 |
 | R4 首发与 R5 局部补丁的公开交付条件和复验范围 | [公开发行稳定规范](../openspec/specs/public-package-release/spec.md) · [R4 首发归档](../openspec/changes/archive/2026-11-26-publish-r4-first-public-release/) · [R4 发行说明](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.5.1) · [R5 发行归档](../openspec/changes/archive/2026-11-27-publish-r5-mapping-patch/) |
+| 应用视图保护正式单包的冻结实物、支持范围与本地待发状态 | [单包冻结核验](maintenance/r5-public-release.md#应用视图保护单包的本地冻结核验) · [正式候选消费指南](maintenance/r5-app-view-protection.md#正式发包准备) · [归档任务](../openspec/changes/archive/2026-12-02-prepare-r5-aspnetcore-app-view-release/tasks.md) |
 | 发行后的维护审查规则、历史工作制品及本次处置 | [维护审查稳定规范](../openspec/specs/maintenance-release-review/spec.md) · [R5 首轮归档](../openspec/changes/archive/2026-11-26-review-r5-first-maintenance-cycle/) · [首轮审查记录](maintenance/r5-first-maintenance-review.md) · [增量审查记录](maintenance/r5-runtime-migration-review.md) |
 
 ## 子模块分工
@@ -120,6 +122,8 @@ git submodule status
 2026-11-27，冻结 Angular 前端的公开重建、隔离读回和字体诊断回放通过独立复核，七项任务已归档。一条要求及七个场景已同步至模板维护包消费规范。[稳定规范](../openspec/specs/template-maintenance-package-consumption/spec.md#requirement-公开消费者可独立准备冻结-angular-前端) · [归档任务](../openspec/changes/archive/2026-11-27-prepare-r5-public-angular-rebuild/tasks.md)
 
 2026-12-01，R5 应用视图保护本地候选验收的九项任务已归档，六条需求和十三个场景已同步到稳定规范。[核心包规范](../openspec/specs/core-package-consumption/spec.md#requirement-旧-angularjs-应用视图加载由宿主显式开启) · [模板消费规范](../openspec/specs/template-maintenance-package-consumption/spec.md#requirement-冻结模板的两代-host-可追溯到同一应用视图保护候选) · [归档任务](../openspec/changes/archive/2026-12-01-backport-r5-aspnetcore-app-view-protection/tasks.md)
+
+2026-12-02，正式单包 `Du.Abp.AspNetCore 10.5.2` 完成 11/11 项本地任务，其中三条要求和八个场景已同步到稳定规范。主仓接入制包所用的框架生产提交 `7d9a9d88`，实物状态为本地待发。拟用附注 tag `v10.5.3` 的目标待核定，公开主包、符号和纯公开源消费验收待获准接续。[稳定规范](../openspec/specs/release-candidate-verification/spec.md#requirement-应用视图保护待发组合仅替换-aspnet-core-包) · [归档任务](../openspec/changes/archive/2026-12-02-prepare-r5-aspnetcore-app-view-release/tasks.md) · [发行接续条件](maintenance/r5-app-view-protection.md#发行接续条件)
 
 - 新能力、重大行为变化或跨子模块架构调整，先核对 `openspec/specs/` 和 `openspec/changes/`。可用 `openspec-cn list --specs` 和 `openspec-cn list` 查看。
 - 用 `openspec-cn new change <name>` 创建变更，在 `openspec/changes/<name>/` 中完成提案、增量规范、设计和任务清单。

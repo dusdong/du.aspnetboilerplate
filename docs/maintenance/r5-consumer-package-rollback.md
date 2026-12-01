@@ -4,6 +4,8 @@
 
 同库切回保留两版已经提交的写入，也恢复旧版集合映射行为。恢复备份只保留所选恢复点之前的写入，若选在创建 B 之前，恢复出的库不会含 B。存量应用按自己的迁移、租户独立连接和业务数据验证两条路径。历史资料分别记录了固定 Angular 客户端与两次备份恢复的观测。[Angular 历史实测](r5-automapper-template.md#公开-r4r5-同库回退实测) · [备份操作与写入边界](r5-r4-net10-migration.md#创建恢复点并用目标版回读)
 
+如从应用视图保护候选回退，公开 R4 和 R5 的 `Du.Abp.AspNetCore` 均为 `10.5.1`。启动任一公开 Host 前，在隔离配置启用并核验宿主侧保护。用已知的正常视图验证保护，再以新的租户会话对账候选阶段留下的业务行及同库迁移历史。选择早于候选写入的恢复点时，单独核对因此舍弃的写入。[正式候选的两条回退实测](r5-app-view-protection.md#正式候选的本地消费验收) · [回退操作](r5-app-view-protection.md#新装原库升级与同库回退)
+
 ## 准备工具与隔离库
 
 准备 Bash、curl、tar、Python 3.10 或更新版、ARM64 .NET SDK `10.0.404` 及两套 `10.0.15` 共享框架。另准备专用 SQL Server Developer `16.0.4236.2`，仅通过环回端口访问。启用 SQL 认证，使用能创建专用测试库、运行其迁移并查询其目录与业务表的测试账号。脚本给新库生成随机名称，验证创建前后的实例名与 SQL 版本，并留存新库名称。使用管理员连接从该专用实例查询 `SELECT CAST(SERVERPROPERTY('ServerName') AS nvarchar(128));`，将读数填入 `--server-name`。脚本使用加密 SQL 连接并信任隔离实例证书。示例的 Host 和管理员都只用于本机测试。[.NET 下载](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) · [SQL 连接预检](r5-r4-net10-migration.md#在迁移或登录前核对连接)

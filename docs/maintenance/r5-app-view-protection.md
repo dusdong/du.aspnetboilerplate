@@ -1,6 +1,6 @@
 # R5 应用视图保护本地候选消费指南
 
-公开 R4 `v10.5.1` 和 R5 `v10.5.2` 共用 `Du.Abp.AspNetCore 10.5.1`。该公开包仍需由宿主保护旧 AngularJS 应用视图入口。应用视图保护已回补到本地预发行包 `Du.Abp.AspNetCore 10.5.1-appview.20261201.7933e71`，在固定模板上通过两代 Host 验收。冻结候选实包用于隔离消费验证。正式版本号、公开包交付和部署由后续决定，部署方需另行核实实际入口暴露和 Razor 运行时编译设置。[18:16 增量复核](r5-public-patch-review.md#1816-增量复核) · [OpenSpec 任务](../../openspec/changes/archive/2026-12-01-backport-r5-aspnetcore-app-view-protection/tasks.md)
+公开 R4 `v10.5.1` 和 R5 `v10.5.2` 共用 `Du.Abp.AspNetCore 10.5.1`。该公开包仍需由宿主保护旧 AngularJS 应用视图入口。应用视图保护已回补到本地预发行包 `Du.Abp.AspNetCore 10.5.1-appview.20261201.7933e71`，在固定模板上通过两代 Host 验收。下文前半部记录该预发行候选。正式候选 `Du.Abp.AspNetCore 10.5.2` 已完成本地验收，状态为「本地待发」。部署方另行核实实际入口暴露和 Razor 运行时编译设置。[18:16 增量复核](r5-public-patch-review.md#1816-增量复核) · [回补归档任务](../../openspec/changes/archive/2026-12-01-backport-r5-aspnetcore-app-view-protection/tasks.md) · [正式发包准备](#正式发包准备)
 
 ## 安装候选与核对四入口
 
@@ -100,16 +100,74 @@ curl --noproxy '*' --get --data-urlencode 'viewUrl=~/Views/LegacyApp/Index.cshtm
 
 | 层 | 本轮通过的证据 |
 | --- | --- |
-| 框架 | 在 `7933e71f5646d2447af3502ecbea9a3f1aba8184` 上回补。框架交付提交 `24eabea21ad51a7393a02d15ad3fa2218a727545` 的树与候选有效源码树 `818ee8d5d65f9f77db169f1278443de728f72cea` 一致。表中的候选证据使用验收时冻结的本地实包。`Abp.AspNetCore.Tests` 的 `net10.0` 定向 14/14、完整 165/165。已基于公开包编译的调用方仅换 DLL 后，旧配置、构造及继承仍可用，缺省 action 行为改为 404。 |
+| 框架 | `Abp.AspNetCore.Tests` 的 `net10.0` 定向 14/14、完整 165/165。已基于公开包编译的调用方仅换 DLL 后，旧配置、构造及继承仍可用，缺省 action 行为改为 404。 |
 | 实包与四入口 | 两代 Web.Host、Migrator 均各自从独立空缓存完成还原和 Release，并对账沿用实包。两代 Host 实载 `Abp.AspNetCore.dll`，`net9.0` SHA-256 为 `5e4eb275fad09d46a8cd9bfbc2545bfbba0c6b75e16e51ecbe5925dc9c0b7553`，`net10.0` 为 `21104ece3ce544f931bf80dffe7bb6bbdb52489acfe4deae0998ebc507364e07`。 |
 | 视图与业务 | 运行 `16155b2ccb7ea998`。两代候选缺省均为 404。两代隔离启用后，允许视图各为 200、选取与渲染各一次，另一合法视图均为 404 且零选取、零渲染。空库新装与两代同库接续共三次候选迁移，接续库保留 30 条迁移历史。固定 Angular 的七个新会话与 12 次授权查询均通过。 |
 | 两条公开回退 | 各自恢复测试库再原库切换。公开 R4、R5 的正常视图请求各两次命中宿主路由保护，均为 404 且零选取、零渲染。两侧均新登录并查回两条候选数据。 |
 
-已使用核验过的冻结 Angular production 实物。本轮未重新构建该前端，也未在公开回退阶段重新迁移。其他运行平台、Provider、消费入口和派生 AngularJS 应用需各自验收。CI、正式发布、部署以及部署上实际入口暴露与 Razor 运行时编译均未验。CVE-2026-56158 的现代 .NET 精确产品范围继续按公告记录核实。[服务公告核查范围](r5-public-patch-review.md#共享运行时与-cve-2026-56158)
+已使用核验过的冻结 Angular production 实物。本轮未重新构建该前端，也未在公开回退阶段重新迁移。其他运行平台、Provider、消费入口和派生 AngularJS 应用需各自验收。部署方仍需核实实际入口暴露和 Razor 运行时编译的有效配置。CVE-2026-56158 的现代 .NET 精确产品范围继续按公告记录核实。[服务公告核查范围](r5-public-patch-review.md#共享运行时与-cve-2026-56158)
+
+## 源码交付与 CI
+
+2026-12-01，主仓 `main@299ed089047053da695f0ad38537c1a3938a7938` 固定框架 `dev@24eabea21ad51a7393a02d15ad3fa2218a727545` 并归档消费验收。框架交付提交的 Git 树 `818ee8d5d65f9f77db169f1278443de728f72cea` 与实测候选的有效源码树一致。消费验收使用的是交付前冻结的本地主包。实际封存的 `.nupkg` 与 `.snupkg` 内，nuspec 的 `repository.commit` 均为当时叠加回补补丁的基点 `7933e71f5646d2447af3502ecbea9a3f1aba8184`。候选的 PDB 保留该基点的 Source Link，并嵌入三份回补源码。[主仓交付提交](https://github.com/dusdong/du.aspnetboilerplate/commit/299ed089047053da695f0ad38537c1a3938a7938) · [框架交付提交](https://github.com/dusdong/aspnetboilerplate/commit/24eabea21ad51a7393a02d15ad3fa2218a727545) · [封存原件](#验收机原件与复跑)
+
+同一主仓提交的两条 push CI 均通过。维护工具 Python 回归的 CONF-01 定向通过 49/49，全套通过 396/396，均为零失败、零错误、零跳过，总退出码为 `0`。R0 作业通过其固定历史基线的工具自检与完整复验。框架这次 `dev` 推送未触发工作流。上节列出的应用视图、Chrome 和 SQL Server 结果取自本地候选实跑。交付时及后续复审在交付版工作树重放了封存回执，属于离线核验。[维护工具 Python 回归](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46648677956) · [R0 基线复验](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46648677947)
+
+## 正式发包准备
+
+维护者已核定 `Du.Abp.AspNetCore 10.5.2`，由框架 `dev@7d9a9d88e491567bc36c7e8d14c5ed930574e69b` 的干净生产树制备。框架项目的正式入口为 `DuR5AppViewReleasePack=true` 和 `DuR5AppViewReleaseVersion=10.5.2`。两份归档的 nuspec 和 Source Link 均指向该生产提交，双目标 DLL、Portable PDB 和源码文档校验和已经核对。以下正式候选使用独立冻结清单。上文的预发行实物和历史消费记录继续按原批次复核。[框架生产提交](https://github.com/dusdong/aspnetboilerplate/commit/7d9a9d88e491567bc36c7e8d14c5ed930574e69b) · [单包冻结核验](r5-public-release.md#应用视图保护单包的本地冻结核验)
+
+| 实物 | SHA-256 |
+| --- | --- |
+| 独立冻结清单 | `9f04e3c0c2aaf9a33d99276b3a432d3692a73371235d0220a2fbe657d5a9d712` |
+| 正式主包 | `891f8b2b0b3bb4f5dc8769180afe0a993ccc0dc77e5cc42955397caf8eedbe83` |
+| 正式符号包 | `e0204f9995a3fb029530a3293409c60e298862ef19ecd9c22a8c0e390b8b48b4` |
+
+本地验收使用冻结主包和其余十二个公开 R5 签后归档。在导出的 R5 模板副本中将 Web.Core 对 `Du.Abp.AspNetCore` 的约束设为 `[10.5.2]`。新装使用 `net10.0` 与相应的 Microsoft 依赖组合。存量接续的 `net9.0` 副本保留原 Microsoft 直接引用和目标框架。每个入口分别还原和构建。安装后保持视图加载的默认关闭。业务确需旧 AngularJS 视图时，按上文配置明确的允许目录，在隔离环境验收正常业务后再采用。[视图配置](#默认关闭与按目录启用) · [公开新装草案](r5-public-install.md#应用视图保护单包安装草案)
+
+### 正式候选的本地消费验收
+
+2026-12-02，本地待发实物在 macOS ARM64、SDK `10.0.404`、隔离 SQL Server Developer `16.0.4236.2` 和冻结的 1193 文件 Angular production 组合通过验收。两代 Web.Host 和 Migrator 各从固定模板 `2e9536872673a7ff1986a19e798c51684d16afe5` 单独导出并用独立空缓存构建 Release。两代 Host 各使用 13 个维护包并实载同目标冻结 DLL。两代 Migrator 各使用 10 个维护包，图、输出及进程均无 ASP.NET Core、Web.Common 与 SignalR 三个 Web 包的组件。和本轮重建的公开 R5 四图逐项对账，仅两个 Host 的 Web.Core 引用及对应 ASP.NET Core 包身份改变。
+
+在 .NET 与 ASP.NET Core `9.0.10` 和 `10.0.15` 的两代 Host，缺省对两个正常视图均返回 404。隔离启用时，允许目录下正常视图 HTTP 200，选取和渲染各一次，另一已登记正常目录的视图 HTTP 404 且零选取、零渲染。三次候选迁移完成 `net10.0` 空库新装及 `net9.0 → net10.0` 同库接续。两个业务库各有 30 条迁移历史，安装及两个接续 Host 的 Swagger 均返回 HTTP 200。七个新 Chrome 会话与十二次授权查询均对账实际连接、应用会话、页面和 SQL 行。
+
+公开 R4 `v10.5.1`、R5 `v10.5.2` 分别使用自己的完整签后包组合，从各自核验的候选恢复点先启动候选再切换公开 Host。两个公开 Host 启动前均启用宿主保护，正常视图各两次返回 404，未选取、未渲染。两侧均在新会话查回两条候选业务行，继续保留 30 条迁移历史，并各新增一条成功登录记录。恢复介质是本轮隔离测试库备份。验证范围为固定模板及上述运行环境，`net9.0` 用于存量接续。派生宿主、其他平台与 Provider 需要各自验收。[回退指南](r5-consumer-package-rollback.md) · [公开新装草案](r5-public-install.md#应用视图保护单包安装草案)
+
+### 发行接续条件
+
+包含本次归档的主仓接入提交固定正式制包所用的框架 `7d9a9d88e491567bc36c7e8d14c5ed930574e69b`，生产树为 `970666f7b225ff9fd5f3a8d0ff499a924d940e47`。以 `git ls-tree <主仓接入提交> -- aspnetboilerplate AutoMapper AutoMapper.Collection` 核对三个 gitlink，以 `git ls-tree 299ed089047053da695f0ad38537c1a3938a7938 -- aspnetboilerplate` 核对原验收时登记的框架 gitlink `24eabea21ad51a7393a02d15ad3fa2218a727545`。下节的现场回执沿用后者作为原验收输入，实包始终按生产提交和冻结摘要核验。拟用附注 tag `v10.5.3` 的目标待维护者核定，公开发行经对应批准后接续，届时须再核对 tag 目标的 gitlink、登记来源、具体发布权限及归档摘要。[工作包四接续](../../openspec/changes/archive/2026-12-02-prepare-r5-aspnetcore-app-view-release/design.md#migration-plan)
+
+发行准备须确认主包和符号可用权限。如采用 Trusted Publishing，使用面向本包的策略与归档入口，并在同一主仓提交核验只登录的运行。先核验沿用依赖，再在批准后接续主包上传、匿名下载、仓库验签及冻结成员核对。通过后接续符号及两个公开 PDB 的回读。继续完成仅 nuget.org 四入口消费、公开源新装与升级及普通消费者独立新装，经对应批准后交付 GitHub Release 并读回 tag 和公开附件。[公开发行规范](../../openspec/specs/public-package-release/spec.md)
+
+### 正式候选的验收机回执
+
+验收机的 `.git/prepare-r5-aspnetcore-app-view-release/package-3/final-receipt.json` 登记最终运行 `7968fa123ae746c2`、输入身份和封存摘要。相邻的 `verification.md` 记录运行范围与支持条件。
+
+#### 离线核验原件
+
+从原验收机的主仓根目录执行。保留原路径下的 `runner/`、`evidence-final/`、工作包二的 `frozen/` 与对应的 `eng/` 核验模块。脚本复算封存校验表，核对两代四入口、实际加载、新装和接续、回退及恢复介质。它读取原回执登记的主仓和框架身份，无需启动宿主、浏览器或数据库。主仓更新框架 gitlink 后，仍可在原验收布局中用原核验模块和冻结归档离线复核这一批回执。
+
+```bash
+proof="$PWD/.git/prepare-r5-aspnetcore-app-view-release/package-3"
+bash "$proof/runner/verify-evidence.sh" "$proof/evidence-final"
+```
+
+#### 按本轮输入现场重跑
+
+现场重跑的构建与运行入口会调用 `release_inputs.py` 的 `verify_checkout()`。主仓须检出 `main@299ed089047053da695f0ad38537c1a3938a7938`，主仓提交树及索引中的框架 gitlink 须为 `24eabea21ad51a7393a02d15ad3fa2218a727545`，模板 gitlink 须为 `870828ac916c8a7e56e320777a904232f9d64aca`。实际框架工作树须干净并检出 `dev@7d9a9d88e491567bc36c7e8d14c5ed930574e69b`，两仓均须无暂存改动。脚本还会核对这些提交的树及固定模板历史对象 `2e9536872673a7ff1986a19e798c51684d16afe5` 的树。
+
+备齐工作包二冻结归档、登记的 R4/R5 签后归档及发行记录、冻结 Angular 实物、SDK 和两代共享框架、Chrome、Playwright、pymssql 及专用 SQL Server 环境。浏览器 Python 环境可通过 `APPVIEW_BROWSER_PYTHON` 指定。回执目录必须为尚不存在的绝对路径。
+
+```bash
+proof="$PWD/.git/prepare-r5-aspnetcore-app-view-release/package-3"
+bash "$proof/runner/replay.sh" "$proof/independent-replay"
+```
+
+主仓提交或索引中的 gitlink 更新后，现场重跑会拒绝与本轮登记不符的检出。新一轮正式交付使用自己的准确主仓提交、三个生产 gitlink、归档摘要及运行输入，另存对应的验收记录。沿用本轮冻结实物时按原清单核对其身份，公开签后下载、双目标 PDB 和仅 nuget.org 消费按新一轮的实际结果登记。[发行接续条件](#发行接续条件) · [公开发行规范](../../openspec/specs/public-package-release/spec.md)
 
 ## 验收机原件与复跑
 
-以下命令依赖验收机私有目录。普通克隆可按前述步骤使用自己取得的候选和测试环境。原件保存在验收机主仓 `.git/backport-r5-aspnetcore-app-view-protection/`。`package-1/verification.md` 关联 TRX 与旧调用方探针，`package-2/source-identity.json`、`candidate.json` 关联源码、归档、依赖和双目标 DLL。最终第三包回执从 `package-3/final-receipt.json` 进入，指向 `revision-01/cold-graph-comparison-archive.json`、`release-archive-index.json`、`runtime/report.json` 和 `cleanup.json`。首次第三包中每代两入口共用缓存，四入口独立还原以 `revision-01` 为准。最终运行报告 SHA-256 为 `81c93a4047ca78422ab79d7bc435f3f063136251cdc591d9f13dd292e5a775e1`。
+以下命令依赖验收机私有目录。普通克隆可按前述步骤使用自己取得的候选和测试环境。原件保存在验收机主仓 `.git/backport-r5-aspnetcore-app-view-protection/`。`package-1/verification.md` 关联 TRX 与旧调用方探针，`package-2/source-identity.json`、`candidate.json` 关联源码、归档、依赖和双目标 DLL。封存符号包位于 `package-2/symbols/`，SHA-256 为 `0cd4385ff88ffddcb47493bc1a174e6c738f0154dcb3e1f100bd17d4ac48b8c7`。交付回执见 `closeout/verification.md`。最终第三包回执从 `package-3/final-receipt.json` 进入，指向 `revision-01/cold-graph-comparison-archive.json`、`release-archive-index.json`、`runtime/report.json` 和 `cleanup.json`。首次第三包中每代两入口共用缓存，四入口独立还原以 `revision-01` 为准。最终运行报告 SHA-256 为 `81c93a4047ca78422ab79d7bc435f3f063136251cdc591d9f13dd292e5a775e1`。
 
 在验收机的主仓根目录，保留上述证据布局、`eng/` 校验模块、本机候选包和公开对照图。离线核验以 `package-3/final-evidence.sha256`、四入口回执、运行回执及拒绝探针为输入。在交付后的主仓也可读取旧回执，校验其中登记的历史提交。此命令无需启动业务、容器或数据库。既有公开图来自该机 `.git/publish-r5-mapping-patch/publisher-consumption/runs/r5-template-upgrade-h1h2hp6e/net9-build` 和 `package-3/builds/r5-net10.0-04`。
 

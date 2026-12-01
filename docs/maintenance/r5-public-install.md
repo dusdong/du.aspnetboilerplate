@@ -203,3 +203,24 @@ PY
 ```
 
 检查 `Migrator exit 0`、SQL 返回的新库名和迁移条数，以及 `HTTP 200, Swagger v1`。固定模板的迁移历史应有 30 条记录。命令结束时会关闭此次启动的 Web.Host，保留测试库及工作目录中的包图、日志和 Swagger 响应。
+
+## 应用视图保护单包安装草案
+
+待发组合以本页的公开 R5 映射组合为基础，将 Web.Core 的 `Du.Abp.AspNetCore` 精确引用改为 `[10.5.2]`，其余十二包按原版本解析。此节的纯公开源恢复与独立新装以该版主包签后读回并获准进入公开验收为前提。当前需要消费本地实物时，使用冻结批次和隔离包源。[待发实物与保护配置](r5-app-view-protection.md#正式发包准备)
+
+按上文取得固定模板并完成 `net10.0` 引用转换。在首次还原前，从 `template/aspnet-core` 目录执行以下替换。
+
+```bash
+python3 - <<'PYTHON'
+from pathlib import Path
+
+project = Path("src/AbpCompanyName.AbpProjectName.Web.Core/AbpCompanyName.AbpProjectName.Web.Core.csproj")
+text = project.read_text(encoding="utf-8")
+original = 'Include="Du.Abp.AspNetCore" Version="[10.5.1]"'
+if text.count(original) != 1:
+    raise SystemExit("Web.Core 中预期有一处 R5 基线引用")
+project.write_text(text.replace(original, 'Include="Du.Abp.AspNetCore" Version="[10.5.2]"'), encoding="utf-8")
+PYTHON
+```
+
+从上文的纯 nuget.org 步骤继续，使用本次新建的空缓存。检查 Web.Host 的还原图确实解析 `Du.Abp.AspNetCore/10.5.2`，其 Release 输出含 `Abp.AspNetCore.dll`，并核对该 DLL 摘要与公开核验附件。Migrator 还原图与输出均应无该组件。完成独立空库迁移和 Swagger 验证后，登记退出码、30 条迁移历史和 Swagger HTTP 200。需验证旧 AngularJS 正常视图时，按宿主的实际运行配置检查受控启用及其允许目录。[应用视图保护配置](r5-app-view-protection.md) · [公开发行验收规则](../../openspec/specs/public-package-release/spec.md)
