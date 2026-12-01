@@ -46,6 +46,8 @@
 
 封存侧使用样例历史冷装保留的 `package.json` 和 `yarn.lock`。验收机的样例封存输入位于 `.git/r5-auth-refresh/sample-identity-20261201/inputs/pair/`，两个封存归档位于同一证据根的 `inputs/archives/`。用这两个目录的绝对路径设置 `SAMPLE_PAIR_INPUTS` 和 `SEALED_ARCHIVES`。采集器把两份封存归档分别复制到本轮安装目录的相邻 `archives/`，按 manifest 和锁中的 `file:../archives/` 定位，以空缓存冻结安装。逐包核对锁内 SHA-1、已登记的归档 SHA-256、独立计算的 SHA-512 SRI 和实装文件。样例封存锁的 SHA-256 为 `c973ec25e9ad068694a802741671e29a726559028e8c0bbe7c6fe93c21886619`，安装和构建后均一致。相对样例公开锁，其余 1294 条锁记录一致。封存适配器和资源包分别核对 25 和 42 个实装文件。[样例冷装背景](#simpletasksystem-identity-会话续期实测) · [两份封存归档及摘要](../maintenance/r5-angular19-package-pair.md#固定输入)
 
+普通克隆需另行取得封存侧这四个输入文件。可从下文封存运行目录取两份冻结文件及两份归档，按上述目录参数传入。已核对该目录的四份文件摘要均与采集器要求一致，交付复验的执行范围为离线重放。[封存运行目录](#独立复核本轮原件)
+
 ```sh
 "$PLAYWRIGHT_PYTHON" -B eng/r5_sample_auth_refresh_capture.py \
   --side pair --pair-inputs "$SAMPLE_PAIR_INPUTS" \
@@ -57,7 +59,7 @@
 
 ### 独立复核本轮原件
 
-每侧以各自的运行目录单独复核。若搬移回执，请一并保留整个目录。离线入口从同次 `run.log.json` 读取预期 SHA-256 和运行编号，先核对 `original.json` 原字节，再核对两仓候选、冻结安装、production 构建、Chrome 页面实际收到的主脚本和全局脚本、业务与资源终态。完整通过退出 0，缺证或失配退出 2。
+每侧以各自的运行目录单独复核。若在另一台机器上复核，用该侧完整的运行目录替换下方的 `run` 路径。离线入口只使用 Python 标准库和本地回执文件，从同次 `run.log.json` 读取预期 SHA-256 和运行编号，先核对 `original.json` 原字节，再核对两仓候选、冻结安装、production 构建、Chrome 页面实际收到的主脚本和全局脚本、业务与资源终态。完整通过退出 0，缺证或失配退出 2。
 
 ```sh
 run=.git/r5-auth-refresh/sample-evidence-implementation-20261201/public-fix/runs/20261201T021348Z-edf7ebaf
@@ -71,11 +73,23 @@ python3 -E -S -B eng/r5_sample_auth_refresh_evidence.py --side pair \
 
 分别核对输出的 `retryHttpStatus: 200`、`pageShowsExpectedTasks: true`、`callerTerminal: "complete"`。原件的 `observation.events` 保存实际关联和原订阅通知，`observation.receivedScripts` 保存浏览器实收字节摘要，`production.json` 保存同轮产物摘要。`candidate.json` 保存主仓和 Samples 的完整 HEAD、gitlink、工作树候选及实际使用文件。两仓已跟踪文件的差异和本轮采集或构建使用的未跟踪源码副本随回执保存。未跟踪源码位于 `untracked-sources/`，复核时按候选清单逐个核对摘要。缺少请求或续期因果证据时，离线结果标为 `incomplete`，并保留直接观察到的调用方终态。
 
-两次正式采集的主仓起点为 `36c65b669825fb41315b82492f9ce7183bea104f`，Samples HEAD 与主仓 gitlink 均为 `e53d60895d354eb066c39d73c9e38c0c133fc69b`，各轮实际工作树输入见对应的 `candidate.json`。样例源码已随 Samples 提交 `128c1ffa785b929fc61f710f8f6f01b25802084c` 交付。两侧均已按上面的命令独立重放，退出 0。候选验收时，主仓维护 Python 全套 387 项通过，全仓 OpenSpec 严格校验 19/19。
+两次正式浏览器采集均发生在交付前。主仓起点为 `36c65b669825fb41315b82492f9ce7183bea104f`，Samples HEAD 与主仓 gitlink 均为 `e53d60895d354eb066c39d73c9e38c0c133fc69b`，各轮实际工作树输入见对应的 `candidate.json`。候选验收时，维护 Python 全套 387/387，OpenSpec 严格校验 19/19。
 
 样例正常操作未观察到两类共享失败及同实例跨轮复原，样例的续期运行故障仍交付 `false`。AUTH-02 活动任务为 2/4，两侧共享失败回执为 0/4，历史 `live-scope` 离线重放仍退出 2。[AUTH-02 回执](../maintenance/r5-angular19-auth-refresh.md#尚缺的完整回执)
 
-2026-12-01，样例 Identity 会话续期 7/7 和自然到期证据 5/5 均已归档。会话续期、脱敏原件采集和独立离线核验三条要求已进入稳定规范。归档后全仓 OpenSpec 严格校验 17/17，历史归档校验 48/48。[稳定规范](../../openspec/specs/template-maintenance-package-consumption/spec.md#requirement-simpletasksystem-可用样例自身的-identity-会话续期) · [Identity 会话续期归档任务](../../openspec/changes/archive/2026-12-01-add-sample-identity-session-refresh/tasks.md) · [样例证据归档任务](../../openspec/changes/archive/2026-12-01-add-sample-auth-refresh-evidence/tasks.md)
+### 样例离线核验器随仓回归候选
+
+**构造回归。** 普通克隆运行 `python3 -E -S -B eng/tests/run_verify_maintenance_python_tests.py` 即可自动发现五例。测试在临时目录构造公开侧回执、独立运行日志、最小冻结锁和微型归档，仅在测试作用域绑定构造输入的摘要，执行正式离线入口。通过例核对重试 HTTP 200、页面任务与原订阅完成，四个反例各自核对拒绝结果与原因。错侧、实收脚本与构建错配、原订阅终态缺失三例的原件 SHA-256 均先通过核对。以 `1b680327` 独立克隆并叠加本包候选，未初始化子模块且无验收机记录，定向 5/5、CONF-01 49/49、维护 Python 全套 388/388，均退出 `0` 且零跳过。含 AUTH-02 候选的工作树全套为 392/392。[随仓用例](../../eng/tests/test_r5_sample_auth_refresh_evidence.py)
+
+**真实原件复核。** 本轮按上方命令分别用公开侧和封存侧各自的原件及同次运行日志独立重放。两侧均退出 `0`，确认正式包身份、重试 HTTP 200、页面任务、原订阅 `complete` 与资源释放。随仓构造用例用于回归离线判定，样例覆盖仍以两侧真实原件为准。[本轮原件复核命令](#独立复核本轮原件)
+
+### 样例交付与复核
+
+2026-12-01，Samples `master` 交付 `128c1ffa785b929fc61f710f8f6f01b25802084c`，主仓 `main` 的 `1b6803274bed172899de014917c5754ab558ddad` 记录了指向该 Samples 提交的 gitlink。用交付版核验器按上述命令各自读取两侧的运行日志重放，两侧均退出 `0`，均确认重试 HTTP 200、页面显示预期任务、原查询订阅 `complete` 及资源已释放。[Samples 交付提交](https://github.com/dusdong/aspnetboilerplate-samples/commit/128c1ffa785b929fc61f710f8f6f01b25802084c) · [主仓交付提交](https://github.com/dusdong/du.aspnetboilerplate/commit/1b6803274bed172899de014917c5754ab558ddad)
+
+主仓该提交触发的两条 Python 回归均通过。本地用 `python3 -E -S -B eng/tests/run_verify_maintenance_python_tests.py` 复验交付树，CONF-01 为 49/49、全套 383/383。候选工作树全套 387/387，差额为样例交付外的四项 AUTH-02 单侧入口测试。样例原件及基于原件的离线正反例留在验收机 `.git` 证据目录，随仓测试的补齐安排已列入下一轮计划。[维护工具 Python 回归](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46563831952) · [R5 匿名回归](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46563831973) · [下一轮 R5 工作计划](../maintenance/du-abp-maintenance-plan.md#下一轮-r5-工作计划)
+
+样例 Identity 会话续期 7/7 和自然到期证据 5/5 均已归档，两项变更的三条要求、十三个场景已同步至稳定规范。交付树 OpenSpec 全仓严格校验 17/17、历史归档严格校验 48/48。[稳定规范](../../openspec/specs/template-maintenance-package-consumption/spec.md#requirement-simpletasksystem-可用样例自身的-identity-会话续期) · [Identity 会话续期归档任务](../../openspec/changes/archive/2026-12-01-add-sample-identity-session-refresh/tasks.md) · [样例证据归档任务](../../openspec/changes/archive/2026-12-01-add-sample-auth-refresh-evidence/tasks.md)
 
 已核对多 DbContext 示例的两个上下文注册，以及拦截器示例的同步与异步实现。使用候选 `Du.Abp.*` 包验证这两个场景仍待执行。[上下文注册源码][R06] · [拦截器注册源码][R08] · [R0 验证范围](../maintenance/release-baseline.json)
 

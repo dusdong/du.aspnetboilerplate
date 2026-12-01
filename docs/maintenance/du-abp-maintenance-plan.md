@@ -350,12 +350,16 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 
 **AUTH-01 已随主仓 `bc8c098` 交付，四项任务已归档。** 公开锁和封存双包各通过六格及一例去拦截器对照。调用方显式 Bearer 在两侧均保留。单值 `TestAuth fixture-custom` 在存储为空时保留，存储有令牌时被存储 Bearer 替换。公开模板 `870828ac` 的本轮 Users 筛选实发非空 Bearer，成功响应、页面唯一行、同次 Session 和专用库读数吻合。[实测与复跑](r5-angular19-request-authorization.md) · [归档 CI 回执](r5-angular19-request-authorization.md#交付与-ci-回执) · [稳定规范](../../openspec/specs/template-maintenance-package-consumption/spec.md#requirement-固定-angular-19-消费者可核对正常请求的认证头来源) · [归档任务](../../openspec/changes/archive/2026-11-30-validate-r5-angular19-request-authorization/tasks.md)
 
-**2026-12-01 排期。** AUTH-02 的活动规范、工具和可重放局部原件已纳入主仓，活动任务 2/4。判定器回归已通过，正式报告重放退出 `2`，两种包来源的跨轮实包回执为 0/4。冻结的 ERROR-01 保持 4/5。本轮已完成 R5 公告与消费者反馈续查，固定组合继续使用公开维护包。主仓与模板当前工作流均无跨轮采集来源。样例后续正常运行若有可信自然观测，或收到任一侧附独立摘要的实包原件，主仓验收维护者按组核实来源及读数。[AUTH-02 下一轮工作计划](r5-angular19-auth-refresh-plan.md#下一轮从哪一步开始) · [阶段复核](r5-angular19-auth-refresh.md#尚缺的完整回执) · [原冻结任务](../../openspec/changes/validate-r5-angular19-user-error-recovery/tasks.md)
+**SimpleTaskSystem Angular 19 与可选 Identity 会话续期已交付。** 主仓 `1b680327` 固定 Samples `128c1ffa`。公开锁与封存双包分别在交付前候选上经真实浏览器验收，访问令牌自然到期后，单次任务查询经续期恢复。两侧也通过普通会话重载与 Host 单侧关闭后的本地退出。用交付版入口和各自的运行日志独立重放两侧原件，均退出 `0`。主仓两条推送回归均通过。[样例实测、交付与 CI](../validation/samples.md#样例交付与复核)
 
-**SimpleTaskSystem Angular 19 与可选 Identity 会话续期已验收。** 公开锁与封存双包分别实装，访问令牌自然到期后，单个任务查询先收到 401，续期 200 后重试一次得到 200 和原任务。两侧也通过普通会话重载和 Host 单侧关闭后的本地退出。两类共享失败跨轮原件仍待取得，AUTH-02 任务 2.2 和 3.1 继续待验。[样例双侧实测](../validation/samples.md#simpletasksystem-identity-会话续期实测)
+**2026-12-01 排期。** AUTH-02 活动任务为 2/4，两侧共享失败跨轮实包回执为 0/4，历史正式报告重放退出 `2`。冻结 ERROR-01 为 4/5。固定组合继续使用公开维护包，主仓与模板工作流尚无共享失败跨轮采集来源。[AUTH-02 回执状态](r5-angular19-auth-refresh.md#尚缺的完整回执) · [冻结 ERROR-01 任务](../../openspec/changes/validate-r5-angular19-user-error-recovery/tasks.md)
 
-1. **取得任务 2.2 的实包回执。** 并发缺证与已证实偏差的离线回归已通过。从两种包来源取得四组真实跨轮回执，用双侧原件或两份单侧原件的索引复核。逐组登记首轮两项终态、第三个请求在原实例的结果、第二轮截止时首轮各自的累计重试次数。[并发复核](r5-angular19-auth-refresh.md#首轮两项请求的重叠复核) · [回执交付入口](r5-angular19-auth-refresh.md#交付可信双侧报告)
-2. **再完成任务 3.1 的兼容登记。** 四组均可判定后，在 Angular 兼容清单逐侧登记固定组合的结论及回执。全部符合时记录该组合无需追加修复；有实测偏差时保留原始失败，并据其消费者影响决定是否另立适配器修复。按任务清单复验回归、严格规范和文档链接后再评估归档。[Angular 兼容清单](../compatibility/angular-ecosystem.md#72-首轮验收用例) · [实施任务](../../openspec/changes/validate-r5-angular19-auth-refresh/tasks.md)
+1. **独立收口 AUTH-02 单侧核验候选。** 沿用活动变更。以样例交付提交 `1b680327` 为基线，核对样例交付时留存的七份未交付差异（两份维护文档、CLI 与测试、三份 OpenSpec 制品）。复跑 AUTH-02 定向和主仓维护 Python 全套，比对单侧、双侧原件及索引的准入、诊断与退出码，确认历史正式 `live-scope` 仍退出 `2`。负例与构造记录仅计回归，单侧核验入口通过后，任务 2.2 仍待实包回执。若获准交付，按实际提交核对范围并回读该提交的 CI 结果。[复跑命令](r5-angular19-auth-refresh.md#本地复跑与离线判定) · [活动任务](../../openspec/changes/validate-r5-angular19-auth-refresh/tasks.md)
+2. **补齐样例离线核验器的随仓回归。** 正式原件与基于原件的正反例复核记录保存在验收机 `.git` 下。样例交付提交的 `eng/tests/test_*.py` 尚无核验器的直接回归。用少量脱敏构造用例接入现有维护 Python 发现入口，在无该机记录、无浏览器和 SQL 的环境验证通过路径，并断言错侧、摘要失配、实收脚本与构建错配、调用方终态缺失各自的原因。错侧、构建和终态用例先通过摘要校验。真实原件与构造结果分列登记。[离线核验与证据](../validation/samples.md#独立复核本轮原件) · [维护测试入口](../../eng/tests/run_verify_maintenance_python_tests.py)
+
+   本轮已完成随仓回归候选的本地验证。以 `1b680327` 独立克隆并叠加本包候选，定向 5/5，CONF-01 49/49，维护 Python 全套 388/388，均零跳过。两侧既有真实原件按各自日志独立重放通过。[随仓回归与原件复核](../validation/samples.md#样例离线核验器随仓回归候选)
+
+**AUTH-02 实包验收随可信自然证据推进。** 任务 2.2 需要两种包来源的四组共享失败跨轮回执，使用双侧原件或两份单侧原件的索引复核。收到可信采集运行的脱敏原件和独立摘要后，逐组核对首轮两项终态、第三个请求在原实例的独立续期结果，以及第二轮截止时首轮各自的累计重试次数。四组均可判定后，任务 3.1 再逐侧登记兼容结论、实测偏差与维护决定，按活动任务复验。[回执交付入口](r5-angular19-auth-refresh.md#交付可信双侧报告) · [Angular 兼容清单](../compatibility/angular-ecosystem.md#72-首轮验收用例) · [活动任务](../../openspec/changes/validate-r5-angular19-auth-refresh/tasks.md)
 
 **12 月 1 日 R5 续查已完成。** 06:30 核对 AutoMapper 上游的文档与测试变更。07:05 再查六条分支均无前移，四图的 403 条匹配结果相同，主仓 Issues 及评论增量均为零。后续按各来源起点续查，优先核对实际加载组件，以及消费者的升级和回退阻塞。[维护决定与下轮查询起点](r5-public-patch-review.md#0705-增量复核)
 

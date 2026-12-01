@@ -1,5 +1,6 @@
 """AUTH-02 离线判定器的构造记录回归。"""
 
+from argparse import Namespace
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -7,10 +8,11 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from r5_angular_auth_refresh import INDEX_FORMAT, MODE, WORKFLOW, replay_report
+from r5_angular_auth_refresh import INDEX_FORMAT, MODE, WORKFLOW, replay, replay_report
 from r5_angular_auth_refresh_evidence import (
     ADAPTER, FESM_SHA, FULL_FAILURE_CASES, LIVE_CASES, PUBLIC_ARCHIVES, TEMPLATE, assess, fixed_input,
 )
@@ -602,13 +604,175 @@ class AuthRefreshSyntheticIndexCliTests(unittest.TestCase):
         self.assertEqual(result.returncode, expected, result.stderr)
         return result
 
-    def replay_native(self, report):
+    def replay_side(self, side, *, path=None, digest=None):
+        path = self.files[side] if path is None else path
+        return invoke_cli("replay", "--side", side, "--report", str(path), "--sha256",
+                          digest if digest is not None else sha256(path.read_bytes()).hexdigest())
+
+    def test_first_side_replay_identifies_original_and_keeps_synthetic_verdict_scoped(self):
+        for side, path in self.files.items():
+            with self.subTest(side=side):
+                original = path.read_bytes()
+                report = json.loads(original)
+                replayed = self.replay_side(side)
+                self.assertEqual(replayed.returncode, 2, replayed.stderr)
+                result = json.loads(replayed.stdout)
+                self.assertEqual((result["side"], result["sha256"]), (side, sha256(original).hexdigest()))
+                self.assertEqual(result["source"], {"path": str(path.resolve()), "group": f"sides.{side}.cases",
+                                                     "browser": report["browser"], "cleanup": report["cleanup"]})
+                self.assertIs(result["syntheticRegression"], True)
+                self.assertEqual((result["behavior"], result["sideBehavior"], result["syntheticBehavior"]),
+                                 ("unverified", "unverified", "passed"))
+                self.assertEqual(set(result["sides"]), {side})
+                for scenario in ("default", "shared-success", *FULL_FAILURE_CASES):
+                    self.assertEqual(result["sides"][side][scenario]["execution"], "observed")
+                self.assertEqual(path.read_bytes(), original)
+        self.assertFalse(self.index.exists())
+
+    def test_first_side_replay_rejects_digest_side_scope_and_index_mismatches(self):
+        self.export()
+        original = self.read_source("public")
+        self.write_source("public", {**original, "purpose": "live-scope"})
+        for result, message in (
+            (self.replay_side("pair", digest="0" * 64), "SHA-256 不符"),
+            (self.replay_side("public", path=self.files["pair"]), "须仅包含 public 单侧"),
+            (self.replay_side("public"), "回执覆盖与要求的实测范围不符"),
+            (self.replay_side("public", path=self.index), "双侧索引"),
+        ):
+            with self.subTest(message=message):
+                self.assertEqual(result.returncode, 2, result.stderr)
+                self.assertIn(message, result.stderr)
+                self.assertEqual(result.stdout, "")
+
+    def test_first_side_replay_distinguishes_missing_evidence_and_observed_deviation(self):
+        for scenario in FULL_FAILURE_CASES:
+            with self.subTest(case=scenario):
+                sample = self.read_source("pair")
+                row = sample["sides"]["pair"]["cases"][scenario]
+                row["observed"] = shared_pending_receipt(scenario, late_401=True)
+                self.write_source("pair", sample)
+                missing = self.replay_side("pair")
+                self.assertEqual(missing.returncode, 2, missing.stderr)
+                self.assertIn("receipt:overlap:401-after-result", missing.stderr)
+                self.assertEqual(missing.stdout, "")
+
+                row["observed"] = shared_pending_receipt(scenario)
+                self.write_source("pair", sample)
+                deviation = self.replay_side("pair")
+                self.assertEqual(deviation.returncode, 2, deviation.stderr)
+                result = json.loads(deviation.stdout)
+                self.assertEqual((result["behavior"], result["sideBehavior"], result["syntheticBehavior"]),
+                                 ("unverified", "unverified", "nonconforming"))
+                self.assertEqual(result["sides"]["pair"][scenario]["execution"], "observed")
+                self.assertEqual(result["sides"]["pair"][scenario]["behavior"], "nonconforming")
+                row["observed"] = constructed_full(scenario)
+                self.write_source("pair", sample)
+
+    def test_first_side_replay_exit_codes_use_only_verified_side_verdict(self):
+        # 只模拟已核验结果，检查退出码与输出汇总，不生成未标注的构造原件。
+        args = Namespace(side="public", report=self.files["public"], sha256="1" * 64)
+        report = {"browser": {}, "cleanup": {}}
+        for behavior, exit_code in (("passed", 0), ("nonconforming", 1)):
+            with self.subTest(behavior=behavior):
+                verdict = {"public": {case: {"behavior": behavior}
+                                      for case in ("default", "shared-success", *FULL_FAILURE_CASES)}}
+                with (patch("r5_angular_auth_refresh.verified_report", return_value=report),
+                      patch("r5_angular_auth_refresh.replay_report", return_value=verdict) as assess_report,
+                      patch("builtins.print") as output):
+                    self.assertEqual(replay(args), exit_code)
+                assess_report.assert_called_once_with(report, only_side="public")
+                result = json.loads(output.call_args.args[0])
+                self.assertEqual((result["behavior"], result["sideBehavior"]), ("unverified", behavior))
+                self.assertNotIn("syntheticBehavior", result)
+
+    def invoke_native_replay(self, report):
         self.assertIs(report["syntheticRegression"], True)
         path = self.directory / "synthetic-combined.json"
         path.write_text(json.dumps(report), encoding="utf-8")
-        result = invoke_cli("replay", "--report", str(path), "--sha256", sha256(path.read_bytes()).hexdigest())
+        return invoke_cli("replay", "--report", str(path), "--sha256", sha256(path.read_bytes()).hexdigest())
+
+    def replay_native(self, report):
+        result = self.invoke_native_replay(report)
         self.assertEqual(result.returncode, 2, result.stderr)
         return json.loads(result.stdout)
+
+    def assert_all_offline_paths_reject(self, report, reason):
+        pair = {**report, "sides": {"pair": report["sides"]["pair"]}}
+        self.write_source("pair", pair)
+        pair_sha256 = sha256(self.files["pair"].read_bytes()).hexdigest()
+        index = json.loads(self.index.read_bytes())
+        index["sources"]["pair"]["sha256"] = pair_sha256
+        self.index.write_text(json.dumps(index), encoding="utf-8")
+        rejected = self.index.with_name(f"rejected-synthetic-{pair_sha256}.json")
+        for entry, invoke in (
+            ("single", lambda: self.replay_side("pair")),
+            ("dual", lambda: self.invoke_native_replay(report)),
+            ("export", lambda: self.export(expected=2, output=rejected)),
+            ("index", lambda: self.replay_index(2)),
+        ):
+            with self.subTest(entry=entry):
+                result = invoke()
+                self.assertEqual(result.returncode, 2, result.stderr)
+                self.assertEqual(result.stdout, "")
+                self.assertIn(reason, result.stderr)
+        self.assertFalse(rejected.exists())
+
+    def test_rejects_invalid_release_port_keys_on_all_offline_paths(self):
+        self.export()
+        for name, port in (("text", "not-a-port"), ("zero", "0"), ("above_maximum", "65536"),
+                           ("unicode_digit", "１"), ("sign", "+1"), ("leading_zero", "01")):
+            with self.subTest(case=name):
+                report = synthetic_cli_report()
+                report["cleanup"]["portsReleased"] = {port: True, "40002": True}
+                self.assert_all_offline_paths_reject(report, "portsReleased 含无效 TCP 端口号")
+
+    def test_accepts_release_port_boundaries_on_all_offline_paths(self):
+        report = synthetic_cli_report()
+        ports = {"1": True, "65535": True}
+        report["cleanup"]["portsReleased"] = ports
+        self.assertEqual(self.replay_native(report)["syntheticBehavior"], "passed")
+
+        pair = self.read_source("pair")
+        pair["cleanup"]["portsReleased"] = ports
+        self.write_source("pair", pair)
+        replayed = self.replay_side("pair")
+        self.assertEqual(replayed.returncode, 2, replayed.stderr)
+        summary = json.loads(replayed.stdout)
+        self.assertEqual(summary["syntheticBehavior"], "passed")
+        self.assertEqual(summary["source"]["cleanup"]["portsReleased"], ports)
+
+        index = json.loads(self.export().stdout)
+        replayed = json.loads(self.replay_index(2, index["sha256"]).stdout)
+        self.assertEqual(replayed["syntheticBehavior"], "passed")
+        self.assertEqual(replayed["sources"]["pair"]["cleanup"]["portsReleased"], ports)
+
+    def test_preserves_release_port_count_by_report_scope(self):
+        report = synthetic_cli_report()
+        report["cleanup"]["portsReleased"] = {"1": True}
+        dual = self.invoke_native_replay(report)
+        self.assertEqual(dual.returncode, 2)
+        self.assertIn("回执缺少已释放的运行环境", dual.stderr)
+        pair = self.read_source("pair")
+        pair["cleanup"]["portsReleased"] = {}
+        self.write_source("pair", pair)
+        first_side = self.replay_side("pair")
+        self.assertEqual(first_side.returncode, 2)
+        self.assertIn("回执缺少已释放的运行环境", first_side.stderr)
+
+    def test_reports_missing_case_fields_on_all_offline_paths(self):
+        self.export()
+        for case, field in (("shared-error", "observed"), ("shared-error", "receivedScripts"),
+                            ("shared-error", "pageErrors"), ("single-error", "observed")):
+            with self.subTest(case=case, field=field):
+                report = synthetic_cli_report()
+                cases = report["sides"]["pair"]["cases"]
+                if case == "single-error":
+                    cases[case] = dict(cases["shared-error"])
+                del cases[case][field]
+                self.assert_all_offline_paths_reject(report, f"sides.pair.cases.{case} 缺少字段：{field}")
+        report = synthetic_cli_report()
+        report["sides"]["pair"]["cases"]["single-error"] = None
+        self.assert_all_offline_paths_reject(report, "sides.pair.cases.single-error 须为 JSON 对象")
 
     def test_exports_and_replays_both_synthetic_originals_without_merging_runs(self):
         originals = {side: path.read_bytes() for side, path in self.files.items()}

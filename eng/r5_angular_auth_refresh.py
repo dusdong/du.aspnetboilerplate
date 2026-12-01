@@ -223,6 +223,8 @@ def replay_report(report, *, only_side=None):
             and (bool(ports) if only_side else len(ports) == len(SIDES))
             and all(value is True for value in ports.values())
             and cleanup["temporaryDirectoriesRemaining"] == [], "回执缺少已释放的运行环境")
+    require(all(re.fullmatch(r"[1-9][0-9]{0,4}", port) and int(port) <= 65535 for port in ports),
+            "回执清理记录 portsReleased 含无效 TCP 端口号")
     if only_side:
         require(set(report["sides"]) == {only_side}, f"原件须仅包含 {only_side} 单侧")
     else:
@@ -247,6 +249,10 @@ def replay_report(report, *, only_side=None):
                 verdict[label][case] = assess(case, None)
             else:
                 row = cases[case]
+                group = f"sides.{label}.cases.{case}"
+                require(isinstance(row, dict), f"{group} 须为 JSON 对象")
+                missing = {"observed", "receivedScripts", "pageErrors"} - row.keys()
+                require(not missing, f"{group} 缺少字段：{', '.join(sorted(missing))}")
                 require(row["receivedScripts"] == scripts and row["pageErrors"] == [],
                         f"{label} {case} 缺少本侧脚本或页面观测")
                 verdict[label][case] = assess(case, row["observed"])
@@ -308,28 +314,34 @@ def export_index(args):
 
 
 def replay(args):
-    report = verified_report(args.report, args.sha256)
+    side = args.side
+    report = verified_report(args.report, args.sha256, side)
     indexed = report.get("format") == INDEX_FORMAT
     sources = None
     if indexed:
+        require(side is None, "单侧重放须使用原件，不能使用双侧索引")
         verdict, sources = index_sources(report, args.report.parent)
         synthetic = any(source["syntheticRegression"] for source in sources.values())
         require(report.get("syntheticRegression", False) is synthetic, "索引的构造回归标记与原件不符")
     else:
-        verdict = replay_report(report)
+        verdict = replay_report(report, only_side=side)
         synthetic = report.get("syntheticRegression", False)
     status = summarize_behavior(cases[case]["behavior"] for cases in verdict.values()
                                 for case in CONTRACT_CASES)
-    result = {"sha256": args.sha256, "behavior": status, "sides": verdict}
+    exit_behavior = "unverified" if synthetic else status
+    result = {"sha256": args.sha256, "behavior": "unverified" if side else exit_behavior, "sides": verdict}
     if sources is not None:
         result["format"] = INDEX_FORMAT
         result["sources"] = sources
+    if side:
+        result.update(side=side, sideBehavior=exit_behavior,
+                      source={"path": str(args.report), "group": f"sides.{side}.cases",
+                              "browser": report["browser"], "cleanup": report["cleanup"]})
     if synthetic:
         result["syntheticRegression"] = True
         result["syntheticBehavior"] = status
-        result["behavior"] = status = "unverified"
     print(json.dumps(result, ensure_ascii=False, indent=2))
-    return BEHAVIOR_EXIT_CODES[status]
+    return BEHAVIOR_EXIT_CODES[exit_behavior]
 
 
 def main():
@@ -339,9 +351,10 @@ def main():
     path = lambda arg: Path(arg).resolve()
     for key in ("node", "chrome", "public-install", "public-archives", "pair-install", "pair-archives", "output"):
         live.add_argument(f"--{key}", type=path, required=True)
-    offline = commands.add_parser("replay", help="离线判定原始双侧回执或两份原件的索引")
+    offline = commands.add_parser("replay", help="离线判定原始回执或两份原件的双侧索引")
     offline.add_argument("--report", type=path, required=True)
     offline.add_argument("--sha256", required=True, help="独立取得的回执 SHA-256")
+    offline.add_argument("--side", choices=SIDES, help="仅判定指定包来源的单侧完整原件")
     exporter = commands.add_parser("export-index", help="核对两份单侧完整原件并导出双侧索引")
     for label in SIDES:
         exporter.add_argument(f"--{label}-report", type=path, required=True)

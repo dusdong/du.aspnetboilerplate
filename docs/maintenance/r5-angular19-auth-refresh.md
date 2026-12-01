@@ -46,11 +46,15 @@ python3 -E -S -B eng/r5_angular_auth_refresh.py replay --report docs/maintenance
 | 主仓 GitHub Actions | 核查 2026-11-29 起的 43 次运行和仓库可列出的 39 份制品元数据。固定主仓提交的维护 Python 和匿名作业无制品，R0 作业的制品为 `verify-r0-1`。三种工作流分别提供 Python 回归、匿名回归和 R0 基线，未定位到共享失败的实包采集运行或制品。[维护 Python](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46370121610) · [匿名回归](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46370121605) · [R0 基线](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46370121588) |
 | 模板 GitHub Actions | 核查同日起的 7 次运行及可列出的 7 份制品，全部为 Angular Karma 作业及 `angular-karma-log`。固定模板及其对应 PR 的已登记作业运行模板组件测试，未提供三项请求、同实例续期或首轮重试累计的实包回执。[固定模板运行](https://github.com/dusdong/module-zero-core-template/actions/runs/46349426683) · [模板 PR 运行](https://github.com/dusdong/module-zero-core-template/actions/runs/46349107233) |
 
+12 月 1 日首份单侧核验补充了本机只读取证检查。两份已登记的局部报告及随仓副本均与原摘要一致。两个登记的浏览器进程已退出，四个端口无监听，未识别到可续接的项目消费者进程。该次检查在固定模板及当时核查的关联示例中未找到具体刷新服务注册，夹具入口只返回局部观测。当时也未找到能关联刷新服务输出、两个原订阅和第三项独立续期的采集接口。仅凭 HTTP 响应无法核对同一应用、HttpClient 与拦截器实例，也无法确认订阅是否仍待决、有无迟到重试。该次检查没有启动新的浏览器运行或取得新实包原件。本机检查的来源、时间及退出码保存在验收机 `.git/r5-auth-refresh/first-side-20261201/local-intake.json`。[夹具覆盖范围](#本地复跑与离线判定) · [单侧核验](#先核验一份单侧原件)
+
 **2026-12-01，独立的样例运行。** 本项目维护的 SimpleTaskSystem 已接入自己的可选 Identity 会话。公开锁和封存双包分别实装，以真实 Host 和 SQL 验证单个任务请求在访问令牌自然到期后从 401 经续期 200、重试 200 恢复同一任务。两侧也通过普通会话重载及 Host 单侧关闭后的本地退出。样例的刷新服务将运行故障转为 `false`，两类共享失败的跨轮原件均仍缺失。[样例双侧实测](../validation/samples.md#simpletasksystem-identity-会话续期实测)
 
 当前最少需要可定位的可信采集运行、脱敏原件以及可独立取得的原件 SHA-256。可提供一份双侧完整回执，或先提供任一侧包含本侧四个契约场景的原件及摘要。每组须保留包与构建及实收脚本对应、首轮两项共同等待和对应失败输入、第二轮前的订阅终态和业务结果数、同一实例第三项请求的独立续期结果，以及第二轮结束或截止时首轮两项**各自**的重试累计。四组未取得前，基线和维护决定待定。[活动任务](../../openspec/changes/validate-r5-angular19-auth-refresh/tasks.md) · [可信报告的交付方式](#交付可信双侧报告) · [下一轮工作计划](r5-angular19-auth-refresh-plan.md)
 
-**本地回归通过。** AUTH-02 定向 55/55、AUTH-01 定向 19/19，维护工具全套 383/383。命令行用例验证了双侧原件直接重放、单侧原件索引准入和索引重放。明确标记的合成材料在两条路径上的实测结论均为 `unverified`。带完整构造证据的行为分类保留在构造判定中，缺证的单侧原件会被索引入口拒绝。[双侧原件](#交付可信双侧报告) · [单侧原件索引](#从两份单侧原件交付索引)
+**本地回归通过。** 12 月 1 日复验 AUTH-02 定向 59/59、AUTH-01 定向 19/19，维护工具全套 387/387。命令行用例验证了单侧原件重放、双侧原件直接重放、索引准入和重放。明确标记的合成材料实测结论均为 `unverified`，完整构造证据的行为分类保留在构造判定中。单侧重放与索引准入使用相同的缺证拒收判据。[单侧原件](#先核验一份单侧原件) · [双侧原件](#交付可信双侧报告) · [双侧索引](#从两份单侧原件交付索引)
+
+同日修正清理端口校验和场景缺字段诊断后，AUTH-02 定向 63/63，维护工具全套 396/396，含样例新增的 5 项。四条离线入口均通过构造回归。历史正式原件按独立摘要重放仍退出 `2`，输出与原记录逐字节一致。
 
 | 可复核的证据 | 执行状态 / 行为判定 |
 | --- | --- |
@@ -92,6 +96,8 @@ python3 -E -S -B -m unittest discover -s eng/tests -p test_r5_angular_auth_refre
 | 每侧 `cases` | `default`、`shared-success`、`shared-false`、`shared-error` 四个组，与该侧同一次可核对构建对应 |
 | 每个场景组 | `observed` 有序事件、`receivedScripts` 中实收的 `fixture.js` 和 `abp.js` 摘要及状态、`pageErrors` |
 
+每个已列出的场景组都须包含这三个字段。缺字段时离线入口报告包来源、场景位置和字段名。整组未提供时，按各入口既有的缺回执规则判定。
+
 逐组登记原件位置、独立摘要和 JSON 组位置，例如 `sides.public.cases.shared-false`，并保留本侧的实装、原始构建记录及浏览器实收对应。实包采集来源、数据及构建信息须与交付的原件可核对。禁止通过修改 `live-scope` 标签或包装构造数据来登记实包观测。
 
 在主仓根目录使用 Python 标准库离线核对完整报告。将 `REPORT` 和 `REPORT_SHA256` 分别设为采集端原件和独立摘要。
@@ -103,9 +109,20 @@ python3 -E -S -B eng/r5_angular_auth_refresh.py replay \
 
 离线入口核对摘要、固定实包身份、两侧实收脚本及逐请求记录。对真实回执，退出 `0` 表示双侧完整场景均符合，`1` 表示至少一项完整观测显示行为偏差，`2` 表示回执无效或完整验收缺项且没有已确认的行为偏差。本轮正式回执离线核对的退出码为 `2`。对明确标为 `syntheticRegression: true` 的原生报告或索引，重放以 `behavior: unverified` 和退出 `2` 表示实测未验证，并将可判定的构造结论单列在 `syntheticBehavior` 中，逐场景结果仍可检查。
 
-### 从两份单侧原件交付索引
+### 先核验一份单侧原件
 
-两侧分别采集时，每份单侧原件使用上文的 `full-contract` 根结构，`sides` 仅含本次实际采集的 `public` 或 `pair`，并包含该侧四个场景的完整观测。根层 `browser` 和 `cleanup` 来自本次运行。`cleanup.chromeStopped` 须为 `true`，`portsReleased` 列出本次运行使用并已释放的环回端口，至少一项且各值均为 `true`，`temporaryDirectoriesRemaining` 须为空数组。保留各自从可信来源取得的原件摘要。结构完整且显示行为偏差的观测也可交付。
+两侧分别采集时，每份单侧原件使用上文的 `full-contract` 根结构，`sides` 仅含本次实际采集的 `public` 或 `pair`，并包含该侧四个场景的完整观测。根层 `browser` 和 `cleanup` 来自本次运行。`cleanup.chromeStopped` 须为 `true`，`portsReleased` 列出本次运行使用并已释放的环回端口，至少一项且各值均为 `true`，`temporaryDirectoriesRemaining` 须为空数组。各离线入口均按采集器格式核对端口键，使用 1 至 65535 的十进制端口号，无前导零。保留各自从可信来源取得的原件摘要。结构完整且显示行为偏差的观测也可交付。
+
+```bash
+python3 -E -S -B eng/r5_angular_auth_refresh.py replay \
+  --side "$SIDE" --report "$SIDE_REPORT" --sha256 "$SIDE_REPORT_SHA256"
+```
+
+`SIDE` 取 `public`（公开锁）或 `pair`（封存双包）。使用采集端原件和独立摘要。重放核对与双侧索引相同的单侧准入条件。输出给出 `side`、原件 SHA-256、`source` 中的原件路径、JSON 组位置及本次浏览器和清理记录，以及该侧逐组判定。真实原件的 `sideBehavior` 为 `passed`（退出 `0`）或 `nonconforming`（退出 `1`），双侧总判定 `behavior` 保持 `unverified`。摘要、身份、覆盖或清理不符时退出 `2`，错误输出给出拒收原因，缺证的场景同时给出组定位和判定器诊断。构造回执的 `sideBehavior` 和双侧总判定均为 `unverified`，本侧构造判定保留在 `syntheticBehavior`，退出 `2`。
+
+取得可信单侧原件后，在四格表登记该侧可判定的两组跨轮实测。另一侧仍待核验，获得两侧证据后用双侧原件或索引核验。
+
+### 从两份单侧原件交付索引
 
 ```bash
 python3 -E -S -B eng/r5_angular_auth_refresh.py export-index \
