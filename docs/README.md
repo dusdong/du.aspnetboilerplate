@@ -128,6 +128,8 @@ git submodule status
 
 2026-12-02，公开 `v10.5.3` 的维护审查已完成 6/6 项，三个场景已同步到稳定规范，变更已归档。本轮结论为**需补丁**，涉及 `Du.Abp 10.5.1` 和 `Du.Abp.AspNetCore 10.5.2` 的 Webhook 出站防护（上游 #7221）。[审查归档](../openspec/changes/archive/2026-12-02-review-r5-app-view-public-baseline/tasks.md) · [本轮审查结论](maintenance/r5-public-patch-review.md#三仓六分支与本轮源码处置) · [责任与下轮续查](maintenance/r5-public-patch-review.md#责任与下轮续查)
 
+2026-12-02，R5 Webhook 出站保护已交付到框架提交 `4ee958b9`。本地候选 `10.5.3-webhook.20261202.1` 的两条发送路径、两代四入口、实际业务和受保护回退均已验收。12 项任务已归档，5 项要求和 10 个场景已同步至稳定规范。公开 `v10.5.3` 仍是应用视图保护组合，Webhook 补丁的正式发行和签后复验另行推进。[候选指南与回执](maintenance/r5-webhook-outbound-protection.md) · [归档任务](../openspec/changes/archive/2026-12-02-backport-r5-webhook-outbound-protection/tasks.md)
+
 - 新能力、重大行为变化或跨子模块架构调整，先核对 `openspec/specs/` 和 `openspec/changes/`。可用 `openspec-cn list --specs` 和 `openspec-cn list` 查看。
 - 用 `openspec-cn new change <name>` 创建变更，在 `openspec/changes/<name>/` 中完成提案、增量规范、设计和任务清单。
 - 实施后记录子模块提交、实际验证结果及适用的兼容范围。运行 `openspec-cn validate --all --strict --no-interactive`，完成的变更使用 `openspec-cn archive <name>` 归档。

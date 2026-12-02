@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <AddRazorSupportForMvc>true</AddRazorSupportForMvc>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <Reference Include="Abp" HintPath="$(FixtureRelease)/Abp.dll" Private="false" />
+    <Reference Include="Abp.AspNetCore" HintPath="$(FixtureRelease)/Abp.AspNetCore.dll" Private="false" />
+  </ItemGroup>
+</Project>

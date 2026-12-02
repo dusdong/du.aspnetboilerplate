@@ -1,0 +1,2155 @@
+{
+  "baseline": {
+    "frameworkBranch": "dev",
+    "frameworkCommit": "7d9a9d88e491567bc36c7e8d14c5ed930574e69b",
+    "packageSource": "https://api.nuget.org/v3/index.json",
+    "publicChecksumAttachment": {
+      "sha256": "f9d7ec13ade1b74d8463b6d179b304c30040507da176258860b5d06948d566e4",
+      "url": "https://github.com/dusdong/du.aspnetboilerplate/releases/download/v10.5.3/R5-APP-VIEW-PACKAGE-CHECKSUMS.json"
+    },
+    "publicTagTemplateGitlink": "870828ac916c8a7e56e320777a904232f9d64aca",
+    "samplesCommit": "3cf1c6be8ae88ec2afa657d8d629b0aede7f1a7f",
+    "tag": "v10.5.3",
+    "tagCommit": "791a6d46ff82c5de304ff132a396f456f82fd998",
+    "tagObject": "7a8ada8d12b2bcbdc7f8e3bd968d9deb8bd913f9",
+    "templateCommit": "2e9536872673a7ff1986a19e798c51684d16afe5",
+    "templateTree": "b6a9e7386e3073e820eed83fe418d6c6096468bc"
+  },
+  "entries": {
+    "net10.0-Migrator": {
+      "entry": "Migrator",
+      "expectedAbsentWebPackages": [
+        "Du.Abp.AspNetCore",
+        "Du.Abp.AspNetCore.SignalR",
+        "Du.Abp.Web.Common"
+      ],
+      "expectedCandidateCount": 6,
+      "expectedPublicCarryCount": 4,
+      "historicalSdk": "10.0.404",
+      "packages": {
+        "Du.Abp": {
+          "expectedDependencies": {
+            "Castle.Core": "5.2.1",
+            "Castle.Core.AsyncInterceptor": "2.1.0",
+            "Castle.LoggingFacility": "6.0.0",
+            "JetBrains.Annotations": "2026.2.0",
+            "Microsoft.Extensions.Caching.Memory": "10.0.15",
+            "Microsoft.Extensions.Options": "10.0.15",
+            "Newtonsoft.Json": "13.0.4",
+            "Nito.AsyncEx.Context": "5.1.2",
+            "Nito.AsyncEx.Coordination": "5.1.2",
+            "System.ComponentModel.Annotations": "5.0.0",
+            "System.Configuration.ConfigurationManager": "9.0.18",
+            "System.Linq.Dynamic.Core": "1.7.3",
+            "System.Runtime.Serialization.Formatters": "9.0.18",
+            "System.Xml.XPath.XmlDocument": "4.7.0",
+            "TimeZoneConverter": "7.2.0"
+          },
+          "expectedVersion": "10.5.3-webhook.20261202.1",
+          "historicalPrunedDependencies": {},
+          "kind": "source-backport",
+          "publicAssetSha256": "7219bacdd532dece0e64b5937bcac36a8e28d58f70620794364791b3612454c4",
+          "publicDependencies": {
+            "Castle.Core": "5.2.1",
+            "Castle.Core.AsyncInterceptor": "2.1.0",
+            "Castle.LoggingFacility": "6.0.0",
+            "JetBrains.Annotations": "2026.2.0",
+            "Microsoft.Extensions.Caching.Memory": "10.0.15",
+            "Microsoft.Extensions.Options": "10.0.15",
+            "Newtonsoft.Json": "13.0.4",
+            "Nito.AsyncEx.Context": "5.1.2",
+            "Nito.AsyncEx.Coordination": "5.1.2",
+            "System.ComponentModel.Annotations": "5.0.0",
+            "System.Configuration.ConfigurationManager": "9.0.18",
+            "System.Linq.Dynamic.Core": "1.7.3",
+            "System.Runtime.Serialization.Formatters": "9.0.18",
+            "System.Xml.XPath.XmlDocument": "4.7.0",
+            "TimeZoneConverter": "7.2.0"
+          },
+          "publicVersion": "10.5.1",
+          "selectedAssets": {
+            "compile": [
+              "lib/net10.0/Abp.dll"
+            ],
+            "runtime": [
+              "lib/net10.0/Abp.dll"
+            ]
+          },
+          "selectedGroup": "net10.0"
+        },
+        "Du.Abp.AutoMapper": {
+          "expectedDependencies": {
+            "Du.Abp": "[10.5.3-webhook.20261202.1]",
+            "Du.AutoMapper": "[14.0.1]",
+            "Du.AutoMapper.Collection": "[11.0.1]"
+          },
+          "expectedVersion": "10.5.3-webhook.20261202.1",
+          "historicalPrunedDependencies": {},
+          "kind": "dependency-only",
+          "publicAssetSha256": "82bb376e405ba42dbbe2bd7caab4590691a0374bb4e0772797cbf3e24cb95137",
+          "publicDependencies": {
+            "Du.Abp": "[10.5.1]",
+            "Du.AutoMapper": "[14.0.1]",
+            "Du.AutoMapper.Collection": "[11.0.1]"
+          },
+          "publicVersion": "10.5.2",
+          "selectedAssets": {
+            "compile": [
+              "lib/net9.0/Abp.AutoMapper.dll"
+            ],
+            "runtime": [
+              "lib/net9.0/Abp.AutoMapper.dll"
+            ]
+          },
+          "selectedGroup": "net9.0"
+        },
+        "Du.Abp.Castle.Log4Net": {
+          "expectedDependencies": {
+            "Du.Abp": "[10.5.3-webhook.20261202.1]",
+            "log4net": "3.3.2"
+          },
+          "expectedVersion": "10.5.3-webhook.20261202.1",
+          "historicalPrunedDependencies": {},
+          "kind": "dependency-only",
+          "publicAssetSha256": "e45715f76b0bf1f16c52974c0ad1b99a9335dc030285527f1f8db4c7b9bb9f3b",
+          "publicDependencies": {
+            "Du.Abp": "[10.5.1]",
+            "log4net": "3.3.2"
+          },
+          "publicVersion": "10.5.1",
+          "selectedAssets": {
+            "compile": [
+              "lib/net9.0/Abp.Castle.Log4Net.dll"
+            ],
+            "runtime": [
+              "lib/net9.0/Abp.Castle.Log4Net.dll"
+            ]
+          },
+          "selectedGroup": "net9.0"
+        },
+        "Du.Abp.EntityFramework.Common": {
+          "expectedDependencies": {
+            "Du.Abp": "10.5.1"
+          },
+          "expectedVersion": "10.5.1",
+          "historicalPrunedDependencies": {},
+          "kind": "public-carry",
+          "publicAssetSha256": "05d102580d604dc3adc5b8f6ca5d89465d9cb38e8a3639838cbc82f5196a79e8",
+          "publicDependencies": {
+            "Du.Abp": "10.5.1"
+          },
+          "publicVersion": "10.5.1",
+          "selectedAssets": {
+            "compile": [
+              "lib/net10.0/Abp.EntityFramework.Common.dll"
+            ],
+            "runtime": [
+              "lib/net10.0/Abp.EntityFramework.Common.dll"
+            ]
+          },
+          "selectedGroup": "net10.0"
+        },
+        "Du.Abp.EntityFrameworkCore": {
+          "expectedDependencies": {
+            "Du.Abp.EntityFramework.Common": "10.5.1",
+            "Microsoft.EntityFrameworkCore": "10.0.15",
+            "Microsoft.EntityFrameworkCore.Relational": "10.0.15"
+          },
+          "expectedVersion": "10.5.1",
+          "historicalPrunedDependencies": {},
+          "kind": "public-carry",
+          "publicAssetSha256": "30ac025205e10c2127be5cb9c48f9de0d7a7dc136a8854ff3019e3b2bc987e8e",
+          "publicDependencies": {
+            "Du.Abp.EntityFramework.Common": "10.5.1",
+            "Microsoft.EntityFrameworkCore": "10.0.15",
+            "Microsoft.EntityFrameworkCore.Relational": "10.0.15"
+          },
+          "publicVersion": "10.5.1",
+          "selectedAssets": {
+            "compile": [
+              "lib/net10.0/Abp.EntityFrameworkCore.dll"
+            ],
+            "runtime": [
+              "lib/net10.0/Abp.EntityFrameworkCore.dll"
+            ]
+          },
+          "selectedGroup": "net10.0"
+        },
+        "Du.Abp.Zero.Common": {
+          "expectedDependencies": {
+            "Du.Abp": "[10.5.3-webhook.20261202.1]"
+          },
+          "expectedVersion": "10.5.3-webhook.20261202.1",
+          "historicalPrunedDependencies": {},
+          "kind": "dependency-only",
+          "publicAssetSha256": "68d0c8fb1a0eed7dbd1a35654725c1c6ee310f4315d7123451ebb76ee416be7d",
+          "publicDependencies": {
+            "Du.Abp": "[10.5.1]"
+          },
+          "publicVersion": "10.5.1",
+          "selectedAssets": {
+            "compile": [
+              "lib/net9.0/Abp.Zero.Common.dll"
+            ],
+            "runtime": [
+              "lib/net9.0/Abp.Zero.Common.dll"
+            ]
+          },
+          "selectedGroup": "net9.0"
+        },
+        "Du.Abp.ZeroCore": {
+          "expectedDependencies": {
+            "Du.Abp.Zero.Common": "[10.5.3-webhook.20261202.1]"
+          },
+          "expectedVersion": "10.5.3-webhook.20261202.1",
+          "historicalPrunedDependencies": {},
+          "kind": "dependency-only",
+          "publicAssetSha256": "3d566e1141c213caf43e5e059fcb82c3c2edc33eefb876102a4e9e17b6271cc2",
+          "publicDependencies": {
+            "Du.Abp.Zero.Common": "[10.5.1]"
+          },
+          "publicVersion": "10.5.1",
+          "selectedAssets": {
+            "compile": [
+              "lib/net9.0/Abp.ZeroCore.dll"
+            ],
+            "runtime": [
+              "lib/net9.0/Abp.ZeroCore.dll"
+            ]
+          },
+          "selectedGroup": "net9.0"
+        },
+        "Du.Abp.ZeroCore.EntityFrameworkCore": {
+          "expectedDependencies": {
+            "Du.Abp.EntityFrameworkCore": "[10.5.1]",
+            "Du.Abp.ZeroCore": "[10.5.3-webhook.20261202.1]"
+          },
+          "expectedVersion": "10.5.3-webhook.20261202.1",
+          "historicalPrunedDependencies": {},
+          "kind": "dependency-only",
+          "publicAssetSha256": "785e5ba89a523783b05df48d76ce7dd47cab2453a8c23ef016e1f558f4f36c35",
+          "publicDependencies": {
+            "Du.Abp.EntityFrameworkCore": "[10.5.1]",
+            "Du.Abp.ZeroCore": "[10.5.1]"
+          },
+          "publicVersion": "10.5.1",
+          "selectedAssets": {
+            "compile": [
+              "lib/net9.0/Abp.ZeroCore.EntityFrameworkCore.dll"
+            ],
+            "runtime": [
+              "lib/net9.0/Abp.ZeroCore.EntityFrameworkCore.dll"
+            ]
+          },
+          "selectedGroup": "net9.0"
+        },
+        "Du.AutoMapper": {
+          "expectedDependencies": {
+            "Microsoft.Extensions.Options": "8.0.0"
+          },
+          "expectedVersion": "14.0.1",
+          "historicalPrunedDependencies": {},
+          "kind": "public-carry",
+          "publicAssetSha256": "1d752c32c70cff281afc3bee951abdf763b0910ba74be6a4772854149fe75bd0",
+          "publicDependencies": {
+            "Microsoft.Extensions.Options": "8.0.0"
+          },
+          "publicVersion": "14.0.1",
+          "selectedAssets": {
+            "compile": [
+              "lib/net8.0/AutoMapper.dll"
+            ],
+            "runtime": [
+              "lib/net8.0/AutoMapper.dll"
+            ]
+          },
+          "selectedGroup": "net8.0"
+        },
+        "Du.AutoMapper.Collection": {
+          "expectedDependencies": {
+            "Du.AutoMapper": "[14.0.1]"
+          },
+          "expectedVersion": "11.0.1",
+          "historicalPrunedDependencies": {},
+          "kind": "public-carry",
+          "publicAssetSha256": "0d942343005bb358f381fb9d09543a04d66affd7a90029cb4a8ef33ad457ca2e",
+          "publicDependencies": {
+            "Du.AutoMapper": "[14.0.1]"
+          },
+          "publicVersion": "11.0.1",
+          "selectedAssets": {
+            "compile": [
+              "lib/net8.0/AutoMapper.Collection.dll"
+            ],
+            "runtime": [
+              "lib/net8.0/AutoMapper.Collection.dll"
+            ]
+          },
+          "selectedGroup": "net8.0"
+        }
+      },
+      "previousReleaseOriginalGraphSha256": "fb01882114f88ca0f4f3ba32217ab24bb8defb854258c839fb2eca4f3db45c69",
+      "publicAssetReceiptSha256": "1e699f3c65dd4b96dc7f54a291ab62a6597f4b950c86bfea19fdc00475506fd6",
+      "publicBuildReportSha256": "18b5554a1162c57ecfd52e7f8357eb99e13ebcb87800ed9746077fb6677e1bb5",
+      "publicEvidenceKind": "publisher-original",
+      "publicGraphSha256": "1c94353a3481846846211ed95313d8b9e532ce52b5bd7f0510ca10c5a7df618a",
+      "publicPackageCount": 66,
+      "publicPackageVersionChangesSinceV10_5_2": {},
+      "reverseExactClosure": {
+        "rounds": [
+          [
+            {
+              "dependency": "Du.Abp",
+              "package": "Du.Abp.AutoMapper",
+              "publicRange": "[10.5.1]"
+            },
+            {
+              "dependency": "Du.Abp",
+              "package": "Du.Abp.Castle.Log4Net",
+              "publicRange": "[10.5.1]"
+            },
+            {
+              "dependency": "Du.Abp",
+              "package": "Du.Abp.Zero.Common",
+              "publicRange": "[10.5.1]"
+            }
+          ],
+          [
+            {
+              "dependency": "Du.Abp.Zero.Common",
+              "package": "Du.Abp.ZeroCore",
+              "publicRange": "[10.5.1]"
+            }
+          ],
+          [
+            {
+              "dependency": "Du.Abp.ZeroCore",
+              "package": "Du.Abp.ZeroCore.EntityFrameworkCore",
+              "publicRange": "[10.5.1]"
+            }
+          ]
+        ],
+        "seeds": [
+          "Du.Abp"
+        ]
+      },
+      "rid": "osx-arm64",
+      "templateReferences": {
+        "Core": {
+          "expectedIsolatedPackageReferences": {
+            "Du.Abp.AutoMapper": "[10.5.3-webhook.20261202.1]",
+            "Du.Abp.ZeroCore.EntityFrameworkCore": "[10.5.3-webhook.20261202.1]"
+          },
+          "fixedTemplatePackageReferences": {
+            "Abp.AutoMapper": "10.2.0",
+            "Abp.ZeroCore.EntityFrameworkCore": "10.2.0"
+          },
+          "project": "aspnet-core/src/AbpCompanyName.AbpProjectName.Core/AbpCompanyName.AbpProjectName.Core.csproj",
+          "projectReferences": [],
+          "publicIsolatedPackageReferences": {
+            "Du.Abp.AutoMapper": "[10.5.2, 10.5.2]",
+            "Du.Abp.ZeroCore.EntityFrameworkCore": "[10.5.1, 10.5.1]"
+          },
+          "publicProjectGraphSha256": "2ee2d0835a34d37ad0d5a873f9b36bedf5a00eaccaa1e3ae2064a7497d7f2aee"
+        },
+        "Migrator": {
+          "expectedIsolatedPackageReferences": {
+            "Du.Abp.Castle.Log4Net": "[10.5.3-webhook.20261202.1]"
+          },
+          "fixedTemplatePackageReferences": {
+            "Abp.Castle.Log4Net": "10.2.0"
+          },
+          "project": "aspnet-core/src/AbpCompanyName.AbpProjectName.Migrator/AbpCompanyName.AbpProjectName.Migrator.csproj",
+          "projectReferences": [
+            "Core",
+            "EntityFrameworkCore"
+          ],
+          "publicIsolatedPackageReferences": {
+            "Du.Abp.Castle.Log4Net": "[10.5.1, 10.5.1]"
+          },
+          "publicProjectGraphSha256": "1c94353a3481846846211ed95313d8b9e532ce52b5bd7f0510ca10c5a7df618a"
+        }
+      },
+      "tfm": "net10.0"
+    },
+    "net10.0-Web.Host": {
+      "entry": "Web.Host",
+      "expectedAbsentWebPackages": [],
+      "expectedCandidateCount": 8,
+      "expectedPublicCarryCount": 5,
+      "historicalSdk": "10.0.404",
+      "packages": {
+        "Du.Abp": {
+          "expectedDependencies": {
+            "Castle.Core": "5.2.1",
+            "Castle.Core.AsyncInterceptor": "2.1.0",
+            "Castle.LoggingFacility": "6.0.0",
+            "JetBrains.Annotations": "2026.2.0",
+            "Newtonsoft.Json": "13.0.4",
+            "Nito.AsyncEx.Context": "5.1.2",
+            "Nito.AsyncEx.Coordination": "5.1.2",
+            "System.ComponentModel.Annotations": "5.0.0",
+            "System.Configuration.ConfigurationManager": "9.0.18",
+            "System.Linq.Dynamic.Core": "1.7.3",
+            "System.Runtime.Serialization.Formatters": "9.0.18",
+            "System.Xml.XPath.XmlDocument": "4.7.0",
+            "TimeZoneConverter": "7.2.0"
+          },
+          "expectedVersion": "10.5.3-webhook.20261202.1",
+          "historicalPrunedDependencies": {
+            "Microsoft.Extensions.Caching.Memory": {
+              "declaredVersion": "10.0.15",
+              "prunedRange": "(,10.0.32767]"
+            },
+            "Microsoft.Extensions.Options": {
+              "declaredVersion": "10.0.15",
+              "prunedRange": "(,10.0.32767]"
+            }
+          },
+          "kind": "source-backport",
+          "publicAssetSha256": "7219bacdd532dece0e64b5937bcac36a8e28d58f70620794364791b3612454c4",
+          "publicDependencies": {
+            "Castle.Core": "5.2.1",
+            "Castle.Core.AsyncInterceptor": "2.1.0",
+            "Castle.LoggingFacility": "6.0.0",
+            "JetBrains.Annotations": "2026.2.0",
+            "Newtonsoft.Json": "13.0.4",
+            "Nito.AsyncEx.Context": "5.1.2",
+            "Nito.AsyncEx.Coordination": "5.1.2",
+            "System.ComponentModel.Annotations": "5.0.0",
+            "System.Configuration.ConfigurationManager": "9.0.18",
+            "System.Linq.Dynamic.Core": "1.7.3",
+            "System.Runtime.Serialization.Formatters": "9.0.18",
+            "System.Xml.XPath.XmlDocument": "4.7.0",
+            "TimeZoneConverter": "7.2.0"
+          },
+          "publicVersion": "10.5.1",
+          "selectedAssets": {
+            "compile": [
+              "lib/net10.0/Abp.dll"
+            ],
+            "runtime": [
+              "lib/net10.0/Abp.dll"
+            ]
+          },
+          "selectedGroup": "net10.0"
+        },
+        "Du.Abp.AspNetCore": {
+          "expectedDependencies": {
+            "Castle.LoggingFacility.MsLogging": "3.1.0",
+            "Castle.Windsor.MsDependencyInjection": "4.1.0",
+            "Du.Abp.Web.Common": "10.5.1",
+            "Microsoft.AspNetCore.Mvc.NewtonsoftJson": "10.0.15",
+            "Microsoft.AspNetCore.Mvc.Razor.RuntimeCompilation": "10.0.15"
+          },
+          "expectedVersion": "10.5.3-webhook.20261202.1",
+          "historicalPrunedDependencies": {},
+          "kind": "source-backport",
+          "publicAssetSha256": "17780eff479cda99acabe950b2b06a7338bd7242d6fca62712da67c25f3456be",
+          "publicDependencies": {
+            "Castle.LoggingFacility.MsLogging": "3.1.0",
+            "Castle.Windsor.MsDependencyInjection": "4.1.0",
+            "Du.Abp.Web.Common": "10.5.1",
+            "Microsoft.AspNetCore.Mvc.NewtonsoftJson": "10.0.15",
+            "Microsoft.AspNetCore.Mvc.Razor.RuntimeCompilation": "10.0.15"
+          },
+          "publicVersion": "10.5.2",
+          "selectedAssets": {
+            "compile": [
+              "lib/net10.0/Abp.AspNetCore.dll"
+            ],
+            "runtime": [
+              "lib/net10.0/Abp.AspNetCore.dll"
+            ]
+          },
+          "selectedGroup": "net10.0"
+        },
+        "Du.Abp.AspNetCore.SignalR": {
+          "expectedDependencies": {
+            "Du.Abp": "[10.5.3-webhook.20261202.1]"
+          },
+          "expectedVersion": "10.5.3-webhook.20261202.1",
+          "historicalPrunedDependencies": {},
+          "kind": "dependency-only",
+          "publicAssetSha256": "150176e872fe421dd97c053fa4c397c34309e6610be8e8d376e756fdf52af5f8",
+          "publicDependencies": {
+            "Du.Abp": "[10.5.1]"
+          },
+          "publicVersion": "10.5.1",
+          "selectedAssets": {
+            "compile": [
+              "lib/net9.0/Abp.AspNetCore.SignalR.dll"
+            ],
+            "runtime": [
+              "lib/net9.0/Abp.AspNetCore.SignalR.dll"
+            ]
+          },
+          "selectedGroup": "net9.0"
+        },
+        "Du.Abp.AutoMapper": {
+          "expectedDependencies": {
+            "Du.Abp": "[10.5.3-webhook.20261202.1]",
+            "Du.AutoMapper": "[14.0.1]",
+            "Du.AutoMapper.Collection": "[11.0.1]"
+          },
+          "expectedVersion": "10.5.3-webhook.20261202.1",
+          "historicalPrunedDependencies": {},
+          "kind": "dependency-only",
+          "publicAssetSha256": "82bb376e405ba42dbbe2bd7caab4590691a0374bb4e0772797cbf3e24cb95137",
+          "publicDependencies": {
+            "Du.Abp": "[10.5.1]",
+            "Du.AutoMapper": "[14.0.1]",
+            "Du.AutoMapper.Collection": "[11.0.1]"
+          },
+          "publicVersion": "10.5.2",
+          "selectedAssets": {
+            "compile": [
+              "lib/net9.0/Abp.AutoMapper.dll"
+            ],
+            "runtime": [
+              "lib/net9.0/Abp.AutoMapper.dll"
+            ]
+          },
+          "selectedGroup": "net9.0"
+        },
+        "Du.Abp.Castle.Log4Net": {
+          "expectedDependencies": {
+            "Du.Abp": "[10.5.3-webhook.20261202.1]",
+            "log4net": "3.3.2"
+          },
+          "expectedVersion": "10.5.3-webhook.20261202.1",
+          "historicalPrunedDependencies": {},
+          "kind": "dependency-only",
+          "publicAssetSha256": "e45715f76b0bf1f16c52974c0ad1b99a9335dc030285527f1f8db4c7b9bb9f3b",
+          "publicDependencies": {
+            "Du.Abp": "[10.5.1]",
+            "log4net": "3.3.2"
+          },
+          "publicVersion": "10.5.1",
+          "selectedAssets": {
+            "compile": [
+              "lib/net9.0/Abp.Castle.Log4Net.dll"
+            ],
+            "runtime": [
+              "lib/net9.0/Abp.Castle.Log4Net.dll"
+            ]
+          },
+          "selectedGroup": "net9.0"
+        },
+        "Du.Abp.EntityFramework.Common": {
+          "expectedDependencies": {
+            "Du.Abp": "10.5.1"
+          },
+          "expectedVersion": "10.5.1",
+          "historicalPrunedDependencies": {},
+          "kind": "public-carry",
+          "publicAssetSha256": "05d102580d604dc3adc5b8f6ca5d89465d9cb38e8a3639838cbc82f5196a79e8",
+          "publicDependencies": {
+            "Du.Abp": "10.5.1"
+          },
+          "publicVersion": "10.5.1",
+          "selectedAssets": {
+            "compile": [
+              "lib/net10.0/Abp.EntityFramework.Common.dll"
+            ],
+            "runtime": [
+              "lib/net10.0/Abp.EntityFramework.Common.dll"
+            ]
+          },
+          "selectedGroup": "net10.0"
+        },
+        "Du.Abp.EntityFrameworkCore": {
+          "expectedDependencies": {
+            "Du.Abp.EntityFramework.Common": "10.5.1",
+            "Microsoft.EntityFrameworkCore": "10.0.15",
+            "Microsoft.EntityFrameworkCore.Relational": "10.0.15"
+          },
+          "expectedVersion": "10.5.1",
+          "historicalPrunedDependencies": {},
+          "kind": "public-carry",
+          "publicAssetSha256": "30ac025205e10c2127be5cb9c48f9de0d7a7dc136a8854ff3019e3b2bc987e8e",
+          "publicDependencies": {
+            "Du.Abp.EntityFramework.Common": "10.5.1",
+            "Microsoft.EntityFrameworkCore": "10.0.15",
+            "Microsoft.EntityFrameworkCore.Relational": "10.0.15"
+          },
+          "publicVersion": "10.5.1",
+          "selectedAssets": {
+            "compile": [
+              "lib/net10.0/Abp.EntityFrameworkCore.dll"
+            ],
+            "runtime": [
+              "lib/net10.0/Abp.EntityFrameworkCore.dll"
+            ]
+          },
+          "selectedGroup": "net10.0"
+        },
+        "Du.Abp.Web.Common": {
+          "expectedDependencies": {
+            "Du.Abp": "10.5.1",
+            "NUglify": "1.22.0"
+          },
+          "expectedVersion": "10.5.1",
+          "historicalPrunedDependencies": {},
+          "kind": "public-carry",
+          "publicAssetSha256": "65f7441d334cf41d9b099b08ced789ff1b099cab5669b74adc414588d3f35f28",
+          "publicDependencies": {
+            "Du.Abp": "10.5.1",
+            "NUglify": "1.22.0"
+          },
+          "publicVersion": "10.5.1",
+          "selectedAssets": {
+            "compile": [
+              "lib/net10.0/Abp.Web.Common.dll"
+            ],
+            "runtime": [
+              "lib/net10.0/Abp.Web.Common.dll"
+            ]
+          },
+          "selectedGroup": "net10.0"
+        },
+        "Du.Abp.Zero.Common": {
+          "expectedDependencies": {
+            "Du.Abp": "[10.5.3-webhook.20261202.1]"
+          },
+          "expectedVersion": "10.5.3-webhook.20261202.1",
+          "historicalPrunedDependencies": {},
+          "kind": "dependency-only",
+          "publicAssetSha256": "68d0c8fb1a0eed7dbd1a35654725c1c6ee310f4315d7123451ebb76ee416be7d",
+          "publicDependencies": {
+            "Du.Abp": "[10.5.1]"
+          },
+          "publicVersion": "10.5.1",
+          "selectedAssets": {
+            "compile": [
+              "lib/net9.0/Abp.Zero.Common.dll"
+            ],
+            "runtime": [
+              "lib/net9.0/Abp.Zero.Common.dll"
+            ]
+          },
+          "selectedGroup": "net9.0"
+        },
+        "Du.Abp.ZeroCore": {
+          "expectedDependencies": {
+            "Du.Abp.Zero.Common": "[10.5.3-webhook.20261202.1]"
+          },
+          "expectedVersion": "10.5.3-webhook.20261202.1",
+          "historicalPrunedDependencies": {},
+          "kind": "dependency-only",
+          "publicAssetSha256": "3d566e1141c213caf43e5e059fcb82c3c2edc33eefb876102a4e9e17b6271cc2",
+          "publicDependencies": {
+            "Du.Abp.Zero.Common": "[10.5.1]"
+          },
+          "publicVersion": "10.5.1",
+          "selectedAssets": {
+            "compile": [
+              "lib/net9.0/Abp.ZeroCore.dll"
+            ],
+            "runtime": [
+              "lib/net9.0/Abp.ZeroCore.dll"
+            ]
+          },
+          "selectedGroup": "net9.0"
+        },
+        "Du.Abp.ZeroCore.EntityFrameworkCore": {
+          "expectedDependencies": {
+            "Du.Abp.EntityFrameworkCore": "[10.5.1]",
+            "Du.Abp.ZeroCore": "[10.5.3-webhook.20261202.1]"
+          },
+          "expectedVersion": "10.5.3-webhook.20261202.1",
+          "historicalPrunedDependencies": {},
+          "kind": "dependency-only",
+          "publicAssetSha256": "785e5ba89a523783b05df48d76ce7dd47cab2453a8c23ef016e1f558f4f36c35",
+          "publicDependencies": {
+            "Du.Abp.EntityFrameworkCore": "[10.5.1]",
+            "Du.Abp.ZeroCore": "[10.5.1]"
+          },
+          "publicVersion": "10.5.1",
+          "selectedAssets": {
+            "compile": [
+              "lib/net9.0/Abp.ZeroCore.EntityFrameworkCore.dll"
+            ],
+            "runtime": [
+              "lib/net9.0/Abp.ZeroCore.EntityFrameworkCore.dll"
+            ]
+          },
+          "selectedGroup": "net9.0"
+        },
+        "Du.AutoMapper": {
+          "expectedDependencies": {},
+          "expectedVersion": "14.0.1",
+          "historicalPrunedDependencies": {
+            "Microsoft.Extensions.Options": {
+              "declaredVersion": "8.0.0",
+              "prunedRange": "(,10.0.32767]"
+            }
+          },
+          "kind": "public-carry",
+          "publicAssetSha256": "1d752c32c70cff281afc3bee951abdf763b0910ba74be6a4772854149fe75bd0",
+          "publicDependencies": {},
+          "publicVersion": "14.0.1",
+          "selectedAssets": {
+            "compile": [
+              "lib/net8.0/AutoMapper.dll"
+            ],
+            "runtime": [
+              "lib/net8.0/AutoMapper.dll"
+            ]
+          },
+          "selectedGroup": "net8.0"
+        },
+        "Du.AutoMapper.Collection": {
+          "expectedDependencies": {
+            "Du.AutoMapper": "[14.0.1]"
+          },
+          "expectedVersion": "11.0.1",
+          "historicalPrunedDependencies": {},
+          "kind": "public-carry",
+          "publicAssetSha256": "0d942343005bb358f381fb9d09543a04d66affd7a90029cb4a8ef33ad457ca2e",
+          "publicDependencies": {
+            "Du.AutoMapper": "[14.0.1]"
+          },
+          "publicVersion": "11.0.1",
+          "selectedAssets": {
+            "compile": [
+              "lib/net8.0/AutoMapper.Collection.dll"
+            ],
+            "runtime": [
+              "lib/net8.0/AutoMapper.Collection.dll"
+            ]
+          },
+          "selectedGroup": "net8.0"
+        }
+      },
+      "previousReleaseOriginalGraphSha256": "7f6a2423465beca5de2fe2176509c0c04d245e49fc18ba42a238184e3dc22a54",
+      "publicAssetReceiptSha256": "b6d845ed0ab92078a4be376fe54b59bf53e3a48ceb4206db3c716e0121f517c0",
+      "publicBuildReportSha256": "92156e8ccb7d7ef87442f00e7c3fc1027563bfa781754bece961f1caadd5e08c",
+      "publicEvidenceKind": "publisher-original",
+      "publicGraphSha256": "4a0b59b8e8341734fe94e0511b38c6c2ac5b41c4d5af04218af27caed1d2419b",
+      "publicPackageCount": 94,
+      "publicPackageVersionChangesSinceV10_5_2": {
+        "Du.Abp.AspNetCore": [
+          "10.5.1",
+          "10.5.2"
+        ]
+      },
+      "reverseExactClosure": {
+        "rounds": [
+          [
+            {
+              "dependency": "Du.Abp",
+              "package": "Du.Abp.AspNetCore.SignalR",
+              "publicRange": "[10.5.1]"
+            },
+            {
+              "dependency": "Du.Abp",
+              "package": "Du.Abp.AutoMapper",
+              "publicRange": "[10.5.1]"
+            },
+            {
+              "dependency": "Du.Abp",
+              "package": "Du.Abp.Castle.Log4Net",
+              "publicRange": "[10.5.1]"
+            },
+            {
+              "dependency": "Du.Abp",
+              "package": "Du.Abp.Zero.Common",
+              "publicRange": "[10.5.1]"
+            }
+          ],
+          [
+            {
+              "dependency": "Du.Abp.Zero.Common",
+              "package": "Du.Abp.ZeroCore",
+              "publicRange": "[10.5.1]"
+            }
+          ],
+          [
+            {
+              "dependency": "Du.Abp.ZeroCore",
+              "package": "Du.Abp.ZeroCore.EntityFrameworkCore",
+              "publicRange": "[10.5.1]"
+            }
+          ]
+        ],
+        "seeds": [
+          "Du.Abp",
+          "Du.Abp.AspNetCore"
+        ]
+      },
+      "rid": "osx-arm64",
+      "templateReferences": {
+        "Core": {
+          "expectedIsolatedPackageReferences": {
+            "Du.Abp.AutoMapper": "[10.5.3-webhook.20261202.1]",
+            "Du.Abp.ZeroCore.EntityFrameworkCore": "[10.5.3-webhook.20261202.1]"
+          },
+          "fixedTemplatePackageReferences": {
+            "Abp.AutoMapper": "10.2.0",
+            "Abp.ZeroCore.EntityFrameworkCore": "10.2.0"
+          },
+          "project": "aspnet-core/src/AbpCompanyName.AbpProjectName.Core/AbpCompanyName.AbpProjectName.Core.csproj",
+          "projectReferences": [],
+          "publicIsolatedPackageReferences": {
+            "Du.Abp.AutoMapper": "[10.5.2, 10.5.2]",
+            "Du.Abp.ZeroCore.EntityFrameworkCore": "[10.5.1, 10.5.1]"
+          },
+          "publicProjectGraphSha256": "5ff8d6ed9303c50f0578c4bb123827ff103ee249b35d2c0291d0333e1eac25db"
+        },
+        "Web.Core": {
+          "expectedIsolatedPackageReferences": {
+            "Du.Abp.AspNetCore": "[10.5.3-webhook.20261202.1]",
+            "Du.Abp.AspNetCore.SignalR": "[10.5.3-webhook.20261202.1]",
+            "Du.Abp.ZeroCore": "[10.5.3-webhook.20261202.1]"
+          },
+          "fixedTemplatePackageReferences": {
+            "Abp.AspNetCore": "10.2.0",
+            "Abp.AspNetCore.SignalR": "10.2.0",
+            "Abp.ZeroCore": "10.2.0"
+          },
+          "project": "aspnet-core/src/AbpCompanyName.AbpProjectName.Web.Core/AbpCompanyName.AbpProjectName.Web.Core.csproj",
+          "projectReferences": [
+            "Application",
+            "EntityFrameworkCore"
+          ],
+          "publicIsolatedPackageReferences": {
+            "Du.Abp.AspNetCore": "[10.5.2, 10.5.2]",
+            "Du.Abp.AspNetCore.SignalR": "[10.5.1, 10.5.1]",
+            "Du.Abp.ZeroCore": "[10.5.1, 10.5.1]"
+          },
+          "publicProjectGraphSha256": "320a2b8d5740fe84dc33897541d76a95de981c59507b11cb5121ff0a905ee8af"
+        },
+        "Web.Host": {
+          "expectedIsolatedPackageReferences": {
+            "Du.Abp.Castle.Log4Net": "[10.5.3-webhook.20261202.1]"
+          },
+          "fixedTemplatePackageReferences": {
+            "Abp.Castle.Log4Net": "10.2.0"
+          },
+          "project": "aspnet-core/src/AbpCompanyName.AbpProjectName.Web.Host/AbpCompanyName.AbpProjectName.Web.Host.csproj",
+          "projectReferences": [
+            "Web.Core"
+          ],
+          "publicIsolatedPackageReferences": {
+            "Du.Abp.Castle.Log4Net": "[10.5.1, 10.5.1]"
+          },
+          "publicProjectGraphSha256": "4a0b59b8e8341734fe94e0511b38c6c2ac5b41c4d5af04218af27caed1d2419b"
+        }
+      },
+      "tfm": "net10.0"
+    },
+    "net9.0-Migrator": {
+      "entry": "Migrator",
+      "expectedAbsentWebPackages": [
+        "Du.Abp.AspNetCore",
+        "Du.Abp.AspNetCore.SignalR",
+        "Du.Abp.Web.Common"
+      ],
+      "expectedCandidateCount": 6,
+      "expectedPublicCarryCount": 4,
+      "historicalSdk": "10.0.404",
+      "packages": {
+        "Du.Abp": {
+          "expectedDependencies": {
+            "Castle.Core": "5.2.1",
+            "Castle.Core.AsyncInterceptor": "2.1.0",
+            "Castle.LoggingFacility": "6.0.0",
+            "JetBrains.Annotations": "2026.2.0",
+            "Microsoft.Extensions.Caching.Memory": "9.0.18",
+            "Microsoft.Extensions.Options": "9.0.18",
+            "Newtonsoft.Json": "13.0.4",
+            "Nito.AsyncEx.Context": "5.1.2",
+            "Nito.AsyncEx.Coordination": "5.1.2",
+            "System.Configuration.ConfigurationManager": "9.0.18",
+            "System.Linq.Dynamic.Core": "1.7.3",
+            "System.Runtime.Serialization.Formatters": "9.0.18",
+            "System.Xml.XPath.XmlDocument": "4.7.0",
+            "TimeZoneConverter": "7.2.0"
+          },
+          "expectedVersion": "10.5.3-webhook.20261202.1",
+          "historicalPrunedDependencies": {},
+          "kind": "source-backport",
+          "publicAssetSha256": "919c76c714a88c7f5ae3bbc4423e341e5068a39cbe5e3c4020e40429d8e69abb",
+          "publicDependencies": {
+            "Castle.Core": "5.2.1",
+            "Castle.Core.AsyncInterceptor": "2.1.0",
+            "Castle.LoggingFacility": "6.0.0",
+            "JetBrains.Annotations": "2026.2.0",
+            "Microsoft.Extensions.Caching.Memory": "9.0.18",
+            "Microsoft.Extensions.Options": "9.0.18",
+            "Newtonsoft.Json": "13.0.4",
+            "Nito.AsyncEx.Context": "5.1.2",
+            "Nito.AsyncEx.Coordination": "5.1.2",
+            "System.Configuration.ConfigurationManager": "9.0.18",
+            "System.Linq.Dynamic.Core": "1.7.3",
+            "System.Runtime.Serialization.Formatters": "9.0.18",
+            "System.Xml.XPath.XmlDocument": "4.7.0",
+            "TimeZoneConverter": "7.2.0"
+          },
+          "publicVersion": "10.5.1",
+          "selectedAssets": {
+            "compile": [
+              "lib/net9.0/Abp.dll"
+            ],
+            "runtime": [
+              "lib/net9.0/Abp.dll"
+            ]
+          },
+          "selectedGroup": "net9.0"
+        },
+        "Du.Abp.AutoMapper": {
+          "expectedDependencies": {
+            "Du.Abp": "[10.5.3-webhook.20261202.1]",
+            "Du.AutoMapper": "[14.0.1]",
+            "Du.AutoMapper.Collection": "[11.0.1]"
+          },
+          "expectedVersion": "10.5.3-webhook.20261202.1",
+          "historicalPrunedDependencies": {},
+          "kind": "dependency-only",
+          "publicAssetSha256": "82bb376e405ba42dbbe2bd7caab4590691a0374bb4e0772797cbf3e24cb95137",
+          "publicDependencies": {
+            "Du.Abp": "[10.5.1]",
+            "Du.AutoMapper": "[14.0.1]",
+            "Du.AutoMapper.Collection": "[11.0.1]"
+          },
+          "publicVersion": "10.5.2",
+          "selectedAssets": {
+            "compile": [
+              "lib/net9.0/Abp.AutoMapper.dll"
+            ],
+            "runtime": [
+              "lib/net9.0/Abp.AutoMapper.dll"
+            ]
+          },
+          "selectedGroup": "net9.0"
+        },
+        "Du.Abp.Castle.Log4Net": {
+          "expectedDependencies": {
+            "Du.Abp": "[10.5.3-webhook.20261202.1]",
+            "log4net": "3.3.2"
+          },
+          "expectedVersion": "10.5.3-webhook.20261202.1",
+          "historicalPrunedDependencies": {},
+          "kind": "dependency-only",
+          "publicAssetSha256": "e45715f76b0bf1f16c52974c0ad1b99a9335dc030285527f1f8db4c7b9bb9f3b",
+          "publicDependencies": {
+            "Du.Abp": "[10.5.1]",
+            "log4net": "3.3.2"
+          },
+          "publicVersion": "10.5.1",
+          "selectedAssets": {
+            "compile": [
+              "lib/net9.0/Abp.Castle.Log4Net.dll"
+            ],
+            "runtime": [
+              "lib/net9.0/Abp.Castle.Log4Net.dll"
+            ]
+          },
+          "selectedGroup": "net9.0"
+        },
+        "Du.Abp.EntityFramework.Common": {
+          "expectedDependencies": {
+            "Du.Abp": "10.5.1"
+          },
+          "expectedVersion": "10.5.1",
+          "historicalPrunedDependencies": {},
+          "kind": "public-carry",
+          "publicAssetSha256": "d1051357ff09fced83fe01ebe123f9daf55c49a53d84cdfca126998bc763e01f",
+          "publicDependencies": {
+            "Du.Abp": "10.5.1"
+          },
+          "publicVersion": "10.5.1",
+          "selectedAssets": {
+            "compile": [
+              "lib/net9.0/Abp.EntityFramework.Common.dll"
+            ],
+            "runtime": [
+              "lib/net9.0/Abp.EntityFramework.Common.dll"
+            ]
+          },
+          "selectedGroup": "net9.0"
+        },
+        "Du.Abp.EntityFrameworkCore": {
+          "expectedDependencies": {
+            "Du.Abp.EntityFramework.Common": "10.5.1",
+            "Microsoft.EntityFrameworkCore": "9.0.18",
+            "Microsoft.EntityFrameworkCore.Relational": "9.0.18"
+          },
+          "expectedVersion": "10.5.1",
+          "historicalPrunedDependencies": {},
+          "kind": "public-carry",
+          "publicAssetSha256": "7c6d1568b19573d9bbcda90f66245cfff0e71795abdecbf3d868a0a48fcc7dcd",
+          "publicDependencies": {
+            "Du.Abp.EntityFramework.Common": "10.5.1",
+            "Microsoft.EntityFrameworkCore": "9.0.18",
+            "Microsoft.EntityFrameworkCore.Relational": "9.0.18"
+          },
+          "publicVersion": "10.5.1",
+          "selectedAssets": {
+            "compile": [
+              "lib/net9.0/Abp.EntityFrameworkCore.dll"
+            ],
+            "runtime": [
+              "lib/net9.0/Abp.EntityFrameworkCore.dll"
+            ]
+          },
+          "selectedGroup": "net9.0"
+        },
+        "Du.Abp.Zero.Common": {
+          "expectedDependencies": {
+            "Du.Abp": "[10.5.3-webhook.20261202.1]"
+          },
+          "expectedVersion": "10.5.3-webhook.20261202.1",
+          "historicalPrunedDependencies": {},
+          "kind": "dependency-only",
+          "publicAssetSha256": "68d0c8fb1a0eed7dbd1a35654725c1c6ee310f4315d7123451ebb76ee416be7d",
+          "publicDependencies": {
+            "Du.Abp": "[10.5.1]"
+          },
+          "publicVersion": "10.5.1",
+          "selectedAssets": {
+            "compile": [
+              "lib/net9.0/Abp.Zero.Common.dll"
+            ],
+            "runtime": [
+              "lib/net9.0/Abp.Zero.Common.dll"
+            ]
+          },
+          "selectedGroup": "net9.0"
+        },
+        "Du.Abp.ZeroCore": {
+          "expectedDependencies": {
+            "Du.Abp.Zero.Common": "[10.5.3-webhook.20261202.1]"
+          },
+          "expectedVersion": "10.5.3-webhook.20261202.1",
+          "historicalPrunedDependencies": {},
+          "kind": "dependency-only",
+          "publicAssetSha256": "3d566e1141c213caf43e5e059fcb82c3c2edc33eefb876102a4e9e17b6271cc2",
+          "publicDependencies": {
+            "Du.Abp.Zero.Common": "[10.5.1]"
+          },
+          "publicVersion": "10.5.1",
+          "selectedAssets": {
+            "compile": [
+              "lib/net9.0/Abp.ZeroCore.dll"
+            ],
+            "runtime": [
+              "lib/net9.0/Abp.ZeroCore.dll"
+            ]
+          },
+          "selectedGroup": "net9.0"
+        },
+        "Du.Abp.ZeroCore.EntityFrameworkCore": {
+          "expectedDependencies": {
+            "Du.Abp.EntityFrameworkCore": "[10.5.1]",
+            "Du.Abp.ZeroCore": "[10.5.3-webhook.20261202.1]"
+          },
+          "expectedVersion": "10.5.3-webhook.20261202.1",
+          "historicalPrunedDependencies": {},
+          "kind": "dependency-only",
+          "publicAssetSha256": "785e5ba89a523783b05df48d76ce7dd47cab2453a8c23ef016e1f558f4f36c35",
+          "publicDependencies": {
+            "Du.Abp.EntityFrameworkCore": "[10.5.1]",
+            "Du.Abp.ZeroCore": "[10.5.1]"
+          },
+          "publicVersion": "10.5.1",
+          "selectedAssets": {
+            "compile": [
+              "lib/net9.0/Abp.ZeroCore.EntityFrameworkCore.dll"
+            ],
+            "runtime": [
+              "lib/net9.0/Abp.ZeroCore.EntityFrameworkCore.dll"
+            ]
+          },
+          "selectedGroup": "net9.0"
+        },
+        "Du.AutoMapper": {
+          "expectedDependencies": {
+            "Microsoft.Extensions.Options": "8.0.0"
+          },
+          "expectedVersion": "14.0.1",
+          "historicalPrunedDependencies": {},
+          "kind": "public-carry",
+          "publicAssetSha256": "1d752c32c70cff281afc3bee951abdf763b0910ba74be6a4772854149fe75bd0",
+          "publicDependencies": {
+            "Microsoft.Extensions.Options": "8.0.0"
+          },
+          "publicVersion": "14.0.1",
+          "selectedAssets": {
+            "compile": [
+              "lib/net8.0/AutoMapper.dll"
+            ],
+            "runtime": [
+              "lib/net8.0/AutoMapper.dll"
+            ]
+          },
+          "selectedGroup": "net8.0"
+        },
+        "Du.AutoMapper.Collection": {
+          "expectedDependencies": {
+            "Du.AutoMapper": "[14.0.1]"
+          },
+          "expectedVersion": "11.0.1",
+          "historicalPrunedDependencies": {},
+          "kind": "public-carry",
+          "publicAssetSha256": "0d942343005bb358f381fb9d09543a04d66affd7a90029cb4a8ef33ad457ca2e",
+          "publicDependencies": {
+            "Du.AutoMapper": "[14.0.1]"
+          },
+          "publicVersion": "11.0.1",
+          "selectedAssets": {
+            "compile": [
+              "lib/net8.0/AutoMapper.Collection.dll"
+            ],
+            "runtime": [
+              "lib/net8.0/AutoMapper.Collection.dll"
+            ]
+          },
+          "selectedGroup": "net8.0"
+        }
+      },
+      "previousReleaseOriginalGraphSha256": "2c755b7c853bdcc8079b54e1f3c69075f3509a71aafe1db1f243ca159f0abafb",
+      "publicAssetReceiptSha256": "7d99abfeda1b8c9adf385312bae038d7d8db18a5d029fa8c1f01405f04763553",
+      "publicBuildReportSha256": "432d190c8d79e8f41410c83ed1e9e78e1b7b17f1b857606bffd3113f7eea6cfc",
+      "publicEvidenceKind": "publisher-original",
+      "publicGraphSha256": "e529bbd9f9b2b0af7985021280ea12c131d5334f235fba7a9998adde87220611",
+      "publicPackageCount": 81,
+      "publicPackageVersionChangesSinceV10_5_2": {},
+      "reverseExactClosure": {
+        "rounds": [
+          [
+            {
+              "dependency": "Du.Abp",
+              "package": "Du.Abp.AutoMapper",
+              "publicRange": "[10.5.1]"
+            },
+            {
+              "dependency": "Du.Abp",
+              "package": "Du.Abp.Castle.Log4Net",
+              "publicRange": "[10.5.1]"
+            },
+            {
+              "dependency": "Du.Abp",
+              "package": "Du.Abp.Zero.Common",
+              "publicRange": "[10.5.1]"
+            }
+          ],
+          [
+            {
+              "dependency": "Du.Abp.Zero.Common",
+              "package": "Du.Abp.ZeroCore",
+              "publicRange": "[10.5.1]"
+            }
+          ],
+          [
+            {
+              "dependency": "Du.Abp.ZeroCore",
+              "package": "Du.Abp.ZeroCore.EntityFrameworkCore",
+              "publicRange": "[10.5.1]"
+            }
+          ]
+        ],
+        "seeds": [
+          "Du.Abp"
+        ]
+      },
+      "rid": "osx-arm64",
+      "templateReferences": {
+        "Core": {
+          "expectedIsolatedPackageReferences": {
+            "Du.Abp.AutoMapper": "[10.5.3-webhook.20261202.1]",
+            "Du.Abp.ZeroCore.EntityFrameworkCore": "[10.5.3-webhook.20261202.1]"
+          },
+          "fixedTemplatePackageReferences": {
+            "Abp.AutoMapper": "10.2.0",
+            "Abp.ZeroCore.EntityFrameworkCore": "10.2.0"
+          },
+          "project": "aspnet-core/src/AbpCompanyName.AbpProjectName.Core/AbpCompanyName.AbpProjectName.Core.csproj",
+          "projectReferences": [],
+          "publicIsolatedPackageReferences": {
+            "Du.Abp.AutoMapper": "[10.5.2, 10.5.2]",
+            "Du.Abp.ZeroCore.EntityFrameworkCore": "[10.5.1, 10.5.1]"
+          },
+          "publicProjectGraphSha256": "71cf2ce440372a0fe2263cad30f64d720e4e61573b01633919e6bed05884548d"
+        },
+        "Migrator": {
+          "expectedIsolatedPackageReferences": {
+            "Du.Abp.Castle.Log4Net": "[10.5.3-webhook.20261202.1]"
+          },
+          "fixedTemplatePackageReferences": {
+            "Abp.Castle.Log4Net": "10.2.0"
+          },
+          "project": "aspnet-core/src/AbpCompanyName.AbpProjectName.Migrator/AbpCompanyName.AbpProjectName.Migrator.csproj",
+          "projectReferences": [
+            "Core",
+            "EntityFrameworkCore"
+          ],
+          "publicIsolatedPackageReferences": {
+            "Du.Abp.Castle.Log4Net": "[10.5.1, 10.5.1]"
+          },
+          "publicProjectGraphSha256": "e529bbd9f9b2b0af7985021280ea12c131d5334f235fba7a9998adde87220611"
+        }
+      },
+      "tfm": "net9.0"
+    },
+    "net9.0-Web.Host": {
+      "entry": "Web.Host",
+      "expectedAbsentWebPackages": [],
+      "expectedCandidateCount": 8,
+      "expectedPublicCarryCount": 5,
+      "historicalSdk": "10.0.404",
+      "packages": {
+        "Du.Abp": {
+          "expectedDependencies": {
+            "Castle.Core": "5.2.1",
+            "Castle.Core.AsyncInterceptor": "2.1.0",
+            "Castle.LoggingFacility": "6.0.0",
+            "JetBrains.Annotations": "2026.2.0",
+            "Microsoft.Extensions.Caching.Memory": "9.0.18",
+            "Microsoft.Extensions.Options": "9.0.18",
+            "Newtonsoft.Json": "13.0.4",
+            "Nito.AsyncEx.Context": "5.1.2",
+            "Nito.AsyncEx.Coordination": "5.1.2",
+            "System.Configuration.ConfigurationManager": "9.0.18",
+            "System.Linq.Dynamic.Core": "1.7.3",
+            "System.Runtime.Serialization.Formatters": "9.0.18",
+            "System.Xml.XPath.XmlDocument": "4.7.0",
+            "TimeZoneConverter": "7.2.0"
+          },
+          "expectedVersion": "10.5.3-webhook.20261202.1",
+          "historicalPrunedDependencies": {},
+          "kind": "source-backport",
+          "publicAssetSha256": "919c76c714a88c7f5ae3bbc4423e341e5068a39cbe5e3c4020e40429d8e69abb",
+          "publicDependencies": {
+            "Castle.Core": "5.2.1",
+            "Castle.Core.AsyncInterceptor": "2.1.0",
+            "Castle.LoggingFacility": "6.0.0",
+            "JetBrains.Annotations": "2026.2.0",
+            "Microsoft.Extensions.Caching.Memory": "9.0.18",
+            "Microsoft.Extensions.Options": "9.0.18",
+            "Newtonsoft.Json": "13.0.4",
+            "Nito.AsyncEx.Context": "5.1.2",
+            "Nito.AsyncEx.Coordination": "5.1.2",
+            "System.Configuration.ConfigurationManager": "9.0.18",
+            "System.Linq.Dynamic.Core": "1.7.3",
+            "System.Runtime.Serialization.Formatters": "9.0.18",
+            "System.Xml.XPath.XmlDocument": "4.7.0",
+            "TimeZoneConverter": "7.2.0"
+          },
+          "publicVersion": "10.5.1",
+          "selectedAssets": {
+            "compile": [
+              "lib/net9.0/Abp.dll"
+            ],
+            "runtime": [
+              "lib/net9.0/Abp.dll"
+            ]
+          },
+          "selectedGroup": "net9.0"
+        },
+        "Du.Abp.AspNetCore": {
+          "expectedDependencies": {
+            "Castle.LoggingFacility.MsLogging": "3.1.0",
+            "Castle.Windsor.MsDependencyInjection": "4.1.0",
+            "Du.Abp.Web.Common": "10.5.1",
+            "Microsoft.AspNetCore.Mvc.NewtonsoftJson": "9.0.18",
+            "Microsoft.AspNetCore.Mvc.Razor.RuntimeCompilation": "9.0.18"
+          },
+          "expectedVersion": "10.5.3-webhook.20261202.1",
+          "historicalPrunedDependencies": {},
+          "kind": "source-backport",
+          "publicAssetSha256": "b30b89ed8802d539bc414acf3353e8872c632c1c7c4e2ac054137a41648f1622",
+          "publicDependencies": {
+            "Castle.LoggingFacility.MsLogging": "3.1.0",
+            "Castle.Windsor.MsDependencyInjection": "4.1.0",
+            "Du.Abp.Web.Common": "10.5.1",
+            "Microsoft.AspNetCore.Mvc.NewtonsoftJson": "9.0.18",
+            "Microsoft.AspNetCore.Mvc.Razor.RuntimeCompilation": "9.0.18"
+          },
+          "publicVersion": "10.5.2",
+          "selectedAssets": {
+            "compile": [
+              "lib/net9.0/Abp.AspNetCore.dll"
+            ],
+            "runtime": [
+              "lib/net9.0/Abp.AspNetCore.dll"
+            ]
+          },
+          "selectedGroup": "net9.0"
+        },
+        "Du.Abp.AspNetCore.SignalR": {
+          "expectedDependencies": {
+            "Du.Abp": "[10.5.3-webhook.20261202.1]"
+          },
+          "expectedVersion": "10.5.3-webhook.20261202.1",
+          "historicalPrunedDependencies": {},
+          "kind": "dependency-only",
+          "publicAssetSha256": "150176e872fe421dd97c053fa4c397c34309e6610be8e8d376e756fdf52af5f8",
+          "publicDependencies": {
+            "Du.Abp": "[10.5.1]"
+          },
+          "publicVersion": "10.5.1",
+          "selectedAssets": {
+            "compile": [
+              "lib/net9.0/Abp.AspNetCore.SignalR.dll"
+            ],
+            "runtime": [
+              "lib/net9.0/Abp.AspNetCore.SignalR.dll"
+            ]
+          },
+          "selectedGroup": "net9.0"
+        },
+        "Du.Abp.AutoMapper": {
+          "expectedDependencies": {
+            "Du.Abp": "[10.5.3-webhook.20261202.1]",
+            "Du.AutoMapper": "[14.0.1]",
+            "Du.AutoMapper.Collection": "[11.0.1]"
+          },
+          "expectedVersion": "10.5.3-webhook.20261202.1",
+          "historicalPrunedDependencies": {},
+          "kind": "dependency-only",
+          "publicAssetSha256": "82bb376e405ba42dbbe2bd7caab4590691a0374bb4e0772797cbf3e24cb95137",
+          "publicDependencies": {
+            "Du.Abp": "[10.5.1]",
+            "Du.AutoMapper": "[14.0.1]",
+            "Du.AutoMapper.Collection": "[11.0.1]"
+          },
+          "publicVersion": "10.5.2",
+          "selectedAssets": {
+            "compile": [
+              "lib/net9.0/Abp.AutoMapper.dll"
+            ],
+            "runtime": [
+              "lib/net9.0/Abp.AutoMapper.dll"
+            ]
+          },
+          "selectedGroup": "net9.0"
+        },
+        "Du.Abp.Castle.Log4Net": {
+          "expectedDependencies": {
+            "Du.Abp": "[10.5.3-webhook.20261202.1]",
+            "log4net": "3.3.2"
+          },
+          "expectedVersion": "10.5.3-webhook.20261202.1",
+          "historicalPrunedDependencies": {},
+          "kind": "dependency-only",
+          "publicAssetSha256": "e45715f76b0bf1f16c52974c0ad1b99a9335dc030285527f1f8db4c7b9bb9f3b",
+          "publicDependencies": {
+            "Du.Abp": "[10.5.1]",
+            "log4net": "3.3.2"
+          },
+          "publicVersion": "10.5.1",
+          "selectedAssets": {
+            "compile": [
+              "lib/net9.0/Abp.Castle.Log4Net.dll"
+            ],
+            "runtime": [
+              "lib/net9.0/Abp.Castle.Log4Net.dll"
+            ]
+          },
+          "selectedGroup": "net9.0"
+        },
+        "Du.Abp.EntityFramework.Common": {
+          "expectedDependencies": {
+            "Du.Abp": "10.5.1"
+          },
+          "expectedVersion": "10.5.1",
+          "historicalPrunedDependencies": {},
+          "kind": "public-carry",
+          "publicAssetSha256": "d1051357ff09fced83fe01ebe123f9daf55c49a53d84cdfca126998bc763e01f",
+          "publicDependencies": {
+            "Du.Abp": "10.5.1"
+          },
+          "publicVersion": "10.5.1",
+          "selectedAssets": {
+            "compile": [
+              "lib/net9.0/Abp.EntityFramework.Common.dll"
+            ],
+            "runtime": [
+              "lib/net9.0/Abp.EntityFramework.Common.dll"
+            ]
+          },
+          "selectedGroup": "net9.0"
+        },
+        "Du.Abp.EntityFrameworkCore": {
+          "expectedDependencies": {
+            "Du.Abp.EntityFramework.Common": "10.5.1",
+            "Microsoft.EntityFrameworkCore": "9.0.18",
+            "Microsoft.EntityFrameworkCore.Relational": "9.0.18"
+          },
+          "expectedVersion": "10.5.1",
+          "historicalPrunedDependencies": {},
+          "kind": "public-carry",
+          "publicAssetSha256": "7c6d1568b19573d9bbcda90f66245cfff0e71795abdecbf3d868a0a48fcc7dcd",
+          "publicDependencies": {
+            "Du.Abp.EntityFramework.Common": "10.5.1",
+            "Microsoft.EntityFrameworkCore": "9.0.18",
+            "Microsoft.EntityFrameworkCore.Relational": "9.0.18"
+          },
+          "publicVersion": "10.5.1",
+          "selectedAssets": {
+            "compile": [
+              "lib/net9.0/Abp.EntityFrameworkCore.dll"
+            ],
+            "runtime": [
+              "lib/net9.0/Abp.EntityFrameworkCore.dll"
+            ]
+          },
+          "selectedGroup": "net9.0"
+        },
+        "Du.Abp.Web.Common": {
+          "expectedDependencies": {
+            "Du.Abp": "10.5.1",
+            "NUglify": "1.22.0"
+          },
+          "expectedVersion": "10.5.1",
+          "historicalPrunedDependencies": {},
+          "kind": "public-carry",
+          "publicAssetSha256": "c342b0f7241b2de1005c0e4066477335a5646982c5c3a3d04943d831011bf4b0",
+          "publicDependencies": {
+            "Du.Abp": "10.5.1",
+            "NUglify": "1.22.0"
+          },
+          "publicVersion": "10.5.1",
+          "selectedAssets": {
+            "compile": [
+              "lib/net9.0/Abp.Web.Common.dll"
+            ],
+            "runtime": [
+              "lib/net9.0/Abp.Web.Common.dll"
+            ]
+          },
+          "selectedGroup": "net9.0"
+        },
+        "Du.Abp.Zero.Common": {
+          "expectedDependencies": {
+            "Du.Abp": "[10.5.3-webhook.20261202.1]"
+          },
+          "expectedVersion": "10.5.3-webhook.20261202.1",
+          "historicalPrunedDependencies": {},
+          "kind": "dependency-only",
+          "publicAssetSha256": "68d0c8fb1a0eed7dbd1a35654725c1c6ee310f4315d7123451ebb76ee416be7d",
+          "publicDependencies": {
+            "Du.Abp": "[10.5.1]"
+          },
+          "publicVersion": "10.5.1",
+          "selectedAssets": {
+            "compile": [
+              "lib/net9.0/Abp.Zero.Common.dll"
+            ],
+            "runtime": [
+              "lib/net9.0/Abp.Zero.Common.dll"
+            ]
+          },
+          "selectedGroup": "net9.0"
+        },
+        "Du.Abp.ZeroCore": {
+          "expectedDependencies": {
+            "Du.Abp.Zero.Common": "[10.5.3-webhook.20261202.1]"
+          },
+          "expectedVersion": "10.5.3-webhook.20261202.1",
+          "historicalPrunedDependencies": {},
+          "kind": "dependency-only",
+          "publicAssetSha256": "3d566e1141c213caf43e5e059fcb82c3c2edc33eefb876102a4e9e17b6271cc2",
+          "publicDependencies": {
+            "Du.Abp.Zero.Common": "[10.5.1]"
+          },
+          "publicVersion": "10.5.1",
+          "selectedAssets": {
+            "compile": [
+              "lib/net9.0/Abp.ZeroCore.dll"
+            ],
+            "runtime": [
+              "lib/net9.0/Abp.ZeroCore.dll"
+            ]
+          },
+          "selectedGroup": "net9.0"
+        },
+        "Du.Abp.ZeroCore.EntityFrameworkCore": {
+          "expectedDependencies": {
+            "Du.Abp.EntityFrameworkCore": "[10.5.1]",
+            "Du.Abp.ZeroCore": "[10.5.3-webhook.20261202.1]"
+          },
+          "expectedVersion": "10.5.3-webhook.20261202.1",
+          "historicalPrunedDependencies": {},
+          "kind": "dependency-only",
+          "publicAssetSha256": "785e5ba89a523783b05df48d76ce7dd47cab2453a8c23ef016e1f558f4f36c35",
+          "publicDependencies": {
+            "Du.Abp.EntityFrameworkCore": "[10.5.1]",
+            "Du.Abp.ZeroCore": "[10.5.1]"
+          },
+          "publicVersion": "10.5.1",
+          "selectedAssets": {
+            "compile": [
+              "lib/net9.0/Abp.ZeroCore.EntityFrameworkCore.dll"
+            ],
+            "runtime": [
+              "lib/net9.0/Abp.ZeroCore.EntityFrameworkCore.dll"
+            ]
+          },
+          "selectedGroup": "net9.0"
+        },
+        "Du.AutoMapper": {
+          "expectedDependencies": {
+            "Microsoft.Extensions.Options": "8.0.0"
+          },
+          "expectedVersion": "14.0.1",
+          "historicalPrunedDependencies": {},
+          "kind": "public-carry",
+          "publicAssetSha256": "1d752c32c70cff281afc3bee951abdf763b0910ba74be6a4772854149fe75bd0",
+          "publicDependencies": {
+            "Microsoft.Extensions.Options": "8.0.0"
+          },
+          "publicVersion": "14.0.1",
+          "selectedAssets": {
+            "compile": [
+              "lib/net8.0/AutoMapper.dll"
+            ],
+            "runtime": [
+              "lib/net8.0/AutoMapper.dll"
+            ]
+          },
+          "selectedGroup": "net8.0"
+        },
+        "Du.AutoMapper.Collection": {
+          "expectedDependencies": {
+            "Du.AutoMapper": "[14.0.1]"
+          },
+          "expectedVersion": "11.0.1",
+          "historicalPrunedDependencies": {},
+          "kind": "public-carry",
+          "publicAssetSha256": "0d942343005bb358f381fb9d09543a04d66affd7a90029cb4a8ef33ad457ca2e",
+          "publicDependencies": {
+            "Du.AutoMapper": "[14.0.1]"
+          },
+          "publicVersion": "11.0.1",
+          "selectedAssets": {
+            "compile": [
+              "lib/net8.0/AutoMapper.Collection.dll"
+            ],
+            "runtime": [
+              "lib/net8.0/AutoMapper.Collection.dll"
+            ]
+          },
+          "selectedGroup": "net8.0"
+        }
+      },
+      "previousReleaseOriginalGraphSha256": "91148034cf51ceb01517f2c50d12a4ed973d93a78dcbd5492837de0264b53b72",
+      "publicAssetReceiptSha256": "45c404f3050e161b47388e506da383fb01c914225dee04a4ce1885a98872c583",
+      "publicBuildReportSha256": "a585574c0d07a18e0e2fd1b95bfafc0a1b301e578aa4397cdc9b4f325d6badf0",
+      "publicEvidenceKind": "publisher-original",
+      "publicGraphSha256": "4f965a04a7572663b2c65ed3551a95ca01b85d0c27539de87d4c6f8b0b400696",
+      "publicPackageCount": 116,
+      "publicPackageVersionChangesSinceV10_5_2": {
+        "Du.Abp.AspNetCore": [
+          "10.5.1",
+          "10.5.2"
+        ]
+      },
+      "reverseExactClosure": {
+        "rounds": [
+          [
+            {
+              "dependency": "Du.Abp",
+              "package": "Du.Abp.AspNetCore.SignalR",
+              "publicRange": "[10.5.1]"
+            },
+            {
+              "dependency": "Du.Abp",
+              "package": "Du.Abp.AutoMapper",
+              "publicRange": "[10.5.1]"
+            },
+            {
+              "dependency": "Du.Abp",
+              "package": "Du.Abp.Castle.Log4Net",
+              "publicRange": "[10.5.1]"
+            },
+            {
+              "dependency": "Du.Abp",
+              "package": "Du.Abp.Zero.Common",
+              "publicRange": "[10.5.1]"
+            }
+          ],
+          [
+            {
+              "dependency": "Du.Abp.Zero.Common",
+              "package": "Du.Abp.ZeroCore",
+              "publicRange": "[10.5.1]"
+            }
+          ],
+          [
+            {
+              "dependency": "Du.Abp.ZeroCore",
+              "package": "Du.Abp.ZeroCore.EntityFrameworkCore",
+              "publicRange": "[10.5.1]"
+            }
+          ]
+        ],
+        "seeds": [
+          "Du.Abp",
+          "Du.Abp.AspNetCore"
+        ]
+      },
+      "rid": "osx-arm64",
+      "templateReferences": {
+        "Core": {
+          "expectedIsolatedPackageReferences": {
+            "Du.Abp.AutoMapper": "[10.5.3-webhook.20261202.1]",
+            "Du.Abp.ZeroCore.EntityFrameworkCore": "[10.5.3-webhook.20261202.1]"
+          },
+          "fixedTemplatePackageReferences": {
+            "Abp.AutoMapper": "10.2.0",
+            "Abp.ZeroCore.EntityFrameworkCore": "10.2.0"
+          },
+          "project": "aspnet-core/src/AbpCompanyName.AbpProjectName.Core/AbpCompanyName.AbpProjectName.Core.csproj",
+          "projectReferences": [],
+          "publicIsolatedPackageReferences": {
+            "Du.Abp.AutoMapper": "[10.5.2, 10.5.2]",
+            "Du.Abp.ZeroCore.EntityFrameworkCore": "[10.5.1, 10.5.1]"
+          },
+          "publicProjectGraphSha256": "3ba49bc9a613dabcaea63bd136fccb04ff870f21df26731f9e09376684afdd8d"
+        },
+        "Web.Core": {
+          "expectedIsolatedPackageReferences": {
+            "Du.Abp.AspNetCore": "[10.5.3-webhook.20261202.1]",
+            "Du.Abp.AspNetCore.SignalR": "[10.5.3-webhook.20261202.1]",
+            "Du.Abp.ZeroCore": "[10.5.3-webhook.20261202.1]"
+          },
+          "fixedTemplatePackageReferences": {
+            "Abp.AspNetCore": "10.2.0",
+            "Abp.AspNetCore.SignalR": "10.2.0",
+            "Abp.ZeroCore": "10.2.0"
+          },
+          "project": "aspnet-core/src/AbpCompanyName.AbpProjectName.Web.Core/AbpCompanyName.AbpProjectName.Web.Core.csproj",
+          "projectReferences": [
+            "Application",
+            "EntityFrameworkCore"
+          ],
+          "publicIsolatedPackageReferences": {
+            "Du.Abp.AspNetCore": "[10.5.2, 10.5.2]",
+            "Du.Abp.AspNetCore.SignalR": "[10.5.1, 10.5.1]",
+            "Du.Abp.ZeroCore": "[10.5.1, 10.5.1]"
+          },
+          "publicProjectGraphSha256": "4f8c2a12f39e60f31f6c5a51cb950a8e0484980b11a9317d0e95a87324e918fa"
+        },
+        "Web.Host": {
+          "expectedIsolatedPackageReferences": {
+            "Du.Abp.Castle.Log4Net": "[10.5.3-webhook.20261202.1]"
+          },
+          "fixedTemplatePackageReferences": {
+            "Abp.Castle.Log4Net": "10.2.0"
+          },
+          "project": "aspnet-core/src/AbpCompanyName.AbpProjectName.Web.Host/AbpCompanyName.AbpProjectName.Web.Host.csproj",
+          "projectReferences": [
+            "Web.Core"
+          ],
+          "publicIsolatedPackageReferences": {
+            "Du.Abp.Castle.Log4Net": "[10.5.1, 10.5.1]"
+          },
+          "publicProjectGraphSha256": "4f965a04a7572663b2c65ed3551a95ca01b85d0c27539de87d4c6f8b0b400696"
+        }
+      },
+      "tfm": "net9.0"
+    }
+  },
+  "localCandidateVersion": "10.5.3-webhook.20261202.1",
+  "packages": {
+    "Du.Abp": {
+      "expectedNuspecDependencyGroups": {
+        "net10.0": {
+          "Castle.Core": "5.2.1",
+          "Castle.Core.AsyncInterceptor": "2.1.0",
+          "Castle.LoggingFacility": "6.0.0",
+          "JetBrains.Annotations": "2026.2.0",
+          "Microsoft.Extensions.Caching.Memory": "10.0.15",
+          "Microsoft.Extensions.Options": "10.0.15",
+          "Newtonsoft.Json": "13.0.4",
+          "Nito.AsyncEx.Context": "5.1.2",
+          "Nito.AsyncEx.Coordination": "5.1.2",
+          "System.ComponentModel.Annotations": "5.0.0",
+          "System.Configuration.ConfigurationManager": "9.0.18",
+          "System.Linq.Dynamic.Core": "1.7.3",
+          "System.Runtime.Serialization.Formatters": "9.0.18",
+          "System.Xml.XPath.XmlDocument": "4.7.0",
+          "TimeZoneConverter": "7.2.0"
+        },
+        "net9.0": {
+          "Castle.Core": "5.2.1",
+          "Castle.Core.AsyncInterceptor": "2.1.0",
+          "Castle.LoggingFacility": "6.0.0",
+          "JetBrains.Annotations": "2026.2.0",
+          "Microsoft.Extensions.Caching.Memory": "9.0.18",
+          "Microsoft.Extensions.Options": "9.0.18",
+          "Newtonsoft.Json": "13.0.4",
+          "Nito.AsyncEx.Context": "5.1.2",
+          "Nito.AsyncEx.Coordination": "5.1.2",
+          "System.Configuration.ConfigurationManager": "9.0.18",
+          "System.Linq.Dynamic.Core": "1.7.3",
+          "System.Runtime.Serialization.Formatters": "9.0.18",
+          "System.Xml.XPath.XmlDocument": "4.7.0",
+          "TimeZoneConverter": "7.2.0"
+        }
+      },
+      "expectedSource": "local-candidate",
+      "expectedVersion": "10.5.3-webhook.20261202.1",
+      "kind": "source-backport",
+      "publicBaseline": {
+        "archivedDownloadUrl": "https://nuget.azure.cn/v3-flatcontainer/du.abp/10.5.1/du.abp.10.5.1.nupkg",
+        "assetSha256": {
+          "lib/net10.0/Abp.dll": "7219bacdd532dece0e64b5937bcac36a8e28d58f70620794364791b3612454c4",
+          "lib/net9.0/Abp.dll": "919c76c714a88c7f5ae3bbc4423e341e5068a39cbe5e3c4020e40429d8e69abb"
+        },
+        "nuspecSha256": "95e25a357b9f91b7c9a6f2bd2cdd7c76a8fc433a9d156ed1b28435ce6437272c",
+        "publicUrl": "https://www.nuget.org/api/v2/package/Du.Abp/10.5.1",
+        "sha256": "25f28a24f254242062dd2f3832137fc32c4196237a22e693afb987af578d3141",
+        "signatureMemberSha256": "66fcddc8502e72e2185e9ddd78ee318dc7076f0466c920ebdb2f79d7826e417f",
+        "sourceCommit": "bed57726b56f6f9de5c2d82e8dbe55e0130bddd0",
+        "sourceRepository": "https://github.com/dusdong/aspnetboilerplate.git",
+        "version": "10.5.1"
+      },
+      "publicNuspecDependencyGroups": {
+        "net10.0": {
+          "Castle.Core": "5.2.1",
+          "Castle.Core.AsyncInterceptor": "2.1.0",
+          "Castle.LoggingFacility": "6.0.0",
+          "JetBrains.Annotations": "2026.2.0",
+          "Microsoft.Extensions.Caching.Memory": "10.0.15",
+          "Microsoft.Extensions.Options": "10.0.15",
+          "Newtonsoft.Json": "13.0.4",
+          "Nito.AsyncEx.Context": "5.1.2",
+          "Nito.AsyncEx.Coordination": "5.1.2",
+          "System.ComponentModel.Annotations": "5.0.0",
+          "System.Configuration.ConfigurationManager": "9.0.18",
+          "System.Linq.Dynamic.Core": "1.7.3",
+          "System.Runtime.Serialization.Formatters": "9.0.18",
+          "System.Xml.XPath.XmlDocument": "4.7.0",
+          "TimeZoneConverter": "7.2.0"
+        },
+        "net9.0": {
+          "Castle.Core": "5.2.1",
+          "Castle.Core.AsyncInterceptor": "2.1.0",
+          "Castle.LoggingFacility": "6.0.0",
+          "JetBrains.Annotations": "2026.2.0",
+          "Microsoft.Extensions.Caching.Memory": "9.0.18",
+          "Microsoft.Extensions.Options": "9.0.18",
+          "Newtonsoft.Json": "13.0.4",
+          "Nito.AsyncEx.Context": "5.1.2",
+          "Nito.AsyncEx.Coordination": "5.1.2",
+          "System.Configuration.ConfigurationManager": "9.0.18",
+          "System.Linq.Dynamic.Core": "1.7.3",
+          "System.Runtime.Serialization.Formatters": "9.0.18",
+          "System.Xml.XPath.XmlDocument": "4.7.0",
+          "TimeZoneConverter": "7.2.0"
+        }
+      }
+    },
+    "Du.Abp.AspNetCore": {
+      "expectedNuspecDependencyGroups": {
+        "net10.0": {
+          "Castle.LoggingFacility.MsLogging": "3.1.0",
+          "Castle.Windsor.MsDependencyInjection": "4.1.0",
+          "Du.Abp.Web.Common": "10.5.1",
+          "Microsoft.AspNetCore.Mvc.NewtonsoftJson": "10.0.15",
+          "Microsoft.AspNetCore.Mvc.Razor.RuntimeCompilation": "10.0.15"
+        },
+        "net9.0": {
+          "Castle.LoggingFacility.MsLogging": "3.1.0",
+          "Castle.Windsor.MsDependencyInjection": "4.1.0",
+          "Du.Abp.Web.Common": "10.5.1",
+          "Microsoft.AspNetCore.Mvc.NewtonsoftJson": "9.0.18",
+          "Microsoft.AspNetCore.Mvc.Razor.RuntimeCompilation": "9.0.18"
+        }
+      },
+      "expectedSource": "local-candidate",
+      "expectedVersion": "10.5.3-webhook.20261202.1",
+      "kind": "source-backport",
+      "publicBaseline": {
+        "archivedDownloadUrl": "https://nuget.azure.cn/v3-flatcontainer/du.abp.aspnetcore/10.5.2/du.abp.aspnetcore.10.5.2.nupkg",
+        "assetSha256": {
+          "lib/net10.0/Abp.AspNetCore.dll": "17780eff479cda99acabe950b2b06a7338bd7242d6fca62712da67c25f3456be",
+          "lib/net9.0/Abp.AspNetCore.dll": "b30b89ed8802d539bc414acf3353e8872c632c1c7c4e2ac054137a41648f1622"
+        },
+        "nuspecSha256": "3e0df9b6e2c54e5eadf62c50a05115cdcb320e09c5b20fb663bbf90fc46acc3b",
+        "publicUrl": "https://www.nuget.org/api/v2/package/Du.Abp.AspNetCore/10.5.2",
+        "sha256": "5f252be5452f7e20a416c29d5b52556b87077cea5f276b8b24686b1ab44681d1",
+        "signatureMemberSha256": "e70490d7b8466524dd349fcadcf0a2ccf50f626bc400cf90b14183c57c594f13",
+        "sourceCommit": "7d9a9d88e491567bc36c7e8d14c5ed930574e69b",
+        "sourceRepository": "https://github.com/dusdong/aspnetboilerplate.git",
+        "version": "10.5.2"
+      },
+      "publicNuspecDependencyGroups": {
+        "net10.0": {
+          "Castle.LoggingFacility.MsLogging": "3.1.0",
+          "Castle.Windsor.MsDependencyInjection": "4.1.0",
+          "Du.Abp.Web.Common": "10.5.1",
+          "Microsoft.AspNetCore.Mvc.NewtonsoftJson": "10.0.15",
+          "Microsoft.AspNetCore.Mvc.Razor.RuntimeCompilation": "10.0.15"
+        },
+        "net9.0": {
+          "Castle.LoggingFacility.MsLogging": "3.1.0",
+          "Castle.Windsor.MsDependencyInjection": "4.1.0",
+          "Du.Abp.Web.Common": "10.5.1",
+          "Microsoft.AspNetCore.Mvc.NewtonsoftJson": "9.0.18",
+          "Microsoft.AspNetCore.Mvc.Razor.RuntimeCompilation": "9.0.18"
+        }
+      }
+    },
+    "Du.Abp.AspNetCore.SignalR": {
+      "expectedNuspecDependencyGroups": {
+        "net9.0": {
+          "Du.Abp": "[10.5.3-webhook.20261202.1]"
+        }
+      },
+      "expectedSource": "local-candidate",
+      "expectedVersion": "10.5.3-webhook.20261202.1",
+      "kind": "dependency-only",
+      "publicBaseline": {
+        "archivedDownloadUrl": "https://nuget.azure.cn/v3-flatcontainer/du.abp.aspnetcore.signalr/10.5.1/du.abp.aspnetcore.signalr.10.5.1.nupkg",
+        "assetSha256": {
+          "lib/net9.0/Abp.AspNetCore.SignalR.dll": "150176e872fe421dd97c053fa4c397c34309e6610be8e8d376e756fdf52af5f8"
+        },
+        "nuspecSha256": "c79c7f303164253f14ef36b90302ae9eb8482d22db2cb4c01c9b7beb2ab7d2cf",
+        "publicUrl": "https://www.nuget.org/api/v2/package/Du.Abp.AspNetCore.SignalR/10.5.1",
+        "sha256": "37cc883ba582f327dc9e8b0c1038a5ce72b847da99ca9fcdc546be16dbcf3ac5",
+        "signatureMemberSha256": "901fcb07385edcc121b13ea7b3f1a334e2de5f796ef72cfa21f49e367542db4f",
+        "sourceCommit": "bed57726b56f6f9de5c2d82e8dbe55e0130bddd0",
+        "sourceRepository": "https://github.com/dusdong/aspnetboilerplate.git",
+        "version": "10.5.1"
+      },
+      "publicNuspecDependencyGroups": {
+        "net9.0": {
+          "Du.Abp": "[10.5.1]"
+        }
+      }
+    },
+    "Du.Abp.AutoMapper": {
+      "expectedNuspecDependencyGroups": {
+        "net9.0": {
+          "Du.Abp": "[10.5.3-webhook.20261202.1]",
+          "Du.AutoMapper": "[14.0.1]",
+          "Du.AutoMapper.Collection": "[11.0.1]"
+        }
+      },
+      "expectedSource": "local-candidate",
+      "expectedVersion": "10.5.3-webhook.20261202.1",
+      "kind": "dependency-only",
+      "publicBaseline": {
+        "archivedDownloadUrl": "https://nuget.azure.cn/v3-flatcontainer/du.abp.automapper/10.5.2/du.abp.automapper.10.5.2.nupkg",
+        "assetSha256": {
+          "lib/net9.0/Abp.AutoMapper.dll": "82bb376e405ba42dbbe2bd7caab4590691a0374bb4e0772797cbf3e24cb95137"
+        },
+        "nuspecSha256": "e9d59d14826211736885843b1918cc7fa938871b5080ebb9409915d87c612a93",
+        "publicUrl": "https://www.nuget.org/api/v2/package/Du.Abp.AutoMapper/10.5.2",
+        "sha256": "0dff890160a7d7acfdea7a45fb642fdb8f753185810abd28f5c53599b33a660a",
+        "signatureMemberSha256": "a56eb62d5e923b185085b8925aed066245c3d6cd7a94aec0b6724b4f745911a9",
+        "sourceCommit": "bed57726b56f6f9de5c2d82e8dbe55e0130bddd0",
+        "sourceRepository": "https://github.com/dusdong/aspnetboilerplate.git",
+        "version": "10.5.2"
+      },
+      "publicNuspecDependencyGroups": {
+        "net9.0": {
+          "Du.Abp": "[10.5.1]",
+          "Du.AutoMapper": "[14.0.1]",
+          "Du.AutoMapper.Collection": "[11.0.1]"
+        }
+      }
+    },
+    "Du.Abp.Castle.Log4Net": {
+      "expectedNuspecDependencyGroups": {
+        "net9.0": {
+          "Du.Abp": "[10.5.3-webhook.20261202.1]",
+          "log4net": "3.3.2"
+        }
+      },
+      "expectedSource": "local-candidate",
+      "expectedVersion": "10.5.3-webhook.20261202.1",
+      "kind": "dependency-only",
+      "publicBaseline": {
+        "archivedDownloadUrl": "https://nuget.azure.cn/v3-flatcontainer/du.abp.castle.log4net/10.5.1/du.abp.castle.log4net.10.5.1.nupkg",
+        "assetSha256": {
+          "lib/net9.0/Abp.Castle.Log4Net.dll": "e45715f76b0bf1f16c52974c0ad1b99a9335dc030285527f1f8db4c7b9bb9f3b"
+        },
+        "nuspecSha256": "fd3769dcf35086aca22fe2982a4c8849fe443135c87f5cfc8fa7c0f409dffab4",
+        "publicUrl": "https://www.nuget.org/api/v2/package/Du.Abp.Castle.Log4Net/10.5.1",
+        "sha256": "c39cc82003dad710176a3a11d550e6f7243787b6e4486ca04f0507952e24b114",
+        "signatureMemberSha256": "ff5d6a5e7df05361e25adb512bd503389d358f816b86310b1b3a0ea99e9d8407",
+        "sourceCommit": "bed57726b56f6f9de5c2d82e8dbe55e0130bddd0",
+        "sourceRepository": "https://github.com/dusdong/aspnetboilerplate.git",
+        "version": "10.5.1"
+      },
+      "publicNuspecDependencyGroups": {
+        "net9.0": {
+          "Du.Abp": "[10.5.1]",
+          "log4net": "3.3.2"
+        }
+      }
+    },
+    "Du.Abp.EntityFramework.Common": {
+      "carryReason": "对核心为裸最低版本，继续提供 EF 公共组件。",
+      "expectedNuspecDependencyGroups": {
+        "net10.0": {
+          "Du.Abp": "10.5.1"
+        },
+        "net9.0": {
+          "Du.Abp": "10.5.1"
+        }
+      },
+      "expectedSource": "verified-public-archive",
+      "expectedVersion": "10.5.1",
+      "kind": "public-carry",
+      "publicBaseline": {
+        "archivedDownloadUrl": "https://nuget.azure.cn/v3-flatcontainer/du.abp.entityframework.common/10.5.1/du.abp.entityframework.common.10.5.1.nupkg",
+        "assetSha256": {
+          "lib/net10.0/Abp.EntityFramework.Common.dll": "05d102580d604dc3adc5b8f6ca5d89465d9cb38e8a3639838cbc82f5196a79e8",
+          "lib/net9.0/Abp.EntityFramework.Common.dll": "d1051357ff09fced83fe01ebe123f9daf55c49a53d84cdfca126998bc763e01f"
+        },
+        "nuspecSha256": "6169558c7a3171befce300b482e0ed38367de69f71ac7eefb9dc73269f7084bb",
+        "publicUrl": "https://www.nuget.org/api/v2/package/Du.Abp.EntityFramework.Common/10.5.1",
+        "sha256": "14c3269f6151cc795290beb8d94b0e781d47c9621f5850049ca5f78b6db748c6",
+        "signatureMemberSha256": "db7e9cc3b7a82e6f8cacc9ce1bee38f593a1f9d1c9c57e0ef8bff0c17c2647a0",
+        "sourceCommit": "bed57726b56f6f9de5c2d82e8dbe55e0130bddd0",
+        "sourceRepository": "https://github.com/dusdong/aspnetboilerplate.git",
+        "version": "10.5.1"
+      },
+      "publicNuspecDependencyGroups": {
+        "net10.0": {
+          "Du.Abp": "10.5.1"
+        },
+        "net9.0": {
+          "Du.Abp": "10.5.1"
+        }
+      }
+    },
+    "Du.Abp.EntityFrameworkCore": {
+      "carryReason": "对沿用的 EF 公共组件为裸最低版本，ZeroCore.EntityFrameworkCore 对本包保留原精确约束。",
+      "expectedNuspecDependencyGroups": {
+        "net10.0": {
+          "Du.Abp.EntityFramework.Common": "10.5.1",
+          "Microsoft.EntityFrameworkCore": "10.0.15",
+          "Microsoft.EntityFrameworkCore.Relational": "10.0.15"
+        },
+        "net9.0": {
+          "Du.Abp.EntityFramework.Common": "10.5.1",
+          "Microsoft.EntityFrameworkCore": "9.0.18",
+          "Microsoft.EntityFrameworkCore.Relational": "9.0.18"
+        }
+      },
+      "expectedSource": "verified-public-archive",
+      "expectedVersion": "10.5.1",
+      "kind": "public-carry",
+      "publicBaseline": {
+        "archivedDownloadUrl": "https://nuget.azure.cn/v3-flatcontainer/du.abp.entityframeworkcore/10.5.1/du.abp.entityframeworkcore.10.5.1.nupkg",
+        "assetSha256": {
+          "lib/net10.0/Abp.EntityFrameworkCore.dll": "30ac025205e10c2127be5cb9c48f9de0d7a7dc136a8854ff3019e3b2bc987e8e",
+          "lib/net9.0/Abp.EntityFrameworkCore.dll": "7c6d1568b19573d9bbcda90f66245cfff0e71795abdecbf3d868a0a48fcc7dcd"
+        },
+        "nuspecSha256": "da70865d8320aca6f6513d006ceb0b5519dd7ff477f0f408a155941def005bc7",
+        "publicUrl": "https://www.nuget.org/api/v2/package/Du.Abp.EntityFrameworkCore/10.5.1",
+        "sha256": "4c5d0d45bd2b32d364463942e077013f6cdc54c078d075edfda947fb5ea493d8",
+        "signatureMemberSha256": "426bb53482d895623b8d176cf4c011506f7d502ae778bd2e2822b87be2fd1db0",
+        "sourceCommit": "bed57726b56f6f9de5c2d82e8dbe55e0130bddd0",
+        "sourceRepository": "https://github.com/dusdong/aspnetboilerplate.git",
+        "version": "10.5.1"
+      },
+      "publicNuspecDependencyGroups": {
+        "net10.0": {
+          "Du.Abp.EntityFramework.Common": "10.5.1",
+          "Microsoft.EntityFrameworkCore": "10.0.15",
+          "Microsoft.EntityFrameworkCore.Relational": "10.0.15"
+        },
+        "net9.0": {
+          "Du.Abp.EntityFramework.Common": "10.5.1",
+          "Microsoft.EntityFrameworkCore": "9.0.18",
+          "Microsoft.EntityFrameworkCore.Relational": "9.0.18"
+        }
+      }
+    },
+    "Du.Abp.Web.Common": {
+      "carryReason": "对核心为裸最低版本，继续提供 Web 集成组件。",
+      "expectedNuspecDependencyGroups": {
+        "net10.0": {
+          "Du.Abp": "10.5.1",
+          "NUglify": "1.22.0"
+        },
+        "net9.0": {
+          "Du.Abp": "10.5.1",
+          "NUglify": "1.22.0"
+        }
+      },
+      "expectedSource": "verified-public-archive",
+      "expectedVersion": "10.5.1",
+      "kind": "public-carry",
+      "publicBaseline": {
+        "archivedDownloadUrl": "https://nuget.azure.cn/v3-flatcontainer/du.abp.web.common/10.5.1/du.abp.web.common.10.5.1.nupkg",
+        "assetSha256": {
+          "lib/net10.0/Abp.Web.Common.dll": "65f7441d334cf41d9b099b08ced789ff1b099cab5669b74adc414588d3f35f28",
+          "lib/net9.0/Abp.Web.Common.dll": "c342b0f7241b2de1005c0e4066477335a5646982c5c3a3d04943d831011bf4b0"
+        },
+        "nuspecSha256": "72779ca62c863469cbf7d8b34d33676375487743edf9673404769dfa975b6033",
+        "publicUrl": "https://www.nuget.org/api/v2/package/Du.Abp.Web.Common/10.5.1",
+        "sha256": "355b22c605d4cc425a3971286e210885d46a2f581e6f9b64d6cd0e49c915f587",
+        "signatureMemberSha256": "cd8cf4aba7a7ba90cc4782d8cb8fbd1cde3931712d475e9cb4cbb3a91685f4ec",
+        "sourceCommit": "bed57726b56f6f9de5c2d82e8dbe55e0130bddd0",
+        "sourceRepository": "https://github.com/dusdong/aspnetboilerplate.git",
+        "version": "10.5.1"
+      },
+      "publicNuspecDependencyGroups": {
+        "net10.0": {
+          "Du.Abp": "10.5.1",
+          "NUglify": "1.22.0"
+        },
+        "net9.0": {
+          "Du.Abp": "10.5.1",
+          "NUglify": "1.22.0"
+        }
+      }
+    },
+    "Du.Abp.Zero.Common": {
+      "expectedNuspecDependencyGroups": {
+        "net9.0": {
+          "Du.Abp": "[10.5.3-webhook.20261202.1]"
+        }
+      },
+      "expectedSource": "local-candidate",
+      "expectedVersion": "10.5.3-webhook.20261202.1",
+      "kind": "dependency-only",
+      "publicBaseline": {
+        "archivedDownloadUrl": "https://nuget.azure.cn/v3-flatcontainer/du.abp.zero.common/10.5.1/du.abp.zero.common.10.5.1.nupkg",
+        "assetSha256": {
+          "lib/net9.0/Abp.Zero.Common.dll": "68d0c8fb1a0eed7dbd1a35654725c1c6ee310f4315d7123451ebb76ee416be7d"
+        },
+        "nuspecSha256": "9350ecacdc9d6c43dcf4b4f86bc5549041c28fc5a416ac0e41e7a6225215e38d",
+        "publicUrl": "https://www.nuget.org/api/v2/package/Du.Abp.Zero.Common/10.5.1",
+        "sha256": "33b2293af780bcaa2184c7fd7e6d49efd0f614be74ce82fbe5f69ba6d2ba3d8e",
+        "signatureMemberSha256": "faea85234a824abb1ae521905bc4f439091238f9368d2ac0ad4f2a557cc9b558",
+        "sourceCommit": "bed57726b56f6f9de5c2d82e8dbe55e0130bddd0",
+        "sourceRepository": "https://github.com/dusdong/aspnetboilerplate.git",
+        "version": "10.5.1"
+      },
+      "publicNuspecDependencyGroups": {
+        "net9.0": {
+          "Du.Abp": "[10.5.1]"
+        }
+      }
+    },
+    "Du.Abp.ZeroCore": {
+      "expectedNuspecDependencyGroups": {
+        "net9.0": {
+          "Du.Abp.Zero.Common": "[10.5.3-webhook.20261202.1]"
+        }
+      },
+      "expectedSource": "local-candidate",
+      "expectedVersion": "10.5.3-webhook.20261202.1",
+      "kind": "dependency-only",
+      "publicBaseline": {
+        "archivedDownloadUrl": "https://nuget.azure.cn/v3-flatcontainer/du.abp.zerocore/10.5.1/du.abp.zerocore.10.5.1.nupkg",
+        "assetSha256": {
+          "lib/net9.0/Abp.ZeroCore.dll": "3d566e1141c213caf43e5e059fcb82c3c2edc33eefb876102a4e9e17b6271cc2"
+        },
+        "nuspecSha256": "c77439bc053b9d317fb73dcd381bbf881ea9cbc09bc0b850af317d05ac4eb8c7",
+        "publicUrl": "https://www.nuget.org/api/v2/package/Du.Abp.ZeroCore/10.5.1",
+        "sha256": "9d6813a02d146f7e8606b706fb5ee27904a29ea8f983accccab149e194257742",
+        "signatureMemberSha256": "2bd3237128787fc89a75374d182ea97ff8db0bd877046f577e7cd8b5b563fa5f",
+        "sourceCommit": "bed57726b56f6f9de5c2d82e8dbe55e0130bddd0",
+        "sourceRepository": "https://github.com/dusdong/aspnetboilerplate.git",
+        "version": "10.5.1"
+      },
+      "publicNuspecDependencyGroups": {
+        "net9.0": {
+          "Du.Abp.Zero.Common": "[10.5.1]"
+        }
+      }
+    },
+    "Du.Abp.ZeroCore.EntityFrameworkCore": {
+      "expectedNuspecDependencyGroups": {
+        "net9.0": {
+          "Du.Abp.EntityFrameworkCore": "[10.5.1]",
+          "Du.Abp.ZeroCore": "[10.5.3-webhook.20261202.1]"
+        }
+      },
+      "expectedSource": "local-candidate",
+      "expectedVersion": "10.5.3-webhook.20261202.1",
+      "kind": "dependency-only",
+      "publicBaseline": {
+        "archivedDownloadUrl": "https://nuget.azure.cn/v3-flatcontainer/du.abp.zerocore.entityframeworkcore/10.5.1/du.abp.zerocore.entityframeworkcore.10.5.1.nupkg",
+        "assetSha256": {
+          "lib/net9.0/Abp.ZeroCore.EntityFrameworkCore.dll": "785e5ba89a523783b05df48d76ce7dd47cab2453a8c23ef016e1f558f4f36c35"
+        },
+        "nuspecSha256": "94c96f0f68911dd6cf65da7ad4f028c5e82353d753df24d3a63c86b1168bfd46",
+        "publicUrl": "https://www.nuget.org/api/v2/package/Du.Abp.ZeroCore.EntityFrameworkCore/10.5.1",
+        "sha256": "f7cd57d79039cd4f07368bbde08afd7efa7be1adc1e1a042628790c71e4c7285",
+        "signatureMemberSha256": "2802b72ae6cc45a2637d66c7ee76dd70bc8b84d492984d8d67f5faf39436cea4",
+        "sourceCommit": "bed57726b56f6f9de5c2d82e8dbe55e0130bddd0",
+        "sourceRepository": "https://github.com/dusdong/aspnetboilerplate.git",
+        "version": "10.5.1"
+      },
+      "publicNuspecDependencyGroups": {
+        "net9.0": {
+          "Du.Abp.EntityFrameworkCore": "[10.5.1]",
+          "Du.Abp.ZeroCore": "[10.5.1]"
+        }
+      }
+    },
+    "Du.AutoMapper": {
+      "carryReason": "适配器和 Collection 对本包保留原精确约束。",
+      "expectedNuspecDependencyGroups": {
+        "net8.0": {
+          "Microsoft.Extensions.Options": "8.0.0"
+        }
+      },
+      "expectedSource": "verified-public-archive",
+      "expectedVersion": "14.0.1",
+      "kind": "public-carry",
+      "publicBaseline": {
+        "archivedDownloadUrl": "https://nuget.azure.cn/v3-flatcontainer/du.automapper/14.0.1/du.automapper.14.0.1.nupkg",
+        "assetSha256": {
+          "lib/net8.0/AutoMapper.dll": "1d752c32c70cff281afc3bee951abdf763b0910ba74be6a4772854149fe75bd0"
+        },
+        "nuspecSha256": "7404c6165035281c8ebb7515e3fb104de3c70b70cd92a20ae109f6e34822aa39",
+        "publicUrl": "https://www.nuget.org/api/v2/package/Du.AutoMapper/14.0.1",
+        "sha256": "e93025f85ccbf1c68738fd2a14a741ec62b482ea8f9a825b019b7b13d1345bd4",
+        "signatureMemberSha256": "6cff269a101d3fe60480676f04558faeb5a60a157a26c46917552a8d244773c1",
+        "sourceCommit": "54f6277af80783e5d07e896f75df0dcc0c4b4502",
+        "sourceRepository": "https://github.com/dusdong/AutoMapper.git",
+        "version": "14.0.1"
+      },
+      "publicNuspecDependencyGroups": {
+        "net8.0": {
+          "Microsoft.Extensions.Options": "8.0.0"
+        }
+      }
+    },
+    "Du.AutoMapper.Collection": {
+      "carryReason": "适配器对本包和本包对引擎均保留原精确约束。",
+      "expectedNuspecDependencyGroups": {
+        "net8.0": {
+          "Du.AutoMapper": "[14.0.1]"
+        }
+      },
+      "expectedSource": "verified-public-archive",
+      "expectedVersion": "11.0.1",
+      "kind": "public-carry",
+      "publicBaseline": {
+        "archivedDownloadUrl": "https://nuget.azure.cn/v3-flatcontainer/du.automapper.collection/11.0.1/du.automapper.collection.11.0.1.nupkg",
+        "assetSha256": {
+          "lib/net8.0/AutoMapper.Collection.dll": "0d942343005bb358f381fb9d09543a04d66affd7a90029cb4a8ef33ad457ca2e"
+        },
+        "nuspecSha256": "77310c5b390733ce63c3467887ce382cb0cb93b2faa57a85e80c52ba6cd8834f",
+        "publicUrl": "https://www.nuget.org/api/v2/package/Du.AutoMapper.Collection/11.0.1",
+        "sha256": "1a18668579da5051d6df46d7c7b00afd3186ab50a41df3bd5a91a64db2532004",
+        "signatureMemberSha256": "aa3f02728f2da7b64d1b29091b07e7055cbf848ac6884f772ced4246796877da",
+        "sourceCommit": "306b49d7a59b7335a61d8116e1ab2f623a04740e",
+        "sourceRepository": "https://github.com/dusdong/AutoMapper.Collection.git",
+        "version": "11.0.1"
+      },
+      "publicNuspecDependencyGroups": {
+        "net8.0": {
+          "Du.AutoMapper": "[14.0.1]"
+        }
+      }
+    }
+  },
+  "schemaVersion": 1,
+  "status": "frozen-expectations"
+}

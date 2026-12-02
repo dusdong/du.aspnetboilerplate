@@ -48,6 +48,7 @@ if (args[0] == "--symbol")
     return 0;
 }
 
+var worktree = args is [_, _, "--worktree"];
 using var dll = new PEReader(File.OpenRead(args[0]));
 using var pdb = MetadataReaderProvider.FromPortablePdbStream(File.OpenRead(args[1]));
 var debugId = new BlobContentId(pdb.GetMetadataReader().DebugMetadataHeader!.Id);
@@ -86,8 +87,12 @@ var framework = assemblyMetadata.GetAssemblyDefinition().GetCustomAttributes().S
 
 var pdbMetadata = pdb.GetMetadataReader();
 var sourceLinkKind = Guid.Parse("CC110556-A091-4D38-9FEC-25AB9A351A6A");
-var sourceLink = pdbMetadata.CustomDebugInformation.Select(pdbMetadata.GetCustomDebugInformation)
-    .Single(record => pdbMetadata.GetGuid(record.Kind) == sourceLinkKind);
+var sourceLinks = pdbMetadata.CustomDebugInformation.Select(pdbMetadata.GetCustomDebugInformation)
+    .Where(record => pdbMetadata.GetGuid(record.Kind) == sourceLinkKind).ToArray();
+if (sourceLinks.Length != (worktree ? 0 : 1))
+{
+    throw new InvalidDataException("PDB 源码映射与检查模式不符。");
+}
 var embeddedSourceKind = Guid.Parse("0E8A571B-6926-466E-B4AD-8AB04611F5FE");
 var documents = pdbMetadata.Documents.Select(handle =>
 {
@@ -108,13 +113,13 @@ static object? VersionInformation(string path)
     return new { version.FileVersion, version.ProductVersion };
 }
 
-using var sourceLinkJson = JsonDocument.Parse(pdbMetadata.GetBlobBytes(sourceLink.Value));
+using var sourceLinkJson = worktree ? null : JsonDocument.Parse(pdbMetadata.GetBlobBytes(sourceLinks[0].Value));
 Console.WriteLine(JsonSerializer.Serialize(new
 {
     targetFramework = framework,
     fileVersion = VersionInformation(args[0]),
-    baselineFileVersion = args.Length > 2 ? VersionInformation(args[2]) : null,
-    sourceLink = sourceLinkJson.RootElement,
+    baselineFileVersion = args.Length > 2 && !worktree ? VersionInformation(args[2]) : null,
+    sourceLink = sourceLinkJson?.RootElement,
     documents,
     codeViewData.Path,
     dllGuid = codeViewData.Guid,
