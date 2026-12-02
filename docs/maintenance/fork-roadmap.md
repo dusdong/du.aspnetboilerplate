@@ -2,6 +2,8 @@
 
 ## 当前阶段（2026-12-02）
 
+Webhook 出站防护（#7221）已随主仓 `67833e1f` 接入框架 `4ee958b9`。历史预发已归档，稳定候选 `10.5.4` 完成冻结实包验收并处于本地待发。当前公开 `v10.5.3` 仍依赖部署侧独立出站控制。四份稳定规范已同步，制备变更已归档，公开发行另行授权。[稳定候选交接](r5-webhook-stable-handoff.md) · [历史预发实测](r5-webhook-outbound-protection.md#2026-12-02-批次实测) · [下一轮工作计划](du-abp-maintenance-plan.md#下一轮-r5-工作计划)
+
 TENANT-01 和 LANG-01 均已在 GitHub `main` 交付。LANG-01 实现提交为 `bc55f69`，R0 CI 回执收录于 `92d1c9e`。BOOT-01、TENANT-01 和 LANG-01 的 Python 回归已接入独立 R5 检查，规范已同步，八项任务已归档。该变更随 `ca5da8d` 收尾。公告和反馈按已有水位并行续查。 [正式实测及交付回执](r5-angular19-anonymous-bootstrap.md#lang-01-匿名宿主语言切换) · [R5 CI 回执](r5-angular19-anonymous-bootstrap.md#主仓-r5-匿名判定回归) · [下一轮工作计划](du-abp-maintenance-plan.md#下一轮-r5-工作计划)
 
 CONF-01 在 Chrome for Testing `158.0.8127.88` 通过双侧本地验收。两份固定前端共用公开 `v10.5.2` R5 Host 和专用 SQL Server 新库，分别完成租户选择、授权查询与退出。原版 Chrome 历史报告保留普通业务和实发请求证据，全上下文存储仍为缺项。稳定规范已同步，六项任务已归档。[实测与复跑](r5-angular19-anonymous-bootstrap.md#conf-01-随身份变化加载用户配置) · [稳定规范](../../openspec/specs/template-maintenance-package-consumption/spec.md#requirement-固定-angular-19-模板可从匿名宿主进入租户用户列表并退出) · [归档任务](../../openspec/changes/archive/2026-11-29-validate-r5-angular19-anonymous-user-configuration/tasks.md)

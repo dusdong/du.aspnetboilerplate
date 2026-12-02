@@ -131,8 +131,9 @@ class MaintenancePythonExecutionTests(unittest.TestCase):
                 self.assertEqual(result.stdout.count("fixture case executed"), 3, result.stdout)
                 self.check_exit(result, summaries, 1)
 
-    def test_empty_full_suite_fails(self):
-        result, summaries = self.run_fixture({CONF: "import unittest\n"})
+    def test_full_suite_with_only_nonmatching_cases_fails(self):
+        result, summaries = self.run_fixture({CONF: "import unittest\n", "verify_unmatched.py": PASSING})
         for scope in ("CONF-01", "FULL"):
             self.check_summary(summaries[scope], discovered=0, executed=0, status="未发现用例", exit_status=1)
+        self.assertNotIn("fixture case executed", result.stdout)
         self.check_exit(result, summaries, 1)

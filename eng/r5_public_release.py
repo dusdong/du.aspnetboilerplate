@@ -312,6 +312,10 @@ class ReleaseProgress(Progress):
                                await_identity=True, batch=batch)
             r5_oidc.authorize(remote, ticket)
             return 0
+        return self.submit_archive(source, intent, receipt, lock)
+
+    def submit_archive(self, source, intent, receipt, lock):
+        kind, name = intent["kind"], intent["package"]
         command = ["dotnet", "nuget", "push", str(source), "--source", NUGET_SOURCE]
         if kind == "main":
             command.append("--no-symbols")
@@ -326,12 +330,15 @@ class ReleaseProgress(Progress):
             code = process.wait()
         write_durable_json(receipt, intent | {"exitCode": code, "completedAt": timestamp()})
         if code == 0:
-            intent["result"] = {"outcome": "accepted", "evidence": receipt.name, "version": intent["version"],
-                                "uploadSha256": intent["uploadSha256"], "owners": owners}
-            self.save()
+            self.record_accepted(intent, receipt)
         else:
             print(f"{name}/{kind} 上传退出 {code}，请核对收据与服务受理状态", file=sys.stderr)
         return code if code >= 0 else 128 - code
+
+    def record_accepted(self, intent, receipt):
+        intent["result"] = {"outcome": "accepted", "evidence": receipt.name, "version": intent["version"],
+                            "uploadSha256": intent["uploadSha256"], "owners": intent["owners"]}
+        self.save()
 
     def workflow_receipt(self, kind, name):
         attempts = self.attempts(kind, name)
@@ -534,6 +541,10 @@ class AppViewProgress(ReleaseProgress):
 
 
 def main():
+    if sys.argv[1:2] == ["webhook-rehearsal"]:
+        from r5_webhook_rehearsal import main as rehearse
+
+        return rehearse(sys.argv[2:])
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--app-view", action="store_true", help="应用视图保护单包发行")
     parser.add_argument("--batch-root", type=Path, required=True)

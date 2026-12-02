@@ -261,3 +261,17 @@ R0 命令 SHALL 仅在所有必需步骤成功且实际证据与基线一致时�
   - `EditUserDialogComponent cancels from the original form after a duplicate user name without saving`
 - **AND** 任一关键用例缺失、重复、跳过或失败均须使判定失败。全部用例按实际结果计入全套，逐例状态和计数须与 Karma 汇总及进程退出状态一致。
 - **AND** 历史回执 SHALL 按实际受测的输入和当时适用的三例或四例核对，包括三例接入的撤回反例、恢复与合入，以及四例接入的编辑改名重试。
+
+### Requirement: 主仓持续验证 Webhook 正式候选工具的执行结果
+
+维护者 SHALL 将正式本地准备工具的轻量回归纳入主仓现有维护 Python 持续验证入口，并记录真实执行数、退出码与覆盖平台。
+
+#### Scenario: 既有 CI 入口已发现并真实运行新用例
+
+- **WHEN** 以现有维护 CI 的同一命令发现并运行 `eng/tests/test_*.py`
+- **THEN** 报告包含本轮新增测试的实际非零执行数、关键正反例及总退出码。有效夹具通过，错误归档 SHA-256、候选和冻结输入混批或错误的公开基线分别以可定位诊断拒绝，零发现不能形成通过证据
+
+#### Scenario: 按实际环境登记结果
+
+- **WHEN** 维护者汇总程序运行和工具回归结果
+- **THEN** 分别记录 macOS 原生、Linux 容器配置和对应的实际检查。Windows 环境可用时登记其结果，缺少 Windows 运行时明确待验、维持本批本地待发条件

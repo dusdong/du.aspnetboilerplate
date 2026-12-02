@@ -346,6 +346,20 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 
 先前正式制备 11/11 项已单独归档。主仓接入实际制包的框架 `7d9a9d88e491567bc36c7e8d14c5ed930574e69b`。现场验收原件仍按主仓 `main@299ed089` 及当时的框架 gitlink `24eabea21` 复查，保留宿主保护生效后的两条同库回退。[本地制备归档](../../openspec/changes/archive/2026-12-02-prepare-r5-aspnetcore-app-view-release/tasks.md) · [候选验收与回退](r5-app-view-protection.md#正式候选的本地消费验收)
 
+**2026-12-03，#7221 的稳定候选 `10.5.4` 已验收，状态为本地待发。** 主仓协调基线 `67833e1f` 固定框架生产提交 `4ee958b9`。冻结批次含两个源码主包、六个依赖派生主包、两个同版源码符号包和五个签后沿用包，六个派生包继续使用原 DLL 的公开符号。制备 17/17 项已完成并归档，四份稳定规范已同步。归档的历史预发 `10.5.3-webhook.20261202.1` 保留原实物和 12 项回补记录。公开 `v10.5.3` 仍缺 #7221，部署侧继续核对订阅权限并限制出站目的地。[冻结清单与交接](r5-webhook-stable-handoff.md#固定输入和接收材料) · [制备归档](../../openspec/changes/archive/2026-12-03-prepare-r5-webhook-outbound-release/tasks.md) · [历史预发实测](r5-webhook-outbound-protection.md#2026-12-02-批次实测) · [部署侧责任](r5-public-patch-review.md#责任与下轮续查)
+
+在同时提供旧公开包与冻结包的受控源中，两代最小消费者以精确引用验证核心单包、ASP.NET Core 单包及成对引用的新装与升级。核心单包只覆盖默认核心发送路径。ASP.NET Core 两个 TFM 都直接要求 `Du.Abp [10.5.4]`，存量项目须核对旧显式核心、旧 AutoMapper 和 Castle.Log4Net 的精确约束。固定模板另行验收，两代 Host 各为 8 个新包加 5 个沿用包，Migrator 各为 6 加 4，并在依赖图、输出及实载中排除三个 Web 包。[支持矩阵与约束](r5-webhook-stable-handoff.md#支持的安装与升级)
+
+冻结实物通过固定 Angular 登录与授权查询、两代 #7223 正常视图、SQL Server 空库新装及同库接续。候选和受保护的公开回退均实测允许端收件 1 且签名正确、拒绝端收件 0。回退到 `v10.5.3` 须在接流量前分别验证宿主视图保护和独立出站控制。固定 InterceptionDemo 的原版和候选各运行十个既有场景，每个场景各通过一次。Windows、其他数据库 Provider、闭包外组合以及定制代理和发送器的生产配置待验。[业务与回退](r5-webhook-stable-handoff.md#固定模板业务与回退) · [验收原件索引](r5-webhook-stable-handoff.md#本地演练待发队列与证据)
+
+普通克隆在协调基线上应用了随交接提供的工具快照，并用冻结归档、验收归档和独立摘要复核，完成四入口冷还原与 Release 构建，以及代表性的精确包命令和验收输入核验。维护 Python 全套在 macOS ARM64 原生与 Linux ARM64 容器各通过 405/405，零跳过。发布演练由本地隔离替身执行，逐件核对八个主包和两个符号包，并回证主件与符号中断后依据收据续作。[接收材料](r5-webhook-stable-handoff.md#固定输入和接收材料) · [演练队列和回执](r5-webhook-stable-handoff.md#本地演练待发队列与证据)
+
+1. 制备已同步候选验收、模板消费、核心消费与维护基线四份稳定规范并归档。主仓交付涵盖制备、消费、样例验证、本地演练、维护回归与配套文档。交付按发行计划第一包核对远端提交、生产 gitlink 与持续验证。冻结和验收原件按独立摘要交接。[本轮制备归档](../../openspec/changes/archive/2026-12-03-prepare-r5-webhook-outbound-release/tasks.md) · [交接材料](r5-webhook-stable-handoff.md#固定输入和接收材料)
+2. 取得各步真实发行授权后推进 `publish-r5-webhook-outbound-release`。发行以实际 NuGet 索引、同批签后主包与符号、公开消费、独立安装和 GitHub Release 回读为据。[公开发行计划](../../openspec/changes/publish-r5-webhook-outbound-release/tasks.md)
+3. 按 `adopt-r5-webhook-packages-in-samples` 更新 InterceptionDemo 与 MultipleDbContextEfCoreDemo 的 R5 入口。可先用本地冻结批次验证。取得同批签后证据后，仅从 nuget.org 冷还原复验。经授权先交付 Samples 维护分支，确认远端可取后接入主仓 gitlink。[样例采用计划](../../openspec/changes/adopt-r5-webhook-packages-in-samples/tasks.md)
+
+公开发行完成后，维护审查从 12 月 2 日记录的六条分支终点及各来源检查点接续。服务公告中的 CVE-2026-56158 继续按已登记的单项范围补查。Windows、Linux 原生应用与其他 Provider 在相应组合纳入支持或有明确消费需求时安排实跑。AUTH-02 收到可信自然采集的双侧完整脱敏回执后按活动任务复核。冻结 ERROR-01 保留旧组合的页脚失败，按该冻结输入处理复核需求，模板修复沿独立交付记录。生产部署、订阅迁移与受保护回退在部署责任方获授权并核对现场配置后实施。[下轮续查起点](r5-public-patch-review.md#责任与下轮续查) · [运行时适用性](r5-public-patch-review.md#四入口包公告与服务适用性) · [AUTH-02 回执入口](r5-angular19-auth-refresh.md#交付可信双侧报告) · [冻结 ERROR-01](../../openspec/changes/validate-r5-angular19-user-error-recovery/tasks.md) · [生产运行交接](r5-webhook-stable-handoff.md#定制客户端代理与内网订阅)
+
 **2026-12-01 计划记录（历史）。**
 
 **应用视图保护已随主仓 `299ed089` 交付源码并归档。** 主仓固定与本地实测树一致的框架提交 `24eabea21`，维护工具 Python 回归和 R0 基线复验均通过。冻结本地预发行包通过框架回归、两代四入口、正常视图、业务和带宿主保护的 R4/R5 回退。2026-12-01 公开索引仍只列 `Du.Abp.AspNetCore 10.5.1`，公开 R4、R5 继续依赖宿主保护。[18:16 增量复核](r5-public-patch-review.md#1816-增量复核) · [源码、CI 与候选证据](r5-app-view-protection.md#源码交付与-ci) · [验收任务](../../openspec/changes/archive/2026-12-01-backport-r5-aspnetcore-app-view-protection/tasks.md)

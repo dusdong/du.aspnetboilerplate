@@ -42,6 +42,36 @@ def verify_batch(batch, digest, matrix):
     return manifest
 
 
+def consumption_inputs(batch, digest, *, formal=False):
+    matrix = json.loads(MATRIX_PATH.read_text())
+    if not formal:
+        return matrix, verify_batch(batch, digest, matrix)
+
+    from r5_webhook_release_batch import verify_batch as verify_formal_batch
+
+    frozen = verify_formal_batch(batch, digest)
+    baseline = frozen["publicBaseline"]
+    require(baseline["templateCommit"] == matrix["baseline"]["templateCommit"]
+            and baseline["templateTree"] == matrix["baseline"]["templateTree"]
+            and frozen["packages"].keys() == matrix["packages"].keys(), "正式批次的固定模板或包集合不符")
+    version = frozen["version"]
+    packages = {name: row["main"] | {"kind": row["kind"], "publicBaseline": row["publicBaseline"]}
+                for name, row in frozen["packages"].items()}
+    for entry in matrix["entries"].values():
+        for name, expected in entry["packages"].items():
+            package = packages[name]
+            expected["expectedVersion"] = package["version"]
+            expected["expectedDependencies"] = {
+                key: value for key, value in package["dependencies"][expected["selectedGroup"]].items()
+                if key not in expected["historicalPrunedDependencies"]
+            }
+        for refs in entry["templateReferences"].values():
+            refs["expectedIsolatedPackageReferences"] = {
+                name: f"[{packages[name]['version']}]" for name in refs["expectedIsolatedPackageReferences"]
+            }
+    return matrix, {"version": version, "packages": packages, "thirdPartySource": baseline["packageSource"]}
+
+
 def export_template(root, baseline):
     commit = baseline["templateCommit"]
     require(git(TEMPLATE, "rev-parse", f"{commit}^{{tree}}").decode().strip() == baseline["templateTree"],
@@ -172,8 +202,9 @@ def build_entry(expected, directory, scratch, batch, matrix, manifest, public_gr
     dotnet = os.environ.get("DOTNET", "dotnet")
     project = project_path(entry)
     run(directory / "sdk.log", [dotnet, "--info"], cwd=root, env=env)
+    audit = ["-p:NuGetAudit=false"] if manifest.get("offlineThirdParty") else []
     run(directory / "restore.log", [dotnet, "restore", project, "--configfile", config, "--no-http-cache",
-                                   "--disable-build-servers", "-p:Configuration=Release", "-v:n"], cwd=root, env=env)
+                                   "--disable-build-servers", "-p:Configuration=Release", "-v:n", *audit], cwd=root, env=env)
     raw = directory / "raw-assets"
     raw.mkdir()
     expected_project_paths = expected_projects(entry, TOPOLOGY) | {project.as_posix()}
@@ -234,13 +265,16 @@ def main():
     parser.add_argument("batch", type=Path)
     parser.add_argument("output", type=Path, help="全新四入口构建目录")
     parser.add_argument("--manifest-sha256", required=True)
+    parser.add_argument("--formal", action="store_true", help="核验正式冻结清单")
+    parser.add_argument("--third-party", type=Path, help="正式批次的本机第三方归档源，按目标目录供包")
     parser.add_argument("--scratch", type=Path, help="独立临时工作父目录，默认使用系统临时目录")
     parser.add_argument("--public-graph-index", type=Path, help="可选的包一来源登记，用于与历史四份原图对照")
     args = parser.parse_args()
     try:
-        matrix = json.loads(MATRIX_PATH.read_text())
         batch, output = args.batch.resolve(), args.output.resolve()
-        manifest = verify_batch(batch, args.manifest_sha256, matrix)
+        third_party = args.third_party.resolve() if args.third_party else None
+        require(not third_party or args.formal, "第三方本机源仅用于正式批次")
+        matrix, manifest = consumption_inputs(batch, args.manifest_sha256, formal=args.formal)
         history = json.loads(args.public_graph_index.read_text())["entries"] if args.public_graph_index else {}
         output.mkdir()
         errors = {}
@@ -249,7 +283,12 @@ def main():
             public_graph = ROOT / artifact["path"] if artifact else None
             try:
                 with TemporaryDirectory(prefix=f"r5-webhook-{label}-", dir=args.scratch) as scratch:
-                    build_entry(expected, output / label, Path(scratch).resolve(), batch, matrix, manifest, public_graph)
+                    inputs = manifest
+                    if third_party:
+                        source = third_party / expected["tfm"]
+                        require(source.is_dir(), f"第三方包目标源不存在：{source}")
+                        inputs = manifest | {"thirdPartySource": str(source), "offlineThirdParty": True}
+                    build_entry(expected, output / label, Path(scratch).resolve(), batch, matrix, inputs, public_graph)
                 print(f"{label} 构建与归档核对通过", flush=True)
             except (VerificationError, OSError, KeyError, ValueError, subprocess.SubprocessError) as error:
                 errors[label] = str(error)

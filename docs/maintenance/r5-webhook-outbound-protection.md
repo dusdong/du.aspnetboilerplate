@@ -1,6 +1,6 @@
 # R5 Webhook 出站保护候选指南
 
-本页登记默认发送边界、迁移责任、冻结候选实物和四入口验证方法。Webhook 业务回执、数据库接续与回退使用同一批候选。框架补丁已交付源码，本地候选验收及 OpenSpec 归档已完成，Webhook 补丁的正式发行和签后复验另行推进。[归档任务](../../openspec/changes/archive/2026-12-02-backport-r5-webhook-outbound-protection/tasks.md) · [四入口预期清单](r5-webhook-candidate-matrix.json)
+本页登记默认发送边界、迁移责任和已归档回补的历史预发 `10.5.3-webhook.20261202.1`。本页四入口、Webhook 业务、数据库接续与回退回执均对应这份历史冻结实物。稳定候选 `10.5.4` 已完成本地待发验收，使用独立的冻结清单、依赖契约和交接材料。公开 `v10.5.3` 是签后对照和受保护回退组合。[稳定候选交接](r5-webhook-stable-handoff.md) · [回补归档任务](../../openspec/changes/archive/2026-12-02-backport-r5-webhook-outbound-protection/tasks.md) · [历史四入口预期清单](r5-webhook-candidate-matrix.json)
 
 ## 固定输入及公开证据
 
@@ -18,7 +18,7 @@
 
 ## 候选包与四入口
 
-八个候选统一使用本地预发行版本 **`10.5.3-webhook.20261202.1`**。发布在公开组合中的裸版本 `10.5.1` 是含下限的最低版本。该候选高于 `10.5.1` 和 `10.5.2`，公开沿用件的最低约束继续成立。候选间原有精确边改为 `[10.5.3-webhook.20261202.1]`，模板换包层也以该值精确声明候选，显式把预发行版本纳入解析。保留候选到沿用件的原约束。已用 SDK `10.0.404` 自带的 `NuGet.Versioning` 验算有关最低范围和精确范围，实际解析以四入口的独立空缓存原图为准。此版本仅用于本地候选，正式版本、tag 和公开发行另行决定。[NuGet 版本范围](https://learn.microsoft.com/en-us/nuget/concepts/package-versioning) · [预发行版本解析](https://learn.microsoft.com/en-us/nuget/concepts/dependency-resolution#version-ranges-and-prerelease-versions-with-packagereference)
+八个候选统一使用本地预发行版本 **`10.5.3-webhook.20261202.1`**。发布在公开组合中的裸版本 `10.5.1` 是含下限的最低版本。该候选高于 `10.5.1` 和 `10.5.2`，公开沿用件的最低约束继续成立。候选间原有精确边改为 `[10.5.3-webhook.20261202.1]`，模板换包层也以该值精确声明候选，显式把预发行版本纳入解析。保留候选到沿用件的原约束。已用 SDK `10.0.404` 自带的 `NuGet.Versioning` 验算有关最低范围和精确范围，实际解析以四入口的独立空缓存原图为准。稳定 `10.5.4` 的精确引用及适用范围见本地待发指南。[稳定候选安装和升级](r5-webhook-stable-handoff.md#支持的安装与升级) · [NuGet 版本范围](https://learn.microsoft.com/en-us/nuget/concepts/package-versioning) · [预发行版本解析](https://learn.microsoft.com/en-us/nuget/concepts/dependency-resolution#version-ranges-and-prerelease-versions-with-packagereference)
 
 | 类别 | 包及公开版本 | 依据 |
 | --- | --- | --- |
@@ -55,16 +55,17 @@ git -C module-zero-core-template cat-file -t 2e9536872673a7ff1986a19e798c51684d1
 需要 Python 3.12 或更高版本及 .NET SDK `10.0.404`。本地签后原件可用小写 NuGet 文件名汇集，并通过 `--originals` 输入。省略该参数时从 nuget.org 下载逐件核对，实际字节须符合预期清单。使用可用空间足够的临时目录作为 `--scratch`。四个消费入口各自创建新的包缓存、HTTP 缓存、插件缓存和 CLI 主目录。
 
 ```sh
-export PYTHONDONTWRITEBYTECODE=1
-python3 eng/r5_webhook_candidate.py "$batch" --scratch "$scratch"
-python3 eng/r5_webhook_candidate.py "$symbol_evidence" \
-  --verify-symbols-from "$batch" --manifest-sha256 "$batch_sha256" --scratch "$scratch"
-python3 eng/r5_webhook_consumer.py "$batch" "$build_evidence" \
-  --manifest-sha256 "$batch_sha256" --scratch "$scratch"
-python3 eng/r5_webhook_runtime.py "$build_evidence" "$runtime_evidence" --scratch "$scratch"
+python3 -B eng/r5_webhook_candidate.py "$batch" --scratch "$scratch"
 ```
 
-`batch`、`symbol_evidence`、`build_evidence` 和 `runtime_evidence` 取尚未创建的目录。制包命令输出新批次的 `manifest.json` SHA-256，填入 `batch_sha256`，并与八枚归档一同登记。沿用件在 `carry/`，两枚源码包的符号归档在 `symbols/`，各自的输入签后原件在 `originals/`。同名同版本的重建包属于新批次，业务与 Release 回执按各自清单区分。
+`batch`、`symbol_evidence` 和 `build_evidence` 取尚未创建的目录，`scratch` 取已存在的临时父目录。制包命令输出新批次的 `manifest.json` SHA-256，填入 `batch_sha256`，并将其与八枚归档一起登记。沿用件在 `carry/`，两枚源码包的符号归档在 `symbols/`，各自的签后原件在 `originals/`。
+
+```sh
+python3 -B eng/r5_webhook_candidate.py "$symbol_evidence" \
+  --verify-symbols-from "$batch" --manifest-sha256 "$batch_sha256" --scratch "$scratch"
+python3 -B eng/r5_webhook_consumer.py "$batch" "$build_evidence" \
+  --manifest-sha256 "$batch_sha256" --scratch "$scratch"
+```
 
 复核原冻结件时，`batch` 指向从交接取得的原始目录，`batch_sha256` 使用下节登记的历史清单摘要，直接执行 `--verify-symbols-from`。符号入口核对批次内的历史差异原件及冻结清单所记源码，从干净的交付检出逐文件对账，再验证原包的 DLL 与 Portable PDB。
 
@@ -72,7 +73,11 @@ python3 eng/r5_webhook_runtime.py "$build_evidence" "$runtime_evidence" --scratc
 
 补充 `--public-graph-index <包一 sources.json>` 可在保有历史原图的机器上逐入口验证快照 SHA-256，并输出公开原图与当前图的包版本和依赖差异。普通克隆可用上节的公开对照步骤复核历史约束。候选构建每入口保留原图、分源配置、实际解析来源及摘要、模板补丁、构建退出码、Release 输出清单。四个独立还原结果和 `bin/Release` 可供后续验收复用。
 
-进程复核需要本机 Docker、运行时 9 和 10，以及入口脚本登记的 SQL Server 镜像。工具在本地环回创建本次独占容器和两个测试库，执行真实 Migrator 和 Host 入口，Host 使用独立的仅 API 静态清单请求匿名应用配置以验证启动。冻结 Release 文件保持原样。仅观测实际加载的程序集，未触发装载的映射组件在报告中记录。复核结束后清理本次容器。工作包 4 根据自身的新装、同库接续和回退场景准备数据库及恢复点，可直接以同一批次的 Release 清单和八枚候选为输入。
+独立复核入口进程时，将 `runtime_evidence` 设为尚未创建的目录。该步骤需要本机 Docker、运行时 9 和 10，以及入口脚本登记的 SQL Server 镜像。工具在本地环回创建本次独占容器和两个测试库，执行真实 Migrator 和 Host 入口。Host 使用独立的仅 API 静态清单请求匿名应用配置，报告记录实际加载的程序集和未触发装载的映射组件。复核后清理本次容器。[四入口进程复核脚本](../../eng/r5_webhook_runtime.py)
+
+```sh
+python3 -B eng/r5_webhook_runtime.py "$build_evidence" "$runtime_evidence" --scratch "$scratch"
+```
 
 ### 本批验收结果
 
@@ -81,6 +86,8 @@ python3 eng/r5_webhook_runtime.py "$build_evidence" "$runtime_evidence" --scratc
 macOS ARM64 上，两代 Host 的图及 Release 各含 8 个候选与 5 个签后沿用包，两代 Migrator 各含 6 个候选与 4 个签后沿用包。四组与公开原图相比，仅候选包的版本或依赖约束有变化。两代 Host 分别在运行时 `9.0.10` 和 `10.0.15` 返回匿名应用配置 HTTP 200，实载同批 `Du.Abp` 和 `Du.Abp.AspNetCore`。两代 Migrator 均正常退出，实载同批核心，三个 Web 组件在图、Release 输出及进程均未出现。
 
 两代 Host 未加载 `AutoMapper.Collection`。两代 Migrator 未加载 `Abp.AutoMapper`、`AutoMapper`、`AutoMapper.Collection`。这些组件的所选包及输出已对账。本轮进程执行到真实启动和数据库迁移观测即可，映射业务、Webhook 业务和 Angular 登录由相应消费场景负责。
+
+收尾时从干净的框架交付提交完成两次独立重建，使用交接签后原件的清单 SHA-256 为 `639af6830ba0a563281ab21c869825c281dab1091aeef721e0b5d06f33682097`，从 nuget.org 取包的清单 SHA-256 为 `dca8a8babf4f0a711c1ec8fcaad380eb9533add75c660ccf9ce96d92d274dfcd`。原冻结件与两次重建均通过符号核验。四入口、真实通知及回退回执均对应原冻结清单。重建清单及符号回执保存在维护机的 `.git/backport-r5-webhook-outbound-protection/closeout/receipt-rebuilt*/`。
 
 ## 默认保护与扩展责任
 
@@ -92,7 +99,7 @@ macOS ARM64 上，两代 Host 的图及 Release 各含 8 个候选与 5 个签�
 | 应用接管实际传输 | 自定义主处理程序、替换发送器、覆盖传输方法或使用独立传输的处理程序，由应用落实等效出站约束。验收应从实际应用配置与受控接收结果确认允许交付及拒绝零交付。 |
 | 代理代为连接 | 应用负责人和代理运营者共同确认谁核准并控制最终目的地、谁保留拒绝记录。以实际代理配置、应用进程配置和受控回执核对职责履行。默认路径在无法确认等效约束时拒绝交付。 |
 
-保持 `IWebhookSender.SendWebhookAsync`、`IWebhooksConfiguration` 现有成员、两种发送器构造函数和 `CreateWebhookRequestMessage`、`AddAdditionalHeaders`、`SendHttpRequest` 的既有扩展签名，保留具名客户端常量及标识。失败尝试沿用原租户、订阅、重试计数和停用语义，诊断只记录可识别的拒绝原因和必要关联信息。候选公开契约按发布前组件与实包验收确认。[Webhook 稳定规范](../../openspec/specs/core-package-consumption/spec.md#requirement-框架默认只向策略允许的公开目标交付-webhook)
+保持 `IWebhookSender.SendWebhookAsync`、`IWebhooksConfiguration` 现有成员、两种发送器构造函数和 `CreateWebhookRequestMessage`、`AddAdditionalHeaders`、`SendHttpRequest` 的既有扩展签名，保留具名客户端常量及标识。失败尝试沿用原租户、订阅、重试计数和停用语义，诊断只记录可识别的拒绝原因和必要关联信息。组件与冻结实包验收记录了候选契约的适用范围。[Webhook 稳定规范](../../openspec/specs/core-package-consumption/spec.md#requirement-框架默认只向策略允许的公开目标交付-webhook)
 
 ## 默认传输回补与组件验收
 
@@ -111,7 +118,7 @@ dotnet test test/Abp.ZeroCore.Tests/Abp.ZeroCore.Tests.csproj -f net9.0 --filter
 
 组件回执在本机独占环回端口读取实际 HTTP 方法、附加头、原正文并重算签名。允许场景使用合成解析数据和连接替身，直接连到该测试端口。实际模块的默认具名传输另行验证拒绝和零连接。独立的旧二进制调用方引入公开签后程序集编译，原调用方 DLL 原样加载两代源码回补 DLL，验证配置接口、两种构造及扩展、具名客户端标识和响应登记。
 
-工作包 4 的真实消费应登记由维护方控制、应用可直接访问的策略允许目标，确保所有解析结果符合策略并使用最终接收地址。接收端应按事件标识关联通知、重算签名、保存响应与接收计数。另设维护方控制的策略拒绝接收端，确认发送失败时计数为零。候选实包加载在本工作包登记。发布、订阅、后台任务和回退继续取工作包 4 的消费证据。
+冻结候选在维护方控制的隔离环境中完成真实通知。允许端按事件关联通知并核对签名、响应和接收数，拒绝端独立接收数为零。发布、订阅、后台任务、实包装载与回退结果见下文。[业务实测](#2026-12-02-批次实测)
 
 ## 既有内网订阅迁移
 
@@ -124,36 +131,73 @@ dotnet test test/Abp.ZeroCore.Tests/Abp.ZeroCore.Tests.csproj -f net9.0 --filter
 
 ## 固定模板业务、实际通知和公开回退复跑
 
-从带本变更的普通主仓克隆运行。初始化框架和模板子模块，确认模板 Git 对象 `2e9536872673a7ff1986a19e798c51684d16afe5` 可读。需要 macOS、Docker Desktop 的本地 Unix socket、Chrome、.NET SDK `10.0.404`、.NET 与 ASP.NET Core 运行时 9 和 10，以及带 `pymssql`、`playwright` 的独立 Python 环境。Docker 本地预备 SQL Server 镜像 `mcr.microsoft.com/mssql/server@sha256:0ec7739e1c5ec2f57861facbe1f2b74f1d3e147c7c97edf91eeea920c5944d9c` 的 `linux/amd64` 资产，以及提供 .NET 10 和 curl 的 `mcr.microsoft.com/dotnet/sdk:10.0.401-noble`。后者用于隔离网络中的真实模板宿主及接收端，报告记录镜像摘要和容器可用运行时。
+从带本次工具的主仓克隆运行。初始化框架和模板子模块，确认模板 Git 对象 `2e9536872673a7ff1986a19e798c51684d16afe5` 可读。需要 macOS 及可用的 `sandbox-exec`、Docker Desktop 的本地 Unix socket、Chrome、.NET SDK `10.0.404`、.NET 与 ASP.NET Core 运行时 9 和 10，以及带 `pymssql`、`playwright` 的独立 Python 环境。Docker 本地预备 SQL Server 镜像 `mcr.microsoft.com/mssql/server@sha256:0ec7739e1c5ec2f57861facbe1f2b74f1d3e147c7c97edf91eeea920c5944d9c` 的 `linux/amd64` 资产，以及提供 .NET 10 和 curl 的 `mcr.microsoft.com/dotnet/sdk:10.0.401-noble`。后者用于隔离网络中的真实模板宿主及接收端，报告记录镜像摘要和容器可用运行时。
 
-可从交接直接取得 `batch/` 和 `build/`，或按上节从框架交付提交及公开包重新完成制包、冷还原与构建。重建使用新批次摘要。交接的 `replay/` 包含以下可搬移输入，`SHA256SUMS` 可用 `shasum -a 256 -c SHA256SUMS` 核对。
-
-| 输入 | 内容与取得方式 |
-| --- | --- |
-| `frozen-candidate-batch.tar.gz`、`frozen-candidate-build.tar.gz` | 可直接解出冻结的 `batch/` 和四入口的 `build/`。包含八枚候选、五枚签后沿用、十三枚签后原件、四份 Release 及还原与构建回执。两份压缩文件的 SHA-256 见交接 `SHA256SUMS`。 |
-| `framework-candidate.diff` | 在框架基点应用的验收源码差异，SHA-256 为 `19cf749349c54c3bdb627c614c7c12f7d0ac525f9fb368311a36bb3054d8c247`。可直接复用本地冻结批次内同名原件。 |
-| `public-v10.5.3-web-host.tar.gz` | 已验的公开签后 `net10.0` 固定模板 Web.Host Release、`report.json`、`build-assets.json` 和 `Web.Host-output.json`。SHA-256 为 `169e76a19ce1c8c62274ed3328bf07c8656b9fa7707e19b7fce5cd2c3a69a4ca`。使用公开发行的签后消费构建记录也可提供同结构目录。回退启动前会与本批 `originals/` 中的十三个签后原件和对应归档成员逐项对账。公开版本对应 `v10.5.3 → 791a6d46ff82c5de304ff132a396f456f82fd998`。 |
-| `angular-production.tar.gz` | 冻结的 1193 个生产前端文件和清单，SHA-256 为 `ba34933d790a90a36901a1b3ffb6b60f28bdde151a6e19a92a509bbc42c2713a`。也可按公开 Angular 指南从固定模板和锁文件重建，运行入口以清单及完整字节身份判定。 |
-
-[公开签后消费与依赖](r5-public-release.md#应用视图保护单包公开发行结果) · [Angular 重建与离线核验](r5-public-angular-rebuild.md#准备和离线核验)
-
-将下面的 `replay`、`batch`、`build_evidence` 和 `work` 设为所选交接、候选批次、四入口构建和本轮数据位置。`python` 指带上述两个包的虚拟环境入口，`chrome` 指本机 Chrome 可执行文件。`batch_sha256` 取独立交接的 `manifest.json` 摘要。
+在主仓根目录的同一个 shell 中执行下列步骤。`python` 指带上述两个包的虚拟环境入口，`chrome` 指本机 Chrome 可执行文件，使用绝对路径。使用交接压缩档时，将 `replay` 设为包含所用压缩档的绝对路径。
 
 ```sh
-(cd "$replay" && shasum -a 256 -c SHA256SUMS)
-# 需要搬移本批时，在现有工作目录解出独立的 batch/ 和 build/。
+set -eu
+work="$(mktemp -d "${TMPDIR:-/tmp}/r5-webhook-replay.XXXXXX")"
+```
+
+### 选择候选和四入口构建
+
+以下两种方式任选其一。
+
+**复用冻结交接。** 校验本次使用的两份候选压缩档，解出同批的 `batch/` 与 `build/`。清单摘要取本页已登记的原冻结值。
+
+```sh
+(cd "$replay" && shasum -a 256 -c <<'SHA256'
+5ce103f3eb134805fb560968c23303931282af3bb11ac157eed64aa0899af803  frozen-candidate-batch.tar.gz
+26e88a70b57db58462a19a99b5598235bdb0e74fe18271eba945c5ad5ca4d5b2  frozen-candidate-build.tar.gz
+SHA256
+)
 tar -xzf "$replay/frozen-candidate-batch.tar.gz" -C "$work"
 tar -xzf "$replay/frozen-candidate-build.tar.gz" -C "$work"
 batch="$work/batch"
 build_evidence="$work/build"
+batch_sha256=020abe525a73cec94d8dec6124e8fd2650636c9f0ceec6d3be58aee0c73db1a9
+```
+
+**从交付提交重建。** 使用以下新目录，按本地制包一节执行制包，把本次输出的清单 SHA-256 登记并赋给 `batch_sha256`，再执行符号核验及四入口冷还原与 Release 构建。也可选用已经按同一流程制好的自建批次、随批登记的摘要及对应构建目录。[本地制包和四入口复核](#本地制包和四入口复核)
+
+```sh
+batch="$work/rebuilt-batch"
+build_evidence="$work/rebuilt-build"
+symbol_evidence="$work/rebuilt-symbols"
+scratch="$work/scratch"
+mkdir "$scratch"
+```
+
+### 准备公开回退与 Angular
+
+两种候选路线均需公开 `v10.5.3` 的 `net10.0` 固定模板 Web.Host Release 和固定 Angular。若使用交接中的这两份压缩档，只核验并展开这两份。候选归档和单独交接的历史框架差异由各自的候选路线决定。
+
+```sh
+(cd "$replay" && shasum -a 256 -c <<'SHA256'
+169e76a19ce1c8c62274ed3328bf07c8656b9fa7707e19b7fce5cd2c3a69a4ca  public-v10.5.3-web-host.tar.gz
+ba34933d790a90a36901a1b3ffb6b60f28bdde151a6e19a92a509bbc42c2713a  angular-production.tar.gz
+SHA256
+)
 mkdir "$work/public" "$work/angular"
 tar -xzf "$replay/public-v10.5.3-web-host.tar.gz" -C "$work/public"
 tar -xzf "$replay/angular-production.tar.gz" -C "$work/angular"
+public_build="$work/public"
+angular="$work/angular/source/angular/dist/browser"
+angular_manifest="$work/angular/angular-production-files.json"
+```
+
+也可分别使用发行消费构建的 `net10.0-Web.Host/` 及从固定模板和锁文件重建并通过离线核验的前端。将 `public_build` 指向含 `report.json`、`build-assets.json`、`Web.Host-output.json` 和对应 `source/` Release 的入口目录，分别将 `angular`、`angular_manifest` 指向实际 `browser/` 和 `angular-production-files.json`。[公开签后消费构建](r5-public-release.md#应用视图保护单包的公开消费) · [Angular 重建与离线核验](r5-public-angular-rebuild.md#准备和离线核验)
+
+### 执行并核对同批结果
+
+沿用已选的 `batch`、`batch_sha256` 和 `build_evidence`。验收入口核对候选清单、四入口构建登记及 Release 实物，回退前用同批 `originals/` 内的签后原件核对公开包及程序集，并核验固定 Angular 清单和文件。
+
+```sh
 "$python" -B eng/r5_webhook_acceptance.py \
   --batch "$batch" --batch-sha256 "$batch_sha256" --build "$build_evidence" \
-  --public-build "$work/public" \
-  --angular "$work/angular/source/angular/dist/browser" \
-  --angular-manifest "$work/angular/angular-production-files.json" \
+  --public-build "$public_build" \
+  --angular "$angular" --angular-manifest "$angular_manifest" \
   --angular-sha256 99a2520978f5917fdc98545dc043b90ff5f9f2ed83872b52dbb8e273fa71c12b \
   --chrome "$chrome" --output "$work/business"
 ```
@@ -177,4 +221,4 @@ tar -xzf "$replay/angular-production.tar.gz" -C "$work/angular"
 | 公开 `v10.5.3` 回退 | 两个恢复点均通过校验且实恢复。在同一恢复库读回两个候选用户、同一 Webhook 事件的两条候选发送记录。公开 Host 在发布前验证了独立出站与视图配置。允许通知 HTTP 200、接收计数 1、签名匹配。独立网络拒绝的接收计数为零，尝试记录网络不可达，后台待处理数为零。 |
 | 资源终态 | 该轮 SQL Server、两轮各三个业务容器与两个内部网络、应用监听均已释放。两份有摘要的恢复介质保留在本轮回执目录。 |
 
-本机交接索引为 `.git/backport-r5-webhook-outbound-protection/package-4/handoff.md`，实测原件在其中的 `verified-run/`，可复跑的可搬移输入在 `replay/`。核心默认传输及两条路径的各类边界由包二组件结果登记。实包回执覆盖固定模板的 ASP.NET Core 默认真实路径。Webhook 候选的未来正式发行和公开签后复验属于独立阶段。
+本机交接索引为 `.git/backport-r5-webhook-outbound-protection/package-4/handoff.md`，实测原件在其中的 `verified-run/`，可复跑的可搬移输入在 `replay/`。核心默认传输及两条路径的各类边界由包二组件结果登记。实包回执覆盖固定模板的 ASP.NET Core 默认真实路径。`10.5.4` 的实包、消费和双保护回退证据随稳定候选另行交接。[稳定候选证据位置](r5-webhook-stable-handoff.md#本地演练待发队列与证据)

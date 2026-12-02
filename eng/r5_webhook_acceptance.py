@@ -26,8 +26,7 @@ from r3_web_host import R3Run, artifact, project_path, write_json
 from verify import ROOT, VerificationError, read_json, require, sha256
 
 from r4_template_assets import OPTIONAL, WEB_ONLY
-from r5_webhook_consumer import verify_batch
-from r5_webhook_candidate import MATRIX_PATH
+from r5_webhook_consumer import consumption_inputs
 from r5_webhook_delivery import ATTEMPTS, Delivery
 from r5_webhook_runtime import SQL_IMAGE
 
@@ -87,12 +86,10 @@ class Acceptance(RuntimeSupport, R3Run):
         super().inputs()
         self.runtime["chrome"] = str(self.args.chrome)
         args = self.args
-        matrix = read_json(MATRIX_PATH)
-        verify_batch(args.batch, args.batch_sha256, matrix)
+        matrix, manifest = consumption_inputs(args.batch, args.batch_sha256, formal=args.formal)
         built = read_json(args.build / "matrix.json")
         require(built["manifestSha256"] == args.batch_sha256 and not built["failures"]
                 and set(built["entries"]) == set(matrix["entries"]), "候选四入口或批次不符")
-        manifest = read_json(args.batch / "manifest.json")
         self.report["inputs"]["builds"] = {}
         for label in sorted(built["entries"]):
             folder = args.build / label
@@ -170,7 +167,10 @@ class Acceptance(RuntimeSupport, R3Run):
         for name, row in record["packages"].items():
             if public:
                 pkg = archive_names[name]
-                archive = self.args.batch / "originals" / f"{name.lower()}.{pkg['publicBaseline']['version']}.nupkg"
+                if self.args.formal:
+                    archive = self.args.batch / manifest["packages"][name]["publicBaseline"]["file"]
+                else:
+                    archive = self.args.batch / "originals" / f"{name.lower()}.{pkg['publicBaseline']['version']}.nupkg"
                 require(pkg["publicBaseline"]["sha256"] == row["archiveSha256"], f"{label} {name} 签后摘要不符")
             else:
                 pkg = manifest["packages"][name]
@@ -605,7 +605,7 @@ class Acceptance(RuntimeSupport, R3Run):
             if directory.exists():
                 shutil.rmtree(directory)
 
-    def execute(self):
+    def execute(self, *, inputs_only=False):
         steps = [("runtime_inputs", self.inputs), ("sql_container", self.sql), ("install-net10", self.install),
                  ("upgrade-net9", self.start_upgrade),
                  ("before-upgrade", lambda: self.checkpoint("before-upgrade", self.upgrade_database,
@@ -615,6 +615,9 @@ class Acceptance(RuntimeSupport, R3Run):
                                                            self.upgrade_rows, ("rollback",)))]
         if self.args.public_build:
             steps.append(("rollback", self.rollback))
+        if inputs_only:
+            steps = steps[:1]
+            self.report["profile"] = "r5-webhook-inputs"
         for name, _ in [*steps, ("cleanup", self.cleanup)]:
             self.stage_record(name)
         failure = None
@@ -643,10 +646,13 @@ def main():
     for name in ("output", "batch", "build", "public-build", "angular", "angular-manifest", "chrome"):
         parser.add_argument(f"--{name}", type=lambda value: Path(value).resolve(), required=True)
     parser.add_argument("--batch-sha256", required=True)
+    parser.add_argument("--formal", action="store_true", help="核验正式冻结清单")
+    parser.add_argument("--verify-inputs-only", action="store_true",
+                        help="核对同批 Release、签后回退与 Angular 实物，不运行数据库或业务")
     parser.add_argument("--angular-sha256", required=True)
     args = parser.parse_args()
     args.output.mkdir()
-    return Acceptance(args).execute()
+    return Acceptance(args).execute(inputs_only=args.verify_inputs_only)
 
 
 if __name__ == "__main__":

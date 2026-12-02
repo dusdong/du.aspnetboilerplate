@@ -8,6 +8,9 @@
 | --- | --- |
 | 安装 R5 映射补丁，在新 SQL Server 测试库运行 `net10.0` 模板 | [R5 新库安装指南](maintenance/r5-public-install.md) · [发行说明](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.5.2) · [校验清单](https://github.com/dusdong/du.aspnetboilerplate/releases/download/v10.5.2/R5-PACKAGE-CHECKSUMS.json) |
 | 安装 R5 应用视图保护单包，在新 SQL Server 测试库运行 `net10.0` 模板 | [新库安装指南](maintenance/r5-public-install.md#应用视图保护单包安装) · [发行说明](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.5.3) · [校验清单](https://github.com/dusdong/du.aspnetboilerplate/releases/download/v10.5.3/R5-APP-VIEW-PACKAGE-CHECKSUMS.json) |
+| 核验 Webhook 稳定候选、安装升级、恢复演练或交接待发包 | [R5 Webhook 10.5.4 本地待发指南](maintenance/r5-webhook-stable-handoff.md) |
+| 在制备交付后按授权执行 Webhook `10.5.4` 公开发行 | [公开发行计划](../openspec/changes/publish-r5-webhook-outbound-release/tasks.md) |
+| 推进两项 Samples 的 Webhook `10.5.4` 采用，签后证据就绪后公开复验 | [样例采用计划](../openspec/changes/adopt-r5-webhook-packages-in-samples/tasks.md) · [执行顺序](maintenance/du-abp-maintenance-plan.md#下一轮-r5-工作计划) |
 | 复核 `Du.Abp.AspNetCore 10.5.2` 的冻结原件和带宿主保护的两条历史回退 | [正式候选消费验收](maintenance/r5-app-view-protection.md#正式候选的本地消费验收) · [离线核验与现场重跑](maintenance/r5-app-view-protection.md#正式候选的验收机回执) |
 | 复核 R5 应用视图保护的历史预发行候选与源码交付 | [源码交付与 CI](maintenance/r5-app-view-protection.md#源码交付与-ci) · [历史候选原件与复跑](maintenance/r5-app-view-protection.md#验收机原件与复跑) |
 | 安装 R4 稳定维护包，在新 SQL Server 测试库运行 `net10.0` 模板 | [发行说明与包链接](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.5.1) · [已实跑安装指南](maintenance/r4-public-install.md) · [公开包与符号校验清单](https://github.com/dusdong/du.aspnetboilerplate/releases/download/v10.5.1/R4-PACKAGE-CHECKSUMS.json) |
@@ -128,7 +131,9 @@ git submodule status
 
 2026-12-02，公开 `v10.5.3` 的维护审查已完成 6/6 项，三个场景已同步到稳定规范，变更已归档。本轮结论为**需补丁**，涉及 `Du.Abp 10.5.1` 和 `Du.Abp.AspNetCore 10.5.2` 的 Webhook 出站防护（上游 #7221）。[审查归档](../openspec/changes/archive/2026-12-02-review-r5-app-view-public-baseline/tasks.md) · [本轮审查结论](maintenance/r5-public-patch-review.md#三仓六分支与本轮源码处置) · [责任与下轮续查](maintenance/r5-public-patch-review.md#责任与下轮续查)
 
-2026-12-02，R5 Webhook 出站保护已交付到框架提交 `4ee958b9`。本地候选 `10.5.3-webhook.20261202.1` 的两条发送路径、两代四入口、实际业务和受保护回退均已验收。12 项任务已归档，5 项要求和 10 个场景已同步至稳定规范。公开 `v10.5.3` 仍是应用视图保护组合，Webhook 补丁的正式发行和签后复验另行推进。[候选指南与回执](maintenance/r5-webhook-outbound-protection.md) · [归档任务](../openspec/changes/archive/2026-12-02-backport-r5-webhook-outbound-protection/tasks.md)
+2026-12-02，R5 Webhook 出站保护已交付到框架提交 `4ee958b9`。历史预发 `10.5.3-webhook.20261202.1` 的两条发送路径、两代四入口、实际业务和受保护回退均已验收。12 项任务已归档，5 项要求和 10 个场景已同步至稳定规范。公开 `v10.5.3` 仍是应用视图保护组合，Webhook 补丁的正式发行和签后复验另行推进。[历史预发指南与回执](maintenance/r5-webhook-outbound-protection.md) · [归档任务](../openspec/changes/archive/2026-12-02-backport-r5-webhook-outbound-protection/tasks.md)
+
+2026-12-03，R5 Webhook 稳定候选 `10.5.4` 的六个工作包已完成 17/17 项，状态为本地待发。四份稳定规范已同步，制备变更已归档。公开发行和发行后审查另行推进。[归档提案](../openspec/changes/archive/2026-12-03-prepare-r5-webhook-outbound-release/proposal.md) · [归档任务](../openspec/changes/archive/2026-12-03-prepare-r5-webhook-outbound-release/tasks.md)
 
 - 新能力、重大行为变化或跨子模块架构调整，先核对 `openspec/specs/` 和 `openspec/changes/`。可用 `openspec-cn list --specs` 和 `openspec-cn list` 查看。
 - 用 `openspec-cn new change <name>` 创建变更，在 `openspec/changes/<name>/` 中完成提案、增量规范、设计和任务清单。
