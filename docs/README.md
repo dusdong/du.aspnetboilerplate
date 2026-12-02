@@ -126,6 +126,8 @@ git submodule status
 
 2026-12-02，正式单包 `Du.Abp.AspNetCore 10.5.2` 的本地制备完成 11/11 项，三条要求和八个场景已同步到候选验收规范。随后公开发行 `v10.5.3`，签后主包、两个公开 PDB 与三项公开源消费通过核对。发行任务 13/13，四条公开发行要求已同步并归档。[本地制备归档](../openspec/changes/archive/2026-12-02-prepare-r5-aspnetcore-app-view-release/tasks.md) · [公开发行实测](maintenance/r5-public-release.md#应用视图保护单包公开发行结果) · [发行归档](../openspec/changes/archive/2026-12-02-publish-r5-aspnetcore-app-view-release/tasks.md) · [公开发行规范](../openspec/specs/public-package-release/spec.md)
 
+2026-12-02，公开 `v10.5.3` 的维护审查已完成 6/6 项，三个场景已同步到稳定规范，变更已归档。本轮结论为**需补丁**，涉及 `Du.Abp 10.5.1` 和 `Du.Abp.AspNetCore 10.5.2` 的 Webhook 出站防护（上游 #7221）。[审查归档](../openspec/changes/archive/2026-12-02-review-r5-app-view-public-baseline/tasks.md) · [本轮审查结论](maintenance/r5-public-patch-review.md#三仓六分支与本轮源码处置) · [责任与下轮续查](maintenance/r5-public-patch-review.md#责任与下轮续查)
+
 - 新能力、重大行为变化或跨子模块架构调整，先核对 `openspec/specs/` 和 `openspec/changes/`。可用 `openspec-cn list --specs` 和 `openspec-cn list` 查看。
 - 用 `openspec-cn new change <name>` 创建变更，在 `openspec/changes/<name>/` 中完成提案、增量规范、设计和任务清单。
 - 实施后记录子模块提交、实际验证结果及适用的兼容范围。运行 `openspec-cn validate --all --strict --no-interactive`，完成的变更使用 `openspec-cn archive <name>` 归档。

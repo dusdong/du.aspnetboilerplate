@@ -843,12 +843,34 @@ r5_oidc.time.sleep = lambda seconds: None
         self.sample_main(progress, ENGINE)
         self.accept_main(progress, ENGINE)
         archive, _ = self.archive(progress, ENGINE, "symbols")
-        symbol_url = f"{SYMBOLS}/automapper.pdb/{DEBUG_GUID.lower()}FFFFFFFF/automapper.pdb"
+        symbol_url = f"{SYMBOLS}/automapper.pdb/{DEBUG_GUID.upper()}FFFFFFFF/automapper.pdb"
         with ZipFile(archive) as symbols:
             self.protocol.responses[symbol_url] = symbols.read("lib/net8.0/AutoMapper.pdb")
         result = self.assert_gate(progress, ENGINE, 2, own="verified", blocked=None, kind="symbols")
         self.assertIsNone(result["symbolReceipt"])
         self.assertEqual({"lib/net8.0/AutoMapper.dll": "verified"}, result["symbols"])
+
+    def test_symbol_gate_waits_when_uppercase_lookup_times_out(self):
+        progress = self.open_progress()
+        self.sample_main(progress, ENGINE)
+        self.accept_main(progress, ENGINE)
+        get = self.protocol.get
+        primary = f"{SYMBOLS}/automapper.pdb/{DEBUG_GUID.lower()}FFFFFFFF/automapper.pdb"
+        fallback = f"{SYMBOLS}/automapper.pdb/{DEBUG_GUID.upper()}FFFFFFFF/automapper.pdb"
+
+        def timeout_on_fallback(url, headers=None):
+            if url == fallback:
+                raise TimeoutError("备用符号路径读取超时")
+            return get(url, headers=headers)
+
+        with patch.object(self.protocol, "get", side_effect=timeout_on_fallback):
+            result = self.assert_gate(progress, ENGINE, 2, own="verified", blocked=None, kind="symbols")
+        asset = "lib/net8.0/AutoMapper.dll"
+        self.assertEqual({asset: "pending"}, result["symbols"])
+        row = progress.state["packages"][ENGINE]["symbols"][asset][-1]
+        self.assertEqual([{"url": primary, "httpStatus": 404}], row["readbackAttempts"])
+        self.assertNotIn("readback", row)
+        self.assertIn("备用符号路径读取超时", row["reason"])
 
     def test_queue_contains_only_three_pairs_and_three_pdb_targets(self):
         command = [sys.executable, "-B", "eng/r5_public_release.py", "--batch-root", str(self.root),

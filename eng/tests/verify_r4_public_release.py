@@ -237,13 +237,23 @@ class PublicReleaseTests(unittest.TestCase):
     def test_symbol_is_checked_against_its_target_and_frozen_digest(self):
         main, archive_path, pdb, dll, debug = self.engine_symbol_fixture()
         url = f"{release.SYMBOLS}/automapper.pdb/{debug['guid'].lower()}FFFFFFFF/automapper.pdb"
+        fallback = url.replace(debug["guid"].lower(), debug["guid"].upper())
+        headers = {"SymbolChecksum": debug["checksum"], "SymbolChecksumValidationSupported": "1"}
         self.observed_symbols("accepted")
+        self.nuget.get.reset_mock()
         self.assertEqual(["pending"], self.progress.check_symbols(ENGINE, main))
-        self.nuget.get.assert_called_with(url, headers={"SymbolChecksum": debug["checksum"]})
+        self.assertEqual([call(url, headers=headers), call(fallback, headers=headers)],
+                         self.nuget.get.call_args_list)
         rows = self.progress.state["packages"][ENGINE]["symbols"]["lib/net8.0/AutoMapper.dll"]
-        self.assertEqual(404, rows[-1]["readback"]["httpStatus"])
+        self.assertEqual([download_result(url, 404), download_result(fallback, 404)],
+                         rows[-1]["readbackAttempts"])
+        self.assertEqual(download_result(fallback, 404), rows[-1]["readback"])
+
+        self.downloads[fallback] = pdb
         self.downloads[url] = b"different portable PDB"
+        self.nuget.get.reset_mock()
         self.assertEqual(["failed"], self.progress.check_symbols(ENGINE, main))
+        self.nuget.get.assert_called_once_with(url, headers=headers)
         row = self.progress.state["packages"][ENGINE]["symbols"]["lib/net8.0/AutoMapper.dll"][-1]
         self.assertEqual("net8.0", row["tfm"])
         self.assertIn(archive_path, row["reason"])
@@ -252,13 +262,18 @@ class PublicReleaseTests(unittest.TestCase):
         with self.assertRaises(VerificationError):
             self.progress.dotnet.symbol(self.work, dll, pdb_file)
         self.downloads[url] = pdb
+        self.nuget.get.reset_mock()
         with patch.object(self.progress.dotnet, "symbol", side_effect=[debug, debug | {"age": 2}]):
             self.assertEqual(["failed"], self.progress.check_symbols(ENGINE, main))
+        self.nuget.get.assert_called_once_with(url, headers=headers)
         self.assertIn("PDB 调试标识复核不符", rows[-1]["reason"])
+        self.nuget.get.reset_mock()
         self.assertEqual(["verified"], self.progress.check_symbols(ENGINE, main))
+        self.nuget.get.assert_called_once_with(url, headers=headers)
         history = self.progress.state["packages"][ENGINE]["symbols"]["lib/net8.0/AutoMapper.dll"][:]
         self.assertEqual(debug, history[-1]["debug"])
-        self.assertEqual(200, history[-1]["readback"]["httpStatus"])
+        self.assertEqual([download_result(url, 200)], history[-1].pop("readbackAttempts"))
+        self.assertEqual(download_result(url, 200), history[-1]["readback"])
         self.assertEqual(release.bytes_sha256(pdb), history[-1]["downloadSha256"])
         readback = history[-1]["readback"]
         readback["url"] = readback["effectiveUrl"] = (
@@ -270,6 +285,35 @@ class PublicReleaseTests(unittest.TestCase):
         self.assertEqual(["verified"], self.progress.check_symbols(ENGINE, main))
         self.nuget.get.assert_not_called()
         self.assertEqual(history, self.progress.state["packages"][ENGINE]["symbols"]["lib/net8.0/AutoMapper.dll"])
+
+    def test_symbol_falls_back_to_uppercase_guid_and_reuses_matching_pdb(self):
+        main, _, pdb, _, debug = self.engine_symbol_fixture()
+        url = f"{release.SYMBOLS}/automapper.pdb/{debug['guid'].lower()}FFFFFFFF/automapper.pdb"
+        fallback = url.replace(debug["guid"].lower(), debug["guid"].upper())
+        headers = {"SymbolChecksum": debug["checksum"], "SymbolChecksumValidationSupported": "1"}
+        self.downloads[fallback] = pdb
+        self.downloads[url] = 429
+        self.nuget.get.reset_mock()
+        self.assertEqual(["pending"], self.progress.check_symbols(ENGINE, main))
+        self.nuget.get.assert_called_once_with(url, headers=headers)
+
+        self.downloads[url] = 404
+        self.nuget.get.reset_mock()
+        self.assertEqual(["verified"], self.progress.check_symbols(ENGINE, main))
+        self.assertEqual([call(url, headers=headers), call(fallback, headers=headers)],
+                         self.nuget.get.call_args_list)
+        asset = "lib/net8.0/AutoMapper.dll"
+        history = self.progress.state["packages"][ENGINE]["symbols"][asset][:]
+        row = history[-1]
+        self.assertEqual([download_result(url, 404), download_result(fallback, 200)], row["readbackAttempts"])
+        self.assertEqual(download_result(fallback, 200), row["readback"])
+        self.assertEqual(release.bytes_sha256(pdb), row["downloadSha256"])
+        self.assertEqual(pdb, (self.work / row["evidence"] / debug["name"]).read_bytes())
+        self.progress = self.resume()
+        self.nuget.get.reset_mock()
+        self.assertEqual(["verified"], self.progress.check_symbols(ENGINE, main))
+        self.nuget.get.assert_not_called()
+        self.assertEqual(history, self.progress.state["packages"][ENGINE]["symbols"][asset])
 
     def test_full_verification_requires_symbol_receipt_even_with_cached_matching_pdb(self):
         _, _, pdb, _, debug = self.engine_symbol_fixture()
@@ -351,7 +395,8 @@ class RealProtocolTests(unittest.TestCase):
         symbol_name = debug["name"]
         pdb_key = symbol_name.lower()
         response, symbol = nuget.get(f"{release.SYMBOLS}/{pdb_key}/{debug['guid'].lower()}FFFFFFFF/{pdb_key}",
-                                     headers={"SymbolChecksum": debug["checksum"]})
+                                     headers={"SymbolChecksum": debug["checksum"],
+                                              "SymbolChecksumValidationSupported": "1"})
         self.assertEqual(200, response["httpStatus"])
         self.assertNotIn("?", response["effectiveUrl"])
         symbols = handoff / "Serilog.4.2.0.snupkg"

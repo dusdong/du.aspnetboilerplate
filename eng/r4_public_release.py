@@ -420,10 +420,18 @@ class Progress:
             pdb_name = debug["name"]
             require(pdb_name == Path(symbol_asset).name, f"CodeView 符号文件名不符：{pdb_name}")
             record["debug"] = debug
-            # 官方客户端使用小写文件名和 GUID，Portable PDB 的键固定以 FFFFFFFF 结尾。
             pdb_key = quote(pdb_name.lower())
-            readback, data = self.nuget.get(f"{SYMBOLS}/{pdb_key}/{debug['guid'].lower()}FFFFFFFF/{pdb_key}",
-                                           headers={"SymbolChecksum": debug["checksum"]})
+            guid = debug["guid"]
+            lower_guid, upper_guid = guid.lower(), guid.upper()
+            base = f"{SYMBOLS}/{pdb_key}"
+            headers = {"SymbolChecksum": debug["checksum"], "SymbolChecksumValidationSupported": "1"}
+            attempts = record["readbackAttempts"] = []
+            readback, data = self.nuget.get(f"{base}/{lower_guid}FFFFFFFF/{pdb_key}", headers=headers)
+            attempts.append(readback)
+            # 同一符号服务的索引可能只命中大写 GUID，收到 404 后仅替换 GUID 的大小写。
+            if readback["httpStatus"] == 404 and lower_guid != upper_guid:
+                readback, data = self.nuget.get(f"{base}/{upper_guid}FFFFFFFF/{pdb_key}", headers=headers)
+                attempts.append(readback)
             record["readback"] = readback
             if readback["httpStatus"] != 200:
                 record["status"] = pending(readback, True)

@@ -1,15 +1,19 @@
 # 用 R5 公开包安装固定模板
 
+**当前新装请从 [`v10.5.3` 应用视图保护单包安装](#应用视图保护单包安装)开始。** 按该节顺序，在第一次还原前将 Web.Core 的 `Du.Abp.AspNetCore` 精确引用改为 `[10.5.2]`，还原和构建后只用该节的签后校验及 `v10.5.3` 的公开校验附件。
+
 本指南从 nuget.org 还原维护包，用 `net10.0` 构建 ASP.NET Core 免费模板的 Migrator 和 Web.Host。在新 SQL Server 测试库执行模板迁移，再检查 Web.Host 的 Swagger JSON。模板源码固定为 `2e9536872673a7ff1986a19e798c51684d16afe5`。[固定模板](https://github.com/dusdong/module-zero-core-template/tree/2e9536872673a7ff1986a19e798c51684d16afe5)
 
-| 包 | 本示例解析的版本 |
+下表及单包章节之前的基础示例对应 R5 映射补丁 `v10.5.2`。该批次的 Web.Core 使用 `Du.Abp.AspNetCore [10.5.1]`。
+
+| 包 | `v10.5.2` 映射补丁示例解析的版本 |
 | --- | --- |
 | [Du.Abp.AutoMapper](https://www.nuget.org/packages/Du.Abp.AutoMapper/10.5.2) | `10.5.2`，由 Core 精确引用 |
 | [Du.AutoMapper](https://www.nuget.org/packages/Du.AutoMapper/14.0.1) | `14.0.1`，由映射包的精确依赖传递引入 |
 | [Du.AutoMapper.Collection](https://www.nuget.org/packages/Du.AutoMapper.Collection/11.0.1) | `11.0.1`，由适配器的精确依赖传递引入 |
 | 其余被引用的 Du 框架包 | `10.5.1`，沿用 R4 公开包 |
 
-准备 Bash、Python 3、curl、tar、Go 版 `sqlcmd` 以及 .NET SDK `10.0.404`。该 SDK 包含 .NET 和 ASP.NET Core `10.0.15` 共享运行时。准备独立的 SQL Server 测试实例，以及有权创建数据库、执行模板迁移和访问新库的 SQL 登录。在终端启动 `bash`，并在同一会话中依次执行命令。应用视图保护单包的命令顺序见下方安装小节。Host 使用环回端口 `5008`，占用时将下文的 `host_port` 改为其他空闲端口。[.NET 10 下载](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) · [sqlcmd 安装](https://learn.microsoft.com/sql/tools/sqlcmd/sqlcmd-download-install)
+准备 Bash、Python 3、curl、tar、Go 版 `sqlcmd` 以及 .NET SDK `10.0.404`。该 SDK 包含 .NET 和 ASP.NET Core `10.0.15` 共享运行时。准备独立的 SQL Server 测试实例，以及有权创建数据库、执行模板迁移和访问新库的 SQL 登录。在终端启动 `bash`，并在同一会话中依次执行命令。Host 使用环回端口 `5008`，占用时将下文的 `host_port` 改为其他空闲端口。[.NET 10 下载](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) · [sqlcmd 安装](https://learn.microsoft.com/sql/tools/sqlcmd/sqlcmd-download-install)
 
 ## 取得模板并固定引用
 
@@ -215,7 +219,7 @@ PY
 
 公开版 `v10.5.3` 在 R5 映射组合上替换 [Du.Abp.AspNetCore 10.5.2](https://www.nuget.org/packages/Du.Abp.AspNetCore/10.5.2)，其余十二包按原版本解析。以下流程使用公开签后包。独立消费者从空库执行了固定指南，Migrator 退出 0、库内有 30 条迁移记录、Swagger 返回 HTTP 200。[发行说明](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.5.3) · [公开校验附件](https://github.com/dusdong/du.aspnetboilerplate/releases/download/v10.5.3/R5-APP-VIEW-PACKAGE-CHECKSUMS.json) · [实跑的固定指南](https://github.com/dusdong/du.aspnetboilerplate/blob/791a6d46ff82c5de304ff132a396f456f82fd998/docs/maintenance/r5-public-install.md#应用视图保护单包安装草案)
 
-先执行[取得模板并固定引用](#取得模板并固定引用)，完成 `net10.0` 引用转换。在首次还原前，从 `template/aspnet-core` 目录执行以下替换。
+按页首要求准备工具与独立 SQL Server 测试实例。先执行[取得模板并固定引用](#取得模板并固定引用)，完成 `net10.0` 引用转换。在首次还原前，从 `template/aspnet-core` 目录执行以下替换。
 
 ```bash
 python3 - <<'PYTHON'
@@ -230,7 +234,7 @@ project.write_text(text.replace(original, 'Include="Du.Abp.AspNetCore" Version="
 PYTHON
 ```
 
-执行[仅从 nuget.org 还原并构建](#仅从-nugetorg-还原并构建)中的第一个命令块，再运行以下签后检查。命令按精确包 ID 和版本从 nuget.org 的匿名下载接口另取签后归档并验签，用这些下载字节校验两个独立缓存、所选 DLL 与 Release 输出。保留 `$work/nuget-reference` 和检查记录。以公开校验附件复核记录中的各包签后下载摘要和主包的 `net10.0` DLL 摘要。
+只执行[仅从 nuget.org 还原并构建](#仅从-nugetorg-还原并构建)中的第一个命令块。随后直接运行本节的签后检查。命令按精确包 ID 和版本从 nuget.org 的匿名下载接口另取签后归档并验签，用这些下载字节校验两个独立缓存、所选 DLL 与 Release 输出。保留 `$work/nuget-reference` 和检查记录。用 `v10.5.3` 的公开校验附件复核记录里的各包签后下载摘要和主包的 `net10.0` DLL 摘要。
 
 ```bash
 python3 - "$work" "$prefix" 10.5.2 <<'PY' | tee "$work/app-view-package-assets.txt"

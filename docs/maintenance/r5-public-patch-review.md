@@ -258,3 +258,133 @@ CVE-2026-56158 的具体组件、版本区间及 RID 仍待核实。单项回读
 | 消费者 | 核对是否使用旧 AngularJS 视图加载，评估宿主屏蔽或访问限制，并用正常业务确认影响范围。R4 和 R5 共用该旧 DLL，回退演练保留宿主保护。候选可用时按实际依赖图和隔离库验证升级、同库业务及恢复点。 |
 
 验收机证据位于主仓 `.git/r5-checkpoint-20261201/pass-03/`。查询起止、HTTP 状态、真实分页和响应见 `raw/`，首次 GitHub 响应头解析失败的回执保存在 `first-attempt/`，重新读取成功。汇总 `summary.json` 的 SHA-256 为 `08b8e9e106db21c988d8824a54930bfb1effb22b9adbb3ec0ae754136a0b36cf`，四图和实物回执 `consumption.json` 为 `36dd375a06d530842d499df9e93c62ee7117a252a735cb34af927920af2e6ec0`，`match.json` 为 `c709c28a6be754c0d955061f46fcc2fa2017aa247c786f084955b8282f025d4a`。本轮为公开资料、固定消费原图和历史实包回读，候选补丁、现场业务及其他部署组合仍待验收。
+
+## 2026-12-02 公开应用视图保护版审查
+
+### 发行身份和签后主包
+
+公开 `v10.5.3` 在固定模板的两代 Web.Host 中将 `Du.Abp.AspNetCore` 从 `10.5.1` 换为 `10.5.2`。十二个沿用包与 `v10.5.2` 的签后归档逐件一致。两版 Release、附注 tag、解引用提交和附件相互对应，三个生产 gitlink 已与公开树及本机 Git 对账。[v10.5.2 Release](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.5.2) · [v10.5.3 Release](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.5.3)
+
+| 发行与 Release ID | 附注 tag 对象 | 解引用提交 | 校验附件 SHA-256 |
+| --- | --- | --- | --- |
+| `v10.5.2` · `460000507` | `b08cd8ae03cb47bc6f01fa0a0d0065efc3c78b43` | `cebc3e38a511783092963893bf5ad3161d0f0a19` | [旧版附件](https://github.com/dusdong/du.aspnetboilerplate/releases/download/v10.5.2/R5-PACKAGE-CHECKSUMS.json) · `be08d2d354d71dcb09802f8161496f213ebdd257826ed5adbf6af77fe9000dd5` |
+| `v10.5.3` · `465909963` | `7a8ada8d12b2bcbdc7f8e3bd968d9deb8bd913f9` | `791a6d46ff82c5de304ff132a396f456f82fd998` | [本版附件](https://github.com/dusdong/du.aspnetboilerplate/releases/download/v10.5.3/R5-APP-VIEW-PACKAGE-CHECKSUMS.json) · `f9d7ec13ade1b74d8463b6d179b304c30040507da176258860b5d06948d566e4` |
+
+框架 gitlink 从 `7933e71f5646d2447af3502ecbea9a3f1aba8184` 变为 `7d9a9d88e491567bc36c7e8d14c5ed930574e69b`。AutoMapper 和 AutoMapper.Collection 两个 gitlink 在两版分别为 `54f6277af80783e5d07e896f75df0dcc0c4b4502` 和 `d22aaf58469d760502864fbb6f575b6505dd8334`。四入口仍以模板 `2e9536872673a7ff1986a19e798c51684d16afe5` 构建。新发行提交登记的模板 gitlink 为 `870828ac916c8a7e56e320777a904232f9d64aca`，收尾归档提交为 `71dd590ad888c453f87bdc53d234864e897ff4eb`。[旧发行树](https://github.com/dusdong/du.aspnetboilerplate/tree/cebc3e38a511783092963893bf5ad3161d0f0a19) · [新发行树](https://github.com/dusdong/du.aspnetboilerplate/tree/791a6d46ff82c5de304ff132a396f456f82fd998) · [固定消费树](https://github.com/dusdong/module-zero-core-template/tree/2e9536872673a7ff1986a19e798c51684d16afe5)
+
+从 nuget.org V3 匿名重读两版共 14 个不同归档，本机请求由 `nuget.azure.cn` 提供内容。逐件核对 ID、精确版本、签后 SHA-256、nuspec 仓库和提交、仓库签名成员及已验下载登记。新发 `Du.Abp.AspNetCore 10.5.2` 的冻结主包 SHA-256 为 `891f8b2b0b3bb4f5dc8769180afe0a993ccc0dc77e5cc42955397caf8eedbe83`，签后为 `5f252be5452f7e20a416c29d5b52556b87077cea5f276b8b24686b1ab44681d1`，包含同样的 11 个冻结成员及新增的仓库签名成员。nuspec 的提交直接指向框架 `7d9a9d88`。两个已验 PDB 分别与附件记载的目标 DLL 和 PDB 摘要对账。[公开签后主包](https://www.nuget.org/packages/Du.Abp.AspNetCore/10.5.2) · [符号及验签复核入口](r5-public-release.md#应用视图保护单包公开发行结果)
+
+沿用项包括 `Du.Abp.AutoMapper 10.5.2`、`Du.AutoMapper 14.0.1`、`Du.AutoMapper.Collection 11.0.1` 及九个 `10.5.1` 包。两版对这十二项的上传摘要、签后摘要、签名成员和 nuspec 来源一致。引擎登记的编译提交为 `54f6277a`，Collection 为 `306b49d7`，适配器与九个框架包为 `bed57726`。Collection 和适配器沿用已有冻结批次的可重放源码证据。十二项完整签后摘要沿用历史主包表中 `v10.5.2` 的对应行。[上一版签后实物](#主包与签后实物) · [冻结提交与编译基点](../../openspec/changes/archive/2026-11-26-prepare-r5-mapping-patch-release/source-and-engine-validation.md#三包待发批次)
+
+### 两版四入口的原图和资产差异
+
+下表八项均为发布者原图，核对了报告、对应图摘要、资产和输出回执、固定模板、入口、TFM 与唯一还原源 `https://api.nuget.org/v3/index.json`。两版构建均为 macOS ARM64、`osx-arm64`、SDK `10.0.404`，从原报告登记的空缓存还原。八项原图均可核验，本轮补图为 0。
+
+| TFM / 入口 | v10.5.2 原图 SHA-256 | v10.5.3 原图 SHA-256 | 两版包数（直接 / 传递，其中维护包） | 两版依赖边数 |
+| --- | --- | --- | --- | ---: |
+| `net9.0` Web.Host | `91148034cf51ceb01517f2c50d12a4ed973d93a78dcbd5492837de0264b53b72` | `4f965a04a7572663b2c65ed3551a95ca01b85d0c27539de87d4c6f8b0b400696` | 116（2 / 114，13） | 216 |
+| `net9.0` Migrator | `2c755b7c853bdcc8079b54e1f3c69075f3509a71aafe1db1f243ca159f0abafb` | `e529bbd9f9b2b0af7985021280ea12c131d5334f235fba7a9998adde87220611` | 81（1 / 80，10） | 148 |
+| `net10.0` Web.Host | `7f6a2423465beca5de2fe2176509c0c04d245e49fc18ba42a238184e3dc22a54` | `4a0b59b8e8341734fe94e0511b38c6c2ac5b41c4d5af04218af27caed1d2419b` | 94（2 / 92，13） | 163 |
+| `net10.0` Migrator | `fb01882114f88ca0f4f3ba32217ab24bb8defb854258c839fb2eca4f3db45c69` | `1c94353a3481846846211ed95313d8b9e532ce52b5bd7f0510ca10c5a7df618a` | 66（1 / 65，10） | 115 |
+
+旧版取[上次审查登记的原同库升级](#四入口的原始还原图)及其 `net9-build` 子报告。新版取验收机 Git 目录 `publish-r5-aspnetcore-app-view-release/package-4/formal.xaXJps3z/publisher/r5-app-view-public-build-pzlsu2k0/`。用 `matrix.json` 定位每个 `<TFM>-<入口>/report.json`，并与校验附件、`publisher-verified.json` 对账。报告的 `rawAssets[入口]` 指向还原原图，`build-assets.json`、`assets-inventory.json` 和 `<入口>-output.json` 记录实际构建选择。普通克隆需要补图时，从固定模板归档按两版相应的 Web.Core 引用和 TFM 还原目标入口，用独立空缓存并记录新图身份。[原构建复核入口](r5-public-release.md#应用视图保护单包的公开消费) · [定向补图条件](../../openspec/changes/archive/2026-12-02-review-r5-app-view-public-baseline/design.md#工作包-3--原图运行回执和定向补图)
+
+四入口的包 ID 集与边的父子关系相同。两代 Web.Host 中，经 `Web.Host → Web.Core → Du.Abp.AspNetCore` 传递引入的约束及解析版本由 `[10.5.1] / 10.5.1` 变为 `[10.5.2] / 10.5.2`，这是两代各自唯一改变的约束和解析边。分别有 21 和 17 条最短引入路径包含新的中间包版本，路径的节点关系和下游包自身的解析值一致。包内容 SHA-512、签后包摘要、编译包资产及 Release 包资产均只改变对应的 `Abp.AspNetCore.dll` 所属包。其他直接及传递包、所选包内资产路径、分析器、SDK 引用包及共享框架声明一致。两代 Migrator 的包闭包、约束、路径和编译、输出的包资产逐项一致。
+
+各 Host 的 Release 总文件另有 13 项项目生成文件的摘要变化，包含模板 DLL、PDB、Host 的 `.deps.json` 和两份静态资源清单。各 Migrator 有 6 项项目 DLL、PDB 摘要变化。两版编译选用的项目引用 DLL 摘要一致。完整差异保留原先和当前的记录值，供核对两次构建的项目产物。
+
+### 签后 DLL 与历史进程实载
+
+各 Host 的 13 个维护包全部有 Release DLL，其中 12 个在采样进程中实载，`Du.AutoMapper.Collection` 有输出。各 Migrator 的 10 个维护包全部有 Release DLL，其中 7 个实载，三份映射包有输出。两个版本的两代 Migrator 对 `Abp.AspNetCore`、`Abp.AspNetCore.SignalR`、`Abp.Web.Common` 的包图、实际 Release 目录及进程采样均为缺席，三层证据分别复核。
+
+| TFM | 旧版 Host / Migrator PID | 新版同库升级 Host / Migrator PID | 两版实际 .NET / ASP.NET Core | 两版实际 EF Core / SQL Server Provider |
+| --- | --- | --- | --- | --- |
+| `net9.0` | `75217 / 75158` | `61631 / 61388` | `9.0.10 / 9.0.10` | `9.0.18 / 9.0.5` |
+| `net10.0` | `75529 / 75503` | `62241 / 61923` | `10.0.15 / 10.0.15` | `10.0.15 / 10.0.15` |
+
+两版表内进程均退出 0。新版新装和同库升级的报告分别对应运行 `8b5435c28092e2b9`、`4c19b20eb6c4042c`，11 个原进程的报告、加载清单、PID 及 Release 输出均对账。新旧 Host 中实际加载的 `Abp.AspNetCore.dll` 与对应签后包成员、编译及 Release 输出一致。两个目标的新摘要分别为 `b30b89ed8802d539bc414acf3353e8872c632c1c7c4e2ac054137a41648f1622` 和 `17780eff479cda99acabe950b2b06a7338bd7242d6fca62712da67c25f3456be`，包身份以签后归档和还原记录为准。[公开运行验收及恢复点](r5-public-release.md#应用视图保护单包的公开消费)
+
+历史新装和同库升级使用隔离 SQL Server 2022 `16.0.4236.2`。新版两代 Host 的默认及隔离启用情形记录了正常视图的允许或拒绝、选取和渲染计数，另有租户登录、授权查询、迁移接续与双恢复点证据。两版两代 Host 都采到 Razor 运行时编译程序集。现场的有效 Razor 编译配置、部署暴露及部署进程仍按现场证据判断。本轮复读已通过的原件，运行证据的范围沿用原验收。[保护版发行验收](../../openspec/changes/archive/2026-12-02-publish-r5-aspnetcore-app-view-release/tasks.md#4-公开源消费与发行收尾)
+
+验收机 Git 目录的 `review-r5-app-view-public-baseline/package-3/` 保存匿名请求和结果、来源与独立摘要、审计命令和退出码。用 `graph-sources.json` 找到原报告、图与资产回执，用 `dependency-closures.json`、`dependency-differences.json` 复算边、版本、路径与资产，用 `runtime-evidence.json` 核对实际加载。新版四图 `v10.5.3-dependencies.json` 和 `v10.5.3-dependencies.tsv` 共 357 条逐入口包记录、194 个去重的实际 ID／解析版本，另有 46 条维护包原名记录、13 个去重的上游 ID／基点版本，供后续公告重算。
+
+### 三仓六分支与本轮源码处置
+
+**本轮维护包需补丁。** 经典 ABP 上游新增 #7221，生产签后 `Du.Abp 10.5.1` 和 `Du.Abp.AspNetCore 10.5.2` 的两条 Webhook 发送实现缺少该防护。需要处理可由租户或其他不受信任来源设置目的地的应用。固定模板四入口核查确认了包及加载身份，部署是否启用 Webhook、权限边界和实际出站策略由各应用核对。已公开的应用视图保护 #7223 有独立的签后包及行为回执。[上游 #7221](https://github.com/aspnetboilerplate/aspnetboilerplate/pull/7221) · [上游 #7223](https://github.com/aspnetboilerplate/aspnetboilerplate/pull/7223) · [公开消费](r5-public-release.md#应用视图保护单包的公开消费)
+
+2026-12-02 UTC，按 [18:16 检查点](#1816-增量复核) 六个完整 SHA 读回精确 Git 引用并做六次比较。四条一致，另两条分别前进三和一个提交，均无落后。六次比较均完整读到末页，四个新增提交逐项读回。三仓 Release 分页为 `100+100+51 / 58 / 15`，标签为 `100+100+55 / 72 / 29`，仓库公告为 `0 / 3 / 0`，与上轮相比无新增、移除或修订。精确回读经典 ABP `v10.5.1`、引擎 `v14.0.0`、`v15.1.3`、`v15.1.4`、`v16.3.0`、`v17.0.0`，及 Collection `v11.0.0`、`v12.0.0`、`v13.0.0`，各标签对象同分页清单记录的提交。[经典 ABP 发行](https://github.com/aspnetboilerplate/aspnetboilerplate/releases) · [AutoMapper 发行](https://github.com/LuckyPennySoftware/AutoMapper/releases) · [Collection 发行](https://github.com/AutoMapper/AutoMapper.Collection/releases)
+
+| 官方仓库和分支 | 18:16 完整 SHA | 本轮完整 SHA（下轮起点） |
+| --- | --- | --- |
+| 经典 ABP `master` | `6c4580c5e7ea41154696c071a53fd200059a768b` | `6c4580c5e7ea41154696c071a53fd200059a768b` |
+| 经典 ABP `dev` | `a03ffc894799715ac87ef42140ec9014084c7dee` | `b40404cc6e7a9fa836acb691684c7156c0f9e2c3`（#7221） |
+| AutoMapper `release/15.x` | `c73acdd92eb1b57a4a152ed678bea68321aac895` | `c73acdd92eb1b57a4a152ed678bea68321aac895` |
+| AutoMapper `release/16.x` | `c121622bb1644728ea50e8f35ff1488145db187a` | `c121622bb1644728ea50e8f35ff1488145db187a` |
+| AutoMapper `main` | `586532c663fb48393f38b35664b3f446fa455c42` | `6fb123e235695267d63355a5871773c206db200b`（#4688） |
+| Collection `master` | `5301edbc689a9696bdd7c396452669434e75989a` | `5301edbc689a9696bdd7c396452669434e75989a` |
+
+| 事项 | 适用证据和本轮处置 |
+| --- | --- |
+| 经典 ABP #7221 | **需处理。** 上游要求 Webhook 连接默认限制非公开目的地。固定组合的 `Du.Abp 10.5.1` 签后包指向 `bed57726`，其 Webhook 源码与 `7d9a9d88` 相同。公开 `Du.Abp.AspNetCore 10.5.2` 指向 `7d9a9d88`，ASP.NET Core 的具名 HTTP 客户端仍沿用原注册。两份签后包各目标 DLL 经源码标识和 SHA-256 联到历史实载，两个 Host 带有核心和 ASP.NET Core 两份实现，两个 Migrator 实载核心 DLL，图、输出与进程均无 ASP.NET Core 包。固定模板业务源码未见调用 Webhook 发布或配置入口，架构迁移含相关表定义。历史进程证明 DLL 加载，业务回执未覆盖 Webhook 外发，现场使用、订阅权限和出站控制仍需核实。[上游修复](https://github.com/aspnetboilerplate/aspnetboilerplate/pull/7221) · [核心生产源码](https://github.com/dusdong/aspnetboilerplate/blob/bed57726b56f6f9de5c2d82e8dbe55e0130bddd0/src/Abp/Webhooks/DefaultWebhookSender.cs) · [ASP.NET Core 生产注册](https://github.com/dusdong/aspnetboilerplate/blob/7d9a9d88e491567bc36c7e8d14c5ed930574e69b/src/Abp.AspNetCore/AspNetCore/AbpServiceCollectionExtensions.cs) |
+| 经典 ABP #7223 | **已有修复。** 官方 PR 合入提交为 `a03ffc89`，仍在 `dev` 终点历史。回补 `24eabea21ad51a7393a02d15ad3fa2218a727545` 是 `7d9a9d88` 的祖先。两代 Host 实载签后包各自目标 DLL，历史公开回执每代默认两次 404、选取和渲染各零，明确启用后目录内 200、各一次选取和渲染，目录外 404、各零。旧 AngularJS 使用方按自身目录和正常业务验收显式启用。Razor RuntimeCompilation DLL 实载只证明组件加载，现场有效编译、MVC 注册及代理可达性继续独立核对。[官方 PR](https://github.com/aspnetboilerplate/aspnetboilerplate/pull/7223) · [生产回补](https://github.com/dusdong/aspnetboilerplate/commit/24eabea21ad51a7393a02d15ad3fa2218a727545) · [签后实载](#签后-dll-与历史进程实载) |
+| 经典 ABP #7219 | **已有修复。** `d08617b51bb7c7e5d0bea942e7e10b2677240c35` 仍是框架生产树祖先，四入口沿用 `Du.Abp.EntityFrameworkCore 10.5.1` 同一签后包。更换 Provider、EF Core 或查询编译路径后重验隔离作用域。[#7219](https://github.com/aspnetboilerplate/aspnetboilerplate/pull/7219) · [历史回归](r1-efcore-query-filter.md#回归结果) |
+| AutoMapper #4688 | **待核实。** 上游修正了循环映射规划中内层移除外层路径记录造成的成员声明顺序差异。签后引擎生产树 `54f6277a` 仍有无条件移除路径的逻辑，同时已叠加 14 版深度和引用处理的回补。原集合顺序和深度相关报告覆盖各自既有用例。以实际 14 版对照成员顺序和 `MaxExecutionPlanDepth`，同时复核引用保持和已有深度防护，再决定引擎回补。[#4688](https://github.com/LuckyPennySoftware/AutoMapper/pull/4688) · [14 版生产源码](https://github.com/dusdong/AutoMapper/blob/54f6277af80783e5d07e896f75df0dcc0c4b4502/src/AutoMapper/Execution/TypeMapPlanBuilder.cs#L84) |
+| AutoMapper #4651、#4676、#4675 | **已有修复。** 本版继续使用 `54f6277a` 的同摘要映射 DLL，原冷态注册、暖态预热及普通订单的行为回执适用。引擎或 Collection 更换时重验集合上下文优先和旧注册顺序。[同实物验收](../../openspec/changes/archive/2026-11-26-prepare-r5-mapping-patch-release/consumption-validation.md#独立消费与引擎) |
+| AutoMapper #4604 | **待核实。** 原 PR 及评论无满足条件的新证据。固定 14 仍使用原源表达式，等可空扩展方法与 `MapAtRuntime` 的实际消费者场景或定向回归。[#4604](https://github.com/LuckyPennySoftware/AutoMapper/pull/4604) |
+| AutoMapper #4607 / #4567 | **暂缓。** 原 PR、Issue 和评论无满足条件的新证据。上游 14.0.0 案例仍需与本版旧开放泛型注册顺序和继承一起作兼容对照。[#4607](https://github.com/LuckyPennySoftware/AutoMapper/pull/4607) · [#4567](https://github.com/LuckyPennySoftware/AutoMapper/issues/4567) |
+| AutoMapper #4605 | **暂缓。** 原 PR 及评论无满足条件的新证据。继续用现有命名切分规则，收到消费者实例后同时复核旧命名配置。[#4605](https://github.com/LuckyPennySoftware/AutoMapper/pull/4605) |
+| AutoMapper #4655 | **暂缓。** 原 PR 及评论无满足条件的新证据。继续保持 14 版旧条件委托行为，取得场景后复核传给委托的值及兼容结果。[#4655](https://github.com/LuckyPennySoftware/AutoMapper/pull/4655) |
+| AutoMapper #4576、#4582、#4606、#4645、#4681 与 Collection #192、#196 | **本组合不适用。** 本轮复读原 PR。前组许可修改针对较新引擎，后组涉及后续 TFM 与引擎大版本。采用对应大版本时重查。[原处置及条件](r5-first-maintenance-review.md#较新映射维护线的其他修复) |
+
+### 四入口包公告与服务适用性
+
+从 [NuGet 服务索引](https://api.nuget.org/v3/index.json) 发现 VulnerabilityInfo。默认路径返回地区旧索引，全球索引列出的原域名两页也经地区重定向返回 404。官方全球 CDN 的索引和实际两页均 HTTP 200。解压 `base` 仍有 666 个 ID，水位 `2026-11-30T23:39:07.7194407Z`，SHA-256 `58a2402857b69c9032e26fb75dcac4ee6d7cbeb06c6fca5c9d4e5bfd6115dce6`。空 `update` 水位推进为 `2026-12-02T05:39:15.8582954Z`，SHA-256 `44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a`。按官方规则合并全部页，有效区间无新增、修订或撤回。[全球索引](https://apiprod-mscdn.azureedge.net/v3/vulnerabilities/index.json) · [NuGet 合并规则](https://learn.microsoft.com/en-us/nuget/api/vulnerability-info)
+
+GitHub NuGet 覆盖当前四图实际名和上游名共 140 个 ID，12 批按审查、未审查、恶意包三类各读常规和撤回查询，72 次均到末页。35 条按 GHSA 精确回读，33 条有效，历史撤回仍为 `GHSA-8g9c-28fc-mcx2`、`GHSA-8rfx-6mr3-5jh3`。从上轮起点重叠查询更新与撤回，六次均为空，逐项范围、发布、修订、撤回信息无变化。[GitHub 公告查询规范](https://docs.github.com/en/rest/security-advisories/global-advisories) · [历史撤回一](https://github.com/advisories/GHSA-8g9c-28fc-mcx2) · [历史撤回二](https://github.com/advisories/GHSA-8rfx-6mr3-5jh3)
+
+从本版四张原图重算，按 `NuGet.Versioning` 对 **357 条实际入口记录、46 条上游原名记录** 比较，分别去重为 194、13 种 ID／版本组合。每行保留依赖路径、所选资产、实际身份与原名／基点，以及命中的两源版本区间。两源均无实际发布身份命中，各入口唯一命中的原名组合均为 `AutoMapper 14.0.0`（`bf76a5819e1bad7af7db5382bf0f3a0178048a15`）的三条公告，两源各得到 12 条入口与公告匹配。#7221 的补丁决定来自新上游修复与生产源码实物对账。[原图和资产](#两版四入口的原图和资产差异) · [签后附件](https://github.com/dusdong/du.aspnetboilerplate/releases/download/v10.5.3/R5-APP-VIEW-PACKAGE-CHECKSUMS.json)
+
+| 入口 | 实际身份／原身份 | 原名命中的本版资产 |
+| --- | --- | --- |
+| `net9.0` Web.Host | 116 / 13 | 通过 `Web.Core > Application > Core > Du.Abp.AutoMapper` 使用 `Du.AutoMapper 14.0.1`，进程实载 |
+| `net9.0` Migrator | 81 / 10 | 通过 `Core > Du.Abp.AutoMapper` 使用同一引擎，进入输出 |
+| `net10.0` Web.Host | 94 / 13 | 同 Web.Host 路径和版本，进程实载 |
+| `net10.0` Migrator | 66 / 10 | 同 Migrator 路径和版本，进入输出 |
+
+| 公告及范围（NuGet／GitHub） | 本版处置 |
+| --- | --- |
+| CVE-2026-32933，`(,15.1.1)`／`<15.1.1` | **已有修复。** 同摘要 DLL 的 `reference-graph` 证明默认深度有界、保留自引用和现有对象更新。上游 15.x 的发布说明仍指向 15.1.3 及以上。[公告](https://github.com/LuckyPennySoftware/AutoMapper/security/advisories/GHSA-rvv3-g6hj-g44x) · [v15.1.3](https://github.com/LuckyPennySoftware/AutoMapper/releases/tag/v15.1.3) |
+| CVE-2026-128082，`(,15.1.4)`／`<15.1.4` | **已有修复。** 同摘要 DLL 的 `constructor-depth` 覆盖构造路径的显式及默认深度，以及常规异常后的恢复。[公告](https://github.com/LuckyPennySoftware/AutoMapper/security/advisories/GHSA-6vhm-j9h7-f9gh) |
+| CVE-2026-128081，`(,15.1.4)`／`<15.1.4` | **已有修复。** 同摘要 DLL 的 `runtime-dispatch`、`application-exception` 覆盖运行时分派和受控异常恢复。运行栈保护由同 DLL 的 IL 与官方契约佐证，CLR 实际低栈触发待观察。[公告](https://github.com/LuckyPennySoftware/AutoMapper/security/advisories/GHSA-gpwp-5797-mjff) · [同摘要 DLL 和回执](../../openspec/changes/archive/2026-11-26-prepare-r5-mapping-patch-release/consumption-validation.md#独立消费与引擎) |
+
+Microsoft 公告仓重叠查询到空页，Runtime、ASP.NET Core、SDK、EF Core 仓库公告分别为 `96 / 56 / 14 / 0`，110 条历史公告逐项回读无新增修订或撤回。两代发行时的两个共享框架及现行服务元数据分别对账。固定消费实测在 macOS ARM64（`osx-arm64`）和 SDK `10.0.404` 上进行，其他操作系统及 RID 按各自的实际资产判断。[服务公告仓](https://github.com/dotnet/announcements/issues) · [支持政策](https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core) · [正式发行索引](https://builds.dotnet.microsoft.com/dotnet/release-metadata/releases-index.json)
+
+| 实测入口或产品边界 | 处置 |
+| --- | --- |
+| 两个 `net9.0` 入口的 `Microsoft.NETCore.App`、`Microsoft.AspNetCore.App` 各 `9.0.10` | 两个共享框架均命中官方已知版本范围。运行时包括 CVE-2026-111497、CVE-2026-109475，ASP.NET Core 包括 CVE-2026-70175 及 11 月 CVE-2026-109476、114146、114147、114149。功能暴露按实际应用路径核对。两套 `9.0.23` 为末版，.NET 9 已于 2026-11-10 结束支持，继续迁移至 .NET 10 LTS。[Runtime 公告](https://github.com/dotnet/runtime/security/advisories/GHSA-3g4v-f5gv-c7xf) · [Brotli 10 月带外](https://github.com/dotnet/announcements/issues/494) · [ASP.NET Core 10 月](https://github.com/dotnet/announcements/issues/457) · [ASP.NET Core 11 月](https://github.com/dotnet/announcements/issues/504) |
+| 两个 `net10.0` 入口的两个共享框架各 `10.0.15` | 达到当前 .NET 10 两个共享框架服务版，LTS 支持至 2028-11-14。维护最新受支持服务版并复核进程实载。历史 Windows 和 Linux 带外项分别按 Windows 产品和 Linux tarball／源构建范围，均不适用此次 macOS 实测。[.NET 10 正式明细](https://builds.dotnet.microsoft.com/dotnet/release-metadata/10.0/releases.json) · [Windows 公告](https://github.com/dotnet/announcements/issues/493) · [Linux 公告](https://github.com/dotnet/announcements/issues/495) |
+| SDK、独立包与生成代码 | CVE-2026-105544 指向 SDK／VSTest，SDK `10.0.404` 已达到修复版。CVE-2026-118747 指向 Cbor 独立包，四图均无此资产。CVE-2026-118741 指向 Identity 生成工具和生成代码，四图均无相应生成工具，固定模板用自己的 `UserAppService.ResetPassword`，派生应用查自己的生成代码和功能路径。四图的 EF Core 与 SQL Server Provider 按 NuGet 及进程资产单独登记，9 代实载分别为 `9.0.18 / 9.0.5`，10 代均 `10.0.15`。[VSTest 公告](https://github.com/dotnet/announcements/issues/517) · [Cbor 公告](https://github.com/dotnet/runtime/security/advisories/GHSA-vmv3-wvjp-wqpj) · [Identity 公告](https://github.com/dotnet/announcements/issues/525) |
+
+**CVE-2026-56158 的组件、版本区间及 RID 仍待核实。** 本轮两代 7 月正式说明及元数据仍列该 ID，Windows .NET Framework 8 月文档修订的范围仍限该产品线。微软 7 月服务博客未列，MSRC 与 CVE 页面未给可读矩阵，单条 API 和 GitHub 官方 CVE 文件内容 API 404，原始文件域读取超时；7 月与 11 月 CVRF 返回 200 且缺此条，12 月 CVRF 404。NVD 及 GitHub 公告精确查询均无条目。两代实载版本与 7 月发行记录只能比较时间先后，四入口的确切适用性仍须可读产品矩阵。服务来源的增量查询已完成，单项最后完整服务查询参考仍为 `2026-11-30T23:05:28Z`。若官方矩阵出现，按组件、版本与 RID 复核；若指向独立包，再按四图重配。当前维护包决定依据 #7221 的独立证据。[.NET 9.0.18](https://github.com/dotnet/core/blob/main/release-notes/9.0/9.0.18/9.0.18.md) · [.NET 10.0.10](https://github.com/dotnet/core/blob/main/release-notes/10.0/10.0.10/10.0.10.md) · [Framework 文档修订](https://github.com/dotnet/docs/pull/55445) · [MSRC 单条](https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-56158) · [CVE Program](https://www.cve.org/CVERecord?id=CVE-2026-56158)
+
+### 责任与下轮续查
+
+| 负责方 | 行动和复查条件 |
+| --- | --- |
+| 维护包 | 由经典框架子仓单独评估并回补 #7221，覆盖核心发送器及 ASP.NET Core 具名 HTTP 客户端，保留 #7223 及现有 Webhook 公网正常业务。梳理自定义 HTTP 处理程序、代理、原有内网业务、配置扩展接口的兼容影响，确定两包精确依赖和发行范围。以隔离、受控的正常业务与拒绝行为、实际签后包、两代 Host 及 Migrator 隔离库接续作验收。后续若取到 AutoMapper #4688 的固定 14 版行为对照，再独立作引擎决定。 |
+| 模板 | 固定在 `2e953687` 沿用现有审查身份，候选确定后调整确切依赖并复算四图。查 Host 自定义 Webhook 注册及正常出站通知，复验两代视图默认关闭和旧 AngularJS 显式使用场景、两代隔离库业务及回退。 |
+| 运行环境 | 对使用 Webhook 的现有部署收紧出站范围和目的地策略，核对自定义客户端、代理与配置；继续将 `9.0.10` 迁至受支持的 .NET 10 服务版。核对 Host 和 Migrator 的实际加载路径。部署配置、OS／RID 或官方范围变动时复查。 |
+| 消费者 | 复核由谁可创建或修改订阅、实际启用的 Webhook 和出站规则，按业务限制到受信任目标。核对旧应用视图的部署暴露及有效 Razor 编译。若仍须运行旧组合，保留已验宿主保护并验证隔离库恢复点和同租户业务。公开反馈新增或应用配置改变后按实际图复查。[公开安装](r5-public-install.md#应用视图保护单包安装) · [回退指南](r5-consumer-package-rollback.md) |
+
+下表时刻均为 UTC。对完成的来源使用本轮开始作为下一轮重叠起点，六分支按表内完整终点接续。主仓公开 Issues 和评论分别成功读到空页，观察期内无新的公开升级、回退或使用反馈，仓库未启用 Discussions。[主仓公开反馈](https://github.com/dusdong/du.aspnetboilerplate/issues)
+
+| 来源 | 上轮起点与本轮完成范围 | 下次重叠起点 |
+| --- | --- | --- |
+| 三仓源码、发行、标签与公告 | 六个上轮 SHA；本轮主要分页 `2026-12-02T09:11:52Z–09:12:44Z`，补读 #7223、#7221、#4688 及相关原议题和评论至 `09:15:30Z`。 | 上表六个终点，继续对账发行、标签与仓库公告完整分页。 |
+| NuGet VulnerabilityInfo | 对照上轮全部页，`2026-12-02T09:11:51Z–09:12:44Z`，两页完整。 | 本轮两个页水位与索引 SHA-256 `5676af8676a9898eed38c1668e4e21a981a198da61ae8567b63f390c020769e3`，重读届时索引与全部页。 |
+| GitHub NuGet | 自 `2026-12-01T10:16:35Z`，本轮 `2026-12-02T09:11:55Z–09:12:31Z`，覆盖增量、完整存量及精确记录。 | `2026-12-02T09:11:55Z`。 |
+| Microsoft 服务 | 自 `2026-12-01T10:16:31Z`，本轮 `2026-12-02T09:11:51Z–09:12:09Z`，已到分页终点。 | `2026-12-02T09:11:51Z`；CVE-2026-56158 按上文单项参考和固定入口补查。 |
+| 主仓 Issues | 自 `2026-12-01T10:16:39Z`，本轮 `2026-12-02T09:11:59Z–09:12:00Z`，0 条。 | `2026-12-02T09:11:59Z`。 |
+| 主仓 Issue 评论 | 自 `2026-12-01T10:16:39Z`，本轮 `2026-12-02T09:11:59Z–09:12:00Z`，0 条。 | `2026-12-02T09:11:59Z`。 |
+
+验收机 Git 目录 `.git/review-r5-app-view-public-baseline/package-4/` 保留原请求与分页 `raw/`、区间比较 `summary.json`、逐入口的 `entry-matches.json`、源码与签后包和历史行为的 `source-package-behavior.json`、运行退出码及 `SHA256SUMS`。公开核查使用 GitHub REST、NuGet CDN、Microsoft 及 CVE 官方发布入口；本轮使用已核验的签后包、原图及历史进程回执。普通克隆可用上述公开链接和固定入口复查，四图缺失时按 [公开消费入口](r5-public-release.md#应用视图保护单包的公开消费) 定向重建。现场部署与新补丁行为仍需对应验收。

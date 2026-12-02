@@ -138,7 +138,15 @@ python3 -B eng/r5_app_view_consumer.py build "${consumer_args[@]}"
 
 GitHub Release `465909963` 于 2026-12-02 07:24:16 UTC 公开。附注 tag `v10.5.3` 对象为 `7a8ada8d12b2bcbdc7f8e3bd968d9deb8bd913f9`，解引用主仓 `791a6d46ff82c5de304ff132a396f456f82fd998`。主仓树实际登记框架 `7d9a9d88e491567bc36c7e8d14c5ed930574e69b`、AutoMapper `54f6277af80783e5d07e896f75df0dcc0c4b4502` 和 AutoMapper.Collection `d22aaf58469d760502864fbb6f575b6505dd8334`。[公开发行](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.5.3) · [发行归档](../../openspec/changes/archive/2026-12-02-publish-r5-aspnetcore-app-view-release/tasks.md) · [固定主仓提交](https://github.com/dusdong/du.aspnetboilerplate/commit/791a6d46ff82c5de304ff132a396f456f82fd998)
 
+发行后的 OpenSpec 同步与归档进入主仓提交 `71dd590ad888c453f87bdc53d234864e897ff4eb`，该提交的维护工具 Python 回归通过。`v10.5.3` 仍指向上述发行提交。[归档提交](https://github.com/dusdong/du.aspnetboilerplate/commit/71dd590ad888c453f87bdc53d234864e897ff4eb) · [归档提交 CI](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46835736554)
+
 新发 [Du.Abp.AspNetCore 10.5.2](https://www.nuget.org/packages/Du.Abp.AspNetCore/10.5.2)，签后主包 SHA-256 为 `5f252be5452f7e20a416c29d5b52556b87077cea5f276b8b24686b1ab44681d1`。新主包和符号归档分别受理，主包仓库验签与全部冻结成员通过核对，两个目标的公开 PDB 均匹配相应签后 DLL 的调试标识和冻结 PDB 字节。十二个沿用包逐件核对签后身份。两份暂存归档已移除，公开 Release 的唯一校验附件为 `R5-APP-VIEW-PACKAGE-CHECKSUMS.json`，匿名下载字节的 SHA-256 为 `f9d7ec13ade1b74d8463b6d179b304c30040507da176258860b5d06948d566e4`。正文、tag、目标和附件字节均已匿名复核。[公开校验附件](https://github.com/dusdong/du.aspnetboilerplate/releases/download/v10.5.3/R5-APP-VIEW-PACKAGE-CHECKSUMS.json)
+
+本批两个目标最早的常规小写 GUID 请求均返回 HTTP 404。`net9.0` 随后在该目标的同一路径首次成功读回，`net10.0` 当时在其常规路径仍返回 HTTP 404。在同一 NuGet 官方符号服务保留相同调试校验头，对 `net10.0` 分别只改用大写 GUID、只采用 DLL 中的原始 PDB 文件名大小写，两种请求均返回 HTTP 200，所得字节一致并通过签后 DLL 与冻结 PDB 的核验。附件记录了实际通过的 `net10.0` 大写 GUID 路径。常规发行入口随后复跑退出 0，复用了两个目标已核验且摘要一致的文件。这是本批当时的请求观测，独立复核以附件登记的路径和实际下载实物为准。
+
+独立复核时，先对照上文摘要核验公开附件。用 `packages["Du.Abp.AspNetCore"]` 的 `publicUrl` 下载主包，对照 `downloadSha256`，再用 `dotnet nuget verify --verbosity detailed <NUPKG>` 验证 nuget.org 仓库签名。将占位符替换为主包文件路径，并与同一条目的 `signature` 对照签名来源和证书。逐项读取 `packages["Du.Abp.AspNetCore"].symbols["net9.0"]` 和 `packages["Du.Abp.AspNetCore"].symbols["net10.0"]`，从已验签的主包提取各自的 `dllAsset`，核对 `dllSha256`。
+
+按各目标的 `publicUrl` 原样请求 PDB，跟随下载重定向并将 `debug.checksum` 的完整值作为 `SymbolChecksum` 请求头。对 `net10.0` 同时发送 `SymbolChecksumValidationSupported: 1`。将下载字节的 SHA-256 与 `publicPdbSha256` 比对。从主仓根目录用 `dotnet run --project eng/r4-inspection/InspectDll.csproj -- --symbol <DLL> <PDB>` 核对 Portable PDB 与签后 DLL，将占位符替换为同一目标的文件路径，并将输出的文件名、GUID、Stamp、Age 和调试校验和与 `debug` 对账。两个目标都通过方可登记本批符号复核通过。[检查器入口](../../eng/r4-inspection/InspectDll.csproj) · [调试标识与 PDB 校验实现](../../eng/r4-inspection/Program.cs)
 
 发布者用四组独立空缓存仅从 nuget.org 构建两代 Host 和 Migrator，分别核对 13／10 个维护包。两个 Host 实载各自目标的冻结 DLL。两个 Migrator 的包图、输出和进程均无三个 Web 组件。隔离 SQL Server 与冻结 Angular 实跑空库新装、两代同库升级、正常视图及业务。两代默认视图均为 HTTP 404 且未选取或渲染；受控启用时，允许目录内 HTTP 200 并各选取、渲染一次，范围外为 HTTP 404 且未选取或渲染。两条路径共完成三次迁移、三次 Swagger HTTP 200、三次 `Default` 浏览器会话和四次 `Pages.Users` 授权关键词查询。升级前后两份恢复介质均实恢复并成功对账。
 

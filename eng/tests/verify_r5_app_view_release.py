@@ -157,9 +157,17 @@ class IsolatedReadback:
             filename = "public-main.nupkg"
         elif url.startswith(SYMBOLS + "/"):
             for tfm, row in targets.items():
-                if f"/{row['debug']['guid'].lower()}FFFFFFFF/" in url:
-                    assert headers == {"SymbolChecksum": row["debug"]["checksum"]}
+                debug = row["debug"]
+                key = debug["name"].lower()
+                base = f"{SYMBOLS}/{key}"
+                if url == f"{base}/{debug['guid'].lower()}FFFFFFFF/{key}":
                     filename = f"{tfm}.pdb"
+                elif url == f"{base}/{debug['guid'].upper()}FFFFFFFF/{key}":
+                    filename = f"{tfm}-uppercase.pdb"
+                else:
+                    continue
+                assert headers == {"SymbolChecksum": debug["checksum"], "SymbolChecksumValidationSupported": "1"}
+                break
         assert filename is not None, url
         path = case / filename
         return {"url": url, "httpStatus": 200 if path.is_file() else 404}, path.read_bytes() if path.is_file() else None
@@ -268,10 +276,11 @@ exit 0
                 signed.writestr("unexpected.txt", b"extra")
         (self.case / "public-main.nupkg").write_bytes(out.getvalue())
 
-    def publish_pdb(self, tfm, content=None):
+    def publish_pdb(self, tfm, content=None, *, uppercase=False):
         with ZipFile(self.root / self.frozen["candidate"]["symbols"]["file"]) as archive:
             path = self.frozen["targets"][tfm]["pdb"]["asset"]
-            (self.case / f"{tfm}.pdb").write_bytes(content if content is not None else archive.read(path))
+            filename = f"{tfm}-uppercase.pdb" if uppercase else f"{tfm}.pdb"
+            (self.case / filename).write_bytes(content if content is not None else archive.read(path))
 
     def receipt(self, code, kind, *, action=""):
         return self.entry(code, "workflow-receipt", "--kind", kind, "--package", PACKAGE, action=action)
@@ -415,14 +424,17 @@ exit 0
         proof = self.proof("symbols", "confirmed")
         self.publish_pdb("net9.0")
         self.resolve(1, "symbols", "confirmed", proof)
-        self.publish_pdb("net10.0", b"not the frozen Portable PDB")
+        self.publish_pdb("net10.0", b"not the frozen Portable PDB", uppercase=True)
         self.resolve(1, "symbols", "confirmed", proof)
-        self.publish_pdb("net10.0")
+        self.publish_pdb("net10.0", uppercase=True)
         self.resolve(0, "symbols", "confirmed", proof)
         self.entry(0, "verify")
         state = read_json(self.work / "progress.json")["packages"][PACKAGE]["symbols"]
         self.assertEqual({"net9.0", "net10.0"}, {history[-1]["tfm"] for history in state.values()})
         self.assertTrue(all(history[-1]["status"] == "verified" for history in state.values()))
+        attempts = {history[-1]["tfm"]: [row["httpStatus"] for row in history[-1]["readbackAttempts"]]
+                    for history in state.values()}
+        self.assertEqual({"net9.0": [200], "net10.0": [404, 200]}, attempts)
         self.assertEqual(13, len(read_json(self.work / "verified-downloads.json")["packages"]))
         self.upload(2, "symbols")
         self.assertEqual(1, self.count("symbols"))
