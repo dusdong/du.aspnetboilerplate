@@ -1,4 +1,4 @@
-# 用 R5 映射补丁安装固定模板
+# 用 R5 公开包安装固定模板
 
 本指南从 nuget.org 还原维护包，用 `net10.0` 构建 ASP.NET Core 免费模板的 Migrator 和 Web.Host。在新 SQL Server 测试库执行模板迁移，再检查 Web.Host 的 Swagger JSON。模板源码固定为 `2e9536872673a7ff1986a19e798c51684d16afe5`。[固定模板](https://github.com/dusdong/module-zero-core-template/tree/2e9536872673a7ff1986a19e798c51684d16afe5)
 
@@ -9,7 +9,7 @@
 | [Du.AutoMapper.Collection](https://www.nuget.org/packages/Du.AutoMapper.Collection/11.0.1) | `11.0.1`，由适配器的精确依赖传递引入 |
 | 其余被引用的 Du 框架包 | `10.5.1`，沿用 R4 公开包 |
 
-准备 Bash、Python 3、curl、tar、Go 版 `sqlcmd` 以及 .NET SDK `10.0.404`。该 SDK 包含 .NET 和 ASP.NET Core `10.0.15` 共享运行时。准备独立的 SQL Server 测试实例，以及有权创建数据库、执行模板迁移和访问新库的 SQL 登录。在终端启动 `bash`，并在同一会话中依次执行以下命令。Host 使用环回端口 `5008`，占用时将下文的 `host_port` 改为其他空闲端口。[.NET 10 下载](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) · [sqlcmd 安装](https://learn.microsoft.com/sql/tools/sqlcmd/sqlcmd-download-install)
+准备 Bash、Python 3、curl、tar、Go 版 `sqlcmd` 以及 .NET SDK `10.0.404`。该 SDK 包含 .NET 和 ASP.NET Core `10.0.15` 共享运行时。准备独立的 SQL Server 测试实例，以及有权创建数据库、执行模板迁移和访问新库的 SQL 登录。在终端启动 `bash`，并在同一会话中依次执行命令。应用视图保护单包的命令顺序见下方安装小节。Host 使用环回端口 `5008`，占用时将下文的 `host_port` 改为其他空闲端口。[.NET 10 下载](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) · [sqlcmd 安装](https://learn.microsoft.com/sql/tools/sqlcmd/sqlcmd-download-install)
 
 ## 取得模板并固定引用
 
@@ -209,11 +209,13 @@ PY
 
 检查 `Migrator exit 0`、SQL 返回的新库名和迁移条数，以及 `HTTP 200, Swagger v1`。固定模板的迁移历史应有 30 条记录。命令结束时会关闭此次启动的 Web.Host，保留测试库及工作目录中的包图、日志和 Swagger 响应。
 
-## 应用视图保护单包安装草案
+<a name="应用视图保护单包安装草案"></a>
 
-待发组合以本页的公开 R5 映射组合为基础，将 Web.Core 的 `Du.Abp.AspNetCore` 精确引用改为 `[10.5.2]`，其余十二包按原版本解析。此节的纯公开源恢复与独立新装以该版主包签后读回并获准进入公开验收为前提。当前需要消费本地实物时，使用冻结批次和隔离包源。[待发实物与保护配置](r5-app-view-protection.md#正式发包准备)
+## 应用视图保护单包安装
 
-按上文取得固定模板并完成 `net10.0` 引用转换。在首次还原前，从 `template/aspnet-core` 目录执行以下替换。
+公开版 `v10.5.3` 在 R5 映射组合上替换 [Du.Abp.AspNetCore 10.5.2](https://www.nuget.org/packages/Du.Abp.AspNetCore/10.5.2)，其余十二包按原版本解析。以下流程使用公开签后包。独立消费者从空库执行了固定指南，Migrator 退出 0、库内有 30 条迁移记录、Swagger 返回 HTTP 200。[发行说明](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.5.3) · [公开校验附件](https://github.com/dusdong/du.aspnetboilerplate/releases/download/v10.5.3/R5-APP-VIEW-PACKAGE-CHECKSUMS.json) · [实跑的固定指南](https://github.com/dusdong/du.aspnetboilerplate/blob/791a6d46ff82c5de304ff132a396f456f82fd998/docs/maintenance/r5-public-install.md#应用视图保护单包安装草案)
+
+先执行[取得模板并固定引用](#取得模板并固定引用)，完成 `net10.0` 引用转换。在首次还原前，从 `template/aspnet-core` 目录执行以下替换。
 
 ```bash
 python3 - <<'PYTHON'
@@ -228,7 +230,7 @@ project.write_text(text.replace(original, 'Include="Du.Abp.AspNetCore" Version="
 PYTHON
 ```
 
-执行上文的纯 nuget.org 构建，再运行以下检查。命令按精确包 ID 和版本从 nuget.org 的匿名下载接口另取签后归档并验签，用这些下载字节校验两个独立缓存、所选 DLL 与 Release 输出。保留 `$work/nuget-reference` 和检查记录。独立新装在主包实际公开后即可验证。最终 Release 公开后，再以公开校验附件复核记录中的各包签后下载摘要和主包的 `net10.0` DLL 摘要。
+执行[仅从 nuget.org 还原并构建](#仅从-nugetorg-还原并构建)中的第一个命令块，再运行以下签后检查。命令按精确包 ID 和版本从 nuget.org 的匿名下载接口另取签后归档并验签，用这些下载字节校验两个独立缓存、所选 DLL 与 Release 输出。保留 `$work/nuget-reference` 和检查记录。以公开校验附件复核记录中的各包签后下载摘要和主包的 `net10.0` DLL 摘要。
 
 ```bash
 python3 - "$work" "$prefix" 10.5.2 <<'PY' | tee "$work/app-view-package-assets.txt"
@@ -314,4 +316,4 @@ subprocess.run(["dotnet", "nuget", "verify", "--configfile", str(config),
 PY
 ```
 
-继续执行空库迁移和 Swagger 验证，登记 Migrator 退出 0、30 条迁移历史及 Swagger HTTP 200。需验证旧 AngularJS 正常视图时，按宿主的实际运行配置检查受控启用及其允许目录。[应用视图保护配置](r5-app-view-protection.md) · [公开发行验收规则](../../openspec/specs/public-package-release/spec.md)
+继续[创建空库并验证迁移和 HTTP](#创建空库并验证迁移和-http)，登记 Migrator 退出 0、30 条迁移历史及 Swagger HTTP 200。需验证旧 AngularJS 正常视图时，按宿主的实际运行配置检查受控启用及其允许目录。[应用视图保护配置](r5-app-view-protection.md) · [公开发行验收规则](../../openspec/specs/public-package-release/spec.md)

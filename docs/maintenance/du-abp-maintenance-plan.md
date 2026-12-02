@@ -342,9 +342,9 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 
 #### 下一轮 R5 工作计划
 
-**2026-12-02，`Du.Abp.AspNetCore 10.5.2` 已完成本地验收，状态为本地待发。** 唯一一对正式主包和符号包来自框架生产提交 `7d9a9d88e491567bc36c7e8d14c5ed930574e69b`。固定模板的两代 Web.Host 与 Migrator 四入口均通过独立冷还原和 Release 构建。两代 Host 的正常视图、`net10.0` 空库新装、`net9.0 → net10.0` 同库接续，以及公开 R4 和 R5 在宿主保护生效后的两条同库回退均通过。[正式候选验收与复跑](r5-app-view-protection.md#正式候选的本地消费验收)
+**2026-12-02，`Du.Abp.AspNetCore 10.5.2` 随 `v10.5.3` 公开发行。** 主包与两个目标的公开 PDB 已核对。固定模板仅从 nuget.org 完成四入口冷还原与构建，并实测两代正常视图、`net10.0` 空库新装和 `net9.0 → net10.0` 同库接续。独立消费者用固定指南完成新装。公开发行 13/13 项已同步规范并归档。[公开发行验收](r5-public-release.md#应用视图保护单包公开发行结果) · [新装指南](r5-public-install.md#应用视图保护单包安装) · [发行归档](../../openspec/changes/archive/2026-12-02-publish-r5-aspnetcore-app-view-release/tasks.md)
 
-主仓接入本轮实际制包的框架 gitlink，并同步规范、归档 11 项已完成的本地任务。现场验收原件仍登记主仓 `main@299ed089` 和当时的框架 gitlink `24eabea21`。拟用附注 tag `v10.5.3` 的目标与公开发行待维护者决定及相应授权。[归档任务](../../openspec/changes/archive/2026-12-02-prepare-r5-aspnetcore-app-view-release/tasks.md) · [发行接续条件](r5-app-view-protection.md#发行接续条件)
+先前正式制备 11/11 项已单独归档。主仓接入实际制包的框架 `7d9a9d88e491567bc36c7e8d14c5ed930574e69b`。现场验收原件仍按主仓 `main@299ed089` 及当时的框架 gitlink `24eabea21` 复查，保留宿主保护生效后的两条同库回退。[本地制备归档](../../openspec/changes/archive/2026-12-02-prepare-r5-aspnetcore-app-view-release/tasks.md) · [候选验收与回退](r5-app-view-protection.md#正式候选的本地消费验收)
 
 **2026-12-01 计划记录（历史）。**
 

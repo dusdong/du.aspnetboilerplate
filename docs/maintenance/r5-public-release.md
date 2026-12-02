@@ -1,4 +1,6 @@
-# R5 映射补丁公开发行验收
+# R5 公开发行验收
+
+## 映射补丁 `v10.5.2`
 
 GitHub Release `460000507` 于 2026-11-27 09:31:09（北京时间）公开，沿用原草稿。附注标签 `v10.5.2` 的对象为 `b08cd8ae03cb47bc6f01fa0a0d0065efc3c78b43`，指向协调提交 `cebc3e38a511783092963893bf5ad3161d0f0a19`。该提交的 R0 基线复验通过。[发行说明](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.5.2) · [协调提交](https://github.com/dusdong/du.aspnetboilerplate/commit/cebc3e38a511783092963893bf5ad3161d0f0a19) · [R0 基线运行](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/45846709281)
 
@@ -45,7 +47,7 @@ python3 -B eng/r5_app_view_batch.py verify "$APP_VIEW_BATCH" \
 
 ## 应用视图保护单包的发行入口
 
-本批用 `publish-r5-app-view.yml` 运行 `Du.Abp.AspNetCore 10.5.2` 的一份主包和一份符号包。由维护者单独核定拟议附注 tag `v10.5.3` 的目标提交。工作流在最终交付的 `main` 提交运行，使用 `nuget-r5` 环境及绑定该工作流的 NuGet Trusted Publishing 策略。维护者分别登记交付、策略、仅登录、tag 与草稿、两次单件上传以及公开 Release 的批准范围。[本批发行设计](../../openspec/changes/publish-r5-aspnetcore-app-view-release/design.md)
+本批用 `publish-r5-app-view.yml` 分别提交 `Du.Abp.AspNetCore 10.5.2` 的一份主包和一份符号包。仅登录及两次提交均在获准的主仓 `791a6d46ff82c5de304ff132a396f456f82fd998` 执行，使用 `nuget-r5` 环境和绑定该工作流的 NuGet Trusted Publishing 策略。该提交也是附注 tag `v10.5.3` 的目标。以下命令记录当时的队列、草稿和逐件提交顺序。已发布实物可直接从公开发行和 nuget.org 核对。[本批发行设计](../../openspec/changes/archive/2026-12-02-publish-r5-aspnetcore-app-view-release/design.md) · [公开发行结果](#应用视图保护单包公开发行结果)
 
 从验收交接取得冻结目录及其独立摘要。以下函数生成发行清单并查看队列。把 `manifest` 输出的发行清单摘要另行登记，后续作为 `APP_VIEW_RELEASE_SHA256` 提供。进度目录用于整批的运行、收据和实物，重启时沿用原目录。
 
@@ -104,7 +106,7 @@ app_view_release resolve --kind "$kind" --package Du.Abp.AspNetCore \
   --evidence "$APP_VIEW_RESOLUTION_EVIDENCE"
 ```
 
-离线隔离演练复用实际冻结归档，在新证据目录运行。测试以替身模拟 GitHub、NuGet 上传、匿名下载和验签成功与失败，用实际发行入口验证意向与收据。正式公开签名、符号和消费结果随获批运行独立记录。
+离线隔离演练复用实际冻结归档，在新证据目录运行。测试以替身模拟 GitHub、NuGet 上传、匿名下载和验签成功与失败，用实际发行入口验证意向与收据。本批正式公开签名、符号和消费的实测见下文。
 
 ```sh
 python3 -B eng/tests/verify_r5_app_view_release.py --batch "$APP_VIEW_BATCH" \
@@ -130,4 +132,16 @@ python3 -B eng/r5_app_view_consumer.py build "${consumer_args[@]}"
 "$runner" -B eng/r5_app_view_consumer.py upgrade "${consumer_args[@]}" --build-root "$APP_VIEW_BUILD_ROOT"
 ```
 
-`build` 分别还原并构建两代 Host 与 Migrator。每个入口均使用独立空缓存和仅 nuget.org 的配置。两个 Host 重新核对缓存主包的仓库签名及冻结成员。运行入口基于同一构建矩阵，以独立 Release 副本分别执行空库新装和两代同库接续，记录 PID、程序集、正常视图、业务和数据库恢复点。保留构建目录及缓存供安装和接续回读。普通消费者的独立新装使用实际可匿名取得的固定指南版本和独立测试库，登记指南提交、文件摘要、迁移退出及 Swagger 结果。[安装指南草案](r5-public-install.md#应用视图保护单包安装草案)
+`build` 分别还原并构建两代 Host 与 Migrator。每个入口均使用独立空缓存和仅 nuget.org 的配置。两个 Host 重新核对缓存主包的仓库签名及冻结成员。运行入口基于同一构建矩阵，以独立 Release 副本分别执行空库新装和两代同库接续，记录 PID、程序集、正常视图、业务和数据库恢复点。保留构建目录及缓存供安装和接续回读。普通消费者的独立新装使用实际可匿名取得的固定指南版本和独立测试库，登记指南提交、文件摘要、迁移退出及 Swagger 结果。[公开新装指南](r5-public-install.md#应用视图保护单包安装)
+
+## 应用视图保护单包公开发行结果
+
+GitHub Release `465909963` 于 2026-12-02 07:24:16 UTC 公开。附注 tag `v10.5.3` 对象为 `7a8ada8d12b2bcbdc7f8e3bd968d9deb8bd913f9`，解引用主仓 `791a6d46ff82c5de304ff132a396f456f82fd998`。主仓树实际登记框架 `7d9a9d88e491567bc36c7e8d14c5ed930574e69b`、AutoMapper `54f6277af80783e5d07e896f75df0dcc0c4b4502` 和 AutoMapper.Collection `d22aaf58469d760502864fbb6f575b6505dd8334`。[公开发行](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.5.3) · [发行归档](../../openspec/changes/archive/2026-12-02-publish-r5-aspnetcore-app-view-release/tasks.md) · [固定主仓提交](https://github.com/dusdong/du.aspnetboilerplate/commit/791a6d46ff82c5de304ff132a396f456f82fd998)
+
+新发 [Du.Abp.AspNetCore 10.5.2](https://www.nuget.org/packages/Du.Abp.AspNetCore/10.5.2)，签后主包 SHA-256 为 `5f252be5452f7e20a416c29d5b52556b87077cea5f276b8b24686b1ab44681d1`。新主包和符号归档分别受理，主包仓库验签与全部冻结成员通过核对，两个目标的公开 PDB 均匹配相应签后 DLL 的调试标识和冻结 PDB 字节。十二个沿用包逐件核对签后身份。两份暂存归档已移除，公开 Release 的唯一校验附件为 `R5-APP-VIEW-PACKAGE-CHECKSUMS.json`，匿名下载字节的 SHA-256 为 `f9d7ec13ade1b74d8463b6d179b304c30040507da176258860b5d06948d566e4`。正文、tag、目标和附件字节均已匿名复核。[公开校验附件](https://github.com/dusdong/du.aspnetboilerplate/releases/download/v10.5.3/R5-APP-VIEW-PACKAGE-CHECKSUMS.json)
+
+发布者用四组独立空缓存仅从 nuget.org 构建两代 Host 和 Migrator，分别核对 13／10 个维护包。两个 Host 实载各自目标的冻结 DLL。两个 Migrator 的包图、输出和进程均无三个 Web 组件。隔离 SQL Server 与冻结 Angular 实跑空库新装、两代同库升级、正常视图及业务。两代默认视图均为 HTTP 404 且未选取或渲染；受控启用时，允许目录内 HTTP 200 并各选取、渲染一次，范围外为 HTTP 404 且未选取或渲染。两条路径共完成三次迁移、三次 Swagger HTTP 200、三次 `Default` 浏览器会话和四次 `Pages.Users` 授权关键词查询。升级前后两份恢复介质均实恢复并成功对账。
+
+独立消费者按提交 `791a6d46ff82c5de304ff132a396f456f82fd998` 的固定指南，用独立空缓存、nuget.org 与固定模板从空库迁移，核对两入口签后包图和 Release 资产。Migrator 退出 0，SQL 库有 30 条迁移记录，Swagger HTTP 200。指南文件 SHA-256 为 `60d6f8192b2257fa055bd243d8566a82e2e5f603e45014a52db8a7a16645ce87`。[实际验收的公开固定指南](https://github.com/dusdong/du.aspnetboilerplate/blob/791a6d46ff82c5de304ff132a396f456f82fd998/docs/maintenance/r5-public-install.md#应用视图保护单包安装草案)
+
+本批实测为 macOS 27.2.1 ARM64、SDK 10.0.404、SQL Server 2022 Developer 16.0.4236.2、Angular 19.2.1 固定产物和 Chrome 158.0.8127.89。两代 .NET 与 ASP.NET Core 共享运行时为 9.0.10 和 10.0.15，SQL Server Provider 为 9.0.5 和 10.0.15。`net9.0` 用于存量兼容性与接续验证。微软已于 2026-11-10 结束 .NET 9 支持。先前本地待发阶段分别在恢复点 `7c9dd1a0-34f8-4b2e-9110-3f201fce2d86` 和 `ba3cfb66-84e1-4115-a2c8-b6d894f37ee2` 同库回退至公开 R4 和 R5 映射补丁组合。两个回退宿主均在接收请求前启用宿主保护，并在新登录会话查回两个候选阶段的业务记录。[.NET 支持周期](https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core) · [本地实测回退](r5-app-view-protection.md#正式候选的本地消费验收)

@@ -4,7 +4,9 @@
 
 ## 公开发行
 
-当前公开版 `v10.5.2` 修复集合映射上下文问题。nuget.org 提供 `Du.Abp.AutoMapper 10.5.2`、`Du.AutoMapper.Collection 11.0.1` 和 `Du.AutoMapper 14.0.1`，其余十个维护包沿用 `10.5.1`。从公开源完成了 `net10.0` 新库安装，并在 `9.0.10` 到 `10.0.15` 上完成存量应用同库接续实测。[发行说明](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.5.2) · [新库安装指南](docs/maintenance/r5-public-install.md) · [包与符号校验清单](https://github.com/dusdong/du.aspnetboilerplate/releases/download/v10.5.2/R5-PACKAGE-CHECKSUMS.json)
+当前公开版 `v10.5.3` 发布 [Du.Abp.AspNetCore 10.5.2](https://www.nuget.org/packages/Du.Abp.AspNetCore/10.5.2)，默认关闭旧 AngularJS 应用视图加载，显式启用时限制在配置目录内。其余十二个维护包沿用映射补丁组合。公开源实测覆盖 `net10.0` 新装、`net9.0 → net10.0` 同库接续及独立消费者新装。[发行说明](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.5.3) · [新库安装指南](docs/maintenance/r5-public-install.md#应用视图保护单包安装) · [包与符号校验清单](https://github.com/dusdong/du.aspnetboilerplate/releases/download/v10.5.3/R5-APP-VIEW-PACKAGE-CHECKSUMS.json)
+
+公开映射补丁 `v10.5.2` 修复集合映射上下文问题。nuget.org 提供 `Du.Abp.AutoMapper 10.5.2`、`Du.AutoMapper.Collection 11.0.1` 和 `Du.AutoMapper 14.0.1`，其余十个维护包沿用 `10.5.1`。从公开源完成了 `net10.0` 新库安装，并在 `9.0.10` 到 `10.0.15` 上完成存量应用同库接续实测。[发行说明](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.5.2) · [新库安装指南](docs/maintenance/r5-public-install.md) · [包与符号校验清单](https://github.com/dusdong/du.aspnetboilerplate/releases/download/v10.5.2/R5-PACKAGE-CHECKSUMS.json)
 
 首个稳定版 `v10.5.1` 的完整包组提供 R4 首发与回退对照。[R4 发行说明](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.5.1) · [R4 公开源验收](docs/maintenance/r4-release-candidate.md#公开源模板消费)
 

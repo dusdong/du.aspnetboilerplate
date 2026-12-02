@@ -1,6 +1,8 @@
-# R5 应用视图保护本地候选消费指南
+# R5 应用视图保护配置与候选验收
 
-公开 R4 `v10.5.1` 和 R5 `v10.5.2` 共用 `Du.Abp.AspNetCore 10.5.1`。该公开包仍需由宿主保护旧 AngularJS 应用视图入口。应用视图保护已回补到本地预发行包 `Du.Abp.AspNetCore 10.5.1-appview.20261201.7933e71`，在固定模板上通过两代 Host 验收。下文前半部记录该预发行候选。正式候选 `Du.Abp.AspNetCore 10.5.2` 已完成本地验收，状态为「本地待发」。部署方另行核实实际入口暴露和 Razor 运行时编译设置。[18:16 增量复核](r5-public-patch-review.md#1816-增量复核) · [回补归档任务](../../openspec/changes/archive/2026-12-01-backport-r5-aspnetcore-app-view-protection/tasks.md) · [正式发包准备](#正式发包准备)
+公开版 `v10.5.3` 提供 [Du.Abp.AspNetCore 10.5.2](https://www.nuget.org/packages/Du.Abp.AspNetCore/10.5.2)。固定模板已用签后包验证两代 Host 的缺省关闭和受控启用，以及 `net10.0` 新装与同库接续。部署方按实际宿主核实视图入口和 Razor 运行时编译设置。[公开新装指南](r5-public-install.md#应用视图保护单包安装) · [公开发行实测](r5-public-release.md#应用视图保护单包公开发行结果) · [视图配置](#默认关闭与按目录启用)
+
+公开 R4 `v10.5.1` 和 R5 映射补丁 `v10.5.2` 共用 `Du.Abp.AspNetCore 10.5.1`，回退到这两批时由宿主保护旧 AngularJS 应用视图入口。下文保留预发行候选 `10.5.1-appview.20261201.7933e71` 和正式待发实物的历史验收输入。[回补归档任务](../../openspec/changes/archive/2026-12-01-backport-r5-aspnetcore-app-view-protection/tasks.md) · [正式发包准备](#正式发包准备)
 
 ## 安装候选与核对四入口
 
@@ -123,7 +125,7 @@ curl --noproxy '*' --get --data-urlencode 'viewUrl=~/Views/LegacyApp/Index.cshtm
 | 正式主包 | `891f8b2b0b3bb4f5dc8769180afe0a993ccc0dc77e5cc42955397caf8eedbe83` |
 | 正式符号包 | `e0204f9995a3fb029530a3293409c60e298862ef19ecd9c22a8c0e390b8b48b4` |
 
-本地验收使用冻结主包和其余十二个公开 R5 签后归档。在导出的 R5 模板副本中将 Web.Core 对 `Du.Abp.AspNetCore` 的约束设为 `[10.5.2]`。新装使用 `net10.0` 与相应的 Microsoft 依赖组合。存量接续的 `net9.0` 副本保留原 Microsoft 直接引用和目标框架。每个入口分别还原和构建。安装后保持视图加载的默认关闭。业务确需旧 AngularJS 视图时，按上文配置明确的允许目录，在隔离环境验收正常业务后再采用。[视图配置](#默认关闭与按目录启用) · [公开新装草案](r5-public-install.md#应用视图保护单包安装草案)
+本地验收使用冻结主包和其余十二个公开 R5 签后归档。在导出的 R5 模板副本中将 Web.Core 对 `Du.Abp.AspNetCore` 的约束设为 `[10.5.2]`。新装使用 `net10.0` 与相应的 Microsoft 依赖组合。存量接续的 `net9.0` 副本保留原 Microsoft 直接引用和目标框架。每个入口分别还原和构建。安装后保持视图加载的默认关闭。业务确需旧 AngularJS 视图时，按上文配置明确的允许目录，在隔离环境验收正常业务后再采用。[视图配置](#默认关闭与按目录启用) · [公开新装指南](r5-public-install.md#应用视图保护单包安装)
 
 ### 正式候选的本地消费验收
 
@@ -131,13 +133,15 @@ curl --noproxy '*' --get --data-urlencode 'viewUrl=~/Views/LegacyApp/Index.cshtm
 
 在 .NET 与 ASP.NET Core `9.0.10` 和 `10.0.15` 的两代 Host，缺省对两个正常视图均返回 404。隔离启用时，允许目录下正常视图 HTTP 200，选取和渲染各一次，另一已登记正常目录的视图 HTTP 404 且零选取、零渲染。三次候选迁移完成 `net10.0` 空库新装及 `net9.0 → net10.0` 同库接续。两个业务库各有 30 条迁移历史，安装及两个接续 Host 的 Swagger 均返回 HTTP 200。七个新 Chrome 会话与十二次授权查询均对账实际连接、应用会话、页面和 SQL 行。
 
-公开 R4 `v10.5.1`、R5 `v10.5.2` 分别使用自己的完整签后包组合，从各自核验的候选恢复点先启动候选再切换公开 Host。两个公开 Host 启动前均启用宿主保护，正常视图各两次返回 404，未选取、未渲染。两侧均在新会话查回两条候选业务行，继续保留 30 条迁移历史，并各新增一条成功登录记录。恢复介质是本轮隔离测试库备份。验证范围为固定模板及上述运行环境，`net9.0` 用于存量接续。派生宿主、其他平台与 Provider 需要各自验收。[回退指南](r5-consumer-package-rollback.md) · [公开新装草案](r5-public-install.md#应用视图保护单包安装草案)
+公开 R4 `v10.5.1`、R5 `v10.5.2` 分别使用自己的完整签后包组合，从各自核验的候选恢复点先启动候选再切换公开 Host。两个公开 Host 启动前均启用宿主保护，正常视图各两次返回 404，未选取、未渲染。两侧均在新会话查回两条候选业务行，继续保留 30 条迁移历史，并各新增一条成功登录记录。恢复介质是本轮隔离测试库备份。验证范围为固定模板及上述运行环境，`net9.0` 用于存量接续。派生宿主、其他平台与 Provider 需要各自验收。[回退指南](r5-consumer-package-rollback.md) · [公开新装指南](r5-public-install.md#应用视图保护单包安装)
 
-### 发行接续条件
+<a name="发行接续条件"></a>
 
-包含本次归档的主仓接入提交固定正式制包所用的框架 `7d9a9d88e491567bc36c7e8d14c5ed930574e69b`，生产树为 `970666f7b225ff9fd5f3a8d0ff499a924d940e47`。以 `git ls-tree <主仓接入提交> -- aspnetboilerplate AutoMapper AutoMapper.Collection` 核对三个 gitlink，以 `git ls-tree 299ed089047053da695f0ad38537c1a3938a7938 -- aspnetboilerplate` 核对原验收时登记的框架 gitlink `24eabea21ad51a7393a02d15ad3fa2218a727545`。下节的现场回执沿用后者作为原验收输入，实包始终按生产提交和冻结摘要核验。拟用附注 tag `v10.5.3` 的目标待维护者核定，公开发行经对应批准后接续，届时须再核对 tag 目标的 gitlink、登记来源、具体发布权限及归档摘要。[工作包四接续](../../openspec/changes/archive/2026-12-02-prepare-r5-aspnetcore-app-view-release/design.md#migration-plan)
+### 公开发行与验收身份
 
-发行准备须确认主包和符号可用权限。如采用 Trusted Publishing，使用面向本包的策略与归档入口，并在同一主仓提交核验只登录的运行。先核验沿用依赖，再在批准后接续主包上传、匿名下载、仓库验签及冻结成员核对。通过后接续符号及两个公开 PDB 的回读。继续完成仅 nuget.org 四入口消费、公开源新装与升级及普通消费者独立新装，经对应批准后交付 GitHub Release 并读回 tag 和公开附件。[单包发行入口](r5-public-release.md#应用视图保护单包的发行入口) · [公开发行规范](../../openspec/specs/public-package-release/spec.md)
+协调提交 `8fa9dac88688730a2a048d679420ffff0e5ec8d4` 接入正式制包所用的框架 `7d9a9d88e491567bc36c7e8d14c5ed930574e69b`，生产树为 `970666f7b225ff9fd5f3a8d0ff499a924d940e47`。公开发行的附注 tag `v10.5.3` 指向主仓 `791a6d46ff82c5de304ff132a396f456f82fd998`，三项生产 gitlink 可用 `git ls-tree 791a6d46ff82c5de304ff132a396f456f82fd998 -- aspnetboilerplate AutoMapper AutoMapper.Collection` 核对。下节的历史现场回执仍按主仓 `299ed089047053da695f0ad38537c1a3938a7938` 及框架 gitlink `24eabea21ad51a7393a02d15ad3fa2218a727545` 复核，实包按生产提交与冻结摘要核验。[本地制备交接](../../openspec/changes/archive/2026-12-02-prepare-r5-aspnetcore-app-view-release/design.md#migration-plan)
+
+本批已完成主包验签、冻结成员对账、两个公开 PDB 回读、仅 nuget.org 四入口及两路径业务实测、独立消费者新装，以及同一 GitHub Release 的公开读回。[公开发行验收](r5-public-release.md#应用视图保护单包公开发行结果) · [发行任务归档](../../openspec/changes/archive/2026-12-02-publish-r5-aspnetcore-app-view-release/tasks.md) · [公开发行规范](../../openspec/specs/public-package-release/spec.md)
 
 ### 正式候选的验收机回执
 
@@ -163,7 +167,7 @@ proof="$PWD/.git/prepare-r5-aspnetcore-app-view-release/package-3"
 bash "$proof/runner/replay.sh" "$proof/independent-replay"
 ```
 
-主仓提交或索引中的 gitlink 更新后，现场重跑会拒绝与本轮登记不符的检出。新一轮正式交付使用自己的准确主仓提交、三个生产 gitlink、归档摘要及运行输入，另存对应的验收记录。沿用本轮冻结实物时按原清单核对其身份，公开签后下载、双目标 PDB 和仅 nuget.org 消费按新一轮的实际结果登记。[发行接续条件](#发行接续条件) · [公开发行规范](../../openspec/specs/public-package-release/spec.md)
+主仓提交或索引中的 gitlink 更新后，现场重跑会拒绝与本轮登记不符的检出。新一轮正式交付使用自己的准确主仓提交、三个生产 gitlink、归档摘要及运行输入，另存对应的验收记录。沿用本轮冻结实物时按原清单核对其身份，公开签后下载、双目标 PDB 和仅 nuget.org 消费按新一轮的实际结果登记。[公开发行与验收身份](#公开发行与验收身份) · [公开发行规范](../../openspec/specs/public-package-release/spec.md)
 
 ## 验收机原件与复跑
 
