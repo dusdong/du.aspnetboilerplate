@@ -1,0 +1,51 @@
+{
+  "batchSha256": "6b9f93d3d7495f7c3783740034c2fa6c33734099f4024781c57f3b20875138a6",
+  "productionGitlinks": {
+    "aspnetboilerplate": "4ee958b9747dbff17030aa470a15750d5b513d2c",
+    "AutoMapper": "54f6277af80783e5d07e896f75df0dcc0c4b4502",
+    "AutoMapper.Collection": "d22aaf58469d760502864fbb6f575b6505dd8334"
+  },
+  "archives": {
+    "Du.Abp.10.5.4.nupkg": {
+      "sha256": "310d395d66fe91eb69ded9467607b448fc468c361f6acff2553b5b41b798efce",
+      "length": 809251
+    },
+    "Du.Abp.10.5.4.snupkg": {
+      "sha256": "f445430003282723b92cde3009bc7a228864f2e55fbca0e4198bc9b648260080",
+      "length": 278916
+    },
+    "Du.Abp.AspNetCore.10.5.4.nupkg": {
+      "sha256": "2b7e9bea2d41c429d0ed03e123dd0db5f6daa36a020807e1bd75c9a88525e6e1",
+      "length": 129726
+    },
+    "Du.Abp.AspNetCore.10.5.4.snupkg": {
+      "sha256": "43101bf108db9cdc3abc2217fa881c415b7c5a979f028b4daf26e4867f687d8d",
+      "length": 71565
+    },
+    "Du.Abp.AspNetCore.SignalR.10.5.4.nupkg": {
+      "sha256": "2089b27c848c0defadef776af66f76aec8a2d42a3bdb4d4edcaf8d632d3c33d7",
+      "length": 17478
+    },
+    "Du.Abp.AutoMapper.10.5.4.nupkg": {
+      "sha256": "30e0a06b4a7ee56e0e12f02e47ca70b2a713fc5c737f7972886d4ac4149d6981",
+      "length": 17750
+    },
+    "Du.Abp.Castle.Log4Net.10.5.4.nupkg": {
+      "sha256": "403a7e5f56ec939e94b7f748c9fc5baf5cc0001622d19b5d4a8d8e71231a9c26",
+      "length": 12647
+    },
+    "Du.Abp.Zero.Common.10.5.4.nupkg": {
+      "sha256": "8ed8c26d71e5a062cb05be6d31b631fd47556912af7a683daa2d3313b5252f01",
+      "length": 145532
+    },
+    "Du.Abp.ZeroCore.10.5.4.nupkg": {
+      "sha256": "bee8f409c1b6c8af3053a2e673530489d582192d26a35004ca369b5f7e549722",
+      "length": 153989
+    },
+    "Du.Abp.ZeroCore.EntityFrameworkCore.10.5.4.nupkg": {
+      "sha256": "701e3ecf2e7b08d21930a43d96449e36a63eb68bbdbc3d90dc5f30dcc7cc5220",
+      "length": 41806
+    }
+  },
+  "manifestSha256": "e9204ecbb0331376389e84035c1db1a8ea8dee5dcc77d072e23d7db7b5ed04e7"
+}

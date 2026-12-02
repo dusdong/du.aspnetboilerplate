@@ -394,7 +394,8 @@ class Progress:
                                                   row["symbols"]["sha256"], package, symbols))
         return statuses
 
-    def check_symbol(self, name, version, tfm, asset, history, main, frozen_sha, package, symbols):
+    def check_symbol(self, name, version, tfm, asset, history, main, frozen_sha, package, symbols, *,
+                     expected_pdb=None, expected_debug=None):
         dll_name = Path(asset).name
         symbol_asset = asset.removesuffix(".dll") + ".pdb"
         directory = self.work / "symbols" / name / tfm / dll_name / f"{len(history) + 1:04d}"
@@ -414,11 +415,12 @@ class Progress:
             dll = directory / dll_name
             dll.write_bytes(package.read(asset))
             record["dllSha256"] = sha256(dll)
-            expected = bytes_sha256(symbols.read(symbol_asset))
+            expected = expected_pdb if expected_pdb is not None else bytes_sha256(symbols.read(symbol_asset))
             record["frozenPdbSha256"] = expected
             debug = self.dotnet.symbol(directory, dll)
             pdb_name = debug["name"]
             require(pdb_name == Path(symbol_asset).name, f"CodeView 符号文件名不符：{pdb_name}")
+            require(expected_debug is None or debug == expected_debug, "DLL 调试标识与冻结记录不同")
             record["debug"] = debug
             pdb_key = quote(pdb_name.lower())
             guid = debug["guid"]

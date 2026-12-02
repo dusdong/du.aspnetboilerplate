@@ -9,6 +9,7 @@
 | 安装 R5 映射补丁，在新 SQL Server 测试库运行 `net10.0` 模板 | [R5 新库安装指南](maintenance/r5-public-install.md) · [发行说明](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.5.2) · [校验清单](https://github.com/dusdong/du.aspnetboilerplate/releases/download/v10.5.2/R5-PACKAGE-CHECKSUMS.json) |
 | 安装 R5 应用视图保护单包，在新 SQL Server 测试库运行 `net10.0` 模板 | [新库安装指南](maintenance/r5-public-install.md#应用视图保护单包安装) · [发行说明](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.5.3) · [校验清单](https://github.com/dusdong/du.aspnetboilerplate/releases/download/v10.5.3/R5-APP-VIEW-PACKAGE-CHECKSUMS.json) |
 | 核验 Webhook 稳定候选、安装升级、恢复演练或交接待发包 | [R5 Webhook 10.5.4 本地待发指南](maintenance/r5-webhook-stable-handoff.md) |
+| 准备 Webhook `10.5.4` 公开消费、新库安装和存量接续 | [公开安装草案](maintenance/r5-public-install.md#webhook-出站保护安装草案) |
 | 在制备交付后按授权执行 Webhook `10.5.4` 公开发行 | [公开发行计划](../openspec/changes/publish-r5-webhook-outbound-release/tasks.md) |
 | 推进两项 Samples 的 Webhook `10.5.4` 采用，签后证据就绪后公开复验 | [样例采用计划](../openspec/changes/adopt-r5-webhook-packages-in-samples/tasks.md) · [执行顺序](maintenance/du-abp-maintenance-plan.md#下一轮-r5-工作计划) |
 | 复核 `Du.Abp.AspNetCore 10.5.2` 的冻结原件和带宿主保护的两条历史回退 | [正式候选消费验收](maintenance/r5-app-view-protection.md#正式候选的本地消费验收) · [离线核验与现场重跑](maintenance/r5-app-view-protection.md#正式候选的验收机回执) |

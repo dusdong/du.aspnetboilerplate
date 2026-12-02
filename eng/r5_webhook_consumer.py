@@ -72,6 +72,30 @@ def consumption_inputs(batch, digest, *, formal=False):
     return matrix, {"version": version, "packages": packages, "thirdPartySource": baseline["packageSource"]}
 
 
+def public_arguments(parser):
+    parser.add_argument("--public-release-manifest", type=lambda value: Path(value).resolve())
+    parser.add_argument("--public-release-sha256")
+    parser.add_argument("--verified-downloads", type=lambda value: Path(value).resolve())
+    parser.add_argument("--verified-downloads-sha256")
+
+
+def selected_downloads(args, batch, digest):
+    from r5_public_release import load_release, verified_downloads
+
+    values = (args.public_release_manifest, args.public_release_sha256,
+              args.verified_downloads, args.verified_downloads_sha256)
+    if not any(values):
+        return None
+    require(all(values) and args.formal, "公开源模式需要正式冻结件、发行清单、签后下载登记及独立摘要")
+    release, _, _ = load_release(batch, digest, values[0], values[1], webhook=True)
+    return verified_downloads(values[2], values[3], release, values[1], digest)
+
+
+def public_binding(args):
+    return {"mode": "nuget.org", "releaseManifestSha256": args.public_release_sha256,
+            "verifiedDownloadsSha256": args.verified_downloads_sha256}
+
+
 def export_template(root, baseline):
     commit = baseline["templateCommit"]
     require(git(TEMPLATE, "rev-parse", f"{commit}^{{tree}}").decode().strip() == baseline["templateTree"],
@@ -109,6 +133,10 @@ def verify_graph(graph, expected, manifest, environment, batch):
     require({Path(path) for path in graph["packageFolders"]} == {Path(environment["NUGET_PACKAGES"])}, "出现预期外还原缓存")
     require({graph["project"]["restore"]["projectPath"]} == {graph["project"]["restore"]["projectUniqueName"]},
             "实际还原入口路径不符")
+    if "publicDownloads" in manifest:
+        restore = graph["project"]["restore"]
+        require(set(restore["sources"]) == {manifest["thirdPartySource"]} and not restore.get("fallbackFolders"),
+                "公开模式的实际还原源或回退缓存不同")
     cache = Path(environment["NUGET_PACKAGES"])
     packages = graph_packages(graph, tfm)
     maintained = {name for name in packages if name == "Abp" or name.startswith(("Abp.", "Du.Abp", "Du.AutoMapper"))}
@@ -117,7 +145,7 @@ def verify_graph(graph, expected, manifest, environment, batch):
     for name, (key, node) in packages.items():
         lib = graph["libraries"][key]
         folder = cache / lib["path"]
-        if name in maintained:
+        if name in maintained and "publicDownloads" not in manifest:
             source_folder = "carry" if expected["packages"][name]["kind"] == "public-carry" else "candidates"
             source = str(batch / source_folder)
         else:
@@ -133,9 +161,11 @@ def verify_graph(graph, expected, manifest, environment, batch):
             continue
         expectation = expected["packages"][name]
         frozen = manifest["packages"][name]
+        public = manifest.get("publicDownloads", {}).get(name)
+        expected_archive = public["downloadSha256"] if public else frozen["sha256"]
         require(key == f"{name}/{expectation['expectedVersion']}"
                 and expectation["expectedVersion"] == frozen["version"]
-                and record["archiveSha256"] == frozen["sha256"], f"{key} 实际归档或来源不符")
+                and record["archiveSha256"] == expected_archive, f"{key} 实际归档或来源不符")
         actual = record["dependencies"]
         wanted = expectation["expectedDependencies"]
         require({p: normalized_range(v) for p, v in actual.items()}
@@ -188,10 +218,10 @@ def build_entry(expected, directory, scratch, batch, matrix, manifest, public_gr
             cwd=root.parent)
     shutil.copyfile(FRAMEWORK / "global.json", root / "global.json")
     config = directory / "NuGet.Config"
-    nuget_config(config, [(folder, batch / folder,
+    feeds = [] if "publicDownloads" in manifest else [(folder, batch / folder,
                            [name for name, row in manifest["packages"].items() if (row["kind"] == "public-carry") == is_carry])
-                          for folder, is_carry in (("candidates", False), ("carry", True))],
-                 manifest["thirdPartySource"])
+                          for folder, is_carry in (("candidates", False), ("carry", True))]
+    nuget_config(config, feeds, manifest["thirdPartySource"])
     env = isolated_env(scratch)
     caches = {}
     for key in ("NUGET_PACKAGES", "NUGET_HTTP_CACHE_PATH", "NUGET_PLUGINS_CACHE_PATH", "DOTNET_CLI_HOME"):
@@ -243,6 +273,12 @@ def build_entry(expected, directory, scratch, batch, matrix, manifest, public_gr
         require(file_hash(output / dll) == runtime["sha256"], f"{label} {name} Release 资产不符")
         owned[name] = {"assembly": Path(dll).stem, "sha256": runtime["sha256"], "member": member,
                        "archiveSha256": record["archiveSha256"]}
+        if "publicDownloads" in manifest:
+            saved_archive = directory / "restored-packages" / Path(record["archive"]).name
+            saved_archive.parent.mkdir(exist_ok=True)
+            shutil.copyfile(record["archive"], saved_archive)
+            require(file_hash(saved_archive) == record["archiveSha256"], f"{label} {name} 签后副本摘要不符")
+            owned[name]["archive"] = saved_archive.relative_to(directory).as_posix()
     if entry == "Migrator":
         names = {Path(asset).name.casefold() for name in WEB_ONLY for asset in matrix["packages"][name]["publicBaseline"]["assetSha256"]}
         require(not (names & {path.name.casefold() for path in output.rglob("*.dll")}), f"{label} 输出含 Web 组件")
@@ -257,6 +293,8 @@ def build_entry(expected, directory, scratch, batch, matrix, manifest, public_gr
               "publicCarry": sum(expected["packages"][name]["kind"] == "public-carry" for name in owned)}
     require(report["candidates"] == expected["expectedCandidateCount"]
             and report["publicCarry"] == expected["expectedPublicCarryCount"], f"{label} 维护包数量不符")
+    if "publicBinding" in manifest:
+        report["publicBinding"] = manifest["publicBinding"]
     write_json(directory / "build.json", report)
 
 
@@ -269,12 +307,17 @@ def main():
     parser.add_argument("--third-party", type=Path, help="正式批次的本机第三方归档源，按目标目录供包")
     parser.add_argument("--scratch", type=Path, help="独立临时工作父目录，默认使用系统临时目录")
     parser.add_argument("--public-graph-index", type=Path, help="可选的包一来源登记，用于与历史四份原图对照")
+    public_arguments(parser)
     args = parser.parse_args()
     try:
         batch, output = args.batch.resolve(), args.output.resolve()
         third_party = args.third_party.resolve() if args.third_party else None
         require(not third_party or args.formal, "第三方本机源仅用于正式批次")
         matrix, manifest = consumption_inputs(batch, args.manifest_sha256, formal=args.formal)
+        downloads = selected_downloads(args, batch, args.manifest_sha256)
+        if downloads:
+            require(not third_party, "公开源模式只允许 nuget.org")
+            manifest.update(publicDownloads=downloads, publicBinding=public_binding(args))
         history = json.loads(args.public_graph_index.read_text())["entries"] if args.public_graph_index else {}
         output.mkdir()
         errors = {}
@@ -294,7 +337,7 @@ def main():
                 errors[label] = str(error)
                 print(f"{label}：{error}", file=sys.stderr, flush=True)
         write_json(output / "matrix.json", {"manifestSha256": args.manifest_sha256, "entries": sorted(matrix["entries"]),
-                                            "failures": errors})
+                                            "failures": errors, **({"publicBinding": public_binding(args)} if downloads else {})})
         return int(bool(errors))
     except (VerificationError, OSError, KeyError, ValueError) as error:
         print(error, file=sys.stderr)

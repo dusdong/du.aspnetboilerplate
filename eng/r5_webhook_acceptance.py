@@ -26,8 +26,8 @@ from r3_web_host import R3Run, artifact, project_path, write_json
 from verify import ROOT, VerificationError, read_json, require, sha256
 
 from r4_template_assets import OPTIONAL, WEB_ONLY
-from r5_webhook_consumer import consumption_inputs
-from r5_webhook_delivery import ATTEMPTS, Delivery
+from r5_webhook_consumer import consumption_inputs, public_arguments, public_binding, selected_downloads
+from r5_webhook_delivery import ATTEMPTS, IMAGE as WEBHOOK_IMAGE, Delivery
 from r5_webhook_runtime import SQL_IMAGE
 
 SQL_VERSION = "16.0.4236.2"
@@ -87,7 +87,22 @@ class Acceptance(RuntimeSupport, R3Run):
         self.runtime["chrome"] = str(self.args.chrome)
         args = self.args
         matrix, manifest = consumption_inputs(args.batch, args.batch_sha256, formal=args.formal)
+        downloads = selected_downloads(args, args.batch, args.batch_sha256)
         built = read_json(args.build / "matrix.json")
+        expected_binding = public_binding(args) if downloads else None
+        require(built.get("publicBinding") == expected_binding, "四入口公开签后批次登记与业务输入不同")
+        if downloads:
+            if not args.verify_inputs_only:
+                require(args.net9_webhook_image and
+                        re.fullmatch(r"mcr\.microsoft\.com/dotnet/sdk@sha256:[0-9a-f]{64}", args.net9_webhook_image),
+                        "公开双目标业务需要已登记且本机缓存的 .NET 9 SDK 镜像摘要")
+                require(args.minimal_public and read_json(args.minimal_public / "inputs.json") == expected_binding,
+                        "核心默认发送需要同批签后公开最小消费者")
+            self.report["inputs"]["candidatePublicBinding"] = expected_binding
+            self.signed_downloads = downloads
+            core_members = manifest["packages"]["Du.Abp"]["members"]
+            self.signed_core_members = {tfm: core_members[f"lib/{tfm}/Abp.dll"] for tfm in ("net9.0", "net10.0")}
+            self.report["coverageNotRun"].remove("未来 Webhook 候选公开签后复验")
         require(built["manifestSha256"] == args.batch_sha256 and not built["failures"]
                 and set(built["entries"]) == set(matrix["entries"]), "候选四入口或批次不符")
         self.report["inputs"]["builds"] = {}
@@ -106,9 +121,11 @@ class Acceptance(RuntimeSupport, R3Run):
             for name, expected in build["rawAssets"].items():
                 require(sha256(folder / "raw-assets" / f"{name}.project.assets.json") == expected,
                         f"{label} {name} 原始还原图摘要不符")
+            require(build.get("publicBinding") == expected_binding, f"{label} 签后下载登记不同")
             record = {"source": source, "entry": Path(build["entry"]).name,
                       "packages": build["packageOutputs"], "tfm": tfm}
-            self.register_release("candidate-" + tfm, entry, record, manifest, matrix)
+            self.register_release("candidate-" + tfm, entry, record, manifest, matrix,
+                                  candidate_downloads=downloads, folder=folder)
         public = args.public_build
         if public:
             report = read_json(public / "report.json")
@@ -159,13 +176,22 @@ class Acceptance(RuntimeSupport, R3Run):
         self.report["inputs"]["observer"] = artifact(self.observer, self.evidence)
         self.report["inputs"]["fixture"] = artifact(self.fixture, self.evidence)
 
-    def register_release(self, label, entry, record, manifest, matrix, *, public=False):
+    def register_release(self, label, entry, record, manifest, matrix, *, public=False,
+                         candidate_downloads=None, folder=None):
         source = record.pop("source")
         output = self.evidence / "release" / label / entry
         shutil.copytree(source, output, ignore=shutil.ignore_patterns("Logs"))
         archive_names = matrix["packages"]
         for name, row in record["packages"].items():
-            if public:
+            if candidate_downloads:
+                from r3_leaf_packages import checked_file
+
+                expected = candidate_downloads[name]["downloadSha256"]
+                require(row["archiveSha256"] == expected, f"{label} {name} 不属于本批签后下载")
+                archive = checked_file(folder, row["archive"], expected)
+                require(manifest["packages"][name]["members"][row["member"]] == row["sha256"],
+                        f"{label} {name} 归档成员与冻结 DLL 不符")
+            elif public:
                 pkg = archive_names[name]
                 if self.args.formal:
                     archive = self.args.batch / manifest["packages"][name]["publicBaseline"]["file"]
@@ -560,6 +586,29 @@ class Acceptance(RuntimeSupport, R3Run):
         self.upgrade_rows = [*self.upgrade_rows, user]
         self.browser("upgrade-net10-browser", build, database, self.upgrade_rows)
 
+    def candidate_net9_delivery(self):
+        Delivery(self, "candidate-net9", "candidate-net9.0", self.upgrade_database,
+                 host_image=self.args.net9_webhook_image).execute()
+
+    def candidate_core_delivery(self):
+        for tfm, image in (("net9.0", self.args.net9_webhook_image), ("net10.0", WEBHOOK_IMAGE)):
+            root = self.args.minimal_public / f"{tfm}-core-install"
+            observation = read_json(root / "observation.json")
+            name = "Du.Abp"
+            process = observation["process"]
+            assembly, = process["assemblies"]
+            expected = self.signed_downloads[name]
+            package = observation["packages"][name]
+            require(observation["references"] == {name: expected["version"]}
+                    and observation["restoreExit"] == observation["processExit"] == 0
+                    and package["archiveSha256"] == expected["downloadSha256"]
+                    and self.signed_core_members[tfm] == assembly["sha256"],
+                    f"{tfm} 同批核心签后最小消费者证据不符")
+            source = root / "bin" / "Release" / tfm
+            Delivery(self, f"core-{tfm}", f"core-{tfm}", None, host_image=image).execute_core(
+                source, {"sha256": assembly["sha256"], "archiveSha256": expected["downloadSha256"],
+                         "version": expected["version"]}, tfm)
+
     def candidate_delivery(self):
         Delivery(self, "candidate", "candidate-net10.0", self.upgrade_database).execute()
 
@@ -573,10 +622,19 @@ class Acceptance(RuntimeSupport, R3Run):
         before = self.db.query(database, ATTEMPTS, (definition,))
         self.report["recoveries"]["after-upgrade"]["candidateWebhookBeforeRollback"] = before
         require(before == candidate["attempts"], "恢复点缺失候选 Webhook 发送记录")
+        net9 = self.report["webhooks"].get("candidate-net9")
+        if net9:
+            original = self.db.query(database, ATTEMPTS, (net9["publication"]["definition"],))
+            require(original == net9["attempts"], "恢复点缺失 .NET 9 候选发送记录")
         Delivery(self, "rollback", "public-net10.0", database, rollback=True).execute()
         after = self.db.query(database, ATTEMPTS, (definition,))
         require(self.seed(database) == target and after == before, "同库回退后迁移、租户或候选通知记录变化")
-        self.report["recoveries"]["after-upgrade"]["candidateWebhookReadback"] = after
+        recovery = self.report["recoveries"]["after-upgrade"]
+        recovery["candidateWebhookReadback"] = after
+        if net9:
+            restored = self.db.query(database, ATTEMPTS, (net9["publication"]["definition"],))
+            require(restored == original, ".NET 9 候选发送记录在同库回退后变化")
+            recovery["candidateNet9WebhookReadback"] = restored
 
     def cleanup(self):
         super().cleanup()
@@ -613,6 +671,9 @@ class Acceptance(RuntimeSupport, R3Run):
                  ("upgrade-net10", self.finish_upgrade), ("webhook-candidate", self.candidate_delivery),
                  ("after-upgrade", lambda: self.checkpoint("after-upgrade", self.upgrade_database,
                                                            self.upgrade_rows, ("rollback",)))]
+        if self.args.public_release_manifest:
+            steps.insert(4, ("webhook-candidate-net9", self.candidate_net9_delivery))
+            steps.append(("webhook-candidate-core", self.candidate_core_delivery))
         if self.args.public_build:
             steps.append(("rollback", self.rollback))
         if inputs_only:
@@ -650,6 +711,9 @@ def main():
     parser.add_argument("--verify-inputs-only", action="store_true",
                         help="核对同批 Release、签后回退与 Angular 实物，不运行数据库或业务")
     parser.add_argument("--angular-sha256", required=True)
+    public_arguments(parser)
+    parser.add_argument("--net9-webhook-image", help="公开双目标业务使用的本机 .NET 9 SDK 镜像摘要")
+    parser.add_argument("--minimal-public", type=lambda value: Path(value).resolve(), help="同批签后最小消费者输出")
     args = parser.parse_args()
     args.output.mkdir()
     return Acceptance(args).execute(inputs_only=args.verify_inputs_only)

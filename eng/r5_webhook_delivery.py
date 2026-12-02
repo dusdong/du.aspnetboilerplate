@@ -10,7 +10,7 @@ import subprocess
 import time
 from urllib.parse import urlencode
 
-from verify import read_json, require
+from verify import read_json, require, sha256
 from r3_web_host import write_json
 
 
@@ -37,9 +37,10 @@ WHERE e.WebhookName = %s ORDER BY s.WebhookUri, a.CreationTime
 
 
 class Delivery:
-    def __init__(self, acceptance, label, build, database, *, rollback=False):
+    def __init__(self, acceptance, label, build, database, *, rollback=False, host_image=IMAGE):
         self.run = acceptance
         self.label, self.build, self.database, self.rollback = label, build, database, rollback
+        self.host_image = host_image
         self.id = "du-wh-" + acceptance.run_id + "-" + label
         self.directory = acceptance.evidence / ("webhook-" + label)
         self.directory.mkdir()
@@ -163,7 +164,7 @@ exec dotnet "$4"
                     "--env", "DU_WEBHOOK_VIEW_RECEIPT=/receipt/views.jsonl",
                     "--env", "DU_WEBHOOK_BUSINESS=/receipt/order.json",
                     "--env", "DU_WEBHOOK_PUBLISH_RECEIPT=/receipt/published.json",
-                    "--entrypoint", "/bin/bash", IMAGE, "-c", start_host, "--", ALLOWED_RECEIVER, DENIED_RECEIVER,
+                    "--entrypoint", "/bin/bash", self.host_image, "-c", start_host, "--", ALLOWED_RECEIVER, DENIED_RECEIVER,
                     "rollback" if self.rollback else "candidate", f"/app/{manifest['entry']}", env=env)
         scope.callback(self.remove, "container", name)
         if not self.rollback:
@@ -177,6 +178,9 @@ exec dotnet "$4"
         self.report["hostNetworks"] = {key: row["IPAddress"] for key, row in paths.items()}
         self.wait_http(name, "http://127.0.0.1:8080/AbpUserConfiguration/GetAll")
         self.report["sharedRuntimes"] = self.docker("exec", name, "dotnet", "--list-runtimes")["stdout"].splitlines()
+        if self.host_image != IMAGE:
+            require(any(item.startswith("Microsoft.AspNetCore.App 9.")
+                        for item in self.report["sharedRuntimes"]), "隔离 Web.Host 缺少实际 .NET 9 共享运行时")
         self.report["containerId"] = self.inspection("container", name, "{{.Id}}")
         if self.rollback:
             self.container_views(name)
@@ -262,6 +266,50 @@ WHERE JobType LIKE %s AND LOWER(JobArgs) LIKE %s
         self.report["matchingOrder"] = order["OrderNumber"]
         self.run.save()
 
+    def execute_core(self, output, candidate, tfm):
+        run = self.run
+        if not hasattr(run, "receiver"):
+            run.receiver = run.build_helper("r5-webhook-receiver", "Receiver.csproj") / "net10.0/Receiver.dll"
+        self.report["hostImage"] = self.inspection("image", self.host_image, "{{.Id}} {{.Os}}/{{.Architecture}}")
+        with ExitStack() as scope:
+            allowed = self.create_network(scope, "permitted", ALLOWED_NETWORK)
+            denied = self.create_network(scope, "refused", DENIED_NETWORK)
+            allow = self.receiver(scope, allowed, ALLOWED_RECEIVER, "allowed-receiver", run.receiver)
+            deny = self.receiver(scope, denied, DENIED_RECEIVER, "denied-receiver", run.receiver)
+            name = self.id + "-core"
+            self.docker("create", "--pull=never", "--name", name, "--network", allowed, "--cap-drop", "ALL",
+                        "--label", f"du.webhook.pack4={self.id}", "--volume", f"{output}:/app:ro",
+                        "--env", f"DU_R5_CONTROLLED_RECEIVER=http://{ALLOWED_RECEIVER}:{PORT}/orders",
+                        "--env", f"DU_R5_CONTROLLED_DENIED_RECEIVER=http://{DENIED_RECEIVER}:{PORT}/orders",
+                        "--entrypoint", "/bin/bash", self.host_image, "-ec",
+                        f'curl -fsS http://{ALLOWED_RECEIVER}:{PORT}/ready; printf "\n"; '
+                        f'curl -fsS http://{DENIED_RECEIVER}:{PORT}/ready; printf "\n"; exec dotnet /app/Probe.dll')
+            scope.callback(self.remove, "container", name)
+            self.docker("network", "connect", denied, name)
+            result = self.docker("start", "-a", name)
+            process, = [json.loads(line) for line in result["stdout"].splitlines() if line.startswith('{"pid"')]
+            require(process["sender"] == "Abp.Webhooks.DefaultWebhookSender" and process["failure"] is None
+                    and process["runtime"].startswith(f".NET {tfm.removeprefix('net')}."),
+                    "核心实际运行时或默认发送器不匹配")
+            assembly, = process["assemblies"]
+            require(assembly["path"] == "/app/Abp.dll" and assembly["sha256"] == sha256(output / "Abp.dll")
+                    == candidate["sha256"], "进程实载未匹配签后核心 DLL")
+            sent, rejected = (process["delivery"][key] for key in ("sent", "denied"))
+            require(sent["completed"] is True and rejected["completed"] is False
+                    and sent["eventId"] == rejected["eventId"] and sent["attemptId"] != rejected["attemptId"],
+                    "核心发送尝试或事件身份不一致")
+            received = [json.loads(line) for line in allow.read_text(encoding="utf-8-sig").splitlines()]
+            declined = deny.read_text(encoding="utf-8-sig").splitlines()
+            require(len(received) == 1 and not declined, "核心允许端与拒绝端收件计数不符")
+            receipt, = received
+            body = b64decode(receipt["body"], validate=True)
+            signature = "sha256=" + hmac.digest(b"public-fixture-vector", body, "sha256").hex("-").upper()
+            require(json.loads(body) == {"order": "R5-contract"} and receipt["signature"] == [signature]
+                    and receipt["subscription"] == ["allowed"], "核心通知的原始正文或签名不符")
+            self.report.update(process=process, receiverCounts={"allowed": 1, "denied": 0},
+                               signatureVerified=True, signedCore=candidate)
+        run.save()
+
     def execute(self):
         run = self.run
         seed = run.seed(self.database)
@@ -273,6 +321,7 @@ WHERE JobType LIKE %s AND LOWER(JobArgs) LIKE %s
         if not hasattr(run, "receiver"):
             run.receiver = run.build_helper("r5-webhook-receiver", "Receiver.csproj") / "net10.0/Receiver.dll"
         self.report["linuxImage"] = self.inspection("image", IMAGE, "{{.Id}} {{.Os}}/{{.Architecture}}")
+        self.report["hostImage"] = self.inspection("image", self.host_image, "{{.Id}} {{.Os}}/{{.Architecture}}")
         with ExitStack() as scope:
             allowed = self.create_network(scope, "permitted", ALLOWED_NETWORK)
             denied = self.create_network(scope, "refused", DENIED_NETWORK)

@@ -5,12 +5,12 @@
 ## 1. 接收冻结批次和完成制备交付
 
 - [x] 1.1 从交接副本用 `shasum -a 256 -c delivery.sha256` 校验工具快照、冻结归档、验收归档。用 `eng/r5_webhook_release_batch.py verify` 与独立摘要按件确认八主、两符号、五沿用、六派生公开 PDB，登记框架生产提交和树、四入口模板、公开 `v10.5.3` 及本地证据身份。 [冻结输入](../../../docs/maintenance/r5-webhook-stable-handoff.md#固定输入和接收材料)
-- [ ] 1.2 经授权同步制备涉及的四个 capability，复验制备任务 17/17，完成 `prepare-r5-webhook-outbound-release` 归档和主仓交付。严格校验并核对远端实际提交、归档入口、制备与验收工具、持续验证与文档。以 `git ls-tree` 核对该交付提交的三个生产 gitlink 与固定来源，记录子仓提交可取得性和 `4ee958b9747dbff17030aa470a15750d5b513d2c`。归档移动时核对一并交付的接续链接。 [制备任务归档](../archive/2026-12-03-prepare-r5-webhook-outbound-release/tasks.md)
+- [x] 1.2 经授权同步制备涉及的四个 capability，复验制备任务 17/17，完成 `prepare-r5-webhook-outbound-release` 归档和主仓交付。严格校验并核对远端实际提交、归档入口、制备与验收工具、持续验证与文档。以 `git ls-tree` 核对该交付提交的三个生产 gitlink 与固定来源，记录子仓提交可取得性和 `4ee958b9747dbff17030aa470a15750d5b513d2c`。归档移动时核对一并交付的接续链接。 [制备任务归档](../archive/2026-12-03-prepare-r5-webhook-outbound-release/tasks.md)
 
 ## 2. 本地发行入口和逐件续作演练
 
-- [ ] 2.1 复用真实发行及 OIDC 底座，接入 Webhook 的本地入口和手动触发工作流 `.github/workflows/publish-r5-webhook.yml`。生成独立发行清单及摘要。用真实冻结件对账十件的 ID、角色、资产、依赖范围和上传摘要。用隔离替身验证单件放行、两个目标组选错依赖、主包未签后核验、草稿多一件、错版、错内容、错 SHA、错运行或重复尝试均按对应阶段作出准确判定。
-- [ ] 2.2 验证意向写入失败零提交、受理记账前中断的主包及两件符号可各自续作、派发和提交状态不明先查，已核验件不重传，证明未受理才能重新放行。运行新增定向和既有 R4/R5 发行回归，经 `python3 -E -S -B eng/tests/run_verify_maintenance_python_tests.py` 验证真实执行数和结论。记录本地模拟与先前制备演练的各自证据。
+- [x] 2.1 复用真实发行及 OIDC 底座，接入 Webhook 的本地入口和手动触发工作流 `.github/workflows/publish-r5-webhook.yml`。生成独立发行清单及摘要。用真实冻结件对账十件的 ID、角色、资产、依赖范围和上传摘要。用隔离替身验证单件放行、两个目标组选错依赖、主包未签后核验、草稿多一件、错版、错内容、错 SHA、错运行或重复尝试均按对应阶段作出准确判定。
+- [x] 2.2 验证意向写入失败零提交、受理记账前中断的主包及两件符号可各自续作、派发和提交状态不明先查，已核验件不重传，证明未受理才能重新放行。运行新增定向和既有 R4/R5 发行回归，经 `python3 -E -S -B eng/tests/run_verify_maintenance_python_tests.py` 验证真实执行数和结论。记录本地模拟与先前制备演练的各自证据。
 
 ## 3. 工作流交付和真实仅登录
 

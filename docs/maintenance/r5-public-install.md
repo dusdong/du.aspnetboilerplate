@@ -321,3 +321,138 @@ PY
 ```
 
 继续[创建空库并验证迁移和 HTTP](#创建空库并验证迁移和-http)，登记 Migrator 退出 0、30 条迁移历史及 Swagger HTTP 200。需验证旧 AngularJS 正常视图时，按宿主的实际运行配置检查受控启用及其允许目录。[应用视图保护配置](r5-app-view-protection.md) · [公开发行验收规则](../../openspec/specs/public-package-release/spec.md)
+
+## Webhook 出站保护安装草案
+
+此节用于待发的 `v10.5.4`。在八个新主包可以从 nuget.org 匿名下载并成功验签前，新装继续用本页的 [v10.5.3 安装流程](#应用视图保护单包安装)。此节的版本和操作待独立新装验收。
+
+### 固定模板及引用
+
+使用本页的 [固定模板取得命令](#取得模板并固定引用)，将模板固定在 `2e9536872673a7ff1986a19e798c51684d16afe5`。新装使用 `net10.0`。运行该节后，在首次还原前将以下四个项目的七处维护包直接引用改为精确 `[10.5.4]`。存量项目应修改对应的引用和实际生效的中央版本声明。
+
+```bash
+python3 - <<'PY'
+import re
+from pathlib import Path
+
+prefix = "AbpCompanyName.AbpProjectName"
+refs = {
+    "Core": ("ZeroCore.EntityFrameworkCore", "AutoMapper"),
+    "Web.Core": ("AspNetCore", "ZeroCore", "AspNetCore.SignalR"),
+    "Web.Host": ("Castle.Log4Net",),
+    "Migrator": ("Castle.Log4Net",),
+}
+for entry, names in refs.items():
+    project = Path("src") / f"{prefix}.{entry}" / f"{prefix}.{entry}.csproj"
+    source = project.read_text()
+    for suffix in names:
+        previous = "10.5.2" if suffix == "AutoMapper" else "10.5.1"
+        pattern = re.escape(f'Include="Du.Abp.{suffix}" Version="[{previous}]"')
+        source, changed = re.subn(pattern, f'Include="Du.Abp.{suffix}" Version="[10.5.4]"', source)
+        if changed != 1:
+            raise SystemExit(f"{project}: unexpected template reference for Du.Abp.{suffix}")
+    project.write_text(source)
+PY
+```
+
+最小消费者可按使用的 API 精确引用 `Du.Abp [10.5.4]`、`Du.Abp.AspNetCore [10.5.4]` 或两者。ASP.NET Core 包在 `net9.0` 和 `net10.0` 均要求精确的核心版本。实际读取各发布目标的 `obj/project.assets.json`，确认对应的核心版本、依赖边和选用的 DLL。两代均使用各自运行时。既有项目从旧的公开组合升级时，核对旧直接引用和两个目标的生效版本。
+
+- `NU1605` 常见于项目仍直接精确引用 `Du.Abp [10.5.1]`。还原即使允许警告并退出 0，资产图仍可能留在旧核心。核对入口的 `deps.json`、`bin/Release/<TFM>/Abp.dll` 和进程内读取的该程序集路径与 SHA-256。实际仍加载旧 DLL 时，修改限制核心版本的引用后重新还原、构建并重启进程。
+- `NU1608` 常见于旧 `Du.Abp.AutoMapper [10.5.2]` 对旧核心的精确依赖。将受影响的适配器与核心一起升级到 `[10.5.4]`。
+- `NU1107` 可由旧 `Du.Abp.Castle.Log4Net [10.5.1]` 与新版 ASP.NET Core 对核心的不同精确约束引起。根据实际依赖路径将日志适配器和对应的框架包升级到 `[10.5.4]`。
+- 启用中央包管理时，更新实际生效的 `Directory.Packages.props` 中受影响的 `PackageVersion`，例如 `<PackageVersion Include="Du.Abp" Version="[10.5.4]" />`。项目文件中的 `PackageReference` 保持无 `Version`。检查嵌套的中央文件、导入以及显式的 `VersionOverride`，重新核对两个目标的还原图和进程 DLL。
+
+### 冷还原、签后对账与新库检查
+
+只执行 [仅从 nuget.org 还原并构建](#仅从-nugetorg-还原并构建) 的第一个命令块，然后在同一目录运行下列检查。本命令通过匿名 NuGet 源取各精确版本的包和仓库签名证书，可以在 GitHub Release 附件公开前运行。验签记录中保存两个独立冷缓存的精确归档和所选 DLL 摘要。
+
+```bash
+python3 - "$work" "$prefix" <<'PY' | tee "$work/webhook-package-assets.jsonl"
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+from urllib.parse import urlsplit
+from urllib.request import urlopen
+from xml.etree import ElementTree as ET
+from zipfile import ZipFile
+
+work, prefix = Path(sys.argv[1]).resolve(), sys.argv[2]
+source = "https://api.nuget.org/v3/index.json"
+signature_index = "https://api.nuget.org/v3-index/repository-signatures/5.0.0/index.json"
+main = ("Abp", "Abp.AspNetCore", "Abp.AspNetCore.SignalR", "Abp.AutoMapper", "Abp.Castle.Log4Net",
+        "Abp.Zero.Common", "Abp.ZeroCore", "Abp.ZeroCore.EntityFrameworkCore")
+carried = {"Abp.EntityFramework.Common": "10.5.1", "Abp.EntityFrameworkCore": "10.5.1",
+           "Abp.Web.Common": "10.5.1", "AutoMapper": "14.0.1", "AutoMapper.Collection": "11.0.1"}
+web = {"Abp.AspNetCore", "Abp.AspNetCore.SignalR", "Abp.Web.Common"}
+rules = dict.fromkeys(main, "10.5.4") | carried
+official = work / "webhook-signed"
+official.mkdir()
+verify_config = ET.parse(work / "NuGet.Config")
+trusted = ET.SubElement(verify_config.getroot(), "trustedSigners")
+repository = ET.SubElement(trusted, "repository", name="nuget.org", serviceIndex=source)
+with urlopen(signature_index, timeout=45) as response:
+    upstream = urlsplit(response.geturl())
+    assert response.status == 200 and upstream.scheme == "https"
+    assert upstream.hostname in {"api.nuget.org", "nuget.azure.cn"}
+    index = json.load(response)
+    assert index["allRepositorySigned"] is True
+    for row in index["signingCertificates"]:
+        fingerprint = row["fingerprints"]["2.16.840.1.101.3.4.2.1"]
+        assert len(bytes.fromhex(fingerprint)) == 32
+        ET.SubElement(repository, "certificate", fingerprint=fingerprint, hashAlgorithm="SHA256",
+                      allowUntrustedRoot="false")
+verification = official / "NuGet.Config"
+verify_config.write(verification, encoding="utf-8")
+
+for entry in ("Migrator", "Web.Host"):
+    scratch = work / f"nuget-{entry}"
+    cache = scratch / "packages"
+    graph = json.loads((scratch / "project.assets.json").read_text())
+    restore = graph["project"]["restore"]
+    assert set(restore["sources"]) == {source} and {Path(path).resolve() for path in graph["packageFolders"]} == {cache}
+    assert [Path(item).resolve() for item in restore["configFilePaths"]] == [work / "NuGet.Config"]
+    outputs = Path("src") / f"{prefix}.{entry}" / "bin/Release/net10.0"
+    planned = {f"Du.{name}/{version}" for name, version in rules.items() if entry == "Web.Host" or name not in web}
+    nodes = {key: value for key, value in graph["targets"]["net10.0"].items() if value["type"] == "package"
+             and key.split("/")[0].startswith(("Abp", "Du.", "AutoMapper"))}
+    assert nodes.keys() == planned, (entry, sorted(nodes))
+    if entry == "Migrator":
+        assert not any((outputs / f"{name}.dll").exists() for name in web)
+    for key, node in sorted(nodes.items()):
+        name, version = key.lower().split("/")
+        filename = f"{name}.{version}.nupkg"
+        path = official / filename
+        if not path.exists():
+            with urlopen(f"https://www.nuget.org/api/v2/package/{name}/{version}", timeout=60) as response:
+                url = urlsplit(response.geturl())
+                assert response.status == 200 and url.scheme == "https" and url.hostname == "globalcdn.nuget.org"
+                assert url.path.lower() == f"/packages/{filename}"
+                path.write_bytes(response.read())
+            command = ["dotnet", "nuget", "verify", str(path), "--verbosity", "detailed", "--configfile", str(verification)]
+            result = subprocess.run(command, check=True, capture_output=True, text=True,
+                                    env=os.environ | {"DOTNET_CLI_UI_LANGUAGE": "en-US"})
+            (official / f"{filename}.verify.log").write_text(result.stdout + result.stderr)
+            assert "Signature type: Repository" in result.stdout and f"Service index: {source}" in result.stdout
+        package = cache / graph["libraries"][key]["path"]
+        record = json.loads((package / ".nupkg.metadata").read_text())
+        assert record["source"] == source and (package / filename).read_bytes() == path.read_bytes()
+        digest = sha256(path.read_bytes()).hexdigest()
+        with ZipFile(path) as archive:
+            compile_asset, = node["compile"]
+            runtime_asset, = node["runtime"]
+            assert compile_asset == runtime_asset
+            dll = archive.read(runtime_asset)
+            assert (package / runtime_asset).read_bytes() == dll == (outputs / Path(runtime_asset).name).read_bytes()
+        print(json.dumps({"entry": entry, "package": key, "archiveSha256": digest,
+                          "dll": runtime_asset, "dllSha256": sha256(dll).hexdigest()}))
+PY
+```
+
+继续 [创建空库并验证迁移和 HTTP](#创建空库并验证迁移和-http)，保留 Migrator 退出 0、30 条迁移历史、Host PID 和 Swagger HTTP 200 的记录。两代应用支持范围以最终发行证据为准。当前准备覆盖的是固定模板、SQL Server、两代宿主、迁移器及代表性通知路径。
+
+### 存量接续和受保护回退
+
+在切换 `net9.0` 至 `net10.0` 之前，保留旧引用和实际解析图，将备份在独立库恢复并确认可读。升级使用同一业务库，检查迁移历史、实际连接、租户登录、授权查询以及迁移前后业务和通知记录。回退到 `v10.5.3` 时使用该版已验签的旧包组合，先确认宿主视图保护和独立出站控制均已生效，再放行测试业务。按允许端与拒绝端分别核对计数、原始签名、发送尝试和任务结果。自定义 HTTP 客户端、代理或独立出口的配置和回退责任由应用与出口的维护者共同确认。 [v10.5.3 安装与签后证据](#应用视图保护单包安装) · [定制传输和回退边界](r5-webhook-stable-handoff.md#定制客户端代理与内网订阅)
