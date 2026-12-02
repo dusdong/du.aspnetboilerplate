@@ -137,7 +137,7 @@ curl --noproxy '*' --get --data-urlencode 'viewUrl=~/Views/LegacyApp/Index.cshtm
 
 包含本次归档的主仓接入提交固定正式制包所用的框架 `7d9a9d88e491567bc36c7e8d14c5ed930574e69b`，生产树为 `970666f7b225ff9fd5f3a8d0ff499a924d940e47`。以 `git ls-tree <主仓接入提交> -- aspnetboilerplate AutoMapper AutoMapper.Collection` 核对三个 gitlink，以 `git ls-tree 299ed089047053da695f0ad38537c1a3938a7938 -- aspnetboilerplate` 核对原验收时登记的框架 gitlink `24eabea21ad51a7393a02d15ad3fa2218a727545`。下节的现场回执沿用后者作为原验收输入，实包始终按生产提交和冻结摘要核验。拟用附注 tag `v10.5.3` 的目标待维护者核定，公开发行经对应批准后接续，届时须再核对 tag 目标的 gitlink、登记来源、具体发布权限及归档摘要。[工作包四接续](../../openspec/changes/archive/2026-12-02-prepare-r5-aspnetcore-app-view-release/design.md#migration-plan)
 
-发行准备须确认主包和符号可用权限。如采用 Trusted Publishing，使用面向本包的策略与归档入口，并在同一主仓提交核验只登录的运行。先核验沿用依赖，再在批准后接续主包上传、匿名下载、仓库验签及冻结成员核对。通过后接续符号及两个公开 PDB 的回读。继续完成仅 nuget.org 四入口消费、公开源新装与升级及普通消费者独立新装，经对应批准后交付 GitHub Release 并读回 tag 和公开附件。[公开发行规范](../../openspec/specs/public-package-release/spec.md)
+发行准备须确认主包和符号可用权限。如采用 Trusted Publishing，使用面向本包的策略与归档入口，并在同一主仓提交核验只登录的运行。先核验沿用依赖，再在批准后接续主包上传、匿名下载、仓库验签及冻结成员核对。通过后接续符号及两个公开 PDB 的回读。继续完成仅 nuget.org 四入口消费、公开源新装与升级及普通消费者独立新装，经对应批准后交付 GitHub Release 并读回 tag 和公开附件。[单包发行入口](r5-public-release.md#应用视图保护单包的发行入口) · [公开发行规范](../../openspec/specs/public-package-release/spec.md)
 
 ### 正式候选的验收机回执
 

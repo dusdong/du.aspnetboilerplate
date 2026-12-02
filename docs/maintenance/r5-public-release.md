@@ -42,3 +42,92 @@ python3 -B eng/r5_app_view_batch.py verify "$APP_VIEW_BATCH" \
 ```
 
 重放对照实际归档长度、SHA-256、nuspec 和成员字节，并复核双目标 DLL/PDB 与检查记录绑定的摘要。核验还逐包比较沿用归档的 nuget.org 签后字节、包内签名成员、版本及生产来源。重新制备使用新的批次目录并单独登记其摘要。
+
+## 应用视图保护单包的发行入口
+
+本批用 `publish-r5-app-view.yml` 运行 `Du.Abp.AspNetCore 10.5.2` 的一份主包和一份符号包。由维护者单独核定拟议附注 tag `v10.5.3` 的目标提交。工作流在最终交付的 `main` 提交运行，使用 `nuget-r5` 环境及绑定该工作流的 NuGet Trusted Publishing 策略。维护者分别登记交付、策略、仅登录、tag 与草稿、两次单件上传以及公开 Release 的批准范围。[本批发行设计](../../openspec/changes/publish-r5-aspnetcore-app-view-release/design.md)
+
+从验收交接取得冻结目录及其独立摘要。以下函数生成发行清单并查看队列。把 `manifest` 输出的发行清单摘要另行登记，后续作为 `APP_VIEW_RELEASE_SHA256` 提供。进度目录用于整批的运行、收据和实物，重启时沿用原目录。
+
+```sh
+app_view_input() {
+  python3 -B eng/r5_public_release.py --app-view \
+    --batch-root "$APP_VIEW_BATCH" --batch-sha256 "$APP_VIEW_MANIFEST_SHA256" \
+    --manifest "$APP_VIEW_RELEASE_MANIFEST" "$@"
+}
+app_view_release() {
+  app_view_input --manifest-sha256 "$APP_VIEW_RELEASE_SHA256" --work "$APP_VIEW_PROGRESS" "$@"
+}
+app_view_input manifest
+# 从独立登记提供 APP_VIEW_RELEASE_SHA256 后运行。
+app_view_release queue
+```
+
+配置获批且交付到 `main` 后，使用 GitHub Actions 中该工作流的 `login-only` 模式。取得运行 ID 后回读。该模式先核对实际运行提交的三个生产 gitlink，再用 `NuGet/login@v1` 交换临时凭据并检查上传步骤跳过。工作流作业授予 `id-token: write`。仅登录阶段可以先于 tag 与草稿。
+
+```sh
+app_view_release login-receipt --login-run "$APP_VIEW_LOGIN_RUN_ID"
+```
+
+经相应批准完成附注 tag 与对应草稿后，以下命令只读核对目标提交、tag 对象、两个资产的 ID、状态和摘要。归档清单及上传放行与本次工作流提交、登录运行、tag 和草稿绑定。更换 `main` 提交时重新核对并取得该提交的仅登录回执。
+
+```sh
+app_view_release check-draft --draft-id "$APP_VIEW_DRAFT_ID" --tag-commit "$APP_VIEW_TAG_COMMIT"
+```
+
+主包放行核对 `net9.0`、`net10.0` 实际 nuspec 中的 `Du.Abp.Web.Common` 最低版本。两个目标均采用签后证据对应的 `10.5.1`。首次提交前还比较十二份沿用包的归档、签名成员及冻结时的仓库验签记录。获该件上传批准后才执行 `upload`。按下列顺序处理主包并取得公开核验通过结果，再将 `kind` 设为 `symbols` 处理符号包。主包上传独立关闭自动推符号。
+
+```sh
+kind=main
+app_view_release gate --package Du.Abp.AspNetCore
+app_view_release upload --kind "$kind" --package Du.Abp.AspNetCore --owner dusdong \
+  --oidc "$APP_VIEW_DRAFT_ID" "$APP_VIEW_LOGIN_RUN_ID" --tag-commit "$APP_VIEW_TAG_COMMIT"
+app_view_release workflow-receipt --kind "$kind" --package Du.Abp.AspNetCore
+app_view_release verify --package Du.Abp.AspNetCore --main-only
+
+kind=symbols
+app_view_release gate --package Du.Abp.AspNetCore --symbols
+app_view_release upload --kind "$kind" --package Du.Abp.AspNetCore --owner dusdong \
+  --oidc "$APP_VIEW_DRAFT_ID" "$APP_VIEW_LOGIN_RUN_ID" --tag-commit "$APP_VIEW_TAG_COMMIT"
+app_view_release workflow-receipt --kind "$kind" --package Du.Abp.AspNetCore
+app_view_release verify
+shasum -a 256 "$APP_VIEW_PROGRESS/verified-downloads.json"
+```
+
+每件登记独立的意向和收据文件名。若 `upload` 中断，先读该次意向与 `workflow-receipt`。只有成功的上传步骤才自动记为已受理。回执不明时继续查证并保留进度。匿名主包 404、尚无 PDB、运行未结束或网络失败均可能延后回读。主包的公开核验包含匿名下载、仓库验签与全成员对账。符号公开核验依据签后 DLL 的调试标识请求两个目标的 Portable PDB，分别核对调试标识及 SHA-256。
+
+确认归属并且对应公开实物能够核对时，使用 `--outcome confirmed`。明确未受理时使用 `--outcome not-accepted`，随后重跑原放行。未受理证据可用已回读的本地收据 `started: false`，或与意向关联的 NuGet 支持回执。外部结构化证据包含意向的 `receipt`、`batchSha256`、`kind`、`uploadSha256`、`workflow`，以及 `outcome`、`source`、`reference`、`referenceSha256`。其中 `workflow` 从原意向原样复制，`reference` 指向独立的脱敏原始文件，`source` 使用 `nuget.org-support`，确认归属也可使用 `nuget.org-publisher`。同一个较早拒绝回执不能用于新尝试。
+
+```sh
+app_view_release resolve --kind "$kind" --package Du.Abp.AspNetCore \
+  --receipt "$APP_VIEW_RECEIPT_NAME" --outcome "$APP_VIEW_PROVEN_OUTCOME" \
+  --evidence "$APP_VIEW_RESOLUTION_EVIDENCE"
+```
+
+离线隔离演练复用实际冻结归档，在新证据目录运行。测试以替身模拟 GitHub、NuGet 上传、匿名下载和验签成功与失败，用实际发行入口验证意向与收据。正式公开签名、符号和消费结果随获批运行独立记录。
+
+```sh
+python3 -B eng/tests/verify_r5_app_view_release.py --batch "$APP_VIEW_BATCH" \
+  --evidence "$APP_VIEW_REHEARSAL_DIR" -v
+```
+## 应用视图保护单包的公开消费
+
+取得本批真实仓库签后下载登记及独立摘要后，在验收机原主仓执行。构建复用固定模板，需保留本地消费核验原件和正常视图夹具。运行还需要验收登记中的固定 Angular 产物、本机 Docker SQL Server 镜像、Chrome 以及含 Playwright 和 pymssql 的 Python 环境。
+
+```bash
+proof="$PWD/.git/publish-r5-aspnetcore-app-view-release"
+batch="$PWD/.git/prepare-r5-aspnetcore-app-view-release/package-2/frozen"
+runner="${APPVIEW_BROWSER_PYTHON:-$PWD/.git/plan-r5-angular19-anonymous/implementation/tools/bin/python}"
+consumer_args=(
+  --batch-root "$batch" --release-manifest "$proof/package-1/release-input.json"
+  --manifest-sha256 af77e554f85284ffc9911ddcb72fcab5d4927cf7218b31bf80cd5ed98a12de1e
+  --verified-downloads "$VERIFIED_DOWNLOADS" --downloads-sha256 "$VERIFIED_DOWNLOADS_SHA256"
+  --evidence-root "$proof/package-4/public-runs"
+)
+python3 -B eng/r5_app_view_consumer.py build "${consumer_args[@]}"
+# APP_VIEW_BUILD_ROOT 设为上一步打印且含 matrix.json 的构建目录。
+"$runner" -B eng/r5_app_view_consumer.py install "${consumer_args[@]}" --build-root "$APP_VIEW_BUILD_ROOT"
+"$runner" -B eng/r5_app_view_consumer.py upgrade "${consumer_args[@]}" --build-root "$APP_VIEW_BUILD_ROOT"
+```
+
+`build` 分别还原并构建两代 Host 与 Migrator。每个入口均使用独立空缓存和仅 nuget.org 的配置。两个 Host 重新核对缓存主包的仓库签名及冻结成员。运行入口基于同一构建矩阵，以独立 Release 副本分别执行空库新装和两代同库接续，记录 PID、程序集、正常视图、业务和数据库恢复点。保留构建目录及缓存供安装和接续回读。普通消费者的独立新装使用实际可匿名取得的固定指南版本和独立测试库，登记指南提交、文件摘要、迁移退出及 Swagger 结果。[安装指南草案](r5-public-install.md#应用视图保护单包安装草案)

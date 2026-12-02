@@ -305,6 +305,9 @@ class Progress:
             history.append(entry)
             self.save()
 
+    def expected_owners(self, observation):
+        return normalized_owners(observation.get("owners", [])) if observation else set()
+
     def check_main(self, name):
         row = self.manifest["packages"][name]
         version = row["version"]
@@ -338,7 +341,7 @@ class Progress:
                 record["owners"] = self.nuget.owners(name)
                 signed = normalized_owners(record["signature"]["owners"])
                 current = normalized_owners(record["owners"]["owners"])
-                expected = normalized_owners(observation.get("owners", [])) if observation else set()
+                expected = self.expected_owners(observation)
                 if not current:
                     record.update(status="pending", reason="当前所有者尚未被公开索引返回")
                 elif not expected or signed != expected or current != expected:

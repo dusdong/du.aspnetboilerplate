@@ -6,18 +6,20 @@ import fcntl
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 from tempfile import NamedTemporaryFile
 from uuid import uuid4
 from zipfile import BadZipFile
 
+import r5_app_view_batch
 import r5_oidc
 from r2_packages import NUGET_SOURCE
 from r3_leaf_packages import bytes_sha256, checked_file
 from r4_candidate_batch import load_frozen_batch as load_r4_batch
-from r4_public_release import (MANIFEST_SHA256, HEX_SHA256, Dotnet, NuGet, Progress, normalized_owners, timestamp,
-                               write_json)
+from r4_public_release import (MANIFEST_SHA256, HEX_SHA256, SIGNATURE, Dotnet, NuGet, Progress, normalized_owners,
+                               timestamp, write_json)
 from r4_release_manifest import BATCH_SHA256, RELEASE
 from r5_candidate_batch import load_frozen_batch, verify_carried_package
 from verify import VerificationError, read_json, require, sha256
@@ -57,9 +59,54 @@ def release_manifest(root, batch_sha, *, verify_carried=True):
     }, batch
 
 
-def load_release(root, batch_sha, path, expected, *, verify_carried=True):
+def app_view_manifest(root, batch_sha, *, verify_carried=True):
+    require(batch_sha == r5_oidc.APP_VIEW_BATCH_SHA, "应用视图发行只接受已登记的冻结清单摘要")
+    if verify_carried:
+        batch = r5_app_view_batch.verify(root, batch_sha)
+    else:
+        batch = read_json(checked_file(root, "manifest.json", batch_sha))
+    name = r5_app_view_batch.PACKAGE
+    main, symbols = (batch["candidate"][kind] for kind in ("main", "symbols"))
+    version = main["version"]
+    targets = r5_app_view_batch.TARGETS
+    archives = {Path(row["file"]).name: row["sha256"] for row in (main, symbols)}
+    require(archives == r5_oidc.APP_VIEW.archives and main["repository"]["commit"] ==
+            r5_oidc.APP_VIEW_GITLINKS["aspnetboilerplate"], "发行原件或生产提交与冻结身份不同")
+    for archive in (main, symbols):
+        checked_file(root, archive["file"], archive["sha256"])
+    # 从实际主包 nuspec 读取每个目标的直接内部依赖与裸版本下限。
+    actual = r5_app_view_batch.archive_record(root, root / main["file"], name, version)
+    dependencies = {tfm: {key: row["version"] for key, row in group.items() if key.startswith("Du.")}
+                    for tfm, group in actual["dependencies"].items()}
+    require(dependencies == {tfm: {"Du.Abp.Web.Common": "10.5.1"} for tfm in targets},
+            "主包双目标的直接内部依赖与冻结批次不符")
+    carried = {
+        pkg: {"version": row["version"], "archive": {"path": row["file"], "sha256": row["sha256"]},
+              "publicEvidence": {"uploadSha256": row["uploadSha256"], "downloadSha256": row["sha256"],
+                                 "downloadUrl": row["downloadUrl"], "evidenceTag": row["evidenceTag"]}}
+        for pkg, row in batch["carriedPackages"].items()
+    }
+    return {
+        "schemaVersion": 2, "batchKind": "app-view",
+        "release": {"repository": r5_oidc.REPO, "tag": r5_oidc.APP_VIEW.tag,
+                    "workflow": r5_oidc.APP_VIEW.workflow, "productionGitlinks": r5_oidc.APP_VIEW_GITLINKS},
+        "nugetSource": NUGET_SOURCE, "batchSha256": batch_sha,
+        "publishOrder": [name], "carried": carried,
+        "packages": {name: {"version": version, "targets": batch["targets"],
+                            "archive": {"path": main["file"], "sha256": main["sha256"]},
+                            "symbols": {"path": symbols["file"], "sha256": symbols["sha256"]},
+                            "directInternalDependencies": dependencies[targets[0]],
+                            "targetDependencies": dependencies}},
+    }, batch
+
+
+def load_release(root, batch_sha, path, expected, *, verify_carried=True, app_view=False):
     require(HEX_SHA256.fullmatch(expected), "需要独立登记的发行清单 SHA-256")
     manifest = read_json(checked_file(path.parent, path.name, expected))
+    if app_view:
+        derived, batch = app_view_manifest(root, batch_sha, verify_carried=verify_carried)
+        require(manifest == derived, "应用视图发行清单与指定冻结批次不一致")
+        return manifest, batch, root
     if expected == MANIFEST_SHA256:
         require(batch_sha == BATCH_SHA256, "R4 首发清单与独立批次摘要不符")
         batch = load_r4_batch(root, batch_sha)
@@ -95,16 +142,19 @@ def verified_downloads(path, expected, manifest, manifest_sha, batch_sha):
 
 
 class ReleaseProgress(Progress):
+    hosted_batch = r5_oidc.MAPPING
+
     def __init__(self, manifest, manifest_sha, batch_root, batch_sha, handoff, work, nuget, dotnet):
         self.batch_root = batch_root
         self.batch_sha = batch_sha
         self.carried = manifest.get("carried", {})
-        self.r4_downloads = {}
         self.confirming_main = None
-        if self.carried:
-            self.r4_downloads = read_json(batch_root / "public/verified-downloads.json")["packages"]
+        self.carried_records = self.load_carried_records()
         super().__init__(manifest, manifest_sha, handoff, work, nuget, dotnet)
         self.check_state()
+
+    def load_carried_records(self):
+        return read_json(self.batch_root / "public/verified-downloads.json")["packages"] if self.carried else {}
 
     def check_state(self):
         require(self.state.get("release") == self.manifest["release"] and self.state.get("nugetSource") == NUGET_SOURCE
@@ -135,7 +185,7 @@ class ReleaseProgress(Progress):
     def carried_evidence(self, name):
         row = self.carried[name]
         try:
-            independently_verified = self.r4_downloads[name]
+            independently_verified = self.carried_records[name]
             verify_carried_package(self.batch_root, name, row, independently_verified)
             return {"status": "verified", **independently_verified, "reason": "R4 匿名下载和仓库验签原证据匹配"}
         except READBACK_ERRORS as error:
@@ -202,13 +252,13 @@ class ReleaseProgress(Progress):
             checked_file(self.handoff, row["archive"]["path"], upload_sha)
         super().record(kind, name, outcome, reference, owners, upload_sha)
 
-    def upload(self, kind, name, owners, lock, *, oidc=None):
+    def upload(self, kind, name, owners, lock, *, oidc=None, tag_commit=None):
         require(self.carried, "upload 仅适用于 R5 待发批次")
         gate = self.gate(name) if kind == "main" else self.symbol_gate(name)
         if gate != 0:
             return gate
         require(all(self.carried_evidence(carried)["status"] == "verified" for carried in self.carried),
-                "应先核对全部十个沿用包")
+                f"应先核对全部 {len(self.carried)} 个沿用包")
         if kind == "symbols":
             owners = self.observation("main", name)["owners"]
         current = self.nuget.owners(name)["owners"]
@@ -222,28 +272,44 @@ class ReleaseProgress(Progress):
                   "kind": kind, "uploadSha256": archive["sha256"], "receipt": receipt.name, "owners": owners}
         if oidc:
             draft_id, login_run = map(r5_oidc.github_id, oidc)
-            require(self.batch_sha == r5_oidc.BATCH_SHA
-                    and self.state["manifestSha256"] == r5_oidc.MANIFEST_SHA
-                    and r5_oidc.ARCHIVES.get(source.name) == archive["sha256"]
+            batch = self.hosted_batch
+            require(batch.archives.get(source.name) == archive["sha256"]
                     and normalized_owners(owners) == {r5_oidc.OWNER},
                     "托管发行只接受本轮冻结归档和已核定的发布者")
+            if batch == r5_oidc.MAPPING:
+                require(self.batch_sha == r5_oidc.BATCH_SHA
+                        and self.state["manifestSha256"] == r5_oidc.MANIFEST_SHA,
+                        "托管发行只接受本轮冻结归档和已核定的发布者")
             head = r5_oidc.github("git/ref/heads/main")["object"]["sha"]
-            r5_oidc.require_login(login_run, head)
-            r5_oidc.check_tag()
-            asset = r5_oidc.draft_assets(draft_id)[source.name]
+            r5_oidc.require_login(login_run, head, batch)
+            if batch == r5_oidc.APP_VIEW:
+                tag_commit = r5_oidc.commit_sha(tag_commit)
+                require(self.state.get("tagCommit", tag_commit) == tag_commit, "已登记的 tag 目标提交不同")
+                tag_object = r5_oidc.check_tag(batch, tag_commit)
+                require(self.state.get("tagObject", tag_object) == tag_object, "已登记的附注 tag 对象不同")
+                require(self.state.get("draftId", draft_id) == draft_id, "已登记的发行草稿不同")
+                self.state.update(tagCommit=tag_commit, tagObject=tag_object, draftId=draft_id)
+            else:
+                r5_oidc.check_tag()
+            asset = r5_oidc.draft_assets(draft_id, batch)[source.name]
             intent["workflow"] = {"head": head, "draftId": draft_id, "assetId": str(asset["id"]),
                                   "loginRun": login_run}
+            if batch == r5_oidc.APP_VIEW:
+                intent["workflow"]["tagCommit"] = tag_commit
         self.state.setdefault("uploadIntents", {}).setdefault(f"{kind}/{name}", []).append(intent)
+        self.check_state()
         write_durable_json(self.path, self.state)
         print(f"{name}/{kind} 上传意向已登记，收据 {receipt}", flush=True)
         if oidc:
             ticket = receipt.stem.removeprefix("push-")
             remote = intent["workflow"]
-            remote["runId"] = r5_oidc.dispatch(source.name, remote, ticket)
+            remote["runId"] = r5_oidc.dispatch(source.name, remote, ticket, batch)
+            self.check_state()
             write_durable_json(self.path, self.state)
             run_id = remote["runId"]
             print(f"https://github.com/{r5_oidc.REPO}/actions/runs/{run_id}", flush=True)
-            r5_oidc.run_attempt(run_id, r5_oidc.run_title("publish", ticket), remote["head"], await_identity=True)
+            r5_oidc.run_attempt(run_id, r5_oidc.run_title("publish", ticket, batch), remote["head"],
+                               await_identity=True, batch=batch)
             r5_oidc.authorize(remote, ticket)
             return 0
         command = ["dotnet", "nuget", "push", str(source), "--source", NUGET_SOURCE]
@@ -280,7 +346,9 @@ class ReleaseProgress(Progress):
         else:
             run_id = remote["runId"]
             ticket = receipt.stem.removeprefix("push-")
-            run = r5_oidc.run_attempt(run_id, r5_oidc.run_title("publish", ticket), remote["head"])
+            batch = self.hosted_batch
+            run = r5_oidc.run_attempt(run_id, r5_oidc.run_title("publish", ticket, batch), remote["head"],
+                                      batch=batch)
             require(run["status"] == "completed", "GitHub 发布运行仍未结束")
             steps = r5_oidc.job_steps(run_id)
             push = steps.get(r5_oidc.PUSH_STEP, {})
@@ -308,6 +376,8 @@ class ReleaseProgress(Progress):
         require(attempts, f"{name}/{kind} 没有待查证的上传意向")
         intent = attempts[-1]
         require(receipt == intent["receipt"] and "result" not in intent, "收据不属于当前待查证的上传")
+        if self.hosted_batch == r5_oidc.APP_VIEW and outcome == "confirmed":
+            require("runId" in intent["workflow"], "没有已绑定的托管运行可确认受理归属")
         receipt_path = self.work / receipt
         require(evidence.is_file(), "需要本次上传的脱敏证据文件")
         evidence_bytes = evidence.read_bytes()
@@ -333,6 +403,9 @@ class ReleaseProgress(Progress):
         else:
             require(proof.get("receipt") == receipt and proof.get("outcome") == outcome
                     and proof.get("source") in allowed_sources, "外部凭证与当前收据、来源或操作结果不符")
+            if self.hosted_batch == r5_oidc.APP_VIEW:
+                require(all(proof.get(key) == intent[key] for key in ("batchSha256", "kind", "uploadSha256", "workflow")),
+                        "外部凭证与本批归档或托管运行身份不符")
             reference, reference_sha = proof.get("reference"), proof.get("referenceSha256")
             require(isinstance(reference, str) and reference.strip()
                     and isinstance(reference_sha, str) and HEX_SHA256.fullmatch(reference_sha),
@@ -383,8 +456,86 @@ class ReleaseProgress(Progress):
         return 0 if ready else 2
 
 
+class AppViewProgress(ReleaseProgress):
+    hosted_batch = r5_oidc.APP_VIEW
+
+    def load_carried_records(self):
+        frozen = read_json(checked_file(self.batch_root, "manifest.json", self.batch_sha))
+        self.frozen_carried = frozen["carriedPackages"]
+        inspection = checked_file(self.batch_root, frozen["inspection"]["file"], frozen["inspection"]["sha256"])
+        return read_json(inspection).get("signedPublicPackages", {})
+
+    def carried_evidence(self, name):
+        row = self.frozen_carried[name]
+        try:
+            require(row["version"] == self.carried[name]["version"], f"{name} 沿用版本不符")
+            path = checked_file(self.batch_root, row["file"], row["sha256"])
+            actual = r5_app_view_batch.archive_record(self.batch_root, path, name, row["version"])
+            require(actual["members"] == row["members"]
+                    and actual["members"].get(SIGNATURE) == row["signatureMemberSha256"],
+                    f"{name} 归档成员或仓库签名成员不符")
+            proof = self.carried_records.get(path.name)
+            require(proof and proof.get("repository") == NUGET_SOURCE
+                    and all(proof.get(field) == value for field, value in row["signature"].items()
+                            if field != "memberSha256")
+                    and HEX_SHA256.fullmatch(proof.get("logSha256", "")),
+                    f"{name} 缺少匹配的 nuget.org 仓库验签及成员证据")
+            return {"status": "verified", "version": row["version"], "uploadSha256": row["uploadSha256"],
+                    "downloadSha256": row["sha256"], "reason": f"{row['evidenceTag']} 签后归档和原验签记录匹配"}
+        except READBACK_ERRORS as error:
+            return {"version": row["version"], "status": "failed", "reason": str(error)}
+
+    def expected_owners(self, observation):
+        if observation and observation["outcome"] in ("accepted", "confirmed"):
+            return super().expected_owners(observation)
+        return set()
+
+    def check_state(self):
+        super().check_state()
+        require(self.state.get("schemaVersion") == 1
+                and (not self.path.exists() or self.state.get("batchSha256") == self.batch_sha),
+                "单包发行进度的格式或冻结批次不符")
+        require(not (self.state["external"].keys() & {f"{kind}/{name}" for kind in ("main", "symbols")
+                                                    for name in self.manifest["packages"]}),
+                "本批主包及符号须有单件上传意向")
+        run_ids = set()
+        for key, attempts in self.state.get("uploadIntents", {}).items():
+            kind, name = key.split("/")
+            require(kind in ("main", "symbols") and name in self.manifest["packages"] and attempts,
+                    "无效的单件上传进度")
+            row = self.manifest["packages"][name]
+            for index, intent in enumerate(attempts):
+                result = intent.get("result")
+                remote = intent["workflow"]
+                require(intent["batchSha256"] == self.batch_sha and intent["package"] == name
+                        and intent["kind"] == kind and intent["version"] == row["version"]
+                        and intent["uploadSha256"] == row["archive" if kind == "main" else "symbols"]["sha256"]
+                        and re.fullmatch(r"push-[a-f0-9]{32}\.json", intent["receipt"])
+                        and normalized_owners(intent["owners"]) == {r5_oidc.OWNER}
+                        and remote["tagCommit"] == self.state["tagCommit"]
+                        and remote["draftId"] == self.state["draftId"],
+                        "既有意向与当前冻结归档、草稿或发布身份不同")
+                r5_oidc.commit_sha(remote["head"])
+                r5_oidc.commit_sha(remote["tagCommit"])
+                r5_oidc.commit_sha(self.state["tagObject"])
+                for field in ("draftId", "assetId", "loginRun"):
+                    r5_oidc.github_id(remote[field])
+                if "runId" in remote:
+                    run_id = r5_oidc.github_id(remote["runId"])
+                    require(run_id != remote["loginRun"] and run_id not in run_ids, "托管运行已被其他意向使用")
+                    run_ids.add(run_id)
+                if result is not None:
+                    require(result["outcome"] in ("accepted", "confirmed", "retry")
+                            and (result["outcome"] == "retry" or "runId" in remote)
+                            and all(result[field] == intent[field] for field in ("version", "uploadSha256", "owners"))
+                            and result["evidence"], "上传结果与已登记意向不符")
+                require(index == len(attempts) - 1 or (result and result["outcome"] == "retry"),
+                        "较早的上传意向尚无明确未受理凭证")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--app-view", action="store_true", help="应用视图保护单包发行")
     parser.add_argument("--batch-root", type=Path, required=True)
     parser.add_argument("--batch-sha256", required=True)
     parser.add_argument("--manifest", type=Path, required=True)
@@ -414,6 +565,12 @@ def main():
     upload.add_argument("--owner", action="append")
     upload.add_argument("--oidc", nargs=2, metavar=("DRAFT_ID", "LOGIN_RUN_ID"),
                         help="用草稿附件和同提交的成功登录运行发起 GitHub 托管上传")
+    upload.add_argument("--tag-commit", help="已批准的应用视图发行 tag 目标")
+    login = commands.add_parser("login-receipt", help="回读应用视图仅登录运行")
+    login.add_argument("--login-run", required=True)
+    draft = commands.add_parser("check-draft", help="只读核对应用视图发布草稿")
+    draft.add_argument("--tag-commit", required=True)
+    draft.add_argument("--draft-id", required=True)
     receipt = commands.add_parser("workflow-receipt", help="回读唯一托管运行并登记收据")
     receipt.add_argument("--kind", choices=("main", "symbols"), required=True)
     receipt.add_argument("--package", required=True)
@@ -428,7 +585,8 @@ def main():
         root, path = args.batch_root.resolve(), args.manifest.resolve()
         require(not path.is_relative_to(root), "发行清单须位于冻结批次之外")
         if args.command == "manifest":
-            manifest, _ = release_manifest(root, args.batch_sha256)
+            build_manifest = app_view_manifest if args.app_view else release_manifest
+            manifest, _ = build_manifest(root, args.batch_sha256)
             data = json.dumps(manifest, indent=2, ensure_ascii=False) + "\n"
             if path.exists():
                 require(path.read_text(encoding="utf-8") == data, "发行清单已存在且内容不同")
@@ -438,7 +596,35 @@ def main():
             print(f"{path} SHA-256 {sha256(path)}")
             return 0
         require(args.manifest_sha256, "需要 --manifest-sha256")
-        manifest, _, handoff = load_release(root, args.batch_sha256, path, args.manifest_sha256, verify_carried=False)
+        manifest, _, handoff = load_release(root, args.batch_sha256, path, args.manifest_sha256,
+                                            verify_carried=False, app_view=args.app_view)
+        if args.command in ("login-receipt", "check-draft"):
+            require(args.app_view, f"{args.command} 仅适用于应用视图发行")
+            batch = r5_oidc.APP_VIEW
+            result = {"repository": r5_oidc.REPO, "workflow": batch.workflow, "batchSha256": args.batch_sha256,
+                      "manifestSha256": args.manifest_sha256, "productionGitlinks": r5_oidc.APP_VIEW_GITLINKS,
+                      "observedAt": timestamp()}
+            if args.command == "login-receipt":
+                head = r5_oidc.github("git/ref/heads/main")["object"]["sha"]
+                r5_oidc.check_app_view_gitlinks(head)
+                r5_oidc.require_login(args.login_run, head, batch)
+                result.update(workflowCommit=head, loginRun=r5_oidc.github_id(args.login_run), environment="nuget-r5",
+                              publisher=r5_oidc.OWNER, oidc="success", upload="skipped")
+            else:
+                tag_object = r5_oidc.check_tag(batch, args.tag_commit)
+                assets = r5_oidc.draft_assets(args.draft_id, batch)
+                result.update(tag=batch.tag, tagCommit=args.tag_commit, tagObject=tag_object,
+                              draftId=r5_oidc.github_id(args.draft_id),
+                              assets={name: {key: row[key] for key in ("id", "state", "digest")}
+                                      for name, row in assets.items()})
+            print(json.dumps(result, indent=2, ensure_ascii=False))
+            return 0
+        if args.command == "upload":
+            require(bool(args.tag_commit) == args.app_view and (not args.app_view or args.oidc),
+                    "应用视图上传须提供 --oidc 与已核定的 --tag-commit")
+        if args.command == "record":
+            require(not args.app_view or args.kind in ("tag", "release"),
+                    "应用视图主包及符号须通过单件意向查证及登记")
         if args.command == "queue":
             print(json.dumps({"uploadOrder": manifest["publishOrder"],
                               "archives": {name: {key: row[key] for key in ("version", "archive", "symbols", "targets")}
@@ -459,15 +645,16 @@ def main():
         work.mkdir(parents=True, exist_ok=True)
         with (work / "progress.lock").open("a") as lock:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            progress = ReleaseProgress(manifest, args.manifest_sha256, root, args.batch_sha256,
-                                       handoff, work, NuGet(args.timeout), Dotnet(work))
+            progress_type = AppViewProgress if args.app_view else ReleaseProgress
+            progress = progress_type(manifest, args.manifest_sha256, root, args.batch_sha256,
+                                     handoff, work, NuGet(args.timeout), Dotnet(work))
             if args.command == "record":
                 progress.record(args.kind, args.package, args.outcome, args.evidence, args.owner, args.upload_sha256)
                 return 0
             if args.command == "gate":
                 return progress.symbol_gate(args.package) if args.symbols else progress.gate(args.package)
             if args.command == "upload":
-                return progress.upload(args.kind, args.package, args.owner, lock, oidc=args.oidc)
+                return progress.upload(args.kind, args.package, args.owner, lock, oidc=args.oidc, tag_commit=args.tag_commit)
             if args.command == "workflow-receipt":
                 return progress.workflow_receipt(args.kind, args.package)
             if args.command == "resolve":

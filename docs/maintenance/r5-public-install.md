@@ -75,7 +75,7 @@ Core 直接引用 `Du.Abp.AutoMapper [10.5.2]` 和 `Du.Abp.ZeroCore.EntityFramew
 
 ## 仅从 nuget.org 还原并构建
 
-从上一节结束的 `template/aspnet-core` 目录继续。两入口共用本次新建的空缓存。显式传入独立 NuGet 配置，避免读取模板自带的包源配置。
+从上一节结束的 `template/aspnet-core` 目录继续。两个入口分别使用本次新建的空缓存。显式传入独立 NuGet 配置，避免读取模板自带的包源配置。
 
 ```bash
 cat > "$work/NuGet.Config" <<'EOF'
@@ -90,10 +90,12 @@ cat > "$work/NuGet.Config" <<'EOF'
 EOF
 
 prefix=AbpCompanyName.AbpProjectName
-mkdir "$work/packages" "$work/http-cache"
-export NUGET_PACKAGES="$work/packages"
-export NUGET_HTTP_CACHE_PATH="$work/http-cache"
 for entry in Migrator Web.Host; do
+  cache="$work/nuget-$entry"
+  mkdir "$cache"
+  mkdir "$cache"/{packages,http,plugins,scratch}
+  export NUGET_PACKAGES="$cache/packages" NUGET_HTTP_CACHE_PATH="$cache/http"
+  export NUGET_PLUGINS_CACHE_PATH="$cache/plugins" NUGET_SCRATCH="$cache/scratch"
   project="src/$prefix.$entry/$prefix.$entry.csproj"
   dotnet restore "$project" --configfile "$work/NuGet.Config" \
     --source https://api.nuget.org/v3/index.json --packages "$NUGET_PACKAGES" \
@@ -101,6 +103,7 @@ for entry in Migrator Web.Host; do
     -p:RestoreAdditionalProjectSources= -p:RestoreFallbackFolders= \
     -p:RestoreAdditionalProjectFallbackFolders= -p:DisableImplicitNuGetFallbackFolder=true
   dotnet build "$project" --configuration Release --no-restore --disable-build-servers
+  cp "src/$prefix.$entry/obj/project.assets.json" "$cache/project.assets.json"
 done
 ```
 
@@ -170,6 +173,8 @@ PY
     SELECT 1 FROM dbo.__EFMigrationsHistory WHERE MigrationId = N'20170424115119_Initial_Migrations'
   )
     THROW 50002, 'Missing template migration', 1;
+  IF (SELECT COUNT(*) FROM dbo.__EFMigrationsHistory) <> 30
+    THROW 50003, 'Unexpected template migration count', 1;
   SELECT DB_NAME() AS DatabaseName, COUNT(*) AS MigrationCount FROM dbo.__EFMigrationsHistory;
   " | tee "$work/sql-after.txt"
 
@@ -223,4 +228,90 @@ project.write_text(text.replace(original, 'Include="Du.Abp.AspNetCore" Version="
 PYTHON
 ```
 
-从上文的纯 nuget.org 步骤继续，使用本次新建的空缓存。检查 Web.Host 的还原图确实解析 `Du.Abp.AspNetCore/10.5.2`，其 Release 输出含 `Abp.AspNetCore.dll`，并核对该 DLL 摘要与公开核验附件。Migrator 还原图与输出均应无该组件。完成独立空库迁移和 Swagger 验证后，登记退出码、30 条迁移历史和 Swagger HTTP 200。需验证旧 AngularJS 正常视图时，按宿主的实际运行配置检查受控启用及其允许目录。[应用视图保护配置](r5-app-view-protection.md) · [公开发行验收规则](../../openspec/specs/public-package-release/spec.md)
+执行上文的纯 nuget.org 构建，再运行以下检查。命令按精确包 ID 和版本从 nuget.org 的匿名下载接口另取签后归档并验签，用这些下载字节校验两个独立缓存、所选 DLL 与 Release 输出。保留 `$work/nuget-reference` 和检查记录。独立新装在主包实际公开后即可验证。最终 Release 公开后，再以公开校验附件复核记录中的各包签后下载摘要和主包的 `net10.0` DLL 摘要。
+
+```bash
+python3 - "$work" "$prefix" 10.5.2 <<'PY' | tee "$work/app-view-package-assets.txt"
+from hashlib import sha256
+import json
+from pathlib import Path
+import subprocess
+import sys
+from urllib.parse import urlsplit
+from urllib.request import urlopen
+from zipfile import ZipFile
+
+work, prefix, app_view_version = Path(sys.argv[1]).resolve(), sys.argv[2], sys.argv[3]
+public = "https://api.nuget.org/v3/index.json"
+config = work / "NuGet.Config"
+reference = work / "nuget-reference"
+reference.mkdir(exist_ok=True)
+downloads = {}
+mapping = {"Du.Abp.AutoMapper": "10.5.2", "Du.AutoMapper": "14.0.1", "Du.AutoMapper.Collection": "11.0.1"}
+core = ("Du.Abp", "Du.Abp.Castle.Log4Net", "Du.Abp.EntityFramework.Common", "Du.Abp.EntityFrameworkCore",
+        "Du.Abp.Zero.Common", "Du.Abp.ZeroCore", "Du.Abp.ZeroCore.EntityFrameworkCore")
+web = {"Du.Abp.AspNetCore": app_view_version, "Du.Abp.AspNetCore.SignalR": "10.5.1", "Du.Abp.Web.Common": "10.5.1"}
+
+def digest(path):
+    return sha256(path.read_bytes()).hexdigest()
+
+def public_archive(name, version):
+    filename = f"{name}.{version}.nupkg"
+    if filename not in downloads:
+        url = f"https://www.nuget.org/api/v2/package/{name}/{version}"
+        with urlopen(url, timeout=60) as response:
+            actual = urlsplit(response.geturl())
+            if (response.status != 200 or actual.scheme != "https" or
+                    actual.hostname != "globalcdn.nuget.org" or actual.path != f"/packages/{filename}"):
+                raise SystemExit(f"Unexpected archive response for {name}/{version}")
+            payload = response.read()
+        archive = reference / filename
+        archive.write_bytes(payload)
+        downloads[filename] = (archive, sha256(payload).hexdigest())
+    return downloads[filename]
+
+for entry in ("Migrator", "Web.Host"):
+    cache = work / f"nuget-{entry}"
+    packages = cache / "packages"
+    graph = json.loads((cache / "project.assets.json").read_text())
+    restore = graph["project"]["restore"]
+    if (set(restore["sources"]) != {public} or {Path(path).resolve() for path in graph["packageFolders"]} != {packages}
+            or Path(restore["packagesPath"]).resolve() != packages or restore.get("fallbackFolders")
+            or [Path(path).resolve() for path in restore["configFilePaths"]] != [config]):
+        raise SystemExit(f"{entry}: unexpected config, package sources or folders")
+    output = Path("src") / f"{prefix}.{entry}" / "bin/Release/net10.0"
+    nodes = {key: row for key, row in graph["targets"]["net10.0"].items() if row["type"] == "package"
+             and key.split("/")[0].casefold().startswith(("du.", "abp", "automapper"))}
+    expected = dict.fromkeys(core, "10.5.1") | mapping
+    if entry == "Web.Host":
+        expected.update(web)
+    elif any(list(output.rglob(name.removeprefix("Du.") + ".dll")) for name in web):
+        raise SystemExit("Migrator: unexpected Web assembly")
+    if set(nodes) != {f"{name}/{version}" for name, version in expected.items()}:
+        raise SystemExit(f"{entry}: unexpected maintenance packages: {sorted(nodes)}")
+    for key, row in sorted(nodes.items()):
+        name, version = key.lower().split("/")
+        package = packages / graph["libraries"][key]["path"]
+        metadata = json.loads((package / ".nupkg.metadata").read_text())
+        compile_asset, = row["compile"]
+        runtime_asset, = row["runtime"]
+        if metadata["source"] != public or compile_asset != runtime_asset:
+            raise SystemExit(f"{entry}: unexpected source or assets for {key}")
+        archive, public_sha = public_archive(name, version)
+        if digest(package / archive.name) != public_sha:
+            raise SystemExit(f"{entry}: cached archive differs from nuget.org for {key}")
+        with ZipFile(archive) as signed:
+            asset_sha = sha256(signed.read(runtime_asset)).hexdigest()
+        dll = digest(output / Path(runtime_asset).name)
+        if dll != asset_sha or digest(package / runtime_asset) != asset_sha:
+            raise SystemExit(f"{entry}: different cached asset or Release output for {key}")
+        if name == "du.abp.aspnetcore" and runtime_asset != "lib/net10.0/Abp.AspNetCore.dll":
+            raise SystemExit(f"{entry}: unexpected TFM for {key}")
+        print(entry, key, metadata["source"], public_sha, runtime_asset, dll, flush=True)
+
+subprocess.run(["dotnet", "nuget", "verify", "--configfile", str(config),
+                *(str(archive) for archive, _ in downloads.values())], check=True)
+PY
+```
+
+继续执行空库迁移和 Swagger 验证，登记 Migrator 退出 0、30 条迁移历史及 Swagger HTTP 200。需验证旧 AngularJS 正常视图时，按宿主的实际运行配置检查受控启用及其允许目录。[应用视图保护配置](r5-app-view-protection.md) · [公开发行验收规则](../../openspec/specs/public-package-release/spec.md)

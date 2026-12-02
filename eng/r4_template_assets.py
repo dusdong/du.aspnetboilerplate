@@ -51,7 +51,7 @@ def public_downloads(manifest_file, downloads_file, batch_root, batch):
 
 
 def verify_build_entry(directory, inputs, entry, batch_root, batch, inspection, graph, launch, *, downloads=None,
-                       local_ids=None):
+                       local_ids=None, batch_manifest="batch.json"):
     tfm = inputs["targetFramework"]
     label = f"{tfm} {entry}"
     feed = directory / "frozen-feed"
@@ -66,7 +66,7 @@ def verify_build_entry(directory, inputs, entry, batch_root, batch, inspection, 
             and set(inputs["nuget"]["effectiveSources"]) == sources and (local_ids or not feed.exists()),
             f"{label} 的空缓存或维护包源不符")
     batch_record = "r5Batch" if "r5Batch" in inputs else "r4Batch"
-    require(inputs[batch_record]["sha256"] == sha256(batch_root / "batch.json"), f"{label} 的冻结批次不符")
+    require(inputs[batch_record]["sha256"] == sha256(batch_root / batch_manifest), f"{label} 的冻结批次不符")
     output = directory / "source/aspnet-core" / project_path(entry).parent / "bin/Release" / tfm
     manifest_file = directory / f"{entry}-output.json"
     manifest = read_json(manifest_file)

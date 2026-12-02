@@ -316,6 +316,14 @@ class CandidateRun(R3Run):
     planning_tree = PLANNING_TREE
 
     @property
+    def entries(self):
+        return ENTRIES
+
+    @property
+    def topology(self):
+        return TOPOLOGY
+
+    @property
     def local_package_feed(self):
         return self.feed
 
@@ -407,7 +415,7 @@ class CandidateRun(R3Run):
                                              effectiveSources=list(self.restore_sources))
 
     def restore(self):
-        for name in ENTRIES:
+        for name in self.entries:
             self.entry = project_path(name)
             try:
                 self.run_dotnet(["restore", self.entry, "--configfile", self.config, "--no-http-cache",
@@ -421,7 +429,7 @@ class CandidateRun(R3Run):
 
     def read_target(self, name, saved, lookup, *, pruned_edges=None):
         managed = {f"Du.{package}" for package in REPLACEMENTS.get(name, ())}
-        target = read_project(self.root, name, saved, self.cache, self.config, lookup, topology=TOPOLOGY,
+        target = read_project(self.root, name, saved, self.cache, self.config, lookup, topology=self.topology,
                               sources=self.restore_sources, managed=stack_package,
                               managed_versions={package: f"[{self.frozen[package]['version']}]"
                                                 for package in managed}, forbidden=original_package,
@@ -441,7 +449,7 @@ class CandidateRun(R3Run):
                 cache_records[key, relative] = package_hashes(self.cache, key, relative, source)
             return cache_records[key, relative]
 
-        for name in TOPOLOGY:
+        for name in self.topology:
             project = project_path(name)
             self.asset_paths[name] = path = self.root / project.parent / "obj/project.assets.json"
             saved = self.evidence_file(f"raw-assets/{name}.project.assets.json")
@@ -471,7 +479,7 @@ class CandidateRun(R3Run):
         write_json(self.evidence_file("third-party-differences.json"), differences)
 
     def build(self):
-        for name in ENTRIES:
+        for name in self.entries:
             entry = project_path(name)
             self.run_dotnet(["build", entry, "--configuration", "Release", "--no-restore",
                              "--disable-build-servers", "-p:UseSharedCompilation=false", "--verbosity", "minimal",
@@ -488,7 +496,7 @@ class CandidateRun(R3Run):
 
     def inspect_output(self):
         launch = {}
-        for name in TOPOLOGY:
+        for name in self.topology:
             project = project_path(name)
             target = self.assets[name]
             try:
@@ -498,7 +506,7 @@ class CandidateRun(R3Run):
                      "-getItem:FrameworkReference,ResolvedTargetingPack,ResolvedAppHostPack,ResolvedAnalyzers",
                      "-getProperty:AppHostSourcePath,NetCoreTargetingPackRoot"], f"{name}-sdk-packs.log")
                 sdk = read_json(sdk_log)
-                target["sdkUsedPacks"] = read_sdk_packs(sdk, target, self.cache, self.pack_root, name in ENTRIES,
+                target["sdkUsedPacks"] = read_sdk_packs(sdk, target, self.cache, self.pack_root, name in self.entries,
                                                         tfm=self.tfm)
                 target["selectedPackageAnalyzers"] = [
                     artifact(Path(item["FullPath"]).resolve(), self.cache) for item in sdk["Items"]["ResolvedAnalyzers"]
@@ -510,7 +518,7 @@ class CandidateRun(R3Run):
                 items = read_json(references)["Items"]
                 target["compileReferences"] = compile_records(
                     items, target, self.frozen, self.cache, self.root, tfm=self.tfm)
-                if name in ENTRIES:
+                if name in self.entries:
                     copies = self.run_dotnet(
                         ["msbuild", project, "-nologo", "-p:Configuration=Release",
                          "-target:ResolveLockFileCopyLocalFiles;_HandlePackageFileConflicts",

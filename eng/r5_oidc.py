@@ -1,5 +1,6 @@
 """约束 R5 托管发行的运行身份、冻结输入和收据阶段。"""
 
+from dataclasses import dataclass
 import json
 import os
 from pathlib import Path
@@ -27,6 +28,31 @@ ARCHIVES = {
     "Du.Abp.AutoMapper.10.5.2.nupkg": "095ecde6a4db3bb7f48fb777f06c258cbc14a4c1c6b6a6de0affafa05b2cc683",
     "Du.Abp.AutoMapper.10.5.2.snupkg": "4c93ce73e07b345159b8c83a1e6b80b847353082c2eef23be72c5ae67b57592b",
 }
+
+
+@dataclass(frozen=True)
+class Batch:
+    workflow: str
+    title: str
+    tag: str
+    archives: dict[str, str]
+
+
+MAPPING = Batch(WORKFLOW, "R5 NuGet", TAG, ARCHIVES)
+APP_VIEW = Batch(
+    "publish-r5-app-view.yml", "R5 App View NuGet", "v10.5.3",
+    {
+        "Du.Abp.AspNetCore.10.5.2.nupkg": "891f8b2b0b3bb4f5dc8769180afe0a993ccc0dc77e5cc42955397caf8eedbe83",
+        "Du.Abp.AspNetCore.10.5.2.snupkg": "e0204f9995a3fb029530a3293409c60e298862ef19ecd9c22a8c0e390b8b48b4",
+    },
+)
+APP_VIEW_BATCH_SHA = "9f04e3c0c2aaf9a33d99276b3a432d3692a73371235d0220a2fbe657d5a9d712"
+APP_VIEW_GITLINKS = {
+    "aspnetboilerplate": "7d9a9d88e491567bc36c7e8d14c5ed930574e69b",
+    "AutoMapper": "54f6277af80783e5d07e896f75df0dcc0c4b4502",
+    "AutoMapper.Collection": "d22aaf58469d760502864fbb6f575b6505dd8334",
+}
+HEAD_STEP = "核对工作流提交和生产 gitlink"
 JOB = "publish"
 CHECK_STEP = "核对 OIDC 登录"
 PUSH_STEP = "上传单个冻结归档"
@@ -86,39 +112,61 @@ def github_id(value):
     return value
 
 
-def check_tag():
-    ref = github(f"git/ref/tags/{TAG}")["object"]
-    require(ref["type"] == "tag", f"{TAG} 须为附注 tag")
-    tag = github(f"git/tags/{ref['sha']}")
-    require(tag["tag"] == TAG and tag["object"]["type"] == "commit" and tag["object"]["sha"] == TAG_COMMIT,
-            f"{TAG} 未指向已核定的协调提交")
+def commit_sha(value):
+    require(isinstance(value, str) and re.fullmatch(r"[a-f0-9]{40}", value), "需要已核定的完整提交 SHA")
+    return value
 
 
-def draft_assets(draft_id):
+def check_app_view_gitlinks(commit):
+    commit = commit_sha(commit)
+    source = github(f"git/commits/{commit}")
+    require(source["sha"] == commit, "GitHub 提交回读身份不符")
+    tree_sha = commit_sha(source["tree"]["sha"])
+    tree = github(f"git/trees/{tree_sha}")
+    require(tree["sha"] == tree_sha and tree["truncated"] is False, "GitHub 提交树回读不完整")
+    links = {row["path"]: row["sha"] for row in tree["tree"] if row["mode"] == "160000"
+             and row["type"] == "commit" and row["path"] in APP_VIEW_GITLINKS}
+    require(links == APP_VIEW_GITLINKS, "提交的三个生产 gitlink 与冻结批次不符")
+
+
+def check_tag(batch=MAPPING, target=TAG_COMMIT):
+    target = commit_sha(target)
+    ref = github(f"git/ref/tags/{batch.tag}")["object"]
+    require(ref["type"] == "tag", f"{batch.tag} 须为附注 tag")
+    tag = github(f"git/tags/{commit_sha(ref['sha'])}")
+    require(tag["tag"] == batch.tag and tag["object"]["type"] == "commit" and tag["object"]["sha"] == target,
+            f"{batch.tag} 未指向已核定的协调提交")
+    if batch == APP_VIEW:
+        check_app_view_gitlinks(target)
+    return ref["sha"]
+
+
+def draft_assets(draft_id, batch=MAPPING):
     draft_id = github_id(draft_id)
     release = github(f"releases/{draft_id}")
-    require(str(release.get("id")) == draft_id and release.get("tag_name") == TAG and release.get("draft") is True,
-            f"需要目标仓库 {TAG} 的 Release 草稿")
+    require(str(release.get("id")) == draft_id and release.get("tag_name") == batch.tag and release.get("draft") is True,
+            f"需要目标仓库 {batch.tag} 的 Release 草稿")
     assets = {row["name"]: row for row in release["assets"]}
-    require(len(release["assets"]) == len(ARCHIVES) and assets.keys() == ARCHIVES.keys(),
-            "草稿附件须恰好包含六份冻结归档")
-    for name, digest in ARCHIVES.items():
+    require(len(release["assets"]) == len(batch.archives) and assets.keys() == batch.archives.keys(),
+            f"草稿附件须恰好包含 {len(batch.archives)} 份冻结归档")
+    for name, digest in batch.archives.items():
         row = assets[name]
         github_id(row["id"])
         require(row["state"] == "uploaded" and row["digest"] == f"sha256:{digest}",
                 f"GitHub 草稿附件状态或 SHA-256 不匹配：{name}")
+    require(len({str(row["id"]) for row in assets.values()}) == len(assets), "草稿附件 ID 重复")
     return assets
 
 
-def run_title(mode, intent=""):
-    return f"R5 NuGet {mode} {intent}".rstrip()
+def run_title(mode, intent="", batch=MAPPING):
+    return f"{batch.title} {mode} {intent}".rstrip()
 
 
-def run_attempt(run_id, title, head, *, await_identity=False):
+def run_attempt(run_id, title, head, *, await_identity=False, batch=MAPPING):
     run_id = github_id(run_id)
     expected = {
         "id": run_id, "run_attempt": 1, "event": "workflow_dispatch", "head_branch": "main",
-        "path": WORKFLOW_PATH, "head_sha": head, "display_title": title,
+        "path": f".github/workflows/{batch.workflow}", "head_sha": head, "display_title": title,
         "repository.full_name": REPO, "head_repository.full_name": REPO,
     }
     endpoint = f"actions/runs/{run_id}/attempts/1"
@@ -160,22 +208,27 @@ def job_steps(run_id):
     return {step["name"]: step for step in jobs[0]["steps"]}
 
 
-def require_login(run_id, head):
-    run = run_attempt(run_id, run_title("login-only"), head)
+def require_login(run_id, head, batch=MAPPING):
+    run = run_attempt(run_id, run_title("login-only", batch=batch), head, batch=batch)
     require(run["status"] == "completed" and run["conclusion"] == "success", "指定提交尚无成功的 OIDC 验证")
     steps = job_steps(run_id)
     require(steps.get(CHECK_STEP, {}).get("conclusion") == "success"
             and steps.get(PUSH_STEP, {}).get("conclusion") == "skipped", "登录验证须完成交换且跳过上传")
+    if batch == APP_VIEW:
+        require(steps.get(HEAD_STEP, {}).get("conclusion") == "success", "登录运行未核对工作流提交和生产 gitlink")
 
 
 def permit_label(run_id, intent, login_run):
     return f"r5:{github_id(run_id)}:{intent}:{github_id(login_run)}"
 
 
-def dispatch(archive, remote, ticket):
+def dispatch(archive, remote, ticket, batch=MAPPING):
     inputs = {"mode": "publish", "archive": archive, "draft_id": remote["draftId"],
               "asset_id": remote["assetId"], "intent": ticket, "login_run": remote["loginRun"]}
-    result = github(f"actions/workflows/{WORKFLOW}/dispatches", method="POST", data={"ref": "main", "inputs": inputs})
+    if batch == APP_VIEW:
+        inputs["tag_commit"] = remote["tagCommit"]
+    result = github(f"actions/workflows/{batch.workflow}/dispatches", method="POST",
+                    data={"ref": "main", "inputs": inputs})
     return github_id(result.get("workflow_run_id"))
 
 
@@ -186,17 +239,24 @@ def authorize(remote, ticket):
     require(got.get("label") == label and str(got.get("id")) == asset_id, "GitHub 附件放行回读不符")
 
 
-def runner_archive():
+def runner_archive(batch=MAPPING):
     archive = os.environ["R5_ARCHIVE"]
-    require(archive in ARCHIVES, "只允许上传本轮固定归档")
+    require(archive in batch.archives, "只允许上传本轮固定归档")
     require(os.environ["GITHUB_REPOSITORY"] == REPO and os.environ["GITHUB_REF"] == "refs/heads/main"
             and os.environ["GITHUB_EVENT_NAME"] == "workflow_dispatch" and os.environ["GITHUB_RUN_ATTEMPT"] == "1",
             "只允许目标仓库 main 的首次手动运行")
     return Path(os.environ["RUNNER_TEMP"]) / "r5-publish" / archive
 
 
-def prepare_runner():
-    path = runner_archive()
+def runner_identity(path):
+    return {"archive": path.name, "head": commit_sha(os.environ["GITHUB_SHA"]),
+            "runId": github_id(os.environ["GITHUB_RUN_ID"]), "intent": os.environ["R5_INTENT"],
+            "loginRun": github_id(os.environ["R5_LOGIN_RUN"]), "assetId": github_id(os.environ["R5_ASSET_ID"]),
+            "draftId": github_id(os.environ["R5_DRAFT_ID"]), "tagCommit": commit_sha(os.environ["R5_TAG_COMMIT"])}
+
+
+def prepare_runner(batch=MAPPING):
+    path = runner_archive(batch)
     run_id = github_id(os.environ["GITHUB_RUN_ID"])
     login_run = github_id(os.environ["R5_LOGIN_RUN"])
     ticket = os.environ["R5_INTENT"]
@@ -205,11 +265,15 @@ def prepare_runner():
     draft_id = github_id(os.environ["R5_DRAFT_ID"])
     label = permit_label(run_id, ticket, login_run)
     head = os.environ["GITHUB_SHA"]
-    require_login(login_run, head)
-    check_tag()
+    require_login(login_run, head, batch)
+    if batch == APP_VIEW:
+        identity = runner_identity(path)
+        check_tag(batch, identity["tagCommit"])
+    else:
+        check_tag()
     # 先返回 dispatch 运行 ID，本地持久化后才写附件 label。作业可能在这一小段窗口内已启动。
     for attempt in range(16):
-        asset = draft_assets(draft_id)[path.name]
+        asset = draft_assets(draft_id, batch)[path.name]
         require(str(asset["id"]) == asset_id, "固定草稿附件 ID 已改变")
         if asset.get("label") == label:
             break
@@ -217,10 +281,14 @@ def prepare_runner():
             time.sleep(3)
     else:
         raise VerificationError("草稿附件未获当前 GitHub 运行的单次放行")
+    if batch == APP_VIEW:
+        run_attempt(run_id, run_title("publish", ticket, batch), head, batch=batch)
     path.parent.mkdir()
     github(f"releases/assets/{asset_id}", download=path)
-    require(sha256(path) == ARCHIVES[path.name], "托管 runner 下载件 SHA-256 不匹配")
-    print(f"{path.name} SHA-256 {ARCHIVES[path.name]}，与本轮冻结归档一致")
+    require(sha256(path) == batch.archives[path.name], "托管 runner 下载件 SHA-256 不匹配")
+    if batch == APP_VIEW:
+        (path.parent / "verified-permit.json").write_text(json.dumps(identity), encoding="utf-8")
+    print(f"{path.name} SHA-256 {batch.archives[path.name]}，与本轮冻结归档一致")
 
 
 def report_nuget_requests(output):
@@ -248,17 +316,22 @@ def report_nuget_requests(output):
                 print(f"NuGet HTTP {status} 阶段 {phase}")
 
 
-def push_runner():
-    path = runner_archive()
+def push_runner(batch=MAPPING):
+    path = runner_archive(batch)
     require(os.getenv("NUGET_API_KEY") and os.getenv("NUGET_SYMBOL_API_KEY"), "缺少临时 NuGet 凭据")
-    require(sha256(path) == ARCHIVES[path.name], "上传前归档 SHA-256 不匹配")
+    require(sha256(path) == batch.archives[path.name], "上传前归档 SHA-256 不匹配")
+    if batch == APP_VIEW:
+        permit = json.loads((path.parent / "verified-permit.json").read_text(encoding="utf-8"))
+        require(permit == runner_identity(path), "归档的本次运行放行不匹配")
     config = path.parent / "NuGet.Config"
-    config.write_text('<configuration><packageSources><clear /></packageSources></configuration>\n', encoding="utf-8")
+    # 单次放行随首次启动 CLI 消耗。运行中断后由发布者按原意向查证。
+    with config.open("x" if batch == APP_VIEW else "w", encoding="utf-8") as stream:
+        stream.write('<configuration><packageSources><clear /></packageSources></configuration>\n')
     command = ["dotnet", "nuget", "push", str(path), "--source", NUGET_SOURCE, "--configfile", str(config),
                "--force-english-output"]
     if path.suffix == ".nupkg":
         command.append("--no-symbols")
-    print(f"开始 NuGet 提交 {path.name} SHA-256 {ARCHIVES[path.name]}", flush=True)
+    print(f"开始 NuGet 提交 {path.name} SHA-256 {batch.archives[path.name]}", flush=True)
     result = subprocess.run(command, cwd=path.parent, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
                             encoding="utf-8", errors="replace")
     report_nuget_requests(result.stdout)
@@ -273,10 +346,20 @@ if __name__ == "__main__":
             print(json.dumps({name: {"id": row["id"], "digest": row["digest"]}
                               for name, row in draft_assets(sys.argv[2]).items()}, indent=2))
             sys.exit(0)
+        if sys.argv[1:] == ["app-view", "check-head"]:
+            head = commit_sha(os.environ["GITHUB_SHA"])
+            check_app_view_gitlinks(head)
+            print(json.dumps({"workflowCommit": head, "batchSha256": APP_VIEW_BATCH_SHA,
+                              "productionGitlinks": APP_VIEW_GITLINKS, "archives": APP_VIEW.archives}, indent=2))
+            sys.exit(0)
+        if sys.argv[1:] == ["app-view", "prepare"]:
+            sys.exit(prepare_runner(APP_VIEW))
+        if sys.argv[1:] == ["app-view", "push"]:
+            sys.exit(push_runner(APP_VIEW))
         if sys.argv[1:] == ["prepare"]:
             sys.exit(prepare_runner())
         if sys.argv[1:] == ["push"]:
             sys.exit(push_runner())
-        sys.exit("用法：r5_oidc.py prepare|push|check-draft DRAFT_ID")
+        sys.exit("用法：r5_oidc.py prepare|push|check-draft DRAFT_ID | app-view check-head|prepare|push")
     except (KeyError, OSError, ValueError, VerificationError, subprocess.TimeoutExpired) as error:
         sys.exit(f"R5 托管发行失败：{error}")
