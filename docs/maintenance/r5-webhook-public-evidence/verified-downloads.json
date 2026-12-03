@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 2,
+  "nugetSource": "https://api.nuget.org/v3/index.json",
+  "manifestSha256": "e9204ecbb0331376389e84035c1db1a8ea8dee5dcc77d072e23d7db7b5ed04e7",
+  "batchSha256": "6b9f93d3d7495f7c3783740034c2fa6c33734099f4024781c57f3b20875138a6",
+  "packages": {
+    "Du.Abp": {
+      "version": "10.5.4",
+      "uploadSha256": "310d395d66fe91eb69ded9467607b448fc468c361f6acff2553b5b41b798efce",
+      "downloadSha256": "e6792caa12a283b3e9d6bc595e852b4b6ebe65f2dd4e83b8bec696e3746bff19"
+    },
+    "Du.Abp.AspNetCore": {
+      "version": "10.5.4",
+      "uploadSha256": "2b7e9bea2d41c429d0ed03e123dd0db5f6daa36a020807e1bd75c9a88525e6e1",
+      "downloadSha256": "730d5c527af77726501bbe80fd0dbfa5c896253695b6e3c26103c485e6bd540e"
+    },
+    "Du.Abp.AspNetCore.SignalR": {
+      "version": "10.5.4",
+      "uploadSha256": "2089b27c848c0defadef776af66f76aec8a2d42a3bdb4d4edcaf8d632d3c33d7",
+      "downloadSha256": "f5a24e164074352cc3ea2694a3e5f9454f2cfad621d7a35f7697332a5e908856"
+    },
+    "Du.Abp.AutoMapper": {
+      "version": "10.5.4",
+      "uploadSha256": "30e0a06b4a7ee56e0e12f02e47ca70b2a713fc5c737f7972886d4ac4149d6981",
+      "downloadSha256": "d237423ed70cf28feeecba68a48b4130f7dbe16b61ee9fe00ac8c59d4746e661"
+    },
+    "Du.Abp.Castle.Log4Net": {
+      "version": "10.5.4",
+      "uploadSha256": "403a7e5f56ec939e94b7f748c9fc5baf5cc0001622d19b5d4a8d8e71231a9c26",
+      "downloadSha256": "c8292e26443682c0a7c59ac72bb3df05c9834b863b48f980b2114306ed99158f"
+    },
+    "Du.Abp.Zero.Common": {
+      "version": "10.5.4",
+      "uploadSha256": "8ed8c26d71e5a062cb05be6d31b631fd47556912af7a683daa2d3313b5252f01",
+      "downloadSha256": "d5b06bd8ca7c15add4054678db6bc882da02c32f5eafe8161e5d5fccbefb7a69"
+    },
+    "Du.Abp.ZeroCore": {
+      "version": "10.5.4",
+      "uploadSha256": "bee8f409c1b6c8af3053a2e673530489d582192d26a35004ca369b5f7e549722",
+      "downloadSha256": "dbbd5a7f8702d100cb4bef572c8a861b6b93ad00c17eaa5e02554e1bfb331b67"
+    },
+    "Du.Abp.ZeroCore.EntityFrameworkCore": {
+      "version": "10.5.4",
+      "uploadSha256": "701e3ecf2e7b08d21930a43d96449e36a63eb68bbdbc3d90dc5f30dcc7cc5220",
+      "downloadSha256": "6d058d8c6105f04d5b3f277c21bc093099a96bf7d949d7c691e64751988d3bb6"
+    },
+    "Du.Abp.EntityFramework.Common": {
+      "version": "10.5.1",
+      "uploadSha256": "b67e7dbf8d10c0c07e4052099496535a612402c86591215cfd257f1f53fe2a58",
+      "downloadSha256": "14c3269f6151cc795290beb8d94b0e781d47c9621f5850049ca5f78b6db748c6"
+    },
+    "Du.Abp.EntityFrameworkCore": {
+      "version": "10.5.1",
+      "uploadSha256": "ba37ffb707c5203e19e8b4257602857c06b12d9044424a2977b77587323f701a",
+      "downloadSha256": "4c5d0d45bd2b32d364463942e077013f6cdc54c078d075edfda947fb5ea493d8"
+    },
+    "Du.Abp.Web.Common": {
+      "version": "10.5.1",
+      "uploadSha256": "fcd171d283d9a9824e30b5d0d83ca3f88b84474263718840850775e634f6d04f",
+      "downloadSha256": "355b22c605d4cc425a3971286e210885d46a2f581e6f9b64d6cd0e49c915f587"
+    },
+    "Du.AutoMapper": {
+      "version": "14.0.1",
+      "uploadSha256": "32bbe536dcb588e45257e9d3be5f5f62d7bbeeb642cc15cce857066b2b8d8993",
+      "downloadSha256": "e93025f85ccbf1c68738fd2a14a741ec62b482ea8f9a825b019b7b13d1345bd4"
+    },
+    "Du.AutoMapper.Collection": {
+      "version": "11.0.1",
+      "uploadSha256": "b6229b0cfde5d96024541a146483b0b30875b6002acef02d6c1852d35d38a7a1",
+      "downloadSha256": "1a18668579da5051d6df46d7c7b00afd3186ab50a41df3bd5a91a64db2532004"
+    }
+  }
+}

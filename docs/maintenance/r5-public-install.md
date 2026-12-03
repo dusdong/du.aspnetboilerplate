@@ -1,6 +1,6 @@
 # 用 R5 公开包安装固定模板
 
-**当前新装请从 [`v10.5.3` 应用视图保护单包安装](#应用视图保护单包安装)开始。** 按该节顺序，在第一次还原前将 Web.Core 的 `Du.Abp.AspNetCore` 精确引用改为 `[10.5.2]`，还原和构建后只用该节的签后校验及 `v10.5.3` 的公开校验附件。
+**新装请从 [`10.5.4` Webhook 出站保护安装](#webhook-出站保护安装)开始。** 本页保留 [v10.5.3 应用视图保护单包安装](#应用视图保护单包安装)和映射补丁 `v10.5.2` 的历史操作。
 
 本指南从 nuget.org 还原维护包，用 `net10.0` 构建 ASP.NET Core 免费模板的 Migrator 和 Web.Host。在新 SQL Server 测试库执行模板迁移，再检查 Web.Host 的 Swagger JSON。模板源码固定为 `2e9536872673a7ff1986a19e798c51684d16afe5`。[固定模板](https://github.com/dusdong/module-zero-core-template/tree/2e9536872673a7ff1986a19e798c51684d16afe5)
 
@@ -322,13 +322,21 @@ PY
 
 继续[创建空库并验证迁移和 HTTP](#创建空库并验证迁移和-http)，登记 Migrator 退出 0、30 条迁移历史及 Swagger HTTP 200。需验证旧 AngularJS 正常视图时，按宿主的实际运行配置检查受控启用及其允许目录。[应用视图保护配置](r5-app-view-protection.md) · [公开发行验收规则](../../openspec/specs/public-package-release/spec.md)
 
-## Webhook 出站保护安装草案
+<a name="webhook-出站保护安装草案"></a>
 
-此节用于待发的 `v10.5.4`。在八个新主包可以从 nuget.org 匿名下载并成功验签前，新装继续用本页的 [v10.5.3 安装流程](#应用视图保护单包安装)。此节的版本和操作待独立新装验收。
+## Webhook 出站保护安装
+
+nuget.org 已提供并验签八个 `10.5.4` 主包。它们与五个沿用包组成 Web.Host 的 13 个维护包，Migrator 解析其中 10 个。`Du.Abp` 和 `Du.Abp.AspNetCore` 包含两个目标框架的新源码构建，其余六个新版本更新维护包间的依赖。使用与固定指南同一 Git 提交的签后清单核对实际归档，逐包证据列出签名、DLL、依赖和十份公开 PDB。 [签后消费清单](r5-webhook-public-evidence/verified-downloads.json) · [逐包及符号证据](r5-webhook-public-evidence/package-evidence.json) · [完整复验](r5-webhook-public-evidence/README.md)
+
+| 包 | 精确版本 |
+| --- | --- |
+| `Du.Abp`、`Du.Abp.AspNetCore`、`Du.Abp.AspNetCore.SignalR`、`Du.Abp.AutoMapper`、`Du.Abp.Castle.Log4Net`、`Du.Abp.Zero.Common`、`Du.Abp.ZeroCore`、`Du.Abp.ZeroCore.EntityFrameworkCore` | `10.5.4` |
+| `Du.Abp.EntityFramework.Common`、`Du.Abp.EntityFrameworkCore`、`Du.Abp.Web.Common` | `10.5.1` |
+| `Du.AutoMapper`、`Du.AutoMapper.Collection` | `14.0.1`、`11.0.1` |
 
 ### 固定模板及引用
 
-使用本页的 [固定模板取得命令](#取得模板并固定引用)，将模板固定在 `2e9536872673a7ff1986a19e798c51684d16afe5`。新装使用 `net10.0`。运行该节后，在首次还原前将以下四个项目的七处维护包直接引用改为精确 `[10.5.4]`。存量项目应修改对应的引用和实际生效的中央版本声明。
+使用本页的 [固定模板取得命令](#取得模板并固定引用)，将模板固定在 `2e9536872673a7ff1986a19e798c51684d16afe5`。新装使用 `net10.0`。运行该节后，在首次还原前将以下四个项目的七处维护包直接引用改为精确 `[10.5.4]`。同一 Bash 会话内继续后续步骤。 [固定模板归档](https://codeload.github.com/dusdong/module-zero-core-template/tar.gz/2e9536872673a7ff1986a19e798c51684d16afe5)
 
 ```bash
 python3 - <<'PY'
@@ -357,16 +365,23 @@ PY
 
 最小消费者可按使用的 API 精确引用 `Du.Abp [10.5.4]`、`Du.Abp.AspNetCore [10.5.4]` 或两者。ASP.NET Core 包在 `net9.0` 和 `net10.0` 均要求精确的核心版本。实际读取各发布目标的 `obj/project.assets.json`，确认对应的核心版本、依赖边和选用的 DLL。两代均使用各自运行时。既有项目从旧的公开组合升级时，核对旧直接引用和两个目标的生效版本。
 
-- `NU1605` 常见于项目仍直接精确引用 `Du.Abp [10.5.1]`。还原即使允许警告并退出 0，资产图仍可能留在旧核心。核对入口的 `deps.json`、`bin/Release/<TFM>/Abp.dll` 和进程内读取的该程序集路径与 SHA-256。实际仍加载旧 DLL 时，修改限制核心版本的引用后重新还原、构建并重启进程。
+- 直接同时引用 `Du.Abp [10.5.1]` 与 `Du.Abp.AspNetCore [10.5.4]` 时，两代都以 `NU1605` 还原失败。允许该警告后还原虽退出 0，进程实载旧核心并以 `TypeLoadException` 退出。将两个引用均改为 `[10.5.4]`，重新还原、构建和启动。核对 `obj/project.assets.json`、入口的 `.deps.json`、Release DLL 和实际加载路径及 SHA-256。两版 `Abp.dll` 的程序集版本均为 `10.5.1.0`。
 - `NU1608` 常见于旧 `Du.Abp.AutoMapper [10.5.2]` 对旧核心的精确依赖。将受影响的适配器与核心一起升级到 `[10.5.4]`。
 - `NU1107` 可由旧 `Du.Abp.Castle.Log4Net [10.5.1]` 与新版 ASP.NET Core 对核心的不同精确约束引起。根据实际依赖路径将日志适配器和对应的框架包升级到 `[10.5.4]`。
 - 启用中央包管理时，更新实际生效的 `Directory.Packages.props` 中受影响的 `PackageVersion`，例如 `<PackageVersion Include="Du.Abp" Version="[10.5.4]" />`。项目文件中的 `PackageReference` 保持无 `Version`。检查嵌套的中央文件、导入以及显式的 `VersionOverride`，重新核对两个目标的还原图和进程 DLL。
 
 ### 冷还原、签后对账与新库检查
 
-只执行 [仅从 nuget.org 还原并构建](#仅从-nugetorg-还原并构建) 的第一个命令块，然后在同一目录运行下列检查。本命令通过匿名 NuGet 源取各精确版本的包和仓库签名证书，可以在 GitHub Release 附件公开前运行。验签记录中保存两个独立冷缓存的精确归档和所选 DLL 摘要。
+只执行 [仅从 nuget.org 还原并构建](#仅从-nugetorg-还原并构建) 的第一个命令块，然后在同一目录运行下列检查。将命令中的 `guide_commit` 设为正在阅读的固定指南链接里 `/blob/` 后面的 40 位提交 SHA。命令从该提交匿名取得两份证据，从 nuget.org 取得精确版本及仓库签名证书。验签记录保存两个冷缓存的归档和所选 DLL 摘要。 [文档索引](../README.md#按任务查阅)
 
 ```bash
+read -r -p '固定指南 Git 提交 SHA: ' guide_commit
+[[ "$guide_commit" =~ ^[0-9a-f]{40}$ ]]
+evidence_base="https://raw.githubusercontent.com/dusdong/du.aspnetboilerplate/$guide_commit/docs/maintenance/r5-webhook-public-evidence"
+for evidence in verified-downloads.json package-evidence.json; do
+  curl --fail --silent --show-error --location --retry 2 "$evidence_base/$evidence" -o "$work/$evidence"
+done
+
 python3 - "$work" "$prefix" <<'PY' | tee "$work/webhook-package-assets.jsonl"
 from hashlib import sha256
 import json
@@ -382,12 +397,19 @@ from zipfile import ZipFile
 work, prefix = Path(sys.argv[1]).resolve(), sys.argv[2]
 source = "https://api.nuget.org/v3/index.json"
 signature_index = "https://api.nuget.org/v3-index/repository-signatures/5.0.0/index.json"
-main = ("Abp", "Abp.AspNetCore", "Abp.AspNetCore.SignalR", "Abp.AutoMapper", "Abp.Castle.Log4Net",
-        "Abp.Zero.Common", "Abp.ZeroCore", "Abp.ZeroCore.EntityFrameworkCore")
-carried = {"Abp.EntityFramework.Common": "10.5.1", "Abp.EntityFrameworkCore": "10.5.1",
-           "Abp.Web.Common": "10.5.1", "AutoMapper": "14.0.1", "AutoMapper.Collection": "11.0.1"}
-web = {"Abp.AspNetCore", "Abp.AspNetCore.SignalR", "Abp.Web.Common"}
-rules = dict.fromkeys(main, "10.5.4") | carried
+
+def read_evidence(name, expected):
+    data = (work / name).read_bytes()
+    if sha256(data).hexdigest() != expected:
+        raise SystemExit(f"{name}: unexpected SHA-256")
+    document = json.loads(data)
+    assert document["nugetSource"] == source
+    return document["packages"]
+
+downloads = read_evidence("verified-downloads.json", "ed808d98bde4e4933b361932e486ce1ceeb1f5d31cf082b40abe84ad194c6911")
+details = read_evidence("package-evidence.json", "c681ada0785365c4efd445bfccb71e06316771241f0ceb508c2e6d6648683e68")
+assert downloads.keys() == details.keys() and len(downloads) == 13
+web = {"Du.Abp.AspNetCore", "Du.Abp.AspNetCore.SignalR", "Du.Abp.Web.Common"}
 official = work / "webhook-signed"
 official.mkdir()
 verify_config = ET.parse(work / "NuGet.Config")
@@ -415,18 +437,26 @@ for entry in ("Migrator", "Web.Host"):
     assert set(restore["sources"]) == {source} and {Path(path).resolve() for path in graph["packageFolders"]} == {cache}
     assert [Path(item).resolve() for item in restore["configFilePaths"]] == [work / "NuGet.Config"]
     outputs = Path("src") / f"{prefix}.{entry}" / "bin/Release/net10.0"
-    planned = {f"Du.{name}/{version}" for name, version in rules.items() if entry == "Web.Host" or name not in web}
+    planned = {f"{name}/{record['version']}" for name, record in downloads.items()
+               if entry == "Web.Host" or name not in web}
     nodes = {key: value for key, value in graph["targets"]["net10.0"].items() if value["type"] == "package"
              and key.split("/")[0].startswith(("Abp", "Du.", "AutoMapper"))}
     assert nodes.keys() == planned, (entry, sorted(nodes))
+    dependency_file = outputs / f"{prefix}.{entry}.deps.json"
+    dependencies = json.loads(dependency_file.read_text())["libraries"]
+    assert {key for key, value in dependencies.items() if value["type"] == "package"
+            and key.startswith(("Abp", "Du.", "AutoMapper"))} == planned
     if entry == "Migrator":
-        assert not any((outputs / f"{name}.dll").exists() for name in web)
+        assert not any((outputs / f"{name.removeprefix('Du.')}.dll").exists() for name in web)
     for key, node in sorted(nodes.items()):
-        name, version = key.lower().split("/")
-        filename = f"{name}.{version}.nupkg"
+        package_id, version = key.split("/")
+        filename = f"{package_id.lower()}.{version}.nupkg"
+        verified = downloads[package_id]
+        evidence = details[package_id]
+        assert version == verified["version"] == evidence["version"]
         path = official / filename
         if not path.exists():
-            with urlopen(f"https://www.nuget.org/api/v2/package/{name}/{version}", timeout=60) as response:
+            with urlopen(evidence["downloadUrl"], timeout=60) as response:
                 url = urlsplit(response.geturl())
                 assert response.status == 200 and url.scheme == "https" and url.hostname == "globalcdn.nuget.org"
                 assert url.path.lower() == f"/packages/{filename}"
@@ -436,23 +466,30 @@ for entry in ("Migrator", "Web.Host"):
                                     env=os.environ | {"DOTNET_CLI_UI_LANGUAGE": "en-US"})
             (official / f"{filename}.verify.log").write_text(result.stdout + result.stderr)
             assert "Signature type: Repository" in result.stdout and f"Service index: {source}" in result.stdout
+            assert evidence["repositorySignature"]["certificateSha256"] in result.stdout.lower()
         package = cache / graph["libraries"][key]["path"]
         record = json.loads((package / ".nupkg.metadata").read_text())
         assert record["source"] == source and (package / filename).read_bytes() == path.read_bytes()
         digest = sha256(path.read_bytes()).hexdigest()
+        assert digest == verified["downloadSha256"] == evidence["downloadSha256"], key
         with ZipFile(path) as archive:
             compile_asset, = node["compile"]
             runtime_asset, = node["runtime"]
             assert compile_asset == runtime_asset
             dll = archive.read(runtime_asset)
             assert (package / runtime_asset).read_bytes() == dll == (outputs / Path(runtime_asset).name).read_bytes()
+            assert sha256(dll).hexdigest() == evidence["signedMembers"][runtime_asset], (key, runtime_asset)
         print(json.dumps({"entry": entry, "package": key, "archiveSha256": digest,
                           "dll": runtime_asset, "dllSha256": sha256(dll).hexdigest()}))
 PY
 ```
 
-继续 [创建空库并验证迁移和 HTTP](#创建空库并验证迁移和-http)，保留 Migrator 退出 0、30 条迁移历史、Host PID 和 Swagger HTTP 200 的记录。两代应用支持范围以最终发行证据为准。当前准备覆盖的是固定模板、SQL Server、两代宿主、迁移器及代表性通知路径。
+继续 [创建空库并验证迁移和 HTTP](#创建空库并验证迁移和-http)，保留 Migrator 退出 0、30 条迁移历史、Host PID 和 Swagger HTTP 200 的记录。
+
+维护验收使用 macOS ARM64、SQL Server Developer `16.0.4236.2` 和固定 Angular。原生 Host 与 Migrator 使用 .NET/ASP.NET Core `10.0.15` 和 `9.0.10`，Linux ARM64 核心单包发送验证分别使用 .NET `10.0.12` 和 `9.0.23`。新装使用 `net10.0`，`net9.0` 用于存量迁移兼容性验证。微软于 2026-11-10 结束 .NET 9 支持。 [微软支持策略](https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core#out-of-support-versions)
 
 ### 存量接续和受保护回退
 
-在切换 `net9.0` 至 `net10.0` 之前，保留旧引用和实际解析图，将备份在独立库恢复并确认可读。升级使用同一业务库，检查迁移历史、实际连接、租户登录、授权查询以及迁移前后业务和通知记录。回退到 `v10.5.3` 时使用该版已验签的旧包组合，先确认宿主视图保护和独立出站控制均已生效，再放行测试业务。按允许端与拒绝端分别核对计数、原始签名、发送尝试和任务结果。自定义 HTTP 客户端、代理或独立出口的配置和回退责任由应用与出口的维护者共同确认。 [v10.5.3 安装与签后证据](#应用视图保护单包安装) · [定制传输和回退边界](r5-webhook-stable-handoff.md#定制客户端代理与内网订阅)
+在切换 `net9.0` 至 `net10.0` 之前，保留旧引用和实际解析图，将升级前备份在独立库恢复并确认可读。按上述精确引用调整受影响包，使用新缓存构建，指向同一测试库运行迁移，核对实际连接、迁移历史、租户登录、授权查询、业务和通知记录。制作升级后恢复点，并在独立库恢复验证。
+
+回退到 `v10.5.3` 时，在升级后恢复点的独立库使用该版已验签的组合。承接流量和发送前，实证宿主旧视图默认关闭，或显式开启后仅允许目录内视图，同时实证宿主或出口的独立出站控制已生效。读回新版写入的业务和发送尝试。用受控订阅核对允许端收件一次、原正文签名有效、拒绝端零收件以及后台任务终态。自定义 HTTP 客户端、代理或独立出口的配置和回退由应用与出口维护者共同确认。 [v10.5.3 安装与签后证据](#应用视图保护单包安装) · [定制传输和回退边界](r5-webhook-stable-handoff.md#定制客户端代理与内网订阅)
