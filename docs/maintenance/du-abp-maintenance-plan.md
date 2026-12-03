@@ -342,6 +342,23 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 
 #### 下一轮 R5 工作计划
 
+##### SimpleTaskSystem 公开指南复跑与维护审查
+
+2026-12-03，本批以主仓 `dc6e32c` 当时固定的 Samples `2e7a9f6c`、公开签后 `v10.5.4` 与固定模板 `2e953687` 为输入。修订指南独立复验通过原版写入、R5 同库接续及原版独立恢复，现已随 Samples `d501429f0552440ffd12f50c6fb3a4db77097119` 交付。Web.Host 与 Migrator 的精确包图和实载逐入口对照完成，当前已核对样例与模板组合沿用公开包。部署方继续核实 CVE-2026-56158。11 项任务已完成并归档，两份稳定规范已同步。[已交付修订指南](https://github.com/dusdong/aspnetboilerplate-samples/blob/d501429f0552440ffd12f50c6fb3a4db77097119/SimpleTaskSystem/README.md#r5-公开包入口) · [独立复跑结果](../validation/samples.md#simpletasksystem-公开指南独立复跑) · [逐入口审查](r5-public-patch-review.md#2026-12-03-simpletasksystem-消费与维护复核) · [归档提案](../../openspec/changes/archive/2026-12-03-verify-r5-simpletasksystem-consumer-and-maintenance-review/proposal.md) · [归档设计](../../openspec/changes/archive/2026-12-03-verify-r5-simpletasksystem-consumer-and-maintenance-review/design.md) · [归档任务](../../openspec/changes/archive/2026-12-03-verify-r5-simpletasksystem-consumer-and-maintenance-review/tasks.md)
+
+| 责任方 | 复查触发条件与行动 |
+| --- | --- |
+| Samples 维护者 | 已交付的修订指南补足了原固定版的 SDK 选择和隔离 HTTPS 端口设置。工具、端点或消费路径变化时，从可重建前置状态执行对应四入口命令和业务复验。SDK、仓库网络、Docker、证书和前端下载处置按本轮现场回执复查。[固定版首跑与修订版复验](../validation/samples.md#simpletasksystem-公开指南独立复跑) |
+| 维护审查负责人 | 到下一维护窗口，或上游提交、标签、发行、公告范围、签后字节、包图或实际业务变化时，沿六个完整 SHA 和各来源独立检查点进行定向重查。确认影响维护包的组件缺陷后，由负责子仓另立修复，保留可重复用例、兼容与回退条件、定向回归和签后消费者复验。[下轮检查点](r5-public-patch-review.md#本批各来源的下轮检查点) |
+| 模板、样例及消费者维护者 | 新装采用支持的 .NET 10 服务版。更换依赖、数据库 Provider、映射或认证配置，或启用 Webhook、旧视图时，重算该入口包图并按实际功能、代理与权限复验。已有恢复演练使用隔离库，现场验证自己的恢复点及后续写入处置。[逐入口对照](r5-public-patch-review.md#样例与固定模板逐入口对照) |
+| 运行环境及部署负责人 | 继续处理 .NET 9 迁移和现场版本、镜像、RID、工具、网络暴露核验。CVE-2026-56158 按独立最后完整参考续查，取得官方有效范围后分别按实载共享框架、工具、平台和应用包重判；若指向维护源码或独立包，联动维护负责人。[部署待核实项](r5-public-patch-review.md#运行环境与部署待核实项) |
+
+**既有 CI 与活动变更。** 主仓 GitHub Actions 在交付提交 `dc6e32c` 运行 CONF-01 49/49 和维护工具 Python 405/405，含五项样例离线核验器回归，失败、错误、跳过均为零，作业退出 `0`。该工作流在 `main` 推送后的固定检出上运行 `eng/tests/run_verify_maintenance_python_tests.py`。四入口、Angular 静态业务和 SQL 恢复的本批结果来自本地验收。AUTH-02 维持 2/4、四组实包共享失败回执 0/4；任一侧完整脱敏回执及独立摘要到齐后先做任务 2.2 单侧核验，四组均可判定后进入 3.1。冻结 ERROR-01 维持 4/5，旧模板页脚失败按冻结输入复核，修复版沿其独立交付。[固定工作流](https://github.com/dusdong/du.aspnetboilerplate/blob/dc6e32c6464a482dc12db155a5487b60ef14c647/.github/workflows/verify-maintenance-python.yml) · [主仓交付 CI](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47092140664/job/144203578154) · [AUTH-02](../../openspec/changes/validate-r5-angular19-auth-refresh/tasks.md) · [冻结 ERROR-01](../../openspec/changes/validate-r5-angular19-user-error-recovery/tasks.md)
+
+其他事项按实际需求另行启动。样例 CI 在有重复验证需求时先评估公开源还原、Release 构建；真实测试项目需要迁移时再核对 TestBase 和旧 Web.Tests 的 MVC 缺口。Windows、Linux 原生应用、其他 Provider 或 Angular 组合在有具体消费需求或列入支持时分环境验证。发行、自有 npm 和 R6 架构事项沿既有决策入口推进。
+
+##### 本批采用的既有交付与检查点
+
 **2026-12-02，`Du.Abp.AspNetCore 10.5.2` 随 `v10.5.3` 公开发行。** 主包与两个目标的公开 PDB 已核对。固定模板仅从 nuget.org 完成四入口冷还原与构建，并实测两代正常视图、`net10.0` 空库新装和 `net9.0 → net10.0` 同库接续。独立消费者用固定指南完成新装。公开发行 13/13 项已同步规范并归档。[公开发行验收](r5-public-release.md#应用视图保护单包公开发行结果) · [新装指南](r5-public-install.md#应用视图保护单包安装) · [发行归档](../../openspec/changes/archive/2026-12-02-publish-r5-aspnetcore-app-view-release/tasks.md)
 
 先前正式制备 11/11 项已单独归档。主仓接入实际制包的框架 `7d9a9d88e491567bc36c7e8d14c5ed930574e69b`。现场验收原件仍按主仓 `main@299ed089` 及当时的框架 gitlink `24eabea21` 复查，保留宿主保护生效后的两条同库回退。[本地制备归档](../../openspec/changes/archive/2026-12-02-prepare-r5-aspnetcore-app-view-release/tasks.md) · [候选验收与回退](r5-app-view-protection.md#正式候选的本地消费验收)
