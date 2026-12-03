@@ -416,10 +416,10 @@ R5 样例通过 ABP 工作单元的 `DbContextType` 参数选取 `Second`，其�
 
 #### 复跑与原件
 
-在已检出 Samples 交付提交的主仓克隆中，从主仓根目录运行。Python、SDK 与 SQL Server 镜像要求见样例说明。[Samples 复跑说明](../../aspnetboilerplate-samples/MultipleDbContextEfCoreDemo/README.md#r5-双库验收)
+复跑首轮 `v10.5.2` 时，在独立的 Samples 克隆中检出 `f228feecfe55b2fa42bb76f5ab318026d8ebe83a`，进入 `MultipleDbContextEfCoreDemo` 后运行以下命令。Python、SDK 与 SQL Server 镜像要求见该提交的说明。[首轮 Samples 复跑说明](https://github.com/dusdong/aspnetboilerplate-samples/blob/f228feecfe55b2fa42bb76f5ab318026d8ebe83a/MultipleDbContextEfCoreDemo/README.md#r5-双库验收)
 
 ```sh
-python3 -B aspnetboilerplate-samples/MultipleDbContextEfCoreDemo/aspnet-core/validation/verify-r5.py \
+python3 -B aspnet-core/validation/verify-r5.py \
   --output /绝对路径/验收回执
 ```
 
@@ -432,6 +432,22 @@ python3 -B aspnetboilerplate-samples/MultipleDbContextEfCoreDemo/aspnet-core/val
 主仓 `main` 提交 `d754f73ae0f7c7d0c69229965afc046d20474274` 的 Samples gitlink 固定到已推送的 `master` 提交 `f228feecfe55b2fa42bb76f5ab318026d8ebe83a`。该 Samples 提交的 8 个已修改和 7 个新增构建输入与交付前正式候选 `20261201T060544Z_8c9102` 的记录逐一吻合。双库结论沿用该候选的实跑，复核时两库重跑前后的 SQL 原件分别逐字节一致。[主仓交付提交](https://github.com/dusdong/du.aspnetboilerplate/commit/d754f73ae0f7c7d0c69229965afc046d20474274) · [Samples 交付提交](https://github.com/dusdong/aspnetboilerplate-samples/commit/f228feecfe55b2fa42bb76f5ab318026d8ebe83a) · [本地回执入口](#复跑与原件)
 
 主仓该提交的 push CI 执行维护工具 Python 回归，CONF-01 为 49/49，全套为 396/396，零跳过。按 Samples 交付提交查询到 0 次 push CI 运行。主仓 8 项双库任务已归档，OpenSpec 全仓严格校验 17/17、历史归档严格校验 49/49。[主仓维护 CI](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46589968320) · [双库归档任务](../../openspec/changes/archive/2026-12-01-validate-r5-sample-multiple-dbcontext/tasks.md)
+
+## R5 Webhook 10.5.4 样例采用
+
+Samples `master` 交付提交为 `841814285e6a3663520d0b7fd1576ce2eb73c3c0`。InterceptionDemo 的 `aspnet-core` 目录树为 `e135eeafec90c4a0a7b68fb9de31dadf9a803609`，双库目录树为 `5ce4b0f2cc8f01b7e38184bf9a99f803f827a547`。相对 `3cf1c6be` 的七文件二进制差异 SHA-256 为 `ae6e51b597853772145e3872bcd6a48bfa830b136540c75a1f0a48162fcc2817`，与公开候选完全一致。2026-12-03 从登记远端另行克隆，在 macOS 27.2.1 ARM64 使用 SDK `10.0.404` 按两个样例说明，仅从 nuget.org 独立冷还原，构建 Release 并实际启动。[Samples 交付提交](https://github.com/dusdong/aspnetboilerplate-samples/commit/841814285e6a3663520d0b7fd1576ce2eb73c3c0) · [采用任务](../../openspec/changes/adopt-r5-webhook-packages-in-samples/tasks.md)
+
+固定签后清单 SHA-256 为 `ed808d98bde4e4933b361932e486ce1ceeb1f5d31cf082b40abe84ad194c6911`，逐包证据为 `c681ada0785365c4efd445bfccb71e06316771241f0ceb508c2e6d6648683e68`，均关联冻结批次 `6b9f93d3d7495f7c3783740034c2fa6c33734099f4024781c57f3b20875138a6`。公开候选及交付复跑均用这些材料核对下载归档、选中资产、Release 输出和实际加载的程序集。[固定公开材料](https://github.com/dusdong/du.aspnetboilerplate/tree/cfb78d3f6dda8b209ad1f86193cfabb06c227a0f/docs/maintenance/r5-webhook-public-evidence) · [固定公开安装指南](https://github.com/dusdong/du.aspnetboilerplate/blob/cfb78d3f6dda8b209ad1f86193cfabb06c227a0f/docs/maintenance/r5-public-install.md#webhook-出站保护安装)
+
+| 交付版入口 | 公开复跑结果 |
+| --- | --- |
+| InterceptionProbe 原版 | `net8.0`、ABP `9.0.0`，实际还原 87 个包，加载 .NET 和 ASP.NET Core `8.0.30`。十个固定场景各通过一次，探针退出 0。实载 `Abp.dll` SHA-256 为 `d061fded5f47fa080415cfbc84cd2756920eac9dea9c8e25060de5201966764b`。 |
+| InterceptionProbe R5 | `net10.0`，实际还原 43 个包，包括 5 个 `10.5.4` 和 4 个沿用包，加载 .NET 和 ASP.NET Core `10.0.15`。十个固定场景各通过一次，探针退出 0。实载 `Abp.dll` SHA-256 为 `0a022e3afeb761df0009356d29ed9c45cccb341eca5fe916f503ea999c47f02a`。 |
+| 双库 Probe 与 Migrator | 两入口各实际还原 66 个包，包括 6 个 `10.5.4` 和 4 个沿用包，核对实际加载的 EF Core SQL Server `10.0.15`、SqlClient `6.1.7` 及对应框架资产。两个 SQL Server 2022 Developer `16.0.4236.2` 空库分别完成 29、1 条迁移，种子和表归属正确。Person 与 Course 分库提交，在新上下文读回，连接归属和生命周期通过。首迁、Probe 和同库重跑均退出 0，两库重跑前后 SQL 快照分别逐字节一致。 |
+
+在独立 Samples 克隆中检出本节固定交付提交，按各自 README 重现。InterceptionDemo 从 `aspnet-core` 分别运行原版及 R5，使用独立空缓存与两个回执目录。双库从样例根目录运行 `python3 -B aspnet-core/validation/verify-r5.py --output /绝对路径/公开验收回执`，自动取得签后材料。该命令收集源、包图、实载程序集与 SQL 断言，并回收专用资源。[拦截公开复跑](https://github.com/dusdong/aspnetboilerplate-samples/blob/841814285e6a3663520d0b7fd1576ce2eb73c3c0/InterceptionDemo/aspnet-core/validation/README.md) · [双库公开复跑](https://github.com/dusdong/aspnetboilerplate-samples/blob/841814285e6a3663520d0b7fd1576ce2eb73c3c0/MultipleDbContextEfCoreDemo/README.md#r5-双库验收)
+
+本地候选 `delivery-3/`、公开候选 `samples-public-3/` 及交付复跑 `samples-public-4/` 原始回执均位于验收机受控目录 `.local-release/prepare-r5-webhook-outbound-release/`。本地冻结验收和公开候选均通过上述定向场景。独立的固定双库原版为 `128c1ffa785b929fc61f710f8f6f01b25802084c`，其中 Course 仓储连接到 Default，写入和读回均为 SQL 208。原版和首轮 R5 继续按各自固定输入复跑。[本地冻结交接指南](../maintenance/r5-webhook-stable-handoff.md#固定输入和接收材料) · [历史拦截复跑](#复跑命令与原件位置) · [历史双库复跑](#45-r5-公开包双库实测)
 
 ## 五、首批候选二：InterceptionDemo
 
