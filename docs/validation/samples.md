@@ -22,7 +22,7 @@
 
 ### 公开包、源码和数据库输入
 
-主仓基线 `afc000472f731bebd9352a67e5ce7aee70905e66` 固定 Samples `d291e7af25b3f9a3ec59e50b96ab1594bfa35998`。基于该 Samples 提交叠加四文件候选实测后，将交付提交 `dbd83c6810073a1d9cf409c84eec79d750fd20a4` 推送到登记远端 `master`。从该远端独立获取的提交树为 `a21f72af9ee4c6f121d25ba6dda86edc3c077c04`，与 DB-07、默认 DB-05 各 12 份验收输入逐字节一致。主仓更新后的 gitlink 已用 `git ls-tree` 对账，指向 `dbd83c68`。主仓远端提交和推送 CI 结果随实际回读登记。[Samples 交付提交](https://github.com/dusdong/aspnetboilerplate-samples/commit/dbd83c6810073a1d9cf409c84eec79d750fd20a4)
+主仓基线 `afc000472f731bebd9352a67e5ce7aee70905e66` 固定 Samples `d291e7af25b3f9a3ec59e50b96ab1594bfa35998`。基于该 Samples 提交叠加四文件候选实测后，将交付提交 `dbd83c6810073a1d9cf409c84eec79d750fd20a4` 推送到登记远端 `master`。从该远端独立获取的提交树为 `a21f72af9ee4c6f121d25ba6dda86edc3c077c04`，与 DB-07、默认 DB-05 各 12 份验收输入逐字节一致。从远端 `main` 取回主仓 `1c6055c65016e034effce4c7a2d3d79a41696ee3` 后，用 `git ls-tree` 确认 gitlink 指向 `dbd83c68`。主仓推送作业实际检出同一 SHA，CONF-01 定向 49/49、维护工具 Python 全套 407/407，失败、错误和跳过均为零。Samples `dbd83c68` 无对应 Actions 运行。[主仓交付提交](https://github.com/dusdong/du.aspnetboilerplate/commit/1c6055c65016e034effce4c7a2d3d79a41696ee3) · [主仓推送作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47222622256/job/144668562279) · [Samples 交付提交](https://github.com/dusdong/aspnetboilerplate-samples/commit/dbd83c6810073a1d9cf409c84eec79d750fd20a4)
 
 验收进程在 macOS ARM64 使用 SDK `10.0.404`、`net10.0`、.NET 与 ASP.NET Core `10.0.15`、EF Core SQL Server `10.0.15` 和 SqlClient `6.1.7`。SQL Server 2022 Developer `16.0.4236.2` 运行于固定 Linux AMD64 镜像，镜像摘要及环境准备见样例指南。以 `R5Sample=true` 从独立空包、HTTP 和插件缓存只用 nuget.org 还原。Probe 与 Migrator 分别将公开 `v10.5.4` 批次的 6 个维护包与 4 个沿用 Du 包，对照固定签后证据、选中资产、Release 输出和实载摘要。例如 `Du.Abp/10.5.4` 两侧实载均为 `Abp, Version=10.5.1.0`。Probe 实载 `Abp.AutoMapper` 和 `AutoMapper`，Migrator 实载 `Abp.Castle.Log4Net`。包与程序集的对应关系及未加载项逐入口保留原件。[固定版样例指南](https://github.com/dusdong/aspnetboilerplate-samples/blob/dbd83c6810073a1d9cf409c84eec79d750fd20a4/MultipleDbContextEfCoreDemo/README.md#db-07-共享库角色租户隔离) · [签后包材料](../maintenance/r5-webhook-public-evidence/README.md)
 
@@ -99,6 +99,18 @@ python3 -B aspnet-core/validation/verify-r5.py --output "$PWD/db-05-receipts"
 现场从样例目录执行 `python3 -B aspnet-core/validation/verify-r5.py --output "$evidence/final-public"`。验收机的 `$evidence` 是主仓 `.git/validate-r5-multiple-dbcontext-single-db-rollback/samples/` 的绝对路径，普通克隆可另取原件或按上文生成新回执。`final-public/run-20261203T203422Z_9acbc4/` 下的 `commands.log` 和 `exits.tsv` 记录命令与退出，`probe.log` 记录事务内读数和异常，`empty-*.log`、`first-*.log`、`before-rerun-*.log`、`after-rerun-*.log` 记录独立 SQL，`assertions.json` 汇总四场景，`graphs/`、`*-loaded-reconciliation.json` 和 `candidate-files/` 记录包及源码输入。从 `$evidence` 执行 `shasum -a 256 -c final-evidence.sha256` 核验留存字节。Samples 远端比对记录位于同一验收目录上一级的 `close/remote-samples.json`。
 
 离线重放原件退出 `0`。保留独立 SQL 原件，只在回执副本中删除 Course 的 `rollback-observed` 事件后，核验器退出 `1`，报告预期一条、实际零条。重复该事件、把其目标库改为 Default 的两个反例也分别退出 `1`。对应命令、输入副本和退出记录位于 `$evidence/final-receipt-replay/`。
+
+## DB-05 核验器离线回归
+
+2026-12-04，从已登记的 Samples 公开远端独立克隆 `master`，检出交付提交 `581ccb54b83f31289c92d6176c25b2d9300a7a20`。该提交的父提交是 DB-07 的 `dbd83c6810073a1d9cf409c84eec79d750fd20a4`，提交树 `ad39d5cc03e46edd1c64b2f37be483094d3c8e85` 与通过的本地验收候选一致。变更的 README 与测试文件逐字节匹配验收摘要，主仓待交付的 gitlink 已用 `git ls-tree` 核对。该 Samples 提交无对应 Actions 运行。[Samples 交付提交](https://github.com/dusdong/aspnetboilerplate-samples/commit/581ccb54b83f31289c92d6176c25b2d9300a7a20)
+
+在该 Samples 提交的 `MultipleDbContextEfCoreDemo` 目录，使用 Python 3.9+ 和标准库执行指南中的命令。公开克隆执行四例均逐名报告 `ok`，进程退出 `0`。[固定版离线命令](https://github.com/dusdong/aspnetboilerplate-samples/blob/581ccb54b83f31289c92d6176c25b2d9300a7a20/MultipleDbContextEfCoreDemo/README.md#db-05-核验器离线回归)
+
+```sh
+python3 -B aspnet-core/validation/test_db05_verifier.py -v
+```
+
+有效回执返回两库的四个提交与回滚结果。三个独立反例分别验证 Course 的事务内观测缺失、重复和错库，保留相同的两库构造终态快照。四例直接调用现场入口的核验函数。公开克隆取回记录和逐名日志位于验收机 `.git/validate-r5-multiple-dbcontext-tenant-roles/delivery/offline-samples/`。[现场 SQL 读数与复跑](#db-05-单库事务实测) · [稳定规范](../../openspec/specs/maintenance-baseline/spec.md#requirement-普通-samples-克隆可离线复验-db-05-的回执判定) · [归档任务](../../openspec/changes/archive/2026-12-04-add-r5-db05-offline-verifier-regression/tasks.md)
 
 ## SimpleTaskSystem R5 双入口构建
 

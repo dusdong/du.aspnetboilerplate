@@ -15,7 +15,7 @@
 
 - 1.1–1.3 实测通过。公开包验证 `run-20261203T224430Z_df83fb` 使用三个实际管理员和默认 `MayHaveTenant` 过滤。独立 SQL 核对角色 4／5／6 分别的 NULL／1／2 归属，A、B 本方更新读回和双向目标不可见通过。
 - 2.1 公开包独立冷还原、两入口实载及四阶段 SQL 已核对。默认 DB-05 复验 `run-20261203T224522Z_d23a41` 通过。两次失败原件和所有专用资源的清理结果已保留。[样例实测、复跑与原件](../../../../docs/validation/samples.md#db-07-共享-default-库角色租户隔离实测)
-- 2.2 从登记远端独立取回 Samples `dbd83c6810073a1d9cf409c84eec79d750fd20a4`，两份通过回执各 12 个文件逐字节一致。主仓索引更新并用 `git ls-tree` 核对含该 gitlink 的树。主仓远端提交和推送 CI 待实际回读。
+- 2.2 从登记远端独立取回 Samples `dbd83c6810073a1d9cf409c84eec79d750fd20a4`，两份通过回执各 12 个文件逐字节一致。主仓索引更新并用 `git ls-tree` 核对含该 gitlink 的树。从远端 `main` 取回主仓 `1c6055c65016e034effce4c7a2d3d79a41696ee3`，用 `git ls-tree` 确认 gitlink 指向 `dbd83c68`。推送作业实际检出同一 SHA，CONF-01 定向 49/49、维护工具 Python 全套 407/407，失败、错误和跳过均为零。Samples `dbd83c68` 无对应 Actions 运行。[主仓交付提交](https://github.com/dusdong/du.aspnetboilerplate/commit/1c6055c65016e034effce4c7a2d3d79a41696ee3) · [主仓推送作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47222622256/job/144668562279)
 
 ## Workflow follow-up
 
