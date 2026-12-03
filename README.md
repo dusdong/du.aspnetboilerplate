@@ -4,7 +4,7 @@
 
 ## 公开发行
 
-nuget.org 已提供 Webhook 出站防护批次 `10.5.4`。该批次修复默认发送路径并沿用旧 AngularJS 应用视图保护。本批 GitHub Release 仍待公开。[固定新库安装指南](https://github.com/dusdong/du.aspnetboilerplate/blob/16dc99ebf70e98b2c42f54d8e18adb438eef27a7/docs/maintenance/r5-public-install.md#webhook-出站保护安装) · [签后包与符号校验](https://github.com/dusdong/du.aspnetboilerplate/blob/16dc99ebf70e98b2c42f54d8e18adb438eef27a7/docs/maintenance/r5-webhook-public-evidence/README.md)
+nuget.org 已提供 Webhook 出站防护批次 `10.5.4`。该批次修复默认发送路径并沿用旧 AngularJS 应用视图保护。本批 GitHub Release 仍待公开。[固定新库安装指南](https://github.com/dusdong/du.aspnetboilerplate/blob/cfb78d3f6dda8b209ad1f86193cfabb06c227a0f/docs/maintenance/r5-public-install.md#webhook-出站保护安装) · [签后包与符号校验](https://github.com/dusdong/du.aspnetboilerplate/blob/cfb78d3f6dda8b209ad1f86193cfabb06c227a0f/docs/maintenance/r5-webhook-public-evidence/README.md)
 
 当前公开版 `v10.5.3` 发布 [Du.Abp.AspNetCore 10.5.2](https://www.nuget.org/packages/Du.Abp.AspNetCore/10.5.2)，默认关闭旧 AngularJS 应用视图加载，显式启用时限制在配置目录内。其余十二个维护包沿用映射补丁组合。公开源实测覆盖 `net10.0` 新装、`net9.0 → net10.0` 同库接续及独立消费者新装。[发行说明](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.5.3) · [新库安装指南](docs/maintenance/r5-public-install.md#应用视图保护单包安装) · [包与符号校验清单](https://github.com/dusdong/du.aspnetboilerplate/releases/download/v10.5.3/R5-APP-VIEW-PACKAGE-CHECKSUMS.json)
 
