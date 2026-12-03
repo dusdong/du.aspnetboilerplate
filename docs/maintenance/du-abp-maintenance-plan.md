@@ -342,6 +342,18 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 
 #### 下一轮 R5 工作计划
 
+##### SimpleTaskSystem 双入口构建与文档交付
+
+2026-12-03，主仓 `9fd75f6` 已固定 Samples `d501429f`。此前的 49/49 和 405/405 是维护工具回归结果，SQL Server 上的任务接续和恢复另有现场记录。下一批要回答的是：维护者换到一个干净克隆后，能否按主仓选定的源码，仅从 nuget.org 分别构建 Web.Host 和 Migrator。[已交付 CI](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47106062715) · [样例业务与恢复实测](../validation/samples.md#simpletasksystem-公开指南独立复跑)
+
+| 工作包 | 启动条件 | 完成凭据 |
+| --- | --- | --- |
+| A · 交付已有文档审查结果 | 可立即整理，可与 B 并行。逐段核对主仓首页、文档索引、维护计划、路线、补丁审查、公开发行记录和样例验收这七份已有差异。 | 选定的审查段落能追溯到对应提交、归档或运行记录。核对相对链接和锚点，检查差异，只在交付授权范围内提交或推送。原有其他改动与本次新增规划分别保留。 |
+| B · 提供普通克隆的构建命令 | 可立即实施。按当前主仓提交的 gitlink 取得 Samples，用 SDK `10.0.404` 核对两入口默认 `net8.0` 与显式 R5 `net10.0`。 | 两入口各自从空缓存、独立源码目录完成公开源冷还原和 Release 构建，核对各自 DLL；一次受控失败能定位项目或前置条件，并以非零状态退出。 |
+| C · 接入手动构建 CI | B 通过后接入，仅由 `workflow_dispatch` 触发。工作流交付默认分支后进行首次托管验收。 | 一次实际运行可核对事件、主仓检出、Samples gitlink 和取用的提交、实际 SDK、包源、目标框架及两个项目各自的还原与构建结果。 |
+
+A 按文档差异单独交付。B、C 共用一项 OpenSpec，规划时实施进度为 0/6。宿主启动方式、端点或配置变化，或启动失败重复出现时，另做连接隔离 SQL Server 的定向启动与查询验证。涉及模型迁移、数据接续或恢复路径的变动，再重跑相应的数据演练。[构建提案](../../openspec/changes/add-r5-simpletasksystem-manual-build-ci/proposal.md) · [实施任务](../../openspec/changes/add-r5-simpletasksystem-manual-build-ci/tasks.md)
+
 ##### SimpleTaskSystem 公开指南复跑与维护审查
 
 2026-12-03，本批以主仓 `dc6e32c` 当时固定的 Samples `2e7a9f6c`、公开签后 `v10.5.4` 与固定模板 `2e953687` 为输入。修订指南独立复验通过原版写入、R5 同库接续及原版独立恢复，现已随 Samples `d501429f0552440ffd12f50c6fb3a4db77097119` 交付。Web.Host 与 Migrator 的精确包图和实载逐入口对照完成，当前已核对样例与模板组合沿用公开包。部署方继续核实 CVE-2026-56158。主仓 `9fd75f6` 的 gitlink 固定上述指南提交。11/11 项任务已归档，两份稳定规范各新增 1 条要求、2 个场景。该轮归档后的全仓严格校验通过 17/17、历史归档严格校验通过 61/61。[主仓提交](https://github.com/dusdong/du.aspnetboilerplate/commit/9fd75f650af3fa77285f665062d66263c87304bc) · [已交付修订指南](https://github.com/dusdong/aspnetboilerplate-samples/blob/d501429f0552440ffd12f50c6fb3a4db77097119/SimpleTaskSystem/README.md#r5-公开包入口) · [独立复跑结果](../validation/samples.md#simpletasksystem-公开指南独立复跑) · [逐入口审查](r5-public-patch-review.md#2026-12-03-simpletasksystem-消费与维护复核) · [归档提案](../../openspec/changes/archive/2026-12-03-verify-r5-simpletasksystem-consumer-and-maintenance-review/proposal.md) · [归档设计](../../openspec/changes/archive/2026-12-03-verify-r5-simpletasksystem-consumer-and-maintenance-review/design.md) · [归档任务](../../openspec/changes/archive/2026-12-03-verify-r5-simpletasksystem-consumer-and-maintenance-review/tasks.md)
