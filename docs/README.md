@@ -136,7 +136,7 @@ git submodule status
 
 2026-12-03，R5 Webhook 稳定候选 `10.5.4` 的六个工作包已完成 17/17 项，达到本地待发状态。四份稳定规范已同步，制备变更已归档。[归档提案](../openspec/changes/archive/2026-12-03-prepare-r5-webhook-outbound-release/proposal.md) · [归档任务](../openspec/changes/archive/2026-12-03-prepare-r5-webhook-outbound-release/tasks.md)
 
-`v10.5.4` 已正式公开，发行 22/22 与 Samples 采用 10/10 均已归档。下一轮增量维护审查从 12 月 2 日水位接续。[公开发行](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.5.4) · [发行归档](../openspec/changes/archive/2026-12-03-publish-r5-webhook-outbound-release/tasks.md) · [样例归档](../openspec/changes/archive/2026-12-03-adopt-r5-webhook-packages-in-samples/tasks.md)
+`v10.5.4` 已正式公开，发行 22/22 与 Samples 采用 10/10 均已归档。12 月 3 日的增量审查完成固定四入口核对，维护包决定为无需补丁。CVE-2026-56158 的部署适用性继续沿单项检查点复查。[审查决定](maintenance/r5-public-patch-review.md#2026-12-03-公开-webhook-保护版审查) · [各来源下轮检查点](maintenance/r5-public-patch-review.md#上游公告和反馈的覆盖与下轮检查点) · [增量审查归档任务](../openspec/changes/archive/2026-12-03-review-r5-webhook-public-baseline/tasks.md) · [公开发行](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.5.4) · [发行归档](../openspec/changes/archive/2026-12-03-publish-r5-webhook-outbound-release/tasks.md) · [样例归档](../openspec/changes/archive/2026-12-03-adopt-r5-webhook-packages-in-samples/tasks.md)
 
 - 新能力、重大行为变化或跨子模块架构调整，先核对 `openspec/specs/` 和 `openspec/changes/`。可用 `openspec-cn list --specs` 和 `openspec-cn list` 查看。
 - 用 `openspec-cn new change <name>` 创建变更，在 `openspec/changes/<name>/` 中完成提案、增量规范、设计和任务清单。
