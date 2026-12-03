@@ -356,7 +356,7 @@ Samples `dbd83c68` 已推送并从登记远端独立取回。两次通过的实�
 
 ##### DB-05 核验器离线回归
 
-Samples 已交付 `581ccb54`，从登记远端独立取回后确认包含 DB-07，README 命令在干净克隆中四例通过，退出 `0`。主仓待交付的 gitlink 已核对。四项任务已归档，`maintenance-baseline` 同步一条要求与四个场景。[离线复跑与交付证据](../validation/samples.md#db-05-核验器离线回归) · [现场 SQL 读数](../validation/samples.md#db-05-单库事务实测) · [归档任务](../../openspec/changes/archive/2026-12-04-add-r5-db05-offline-verifier-regression/tasks.md)
+Samples 已交付 `581ccb54`，从登记远端独立取回后确认包含 DB-07，README 命令在干净克隆中四例通过，退出 `0`。从远端 `main` 取回主仓 `1075786`，核对其 Samples gitlink 指向 `581ccb54`。推送作业实际检出 `1075786`，CONF-01 定向 49/49、维护工具 Python 全套 407/407，失败、错误和跳过均为零。四项任务已归档，`maintenance-baseline` 同步一条要求与四个场景。[主仓交付提交](https://github.com/dusdong/du.aspnetboilerplate/commit/1075786f8b81b280a352b46c7518530fa46c10df) · [主仓推送作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47224802440/job/144676164764) · [离线复跑与交付证据](../validation/samples.md#db-05-核验器离线回归) · [现场 SQL 读数](../validation/samples.md#db-05-单库事务实测) · [归档任务](../../openspec/changes/archive/2026-12-04-add-r5-db05-offline-verifier-regression/tasks.md)
 
 ##### 双入口离线回归与维护审查安排
 

@@ -15,8 +15,8 @@
 - 1.1 有效用例逐项核对 Default／Person 与 Second／Course 的提交和回滚、业务标记、成功行终读和回滚行的事务内与终态读数。
 - 1.2 三个具名反例直接调用同一核验器，保持两库终态快照一致，分别核对 Course 的零条、两条及错库诊断。[固定版 Samples README](https://github.com/dusdong/aspnetboilerplate-samples/blob/581ccb54b83f31289c92d6176c25b2d9300a7a20/MultipleDbContextEfCoreDemo/README.md#db-05-核验器离线回归)
 - 2.1 本地干净候选与公开远端的独立干净克隆均执行 README 命令，四例逐名通过，外层退出 `0`。[离线回归](../../../../docs/validation/samples.md#db-05-核验器离线回归) · [现场 SQL 读数](../../../../docs/validation/samples.md#db-05-单库事务实测)
-- 2.2 已从登记远端独立取回 Samples `581ccb54b83f31289c92d6176c25b2d9300a7a20`，核对提交树 `ad39d5cc03e46edd1c64b2f37be483094d3c8e85` 及两项变更摘要。其父提交为 DB-07 的 `dbd83c6810073a1d9cf409c84eec79d750fd20a4`。主仓待交付的 gitlink 已用 `git ls-tree` 核对。[Samples 交付提交](https://github.com/dusdong/aspnetboilerplate-samples/commit/581ccb54b83f31289c92d6176c25b2d9300a7a20)
+- 2.2 已从登记远端独立取回 Samples `581ccb54b83f31289c92d6176c25b2d9300a7a20`，核对提交树 `ad39d5cc03e46edd1c64b2f37be483094d3c8e85` 及两项变更摘要。其父提交为 DB-07 的 `dbd83c6810073a1d9cf409c84eec79d750fd20a4`。从远端 `main` 取回主仓 `1075786f8b81b280a352b46c7518530fa46c10df`，用 `git ls-tree` 确认 Samples gitlink 指向 `581ccb54`。推送作业实际检出同一 SHA，CONF-01 定向 49/49、维护工具 Python 全套 407/407，失败、错误和跳过均为零。[主仓交付提交](https://github.com/dusdong/du.aspnetboilerplate/commit/1075786f8b81b280a352b46c7518530fa46c10df) · [主仓推送作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47224802440/job/144676164764) · [Samples 交付提交](https://github.com/dusdong/aspnetboilerplate-samples/commit/581ccb54b83f31289c92d6176c25b2d9300a7a20)
 
 ## Workflow follow-up
 
-- 合格后同步要求、归档变更、更新文档链接并执行严格校验。主仓推送后登记对应 CI 的实际结果。
+- 已同步要求、归档变更、更新文档链接并通过严格校验。主仓推送 CI 见上方验收记录。

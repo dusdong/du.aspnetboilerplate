@@ -102,7 +102,9 @@ python3 -B aspnet-core/validation/verify-r5.py --output "$PWD/db-05-receipts"
 
 ## DB-05 核验器离线回归
 
-2026-12-04，从已登记的 Samples 公开远端独立克隆 `master`，检出交付提交 `581ccb54b83f31289c92d6176c25b2d9300a7a20`。该提交的父提交是 DB-07 的 `dbd83c6810073a1d9cf409c84eec79d750fd20a4`，提交树 `ad39d5cc03e46edd1c64b2f37be483094d3c8e85` 与通过的本地验收候选一致。变更的 README 与测试文件逐字节匹配验收摘要，主仓待交付的 gitlink 已用 `git ls-tree` 核对。该 Samples 提交无对应 Actions 运行。[Samples 交付提交](https://github.com/dusdong/aspnetboilerplate-samples/commit/581ccb54b83f31289c92d6176c25b2d9300a7a20)
+2026-12-04，从已登记的 Samples 公开远端独立克隆 `master`，检出交付提交 `581ccb54b83f31289c92d6176c25b2d9300a7a20`。该提交的父提交是 DB-07 的 `dbd83c6810073a1d9cf409c84eec79d750fd20a4`，提交树 `ad39d5cc03e46edd1c64b2f37be483094d3c8e85` 与通过的本地验收候选一致。变更的 README 与测试文件逐字节匹配验收摘要。该 Samples 提交无对应 Actions 运行。[Samples 交付提交](https://github.com/dusdong/aspnetboilerplate-samples/commit/581ccb54b83f31289c92d6176c25b2d9300a7a20)
+
+从远端 `main` 取回主仓 `1075786f8b81b280a352b46c7518530fa46c10df`，用 `git ls-tree` 确认 Samples gitlink 指向 `581ccb54`。推送作业实际检出同一 SHA，CONF-01 定向 49/49、维护工具 Python 全套 407/407，失败、错误和跳过均为零。[主仓交付提交](https://github.com/dusdong/du.aspnetboilerplate/commit/1075786f8b81b280a352b46c7518530fa46c10df) · [主仓推送作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47224802440/job/144676164764)
 
 在该 Samples 提交的 `MultipleDbContextEfCoreDemo` 目录，使用 Python 3.9+ 和标准库执行指南中的命令。公开克隆执行四例均逐名报告 `ok`，进程退出 `0`。[固定版离线命令](https://github.com/dusdong/aspnetboilerplate-samples/blob/581ccb54b83f31289c92d6176c25b2d9300a7a20/MultipleDbContextEfCoreDemo/README.md#db-05-核验器离线回归)
 
