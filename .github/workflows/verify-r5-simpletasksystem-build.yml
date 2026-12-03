@@ -1,0 +1,126 @@
+name: SimpleTaskSystem R5 双入口构建
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  verify-r5-simpletasksystem-build:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - name: 检出事件提交
+        id: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: 核对主仓提交与 Samples gitlink
+        id: input
+        run: |
+          checkout_sha=$(git rev-parse --verify HEAD)
+          printf 'checkout_sha=%s\n' "$checkout_sha" | tee -a "$GITHUB_OUTPUT"
+          if [[ "$checkout_sha" != "$GITHUB_SHA" ]]; then
+            printf '主仓检出 %s 与事件提交 %s 不符\n' "$checkout_sha" "$GITHUB_SHA" >&2
+            exit 1
+          fi
+
+          tree=$(git ls-tree "$checkout_sha" -- aspnetboilerplate-samples)
+          read -r mode type gitlink path <<< "$tree"
+          if [[ "$mode" != 160000 || "$type" != commit || "$path" != aspnetboilerplate-samples ]]; then
+            printf '主仓提交 %s 缺少有效的 Samples gitlink\n' "$checkout_sha" >&2
+            exit 1
+          fi
+          printf 'samples_gitlink=%s\n' "$gitlink" | tee -a "$GITHUB_OUTPUT"
+
+      - name: 获取固定的 Samples 提交
+        id: samples
+        env:
+          SAMPLES_GITLINK: ${{ steps.input.outputs.samples_gitlink }}
+        run: |
+          git submodule update --init -- aspnetboilerplate-samples
+          samples_sha=$(git -C aspnetboilerplate-samples rev-parse --verify HEAD)
+          printf 'samples_sha=%s\n' "$samples_sha" | tee -a "$GITHUB_OUTPUT"
+          if [[ "$samples_sha" != "$SAMPLES_GITLINK" ]]; then
+            printf 'Samples 检出 %s 与 gitlink %s 不符\n' "$samples_sha" "$SAMPLES_GITLINK" >&2
+            exit 1
+          fi
+
+      - name: 准备 Python
+        id: python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+
+      - name: 安装 .NET SDK 10.0.404
+        id: sdk
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        env:
+          DOTNET_INSTALL_DIR: ${{ runner.temp }}/r5-simpletasksystem-dotnet
+        with:
+          dotnet-version: '10.0.404'
+          architecture: arm64
+          skip-lts-prepass: true
+
+      - name: 执行双入口构建
+        id: build
+        run: |
+          set +e
+          python3 -B eng/r5_simpletasksystem_build.py 2>&1 | tee "$RUNNER_TEMP/r5-simpletasksystem-build.log"
+          pipeline_status=("${PIPESTATUS[@]}")
+          set -e
+          printf '构建命令退出码=%s\n' "${pipeline_status[0]}" >&2
+          printf 'exit_code=%s\n' "${pipeline_status[0]}" >> "$GITHUB_OUTPUT"
+          if (( pipeline_status[0] != 0 )); then
+            exit "${pipeline_status[0]}"
+          fi
+          exit "${pipeline_status[1]}"
+
+      - name: 汇总输入与阶段结果
+        if: ${{ always() }}
+        env:
+          CHECKOUT_SHA: ${{ steps.input.outputs.checkout_sha }}
+          SAMPLES_GITLINK: ${{ steps.input.outputs.samples_gitlink }}
+          SAMPLES_SHA: ${{ steps.samples.outputs.samples_sha }}
+          CHECKOUT_STATUS: ${{ steps.checkout.outcome }}
+          INPUT_STATUS: ${{ steps.input.outcome }}
+          SAMPLES_STATUS: ${{ steps.samples.outcome }}
+          PYTHON_STATUS: ${{ steps.python.outcome }}
+          SDK_STATUS: ${{ steps.sdk.outcome }}
+          BUILD_STATUS: ${{ steps.build.outcome }}
+          BUILD_EXIT: ${{ steps.build.outputs.exit_code }}
+        run: |
+          {
+            printf '## SimpleTaskSystem R5 双入口构建\n\n'
+            printf '[GitHub Actions 运行](%s/%s/actions/runs/%s) · 第 %s 次\n\n' \
+              "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT"
+            printf -- '- 事件 `%s`，引用 `%s`，事件 SHA `%s`\n' "$GITHUB_EVENT_NAME" "$GITHUB_REF" "$GITHUB_SHA"
+            printf -- '- Runner `macos-26`，`%s`，`%s/%s`，镜像版本 `%s`\n' \
+              "$RUNNER_NAME" "$RUNNER_OS" "$RUNNER_ARCH" "${ImageVersion:-未提供}"
+            printf -- '- 实际主仓 SHA `%s`，Samples gitlink `%s`，实际 Samples SHA `%s`\n' \
+              "${CHECKOUT_SHA:-未取得}" "${SAMPLES_GITLINK:-未取得}" "${SAMPLES_SHA:-未取得}"
+            printf '\n| 阶段 | 结果 |\n| --- | --- |\n'
+            printf '| 检出事件提交 | %s |\n' "${CHECKOUT_STATUS:-skipped}"
+            printf '| 核对主仓提交与 Samples gitlink | %s |\n' "${INPUT_STATUS:-skipped}"
+            printf '| 获取固定的 Samples 提交 | %s |\n' "${SAMPLES_STATUS:-skipped}"
+            printf '| 准备 Python | %s |\n' "${PYTHON_STATUS:-skipped}"
+            printf '| 安装 .NET SDK 10.0.404 | %s |\n' "${SDK_STATUS:-skipped}"
+            printf '| 执行双入口构建 | %s |\n\n' "${BUILD_STATUS:-skipped}"
+
+            log="$RUNNER_TEMP/r5-simpletasksystem-build.log"
+            if [[ -f "$log" ]]; then
+              printf '构建命令退出码 `%s`\n\n```text\n' "${BUILD_EXIT:-未取得}"
+              awk '/^\[(通过|失败|未执行)\] /' "$log"
+              printf '```\n'
+            else
+              printf 'Web.Host 与 Migrator 的各阶段均未执行。\n'
+            fi
+            printf '\n完整命令输出和失败诊断见对应步骤的日志。\n'
+          } >> "$GITHUB_STEP_SUMMARY"

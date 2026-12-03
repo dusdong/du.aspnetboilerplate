@@ -27,6 +27,8 @@ python3 -B eng/r5_simpletasksystem_build.py
 
 两个入口均通过时退出 `0`。任一必需阶段失败时退出 `1`，日志列出失败和未执行的阶段。一个入口失败时，另一入口仍独立验证。数据库迁移、任务接续、登录和恢复见[公开指南独立复跑](#simpletasksystem-公开指南独立复跑)。
 
+在 GitHub Actions 打开 **SimpleTaskSystem R5 双入口构建**，点击 **Run workflow**，选择 `main` 并启动。作业在 `macos-26` 使用 SDK `10.0.404` 执行同一命令。打开该次运行的 **Summary** 核对事件、主仓 SHA、Samples gitlink、实际取用的 Samples SHA 和双入口的阶段结果。在作业步骤日志中查看实际 SDK、目标框架、有效源、命令退出码、DLL 路径和失败诊断。[手动工作流](https://github.com/dusdong/du.aspnetboilerplate/actions/workflows/verify-r5-simpletasksystem-build.yml)
+
 ## SimpleTaskSystem R5 公开包采用
 
 2026-12-03，Samples `master` 交付 `2e7a9f6cf84373cf25002a84e83f9528448f08c7`。通过 HTTPS 独立抓取超时后，改用 SSH 从 `.gitmodules` 登记的同一 GitHub 仓库取得该提交，逐文件核对 `SimpleTaskSystem` 目录树 `5d7343d3a46a1442d24101bb77ab971a914dfefd`。主仓 `dc6e32c` 的 `aspnetboilerplate-samples` gitlink 已固定上述提交。归档任务 11/11，增量规范的 4 条要求、8 个场景与稳定规范新增正文逐字一致。[主仓交付提交](https://github.com/dusdong/du.aspnetboilerplate/commit/dc6e32c6464a482dc12db155a5487b60ef14c647) · [Samples 交付提交](https://github.com/dusdong/aspnetboilerplate-samples/commit/2e7a9f6cf84373cf25002a84e83f9528448f08c7) · [子模块来源](../../.gitmodules) · [归档任务](../../openspec/changes/archive/2026-12-03-adopt-r5-public-packages-in-simpletasksystem/tasks.md) · [稳定规范](../../openspec/specs/template-maintenance-package-consumption/spec.md#requirement-simpletasksystem-可复跑原版任务与依赖基线)
