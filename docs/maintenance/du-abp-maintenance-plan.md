@@ -346,7 +346,7 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 
 2026-12-04，`MultipleDbContextEfCoreDemo` 的 DB-05 四个场景已通过公开 R5 `v10.5.4` 实测。Default／Person 和 Second／Course 各用两个独立的工作单元，分别完成成功提交和异常回滚。两条异常行在抛错前的事务内各为一条，释放工作单元后从独立连接查得零条，两条成功行各保留一条。同一对库重跑 Migrator 后，两份 SQL 快照分别与重跑前逐字节一致。[实际 SQL 读数与复跑](../validation/samples.md#db-05-单库事务实测)
 
-现场输入为主仓 `b6a8b7e` 所固定的 Samples `d501429f` 加本轮候选。从登记的 Samples 远端独立获取 `d291e7af` 后，核对其与 11 份实测输入逐字节一致。主仓索引中的拟交付 gitlink 已核对到该提交。DB-05 的五项任务已归档，一条要求与四个场景已同步到稳定规范。[候选与交付对应关系](../validation/samples.md#固定输入与交付对应关系) · [稳定规范](../../openspec/specs/core-package-consumption/spec.md#requirement-r5-双库样例可逐库验证单个工作单元的提交与异常回滚) · [归档任务](../../openspec/changes/archive/2026-12-04-validate-r5-multiple-dbcontext-single-db-rollback/tasks.md)
+现场输入为主仓 `b6a8b7e` 所固定的 Samples `d501429f` 加本轮候选。从登记的 Samples 远端独立获取 `d291e7af` 后，核对其与 11 份实测输入逐字节一致。主仓已推送提交 `68584f5`。从远端取回该提交后，用 `git ls-tree` 确认其 Samples gitlink 指向 `d291e7a`。DB-05 的五项任务已归档，一条要求与四个场景已同步到稳定规范。[候选与交付对应关系](../validation/samples.md#固定输入与交付对应关系) · [稳定规范](../../openspec/specs/core-package-consumption/spec.md#requirement-r5-双库样例可逐库验证单个工作单元的提交与异常回滚) · [归档任务](../../openspec/changes/archive/2026-12-04-validate-r5-multiple-dbcontext-single-db-rollback/tasks.md)
 
 ##### 双入口离线回归与维护审查安排
 

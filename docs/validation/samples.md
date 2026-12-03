@@ -22,7 +22,9 @@
 
 ### 固定输入与交付对应关系
 
-主仓基线 `b6a8b7e48bb6c397339c22a2bc89bf9a8ca6cca1` 固定 Samples `d501429f0552440ffd12f50c6fb3a4db77097119`。现场在该 Samples 基线上叠加三文件候选，补丁 SHA-256 为 `fb30ad8fd0f83c5b58635734278b7bb3ce1d7da0deb92a00e005211fb80e0b43`。从主仓 `.gitmodules` 登记的 GitHub 仓库独立取得 Samples `master` 上的交付提交 `d291e7af25b3f9a3ec59e50b96ab1594bfa35998`，其提交树 `a2dab21ee1f10804191b607cc56e6d42bda3f5f8` 中，11 份验收输入与实跑采集文件逐字节一致。主仓拟交付的 gitlink 已按索引核对到该提交。[Samples 交付提交](https://github.com/dusdong/aspnetboilerplate-samples/commit/d291e7af25b3f9a3ec59e50b96ab1594bfa35998)
+主仓基线 `b6a8b7e48bb6c397339c22a2bc89bf9a8ca6cca1` 固定 Samples `d501429f0552440ffd12f50c6fb3a4db77097119`。现场在该 Samples 基线上叠加三文件候选，补丁 SHA-256 为 `fb30ad8fd0f83c5b58635734278b7bb3ce1d7da0deb92a00e005211fb80e0b43`。从主仓 `.gitmodules` 登记的 GitHub 仓库独立取得 Samples `master` 上的交付提交 `d291e7af25b3f9a3ec59e50b96ab1594bfa35998`，其提交树 `a2dab21ee1f10804191b607cc56e6d42bda3f5f8` 中，11 份验收输入与实跑采集文件逐字节一致。主仓已推送提交 `68584f5340a4a5e4ab21b6ce945340b0c8ec699e`。从远端取回该提交后，用 `git ls-tree` 确认其 `aspnetboilerplate-samples` gitlink 指向上述 Samples 提交。[主仓交付提交](https://github.com/dusdong/du.aspnetboilerplate/commit/68584f5340a4a5e4ab21b6ce945340b0c8ec699e) · [Samples 交付提交](https://github.com/dusdong/aspnetboilerplate-samples/commit/d291e7af25b3f9a3ec59e50b96ab1594bfa35998)
+
+主仓推送作业实际检出 `68584f5`，CONF-01 定向回归 49/49，维护工具 Python 全套 407/407，失败、错误及跳过均为零，作业退出 `0`。四个提交与回滚场景、迁移、种子和同库重跑的 SQL 读数来自现场公开包实测。[主仓推送 CI](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47200086661/job/144589002449)
 
 应用以 macOS `27.2.1` ARM64 原生进程运行，使用 SDK `10.0.404`、`net10.0`、.NET 与 ASP.NET Core `10.0.15`、EF Core SQL Server `10.0.15`、SqlClient `6.1.7`。SQL Server 2022 Developer `16.0.4236.2` 使用 Linux AMD64 镜像 `mcr.microsoft.com/mssql/server@sha256:0ec7739e1c5ec2f57861facbe1f2b74f1d3e147c7c97edf91eeea920c5944d9c`。
 
