@@ -64,6 +64,8 @@
 | 采集和离线复核 SimpleTaskSystem 的自然到期任务查询 | [两侧实测、采集与重放](validation/samples.md#simpletasksystem-自然到期证据采集与离线复核) · [归档任务](../openspec/changes/archive/2026-12-01-add-sample-auth-refresh-evidence/tasks.md) |
 | 复验 R5 样例的双 DbContext 路由及迁移 | [双库实测与复跑](validation/samples.md#45-r5-公开包双库实测) · [稳定规范](../openspec/specs/core-package-consumption/spec.md#requirement-r5-多-dbcontext-样例使用可追溯的公开包) |
 | 复验 DB-05 两库各自的提交与异常回滚 | [四个场景的 SQL 读数及复跑](validation/samples.md#db-05-单库事务实测) · [稳定规范](../openspec/specs/core-package-consumption/spec.md#requirement-r5-双库样例可逐库验证单个工作单元的提交与异常回滚) · [归档任务](../openspec/changes/archive/2026-12-04-validate-r5-multiple-dbcontext-single-db-rollback/tasks.md) |
+| 复跑 DB-05 核验器的四例离线回归 | [离线命令与结果](validation/samples.md#db-05-核验器离线回归) · [稳定规范](../openspec/specs/maintenance-baseline/spec.md#requirement-普通-samples-克隆可离线复验-db-05-的回执判定) · [归档任务](../openspec/changes/archive/2026-12-04-add-r5-db05-offline-verifier-regression/tasks.md#验收记录) |
+| 复验 DB-07 共享 Default 库的角色租户隔离 | [实测结果与复跑](validation/samples.md#db-07-共享-default-库角色租户隔离实测) · [稳定规范](../openspec/specs/core-package-consumption/spec.md#requirement-r5-双库样例可验证共享-default-库角色的租户隔离) · [归档任务](../openspec/changes/archive/2026-12-04-validate-r5-multiple-dbcontext-tenant-roles/tasks.md#验收记录) |
 | 复验 InterceptionDemo 默认计时拦截器的原版和公开 R5 行为 | [交付与复跑](validation/samples.md#复跑命令与原件位置) · [稳定规范](../openspec/specs/core-package-consumption/spec.md#requirement-拦截样例的原版与-r5-公开包对照可追溯) · [归档任务](../openspec/changes/archive/2026-12-01-validate-r5-sample-interception/tasks.md) |
 | 选择样例专项消费验收场景 | [Samples 取舍与兼容验收](validation/samples.md) |
 
