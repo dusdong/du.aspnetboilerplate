@@ -377,9 +377,11 @@ PY
 ```bash
 read -r -p '固定指南 Git 提交 SHA: ' guide_commit
 [[ "$guide_commit" =~ ^[0-9a-f]{40}$ ]]
-evidence_base="https://raw.githubusercontent.com/dusdong/du.aspnetboilerplate/$guide_commit/docs/maintenance/r5-webhook-public-evidence"
+evidence_base="https://api.github.com/repos/dusdong/du.aspnetboilerplate/contents/docs/maintenance/r5-webhook-public-evidence"
 for evidence in verified-downloads.json package-evidence.json; do
-  curl --fail --silent --show-error --location --retry 2 "$evidence_base/$evidence" -o "$work/$evidence"
+  curl --fail --silent --show-error --location --retry 2 --connect-timeout 10 --max-time 30 \
+    --header 'Accept: application/vnd.github.raw+json' \
+    "$evidence_base/$evidence?ref=$guide_commit" -o "$work/$evidence"
 done
 
 python3 - "$work" "$prefix" <<'PY' | tee "$work/webhook-package-assets.jsonl"
