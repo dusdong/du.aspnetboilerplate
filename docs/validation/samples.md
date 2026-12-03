@@ -14,6 +14,46 @@
 
 2026-12-03，Samples `84181428` 已交付两个 Webhook `10.5.4` 维护样例，主仓已接入。公开验收从 nuget.org 独立冷还原，采用任务 10/10 已归档。[交付实测与复跑](#r5-webhook-1054-样例采用)
 
+2026-12-04，Samples `d291e7af` 交付 DB-05 验收入口。公开 `v10.5.4` 的两个测试库各通过正常提交和异常回滚对照。[DB-05 实测与复跑](#db-05-单库事务实测) · [稳定规范](../../openspec/specs/core-package-consumption/spec.md#requirement-r5-双库样例可逐库验证单个工作单元的提交与异常回滚) · [归档任务](../../openspec/changes/archive/2026-12-04-validate-r5-multiple-dbcontext-single-db-rollback/tasks.md)
+
+## DB-05 单库事务实测
+
+2026-12-04 04:34（北京时间）启动 `run-20261203T203422Z_9acbc4`。公开 R5 `v10.5.4` 的 Default／Person 和 Second／Course 各通过一次成功提交与一次写入后异常回滚。每次写入各用一个工作单元，异常退出后的独立 SQL 快照确认回滚行消失、成功行保留。结论覆盖本次包、SQL Server 与两条单库工作单元路径。DB-06 跨库原子性与 DB-07 多租户隔离分别验收。[前轮双库实测](#45-r5-公开包双库实测)
+
+### 固定输入与交付对应关系
+
+主仓基线 `b6a8b7e48bb6c397339c22a2bc89bf9a8ca6cca1` 固定 Samples `d501429f0552440ffd12f50c6fb3a4db77097119`。现场在该 Samples 基线上叠加三文件候选，补丁 SHA-256 为 `fb30ad8fd0f83c5b58635734278b7bb3ce1d7da0deb92a00e005211fb80e0b43`。从主仓 `.gitmodules` 登记的 GitHub 仓库独立取得 Samples `master` 上的交付提交 `d291e7af25b3f9a3ec59e50b96ab1594bfa35998`，其提交树 `a2dab21ee1f10804191b607cc56e6d42bda3f5f8` 中，11 份验收输入与实跑采集文件逐字节一致。主仓拟交付的 gitlink 已按索引核对到该提交。[Samples 交付提交](https://github.com/dusdong/aspnetboilerplate-samples/commit/d291e7af25b3f9a3ec59e50b96ab1594bfa35998)
+
+应用以 macOS `27.2.1` ARM64 原生进程运行，使用 SDK `10.0.404`、`net10.0`、.NET 与 ASP.NET Core `10.0.15`、EF Core SQL Server `10.0.15`、SqlClient `6.1.7`。SQL Server 2022 Developer `16.0.4236.2` 使用 Linux AMD64 镜像 `mcr.microsoft.com/mssql/server@sha256:0ec7739e1c5ec2f57861facbe1f2b74f1d3e147c7c97edf91eeea920c5944d9c`。
+
+Probe 与 Migrator 均启用 `R5Sample=true`，从独立空包、HTTP 和插件缓存只用 nuget.org 冷还原。各解析 66 个包，其中 6 个为 `10.5.4`、4 个为沿用 Du 包。逐入口核对签后包、选中资产、Release 输出和实际加载程序集。签后清单与逐包证据分别绑定 SHA-256 `ed808d98bde4e4933b361932e486ce1ceeb1f5d31cf082b40abe84ad194c6911` 和 `c681ada0785365c4efd445bfccb71e06316771241f0ceb508c2e6d6648683e68`，对应冻结批次 `6b9f93d3d7495f7c3783740034c2fa6c33734099f4024781c57f3b20875138a6`。[签后包材料](../maintenance/r5-webhook-public-evidence/README.md)
+
+### 四个场景与同库重跑
+
+| 实际库名与表 | 场景 | ID | 本轮标记 | 抛错前事务内 SQL | 工作单元释放后独立 SQL |
+| --- | --- | ---: | --- | --- | --- |
+| `R5DbTarget_Default_20261203T203422Z_9acbc4`／`dbo.Persons` | 正常提交 | 1 | `r5-target-20261203T203422Z_9acbc4-person` | — | ID 和标记匹配 1 行 |
+| 同一 Default 库与表 | 写入后异常 | 2 | `r5-target-20261203T203422Z_9acbc4-person-rollback` | ID 和标记匹配 1 行，随后抛出 `ExpectedRollbackException` | 回滚标记 0 行，成功 ID 1 与原标记仍匹配 1 行 |
+| `R5DbTarget_Second_20261203T203422Z_9acbc4`／`dbo.Courses` | 正常提交 | 1 | `r5-target-20261203T203422Z_9acbc4-course` | — | ID 和标记匹配 1 行 |
+| 同一 Second 库与表 | 写入后异常 | 2 | `r5-target-20261203T203422Z_9acbc4-course-rollback` | ID 和标记匹配 1 行，随后抛出 `ExpectedRollbackException` | 回滚标记 0 行，成功 ID 1 与原标记仍匹配 1 行 |
+
+两库首跑前皆为零表。Default 首迁 29 条、创建 37 张表，核对 Standard edition、Default 租户、宿主和租户 admin、Admin 角色及用户角色关联、宿主 4 条和租户 3 条权限。Second 首迁 1 条，只创建 `Courses` 和迁移历史。两库迁移版本均为 `10.0.15`，迁移后的业务表均为零行，交叉查询对方的业务表均返回 SQL 208。仓储路由、新作用域读回和连接生命周期检查通过。Probe 后用同一对库重跑 Migrator，逐库比较重跑前后快照，迁移、种子、成功行和回滚终态所在的快照逐字节一致。首次 SQL 就绪探测超时退出 `1`，第二次退出 `0` 后才建库。首迁、Probe、同库重跑、独立快照和整轮验收均退出 `0`。
+
+### 公开复跑与原件
+
+普通克隆可直接取得固定 Samples 交付提交，按样例指南准备 SDK、运行时、Python 和固定 SQL Server 镜像，执行以下命令生成该次的回执。验收入口会另建专用 SQL 库、独立空缓存和本轮标记，并在退出时清理临时运行资源。[固定版样例指南](https://github.com/dusdong/aspnetboilerplate-samples/blob/d291e7af25b3f9a3ec59e50b96ab1594bfa35998/MultipleDbContextEfCoreDemo/README.md#r5-双库验收)
+
+```sh
+git clone https://github.com/dusdong/aspnetboilerplate-samples.git
+git -C aspnetboilerplate-samples checkout --detach d291e7af25b3f9a3ec59e50b96ab1594bfa35998
+cd aspnetboilerplate-samples/MultipleDbContextEfCoreDemo
+python3 -B aspnet-core/validation/verify-r5.py --output "$PWD/db-05-receipts"
+```
+
+现场从样例目录执行 `python3 -B aspnet-core/validation/verify-r5.py --output "$evidence/final-public"`。验收机的 `$evidence` 是主仓 `.git/validate-r5-multiple-dbcontext-single-db-rollback/samples/` 的绝对路径，普通克隆可另取原件或按上文生成新回执。`final-public/run-20261203T203422Z_9acbc4/` 下的 `commands.log` 和 `exits.tsv` 记录命令与退出，`probe.log` 记录事务内读数和异常，`empty-*.log`、`first-*.log`、`before-rerun-*.log`、`after-rerun-*.log` 记录独立 SQL，`assertions.json` 汇总四场景，`graphs/`、`*-loaded-reconciliation.json` 和 `candidate-files/` 记录包及源码输入。从 `$evidence` 执行 `shasum -a 256 -c final-evidence.sha256` 核验留存字节。Samples 远端比对记录位于同一验收目录上一级的 `close/remote-samples.json`。
+
+离线重放原件退出 `0`。保留独立 SQL 原件，只在回执副本中删除 Course 的 `rollback-observed` 事件后，核验器退出 `1`，报告预期一条、实际零条。重复该事件、把其目标库改为 Default 的两个反例也分别退出 `1`。对应命令、输入副本和退出记录位于 `$evidence/final-receipt-replay/`。
+
 ## SimpleTaskSystem R5 双入口构建
 
 准备 Git、Python 3.12 或更高版本、.NET SDK `10.0.404` 和可访问的 nuget.org。从主仓根目录初始化 Samples，然后运行构建命令。
@@ -496,11 +536,11 @@ python3 "$evidence/r5/replay.py" original --dotnet /usr/local/share/dotnet/dotne
 | DB-02 | 连接字符串配置 | 使用预期数据库与连接 |
 | DB-03 | 已有连接接入 | 按约定复用连接，并正确处理其生命周期 |
 | DB-04 | 两套迁移与初始化 | 迁移作用于正确上下文，重复初始化符合预期 |
-| DB-05 | 正常提交与异常回滚 | 数据结果符合明确的工作单元边界 |
+| DB-05 | 正常提交与异常回滚 | 公开 R5 已逐库通过提交与回滚对照。[实际 SQL 读数与复跑](#db-05-单库事务实测) |
 | DB-06 | 如果承诺跨上下文事务 | 在选定 Provider 与配置下，验证所承诺的原子性 |
 | DB-07 | 如果启用多租户与数据过滤 | 查询和写入保持目标应用的隔离规则 |
 
-DB-05 至 DB-07 是建议补充的要求。**现有样例与本次调研均没有证明所有这些行为已经成立。**
+DB-06 与 DB-07 分别按目标应用的 Provider、事务配置和租户隔离要求验收。DB-05 的结果适用于上文逐库实测的四个场景。
 
 应使用实际支持的数据库 Provider 验证相应行为；将全部测试改成内存数据库，不能替代对真实连接、迁移和事务的验证。
 

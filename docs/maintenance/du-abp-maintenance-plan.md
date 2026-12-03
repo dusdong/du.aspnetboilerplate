@@ -342,6 +342,12 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 
 #### 下一轮 R5 工作计划
 
+##### DB-05 单库工作单元提交与异常回滚
+
+2026-12-04，`MultipleDbContextEfCoreDemo` 的 DB-05 四个场景已通过公开 R5 `v10.5.4` 实测。Default／Person 和 Second／Course 各用两个独立的工作单元，分别完成成功提交和异常回滚。两条异常行在抛错前的事务内各为一条，释放工作单元后从独立连接查得零条，两条成功行各保留一条。同一对库重跑 Migrator 后，两份 SQL 快照分别与重跑前逐字节一致。[实际 SQL 读数与复跑](../validation/samples.md#db-05-单库事务实测)
+
+现场输入为主仓 `b6a8b7e` 所固定的 Samples `d501429f` 加本轮候选。从登记的 Samples 远端独立获取 `d291e7af` 后，核对其与 11 份实测输入逐字节一致。主仓索引中的拟交付 gitlink 已核对到该提交。DB-05 的五项任务已归档，一条要求与四个场景已同步到稳定规范。[候选与交付对应关系](../validation/samples.md#固定输入与交付对应关系) · [稳定规范](../../openspec/specs/core-package-consumption/spec.md#requirement-r5-双库样例可逐库验证单个工作单元的提交与异常回滚) · [归档任务](../../openspec/changes/archive/2026-12-04-validate-r5-multiple-dbcontext-single-db-rollback/tasks.md)
+
 ##### 双入口离线回归与维护审查安排
 
 2026-12-03，本批以主仓 `80db5dd` 为起点。上批已交付双入口构建命令和首次手动 CI。本批 A、B 已分别交付，C 等待下一个维护窗口或新事件。
@@ -455,6 +461,8 @@ AUTH-02 活动任务为 2/4，两侧共享失败跨轮实包回执为 0/4，历�
 以 Samples fork 的选定样例维护真实消费者。SimpleTaskSystem 已用同一冻结 Angular 19 验证原版任务迁入公开 R5、可选 Identity 续期和原版备份恢复。[验收与复跑](../validation/samples.md#simpletasksystem-r5-公开包采用)
 
 多 DbContext 样例已通过 macOS ARM64 的公开 R5 双库验收，8 项任务随主仓 `d754f73` 归档。InterceptionDemo 的公开包对照已在 macOS ARM64 完成首轮定向实测。[样例维护状态](../validation/samples.md#样例维护范围) · [双库交付复核](../validation/samples.md#双库交付与复核) · [拦截器实测与复跑](../validation/samples.md#interceptiondemo-原版与-r5-公开包实测)
+
+Samples `d291e7af` 增加 DB-05 的两库各自提交和异常回滚对照，公开 `v10.5.4` 包组合的四个场景均已通过。[DB-05 实测与复跑](../validation/samples.md#db-05-单库事务实测)
 
 **主仓 `153d1a26` 已接入 Samples `3cf1c6be` 的 InterceptionProbe 计数与退出状态修复。** 冻结提交 `5598ef6f` 用 `10 - failed` 推算通过数。修复版按每次调用记录 `case`、标识及 `PASS` 或 `FAIL`，分别统计执行、通过、失败数。探针逐项对照冻结的十个标识，并在覆盖异常时列出具体标识。只有十个场景各执行一次、断言全部通过且宿主正常结束时，进程才退出 `0`。[探针入口](../../aspnetboilerplate-samples/InterceptionDemo/aspnet-core/validation/InterceptionProbe/Program.cs) · [交付与 CI](../validation/samples.md#探针计数与退出状态复核)
 
