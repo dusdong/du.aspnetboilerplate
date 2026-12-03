@@ -22,7 +22,7 @@
 ## 4. 子仓与主仓交付
 
 - [x] 4.1 取得对应 Git 授权后，核对已验内容与待交付树一致，先交付 Samples 维护分支。用 `.gitmodules` 登记的远端在独立检出取得交付提交，复走两项样例说明并对账实际验收输入和历史回放对象。
-- [ ] 4.2 按授权完成主仓 gitlink 和证据接入。保留基线原件，在样例文档定位本地候选和公开签后各次新回执。核对稳定规范的两个原要求、制备独立新增要求与各历史场景，运行 `openspec-cn validate --all --strict --no-interactive` 与差异检查，交付后以 `git ls-tree <主仓交付提交> -- aspnetboilerplate-samples` 和远端回读核对实际 Samples 身份。
+- [x] 4.2 按授权完成主仓 gitlink 和证据接入。保留基线原件，在样例文档定位本地候选和公开签后各次新回执。核对稳定规范的两个原要求、制备独立新增要求与各历史场景，运行 `openspec-cn validate --all --strict --no-interactive` 与差异检查，交付后以 `git ls-tree <主仓交付提交> -- aspnetboilerplate-samples` 和远端回读核对实际 Samples 身份。
 
 ## Workflow follow-up
 
