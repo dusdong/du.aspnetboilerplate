@@ -344,7 +344,7 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 
 ##### SimpleTaskSystem 公开指南复跑与维护审查
 
-2026-12-03，本批以主仓 `dc6e32c` 当时固定的 Samples `2e7a9f6c`、公开签后 `v10.5.4` 与固定模板 `2e953687` 为输入。修订指南独立复验通过原版写入、R5 同库接续及原版独立恢复，现已随 Samples `d501429f0552440ffd12f50c6fb3a4db77097119` 交付。Web.Host 与 Migrator 的精确包图和实载逐入口对照完成，当前已核对样例与模板组合沿用公开包。部署方继续核实 CVE-2026-56158。11 项任务已完成并归档，两份稳定规范已同步。[已交付修订指南](https://github.com/dusdong/aspnetboilerplate-samples/blob/d501429f0552440ffd12f50c6fb3a4db77097119/SimpleTaskSystem/README.md#r5-公开包入口) · [独立复跑结果](../validation/samples.md#simpletasksystem-公开指南独立复跑) · [逐入口审查](r5-public-patch-review.md#2026-12-03-simpletasksystem-消费与维护复核) · [归档提案](../../openspec/changes/archive/2026-12-03-verify-r5-simpletasksystem-consumer-and-maintenance-review/proposal.md) · [归档设计](../../openspec/changes/archive/2026-12-03-verify-r5-simpletasksystem-consumer-and-maintenance-review/design.md) · [归档任务](../../openspec/changes/archive/2026-12-03-verify-r5-simpletasksystem-consumer-and-maintenance-review/tasks.md)
+2026-12-03，本批以主仓 `dc6e32c` 当时固定的 Samples `2e7a9f6c`、公开签后 `v10.5.4` 与固定模板 `2e953687` 为输入。修订指南独立复验通过原版写入、R5 同库接续及原版独立恢复，现已随 Samples `d501429f0552440ffd12f50c6fb3a4db77097119` 交付。Web.Host 与 Migrator 的精确包图和实载逐入口对照完成，当前已核对样例与模板组合沿用公开包。部署方继续核实 CVE-2026-56158。主仓 `9fd75f6` 的 gitlink 固定上述指南提交。11/11 项任务已归档，两份稳定规范各新增 1 条要求、2 个场景。该轮归档后的全仓严格校验通过 17/17、历史归档严格校验通过 61/61。[主仓提交](https://github.com/dusdong/du.aspnetboilerplate/commit/9fd75f650af3fa77285f665062d66263c87304bc) · [已交付修订指南](https://github.com/dusdong/aspnetboilerplate-samples/blob/d501429f0552440ffd12f50c6fb3a4db77097119/SimpleTaskSystem/README.md#r5-公开包入口) · [独立复跑结果](../validation/samples.md#simpletasksystem-公开指南独立复跑) · [逐入口审查](r5-public-patch-review.md#2026-12-03-simpletasksystem-消费与维护复核) · [归档提案](../../openspec/changes/archive/2026-12-03-verify-r5-simpletasksystem-consumer-and-maintenance-review/proposal.md) · [归档设计](../../openspec/changes/archive/2026-12-03-verify-r5-simpletasksystem-consumer-and-maintenance-review/design.md) · [归档任务](../../openspec/changes/archive/2026-12-03-verify-r5-simpletasksystem-consumer-and-maintenance-review/tasks.md)
 
 | 责任方 | 复查触发条件与行动 |
 | --- | --- |
@@ -353,7 +353,7 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 | 模板、样例及消费者维护者 | 新装采用支持的 .NET 10 服务版。更换依赖、数据库 Provider、映射或认证配置，或启用 Webhook、旧视图时，重算该入口包图并按实际功能、代理与权限复验。已有恢复演练使用隔离库，现场验证自己的恢复点及后续写入处置。[逐入口对照](r5-public-patch-review.md#样例与固定模板逐入口对照) |
 | 运行环境及部署负责人 | 继续处理 .NET 9 迁移和现场版本、镜像、RID、工具、网络暴露核验。CVE-2026-56158 按独立最后完整参考续查，取得官方有效范围后分别按实载共享框架、工具、平台和应用包重判；若指向维护源码或独立包，联动维护负责人。[部署待核实项](r5-public-patch-review.md#运行环境与部署待核实项) |
 
-**既有 CI 与活动变更。** 主仓 GitHub Actions 在交付提交 `dc6e32c` 运行 CONF-01 49/49 和维护工具 Python 405/405，含五项样例离线核验器回归，失败、错误、跳过均为零，作业退出 `0`。该工作流在 `main` 推送后的固定检出上运行 `eng/tests/run_verify_maintenance_python_tests.py`。四入口、Angular 静态业务和 SQL 恢复的本批结果来自本地验收。AUTH-02 维持 2/4、四组实包共享失败回执 0/4；任一侧完整脱敏回执及独立摘要到齐后先做任务 2.2 单侧核验，四组均可判定后进入 3.1。冻结 ERROR-01 维持 4/5，旧模板页脚失败按冻结输入复核，修复版沿其独立交付。[固定工作流](https://github.com/dusdong/du.aspnetboilerplate/blob/dc6e32c6464a482dc12db155a5487b60ef14c647/.github/workflows/verify-maintenance-python.yml) · [主仓交付 CI](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47092140664/job/144203578154) · [AUTH-02](../../openspec/changes/validate-r5-angular19-auth-refresh/tasks.md) · [冻结 ERROR-01](../../openspec/changes/validate-r5-angular19-user-error-recovery/tasks.md)
+**交付 CI 与活动变更。** 主仓 GitHub Actions 实际检出本轮交付提交 `9fd75f6`，运行 CONF-01 49/49 和维护工具 Python 405/405，含五项样例 AUTH-02 离线核验器回归，失败、错误、跳过均为零，作业退出 `0`。该工作流在 `main` 推送后的固定检出上运行 `eng/tests/run_verify_maintenance_python_tests.py`。四入口、Angular 静态业务和 SQL 恢复的本批结果来自本地验收。AUTH-02 维持 2/4、四组实包共享失败回执 0/4；任一侧完整脱敏回执及独立摘要到齐后先做任务 2.2 单侧核验，四组均可判定后进入 3.1。冻结 ERROR-01 维持 4/5，旧模板页脚失败按冻结输入复核，修复版沿其独立交付。[固定工作流](https://github.com/dusdong/du.aspnetboilerplate/blob/9fd75f650af3fa77285f665062d66263c87304bc/.github/workflows/verify-maintenance-python.yml) · [本轮交付 CI](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47106062715/job/144252089569) · [AUTH-02](../../openspec/changes/validate-r5-angular19-auth-refresh/tasks.md) · [冻结 ERROR-01](../../openspec/changes/validate-r5-angular19-user-error-recovery/tasks.md)
 
 其他事项按实际需求另行启动。样例 CI 在有重复验证需求时先评估公开源还原、Release 构建；真实测试项目需要迁移时再核对 TestBase 和旧 Web.Tests 的 MVC 缺口。Windows、Linux 原生应用、其他 Provider 或 Angular 组合在有具体消费需求或列入支持时分环境验证。发行、自有 npm 和 R6 架构事项沿既有决策入口推进。
 
@@ -375,9 +375,9 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 2. `v10.5.4` 已在 nuget.org 和 GitHub 公开，22 项任务已同步规范并归档。公开消费、受保护回退、独立新装及隔离订阅的正常送达、重试和停用均有记录。[公开发行](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.5.4) · [固定新库安装指南](https://github.com/dusdong/du.aspnetboilerplate/blob/cfb78d3f6dda8b209ad1f86193cfabb06c227a0f/docs/maintenance/r5-public-install.md#webhook-出站保护安装) · [运行及回退实测](r5-public-release.md#webhook-1054-公开发行与运行验收) · [发行归档](../../openspec/changes/archive/2026-12-03-publish-r5-webhook-outbound-release/tasks.md)
 3. Samples `84181428` 已交付 InterceptionDemo 与 MultipleDbContextEfCoreDemo 的 `10.5.4` 入口。独立克隆后仅用 nuget.org 冷还原复验，主仓已接入该 gitlink。10 项任务已同步规范并归档。[样例实测与复跑](../validation/samples.md#r5-webhook-1054-样例采用) · [样例归档](../../openspec/changes/archive/2026-12-03-adopt-r5-webhook-packages-in-samples/tasks.md)
 
-**2026-12-03 公开 `v10.5.4` 增量审查。** 签后两版八份原图、四入口实载、新图公告和 #4688 正常业务对照均已核对，固定四入口的维护包决定为无需补丁。CVE-2026-56158 的组件、版本与 RID 仍待核实，服务记录和现场适用性沿独立检查点续查。存量 .NET 9 迁往 .NET 10 LTS，模板、运行环境与消费者各按实际包图、实载和现场业务复查。下轮以上游六个完整终点和各公告、反馈来源单独水位接续。[审查决定](r5-public-patch-review.md#2026-12-03-公开-webhook-保护版审查) · [分来源检查点](r5-public-patch-review.md#上游公告和反馈的覆盖与下轮检查点) · [固定四入口历史运行](r5-public-release.md#webhook-1054-公开发行与运行验收)
+**2026-12-03 公开 `v10.5.4` 增量审查。** 签后两版八份原图、四入口实载、新图公告和 #4688 正常业务对照均已核对，固定四入口的维护包决定为无需补丁。CVE-2026-56158 的组件、版本与 RID 仍待核实，服务记录和现场适用性沿独立检查点续查。存量 .NET 9 迁往 .NET 10 LTS，模板、运行环境与消费者各按实际包图、实载和现场业务复查。本轮六个分支终点和各来源水位已作为后续样例审查的起点。[审查决定](r5-public-patch-review.md#2026-12-03-公开-webhook-保护版审查) · [当轮检查点](r5-public-patch-review.md#上游公告和反馈的覆盖与下轮检查点) · [固定四入口历史运行](r5-public-release.md#webhook-1054-公开发行与运行验收)
 
-**SimpleTaskSystem 的 R5 公开包入口已随 Samples `2e7a9f6cf84373cf25002a84e83f9528448f08c7` 交付。** 从 `.gitmodules` 登记的 GitHub 仓库独立获取并核对样例树 `5d7343d3a46a1442d24101bb77ab971a914dfefd`。主仓本轮交付将以 gitlink 固定该提交。11 项任务已归档。在 macOS ARM64 与隔离 SQL Server 验证了原版 .NET 8／ABP `9.1.0`，以及公开 `v10.5.4` 的 `net10.0` 双入口和同一冻结 Angular 19。独立空库完成 29 条迁移，同库保留原 28 条并追加 1 条，恢复库用原版 Host 读回原任务且无升级后标记。默认登录及独立 HTTPS 自然到期续期通过。[Samples 交付提交](https://github.com/dusdong/aspnetboilerplate-samples/commit/2e7a9f6cf84373cf25002a84e83f9528448f08c7) · [验收与本机回执](../validation/samples.md#simpletasksystem-r5-公开包采用) · [固定版复跑](https://github.com/dusdong/aspnetboilerplate-samples/blob/2e7a9f6cf84373cf25002a84e83f9528448f08c7/SimpleTaskSystem/README.md#r5-公开包入口) · [归档任务](../../openspec/changes/archive/2026-12-03-adopt-r5-public-packages-in-simpletasksystem/tasks.md)
+**SimpleTaskSystem 的 R5 公开包入口已随 Samples `2e7a9f6cf84373cf25002a84e83f9528448f08c7` 交付。** 从 `.gitmodules` 登记的 GitHub 仓库独立获取并核对样例树 `5d7343d3a46a1442d24101bb77ab971a914dfefd`。主仓 `dc6e32c` 的 gitlink 已固定该提交，11/11 项任务已归档。在 macOS ARM64 与隔离 SQL Server 验证了原版 .NET 8／ABP `9.1.0`，以及公开 `v10.5.4` 的 `net10.0` 双入口和同一冻结 Angular 19。独立空库完成 29 条迁移，同库保留原 28 条并追加 1 条，恢复库用原版 Host 读回原任务且无升级后标记。默认登录及独立 HTTPS 自然到期续期通过。[主仓交付提交](https://github.com/dusdong/du.aspnetboilerplate/commit/dc6e32c6464a482dc12db155a5487b60ef14c647) · [Samples 交付提交](https://github.com/dusdong/aspnetboilerplate-samples/commit/2e7a9f6cf84373cf25002a84e83f9528448f08c7) · [验收与本机回执](../validation/samples.md#simpletasksystem-r5-公开包采用) · [固定版复跑](https://github.com/dusdong/aspnetboilerplate-samples/blob/2e7a9f6cf84373cf25002a84e83f9528448f08c7/SimpleTaskSystem/README.md#r5-公开包入口) · [归档任务](../../openspec/changes/archive/2026-12-03-adopt-r5-public-packages-in-simpletasksystem/tasks.md)
 
 **2026-12-01 计划记录（历史）。**
 
@@ -426,9 +426,11 @@ AUTH-02 活动任务为 2/4，两侧共享失败跨轮实包回执为 0/4，历�
 
 ### 8.4 Samples
 
-以 Samples fork 的选定样例维护真实消费者。SimpleTaskSystem 已升级到 Angular 19，并用样例业务验证了可选 Identity 会话续期。多 DbContext 样例已通过 macOS ARM64 的公开 R5 双库验收，8 项任务随主仓 `d754f73` 归档。InterceptionDemo 的公开包对照已在 macOS ARM64 完成首轮定向实测。[样例维护状态](../validation/samples.md#当前状态2026-12-01) · [双库交付复核](../validation/samples.md#双库交付与复核) · [拦截器实测与复跑](../validation/samples.md#interceptiondemo-原版与-r5-公开包实测)
+以 Samples fork 的选定样例维护真实消费者。SimpleTaskSystem 已用同一冻结 Angular 19 验证原版任务迁入公开 R5、可选 Identity 续期和原版备份恢复。[验收与复跑](../validation/samples.md#simpletasksystem-r5-公开包采用)
 
-**InterceptionProbe 计数与退出状态修复已随 Samples `3cf1c6be` 交付。** 冻结提交 `5598ef6f` 用 `10 - failed` 推算通过数。修复版按每次调用记录 `case`、标识及 `PASS` 或 `FAIL`，分别统计执行、通过、失败数。探针逐项对照冻结的十个标识，并在覆盖异常时列出具体标识。只有十个场景各执行一次、断言全部通过且宿主正常结束时，进程才退出 `0`。[探针入口](../../aspnetboilerplate-samples/InterceptionDemo/aspnet-core/validation/InterceptionProbe/Program.cs)
+多 DbContext 样例已通过 macOS ARM64 的公开 R5 双库验收，8 项任务随主仓 `d754f73` 归档。InterceptionDemo 的公开包对照已在 macOS ARM64 完成首轮定向实测。[样例维护状态](../validation/samples.md#样例维护范围) · [双库交付复核](../validation/samples.md#双库交付与复核) · [拦截器实测与复跑](../validation/samples.md#interceptiondemo-原版与-r5-公开包实测)
+
+**主仓 `153d1a26` 已接入 Samples `3cf1c6be` 的 InterceptionProbe 计数与退出状态修复。** 冻结提交 `5598ef6f` 用 `10 - failed` 推算通过数。修复版按每次调用记录 `case`、标识及 `PASS` 或 `FAIL`，分别统计执行、通过、失败数。探针逐项对照冻结的十个标识，并在覆盖异常时列出具体标识。只有十个场景各执行一次、断言全部通过且宿主正常结束时，进程才退出 `0`。[探针入口](../../aspnetboilerplate-samples/InterceptionDemo/aspnet-core/validation/InterceptionProbe/Program.cs) · [交付与 CI](../validation/samples.md#探针计数与退出状态复核)
 
 首行是计数修复候选和交付版在原版、公开 R5 分别取得的实包结果，交付版两次 Bash 均退出 `0`。后四行是在原版组合隔离副本上执行的候选受控反例。
 
@@ -442,7 +444,7 @@ AUTH-02 活动任务为 2/4，两侧共享失败跨轮实包回执为 0/4，历�
 
 候选六个进程的原始 `case`、汇总和退出码均已逐个核对。重复替代产生十条 `PASS`，同时报告漏项与重复项。真实断言失败留下了调用返回值 `1729`、反例期望值 `1730` 及对应栈。首次交付结论以冻结版原始 `case` 记录为准。[候选与修复版复跑回执](../validation/samples.md#探针计数与退出状态复核) · [拦截器首次交付与复核](../validation/samples.md#拦截器交付与复核)
 
-按现有规范维护探针，无需新建 OpenSpec 变更。兼容范围仍限于 macOS ARM64 上的原 `net8.0`、ABP `9.0.0` 与 `net10.0`、公开 R5 `v10.5.2` 两组定向入口及默认计时拦截器的 INT-01 至 INT-05。INT-06 至 INT-08、其他拦截器、数据库、Web/UI、映射业务及其他系统留待独立验收。R5 依赖与消费者反馈继续沿用已登记的下轮查询起点。[稳定规范](../../openspec/specs/core-package-consumption/spec.md#requirement-拦截样例的原版与-r5-公开包对照可追溯) · [R5 续查](r5-public-patch-review.md#0705-增量复核)
+探针维护沿用现有 OpenSpec。兼容范围仍限于 macOS ARM64 上的原 `net8.0`、ABP `9.0.0` 与 `net10.0`、公开 R5 `v10.5.2` 两组定向入口及默认计时拦截器的 INT-01 至 INT-05。INT-06 至 INT-08、其他拦截器、数据库、Web/UI、映射业务及其他系统留待独立验收。[稳定规范](../../openspec/specs/core-package-consumption/spec.md#requirement-拦截样例的原版与-r5-公开包对照可追溯) · [下一轮 R5 工作计划](#下一轮-r5-工作计划)
 
 ## 9. CI 与发行证据
 

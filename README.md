@@ -6,7 +6,7 @@
 
 **当前公开版 `v10.5.4`** 修复 Webhook 默认发送路径（#7221），沿用旧 AngularJS 应用视图保护（#7223）。nuget.org 提供八个新维护包和五个沿用包。全新安装使用 `net10.0`，存量应用可参照已实测的 `net9.0 → net10.0` 同库接续和受保护回退。[发行说明](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.5.4) · [固定新库安装指南](https://github.com/dusdong/du.aspnetboilerplate/blob/cfb78d3f6dda8b209ad1f86193cfabb06c227a0f/docs/maintenance/r5-public-install.md#webhook-出站保护安装) · [公开包与符号校验清单](https://github.com/dusdong/du.aspnetboilerplate/releases/download/v10.5.4/R5-WEBHOOK-PACKAGE-CHECKSUMS.json)
 
-前一公开版 `v10.5.3` 发布 [Du.Abp.AspNetCore 10.5.2](https://www.nuget.org/packages/Du.Abp.AspNetCore/10.5.2)，默认关闭旧 AngularJS 应用视图加载，显式启用时限制在配置目录内。其余十二个维护包沿用映射补丁组合。公开源实测覆盖 `net10.0` 新装、`net9.0 → net10.0` 同库接续及独立消费者新装。[发行说明](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.5.3) · [新库安装指南](docs/maintenance/r5-public-install.md#应用视图保护单包安装) · [包与符号校验清单](https://github.com/dusdong/du.aspnetboilerplate/releases/download/v10.5.3/R5-APP-VIEW-PACKAGE-CHECKSUMS.json)
+前一公开版 `v10.5.3` 通过 `Du.Abp.AspNetCore 10.5.2` 回补 #7223，默认关闭旧 AngularJS 应用视图加载，显式启用时限制在配置目录内。其余十二个维护包沿用映射补丁组合。公开源实测覆盖 `net10.0` 新装、`net9.0 → net10.0` 同库接续及独立消费者新装。[NuGet 包](https://www.nuget.org/packages/Du.Abp.AspNetCore/10.5.2) · [发行说明](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.5.3) · [新库安装指南](docs/maintenance/r5-public-install.md#应用视图保护单包安装) · [包与符号校验清单](https://github.com/dusdong/du.aspnetboilerplate/releases/download/v10.5.3/R5-APP-VIEW-PACKAGE-CHECKSUMS.json)
 
 `v10.5.3` 沿用的 `Du.Abp 10.5.1` 和新发的 `Du.Abp.AspNetCore 10.5.2` 尚缺 #7221 的 Webhook 出站防护。实际部署影响取决于是否使用 Webhook、谁可创建或修改订阅，以及部署的出站策略。使用方可先核对这些条件，按业务将出站目的地限制在受信任范围。[12 月 2 日审查](docs/maintenance/r5-public-patch-review.md#2026-12-02-公开应用视图保护版审查) · [部署与应用侧行动](docs/maintenance/r5-public-patch-review.md#责任与下轮续查)
 
@@ -34,6 +34,14 @@ git submodule update --init --recursive
 ## 当前阶段
 
 Webhook `v10.5.4` 的公开发行 22/22 项及 Samples 采用 10/10 项已归档。InterceptionDemo 和 MultipleDbContextEfCoreDemo 的验收取自已接入主仓的 Samples `84181428`。[发行和运行实测](docs/maintenance/r5-public-release.md#webhook-1054-公开发行与运行验收) · [订阅运行验收](docs/maintenance/r5-public-install.md#订阅运行验收) · [Samples 交付与复跑](docs/validation/samples.md#r5-webhook-1054-样例采用) · [发行归档](openspec/changes/archive/2026-12-03-publish-r5-webhook-outbound-release/tasks.md) · [样例归档](openspec/changes/archive/2026-12-03-adopt-r5-webhook-packages-in-samples/tasks.md)
+
+12 月 3 日审查确认，公开 `v10.5.4` 在固定模板 `2e953687` 的 `net9.0` 和 `net10.0` Web.Host、Migrator 四入口无需追加维护包补丁。#4688 的签后引擎执行计划有差异，所验四格的正常业务结果一致。CVE-2026-56158 的部署适用性仍待官方组件、版本和 RID 范围，沿 `2026-11-30T23:05:28Z` 的独立服务参考续查。[审查记录](docs/maintenance/r5-public-patch-review.md#2026-12-03-公开-webhook-保护版审查) · [运行环境与现场行动](docs/maintenance/r5-public-patch-review.md#运行环境适用性与现场行动)
+
+SimpleTaskSystem 已用 `v10.5.4` 接续原版 .NET 8 写入的任务，并用升级前备份在独立 SQL Server 库恢复原版业务。主仓 `dc6e32c` 固定 Samples `2e7a9f6c`，11/11 项任务已归档。[样例交付与实测](docs/validation/samples.md#simpletasksystem-r5-公开包采用)
+
+主仓 `9fd75f6` 已接入 Samples `d501429f` 的修订指南。干净克隆固定 SDK 和隔离 HTTPS 端口后，验证了原任务同库接续及从本轮备份独立恢复。按本轮公告快照，样例两个入口与固定模板四入口均可沿用 `v10.5.4`。[指南复跑](docs/validation/samples.md#simpletasksystem-公开指南独立复跑) · [维护决定](docs/maintenance/r5-public-patch-review.md#2026-12-03-simpletasksystem-消费与维护复核) · [下轮检查点](docs/maintenance/r5-public-patch-review.md#本批各来源的下轮检查点)
+
+`v10.5.4` 的固定模板四入口审查已随主仓 `95cc272` 交付并归档，提交的 CI 通过 CONF-01 定向 49/49 和主仓 Python 全套 405/405。[审查交付](https://github.com/dusdong/du.aspnetboilerplate/commit/95cc272f31b8746d935cca8e0216f31c40eabe2b) · [归档任务](openspec/changes/archive/2026-12-03-review-r5-webhook-public-baseline/tasks.md) · [CI 回执](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47056215624/job/144080128786)
 
 截至 2026-12-01，R0–R4 已完成，项目处于 R5 持续维护。AUTH-01 已确认固定模板 Users 查询成功。调用方显式传入非 Bearer 认证头 `TestAuth fixture-custom` 且存储已有令牌时，两种包来源均观察到该头被存储 Bearer 替换。AUTH-02 活动任务为 2/4，注册可选刷新服务的消费者仍缺四组跨轮回执。原冻结 ERROR-01 保留 4/5，修复模板按自己的提交记录双侧验收。[AUTH-01 实测](docs/maintenance/r5-angular19-request-authorization.md) · [AUTH-02 基线与重放](docs/maintenance/r5-angular19-auth-refresh.md) · [原冻结与修复验收](docs/maintenance/r5-angular19-user-dialog-lifecycle.md#error-01-模板修复候选)
 
@@ -65,7 +73,7 @@ R5 首轮维护审查已在 `4d051e8` 归档。存量 `net9.0` 应用迁往 `net
 
 主仓 `cebc3e38` 固定了 `v10.5.2` 的生产组合，R0 基线复验通过。三个新包、三个公开 PDB 和三项公开消费均已核验。公开发行规范已同步，R5 发行变更已归档。[R5 发行验收记录](docs/maintenance/r5-public-release.md) · [发行归档](openspec/changes/archive/2026-11-27-publish-r5-mapping-patch/) · [R0 工作流](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/45846709281)
 
-`v10.5.2` 已在 `0d42db5` 完成发行收尾。补丁后维护审查在 `800cdbe` 归档。12 月 1 日对固定模板两代 Web.Host 和 Migrator 四个入口的公告与反馈复核，未发现需要追加维护包补丁的依据。存量 `.NET 9` 部署继续按已验路径迁往 `.NET 10`。[本日检查与续查起点](docs/maintenance/r5-public-patch-review.md#0705-增量复核) · [审查归档](openspec/changes/archive/2026-11-27-review-r5-public-patch-baseline/)
+`v10.5.2` 已在 `0d42db5` 完成发行收尾。补丁后维护审查在 `800cdbe` 归档。12 月 1 日 07:05 对固定模板两代 Web.Host 和 Migrator 四个入口的公告与反馈复核，当时未发现需要追加维护包补丁的依据。存量 `.NET 9` 部署继续按已验路径迁往 `.NET 10`。[12 月 1 日早间复核](docs/maintenance/r5-public-patch-review.md#0705-增量复核) · [审查归档](openspec/changes/archive/2026-11-27-review-r5-public-patch-baseline/)
 
 固定 `net10.0` 模板在公开 R4 → R5 → R4 同库切换后，从同一租户查回两版各自创建的用户。验证范围为 macOS ARM64、.NET 和 ASP.NET Core `10.0.15`、SQL Server Developer `16.0.4236.2` 与冻结 Angular。[实测结果与写入边界](docs/maintenance/r5-automapper-template.md#公开-r4r5-同库回退实测) · [同库回退归档](openspec/changes/archive/2026-11-27-validate-r5-public-package-rollback/)
 

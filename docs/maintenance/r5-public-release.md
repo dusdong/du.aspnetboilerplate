@@ -156,7 +156,9 @@ GitHub Release `465909963` 于 2026-12-02 07:24:16 UTC 公开。附注 tag `v10.
 
 ## Webhook 10.5.4 公开发行与运行验收
 
-`v10.5.4` 于 2026-12-03 12:58:24（北京时间）公开，包含 #7221 的默认 Webhook 出站防护并沿用 #7223 的宿主视图保护。附注标签解引用至 `777277030de32d2de02d9d71642cc1b8c957fc31`，框架生产提交为 `4ee958b9`。同一 Release 在公开前移除十件暂存归档，公开后按标签匿名读回正文和唯一上传的校验附件。附件 SHA-256 为 `c681ada0785365c4efd445bfccb71e06316771241f0ceb508c2e6d6648683e68`。逐件比对两份源码主包、六份派生主包、五份沿用主包的签后内容，并按实际 DLL 调试身份取得两份同版符号归档对应的四份 PDB 和六份派生包使用的公开 PDB。[公开发行](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.5.4) · [公开校验附件](https://github.com/dusdong/du.aspnetboilerplate/releases/download/v10.5.4/R5-WEBHOOK-PACKAGE-CHECKSUMS.json) · [逐包签后证据](r5-webhook-public-evidence/README.md) · [发行任务 22/22](../../openspec/changes/archive/2026-12-03-publish-r5-webhook-outbound-release/tasks.md)
+`v10.5.4` 于 2026-12-03 12:58:24（北京时间）公开，包含 #7221 的默认 Webhook 出站防护并沿用 #7223 的宿主视图保护。附注标签对象为 `d8334a3b5edc218e45e0f7918c02ba7b0e680709`，解引用至发行提交 `777277030de32d2de02d9d71642cc1b8c957fc31`，框架生产提交为 `4ee958b9`。同一 Release 在公开前移除十件暂存归档，公开后按标签匿名读回正文和唯一上传的校验附件。附件为 77,898 字节，SHA-256 为 `c681ada0785365c4efd445bfccb71e06316771241f0ceb508c2e6d6648683e68`。逐件比对两份源码主包、六份派生主包、五份沿用主包的签后内容，并按实际 DLL 调试身份取得两份同版符号归档对应的四份 PDB 和六份派生包使用的公开 PDB。[公开发行](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.5.4) · [公开校验附件](https://github.com/dusdong/du.aspnetboilerplate/releases/download/v10.5.4/R5-WEBHOOK-PACKAGE-CHECKSUMS.json) · [逐包签后证据](r5-webhook-public-evidence/README.md) · [发行任务 22/22](../../openspec/changes/archive/2026-12-03-publish-r5-webhook-outbound-release/tasks.md)
+
+发行与样例采用的规范同步、归档及文档收尾随主仓 `main` 的 `57781671ab46c5610ecf0049b5230310763e4ab1` 交付。该提交的推送触发维护工具 Python 回归，作业实际检出该提交，CONF-01 49/49、全套 405/405，零失败、错误和跳过，退出 `0`。[主仓收尾提交](https://github.com/dusdong/du.aspnetboilerplate/commit/57781671ab46c5610ecf0049b5230310763e4ab1) · [收尾 CI](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47041683785/job/144031316082) · [收尾版订阅运行验收](https://github.com/dusdong/du.aspnetboilerplate/blob/57781671ab46c5610ecf0049b5230310763e4ab1/docs/maintenance/r5-public-install.md#订阅运行验收)
 
 | 公开消费路径 | 实际结果 |
 | --- | --- |
@@ -179,4 +181,4 @@ GitHub Release `465909963` 于 2026-12-02 07:24:16 UTC 公开。附注 tag `v10.
 
 回退采用上表同批实测回执并复核两份恢复介质。订阅配置、恢复点、按事件对账等原件留在维护方受控位置。定制发送器、代理与现场采用由相应应用和出口责任方实证。该轮实测覆盖隔离条件下的固定模板默认传输，生产部署、其他 Provider 与 Windows 和 Linux 扩展原生应用验证另行验收。[当前订阅运行验收](r5-public-install.md#订阅运行验收) · [定制传输与回退责任](r5-webhook-stable-handoff.md#定制客户端代理与内网订阅)
 
-Samples `84181428` 已完成独立公开源复跑，拦截原版和维护入口各通过十例，双库首迁分别通过 29 条与 1 条迁移，分库写入、新上下文读回及同库重跑通过。后续维护审查从 12 月 2 日登记的各来源检查点接续。[Samples 实测与复跑](../validation/samples.md#r5-webhook-1054-样例采用) · [样例采用任务 10/10](../../openspec/changes/archive/2026-12-03-adopt-r5-webhook-packages-in-samples/tasks.md) · [维护审查续查起点](r5-public-patch-review.md#责任与下轮续查)
+Samples `84181428` 已完成独立公开源复跑，拦截原版和维护入口各通过十例，双库首迁分别通过 29 条与 1 条迁移，分库写入、新上下文读回及同库重跑通过。后续 SimpleTaskSystem 的公开指南复跑与维护审查已随主仓 `9fd75f6` 归档。[Samples 实测与复跑](../validation/samples.md#r5-webhook-1054-样例采用) · [样例采用任务 10/10](../../openspec/changes/archive/2026-12-03-adopt-r5-webhook-packages-in-samples/tasks.md) · [维护审查续查起点](r5-public-patch-review.md#本批各来源的下轮检查点)

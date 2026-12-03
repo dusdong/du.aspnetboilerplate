@@ -2,7 +2,11 @@
 
 ## 当前阶段（2026-12-03）
 
-Webhook 出站防护（#7221）已随 `v10.5.4` 公开发行，两个维护样例已随 Samples `84181428` 交付。发行与样例采用均已同步规范并归档。下一轮依赖公告和消费者反馈审查从 12 月 2 日记录的各来源检查点接续。[公开发行](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.5.4) · [固定新库安装指南](https://github.com/dusdong/du.aspnetboilerplate/blob/cfb78d3f6dda8b209ad1f86193cfabb06c227a0f/docs/maintenance/r5-public-install.md#webhook-出站保护安装) · [发行和运行实测](r5-public-release.md#webhook-1054-公开发行与运行验收) · [已交付样例](../validation/samples.md#r5-webhook-1054-样例采用) · [下一轮工作计划](du-abp-maintenance-plan.md#下一轮-r5-工作计划)
+R0–R4 已完成，项目处于 R5 持续维护。#7223 已随 `v10.5.3` 公开发行。主仓 `bc7e92b` 修复公开符号核验并归档本版维护审查，该提交的三项 `main` 推送检查均通过。[主仓交付](https://github.com/dusdong/du.aspnetboilerplate/commit/bc7e92b847a760e86807d53ed284d199255b54e6) · [审查归档](../../openspec/changes/archive/2026-12-02-review-r5-app-view-public-baseline/tasks.md)
+
+Webhook 出站防护（#7221）已随 `v10.5.4` 公开发行，两个维护样例已随 Samples `84181428` 交付。发行与样例采用均已同步规范并归档。下一轮依赖公告和消费者反馈审查按 12 月 3 日的来源表分别接续。[公开发行](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.5.4) · [固定新库安装指南](https://github.com/dusdong/du.aspnetboilerplate/blob/cfb78d3f6dda8b209ad1f86193cfabb06c227a0f/docs/maintenance/r5-public-install.md#webhook-出站保护安装) · [发行和运行实测](r5-public-release.md#webhook-1054-公开发行与运行验收) · [已交付样例](../validation/samples.md#r5-webhook-1054-样例采用) · [下一轮工作计划](du-abp-maintenance-plan.md#下一轮-r5-工作计划) · [分来源检查点](r5-public-patch-review.md#本批各来源的下轮检查点)
+
+SimpleTaskSystem 随主仓 `dc6e32c` 接入公开 R5。在 macOS ARM64 和 SQL Server 2022 上，同一冻结 Angular 19 在 .NET 10 后端读回原版任务并创建新任务，随后从升级前备份恢复独立库，经 .NET 8 后端读回原任务。恢复点后的写入保留在升级库，回切时需另行对账。主仓 `9fd75f6` 已接入独立复跑验证过的修订指南。[样例迁移与恢复验收](../validation/samples.md#simpletasksystem-r5-公开包采用) · [公开指南复跑](../validation/samples.md#simpletasksystem-公开指南独立复跑)
 
 TENANT-01 和 LANG-01 均已在 GitHub `main` 交付。LANG-01 实现提交为 `bc55f69`，R0 CI 回执收录于 `92d1c9e`。BOOT-01、TENANT-01 和 LANG-01 的 Python 回归已接入独立 R5 检查，规范已同步，八项任务已归档。该变更随 `ca5da8d` 收尾。公告和反馈按已有水位并行续查。 [正式实测及交付回执](r5-angular19-anonymous-bootstrap.md#lang-01-匿名宿主语言切换) · [R5 CI 回执](r5-angular19-anonymous-bootstrap.md#主仓-r5-匿名判定回归) · [下一轮工作计划](du-abp-maintenance-plan.md#下一轮-r5-工作计划)
 
@@ -383,9 +387,9 @@ R4 的交接基线是已公开的 `v10.5.1`。macOS ARM64、SQL Server Developer
 
 2026-11-27，收尾提交 `75ca30d` 已交付至 GitHub `main`。该提交下五项任务全部归档，稳定规范新增三个场景，活动变更为零。Python 回归 56/56，稳定规范 15/15，归档检查 22/22。归档后的 CLI 探针读到五份规划制品。同库业务结论来自此前 22/22 阶段的正式实跑。GitHub Actions 为此提交通过了 R0 基线复验。[收尾提交](https://github.com/dusdong/du.aspnetboilerplate/commit/75ca30d93ebe3855c03d85f5020d202f4e1371f9) · [R0 运行](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/45947407474) · [同库实跑与清理边界](r5-automapper-template.md#公开-r4r5-同库回退实测)
 
-**公告续查按来源变化启动。** 12 月 1 日早间检查记录了 AutoMapper 上游的文档与测试变更。18:16 的复核更新了三仓六分支、包公告、服务公告及消费者反馈的接续水位。四项待核实或暂缓的兼容问题仍按已登记触发条件复查。[07:05 记录](r5-public-patch-review.md#0705-增量复核) · [18:16 水位与接续](r5-public-patch-review.md#1816-增量复核) · [原兼容事项](r5-public-patch-review.md#三仓六分支与上轮未决项)
+**公告与反馈按 12 月 3 日的来源表续查。** 上游沿三仓六分支终点接续，包公告、Microsoft 服务公告、主仓 Issues 和评论各沿其检查点接续。待核实或暂缓的兼容事项按当轮登记的条件复查。[分来源检查点](r5-public-patch-review.md#本批各来源的下轮检查点) · [样例与模板逐入口处置](r5-public-patch-review.md#2026-12-03-simpletasksystem-消费与维护复核) · [12 月 1 日 18:16 历史复核](r5-public-patch-review.md#1816-增量复核)
 
-CVE-2026-56158 等待 MSRC、CVRF 或 CVE Program 提供现代 .NET 的产品、组件、版本和 RID 范围，再对照四入口实际加载资产。若指向独立包，再按包图判断维护包责任。Windows .NET Framework 的文档更正单独保留。[CVE 范围记录](r5-public-patch-review.md#共享运行时与-cve-2026-56158) · [18:16 单项续查回执](r5-public-patch-review.md#1816-增量复核)
+CVE-2026-56158 的部署适用性沿 `2026-11-30T23:05:28Z` 的独立服务参考续查。取得现代 .NET 的官方组件、版本和 RID 范围后，再对照样例与模板各入口实际加载的资产。若指向独立包，再按包图判断维护包责任。Windows .NET Framework 的文档更正单独保留。[12 月 3 日部署范围记录](r5-public-patch-review.md#运行环境与部署待核实项)
 
 #### 消费者指南的独立验收
 

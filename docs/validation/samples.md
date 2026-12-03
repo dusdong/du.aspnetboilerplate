@@ -1,10 +1,12 @@
 # ASP.NET Boilerplate Samples：Fork 取舍与兼容验收样例规划
 
-## 当前状态（2026-12-01）
+<a id="当前状态2026-12-01"></a>
+
+## 样例维护范围
 
 主仓已接入由本项目维护的 Samples fork。上游参考基线为 `e53d60895d354eb066c39d73c9e38c0c133fc69b`。按选定场景维护消费者，可以在对应样例中修正接入、按需升级依赖，并使用样例现有业务入口验证兼容性。[子模块地址](../../.gitmodules) · [R0 样例参考和状态](../maintenance/release-baseline.json)
 
-`SimpleTaskSystem` 是本轮 Angular 19 消费样例，固定 `Angular 19.2.1`、`abp-ng2-module 12.1.0` 与 `abp-web-resources 6.1.0`。运行入口、实际任务业务验收和认证边界见样例说明。[SimpleTaskSystem](../../aspnetboilerplate-samples/SimpleTaskSystem/README.md#angular-19-维护入口)
+`SimpleTaskSystem` 是本轮 Angular 19 消费样例，固定 `Angular 19.2.1`、`abp-ng2-module 12.1.0` 与 `abp-web-resources 6.1.0`。同一前端已分别连接原版 .NET 8 和公开 R5 的 .NET 10 后端，验证任务接续与备份恢复。[迁移验收](#simpletasksystem-r5-公开包采用) · [样例说明](../../aspnetboilerplate-samples/SimpleTaskSystem/README.md#angular-19-维护入口)
 
 `MultipleDbContextEfCoreDemo` 已用 R5 公开包完成 SQL Server 双库实测。Person 和 Course 分别由正常仓储提交至 Default 和 Second，迁移、种子及业务记录在同库重跑后保持一致。Samples 已推送双库验证入口，8 项 OpenSpec 任务已归档。[双库实测与复跑](#45-r5-公开包双库实测) · [双库交付与复核](#双库交付与复核) · [稳定规范](../../openspec/specs/core-package-consumption/spec.md#requirement-r5-多-dbcontext-样例使用可追溯的公开包) · [归档任务](../../openspec/changes/archive/2026-12-01-validate-r5-sample-multiple-dbcontext/tasks.md)
 
@@ -14,9 +16,11 @@
 
 ## SimpleTaskSystem R5 公开包采用
 
-2026-12-03，Samples `master` 交付 `2e7a9f6cf84373cf25002a84e83f9528448f08c7`。从 `.gitmodules` 登记的 GitHub 仓库独立获取该提交，逐文件核对 `SimpleTaskSystem` 目录树 `5d7343d3a46a1442d24101bb77ab971a914dfefd`。主仓本轮交付将以 gitlink 固定该提交。11 项任务已归档，4 条要求和 8 个场景已同步到稳定规范。[Samples 交付提交](https://github.com/dusdong/aspnetboilerplate-samples/commit/2e7a9f6cf84373cf25002a84e83f9528448f08c7) · [子模块来源](../../.gitmodules) · [归档任务](../../openspec/changes/archive/2026-12-03-adopt-r5-public-packages-in-simpletasksystem/tasks.md) · [稳定规范](../../openspec/specs/template-maintenance-package-consumption/spec.md#requirement-simpletasksystem-可复跑原版任务与依赖基线)
+2026-12-03，Samples `master` 交付 `2e7a9f6cf84373cf25002a84e83f9528448f08c7`。通过 HTTPS 独立抓取超时后，改用 SSH 从 `.gitmodules` 登记的同一 GitHub 仓库取得该提交，逐文件核对 `SimpleTaskSystem` 目录树 `5d7343d3a46a1442d24101bb77ab971a914dfefd`。主仓 `dc6e32c` 的 `aspnetboilerplate-samples` gitlink 已固定上述提交。归档任务 11/11，增量规范的 4 条要求、8 个场景与稳定规范新增正文逐字一致。[主仓交付提交](https://github.com/dusdong/du.aspnetboilerplate/commit/dc6e32c6464a482dc12db155a5487b60ef14c647) · [Samples 交付提交](https://github.com/dusdong/aspnetboilerplate-samples/commit/2e7a9f6cf84373cf25002a84e83f9528448f08c7) · [子模块来源](../../.gitmodules) · [归档任务](../../openspec/changes/archive/2026-12-03-adopt-r5-public-packages-in-simpletasksystem/tasks.md) · [稳定规范](../../openspec/specs/template-maintenance-package-consumption/spec.md#requirement-simpletasksystem-可复跑原版任务与依赖基线)
 
 保留原版 .NET 8、ABP `9.1.0` 和冻结 Angular 19 的复跑入口。公开 `v10.5.4` 的 `net10.0` Host 与 Migrator 已完成本机实测，覆盖独立空库、原版同库接续、默认登录、可选 Identity 自然到期及从原版备份独立恢复。从登记远端检出上述提交，按样例说明复跑两入口和对应业务场景。[固定版复跑](https://github.com/dusdong/aspnetboilerplate-samples/blob/2e7a9f6cf84373cf25002a84e83f9528448f08c7/SimpleTaskSystem/README.md#r5-公开包入口) · [归档提案](../../openspec/changes/archive/2026-12-03-adopt-r5-public-packages-in-simpletasksystem/proposal.md) · [归档设计](../../openspec/changes/archive/2026-12-03-adopt-r5-public-packages-in-simpletasksystem/design.md) · [公开签后包证据](../maintenance/r5-webhook-public-evidence/README.md)
+
+归档后 OpenSpec 全仓严格校验通过 17/17，历史归档严格校验通过 60/60。GitHub Actions 实际检出主仓 `dc6e32c`，维护工具 Python 回归的 CONF-01 定向 49/49、全套 405/405 均通过，失败、错误、跳过均为零。Host、Migrator、浏览器与 SQL Server 的业务实测见下文。[交付 CI 作业日志](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47092140664/job/144203578154)
 
 ### 工作包 A 原版实测
 
@@ -32,7 +36,7 @@
 
 2026-12-03，主仓 `95cc272f` 与 Samples 基线 `84181428` 上的本地候选，在 macOS ARM64 用 SDK `10.0.404`、.NET/ASP.NET Core `10.0.15`、SQL Server 2022 Developer `16.0.4236.2`、Chrome for Testing `158.0.8127.88` 实测。两个入口各自在隔离源码和空缓存仅从 nuget.org 还原，Release 均退出 0。Host 和 Migrator 分别解析 94/66 个包，其中 13/10 个 Du 包与签后归档和成员一致；业务分别实际加载 50/25 个 Release DLL。Host 的集合映射引擎出现在产物中，受测任务路径未触发其加载。Migrator 的映射资产未实载，包图无 Web、SignalR 和 JwtBearer。[样例复跑说明](../../aspnetboilerplate-samples/SimpleTaskSystem/README.md#r5-公开包入口)
 
-B 初版差异 SHA-256 为 `8b57c15886b4d38d82574872d6d6a550b3375b5384848dbd502ffd4a5cd6ea75`。复修将 R5 EF Core SQL Server、Design、Tools 和 JwtBearer 收紧为 `[10.0.15]`，复修时的差异 SHA-256 为 `0c347f75a6e58dd3196c887fac4df1c132dd88e423483d6d0cc9b67c0911ff4e`。两入口重新冷还原与构建通过，包闭包、所选成员、运行配置及所有原实载 DLL 按 SHA-256 一致。最终文档核对只更新 Samples README。业务回执沿用同字节产物的实际运行，复修和收口均未向原库追加写入。
+B 初版差异 SHA-256 为 `8b57c15886b4d38d82574872d6d6a550b3375b5384848dbd502ffd4a5cd6ea75`。复修将 R5 EF Core SQL Server、Design、Tools 和 JwtBearer 收紧为 `[10.0.15]`，复修时的差异 SHA-256 为 `0c347f75a6e58dd3196c887fac4df1c132dd88e423483d6d0cc9b67c0911ff4e`。两入口重新冷还原与构建通过，包闭包、所选成员、运行配置及所有原实载 DLL 按 SHA-256 一致。收口仅更新 Samples README。交付提交相对其父提交的十份文件差异，与采用变更工作包 C 封存的最终候选补丁逐文件一致。业务回执沿用同字节产物的实际运行，复修和收口均未向原库追加写入。
 
 | 场景 | 已验证结果 |
 | --- | --- |
@@ -43,11 +47,11 @@ B 初版差异 SHA-256 为 `8b57c15886b4d38d82574872d6d6a550b3375b5384848dbd502f
 
 收口复跑中，当前候选默认 `net8.0` Tests 通过 9 项。冻结 Angular 使用 A 的已核对缓存副本离线还原，production 构建和 Karma 14 项通过，两份脚本与已验收字节一致。收口的空缓存网络尝试在下载阶段结束，A 的同一冻结锁此前已完整冷还原。旧 Web.Tests 因缺少 MVC 项目在构建阶段失败，未执行用例。公开 R5 的两个 TestBase 包缺少对应版本，R5 测试套件未执行。主仓样例证据工具 5 项和维护工具全套 405 项通过。
 
-本机原始回执位于 `.git/adopt-r5-public-packages-in-simpletasksystem/package-b/`，精确版本复修记录位于其 `exact-versions/`。同级 `package-c/` 的 `handoff.md`、`SHA256SUMS` 和 `evidence/` 提供独立对账、当前回归、候选差异与 SQL 资源终态。历史 Identity 验收沿用其原输入和回执。
+本机原始回执位于 `.git/adopt-r5-public-packages-in-simpletasksystem/package-b/`，精确版本复修记录位于其 `exact-versions/`。同级 `package-c/` 的 `handoff.md`、`SHA256SUMS` 和 `evidence/` 提供候选产物对账、回归与 SQL 资源终态。交付复核时逐份重算 A、B、精确版本复修和 C 的清单，分别匹配 129、101、31、68 项。C 清单的 SHA-256 为 `b5ea95d43add746fb4c3b49736011105f497ed4e60254e260970f1a7a42b3709`。专用 SQL Server 容器已停止，验收机保有升级前备份，离线重算的摘要与 A 记录一致。
 
 ## SimpleTaskSystem 公开指南独立复跑
 
-2026-12-03，从登记的 GitHub 仓库干净克隆主仓 `dc6e32c6464a482dc12db155a5487b60ef14c647` 和 Samples `2e7a9f6cf84373cf25002a84e83f9528448f08c7`，用 `git ls-tree` 核对实际 gitlink。固定版 README 首跑发现 SDK 选择与隔离端口两处缺口。修订版在相同交付源码上从各自可重建的前置状态复验通过，完成原版写入、R5 同库接续及原版独立恢复。修订指南已随 Samples `master` 的 `d501429f0552440ffd12f50c6fb3a4db77097119` 交付。从登记远端独立取得该提交，确认 README 与 A 复验使用的修订指南逐字一致。[固定版首跑指南](https://github.com/dusdong/aspnetboilerplate-samples/blob/2e7a9f6cf84373cf25002a84e83f9528448f08c7/SimpleTaskSystem/README.md#r5-公开包入口) · [已交付修订指南](https://github.com/dusdong/aspnetboilerplate-samples/blob/d501429f0552440ffd12f50c6fb3a4db77097119/SimpleTaskSystem/README.md#r5-公开包入口) · [归档复跑设计](../../openspec/changes/archive/2026-12-03-verify-r5-simpletasksystem-consumer-and-maintenance-review/design.md#a-用消费者能取得的输入从头建立恢复点)
+2026-12-03，从登记的 GitHub 仓库干净克隆主仓 `dc6e32c6464a482dc12db155a5487b60ef14c647` 和 Samples `2e7a9f6cf84373cf25002a84e83f9528448f08c7`，用 `git ls-tree` 核对实际 gitlink。固定版 README 首跑发现 SDK 选择与隔离端口两处缺口。修订版在相同交付源码上从各自可重建的前置状态复验通过，完成原版写入、R5 同库接续及原版独立恢复。修订指南已随 Samples `master` 的 `d501429f0552440ffd12f50c6fb3a4db77097119` 交付。主仓 `9fd75f6` 的 gitlink 已指向该提交。从登记远端独立取得的 README 与 A 复验使用的修订指南逐字一致。[主仓交付提交](https://github.com/dusdong/du.aspnetboilerplate/commit/9fd75f650af3fa77285f665062d66263c87304bc) · [固定版首跑指南](https://github.com/dusdong/aspnetboilerplate-samples/blob/2e7a9f6cf84373cf25002a84e83f9528448f08c7/SimpleTaskSystem/README.md#r5-公开包入口) · [已交付修订指南](https://github.com/dusdong/aspnetboilerplate-samples/blob/d501429f0552440ffd12f50c6fb3a4db77097119/SimpleTaskSystem/README.md#r5-公开包入口) · [归档复跑设计](../../openspec/changes/archive/2026-12-03-verify-r5-simpletasksystem-consumer-and-maintenance-review/design.md#a-用消费者能取得的输入从头建立恢复点)
 
 | 步骤 | 固定版首跑 | 修订版复验 |
 | --- | --- | --- |
@@ -79,7 +83,7 @@ B 初版差异 SHA-256 为 `8b57c15886b4d38d82574872d6d6a550b3375b5384848dbd502f
 
 公开克隆可依据两个指南的差异和上述场景自备专用库与介质。验收机脱敏原件位于 `.git/verify-r5-simpletasksystem-consumer-and-maintenance-review/a/`。固定版／修订版指南 SHA-256 分别为 `6906c396824f55f01c474e4a99e01680f7b9ef732651cf4fceebc07cb6ce8837`、`0440811081007444fe2665cf6f0cbba7e02aa66bfff8bd6905edf21e303c565f`。在该目录执行 `shasum -a 256 -c receipt-manifest.sha256`；清单摘要为 `6f7de47e8156166f1651faeb10f9d2a7a9329192d9c91ab587a5eddaff403170`。四入口命令、退出与产物见 `logs/` 和 `evidence/`；页面、HTTP 和 SQL 汇总 `evidence/end-to-end-reconciliation.json` 的摘要为 `6396638334f413aaf8b367ae3df561d28cf36eb3e22cb1567853476ce1526533`。静态资产清单及资源终态分别见 `evidence/angular-production.sha256` 和 `evidence/resource-final-state.txt`。
 
-本次独立复跑的实测范围为上述三条路径。原版 Tests 9/9、冻结 Angular Karma 14/14、可选 Identity 自然到期续期和 R5 空库新装仍使用各自的历史证据；旧 Web.Tests 的 Web.Mvc 缺口与公开 R5 TestBase 缺版本也保留原记录。主仓 `dc6e32c` 的历史 CI 覆盖 CONF-01 49/49 和维护工具 Python 405/405，含五项样例离线核验器用例，失败、错误、跳过均为零。四入口还原、浏览器业务与 SQL 恢复由本地独立复跑提供证据。[原交付验收](#simpletasksystem-r5-公开包采用) · [历史 CI 作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47092140664/job/144203578154) · [样例两入口审查](../maintenance/r5-public-patch-review.md#2026-12-03-simpletasksystem-消费与维护复核)
+本次独立复跑的实测范围为上述三条路径。原版 Tests 9/9、冻结 Angular Karma 14/14、可选 Identity 自然到期续期和 R5 空库新装仍使用各自的历史证据；旧 Web.Tests 的 Web.Mvc 缺口与公开 R5 TestBase 缺版本也保留原记录。本轮交付 CI 检出 `9fd75f6`，CONF-01 定向 49/49、维护工具 Python 全套 405/405，失败、错误、跳过均为零。四入口还原、浏览器业务与 SQL 恢复由本地独立复跑提供证据。[原交付验收](#simpletasksystem-r5-公开包采用) · [本轮交付 CI](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47106062715/job/144252089569) · [样例两入口审查](../maintenance/r5-public-patch-review.md#2026-12-03-simpletasksystem-消费与维护复核)
 
 ## SimpleTaskSystem Identity 会话续期实测
 
@@ -203,7 +207,7 @@ python3 -E -S -B eng/r5_sample_auth_refresh_evidence.py --side pair \
 
 2026-12-01，主仓 `main` 交付 `cc13eb837c9d2bf313d782634b3882e338b55c51`，其 `aspnetboilerplate-samples` gitlink 固定 Samples `master` 的交付提交 `5598ef6f36f9caea3293a8d1bca844341e831f30`。该提交的 `InterceptionDemo` 目录树为 `42f861af8e340321158b589f787d58f2f16f1620`，包含现场最终候选的三个修改和四个新增文件。复核从远端另行克隆并检出该提交，在 macOS ARM64 上用 SDK `10.0.404` 从空缓存分别启动两组 Bash 复跑。[主仓交付提交](https://github.com/dusdong/du.aspnetboilerplate/commit/cc13eb837c9d2bf313d782634b3882e338b55c51) · [Samples 交付提交](https://github.com/dusdong/aspnetboilerplate-samples/commit/5598ef6f36f9caea3293a8d1bca844341e831f30) · [复跑命令](#复跑命令与原件位置)
 
-主仓推送触发的维护工具 Python 回归核对了同一主仓提交，CONF-01 通过 49/49，全套通过 396/396，均为零失败、零错误、零跳过，总退出码为 `0`。Samples 本次推送未触发工作流。[主仓交付 CI](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46607054418)
+首发提交 `cc13eb83` 的推送触发维护工具 Python 回归。CONF-01 通过 49/49，全套通过 396/396，均为零失败、零错误、零跳过，总退出码为 `0`。Samples 首发推送未触发工作流。[主仓首发 CI](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46607054418)
 
 | 干净副本复跑 | 实际 .NET 与 ASP.NET Core | 还原 / Release 构建 / 运行 | 调用场景 |
 | --- | --- | --- | --- |
@@ -216,9 +220,22 @@ python3 -E -S -B eng/r5_sample_auth_refresh_evidence.py --side pair \
 
 2026-12-01，先在 macOS ARM64 上采集计数修复候选的回执。输入为 Samples `5598ef6f` 加当时的工作树差异，`InterceptionProbe/Program.cs` 的 SHA-256 为 `5bc0e2b72ea8920442298e3ad130a456acf37982af965b49ab3da20fea17dd3a`。候选与后续交付版复跑使用相同的 SDK、空缓存策略和共享运行时版本。原版 ABP `9.0.0` 和公开 R5 `v10.5.2` 各有十条 `PASS`，逐项匹配冻结提交中的十个标识。两侧 `summary` 均为执行 10、通过 10、失败 0，还原、构建、探针均退出 `0`。
 
-修复随 Samples `master` 的 `3cf1c6be8ae88ec2afa657d8d629b0aede7f1a7f` 交付。从远端另行克隆并检出该提交，复跑前核对输入摘要与候选一致。按交付版 README 的双宿主说明，两侧独立从空缓存经 nuget.org 还原，用 SDK `10.0.404` 作 Release 构建。原版实际使用 .NET 与 ASP.NET Core `8.0.30`，R5 使用 `10.0.15`。两侧均按冻结版的十个标识核对原始 `case`，每项恰有一条 `PASS`，实际汇总均为执行 10、通过 10、失败 0，Bash 均退出 `0`。复跑前后检出目录均干净，临时副本与两套缓存已回收。[计数修复提交](https://github.com/dusdong/aspnetboilerplate-samples/commit/3cf1c6be8ae88ec2afa657d8d629b0aede7f1a7f) · [复跑命令](#复跑命令与原件位置)
+主仓 `main` 提交 `153d1a26b81a25a899ff2468009ba63f7a19cbce` 将 `aspnetboilerplate-samples` gitlink 固定到 Samples `master` 的计数修复提交 `3cf1c6be8ae88ec2afa657d8d629b0aede7f1a7f`。本次主仓 push CI 检出了该主仓提交，CONF-01 49/49、维护工具 Python 全套 396/396，均为零失败、零错误、零跳过，总退出码 `0`。Samples 本次推送未触发工作流。[主仓计数修复交付](https://github.com/dusdong/du.aspnetboilerplate/commit/153d1a26b81a25a899ff2468009ba63f7a19cbce) · [Samples 计数修复提交](https://github.com/dusdong/aspnetboilerplate-samples/commit/3cf1c6be8ae88ec2afa657d8d629b0aede7f1a7f) · [计数修复交付 CI](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/46618010813)
 
-验收机证据目录为 `.git/r5-sample-interception/count-exit-20261201/`。候选正常实包回执位于 `normal.FxUDevWy/original/` 和 `normal.FxUDevWy/r5/`。四个受控反例位于 `controlled.x4xxqudj/`，各有输入补丁、逐调用原文 `runtime.log` 和进程回执 `exits.tsv`。在证据目录执行 `bash run-normal.bash` 或 `python3 run-counterexamples.py`，可使用已检出的修复版分别重现正常路径与受控反例。候选首次离线对账读取 Bash 命令转义时遇到编码错误，原始错误已保留。修正读取方式后，同批回执重新核对通过。交付版干净复跑位于 `delivery/clean-replay/`，含 `commands.tsv`、`exit-codes.tsv`、`checkout-head.log`、`input.sha256`、两侧原始日志、`cases.tsv`、`summaries.tsv` 及 `cleanup.tsv`。[五种实测结果](../maintenance/du-abp-maintenance-plan.md#84-samples)
+从远端另行克隆并检出计数修复提交，复跑前核对 README、探针项目及两个源码文件的四份摘要与候选一致。按交付版 README 的双宿主说明，两侧独立从空缓存经 nuget.org 还原，用 SDK `10.0.404` 作 Release 构建。原版实际使用 .NET 与 ASP.NET Core `8.0.30`，R5 使用 `10.0.15`。两侧均按冻结版的十个标识核对原始 `case`，每项恰有一条 `PASS`，实际汇总均为执行 10、通过 10、失败 0，Bash 均退出 `0`。复跑前后检出目录均干净，临时副本与两套缓存已回收。普通克隆按 Samples README 复跑这两组正常实包。[公开复跑命令](#复跑命令与原件位置)
+
+验收机本地证据目录为 `.git/r5-sample-interception/count-exit-20261201/`。候选的两组正常实包位于 `normal.FxUDevWy/original/` 和 `normal.FxUDevWy/r5/`。候选的四个受控反例均运行于原版组合，原件位于 `controlled.x4xxqudj/`，各有输入补丁、逐调用原文 `runtime.log` 和进程回执 `exits.tsv`。采集器 `run-normal.bash`、`run-counterexamples.py`、离线核验器 `verify-receipts.py` 及上述原件都在验收机本地。交付版两组正常实包另存于 `delivery/clean-replay/`，含 `commands.tsv`、`exit-codes.tsv`、`checkout-head.log`、`input.sha256`、两侧原始日志、`cases.tsv`、`summaries.tsv` 及 `cleanup.tsv`。计数修复交付的 CI 日志节选见 `delivery/maintenance-ci.log`。[五种实测结果](../maintenance/du-abp-maintenance-plan.md#84-samples)
+
+重新采集时，在验收机的证据目录使用已检出的修复版 Samples。执行 `bash run-normal.bash` 重新运行两组正常实包，执行 `python3 run-counterexamples.py` 重新运行四个受控反例。两条命令各自生成新回执。
+
+离线复核既有回执时，在验收机的主仓根目录执行以下命令。使用 Python 3.10 或更新版本，并保留原证据目录布局及已检出的修复版 Samples。
+
+```sh
+cd .git/r5-sample-interception/count-exit-20261201 &&
+  python3 -B verify-receipts.py normal.FxUDevWy controlled.x4xxqudj
+```
+
+该命令逐项核对六个候选进程的标识、计数、覆盖诊断和退出码。留存回执中该命令退出 `0`，输出见 `delivery/receipts-replay.tsv`。首次离线对账读取 Bash 命令转义时遇到编码错误，原始错误已保留。修正读取方式后，同批回执重新核对通过。
 
 ### 包与程序集证据
 

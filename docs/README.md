@@ -12,6 +12,7 @@
 | 安装 Webhook 出站保护 `10.5.4`，核对签后包、存量升级和回退 | [固定公开安装指南](https://github.com/dusdong/du.aspnetboilerplate/blob/cfb78d3f6dda8b209ad1f86193cfabb06c227a0f/docs/maintenance/r5-public-install.md#webhook-出站保护安装) · [签后包与符号校验](https://github.com/dusdong/du.aspnetboilerplate/blob/cfb78d3f6dda8b209ad1f86193cfabb06c227a0f/docs/maintenance/r5-webhook-public-evidence/README.md) |
 | 查阅 Webhook `v10.5.4` 发行、受保护回退和订阅验收 | [公开发行](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.5.4) · [发行及隔离运行实测](maintenance/r5-public-release.md#webhook-1054-公开发行与运行验收) · [订阅运行验收](maintenance/r5-public-install.md#订阅运行验收) · [发行归档](../openspec/changes/archive/2026-12-03-publish-r5-webhook-outbound-release/tasks.md) |
 | 复验已交付的两个 Webhook `10.5.4` 维护样例 | [Samples 交付与复跑](validation/samples.md#r5-webhook-1054-样例采用) · [样例归档](../openspec/changes/archive/2026-12-03-adopt-r5-webhook-packages-in-samples/tasks.md) |
+| 将 SimpleTaskSystem 原版任务迁到公开 R5，从升级前备份恢复 | [交付与验收](validation/samples.md#simpletasksystem-r5-公开包采用) · [初次采用的固定复跑步骤](https://github.com/dusdong/aspnetboilerplate-samples/blob/2e7a9f6cf84373cf25002a84e83f9528448f08c7/SimpleTaskSystem/README.md#r5-公开包入口) |
 | 复跑 SimpleTaskSystem 公开指南并核对本轮 R5 维护审查 | [已交付修订指南](https://github.com/dusdong/aspnetboilerplate-samples/blob/d501429f0552440ffd12f50c6fb3a4db77097119/SimpleTaskSystem/README.md#r5-公开包入口) · [独立复跑实测](validation/samples.md#simpletasksystem-公开指南独立复跑) · [逐入口维护审查](maintenance/r5-public-patch-review.md#2026-12-03-simpletasksystem-消费与维护复核) · [OpenSpec 归档任务](../openspec/changes/archive/2026-12-03-verify-r5-simpletasksystem-consumer-and-maintenance-review/tasks.md) |
 | 复核 `Du.Abp.AspNetCore 10.5.2` 的冻结原件和带宿主保护的两条历史回退 | [正式候选消费验收](maintenance/r5-app-view-protection.md#正式候选的本地消费验收) · [离线核验与现场重跑](maintenance/r5-app-view-protection.md#正式候选的验收机回执) |
 | 复核 R5 应用视图保护的历史预发行候选与源码交付 | [源码交付与 CI](maintenance/r5-app-view-protection.md#源码交付与-ci) · [历史候选原件与复跑](maintenance/r5-app-view-protection.md#验收机原件与复跑) |
@@ -87,7 +88,7 @@
 | `aspnetboilerplate` | 框架、Module Zero、AutoMapper 适配器和经典 Web Resources 源码 |
 | `abp-ng2-module` | 经典 ABP 的 Angular 适配层 |
 | `module-zero-core-template` | 免费启动模板与完整应用集成验收 |
-| `aspnetboilerplate-samples` | 上游示例参考与精选消费者维护及专项验收，见 [Samples 维护范围](validation/samples.md#当前状态2026-12-01) |
+| `aspnetboilerplate-samples` | 上游示例参考与精选消费者维护及专项验收，见 [Samples 维护范围](validation/samples.md#样例维护范围) |
 | `AutoMapper` | 映射引擎兼容维护 |
 | `AutoMapper.Collection` | 集合映射扩展及其依赖闭包 |
 
@@ -137,7 +138,7 @@ git submodule status
 
 2026-12-03，R5 Webhook 稳定候选 `10.5.4` 的六个工作包已完成 17/17 项，达到本地待发状态。四份稳定规范已同步，制备变更已归档。[归档提案](../openspec/changes/archive/2026-12-03-prepare-r5-webhook-outbound-release/proposal.md) · [归档任务](../openspec/changes/archive/2026-12-03-prepare-r5-webhook-outbound-release/tasks.md)
 
-`v10.5.4` 已正式公开，发行 22/22 与 Samples 采用 10/10 均已归档。12 月 3 日的增量审查完成固定四入口核对，维护包决定为无需补丁。CVE-2026-56158 的部署适用性继续沿单项检查点复查。[审查决定](maintenance/r5-public-patch-review.md#2026-12-03-公开-webhook-保护版审查) · [各来源下轮检查点](maintenance/r5-public-patch-review.md#上游公告和反馈的覆盖与下轮检查点) · [增量审查归档任务](../openspec/changes/archive/2026-12-03-review-r5-webhook-public-baseline/tasks.md) · [公开发行](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.5.4) · [发行归档](../openspec/changes/archive/2026-12-03-publish-r5-webhook-outbound-release/tasks.md) · [样例归档](../openspec/changes/archive/2026-12-03-adopt-r5-webhook-packages-in-samples/tasks.md)
+`v10.5.4` 已正式公开，发行 22/22、拦截与双库样例采用 10/10、SimpleTaskSystem 采用 11/11 均已归档。后续公开指南复跑与维护审查也已归档，11/11 项完成。本次核对覆盖样例两入口和固定模板四入口，结论为沿用现有维护包。CVE-2026-56158 的部署适用性继续沿单项检查点复查。[六入口审查决定](maintenance/r5-public-patch-review.md#2026-12-03-simpletasksystem-消费与维护复核) · [各来源下轮检查点](maintenance/r5-public-patch-review.md#本批各来源的下轮检查点) · [SimpleTaskSystem 采用归档](../openspec/changes/archive/2026-12-03-adopt-r5-public-packages-in-simpletasksystem/tasks.md) · [公开指南复跑归档](../openspec/changes/archive/2026-12-03-verify-r5-simpletasksystem-consumer-and-maintenance-review/tasks.md) · [此前模板审查归档](../openspec/changes/archive/2026-12-03-review-r5-webhook-public-baseline/tasks.md) · [公开发行](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.5.4) · [发行归档](../openspec/changes/archive/2026-12-03-publish-r5-webhook-outbound-release/tasks.md) · [样例归档](../openspec/changes/archive/2026-12-03-adopt-r5-webhook-packages-in-samples/tasks.md)
 
 - 新能力、重大行为变化或跨子模块架构调整，先核对 `openspec/specs/` 和 `openspec/changes/`。可用 `openspec-cn list --specs` 和 `openspec-cn list` 查看。
 - 用 `openspec-cn new change <name>` 创建变更，在 `openspec/changes/<name>/` 中完成提案、增量规范、设计和任务清单。
