@@ -4,6 +4,8 @@
 
 ## 公开发行
 
+nuget.org 已提供 Webhook 出站防护批次 `10.5.4`。该批次修复默认发送路径并沿用旧 AngularJS 应用视图保护。本批 GitHub Release 仍待公开。[固定新库安装指南](https://github.com/dusdong/du.aspnetboilerplate/blob/16dc99ebf70e98b2c42f54d8e18adb438eef27a7/docs/maintenance/r5-public-install.md#webhook-出站保护安装) · [签后包与符号校验](https://github.com/dusdong/du.aspnetboilerplate/blob/16dc99ebf70e98b2c42f54d8e18adb438eef27a7/docs/maintenance/r5-webhook-public-evidence/README.md)
+
 当前公开版 `v10.5.3` 发布 [Du.Abp.AspNetCore 10.5.2](https://www.nuget.org/packages/Du.Abp.AspNetCore/10.5.2)，默认关闭旧 AngularJS 应用视图加载，显式启用时限制在配置目录内。其余十二个维护包沿用映射补丁组合。公开源实测覆盖 `net10.0` 新装、`net9.0 → net10.0` 同库接续及独立消费者新装。[发行说明](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.5.3) · [新库安装指南](docs/maintenance/r5-public-install.md#应用视图保护单包安装) · [包与符号校验清单](https://github.com/dusdong/du.aspnetboilerplate/releases/download/v10.5.3/R5-APP-VIEW-PACKAGE-CHECKSUMS.json)
 
 本版沿用的 `Du.Abp 10.5.1` 和新发的 `Du.Abp.AspNetCore 10.5.2` 尚缺 #7221 的 Webhook 出站防护。实际部署影响取决于是否使用 Webhook、谁可创建或修改订阅，以及部署的出站策略。使用方可先核对这些条件，按业务将出站目的地限制在受信任范围。[12 月 2 日审查](docs/maintenance/r5-public-patch-review.md#2026-12-02-公开应用视图保护版审查) · [部署与应用侧行动](docs/maintenance/r5-public-patch-review.md#责任与下轮续查)
@@ -31,7 +33,7 @@ git submodule update --init --recursive
 
 ## 当前阶段
 
-Webhook 出站防护（#7221）的稳定候选 `10.5.4` 已完成六个工作包，状态为本地待发。四份稳定规范已同步，制备变更已归档。公开发行按独立授权推进。[稳定候选交接](docs/maintenance/r5-webhook-stable-handoff.md) · [制备归档](openspec/changes/archive/2026-12-03-prepare-r5-webhook-outbound-release/tasks.md) · [历史预发实测](docs/maintenance/r5-webhook-outbound-protection.md#2026-12-02-批次实测)
+Webhook 出站防护（#7221）`10.5.4` 的制备变更已归档，四份稳定规范已同步。nuget.org 签后包的安装与核验见本页公开发行入口。[稳定候选交接](docs/maintenance/r5-webhook-stable-handoff.md) · [制备归档](openspec/changes/archive/2026-12-03-prepare-r5-webhook-outbound-release/tasks.md) · [历史预发实测](docs/maintenance/r5-webhook-outbound-protection.md#2026-12-02-批次实测)
 
 截至 2026-12-01，R0–R4 已完成，项目处于 R5 持续维护。AUTH-01 已确认固定模板 Users 查询成功。调用方显式传入非 Bearer 认证头 `TestAuth fixture-custom` 且存储已有令牌时，两种包来源均观察到该头被存储 Bearer 替换。AUTH-02 活动任务为 2/4，注册可选刷新服务的消费者仍缺四组跨轮回执。原冻结 ERROR-01 保留 4/5，修复模板按自己的提交记录双侧验收。[AUTH-01 实测](docs/maintenance/r5-angular19-request-authorization.md) · [AUTH-02 基线与重放](docs/maintenance/r5-angular19-auth-refresh.md) · [原冻结与修复验收](docs/maintenance/r5-angular19-user-dialog-lifecycle.md#error-01-模板修复候选)
 
