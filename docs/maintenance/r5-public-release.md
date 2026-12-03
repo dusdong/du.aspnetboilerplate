@@ -153,3 +153,30 @@ GitHub Release `465909963` 于 2026-12-02 07:24:16 UTC 公开。附注 tag `v10.
 独立消费者按提交 `791a6d46ff82c5de304ff132a396f456f82fd998` 的固定指南，用独立空缓存、nuget.org 与固定模板从空库迁移，核对两入口签后包图和 Release 资产。Migrator 退出 0，SQL 库有 30 条迁移记录，Swagger HTTP 200。指南文件 SHA-256 为 `60d6f8192b2257fa055bd243d8566a82e2e5f603e45014a52db8a7a16645ce87`。[实际验收的公开固定指南](https://github.com/dusdong/du.aspnetboilerplate/blob/791a6d46ff82c5de304ff132a396f456f82fd998/docs/maintenance/r5-public-install.md#应用视图保护单包安装草案)
 
 本批实测为 macOS 27.2.1 ARM64、SDK 10.0.404、SQL Server 2022 Developer 16.0.4236.2、Angular 19.2.1 固定产物和 Chrome 158.0.8127.89。两代 .NET 与 ASP.NET Core 共享运行时为 9.0.10 和 10.0.15，SQL Server Provider 为 9.0.5 和 10.0.15。`net9.0` 用于存量兼容性与接续验证。微软已于 2026-11-10 结束 .NET 9 支持。先前本地待发阶段分别在恢复点 `7c9dd1a0-34f8-4b2e-9110-3f201fce2d86` 和 `ba3cfb66-84e1-4115-a2c8-b6d894f37ee2` 同库回退至公开 R4 和 R5 映射补丁组合。两个回退宿主均在接收请求前启用宿主保护，并在新登录会话查回两个候选阶段的业务记录。[.NET 支持周期](https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core) · [本地实测回退](r5-app-view-protection.md#正式候选的本地消费验收)
+
+## Webhook 10.5.4 公开发行与运行验收
+
+`v10.5.4` 于 2026-12-03 12:58:24（北京时间）公开，包含 #7221 的默认 Webhook 出站防护并沿用 #7223 的宿主视图保护。附注标签解引用至 `777277030de32d2de02d9d71642cc1b8c957fc31`，框架生产提交为 `4ee958b9`。同一 Release 在公开前移除十件暂存归档，公开后按标签匿名读回正文和唯一上传的校验附件。附件 SHA-256 为 `c681ada0785365c4efd445bfccb71e06316771241f0ceb508c2e6d6648683e68`。逐件比对两份源码主包、六份派生主包、五份沿用主包的签后内容，并按实际 DLL 调试身份取得两份同版符号归档对应的四份 PDB 和六份派生包使用的公开 PDB。[公开发行](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.5.4) · [公开校验附件](https://github.com/dusdong/du.aspnetboilerplate/releases/download/v10.5.4/R5-WEBHOOK-PACKAGE-CHECKSUMS.json) · [逐包签后证据](r5-webhook-public-evidence/README.md) · [发行任务 22/22](../../openspec/changes/archive/2026-12-03-publish-r5-webhook-outbound-release/tasks.md)
+
+| 公开消费路径 | 实际结果 |
+| --- | --- |
+| 固定模板两代四入口 | macOS ARM64 上用 .NET 和 ASP.NET Core `9.0.10`、`10.0.15` 及 SQL Server Developer `16.0.4236.2`。两个 Web.Host 各核对 8 个新包和 5 个沿用包，两个 Migrator 各核对 6 个新包和 4 个沿用包。空库新装和 `net9.0 → net10.0` 同库接续均核对迁移、租户登录、授权查询、正常视图和现有数据。 |
+| 两代核心单包与两代固定模板默认发送 | 核心单包在 Linux ARM64 的 .NET `9.0.23`、`10.0.12` 验证 `DefaultWebhookSender`，固定模板验证 `AspNetCoreWebhookSender` 及 `WebhookSenderHttpClient`。四组均实测允许端独立收件 1、原正文签名正确、拒绝端收件 0。 |
+| 独立 `net10.0` 新装 | 在 macOS ARM64 用固定指南及模板、两个空缓存和专用 SQL Server 新库复验。Migrator 退出 `0`，记录 30 条迁移，Web.Host Swagger 返回 HTTP 200。 |
+| 同批受保护回退 | 升级前后两个恢复点均实际还原并可读。使用升级后恢复点切回已验签的 `v10.5.3`，承接事件前分别验证宿主视图保护和独立出站控制。读回两条新用户数据与四条通知尝试，复验允许端 1、拒绝端 0、原正文验签通过和待处理任务 0。 |
+
+新装使用 `net10.0`。`net9.0` 仅用于存量兼容和迁移接续验证，微软于 2026-11-10 结束支持。固定安装指南的实跑提交为 `cfb78d3f6dda8b209ad1f86193cfabb06c227a0f`，模板消费对象为 `2e9536872673a7ff1986a19e798c51684d16afe5`。免费模板用户可从模板仓文档进入固定指南。[固定安装指南](https://github.com/dusdong/du.aspnetboilerplate/blob/cfb78d3f6dda8b209ad1f86193cfabb06c227a0f/docs/maintenance/r5-public-install.md#webhook-出站保护安装) · [免费模板文档入口](https://github.com/dusdong/module-zero-core-template/blob/91dffff659ce485207874b7f74af7e726d79d412/README.md#documentation) · [.NET 支持周期](https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core#out-of-support-versions)
+
+### 隔离租户订阅验收
+
+验收使用同批签后包及固定模板，Linux ARM64 容器实载 .NET 和 ASP.NET Core `10.0.12`。针对自有隔离租户，在正常订阅管理和事件发布路径中核对实际发送器、按事件和订阅区分的发送尝试、独立收件与任务终态。
+
+| 场景 | 接收端和任务读回 |
+| --- | --- |
+| 正常首送 | 允许端收件 1，原正文签名有效。拒绝端收件 0，发送端有策略拒绝记录，待处理任务 0。 |
+| 首次 HTTP 503 后重试 | 同一订阅实际尝试两次，约 60 秒后返回 HTTP 200。两次原正文签名均有效，最终成功 1 次，待处理任务 0。 |
+| 停用后发布新事件 | 原订阅新尝试、任务和收件均为 0。保持启用的同类对照订阅收件 1，签名有效。 |
+
+回退采用上表同批实测回执并复核两份恢复介质。订阅配置、恢复点、按事件对账等原件留在维护方受控位置。定制发送器、代理与现场采用由相应应用和出口责任方实证。该轮实测覆盖隔离条件下的固定模板默认传输，生产部署、其他 Provider 与 Windows 和 Linux 扩展原生应用验证另行验收。[当前订阅运行验收](r5-public-install.md#订阅运行验收) · [定制传输与回退责任](r5-webhook-stable-handoff.md#定制客户端代理与内网订阅)
+
+Samples `84181428` 已完成独立公开源复跑，拦截原版和维护入口各通过十例，双库首迁分别通过 29 条与 1 条迁移，分库写入、新上下文读回及同库重跑通过。后续维护审查从 12 月 2 日登记的各来源检查点接续。[Samples 实测与复跑](../validation/samples.md#r5-webhook-1054-样例采用) · [样例采用任务 10/10](../../openspec/changes/archive/2026-12-03-adopt-r5-webhook-packages-in-samples/tasks.md) · [维护审查续查起点](r5-public-patch-review.md#责任与下轮续查)

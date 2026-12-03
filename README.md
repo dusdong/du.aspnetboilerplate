@@ -4,11 +4,11 @@
 
 ## 公开发行
 
-nuget.org 已提供 Webhook 出站防护批次 `10.5.4`。该批次修复默认发送路径并沿用旧 AngularJS 应用视图保护。本批 GitHub Release 仍待公开。[固定新库安装指南](https://github.com/dusdong/du.aspnetboilerplate/blob/cfb78d3f6dda8b209ad1f86193cfabb06c227a0f/docs/maintenance/r5-public-install.md#webhook-出站保护安装) · [签后包与符号校验](https://github.com/dusdong/du.aspnetboilerplate/blob/cfb78d3f6dda8b209ad1f86193cfabb06c227a0f/docs/maintenance/r5-webhook-public-evidence/README.md)
+**当前公开版 `v10.5.4`** 修复 Webhook 默认发送路径（#7221），沿用旧 AngularJS 应用视图保护（#7223）。nuget.org 提供八个新维护包和五个沿用包。全新安装使用 `net10.0`，存量应用可参照已实测的 `net9.0 → net10.0` 同库接续和受保护回退。[发行说明](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.5.4) · [固定新库安装指南](https://github.com/dusdong/du.aspnetboilerplate/blob/cfb78d3f6dda8b209ad1f86193cfabb06c227a0f/docs/maintenance/r5-public-install.md#webhook-出站保护安装) · [公开包与符号校验清单](https://github.com/dusdong/du.aspnetboilerplate/releases/download/v10.5.4/R5-WEBHOOK-PACKAGE-CHECKSUMS.json)
 
-当前公开版 `v10.5.3` 发布 [Du.Abp.AspNetCore 10.5.2](https://www.nuget.org/packages/Du.Abp.AspNetCore/10.5.2)，默认关闭旧 AngularJS 应用视图加载，显式启用时限制在配置目录内。其余十二个维护包沿用映射补丁组合。公开源实测覆盖 `net10.0` 新装、`net9.0 → net10.0` 同库接续及独立消费者新装。[发行说明](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.5.3) · [新库安装指南](docs/maintenance/r5-public-install.md#应用视图保护单包安装) · [包与符号校验清单](https://github.com/dusdong/du.aspnetboilerplate/releases/download/v10.5.3/R5-APP-VIEW-PACKAGE-CHECKSUMS.json)
+前一公开版 `v10.5.3` 发布 [Du.Abp.AspNetCore 10.5.2](https://www.nuget.org/packages/Du.Abp.AspNetCore/10.5.2)，默认关闭旧 AngularJS 应用视图加载，显式启用时限制在配置目录内。其余十二个维护包沿用映射补丁组合。公开源实测覆盖 `net10.0` 新装、`net9.0 → net10.0` 同库接续及独立消费者新装。[发行说明](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.5.3) · [新库安装指南](docs/maintenance/r5-public-install.md#应用视图保护单包安装) · [包与符号校验清单](https://github.com/dusdong/du.aspnetboilerplate/releases/download/v10.5.3/R5-APP-VIEW-PACKAGE-CHECKSUMS.json)
 
-本版沿用的 `Du.Abp 10.5.1` 和新发的 `Du.Abp.AspNetCore 10.5.2` 尚缺 #7221 的 Webhook 出站防护。实际部署影响取决于是否使用 Webhook、谁可创建或修改订阅，以及部署的出站策略。使用方可先核对这些条件，按业务将出站目的地限制在受信任范围。[12 月 2 日审查](docs/maintenance/r5-public-patch-review.md#2026-12-02-公开应用视图保护版审查) · [部署与应用侧行动](docs/maintenance/r5-public-patch-review.md#责任与下轮续查)
+`v10.5.3` 沿用的 `Du.Abp 10.5.1` 和新发的 `Du.Abp.AspNetCore 10.5.2` 尚缺 #7221 的 Webhook 出站防护。实际部署影响取决于是否使用 Webhook、谁可创建或修改订阅，以及部署的出站策略。使用方可先核对这些条件，按业务将出站目的地限制在受信任范围。[12 月 2 日审查](docs/maintenance/r5-public-patch-review.md#2026-12-02-公开应用视图保护版审查) · [部署与应用侧行动](docs/maintenance/r5-public-patch-review.md#责任与下轮续查)
 
 公开映射补丁 `v10.5.2` 修复集合映射上下文问题。nuget.org 提供 `Du.Abp.AutoMapper 10.5.2`、`Du.AutoMapper.Collection 11.0.1` 和 `Du.AutoMapper 14.0.1`，其余十个维护包沿用 `10.5.1`。从公开源完成了 `net10.0` 新库安装，并在 `9.0.10` 到 `10.0.15` 上完成存量应用同库接续实测。[发行说明](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.5.2) · [新库安装指南](docs/maintenance/r5-public-install.md) · [包与符号校验清单](https://github.com/dusdong/du.aspnetboilerplate/releases/download/v10.5.2/R5-PACKAGE-CHECKSUMS.json)
 
@@ -33,7 +33,7 @@ git submodule update --init --recursive
 
 ## 当前阶段
 
-Webhook 出站防护（#7221）`10.5.4` 的制备变更已归档，四份稳定规范已同步。nuget.org 签后包的安装与核验见本页公开发行入口。[稳定候选交接](docs/maintenance/r5-webhook-stable-handoff.md) · [制备归档](openspec/changes/archive/2026-12-03-prepare-r5-webhook-outbound-release/tasks.md) · [历史预发实测](docs/maintenance/r5-webhook-outbound-protection.md#2026-12-02-批次实测)
+Webhook `v10.5.4` 的公开发行 22/22 项及 Samples 采用 10/10 项已归档。InterceptionDemo 和 MultipleDbContextEfCoreDemo 的验收取自已接入主仓的 Samples `84181428`。[发行和运行实测](docs/maintenance/r5-public-release.md#webhook-1054-公开发行与运行验收) · [订阅运行验收](docs/maintenance/r5-public-install.md#订阅运行验收) · [Samples 交付与复跑](docs/validation/samples.md#r5-webhook-1054-样例采用) · [发行归档](openspec/changes/archive/2026-12-03-publish-r5-webhook-outbound-release/tasks.md) · [样例归档](openspec/changes/archive/2026-12-03-adopt-r5-webhook-packages-in-samples/tasks.md)
 
 截至 2026-12-01，R0–R4 已完成，项目处于 R5 持续维护。AUTH-01 已确认固定模板 Users 查询成功。调用方显式传入非 Bearer 认证头 `TestAuth fixture-custom` 且存储已有令牌时，两种包来源均观察到该头被存储 Bearer 替换。AUTH-02 活动任务为 2/4，注册可选刷新服务的消费者仍缺四组跨轮回执。原冻结 ERROR-01 保留 4/5，修复模板按自己的提交记录双侧验收。[AUTH-01 实测](docs/maintenance/r5-angular19-request-authorization.md) · [AUTH-02 基线与重放](docs/maintenance/r5-angular19-auth-refresh.md) · [原冻结与修复验收](docs/maintenance/r5-angular19-user-dialog-lifecycle.md#error-01-模板修复候选)
 

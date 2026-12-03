@@ -1,6 +1,6 @@
 # R5 Webhook 10.5.4 本地待发指南
 
-本批已用冻结包完成依赖、固定模板、正常业务和受保护回退验收，交接状态为 **本地待发**。发布权限、tag 与目标提交、真实 OIDC、NuGet 上传与索引、签后包和符号复核、公开消费、GitHub Release、发行后审查及部署待相应阶段办理。[制备归档](../../openspec/changes/archive/2026-12-03-prepare-r5-webhook-outbound-release/tasks.md) · [公开发行计划](../../openspec/changes/publish-r5-webhook-outbound-release/tasks.md) · [公开发行规范](../../openspec/specs/public-package-release/spec.md)
+本页保留冻结包完成依赖、固定模板、正常业务与受保护回退后的本地待发交接。正式发版和运行交接记录见后续公开证据。发行后增量审查与生产部署分别推进。[制备归档](../../openspec/changes/archive/2026-12-03-prepare-r5-webhook-outbound-release/tasks.md) · [公开发行归档](../../openspec/changes/archive/2026-12-03-publish-r5-webhook-outbound-release/tasks.md) · [正式发行及运行实测](r5-public-release.md#webhook-1054-公开发行与运行验收) · [公开发行规范](../../openspec/specs/public-package-release/spec.md)
 
 ## 固定输入和接收材料
 

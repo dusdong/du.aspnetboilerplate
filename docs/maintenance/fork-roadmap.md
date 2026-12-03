@@ -1,8 +1,8 @@
 # 参考 Silo：一条适合维护型 fork 的路线
 
-## 当前阶段（2026-12-02）
+## 当前阶段（2026-12-03）
 
-Webhook 出站防护（#7221）已随主仓 `67833e1f` 接入框架 `4ee958b9`。历史预发已归档，稳定候选 `10.5.4` 完成冻结实包验收并处于本地待发。当前公开 `v10.5.3` 仍依赖部署侧独立出站控制。四份稳定规范已同步，制备变更已归档，公开发行另行授权。[稳定候选交接](r5-webhook-stable-handoff.md) · [历史预发实测](r5-webhook-outbound-protection.md#2026-12-02-批次实测) · [下一轮工作计划](du-abp-maintenance-plan.md#下一轮-r5-工作计划)
+Webhook 出站防护（#7221）已随 `v10.5.4` 公开发行，两个维护样例已随 Samples `84181428` 交付。发行与样例采用均已同步规范并归档。下一轮依赖公告和消费者反馈审查从 12 月 2 日记录的各来源检查点接续。[公开发行](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.5.4) · [固定新库安装指南](https://github.com/dusdong/du.aspnetboilerplate/blob/cfb78d3f6dda8b209ad1f86193cfabb06c227a0f/docs/maintenance/r5-public-install.md#webhook-出站保护安装) · [发行和运行实测](r5-public-release.md#webhook-1054-公开发行与运行验收) · [已交付样例](../validation/samples.md#r5-webhook-1054-样例采用) · [下一轮工作计划](du-abp-maintenance-plan.md#下一轮-r5-工作计划)
 
 TENANT-01 和 LANG-01 均已在 GitHub `main` 交付。LANG-01 实现提交为 `bc55f69`，R0 CI 回执收录于 `92d1c9e`。BOOT-01、TENANT-01 和 LANG-01 的 Python 回归已接入独立 R5 检查，规范已同步，八项任务已归档。该变更随 `ca5da8d` 收尾。公告和反馈按已有水位并行续查。 [正式实测及交付回执](r5-angular19-anonymous-bootstrap.md#lang-01-匿名宿主语言切换) · [R5 CI 回执](r5-angular19-anonymous-bootstrap.md#主仓-r5-匿名判定回归) · [下一轮工作计划](du-abp-maintenance-plan.md#下一轮-r5-工作计划)
 
@@ -363,7 +363,7 @@ R4 的交接基线是已公开的 `v10.5.1`。macOS ARM64、SQL Server Developer
 | 运行环境 | .NET 9 已停止服务，迁至支持中的 .NET 10。当前两套共享框架的基线为 `10.0.15`，按官方后续服务版复查，并继续跟踪 CVE-2026-56158 原始范围。 |
 | 应用 | 按部署实测两个入口的加载版本并复核包图，结合实际配置验证集合映射与回退点。更换平台、Provider 或 Angular 产物后形成对应实测。 |
 
-[四方详细行动](r5-public-patch-review.md#本轮维护决定) · [最近一次完整续查水位](r5-public-patch-review.md#2026-12-01-公告与消费者反馈检查点)
+[四方详细行动](r5-public-patch-review.md#本轮维护决定) · [12 月 1 日检查点](r5-public-patch-review.md#2026-12-01-公告与消费者反馈检查点)
 
 审查收尾提交 `800cdbe` 已交付至 GitHub `main`。稳定规范新增一条要求和四个场景，归档任务 6/6。归档前全仓严格校验 16/16。该提交下活动变更为零，稳定规范 15/15、归档 21/21，收尾记录检查了 64 组本地链接和 38 个锚点。该提交的改动未命中 R0 推送触发路径，GitHub Actions 运行数为零。[收尾提交](https://github.com/dusdong/du.aspnetboilerplate/commit/800cdbea50fe7ed2b481f2d1303a1d0c64a3c37c) · [稳定规范](../../openspec/specs/maintenance-release-review/spec.md#requirement-跨公开补丁的审查能说明既有结论的适用范围) · [审查任务归档](../../openspec/changes/archive/2026-11-27-review-r5-public-patch-baseline/tasks.md)
 

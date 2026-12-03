@@ -10,6 +10,8 @@
 
 `InterceptionDemo` 的默认计时拦截器已完成原版与 R5 公开包对照，INT-01 至 INT-05 的十个场景两侧均通过。定向入口最初随 Samples `5598ef6` 交付，5 项任务已归档。计数与退出状态修复已随 Samples `3cf1c6be` 交付并完成双侧干净复跑。[计数与退出状态复核](#探针计数与退出状态复核) · [拦截器实测与复跑](#interceptiondemo-原版与-r5-公开包实测) · [首次交付与复核](#拦截器交付与复核) · [原验收计划](#下一轮拦截器验收计划)
 
+2026-12-03，Samples `84181428` 已交付两个 Webhook `10.5.4` 维护样例，主仓已接入。公开验收从 nuget.org 独立冷还原，采用任务 10/10 已归档。[交付实测与复跑](#r5-webhook-1054-样例采用)
+
 ## SimpleTaskSystem Identity 会话续期实测
 
 2026-12-01，在 macOS ARM64 用样例 Web.Host、ASP.NET Core `8.0.22`、独立 SQL Server 2022 样例库和 Chrome for Testing `158.0.8127.88` 复验。输入为 Samples `e53d6089` 加已验收的 Angular 19 工作树及本轮续期改动。两侧分别实际安装和构建，验证浏览器收到的主脚本和资源脚本与对应构建一致。[样例配置](../../aspnetboilerplate-samples/SimpleTaskSystem/README.md#登录与续期) · [双包封存身份](../maintenance/r5-angular19-package-pair.md#固定输入) · [归档提案](../../openspec/changes/archive/2026-12-01-add-sample-identity-session-refresh/proposal.md)
@@ -435,7 +437,7 @@ python3 -B aspnet-core/validation/verify-r5.py \
 
 ## R5 Webhook 10.5.4 样例采用
 
-Samples `master` 交付提交为 `841814285e6a3663520d0b7fd1576ce2eb73c3c0`。InterceptionDemo 的 `aspnet-core` 目录树为 `e135eeafec90c4a0a7b68fb9de31dadf9a803609`，双库目录树为 `5ce4b0f2cc8f01b7e38184bf9a99f803f827a547`。相对 `3cf1c6be` 的七文件二进制差异 SHA-256 为 `ae6e51b597853772145e3872bcd6a48bfa830b136540c75a1f0a48162fcc2817`，与公开候选完全一致。2026-12-03 从登记远端另行克隆，在 macOS 27.2.1 ARM64 使用 SDK `10.0.404` 按两个样例说明，仅从 nuget.org 独立冷还原，构建 Release 并实际启动。[Samples 交付提交](https://github.com/dusdong/aspnetboilerplate-samples/commit/841814285e6a3663520d0b7fd1576ce2eb73c3c0) · [采用任务](../../openspec/changes/adopt-r5-webhook-packages-in-samples/tasks.md)
+Samples `master` 交付提交为 `841814285e6a3663520d0b7fd1576ce2eb73c3c0`。InterceptionDemo 的 `aspnet-core` 目录树为 `e135eeafec90c4a0a7b68fb9de31dadf9a803609`，双库目录树为 `5ce4b0f2cc8f01b7e38184bf9a99f803f827a547`。相对 `3cf1c6be` 的七文件二进制差异 SHA-256 为 `ae6e51b597853772145e3872bcd6a48bfa830b136540c75a1f0a48162fcc2817`，与公开候选完全一致。2026-12-03 从登记远端另行克隆，在 macOS 27.2.1 ARM64 使用 SDK `10.0.404` 按两个样例说明，仅从 nuget.org 独立冷还原，构建 Release 并实际启动。[Samples 交付提交](https://github.com/dusdong/aspnetboilerplate-samples/commit/841814285e6a3663520d0b7fd1576ce2eb73c3c0) · [采用归档](../../openspec/changes/archive/2026-12-03-adopt-r5-webhook-packages-in-samples/tasks.md)
 
 固定签后清单 SHA-256 为 `ed808d98bde4e4933b361932e486ce1ceeb1f5d31cf082b40abe84ad194c6911`，逐包证据为 `c681ada0785365c4efd445bfccb71e06316771241f0ceb508c2e6d6648683e68`，均关联冻结批次 `6b9f93d3d7495f7c3783740034c2fa6c33734099f4024781c57f3b20875138a6`。公开候选及交付复跑均用这些材料核对下载归档、选中资产、Release 输出和实际加载的程序集。[固定公开材料](https://github.com/dusdong/du.aspnetboilerplate/tree/cfb78d3f6dda8b209ad1f86193cfabb06c227a0f/docs/maintenance/r5-webhook-public-evidence) · [固定公开安装指南](https://github.com/dusdong/du.aspnetboilerplate/blob/cfb78d3f6dda8b209ad1f86193cfabb06c227a0f/docs/maintenance/r5-public-install.md#webhook-出站保护安装)
 

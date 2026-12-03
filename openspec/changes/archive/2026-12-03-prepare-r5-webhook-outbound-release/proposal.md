@@ -32,4 +32,4 @@ R5 Webhook 回补已交付到框架提交 `4ee958b9`，冻结预发件已有固�
 
 ## 2026-12-03 接续说明
 
-本地制备 17/17 已完成，四份稳定规范已同步，制备变更已归档。冻结的 `10.5.4` 处于本地待发。主仓交付及回读由公开发行计划的第一包登记，后续按独立授权推进 [`publish-r5-webhook-outbound-release`](../../publish-r5-webhook-outbound-release/proposal.md)。Samples 公开包采用由[样例采用计划](../../adopt-r5-webhook-packages-in-samples/proposal.md)接续。 [冻结批次与交接](../../../../docs/maintenance/r5-webhook-stable-handoff.md)
+本地制备 17/17 已完成，四份稳定规范已同步，制备变更已归档。冻结的 `10.5.4` 处于本地待发。主仓交付及回读由公开发行计划的第一包登记，后续按独立授权推进 [`publish-r5-webhook-outbound-release`](../2026-12-03-publish-r5-webhook-outbound-release/proposal.md)。Samples 公开包采用由[样例采用计划](../2026-12-03-adopt-r5-webhook-packages-in-samples/proposal.md)接续。 [冻结批次与交接](../../../../docs/maintenance/r5-webhook-stable-handoff.md)
