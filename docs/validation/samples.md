@@ -16,6 +16,50 @@
 
 2026-12-04，Samples `d291e7af` 交付 DB-05 验收入口。公开 `v10.5.4` 的两个测试库各通过正常提交和异常回滚对照。[DB-05 实测与复跑](#db-05-单库事务实测) · [稳定规范](../../openspec/specs/core-package-consumption/spec.md#requirement-r5-双库样例可逐库验证单个工作单元的提交与异常回滚) · [归档任务](../../openspec/changes/archive/2026-12-04-validate-r5-multiple-dbcontext-single-db-rollback/tasks.md)
 
+2026-12-04，Samples `dbd83c68` 交付 DB-07。公开 R5 `v10.5.4` 的共享 Default 库通过角色归属、列表隔离、本方更新和双向跨租户目标不可见四个场景。[DB-07 实测与复跑](#db-07-共享-default-库角色租户隔离实测) · [归档任务](../../openspec/changes/archive/2026-12-04-validate-r5-multiple-dbcontext-tenant-roles/tasks.md)
+
+## DB-07 共享 Default 库角色租户隔离实测
+
+### 公开包、源码和数据库输入
+
+主仓基线 `afc000472f731bebd9352a67e5ce7aee70905e66` 固定 Samples `d291e7af25b3f9a3ec59e50b96ab1594bfa35998`。基于该 Samples 提交叠加四文件候选实测后，将交付提交 `dbd83c6810073a1d9cf409c84eec79d750fd20a4` 推送到登记远端 `master`。从该远端独立获取的提交树为 `a21f72af9ee4c6f121d25ba6dda86edc3c077c04`，与 DB-07、默认 DB-05 各 12 份验收输入逐字节一致。主仓更新后的 gitlink 已用 `git ls-tree` 对账，指向 `dbd83c68`。主仓远端提交和推送 CI 结果随实际回读登记。[Samples 交付提交](https://github.com/dusdong/aspnetboilerplate-samples/commit/dbd83c6810073a1d9cf409c84eec79d750fd20a4)
+
+验收进程在 macOS ARM64 使用 SDK `10.0.404`、`net10.0`、.NET 与 ASP.NET Core `10.0.15`、EF Core SQL Server `10.0.15` 和 SqlClient `6.1.7`。SQL Server 2022 Developer `16.0.4236.2` 运行于固定 Linux AMD64 镜像，镜像摘要及环境准备见样例指南。以 `R5Sample=true` 从独立空包、HTTP 和插件缓存只用 nuget.org 还原。Probe 与 Migrator 分别将公开 `v10.5.4` 批次的 6 个维护包与 4 个沿用 Du 包，对照固定签后证据、选中资产、Release 输出和实载摘要。例如 `Du.Abp/10.5.4` 两侧实载均为 `Abp, Version=10.5.1.0`。Probe 实载 `Abp.AutoMapper` 和 `AutoMapper`，Migrator 实载 `Abp.Castle.Log4Net`。包与程序集的对应关系及未加载项逐入口保留原件。[固定版样例指南](https://github.com/dusdong/aspnetboilerplate-samples/blob/dbd83c6810073a1d9cf409c84eec79d750fd20a4/MultipleDbContextEfCoreDemo/README.md#db-07-共享库角色租户隔离) · [签后包材料](../maintenance/r5-webhook-public-evidence/README.md)
+
+2026-12-04 06:44（北京时间）启动通过的 `run-20261203T224430Z_df83fb`。专用空库为 `R5DbTarget_Default_20261203T224430Z_df83fb` 和 `R5DbTarget_Second_20261203T224430Z_df83fb`，由真实 Migrator 完成 29 条和 1 条迁移及种子核对。Default 保留宿主和默认租户 A 种子，B 经原租户服务创建并使用同一 Default 库。三位实际管理员在每次角色调用的新 DI 作用域和工作单元中分别验证 `Pages.Roles`、租户 ID、`MayHaveTenant` 开启状态和数据库归属。
+
+### 四个场景与独立 SQL 对照
+
+| 角色归属 | 管理员用户 ID | 会话和工作单元 TenantId | 角色 ID | 最终显示名 |
+| --- | ---: | ---: | ---: | --- |
+| 宿主 | 1 | NULL | 4 | `db07-20261203T224430Zdf83fb-host` |
+| 租户 A | 2 | 1 | 5 | `db07-20261203T224430Zdf83fb-a-updated` |
+| 租户 B | 3 | 2 | 6 | `db07-20261203T224430Zdf83fb-b-updated` |
+
+1. **创建归属。** 三个身份经 DI 解析的同一 `IRoleAppService.CreateAsync` 创建角色。独立 SQL 在 Default 的 `dbo.AbpRoles` 查得三个返回 ID 各一行，分别归属 NULL、1 和 2，创建时显示名等于各自的角色名。
+2. **列表隔离。** 角色服务分别为宿主、A、B 查询覆盖本轮三条标记的列表，各自在新作用域只读到 ID 4、5、6 中属于本方的一条。ID 和角色名与创建后的 SQL 一致。
+3. **本方更新。** A、B 经 `UpdateAsync` 修改各自角色的显示名并提交，新作用域分别读回表中的最终值。独立 SQL 确认两条更新已持久化、角色归属保持且宿主显示名保持创建值。
+4. **双向交叉更新。** A 更新 ID 6、B 更新 ID 5，均由 `RoleAppService.UpdateAsync` 进入 `AbpRoleManager.GetRoleByIdAsync` 并返回该目标 ID 的不可见结果。两次调用后分别以独立连接在 Default 查询，三行的 ID、租户归属、角色名和显示名均等于本方更新后的基准。
+
+DB-07 的 Probe 和验收命令均退出 `0`，Second 的最终 SQL 快照等于首迁后快照。同一候选的默认 DB-05 公开验收 `run-20261203T224522Z_d23a41` 退出 `0`，两库提交、回滚和同库重跑继续通过，Default 仍只有默认租户种子。DB-07 的结果覆盖本次包组合、共享 Default 和角色服务。Web 登录、独立租户数据库与跨库事务分别验收。[稳定规范](../../openspec/specs/core-package-consumption/spec.md#requirement-r5-双库样例可验证共享-default-库角色的租户隔离)
+
+### 初次运行与恢复
+
+- 首轮 `run-20261203T224124Z_07e1ed` 通过迁移与租户 B 创建。Probe 退出 `1`，宿主首个角色名长 33，超过现有角色 DTO 的 32 字符上限，应用服务校验拒绝。缩短标记后继续验证。
+- 第二轮 `run-20261203T224229Z_7dfd2d` 的 SQL 已记录租户 B 管理员角色、成员关系和 `Pages.Roles` 授权，但复用 Migrator 的 `NullEventBus` 使正常的权限缓存失效机制无法生效，Probe 在 B 的权限检查退出 `1`。最终 Probe 保留样例 Identity 装配，使用正常 ABP 事件总线随实体变更使缓存失效。原业务服务、权限和租户过滤沿用样例规则。
+
+### 复跑与原件
+
+```sh
+git clone https://github.com/dusdong/aspnetboilerplate-samples.git
+git -C aspnetboilerplate-samples checkout --detach dbd83c6810073a1d9cf409c84eec79d750fd20a4
+cd aspnetboilerplate-samples/MultipleDbContextEfCoreDemo
+python3 -B aspnet-core/validation/verify-r5.py --mode db07 --output "$PWD/db-07-receipts"
+python3 -B aspnet-core/validation/verify-r5.py --output "$PWD/db-05-receipts"
+```
+
+验收机的主仓相对目录 `.git/validate-r5-multiple-dbcontext-tenant-roles/` 保留原件。`samples/db07/` 下保留三轮 DB-07，`samples/db05-default/` 下保留默认入口回归。每轮的 `commands.log` 和 `exits.tsv` 记录命令与退出，`probe.log` 保留业务读数、失败堆栈及 DB-07 四阶段 SQL，`first-*.log` 与 `tenant-roles-final-*.log` 保留 DB-07 的独立分库快照，`assertions.json` 汇总通过轮结果。包图、实载对账和候选摘要随各轮保留。`delivery/roles-samples/` 保存独立取回和 gitlink 校验，`samples/cleanup.json` 记录专用容器与临时目录回收。普通克隆可按命令另生成回执。
+
 ## DB-05 单库事务实测
 
 2026-12-04 04:34（北京时间）启动 `run-20261203T203422Z_9acbc4`。公开 R5 `v10.5.4` 的 Default／Person 和 Second／Course 各通过一次成功提交与一次写入后异常回滚。每次写入各用一个工作单元，异常退出后的独立 SQL 快照确认回滚行消失、成功行保留。结论覆盖本次包、SQL Server 与两条单库工作单元路径。DB-06 跨库原子性与 DB-07 多租户隔离分别验收。[前轮双库实测](#45-r5-公开包双库实测)
@@ -540,7 +584,7 @@ python3 "$evidence/r5/replay.py" original --dotnet /usr/local/share/dotnet/dotne
 | DB-04 | 两套迁移与初始化 | 迁移作用于正确上下文，重复初始化符合预期 |
 | DB-05 | 正常提交与异常回滚 | 公开 R5 已逐库通过提交与回滚对照。[实际 SQL 读数与复跑](#db-05-单库事务实测) |
 | DB-06 | 如果承诺跨上下文事务 | 在选定 Provider 与配置下，验证所承诺的原子性 |
-| DB-07 | 如果启用多租户与数据过滤 | 查询和写入保持目标应用的隔离规则 |
+| DB-07 | 共享 Default 库的角色租户隔离 | 公开 R5 的三方列表、本方更新、双向不可见和独立 SQL 已通过。[DB-07 实测](#db-07-共享-default-库角色租户隔离实测) |
 
 DB-06 与 DB-07 分别按目标应用的 Provider、事务配置和租户隔离要求验收。DB-05 的结果适用于上文逐库实测的四个场景。
 

@@ -342,6 +342,12 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 
 #### 下一轮 R5 工作计划
 
+##### DB-07 共享 Default 库角色租户隔离
+
+2026-12-04，`MultipleDbContextEfCoreDemo` 以公开 `v10.5.4` 在专用 SQL Server 通过 DB-07 的四个场景。宿主与两个租户分别创建、查询本方标记角色。A、B 各自更新并从新作用域读回，双向交叉更新均由角色管理器报告目标不可见，独立 SQL 确认三行归属和最终值。同一候选的默认 DB-05 公开回归通过。[DB-07 实测、失败原件与复跑](../validation/samples.md#db-07-共享-default-库角色租户隔离实测)
+
+Samples `dbd83c68` 已推送并从登记远端独立取回。两次通过的实测各有 12 份输入与远端提交树一致，主仓更新后的 gitlink 已对账。五项任务已归档，一条要求与四个场景已同步。主仓远端及 CI 按后续实际回读登记。[稳定规范](../../openspec/specs/core-package-consumption/spec.md#requirement-r5-双库样例可验证共享-default-库角色的租户隔离) · [归档任务](../../openspec/changes/archive/2026-12-04-validate-r5-multiple-dbcontext-tenant-roles/tasks.md)
+
 ##### DB-05 单库工作单元提交与异常回滚
 
 2026-12-04，`MultipleDbContextEfCoreDemo` 的 DB-05 四个场景已通过公开 R5 `v10.5.4` 实测。Default／Person 和 Second／Course 各用两个独立的工作单元，分别完成成功提交和异常回滚。两条异常行在抛错前的事务内各为一条，释放工作单元后从独立连接查得零条，两条成功行各保留一条。同一对库重跑 Migrator 后，两份 SQL 快照分别与重跑前逐字节一致。[实际 SQL 读数与复跑](../validation/samples.md#db-05-单库事务实测)
