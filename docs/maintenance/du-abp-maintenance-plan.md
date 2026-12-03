@@ -344,15 +344,15 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 
 ##### 双入口离线回归与维护审查安排
 
-2026-12-03，以主仓 `80db5dd` 为起点。上批已交付双入口构建命令和首次手动 CI。本批 A、B 可同时开始。C 在维护窗口到达或收到新事件时执行，各包独立验收。
+2026-12-03，本批以主仓 `80db5dd` 为起点。上批已交付双入口构建命令和首次手动 CI。本批 A、B 已分别交付，C 等待下一个维护窗口或新事件。
 
-| 工作包 | 输入与工作 | 验收与交付 |
+| 工作包 | 本批结果 | 交付与验收 |
 | --- | --- | --- |
-| A · 整理文档 | 上轮审查在首页补了构建入口，在本计划补了 `870ffcf` 归档与 `80db5dd` 推送回执。逐段核对这两处，并盘点当时四份有修改的文档（首页、本计划、维护路线、样例验收）。 | 对拟交付段落核对对应提交、回执和链接锚点。单独选取已核实的差异，保留其余改动。本批新规划另行交付。 |
-| B · 把构建失败纳入离线回归 | 从普通克隆运行实际构建脚本，覆盖 Samples 未初始化，以及仅 Web.Host 构建失败两例。夹具只需 Git、Python 和随仓材料。 | 第一例两个项目均未执行。第二例 Host 的产物检查未执行，Migrator 仍完成受控还原、构建和产物检查。两个被测进程均退出 `1`。定向与既有维护工具全套都须实际执行两例。 |
-| C · 接续 R5 增量审查 | 沿 12 月 3 日三仓六分支终点及标签、发行、NuGet、Microsoft 公告和消费者反馈各自的检查点接续。收到单项事件时先查对应来源。 | 在既有补丁审查记录逐来源登记起点、终点、增量和受影响入口。完成查询的来源更新检查点，未取全的来源保留最后完整起点。有相关变化时列出定向复验范围。 |
+| A · 整理文档 | 首页补充构建入口，本计划登记 `870ffcf` 归档与 `80db5dd` 推送回执。 | 提交 `63c35ec` 已交付，推送作业实际检出该提交，CONF-01 定向 49/49、维护工具 Python 全套 405/405，失败、错误和跳过均为零。[交付提交](https://github.com/dusdong/du.aspnetboilerplate/commit/63c35ec62deb94774329cca0455f953f446aa57e) · [推送作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47134946302/job/144354384694) |
+| B · 把构建失败纳入离线回归 | 普通克隆运行实际构建脚本，覆盖 Samples 未初始化、仅 Web.Host 构建失败两例。两个被测进程均退出 `1`，第二例的 Migrator 完成受控还原、构建和产物检查。 | 提交 `f37ad16` 已交付。干净普通克隆定向 2/2，CONF-01 49/49、全套 407/407。推送作业实际检出该提交，CONF-01 49/49、全套 407/407，两例均为 `ok`。四项任务已归档。[交付提交](https://github.com/dusdong/du.aspnetboilerplate/commit/f37ad16353719dd57f7ebce213412ae0acd6af39) · [复跑与推送回执](../validation/samples.md#双入口构建失败的离线回归) · [归档任务](../../openspec/changes/archive/2026-12-03-add-r5-simpletasksystem-offline-build-failure-regression/tasks.md) |
+| C · 接续 R5 增量审查 | 12 月 3 日同一窗口核对三仓六分支，完整 SHA 均与既有检查点一致。主仓 Issues 和评论分别从 `2026-12-03T11:30:47Z` 到末页，均为 0。 | 尚未收到下一个维护窗口、包或公告触发信号。各来源继续使用既有检查点，CVE-2026-56158 仍待核实官方组件、版本与适用平台，取得范围后按入口实载判断。[逐来源检查点](r5-public-patch-review.md#本批各来源的下轮检查点) |
 
-B 的 OpenSpec 规划时为 0/4。两例验证的是失败时的退出码和剩余步骤，实包消费结论仍取自手动构建。C 单独追踪 CVE-2026-56158，取得官方组件、版本及适用平台范围后，再按入口实载判断。AUTH-02、冻结 ERROR-01、TestBase、平台扩展与 SQL 恢复继续按本节下方各自的证据和启动条件处理。[B 实施任务](../../openspec/changes/add-r5-simpletasksystem-offline-build-failure-regression/tasks.md) · [既有构建回执](../validation/samples.md#simpletasksystem-r5-双入口构建) · [C 的逐来源检查点](r5-public-patch-review.md#本批各来源的下轮检查点)
+离线回归验证失败时的退出码和剩余步骤，实包消费结论仍取自手动构建。AUTH-02、冻结 ERROR-01、TestBase、平台扩展与 SQL 恢复继续按本节下方各自的证据和启动条件处理。[离线回归规范](../../openspec/specs/maintenance-baseline/spec.md#requirement-普通克隆可离线复验-simpletasksystem-双入口构建的失败结果) · [既有构建回执](../validation/samples.md#simpletasksystem-r5-双入口构建)
 
 ##### SimpleTaskSystem 双入口构建与文档交付
 

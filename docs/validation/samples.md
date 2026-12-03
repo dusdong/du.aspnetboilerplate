@@ -60,6 +60,8 @@ python3 -E -S -B eng/tests/run_verify_maintenance_python_tests.py
 
 2026-12-03，在 macOS 27.2.1 ARM64、Python 3.12.14、Git 2.55.0 上，从 `80db5dd` 的未初始化子模块克隆叠加两份回归候选文件。定向 2/2、CONF-01 49/49、全套 407/407，失败、错误与跳过均为零，两条命令均退出 `0`。在另一克隆故意只执行 Web.Host 时，第二例因缺少 Migrator 的实际还原与构建调用而失败，定向和全套均退出 `1`。随后正式候选复跑通过。
 
+同日从公开仓库重新克隆主仓 `main`，实际检出 `f37ad16353719dd57f7ebce213412ae0acd6af39`。工作树干净，直接使用该提交的测试，Samples gitlink 为 `d501429f0552440ffd12f50c6fb3a4db77097119`，子模块未初始化。Python 3.12.14 定向 2/2、CONF-01 49/49、全套 407/407，两条命令均退出 `0`。同一提交的 `push` 作业在 `macos-26-arm64` 用 Python 3.12.10 实际检出 `f37ad16`，CONF-01 49/49、全套 407/407，两个新增用例均为 `ok`，作业退出 `0`。上述复跑与作业的失败、错误和跳过均为零。[推送作业日志](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47135348551/job/144355812588) · [归档任务](../../openspec/changes/archive/2026-12-03-add-r5-simpletasksystem-offline-build-failure-regression/tasks.md)
+
 离线回归验证退出状态、实际调用和阶段结果。公开包的冷还原、真实 Release 构建和程序集核对见本节的手动构建回执，数据库和浏览器行为见[公开指南独立复跑](#simpletasksystem-公开指南独立复跑)。
 
 ## SimpleTaskSystem R5 公开包采用

@@ -2,7 +2,7 @@
 
 ## Why
 
-SimpleTaskSystem 的双入口构建已经验证了两种失败：Samples 未初始化，以及只有 Web.Host 构建失败。这两次运行的原件保存在验收机上。将用例随主仓交付，维护者就能在普通克隆中判断后续修改是否误报成功，或遗漏仍应执行的 Migrator。[上轮负例与首次手动构建](../../../docs/validation/samples.md#simpletasksystem-r5-双入口构建)
+SimpleTaskSystem 的双入口构建已经验证了两种失败：Samples 未初始化，以及只有 Web.Host 构建失败。这两次运行的原件保存在验收机上。将用例随主仓交付，维护者就能在普通克隆中判断后续修改是否误报成功，或遗漏仍应执行的 Migrator。[上轮负例与首次手动构建](../../../../docs/validation/samples.md#simpletasksystem-r5-双入口构建)
 
 ## What Changes
 
