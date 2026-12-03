@@ -344,15 +344,15 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 
 ##### SimpleTaskSystem 双入口构建与文档交付
 
-2026-12-03，主仓 `9fd75f6` 已固定 Samples `d501429f`。此前的 49/49 和 405/405 是维护工具回归结果，SQL Server 上的任务接续和恢复另有现场记录。下一批要回答的是：维护者换到一个干净克隆后，能否按主仓选定的源码，仅从 nuget.org 分别构建 Web.Host 和 Migrator。[已交付 CI](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47106062715) · [样例业务与恢复实测](../validation/samples.md#simpletasksystem-公开指南独立复跑)
+2026-12-03，本批沿用主仓 `9fd75f6` 固定的 Samples `d501429f0552440ffd12f50c6fb3a4db77097119`，核对普通克隆与托管作业的双入口构建。此前维护工具回归的 49/49、405/405 和 SQL Server 上的任务接续与恢复继续引用各自的回执。[维护工具 CI](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47106062715) · [样例业务与恢复实测](../validation/samples.md#simpletasksystem-公开指南独立复跑)
 
-| 工作包 | 启动条件 | 完成凭据 |
+| 工作包 | 主仓交付 | 实测与收口 |
 | --- | --- | --- |
-| A · 交付已有文档审查结果 | 可立即整理，可与 B 并行。逐段核对主仓首页、文档索引、维护计划、路线、补丁审查、公开发行记录和样例验收这七份已有差异。 | 选定的审查段落能追溯到对应提交、归档或运行记录。核对相对链接和锚点，检查差异，只在交付授权范围内提交或推送。原有其他改动与本次新增规划分别保留。 |
-| B · 提供普通克隆的构建命令 | 可立即实施。按当前主仓提交的 gitlink 取得 Samples，用 SDK `10.0.404` 核对两入口默认 `net8.0` 与显式 R5 `net10.0`。 | 两入口各自从空缓存、独立源码目录完成公开源冷还原和 Release 构建，核对各自 DLL；一次受控失败能定位项目或前置条件，并以非零状态退出。 |
-| C · 接入手动构建 CI | B 通过后接入，仅由 `workflow_dispatch` 触发。工作流交付默认分支后进行首次托管验收。 | 一次实际运行可核对事件、主仓检出、Samples gitlink 和取用的提交、实际 SDK、包源、目标框架及两个项目各自的还原与构建结果。 |
+| A · 交付已有文档审查结果 | [`039adc7`](https://github.com/dusdong/du.aspnetboilerplate/commit/039adc7ecee63682845007c3bd3f3ea6e48576a6) | 独立交付主仓首页、文档索引、维护计划、路线、补丁审查、公开发行记录和样例验收七份文档，保留对应提交、归档和验收入口。 |
+| B · 提供普通克隆的构建命令 | [`45a9c73`](https://github.com/dusdong/du.aspnetboilerplate/commit/45a9c7315ba2e49e79f2fb3d4df78be00bbc0ef3) | 普通克隆以 `10.0.404` 求得默认 `net8.0` 和显式 R5 `net10.0`，Web.Host 与 Migrator 各自从 nuget.org 冷还原、Release 构建并核对 DLL，总退出 `0`。未初始化 Samples 和单入口构建故障两例均定位到失败阶段，总退出 `1`。[本地复跑](../validation/samples.md#simpletasksystem-r5-双入口构建) |
+| C · 接入手动构建 CI | [`4927bf4`](https://github.com/dusdong/du.aspnetboilerplate/commit/4927bf407cf78616824376dac1fc75b424745ea1) | 默认分支首次 `workflow_dispatch` 实际检出交付提交，Samples 实取与 gitlink 一致。在 `macos-26` 使用 SDK `10.0.404` 完成同一双入口构建，两次还原、两次 Release 构建及总退出均为 `0`。[首次托管回执](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47118366895) |
 
-A 按文档差异单独交付。B、C 共用一项 OpenSpec，规划时实施进度为 0/6。宿主启动方式、端点或配置变化，或启动失败重复出现时，另做连接隔离 SQL Server 的定向启动与查询验证。涉及模型迁移、数据接续或恢复路径的变动，再重跑相应的数据演练。[构建提案](../../openspec/changes/add-r5-simpletasksystem-manual-build-ci/proposal.md) · [实施任务](../../openspec/changes/add-r5-simpletasksystem-manual-build-ci/tasks.md)
+B、C 的 OpenSpec 任务 6/6 已归档，`maintenance-baseline` 同步两条要求和四个场景。宿主启动方式、端点或配置变化，或启动失败重复出现时，另做连接隔离 SQL Server 的定向启动与查询验证。涉及模型迁移、数据接续或恢复路径的变动，再重跑相应的数据演练。[归档提案](../../openspec/changes/archive/2026-12-03-add-r5-simpletasksystem-manual-build-ci/proposal.md) · [归档任务](../../openspec/changes/archive/2026-12-03-add-r5-simpletasksystem-manual-build-ci/tasks.md) · [稳定规范](../../openspec/specs/maintenance-baseline/spec.md#requirement-普通克隆可独立构建-simpletasksystem-的两个-r5-入口)
 
 ##### SimpleTaskSystem 公开指南复跑与维护审查
 

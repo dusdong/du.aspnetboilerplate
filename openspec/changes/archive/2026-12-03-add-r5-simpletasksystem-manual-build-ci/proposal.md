@@ -19,4 +19,4 @@ SimpleTaskSystem 的公开 R5 包迁移、业务接续与独立恢复已有验�
 
 ## Impact
 
-主仓维护脚本、工作流和复跑说明。输入为 `aspnetboilerplate-samples/SimpleTaskSystem` 和公开 NuGet 包，当前参照为主仓 `9fd75f6` 固定的 Samples `d501429f` 与 R5 `v10.5.4`。首次托管运行的提交和结果待实施时记录。本批验收覆盖构建，数据库迁移、任务接续、Angular 登录与恢复继续引用各自的现场记录。[样例验收](../../../docs/validation/samples.md#simpletasksystem-公开指南独立复跑)
+主仓维护脚本、工作流和复跑说明。输入为 `aspnetboilerplate-samples/SimpleTaskSystem` 和公开 NuGet 包，当前参照为主仓 `9fd75f6` 固定的 Samples `d501429f` 与 R5 `v10.5.4`。首次托管运行的提交和结果待实施时记录。本批验收覆盖构建，数据库迁移、任务接续、Angular 登录与恢复继续引用各自的现场记录。[样例验收](../../../../docs/validation/samples.md#simpletasksystem-公开指南独立复跑)

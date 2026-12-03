@@ -2,11 +2,11 @@
 
 ## Context
 
-修订版 Samples 指南已经给出两个项目各自的还原和构建命令。主仓现有维护 CI 验证 Python 工具；样例离线核验器的通过数不能回答当前提交能否从公开源编译这两个 .NET 项目。[Samples 指南](../../../aspnetboilerplate-samples/SimpleTaskSystem/README.md#r5-公开包入口) · [既有 CI](../../../.github/workflows/verify-maintenance-python.yml)
+修订版 Samples 指南已经给出两个项目各自的还原和构建命令。主仓现有维护 CI 验证 Python 工具；样例离线核验器的通过数不能回答当前提交能否从公开源编译这两个 .NET 项目。[Samples 指南](../../../../aspnetboilerplate-samples/SimpleTaskSystem/README.md#r5-公开包入口) · [既有 CI](../../../../.github/workflows/verify-maintenance-python.yml)
 
 ## Goals / Non-Goals
 
-本地与托管作业执行同一条主仓命令，分别报告 Web.Host 和 Migrator 的结果。原版兼容检查以两个入口在默认属性下的目标框架求值为限。SQL Server、宿主启动、Angular、测试项目和发行走各自已有的验收入口。[样例业务验收](../../../docs/validation/samples.md#simpletasksystem-r5-公开包采用)
+本地与托管作业执行同一条主仓命令，分别报告 Web.Host 和 Migrator 的结果。原版兼容检查以两个入口在默认属性下的目标框架求值为限。SQL Server、宿主启动、Angular、测试项目和发行走各自已有的验收入口。[样例业务验收](../../../../docs/validation/samples.md#simpletasksystem-r5-公开包采用)
 
 ## Decisions
 

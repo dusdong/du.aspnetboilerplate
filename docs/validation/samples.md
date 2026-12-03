@@ -29,6 +29,19 @@ python3 -B eng/r5_simpletasksystem_build.py
 
 在 GitHub Actions 打开 **SimpleTaskSystem R5 双入口构建**，点击 **Run workflow**，选择 `main` 并启动。作业在 `macos-26` 使用 SDK `10.0.404` 执行同一命令。打开该次运行的 **Summary** 核对事件、主仓 SHA、Samples gitlink、实际取用的 Samples SHA 和双入口的阶段结果。在作业步骤日志中查看实际 SDK、目标框架、有效源、命令退出码、DLL 路径和失败诊断。[手动工作流](https://github.com/dusdong/du.aspnetboilerplate/actions/workflows/verify-r5-simpletasksystem-build.yml)
 
+2026-12-03，默认分支 `main` 首次手动运行 `workflow_dispatch`，第 1 次运行成功。事件 SHA 与实际主仓 `HEAD` 均为 `4927bf407cf78616824376dac1fc75b424745ea1`。Samples gitlink、子模块实际 `HEAD` 和双入口源码导出均为 `d501429f0552440ffd12f50c6fb3a4db77097119`。Runner 标签为 `macos-26`，实际镜像为 `macos-26-arm64` `20261130.0538.1`，系统为 macOS `26.7.2`。构建命令退出 `0`，作业结论为成功。[首次运行摘要](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47118366895) · [构建作业日志](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47118366895/job/144295432994)
+
+两入口分别读回实际 SDK `10.0.404`，默认目标均为 `net8.0`，显式设置 `R5Sample=true` 后均为 `net10.0`。两次还原各用独立空缓存，已检查的还原资产唯一有效源均为 `https://api.nuget.org/v3/index.json`。目标 DLL 均在各项目的 `bin/Release/net10.0/` 核对。
+
+| 入口 | 冷还原退出码 | Release `--no-restore` 退出码 | DLL 和 SHA-256 |
+| --- | --- | --- | --- |
+| Web.Host | `0` | `0`（337 个警告，0 个错误） | `SimpleTaskSystem.Web.Host.dll` · `fab8e7f380be165c4d57d7d97bb2fd7bfb3f3d3ba05080223db8089b99b11ae5` |
+| Migrator | `0` | `0`（1 个警告，0 个错误） | `SimpleTaskSystem.Migrator.dll` · `d4767a995b41d1fccf08d19e50b55b3d62a24ef64aaaf66b159680afc157227b` |
+
+同一主仓提交和 Samples gitlink 的本地普通克隆直接运行已交付脚本，两入口均完成冷还原、Release 构建和 DLL 核对，总退出 `0`。本次本地从登记的 GitHub 仓库通过 SSH 取得主仓和 Samples。验收机的默认网络将 nuget.org 重定向到区域镜像，本地复跑使用仅对该进程生效的 TLS 透传，仍校验官方域名和证书。
+
+本地两个负例在 B 的 `9fd75f6` 普通克隆中使用同一版本的脚本。未初始化 Samples 时，共享输入阶段失败，两入口均未执行，总退出 `1`。单入口故障注入仅令 Web.Host 的构建命令退出 `73`，该入口的产物检查跳过，Migrator 仍完成还原、构建和产物检查，总退出 `1`。本地原件分别位于验收机 `.git/add-r5-simpletasksystem-manual-build-ci/local-delivered/` 与同目录下的 `b/`。
+
 ## SimpleTaskSystem R5 公开包采用
 
 2026-12-03，Samples `master` 交付 `2e7a9f6cf84373cf25002a84e83f9528448f08c7`。通过 HTTPS 独立抓取超时后，改用 SSH 从 `.gitmodules` 登记的同一 GitHub 仓库取得该提交，逐文件核对 `SimpleTaskSystem` 目录树 `5d7343d3a46a1442d24101bb77ab971a914dfefd`。主仓 `dc6e32c` 的 `aspnetboilerplate-samples` gitlink 已固定上述提交。归档任务 11/11，增量规范的 4 条要求、8 个场景与稳定规范新增正文逐字一致。[主仓交付提交](https://github.com/dusdong/du.aspnetboilerplate/commit/dc6e32c6464a482dc12db155a5487b60ef14c647) · [Samples 交付提交](https://github.com/dusdong/aspnetboilerplate-samples/commit/2e7a9f6cf84373cf25002a84e83f9528448f08c7) · [子模块来源](../../.gitmodules) · [归档任务](../../openspec/changes/archive/2026-12-03-adopt-r5-public-packages-in-simpletasksystem/tasks.md) · [稳定规范](../../openspec/specs/template-maintenance-package-consumption/spec.md#requirement-simpletasksystem-可复跑原版任务与依赖基线)
