@@ -367,7 +367,7 @@ B、C 的 OpenSpec 任务 6/6 已归档，`maintenance-baseline` 同步两条要
 
 **交付 CI 与活动变更。** 主仓 GitHub Actions 实际检出本轮交付提交 `9fd75f6`，运行 CONF-01 49/49 和维护工具 Python 405/405，含五项样例 AUTH-02 离线核验器回归，失败、错误、跳过均为零，作业退出 `0`。该工作流在 `main` 推送后的固定检出上运行 `eng/tests/run_verify_maintenance_python_tests.py`。四入口、Angular 静态业务和 SQL 恢复的本批结果来自本地验收。AUTH-02 维持 2/4、四组实包共享失败回执 0/4；任一侧完整脱敏回执及独立摘要到齐后先做任务 2.2 单侧核验，四组均可判定后进入 3.1。冻结 ERROR-01 维持 4/5，旧模板页脚失败按冻结输入复核，修复版沿其独立交付。[固定工作流](https://github.com/dusdong/du.aspnetboilerplate/blob/9fd75f650af3fa77285f665062d66263c87304bc/.github/workflows/verify-maintenance-python.yml) · [本轮交付 CI](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47106062715/job/144252089569) · [AUTH-02](../../openspec/changes/validate-r5-angular19-auth-refresh/tasks.md) · [冻结 ERROR-01](../../openspec/changes/validate-r5-angular19-user-error-recovery/tasks.md)
 
-其他事项按实际需求另行启动。样例 CI 在有重复验证需求时先评估公开源还原、Release 构建；真实测试项目需要迁移时再核对 TestBase 和旧 Web.Tests 的 MVC 缺口。Windows、Linux 原生应用、其他 Provider 或 Angular 组合在有具体消费需求或列入支持时分环境验证。发行、自有 npm 和 R6 架构事项沿既有决策入口推进。
+其他事项按实际需求另行启动。样例 CI 原定在有重复验证需求时先评估公开源还原与 Release 构建，现已交付并通过首次手动验收，见[双入口构建说明与回执](../validation/samples.md#simpletasksystem-r5-双入口构建)。真实测试项目需要迁移时再核对 TestBase 和旧 Web.Tests 的 MVC 缺口。Windows、Linux 原生应用、其他 Provider 或 Angular 组合在有具体消费需求或列入支持时分环境验证。发行、自有 npm 和 R6 架构事项沿既有决策入口推进。
 
 ##### 本批采用的既有交付与检查点
 
