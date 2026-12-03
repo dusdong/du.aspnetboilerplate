@@ -42,6 +42,26 @@ python3 -B eng/r5_simpletasksystem_build.py
 
 本地两个负例在 B 的 `9fd75f6` 普通克隆中使用同一版本的脚本。未初始化 Samples 时，共享输入阶段失败，两入口均未执行，总退出 `1`。单入口故障注入仅令 Web.Host 的构建命令退出 `73`，该入口的产物检查跳过，Migrator 仍完成还原、构建和产物检查，总退出 `1`。本地原件分别位于验收机 `.git/add-r5-simpletasksystem-manual-build-ci/local-delivered/` 与同目录下的 `b/`。
 
+### 双入口构建失败的离线回归
+
+准备 Git、Python 3.12 和系统 `/bin/sh`，在普通主仓克隆的根目录执行以下命令。用例自行构造临时 Git 主仓和 Samples 提交，通过本地 Git 对象执行源码查找及导出。`dotnet` 由夹具提供，无需初始化实际 Samples，也无需安装 .NET SDK 或连接 NuGet、SQL Server。
+
+```bash
+python3 -E -S -B -m unittest discover -s eng/tests -p 'test_r5_simpletasksystem_build.py' -v
+python3 -E -S -B eng/tests/run_verify_maintenance_python_tests.py
+```
+
+定向和全套输出应分别按下列两例名称核对 `ok`。
+
+| 用例 | 被测构建进程的预期结果 |
+| --- | --- |
+| `test_uninitialized_samples_skips_both_entries` | 主仓有 Samples gitlink，共享输入报告子模块未初始化，两入口均未执行且无 `dotnet` 调用，退出 `1`。 |
+| `test_host_build_failure_still_completes_migrator` | Web.Host 还原成功，Release 构建退出 `73`，产物检查未执行。Migrator 实际调用还原与 Release 构建，均退出 `0`，产物检查与入口结果通过。整个构建进程退出 `1`。 |
+
+2026-12-03，在 macOS 27.2.1 ARM64、Python 3.12.14、Git 2.55.0 上，从 `80db5dd` 的未初始化子模块克隆叠加两份回归候选文件。定向 2/2、CONF-01 49/49、全套 407/407，失败、错误与跳过均为零，两条命令均退出 `0`。在另一克隆故意只执行 Web.Host 时，第二例因缺少 Migrator 的实际还原与构建调用而失败，定向和全套均退出 `1`。随后正式候选复跑通过。
+
+离线回归验证退出状态、实际调用和阶段结果。公开包的冷还原、真实 Release 构建和程序集核对见本节的手动构建回执，数据库和浏览器行为见[公开指南独立复跑](#simpletasksystem-公开指南独立复跑)。
+
 ## SimpleTaskSystem R5 公开包采用
 
 2026-12-03，Samples `master` 交付 `2e7a9f6cf84373cf25002a84e83f9528448f08c7`。通过 HTTPS 独立抓取超时后，改用 SSH 从 `.gitmodules` 登记的同一 GitHub 仓库取得该提交，逐文件核对 `SimpleTaskSystem` 目录树 `5d7343d3a46a1442d24101bb77ab971a914dfefd`。主仓 `dc6e32c` 的 `aspnetboilerplate-samples` gitlink 已固定上述提交。归档任务 11/11，增量规范的 4 条要求、8 个场景与稳定规范新增正文逐字一致。[主仓交付提交](https://github.com/dusdong/du.aspnetboilerplate/commit/dc6e32c6464a482dc12db155a5487b60ef14c647) · [Samples 交付提交](https://github.com/dusdong/aspnetboilerplate-samples/commit/2e7a9f6cf84373cf25002a84e83f9528448f08c7) · [子模块来源](../../.gitmodules) · [归档任务](../../openspec/changes/archive/2026-12-03-adopt-r5-public-packages-in-simpletasksystem/tasks.md) · [稳定规范](../../openspec/specs/template-maintenance-package-consumption/spec.md#requirement-simpletasksystem-可复跑原版任务与依赖基线)
