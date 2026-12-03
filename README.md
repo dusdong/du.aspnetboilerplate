@@ -41,6 +41,8 @@ SimpleTaskSystem 已用 `v10.5.4` 接续原版 .NET 8 写入的任务，并用�
 
 主仓 `9fd75f6` 已接入 Samples `d501429f` 的修订指南。干净克隆固定 SDK 和隔离 HTTPS 端口后，验证了原任务同库接续及从本轮备份独立恢复。按本轮公告快照，样例两个入口与固定模板四入口均可沿用 `v10.5.4`。[指南复跑](docs/validation/samples.md#simpletasksystem-公开指南独立复跑) · [维护决定](docs/maintenance/r5-public-patch-review.md#2026-12-03-simpletasksystem-消费与维护复核) · [下轮检查点](docs/maintenance/r5-public-patch-review.md#本批各来源的下轮检查点)
 
+维护者可从普通克隆或 GitHub Actions 手动构建 SimpleTaskSystem 的 Web.Host 和 Migrator。首次托管运行在主仓 `4927bf4` 固定的 Samples `d501429f` 上完成，两入口分别从 nuget.org 冷还原并通过 `net10.0` Release 构建。[本地命令与手动运行说明](docs/validation/samples.md#simpletasksystem-r5-双入口构建)
+
 `v10.5.4` 的固定模板四入口审查已随主仓 `95cc272` 交付并归档，提交的 CI 通过 CONF-01 定向 49/49 和主仓 Python 全套 405/405。[审查交付](https://github.com/dusdong/du.aspnetboilerplate/commit/95cc272f31b8746d935cca8e0216f31c40eabe2b) · [归档任务](openspec/changes/archive/2026-12-03-review-r5-webhook-public-baseline/tasks.md) · [CI 回执](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47056215624/job/144080128786)
 
 截至 2026-12-01，R0–R4 已完成，项目处于 R5 持续维护。AUTH-01 已确认固定模板 Users 查询成功。调用方显式传入非 Bearer 认证头 `TestAuth fixture-custom` 且存储已有令牌时，两种包来源均观察到该头被存储 Bearer 替换。AUTH-02 活动任务为 2/4，注册可选刷新服务的消费者仍缺四组跨轮回执。原冻结 ERROR-01 保留 4/5，修复模板按自己的提交记录双侧验收。[AUTH-01 实测](docs/maintenance/r5-angular19-request-authorization.md) · [AUTH-02 基线与重放](docs/maintenance/r5-angular19-auth-refresh.md) · [原冻结与修复验收](docs/maintenance/r5-angular19-user-dialog-lifecycle.md#error-01-模板修复候选)
