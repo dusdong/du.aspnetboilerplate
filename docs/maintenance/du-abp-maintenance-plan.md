@@ -360,6 +360,8 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 
 **2026-12-03 公开 `v10.5.4` 增量审查。** 签后两版八份原图、四入口实载、新图公告和 #4688 正常业务对照均已核对，固定四入口的维护包决定为无需补丁。CVE-2026-56158 的组件、版本与 RID 仍待核实，服务记录和现场适用性沿独立检查点续查。存量 .NET 9 迁往 .NET 10 LTS，模板、运行环境与消费者各按实际包图、实载和现场业务复查。下轮以上游六个完整终点和各公告、反馈来源单独水位接续。[审查决定](r5-public-patch-review.md#2026-12-03-公开-webhook-保护版审查) · [分来源检查点](r5-public-patch-review.md#上游公告和反馈的覆盖与下轮检查点) · [固定四入口历史运行](r5-public-release.md#webhook-1054-公开发行与运行验收)
 
+**SimpleTaskSystem 的 R5 公开包入口已随 Samples `2e7a9f6cf84373cf25002a84e83f9528448f08c7` 交付。** 从 `.gitmodules` 登记的 GitHub 仓库独立获取并核对样例树 `5d7343d3a46a1442d24101bb77ab971a914dfefd`。主仓本轮交付将以 gitlink 固定该提交。11 项任务已归档。在 macOS ARM64 与隔离 SQL Server 验证了原版 .NET 8／ABP `9.1.0`，以及公开 `v10.5.4` 的 `net10.0` 双入口和同一冻结 Angular 19。独立空库完成 29 条迁移，同库保留原 28 条并追加 1 条，恢复库用原版 Host 读回原任务且无升级后标记。默认登录及独立 HTTPS 自然到期续期通过。[Samples 交付提交](https://github.com/dusdong/aspnetboilerplate-samples/commit/2e7a9f6cf84373cf25002a84e83f9528448f08c7) · [验收与本机回执](../validation/samples.md#simpletasksystem-r5-公开包采用) · [固定版复跑](https://github.com/dusdong/aspnetboilerplate-samples/blob/2e7a9f6cf84373cf25002a84e83f9528448f08c7/SimpleTaskSystem/README.md#r5-公开包入口) · [归档任务](../../openspec/changes/archive/2026-12-03-adopt-r5-public-packages-in-simpletasksystem/tasks.md)
+
 **2026-12-01 计划记录（历史）。**
 
 **应用视图保护已随主仓 `299ed089` 交付源码并归档。** 主仓固定与本地实测树一致的框架提交 `24eabea21`，维护工具 Python 回归和 R0 基线复验均通过。冻结本地预发行包通过框架回归、两代四入口、正常视图、业务和带宿主保护的 R4/R5 回退。2026-12-01 公开索引仍只列 `Du.Abp.AspNetCore 10.5.1`，公开 R4、R5 继续依赖宿主保护。[18:16 增量复核](r5-public-patch-review.md#1816-增量复核) · [源码、CI 与候选证据](r5-app-view-protection.md#源码交付与-ci) · [验收任务](../../openspec/changes/archive/2026-12-01-backport-r5-aspnetcore-app-view-protection/tasks.md)

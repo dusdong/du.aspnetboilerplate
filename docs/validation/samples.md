@@ -12,6 +12,39 @@
 
 2026-12-03，Samples `84181428` 已交付两个 Webhook `10.5.4` 维护样例，主仓已接入。公开验收从 nuget.org 独立冷还原，采用任务 10/10 已归档。[交付实测与复跑](#r5-webhook-1054-样例采用)
 
+## SimpleTaskSystem R5 公开包采用
+
+2026-12-03，Samples `master` 交付 `2e7a9f6cf84373cf25002a84e83f9528448f08c7`。从 `.gitmodules` 登记的 GitHub 仓库独立获取该提交，逐文件核对 `SimpleTaskSystem` 目录树 `5d7343d3a46a1442d24101bb77ab971a914dfefd`。主仓本轮交付将以 gitlink 固定该提交。11 项任务已归档，4 条要求和 8 个场景已同步到稳定规范。[Samples 交付提交](https://github.com/dusdong/aspnetboilerplate-samples/commit/2e7a9f6cf84373cf25002a84e83f9528448f08c7) · [子模块来源](../../.gitmodules) · [归档任务](../../openspec/changes/archive/2026-12-03-adopt-r5-public-packages-in-simpletasksystem/tasks.md) · [稳定规范](../../openspec/specs/template-maintenance-package-consumption/spec.md#requirement-simpletasksystem-可复跑原版任务与依赖基线)
+
+保留原版 .NET 8、ABP `9.1.0` 和冻结 Angular 19 的复跑入口。公开 `v10.5.4` 的 `net10.0` Host 与 Migrator 已完成本机实测，覆盖独立空库、原版同库接续、默认登录、可选 Identity 自然到期及从原版备份独立恢复。从登记远端检出上述提交，按样例说明复跑两入口和对应业务场景。[固定版复跑](https://github.com/dusdong/aspnetboilerplate-samples/blob/2e7a9f6cf84373cf25002a84e83f9528448f08c7/SimpleTaskSystem/README.md#r5-公开包入口) · [归档提案](../../openspec/changes/archive/2026-12-03-adopt-r5-public-packages-in-simpletasksystem/proposal.md) · [归档设计](../../openspec/changes/archive/2026-12-03-adopt-r5-public-packages-in-simpletasksystem/design.md) · [公开签后包证据](../maintenance/r5-webhook-public-evidence/README.md)
+
+### 工作包 A 原版实测
+
+2026-12-03，本机运行 `a-20261203t094202z-e2fd54` 固定 Samples `84181428`、样例树 `fdc5dd298253fd2381d1e4359f39938e2d8a4dcb`。macOS ARM64 上以 SDK `10.0.404` 构建原版 `net8.0`、ABP `9.1.0` 的 Web.Host 与 Migrator Release，两入口均实际加载 .NET 和 ASP.NET Core `8.0.22`。Node `22.22.0` 与 Yarn `1.22.22` 从独立空缓存冻结安装并完成 Angular `19.2.1` production 构建。Chrome for Testing `158.0.8127.88` 收到的主脚本和全局脚本均与同次构建 SHA-256 相同。
+
+专用 SQL Server 2022 Developer `16.0.4236.2` 空库由原版 Migrator `-q` 完成 28 条迁移及账号、角色和权限初始化，退出 0。默认登录、页面创建并指派、更新为已完成和 `State=0/1/2` 查询均 HTTP 200，页面与同库 SQL 的登录账号、任务状态和指派对应。停 Host 后取得原生带校验和备份，`RESTORE VERIFYONLY WITH CHECKSUM` 返回有效，容器与本地介质 SHA-256 均为 `0f0e8f03a08722c70cc9bb0e8d5332999a4f95abd2fee604a692a708afe05043`。原库、备份及同次前端静态资产保留供 B 接续和独立恢复验收。
+
+两入口的公开生产依赖探针已从 nuget.org 还原，逐入口选中 13 和 10 个 Du 包，归档及实际选中成员与签后清单一致。候选直接依赖采用六项维护包 `[10.5.4]`、EF Core SQL Server／Design／Tools 和 JwtBearer `10.0.15`，沿用 Windsor 适配器 `4.1.0` 和 Swashbuckle `6.5.0`。候选样例实际编译与业务验收在 B 执行。原版 .NET Tests 9 通过、0 失败、0 跳过，Angular Karma 14 通过、0 失败、0 跳过。Web.Tests 缺失固定树外的 Web.Mvc，定向构建失败且未执行用例。`Du.Abp.TestBase` 与 `Du.Abp.AspNetCore.TestBase` 精确 `10.5.4` 和版本索引均返回 404，缺口限于测试入口。
+
+验收机回执在 `.git/adopt-r5-public-packages-in-simpletasksystem/package-a/`。 `handoff.md` 登记复跑入口、依赖决定和保留资源，`evidence/summary.json` 的 SHA-256 为 `a3aaa47470d8dad91204d0183939628434ace5dbc57c3f47819c3babadcd1e4f`。 `SHA256SUMS` 固定该目录的脱敏原件及脚本，可在回执目录运行 `shasum -a 256 -c SHA256SUMS`。备份及运行配置位于本机受控目录。
+
+### SimpleTaskSystem R5 本地候选实测
+
+2026-12-03，主仓 `95cc272f` 与 Samples 基线 `84181428` 上的本地候选，在 macOS ARM64 用 SDK `10.0.404`、.NET/ASP.NET Core `10.0.15`、SQL Server 2022 Developer `16.0.4236.2`、Chrome for Testing `158.0.8127.88` 实测。两个入口各自在隔离源码和空缓存仅从 nuget.org 还原，Release 均退出 0。Host 和 Migrator 分别解析 94/66 个包，其中 13/10 个 Du 包与签后归档和成员一致；业务分别实际加载 50/25 个 Release DLL。Host 的集合映射引擎出现在产物中，受测任务路径未触发其加载。Migrator 的映射资产未实载，包图无 Web、SignalR 和 JwtBearer。[样例复跑说明](../../aspnetboilerplate-samples/SimpleTaskSystem/README.md#r5-公开包入口)
+
+B 初版差异 SHA-256 为 `8b57c15886b4d38d82574872d6d6a550b3375b5384848dbd502ffd4a5cd6ea75`。复修将 R5 EF Core SQL Server、Design、Tools 和 JwtBearer 收紧为 `[10.0.15]`，复修时的差异 SHA-256 为 `0c347f75a6e58dd3196c887fac4df1c132dd88e423483d6d0cc9b67c0911ff4e`。两入口重新冷还原与构建通过，包闭包、所选成员、运行配置及所有原实载 DLL 按 SHA-256 一致。最终文档核对只更新 Samples README。业务回执沿用同字节产物的实际运行，复修和收口均未向原库追加写入。
+
+| 场景 | 已验证结果 |
+| --- | --- |
+| 首次迁移与空库 | 早期候选因 EF 模型存在待迁移差异退出 1。新增 R5 专用迁移 `20261203100303_R5SqlServerModelAlignment` 后，独立空库从零用户表完成 29 条 `10.0.15` 迁移及种子初始化。默认 Bearer 登录、任务创建指派、状态更新和 `State=0/1/2` 查询的 HTTP、页面及 SQL 一致。 |
+| 同库接续 | 原库 GUID、原 28 条 `8.0.1` 迁移、种子及原任务均保留，追加 1 条 `10.0.15` 迁移。新浏览器会话读回原任务，升级后另写入并从 SQL 确认唯一标记，原库最终有两条任务。 |
+| HTTPS 自然到期 | 同次冻结 production 前端在独立会话显式开启两端续期。任务查询 401，单次续期 200/成功，同一查询用新 Bearer 重试 200，保持同账号任务及原订阅完成。票据仅用于受保护的会话入口，正常退出 204，随后续期 401。共享失败仍按 AUTH-02 四组回执验收。本轮未复验普通会话重载、Remember me 和其他租户。 |
+| 独立恢复 | 升级前已核对的备份实际还原到独立库与 MDF/LDF。原版 Host 用新会话成功登录并读回一条原任务。恢复库保留 28 条原版迁移，无升级后标记。恢复后新增一次成功登录，任务数仍为一。升级库保留作后续写入对账，恢复点以后的写入需单独补录。 |
+
+收口复跑中，当前候选默认 `net8.0` Tests 通过 9 项。冻结 Angular 使用 A 的已核对缓存副本离线还原，production 构建和 Karma 14 项通过，两份脚本与已验收字节一致。收口的空缓存网络尝试在下载阶段结束，A 的同一冻结锁此前已完整冷还原。旧 Web.Tests 因缺少 MVC 项目在构建阶段失败，未执行用例。公开 R5 的两个 TestBase 包缺少对应版本，R5 测试套件未执行。主仓样例证据工具 5 项和维护工具全套 405 项通过。
+
+本机原始回执位于 `.git/adopt-r5-public-packages-in-simpletasksystem/package-b/`，精确版本复修记录位于其 `exact-versions/`。同级 `package-c/` 的 `handoff.md`、`SHA256SUMS` 和 `evidence/` 提供独立对账、当前回归、候选差异与 SQL 资源终态。历史 Identity 验收沿用其原输入和回执。
+
 ## SimpleTaskSystem Identity 会话续期实测
 
 2026-12-01，在 macOS ARM64 用样例 Web.Host、ASP.NET Core `8.0.22`、独立 SQL Server 2022 样例库和 Chrome for Testing `158.0.8127.88` 复验。输入为 Samples `e53d6089` 加已验收的 Angular 19 工作树及本轮续期改动。两侧分别实际安装和构建，验证浏览器收到的主脚本和资源脚本与对应构建一致。[样例配置](../../aspnetboilerplate-samples/SimpleTaskSystem/README.md#登录与续期) · [双包封存身份](../maintenance/r5-angular19-package-pair.md#固定输入) · [归档提案](../../openspec/changes/archive/2026-12-01-add-sample-identity-session-refresh/proposal.md)
