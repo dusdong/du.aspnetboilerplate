@@ -1,0 +1,127 @@
+{
+  "baselineSamples": "98e9e5c9d7e95c24b96c997e519f65089ddb6ef2",
+  "samples": "c858d3156bff21898753d1daa377b7c94a48b7e5",
+  "command": "python3 -B aspnet-core/validation/verify_audit_rollback.py DATABASE MARKER BEFORE COMMITTED FINAL COMMIT_LOG ROLLBACK_LOG",
+  "baseline": {
+    "run": "run-20261204T024228Z_01a8df",
+    "verifierSha256": "1d0263f3a02b863f8d55812583b08ea0774cfdd6b2ed7948b59097cdff786de3",
+    "expectedReports": "docs/validation/audit-rollback/sql.json evidence.commit, evidence.rollback",
+    "inputs": {
+      "rollback-sql-before.log": "678206088507083a67171188f2c7e981726d1ed481db42bebd939d423f7fb78f",
+      "rollback-sql-commit.log": "0a1c0f6b181f4843151bbcdfb9d41fbb7336570b420b958dc8a8ad5378690b33",
+      "rollback-sql-rollback.log": "8ba4fa39f5c069072cb36e91d99b631aa8841969d82893cd481c040f7161269c",
+      "probe-commit.log": "25ae0e4cca254cbad430e0e175a9f49f70fce16c1bbd9a2bc61eb2d35e7eb57e",
+      "probe-rollback.log": "9ff6f7e6f263d7fb6738a9e313d618572bc9e3fbc6a3e6dcf70395fa4c83c55f",
+      "rollback-missing-audit.log": "0a1c0f6b181f4843151bbcdfb9d41fbb7336570b420b958dc8a8ad5378690b33",
+      "commit-with-exception.log": "ea9205cc18736e984f53db109dfcb380855b3f4f0cd5271b16a20b01b4e9faca",
+      "rollback-with-return.log": "14b576fd69d16883f5d6cd4db8bdeb9f578959a2d1f76db490b62c450a30dc7f"
+    },
+    "results": {
+      "complete": {
+        "inputs": [
+          "rollback-sql-before.log",
+          "rollback-sql-commit.log",
+          "rollback-sql-rollback.log",
+          "probe-commit.log",
+          "probe-rollback.log"
+        ],
+        "exit": 0,
+        "reportsEqual": true
+      },
+      "missing": {
+        "inputs": [
+          "rollback-sql-before.log",
+          "rollback-sql-commit.log",
+          "rollback-missing-audit.log",
+          "probe-commit.log",
+          "probe-rollback.log"
+        ],
+        "exit": 1,
+        "diagnostic": "ValueError: r5-target-20261204T024228Z_01a8df-rollback 应有一条审计记录，实得 0 条。"
+      },
+      "commit-with-exception": {
+        "inputs": [
+          "rollback-sql-before.log",
+          "rollback-sql-commit.log",
+          "rollback-sql-rollback.log",
+          "commit-with-exception.log",
+          "probe-rollback.log"
+        ],
+        "exit": 0,
+        "reportsEqual": true
+      },
+      "rollback-with-return": {
+        "inputs": [
+          "rollback-sql-before.log",
+          "rollback-sql-commit.log",
+          "rollback-sql-rollback.log",
+          "probe-commit.log",
+          "rollback-with-return.log"
+        ],
+        "exit": 0,
+        "reportsEqual": true
+      }
+    }
+  },
+  "candidate": {
+    "run": "run-20261204T024228Z_01a8df",
+    "verifierSha256": "fcc17714c61e90c5df4a72c47f1de568253044b3114b14fa2e1b929295114972",
+    "expectedReports": "docs/validation/audit-rollback/sql.json evidence.commit, evidence.rollback",
+    "inputs": {
+      "rollback-sql-before.log": "678206088507083a67171188f2c7e981726d1ed481db42bebd939d423f7fb78f",
+      "rollback-sql-commit.log": "0a1c0f6b181f4843151bbcdfb9d41fbb7336570b420b958dc8a8ad5378690b33",
+      "rollback-sql-rollback.log": "8ba4fa39f5c069072cb36e91d99b631aa8841969d82893cd481c040f7161269c",
+      "probe-commit.log": "25ae0e4cca254cbad430e0e175a9f49f70fce16c1bbd9a2bc61eb2d35e7eb57e",
+      "probe-rollback.log": "9ff6f7e6f263d7fb6738a9e313d618572bc9e3fbc6a3e6dcf70395fa4c83c55f",
+      "rollback-missing-audit.log": "0a1c0f6b181f4843151bbcdfb9d41fbb7336570b420b958dc8a8ad5378690b33",
+      "commit-with-exception.log": "ea9205cc18736e984f53db109dfcb380855b3f4f0cd5271b16a20b01b4e9faca",
+      "rollback-with-return.log": "14b576fd69d16883f5d6cd4db8bdeb9f578959a2d1f76db490b62c450a30dc7f"
+    },
+    "results": {
+      "complete": {
+        "inputs": [
+          "rollback-sql-before.log",
+          "rollback-sql-commit.log",
+          "rollback-sql-rollback.log",
+          "probe-commit.log",
+          "probe-rollback.log"
+        ],
+        "exit": 0,
+        "reportsEqual": true
+      },
+      "missing": {
+        "inputs": [
+          "rollback-sql-before.log",
+          "rollback-sql-commit.log",
+          "rollback-missing-audit.log",
+          "probe-commit.log",
+          "probe-rollback.log"
+        ],
+        "exit": 1,
+        "diagnostic": "ValueError: r5-target-20261204T024228Z_01a8df-rollback 应有一条审计记录，实得 0 条。"
+      },
+      "commit-with-exception": {
+        "inputs": [
+          "rollback-sql-before.log",
+          "rollback-sql-commit.log",
+          "rollback-sql-rollback.log",
+          "commit-with-exception.log",
+          "probe-rollback.log"
+        ],
+        "exit": 1,
+        "diagnostic": "ValueError: r5-target-20261204T024228Z_01a8df-commit 需要唯一调用方终态，实得 ['caller-return', 'caller-exception']。"
+      },
+      "rollback-with-return": {
+        "inputs": [
+          "rollback-sql-before.log",
+          "rollback-sql-commit.log",
+          "rollback-sql-rollback.log",
+          "probe-commit.log",
+          "rollback-with-return.log"
+        ],
+        "exit": 1,
+        "diagnostic": "ValueError: r5-target-20261204T024228Z_01a8df-rollback 需要唯一调用方终态，实得 ['caller-exception', 'caller-return']。"
+      }
+    }
+  }
+}

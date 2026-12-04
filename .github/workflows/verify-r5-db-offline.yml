@@ -1,4 +1,4 @@
-name: DB-05 与 DB-07 离线回归
+name: 双库与审计离线回归
 
 on:
   workflow_dispatch:
@@ -46,13 +46,13 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: 执行 DB-05 四例和 DB-07 三例
+      - name: 执行 DB-05、DB-07、审计参数和回滚审计共十五例
         id: tests
         working-directory: aspnetboilerplate-samples/MultipleDbContextEfCoreDemo
         run: |
           python3 -B ../../eng/r5_db_offline.py | tee "$RUNNER_TEMP/db-offline.log"
 
-      - name: 记录输入和逐例结果
+      - name: 记录输入和四组逐例结果
         if: always()
         env:
           CHECKOUT_SHA: ${{ steps.input.outputs.checkout_sha }}
@@ -62,13 +62,13 @@ jobs:
           JOB_STATUS: ${{ job.status }}
         run: |
           {
-            echo '### 双库离线回归'
+            echo '### 双库与审计离线回归'
             echo
             echo '```text'
             printf 'event=%s\nevent_sha=%s\ncheckout_sha=%s\nsamples_gitlink=%s\nsamples_sha=%s\n' \
               "$GITHUB_EVENT_NAME" "$GITHUB_SHA" "${CHECKOUT_SHA:-未取得}" "${SAMPLES_GITLINK:-未取得}" "${SAMPLES_SHA:-未取得}"
             if [[ "$TEST_STATUS" == skipped ]]; then
-              echo '输入准备失败，DB-05、DB-07 均未执行'
+              echo '输入准备失败，DB-05、DB-07、AUDIT-PARAMETERS、AUDIT-ROLLBACK 均未执行'
             elif [[ -f "$RUNNER_TEMP/db-offline.log" ]]; then
               cat "$RUNNER_TEMP/db-offline.log"
             fi

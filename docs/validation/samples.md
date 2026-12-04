@@ -18,6 +18,19 @@
 
 2026-12-04，Samples `dbd83c68` 交付 DB-07。公开 R5 `v10.5.4` 的共享 Default 库通过角色归属、列表隔离、本方更新和双向跨租户目标不可见四个场景。[DB-07 实测与复跑](#db-07-共享-default-库角色租户隔离实测) · [归档任务](../../openspec/changes/archive/2026-12-04-validate-r5-multiple-dbcontext-tenant-roles/tasks.md)
 
+## 双库与审计的四组离线回归
+
+Samples `c858d3156bff21898753d1daa377b7c94a48b7e5` 修正了回滚审计的调用方终态判定。用上一轮 SQL 运行 `run-20261204T024228Z_01a8df` 的三份 SQL 快照、两份探针日志重放，退出 0。成功、回滚两份完整报告均与归档 JSON 一致。旧核验器在成功日志追加异常或回滚日志追加返回时仍退出 0。修正后两个副本均退出 1，诊断列出该次标记及两种事件。单独删去失败审计行时，核验器按该标记报实得 0 条，退出 1。[重放命令、输入摘要与逐轮诊断](audit-offline-ci/replay.json) · [原始 SQL 实测](#回滚后的失败审计)
+
+从普通 Samples 克隆的 `MultipleDbContextEfCoreDemo` 目录运行第一条命令。从已初始化 Samples 的主仓克隆进入 `aspnetboilerplate-samples/MultipleDbContextEfCoreDemo`，运行第二条。两条命令仅依赖 Python 标准库。
+
+```sh
+python3 -E -S -B aspnet-core/validation/test_audit_rollback.py -v
+python3 -B ../../eng/r5_db_offline.py
+```
+
+独立从登记远端检出该 Samples 并禁网后，完整回执、缺少失败审计、成功混入异常、回滚混入返回四例各通过一次。总入口按组和用例名分别核验 DB-05 四例、DB-07 三例、旧审计参数四例、回滚审计四例。主仓用隔离脚本复验六轮反例，三轮沿用 DB-05，另三轮分别给审计组注入断言失败、跳过或漏跑。每轮总入口均退出 1，其余三组完整执行。断言失败的子进程退出 1，跳过与漏跑的子进程退出 0。[Samples 禁网回执](audit-offline-ci/samples.txt) · [六轮分组回执](audit-offline-ci/negative.json)
+
 ## 回滚后的失败审计
 
 2026-12-04，主仓 `3a3d6daba3bed746f3259d0b2cac5cd2d3134ecb` 固定 Samples `98e9e5c9d7e95c24b96c997e519f65089ddb6ef2`。正式 SQL 验收使用包含下载修正 `a3f4f864` 的共同候选。两次调用使用同一测试租户和种子管理员，通过 Castle 代理的 `AuditedPersonService.WriteAsync` 写入分别带有成功和失败标记的 Person。[主仓接入](https://github.com/dusdong/du.aspnetboilerplate/commit/3a3d6daba3bed746f3259d0b2cac5cd2d3134ecb) · [包与实载程序集](audit-rollback/packages.json)
