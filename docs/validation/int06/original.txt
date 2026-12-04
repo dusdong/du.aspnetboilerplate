@@ -1,0 +1,66 @@
+Samples dca3805e1df142ec93812c6237bc98ad498a3274
+InterceptionDemo tree 82bc24c65133c852cc44ca183744b062650d4fbd
+SDK 10.0.404
+配置 Release
+目标 net8.0
+NuGet https://api.nuget.org/v3/index.json
+exit	sdk	0
+exit	runtimes	0
+exit	restore	0
+exit	build	0
+exit	probe	0
+build-warnings	239	CS0618=1, CS1570=4, CS1591=234
+package	Abp/9.0.0	0cc6aa05bbd29fd13ee66473fb6027c93847cfaebd7911ebac563672ed828a1f
+package	Abp.AutoMapper/9.0.0	392527be3f457b4f82ff35b8cbc972eeb1f340c389e4b910b8184ae8c468bc22
+package	Abp.EntityFramework.Common/9.0.0	4195d89e83c0ebe2841097911aa71edf71f1d2f483a4e07f7ec6eec8b523afe8
+package	Abp.EntityFrameworkCore/9.0.0	42814c6c22a073115e2858ad1bac4b0c1dcfb3b9068cccd4a33e822b9aaca0f7
+package	Abp.Zero.Common/9.0.0	9907586d43a9d13dc4fdc8d6ab1ea8312b3beab7d3187839add280de3d6011f0
+package	Abp.ZeroCore/9.0.0	03e4b44d3d00c48397d7b85d5236bd59af4b823c0fa96f7d8147c0a8dc2d5fdc
+package	Abp.ZeroCore.EntityFrameworkCore/9.0.0	bbe778eba1bd757ab743b1ef6ff75c542ca7a747ec9b8b3e1353b85979e86f27
+package	AutoMapper/12.0.1	6b7c0249a39797ee51296362d5d7516cd5a43b37e8745014a24a8fc908951c68
+package	AutoMapper.Collection/9.0.0	2614d4fba9de6215f40631de3948a31dfc44bf8f4c310760915a199d12029a39
+package	Castle.Core/5.1.1	a1591007e38ded2e90dbb3a15eb4cb6b14cbd24581e7c1d968516e8b0e224eb1
+package	Castle.Core.AsyncInterceptor/2.1.0	02251fdec50044fbaae19ea661f184681115b41e51240a9201ac60e3a46f5bf0
+package	Castle.LoggingFacility/6.0.0	58ed9d37b877e3e77e933b30471cf1f8f401cfdaeb9776c9b6f397a1ee0cabaa
+package	Castle.Windsor/6.0.0	ab4fcd66216a56857a835590fd0b4b53fa02054f0f34be7274438b15e2ef6eb7
+package	Castle.Windsor.MsDependencyInjection/4.1.0	baa3150bca84e8e468683f07f9686ad9d8b01dad83747df0f6c98783f4aa2e13
+environment	.NET 8.0.30	Darwin 27.2.0 Darwin Kernel Version 27.2.0: Wed Oct 14 23:47:58 PDT 2026; root:xnu-13432.41.4~25/RELEASE_ARM64_T6050	Arm64
+case	INT-01-target	PASS
+case	INT-01-plain	PASS
+case	INT-02-sync-return	PASS
+case	INT-03-task-target-first	PASS
+case	INT-03-task-action-first	PASS
+case	INT-04-generic-target-first	PASS
+case	INT-04-generic-action-first	PASS
+case	INT-05-sync-fault	PASS
+case	INT-05-task-fault	PASS
+case	INT-05-generic-fault	PASS
+case	INT-08-overlapping-generic-calls	PASS
+event	INT-06-task-cancellation	ActAsync	target-start
+event	INT-06-task-cancellation	ActAsync	action-start	Waiting after method execution for ActAsync
+event	INT-06-task-cancellation	ActAsync	caller-received-task	original=WaitingForActivation, proxy=WaitingForActivation
+event	INT-06-task-cancellation	ActAsync	target-canceled	original=Canceled, proxy=WaitingForActivation, requested=True
+event	INT-06-task-cancellation	ActAsync	action-end	Waited after method execution for ActAsync
+event	INT-06-task-cancellation	ActAsync	caller-observed-cancellation	proxy=Canceled, exception=System.Threading.Tasks.TaskCanceledException, tokenMatches=True, tokenCanceled=True
+case	INT-06-task-cancellation	PASS
+event	INT-06-generic-cancellation	ReadAsync	target-start
+event	INT-06-generic-cancellation	ReadAsync	action-start	Waiting after method execution for ReadAsync
+event	INT-06-generic-cancellation	ReadAsync	caller-received-task	original=WaitingForActivation, proxy=WaitingForActivation
+event	INT-06-generic-cancellation	ReadAsync	target-canceled	original=Canceled, proxy=WaitingForActivation, requested=True
+event	INT-06-generic-cancellation	ReadAsync	action-end	Waited after method execution for ReadAsync
+event	INT-06-generic-cancellation	ReadAsync	caller-observed-cancellation	proxy=Canceled, exception=System.Threading.Tasks.TaskCanceledException, tokenMatches=True, tokenCanceled=True
+case	INT-06-generic-cancellation	PASS
+assembly	Abp, Version=9.0.0.0, Culture=neutral, PublicKeyToken=null	Abp.dll	d061fded5f47fa080415cfbc84cd2756920eac9dea9c8e25060de5201966764b	.NETStandard,Version=v2.0
+assembly	Abp.AutoMapper, Version=9.0.0.0, Culture=neutral, PublicKeyToken=null	Abp.AutoMapper.dll	bc0efc2f3c51c4c6e1f9ac73c109eeee9898a6f7d3775e342e379c6e2220a94b	.NETStandard,Version=v2.1
+assembly	Abp.Zero.Common, Version=9.0.0.0, Culture=neutral, PublicKeyToken=null	Abp.Zero.Common.dll	a83225f5b8ccae1cf773224e4139ab0dd3122adb7ada3342ef8b813bae82ff0d	.NETStandard,Version=v2.0
+assembly	Abp.ZeroCore, Version=9.0.0.0, Culture=neutral, PublicKeyToken=null	Abp.ZeroCore.dll	0ef134c497a3e4b3f50d1f5020aba2860f9cb9be2aff23ba40761880a448acde	.NETCoreApp,Version=v8.0
+assembly	AutoMapper, Version=12.0.0.0, Culture=neutral, PublicKeyToken=be96cd2c38ef1005	AutoMapper.dll	20f2c40a3873028e496a956eb8007f653e4e1b089245910ac6d63b10c3421f7f	.NETStandard,Version=v2.1
+assembly	Castle.Core, Version=5.0.0.0, Culture=neutral, PublicKeyToken=407dd0808d44fbdc	Castle.Core.dll	9c5762ae27f2afe0913e8ffa494f705ffe9680699aa4fb79c2613344c918ee28	.NETCoreApp,Version=v6.0
+assembly	Castle.Core.AsyncInterceptor, Version=2.1.0.0, Culture=neutral, PublicKeyToken=e33b67d3bb5581e4	Castle.Core.AsyncInterceptor.dll	fd57cf24bfdc8f9b0479a9fb5a65e820bc9c4fc3d9707124895d667849ffef0d	.NETCoreApp,Version=v6.0
+assembly	Castle.Windsor, Version=6.0.0.0, Culture=neutral, PublicKeyToken=407dd0808d44fbdc	Castle.Windsor.dll	1a59b51da06fa70bbb31ea1f648e0e6e18727675e91e1578a22ac26643293472	.NETCoreApp,Version=v6.0
+assembly	InterceptionDemo.Application, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null	InterceptionDemo.Application.dll	6f0e6d4d5962d504a50aad1606889c543fffd4100d1624b7170fd9951ea7a4f2	.NETCoreApp,Version=v8.0
+assembly	InterceptionDemo.Core, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null	InterceptionDemo.Core.dll	fec2cd0cd92a67a7752fbf1e799db945449302162e5dec6fde3dfecc33b1ab66	.NETCoreApp,Version=v8.0
+assembly	InterceptionProbe, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null	InterceptionProbe.dll	e5ccc45f906bcce0eac39ed51dd2502621683dcc95d67c5ba00dc2d23f252387	.NETCoreApp,Version=v8.0
+summary	passed=13	failed=0	executed=13
+counts	INT-06-task-cancellation	action-start=1, action-end=1, timing=0
+counts	INT-06-generic-cancellation	action-start=1, action-end=1, timing=0

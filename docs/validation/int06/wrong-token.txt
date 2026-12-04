@@ -1,0 +1,20 @@
+Samples dca3805e1df142ec93812c6237bc98ad498a3274
+公开 R5 隔离副本，将两个场景的 cancel(cancellation.Token) 替换为 cancel(other.Token)，other 为独立且已请求取消的 CancellationTokenSource。
+exit	negative-restore	0
+exit	wrong-token-build	0
+exit	wrong-token	1
+event	INT-06-task-cancellation	ActAsync	target-start
+event	INT-06-task-cancellation	ActAsync	action-start	Waiting after method execution for ActAsync
+event	INT-06-task-cancellation	ActAsync	caller-received-task	original=WaitingForActivation, proxy=WaitingForActivation
+event	INT-06-task-cancellation	ActAsync	target-canceled	original=Canceled, proxy=WaitingForActivation, requested=True
+event	INT-06-task-cancellation	ActAsync	action-end	Waited after method execution for ActAsync
+event	INT-06-task-cancellation	ActAsync	caller-observed-cancellation	proxy=Canceled, exception=System.Threading.Tasks.TaskCanceledException, tokenMatches=False, tokenCanceled=True
+case	INT-06-task-cancellation	FAIL	System.InvalidOperationException: 调用方取消异常的令牌与本次目标取消令牌不符。
+event	INT-06-generic-cancellation	ReadAsync	target-start
+event	INT-06-generic-cancellation	ReadAsync	action-start	Waiting after method execution for ReadAsync
+event	INT-06-generic-cancellation	ReadAsync	caller-received-task	original=WaitingForActivation, proxy=WaitingForActivation
+event	INT-06-generic-cancellation	ReadAsync	target-canceled	original=Canceled, proxy=WaitingForActivation, requested=True
+event	INT-06-generic-cancellation	ReadAsync	action-end	Waited after method execution for ReadAsync
+event	INT-06-generic-cancellation	ReadAsync	caller-observed-cancellation	proxy=Canceled, exception=System.Threading.Tasks.TaskCanceledException, tokenMatches=False, tokenCanceled=True
+case	INT-06-generic-cancellation	FAIL	System.InvalidOperationException: 调用方取消异常的令牌与本次目标取消令牌不符。
+summary	passed=11	failed=2	executed=13
