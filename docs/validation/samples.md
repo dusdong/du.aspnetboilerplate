@@ -18,6 +18,17 @@
 
 2026-12-04，Samples `dbd83c68` 交付 DB-07。公开 R5 `v10.5.4` 的共享 Default 库通过角色归属、列表隔离、本方更新和双向跨租户目标不可见四个场景。[DB-07 实测与复跑](#db-07-共享-default-库角色租户隔离实测) · [归档任务](../../openspec/changes/archive/2026-12-04-validate-r5-multiple-dbcontext-tenant-roles/tasks.md)
 
+## 默认计时与工作单元生命周期
+
+主仓 `7d5cf11cc96f664779be92ebaf4c07bd65037675` 固定 Samples `aae33d2ca59408b2d7e028b0bfa96a543b481c69`。在 macOS 27.2.1 ARM64 上用 SDK 10.0.404 对同一提交先运行原版 .NET 8.0.30／ABP 9.0.0，再运行 .NET 10.0.15／公开 R5 v10.5.4。两侧从独立空缓存仅用 nuget.org 还原，Release 构建、探针均退出 0，十七个标识分别通过一次。各核对 11 个实载程序集，R5 的 9 个 Du 包与签后材料匹配。原版与 R5 构建分别有 239、238 个警告，错误均为零。[主仓接入](https://github.com/dusdong/du.aspnetboilerplate/commit/7d5cf11cc96f664779be92ebaf4c07bd65037675) · [固定版复跑指南](https://github.com/dusdong/aspnetboilerplate-samples/blob/aae33d2ca59408b2d7e028b0bfa96a543b481c69/InterceptionDemo/aspnet-core/validation/README.md)
+
+| 同一代理方法的调用 | 后置动作与成功计时 | 目标内活动实例的事件顺序 | 调用方终态 |
+| --- | --- | --- | --- |
+| `INT-07-uow-success` | 起止各一次，计时一次 | `Completed → Disposed`，各一次 | `RanToCompletion`，值为 1729 |
+| `INT-07-uow-fault` | 起止各一次，计时零次 | `Failed → Disposed`，各一次 | `Faulted`，`ProbeFault` 类型与本次标记吻合 |
+
+两侧实际实现均为 `Abp.Domain.Uow.NullUnitOfWork`，进入目标时尚未释放，调用前后的 `IUnitOfWorkManager.Current` 均为空。隔离 R5 副本只禁用该方法的工作单元，成功业务仍返回 1729，两个新场景均因缺少活动实例与生命周期事件失败，探针退出 1。原十五例的 111 条事件在各侧与前轮一致，本轮两侧的 136 条事件在归一化计时和动态异常标记后逐条一致。这里验收工作单元生命周期，SQL 事务结果见 DB-05。[原版回执](int07-uow/original.txt) · [公开 R5 回执](int07-uow/r5.txt) · [禁用反例](int07-uow/uow-off.txt) · [DB-05 单库事务实测](#db-05-单库事务实测)
+
 ## 双库 CI 触发与拦截器验收
 
 ### 双库工作流自身变更触发

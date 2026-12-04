@@ -342,6 +342,10 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 
 #### 下一轮 R5 工作计划
 
+##### 工作单元生命周期接入
+
+主仓 `7d5cf11cc96f664779be92ebaf4c07bd65037675` 固定双侧各 17/17 的 Samples `aae33d2ca59408b2d7e028b0bfa96a543b481c69`。两侧观测到实际的 `NullUnitOfWork`，成功完成或异常失败后各释放一次。禁用反例保留业务返回值且探针退出 1。此主子仓组合为双版本手动 CI 的验收基线。[工作单元实测与逐例回执](../validation/samples.md#默认计时与工作单元生命周期) · [B 归档任务](../../openspec/changes/archive/2026-12-04-validate-r5-interception-uow-lifecycle/tasks.md)
+
 ##### 双库 CI 触发与拦截器验收
 
 主仓 `16a6a2d` 单独更新工作流。前后 gitlink 同为 `c4765361`，自动作业七例全过，维护 CI 的三个新反例和全套 410 例通过。[托管回执与离线复跑](../validation/samples.md#双库工作流自身变更触发) · [A 归档任务](../../openspec/changes/archive/2026-12-04-extend-r5-db-offline-ci-triggers/tasks.md)
