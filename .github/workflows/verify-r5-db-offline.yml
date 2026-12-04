@@ -50,7 +50,7 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: 执行 DB-05、DB-07、审计参数和回滚审计共十七例
+      - name: 执行 DB-05、DB-07、审计参数和回滚审计共十九例
         id: tests
         working-directory: aspnetboilerplate-samples/MultipleDbContextEfCoreDemo
         run: |
@@ -62,7 +62,7 @@ jobs:
         run: |
           python3 -B eng/replay_r5_tenant_audit.py | tee "$RUNNER_TEMP/tenant-audit-replay.log"
 
-      - name: 记录输入、十七例与原件重放
+      - name: 记录输入、十九例与原件重放
         if: always()
         env:
           CHECKOUT_SHA: ${{ steps.input.outputs.checkout_sha }}
@@ -78,7 +78,7 @@ jobs:
             echo '```text'
             printf 'event=%s\nevent_sha=%s\ncheckout_sha=%s\nsamples_gitlink=%s\nsamples_sha=%s\n' \
               "$GITHUB_EVENT_NAME" "$GITHUB_SHA" "${CHECKOUT_SHA:-未取得}" "${SAMPLES_GITLINK:-未取得}" "${SAMPLES_SHA:-未取得}"
-            printf '十七例步骤=%s\n' "$TEST_STATUS"
+            printf '十九例步骤=%s\n' "$TEST_STATUS"
             if [[ "$TEST_STATUS" == skipped ]]; then
               echo '输入准备失败，DB-05、DB-07、AUDIT-PARAMETERS、AUDIT-ROLLBACK 均未执行'
             elif [[ -f "$RUNNER_TEMP/db-offline.log" ]]; then
@@ -86,7 +86,7 @@ jobs:
             fi
             printf '原件重放步骤=%s\n' "$REPLAY_STATUS"
             if [[ "$REPLAY_STATUS" == skipped ]]; then
-              echo '原件校验、正常重放、错归属重放均未执行'
+              echo '原件校验、版本核对、正常重放、错归属重放均未执行'
             elif [[ -f "$RUNNER_TEMP/tenant-audit-replay.log" ]]; then
               cat "$RUNNER_TEMP/tenant-audit-replay.log"
             fi

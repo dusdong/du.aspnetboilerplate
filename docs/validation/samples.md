@@ -56,6 +56,17 @@ python3 -E -S -B "$tenant_verifier" "$tenant_receipts" "$tenant_db" "$tenant_mar
 
 在历史取证提交 `6ff76c3a` 上复核时，13 份留存文件的 SHA-256 均与清单一致。四笔原始探针日志均先记录事务内读数，再记录调用方返回或异常。在 B 回滚日志的副本中，仅对调 `person-in-transaction` 与 `caller-exception` 两行，核验器仍退出 0，报告与原件相同。该版本只按事件的唯一性和内容判定。[B 回滚探针原件](tenant-audit/receipts/tenant-audit-probe-b-rollback.log)
 
+### 十九例离线回归与固定版本重放
+
+在已初始化 Samples 的主仓根目录运行以下组合命令。第一条命令先校验 13 份历史原件的 SHA-256，再读取当前主仓 HEAD 的 gitlink 并核对实际 Samples HEAD。版本匹配时才以该核验器重放四笔正常结果和错归属反例。第二条命令逐名运行 DB-05 四例、DB-07 三例、审计参数六例与回滚审计六例。
+
+```sh
+python3 -B eng/replay_r5_tenant_audit.py &&
+  (cd aspnetboilerplate-samples/MultipleDbContextEfCoreDemo && python3 -B ../../eng/r5_db_offline.py)
+```
+
+版本修正单独在主仓 `936bff9` 验收。当时的 gitlink 为 `8c6cef4d`，历史 SQL 取证版本为 `6ff76c3a`。匹配时独立重放退出 0。仅将子仓切回取证版本，同一命令在 13 份摘要通过后打印期望与实际完整 SHA，退出 1，正常和错归属核验均未启动。损坏一字节的定向回归仍优先报告摘要错误。[匹配版本](tenant-audit-gitlink/local-replay.txt) · [错版本](tenant-audit-gitlink/mismatch.txt) · [修正提交的十七例推送与独立重放](tenant-audit-gitlink/hosted.txt)
+
 ### 审计事件顺序、十七例与原件重放
 
 Samples `8c6cef4d` 要求每次调用的事务内读数早于唯一终态，两条观测之间允许有普通输出或其他运行观测。普通克隆的回滚组六例通过。正式 CLI 重放单租户两笔和双租户四笔报告，均与归档逐项相同。只在双租户 A 成功、B 回滚日志副本中各交换两行，修正前两次均退出 0，修正后均退出 1，诊断指出对应标记及晚于返回或异常的事务内读数。[远端 Samples 六例回执](audit-order-ci/samples.txt) · [两套原件、倒序副本摘要及具体诊断](audit-order-ci/order.json)
@@ -157,6 +168,26 @@ python3 -B aspnetboilerplate-samples/InterceptionDemo/aspnet-core/validation/run
 ```bash
 python3 -B aspnet-core/validation/verify-r5.py --mode audit --output /绝对路径/审计参数验收回执
 ```
+
+<a id="中文审计参数候选场景"></a>
+
+### 中文审计参数落库与离线重放
+
+公开 R5 v10.5.4 的取证提交为 Samples `99a5bd72`。运行 `run-20261204T045106Z_470e04` 使用独立空缓存、SDK 10.0.404、.NET 10.0.15 和隔离 SQL Server 2022 CU23。Release 构建有 214 条警告、0 个错误。种子管理员（租户 1、用户 2）通过同一个 Castle 代理两次调用 `AuditParameterService.EchoAsync`。实际审计序列化文本均保留字面“中”，从零计数的 UTF-16 偏移均为 48，调用方两次读回完整业务值。[正式报告、SQL 环境和退出码](audit-zh/sql.json) · [包与实载程序集](audit-zh/packages.json)
+
+| 原文 UTF-16 单元数 | 独立 SQL 的行数（调用前 → 后） | 审计 ID | 历史列中的实际文本 | DATALENGTH |
+| --- | --- | --- | --- | --- |
+| 1024 | 0 → 1 | 1 | 与序列化全文一致 | 2048 字节 |
+| 1025 | 0 → 1 | 2 | 原文前 1021 个单元加 `...` | 2048 字节 |
+
+现场命令退出 0，专用 SQL 容器及临时还原缓存已回收。在 Samples 的 `MultipleDbContextEfCoreDemo` 目录运行以下命令。取证与离线候选之间的变更限于测试、回执和说明。[独立查询 SQL](audit-zh/receipts/audit-parameters.sql) · [四份原件与预期报告](https://github.com/dusdong/aspnetboilerplate-samples/tree/b7f64e3f33f0a050574411d469ca93c08cc00e3e/MultipleDbContextEfCoreDemo/aspnet-core/validation/audit-zh)
+
+```sh
+python3 -B aspnet-core/validation/verify-r5.py --mode audit-zh --output "$PWD/audit-zh-evidence"
+python3 -E -S -B aspnet-core/validation/test_audit_parameters.py -v
+```
+
+离线候选 Samples `b7f64e3f33f0a050574411d469ca93c08cc00e3e` 在禁网普通克隆通过审计参数组六例。两个中文用例读取同一轮原件。正例的两笔报告与现场完整相等。反例仅将超长 SQL 行中的“中”改为“文”，保留标记、后缀与 2048 字节读数，正式核验命令退出 1，指出该标记的存储参数全文不符。[禁网六例与错文诊断](audit-zh/offline.txt)
 
 ## 默认计时与工作单元生命周期
 

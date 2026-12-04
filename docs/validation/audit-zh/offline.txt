@@ -1,0 +1,16 @@
+Samples b7f64e3f33f0a050574411d469ca93c08cc00e3e
+普通克隆，禁网，Python 标准库
+test_complete_receipt (__main__.AuditParameterTests.test_complete_receipt) ... ok
+test_missing_sql_row (__main__.AuditParameterTests.test_missing_sql_row) ... ok
+test_wrong_truncation_with_same_length (__main__.AuditParameterTests.test_wrong_truncation_with_same_length) ... ok
+test_wrong_user_with_correct_parameters (__main__.AuditParameterTests.test_wrong_user_with_correct_parameters) ... ok
+test_chinese_sql_receipt (__main__.ChineseAuditParameterTests.test_chinese_sql_receipt) ... ok
+test_chinese_wrong_prefix_same_length (__main__.ChineseAuditParameterTests.test_chinese_wrong_prefix_same_length) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.052s
+
+OK
+六例命令退出 0
+等长错文 CLI 退出 1
+ValueError: r5-target-20261204T045106Z_470e04-1025 存储参数全文不符。

@@ -21,6 +21,8 @@ GROUPS = {
         "test_missing_sql_row",
         "test_wrong_truncation_with_same_length",
         "test_wrong_user_with_correct_parameters",
+        "test_chinese_sql_receipt",
+        "test_chinese_wrong_prefix_same_length",
     )),
     "AUDIT-ROLLBACK": ("test_audit_rollback.py", (
         "test_complete_receipt",
