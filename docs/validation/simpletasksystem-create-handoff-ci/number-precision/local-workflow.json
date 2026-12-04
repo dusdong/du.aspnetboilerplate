@@ -1,0 +1,116 @@
+{
+  "workflow": ".github/workflows/verify-r5-db-offline.yml",
+  "shell": "bash --noprofile --norc -eo pipefail",
+  "runs": [
+    {
+      "input": "普通克隆的归档输入",
+      "eventSha": "abc156e7fba0885adaa57375499b843ff63c84c9",
+      "checkoutSha": "abc156e7fba0885adaa57375499b843ff63c84c9",
+      "samplesGitlink": "ca9eb2e994be69e8c059b85204e5412cf28227be",
+      "samplesHead": "ca9eb2e994be69e8c059b85204e5412cf28227be",
+      "changed": "",
+      "stepExits": {
+        "input": 0,
+        "tests": 0,
+        "replay": 0,
+        "query": 0,
+        "files": 0,
+        "business": 0,
+        "handoff": 0,
+        "counterexamples": 0,
+        "final": 0
+      },
+      "diagnostics": {}
+    },
+    {
+      "input": "仅修改现场汇总中的 committedNewId 数字文本",
+      "eventSha": "abc156e7fba0885adaa57375499b843ff63c84c9",
+      "checkoutSha": "abc156e7fba0885adaa57375499b843ff63c84c9",
+      "samplesGitlink": "ca9eb2e994be69e8c059b85204e5412cf28227be",
+      "samplesHead": "ca9eb2e994be69e8c059b85204e5412cf28227be",
+      "changed": "1\t1\tdocs/validation/simpletasksystem-after-create/acceptance.json",
+      "stepExits": {
+        "input": 0,
+        "tests": 0,
+        "replay": 0,
+        "query": 0,
+        "files": 0,
+        "business": 0,
+        "handoff": 1,
+        "counterexamples": 1,
+        "final": 1
+      },
+      "diagnostics": {
+        "handoff": "acceptance.json ordinaryClone.committedNewId 不符，重算 2，归档 2.0000000000000001",
+        "counterexamples": "acceptance.json 精度反例需要唯一且数值为 2 的 committedNewId"
+      }
+    },
+    {
+      "input": "仅修改公开回执中的 committedNewId 数字文本",
+      "eventSha": "abc156e7fba0885adaa57375499b843ff63c84c9",
+      "checkoutSha": "abc156e7fba0885adaa57375499b843ff63c84c9",
+      "samplesGitlink": "ca9eb2e994be69e8c059b85204e5412cf28227be",
+      "samplesHead": "ca9eb2e994be69e8c059b85204e5412cf28227be",
+      "changed": "1\t1\tdocs/validation/simpletasksystem-after-create/offline-acceptance.json",
+      "stepExits": {
+        "input": 0,
+        "tests": 0,
+        "replay": 0,
+        "query": 0,
+        "files": 0,
+        "business": 0,
+        "handoff": 1,
+        "counterexamples": 1,
+        "final": 1
+      },
+      "diagnostics": {
+        "handoff": "offline-acceptance.json result.ordinaryClone.committedNewId 不符，重算 2，归档 2.0000000000000001",
+        "counterexamples": "offline-acceptance.json 精度反例需要唯一且数值为 2 的 committedNewId"
+      }
+    },
+    {
+      "input": "仅漏跑公开回执的新任务 ID 精度反例",
+      "eventSha": "abc156e7fba0885adaa57375499b843ff63c84c9",
+      "checkoutSha": "abc156e7fba0885adaa57375499b843ff63c84c9",
+      "samplesGitlink": "ca9eb2e994be69e8c059b85204e5412cf28227be",
+      "samplesHead": "ca9eb2e994be69e8c059b85204e5412cf28227be",
+      "changed": "0\t1\teng/check_r5_restore_counterexamples.py",
+      "stepExits": {
+        "input": 0,
+        "tests": 0,
+        "replay": 0,
+        "query": 0,
+        "files": 0,
+        "business": 0,
+        "handoff": 0,
+        "counterexamples": 1,
+        "final": 1
+      },
+      "diagnostics": {
+        "counterexamples": "恢复反例执行清单不符，缺少 ['公开回执新任务 ID 精度差异']，多出或重复 []"
+      }
+    },
+    {
+      "input": "仅将公开回执精度反例的输入写为等值的 2.0",
+      "eventSha": "abc156e7fba0885adaa57375499b843ff63c84c9",
+      "checkoutSha": "abc156e7fba0885adaa57375499b843ff63c84c9",
+      "samplesGitlink": "ca9eb2e994be69e8c059b85204e5412cf28227be",
+      "samplesHead": "ca9eb2e994be69e8c059b85204e5412cf28227be",
+      "changed": "1\t1\teng/check_r5_restore_counterexamples.py",
+      "stepExits": {
+        "input": 0,
+        "tests": 0,
+        "replay": 0,
+        "query": 0,
+        "files": 0,
+        "business": 0,
+        "handoff": 0,
+        "counterexamples": 1,
+        "final": 1
+      },
+      "diagnostics": {
+        "counterexamples": "公开回执新任务 ID 精度差异 期望退出 1、空标准输出及诊断 'offline-acceptance.json result.ordinaryClone.committedNewId 不符，重算 2，归档 2.0000000000000001'，实际退出 0，标准输出 '{\\n  \"manifestSha256\": \"4da2e6d83ac0befd876a00a043502943473917a619bc8af15184fba875e3b3ef\",\\n  \"branchInput\": {\\n    \"files\": 18,\\n    \"manifestSha256\": \"da5a3622a8e8a954cde10b06c46e9816339531e20515a4234706491038834b63\"\\n  },\\n  \"verifiedFiles\": 21,\\n  \"branchChecks\": [\\n    {\\n      \"snapshot\": \"after\",\\n      \"pending\": 0,\\n      \"attempts\": []\\n    },\\n    {\\n      \"snapshot\": \"target-resumed\",\\n      \"pending\": 1,\\n      \"attempts\": [\\n        [\\n          \"POST\",\\n          \"restorebfaba65d7d79-new\",\\n          1\\n        ]\\n      ]\\n    }\\n  ],\\n  \"ordinaryClone\": {\\n    \"run\": \"restore156a53b9e2ff\",\\n    \"backupSet\": \"3589C218-CC07-40C4-9961-B06EC6090E2D\",\\n    \"pending\": [\\n      2,\\n      1,\\n      0,\\n      0\\n    ],\\n    \"stages\": [\\n      \"update\",\\n      \"create\",\\n      \"resume\"\\n    ],\\n    \"hostPids\": [\\n      10772,\\n      10952,\\n      11187\\n    ],\\n    \"writes\": [\\n      {\\n        \"stage\": \"update\",\\n        \"method\": \"PUT\",\\n        \"status\": 200\\n      },\\n      {\\n        \"stage\": \"create\",\\n        \"method\": \"POST\",\\n        \"status\": 200\\n      }\\n    ],\\n    \"resumeAttempts\": 0,\\n    \"sourceFrozen\": true,\\n    \"pairs\": [\\n      {\\n        \"marker\": \"restore156a53b9e2ff-old\",\\n        \"sourceId\": 1,\\n        \"targetId\": 1\\n      },\\n      {\\n        \"marker\": \"restore156a53b9e2ff-new\",\\n        \"sourceId\": 2,\\n        \"targetId\": 2\\n      }\\n    ],\\n    \"committedNewId\": 2\\n  }\\n}\\n'，诊断 ''"
+      }
+    }
+  ]
+}

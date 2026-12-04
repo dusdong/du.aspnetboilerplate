@@ -1,0 +1,156 @@
+{
+  "mainCommit": "abc156e7fba0885adaa57375499b843ff63c84c9",
+  "samplesGitlink": "ca9eb2e994be69e8c059b85204e5412cf28227be",
+  "samplesHead": "ca9eb2e994be69e8c059b85204e5412cf28227be",
+  "command": "python3 -E -S -B eng/replay_r5_restore.py handoff --evidence docs/validation",
+  "baselineCommit": "828c08ebff8cb8f0c8e1d89236e234013f6d370a",
+  "baselineStdoutBytes": 1357,
+  "baselineStdoutSha256": "0cfdf774392212f4db3423173097cbf065259020ba9a62727ebfd2b881975952",
+  "historicalCollectionCommit": "70226ad244bec1c4b0258168ca99cf8bb52d7903",
+  "precisionCases": [
+    {
+      "file": "acceptance.json",
+      "field": "ordinaryClone.committedNewId",
+      "literal": "2",
+      "exit": 0,
+      "stdoutBytes": 1357,
+      "stdoutSha256": "0cfdf774392212f4db3423173097cbf065259020ba9a62727ebfd2b881975952",
+      "diagnostic": ""
+    },
+    {
+      "file": "acceptance.json",
+      "field": "ordinaryClone.committedNewId",
+      "literal": "2.0",
+      "exit": 0,
+      "stdoutBytes": 1357,
+      "stdoutSha256": "0cfdf774392212f4db3423173097cbf065259020ba9a62727ebfd2b881975952",
+      "diagnostic": ""
+    },
+    {
+      "file": "acceptance.json",
+      "field": "ordinaryClone.committedNewId",
+      "literal": "2e0",
+      "exit": 0,
+      "stdoutBytes": 1357,
+      "stdoutSha256": "0cfdf774392212f4db3423173097cbf065259020ba9a62727ebfd2b881975952",
+      "diagnostic": ""
+    },
+    {
+      "file": "offline-acceptance.json",
+      "field": "result.ordinaryClone.committedNewId",
+      "literal": "2",
+      "exit": 0,
+      "stdoutBytes": 1357,
+      "stdoutSha256": "0cfdf774392212f4db3423173097cbf065259020ba9a62727ebfd2b881975952",
+      "diagnostic": ""
+    },
+    {
+      "file": "offline-acceptance.json",
+      "field": "result.ordinaryClone.committedNewId",
+      "literal": "2.0",
+      "exit": 0,
+      "stdoutBytes": 1357,
+      "stdoutSha256": "0cfdf774392212f4db3423173097cbf065259020ba9a62727ebfd2b881975952",
+      "diagnostic": ""
+    },
+    {
+      "file": "offline-acceptance.json",
+      "field": "result.ordinaryClone.committedNewId",
+      "literal": "2e0",
+      "exit": 0,
+      "stdoutBytes": 1357,
+      "stdoutSha256": "0cfdf774392212f4db3423173097cbf065259020ba9a62727ebfd2b881975952",
+      "diagnostic": ""
+    },
+    {
+      "file": "acceptance.json",
+      "field": "ordinaryClone.committedNewId",
+      "literal": "2.0000000000000001",
+      "exit": 1,
+      "stdoutBytes": 0,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "diagnostic": "acceptance.json ordinaryClone.committedNewId 不符，重算 2，归档 2.0000000000000001"
+    },
+    {
+      "file": "offline-acceptance.json",
+      "field": "result.ordinaryClone.committedNewId",
+      "literal": "2.0000000000000001",
+      "exit": 1,
+      "stdoutBytes": 0,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "diagnostic": "offline-acceptance.json result.ordinaryClone.committedNewId 不符，重算 2，归档 2.0000000000000001"
+    }
+  ],
+  "previousFieldCases": [
+    {
+      "input": "冻结原件",
+      "exit": 0,
+      "stdoutBytes": 1357,
+      "stdoutSha256": "0cfdf774392212f4db3423173097cbf065259020ba9a62727ebfd2b881975952",
+      "diagnostic": ""
+    },
+    {
+      "input": "仅将 result.ordinaryClone.resumeAttempts 从 0 改为 1",
+      "exit": 1,
+      "stdoutBytes": 0,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "diagnostic": "offline-acceptance.json result.ordinaryClone.resumeAttempts 不符，重算 0，归档 1"
+    },
+    {
+      "input": "移除公开回执",
+      "exit": 1,
+      "stdoutBytes": 0,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "diagnostic": "[Errno 2] No such file or directory: 'docs/validation/simpletasksystem-after-create/offline-acceptance.json'"
+    },
+    {
+      "input": "截去 JSON 末尾右大括号",
+      "exit": 1,
+      "stdoutBytes": 0,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "diagnostic": "offline-acceptance.json JSON 无效，Expecting ',' delimiter: line 80 column 1 (char 1785)"
+    },
+    {
+      "input": "移除 result",
+      "exit": 1,
+      "stdoutBytes": 0,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "diagnostic": "offline-acceptance.json 缺少 result"
+    },
+    {
+      "input": "移除 result.manifestSha256",
+      "exit": 1,
+      "stdoutBytes": 0,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "diagnostic": "offline-acceptance.json result.manifestSha256 归档缺少字段"
+    },
+    {
+      "input": "在 result.branchInput 增加 extra",
+      "exit": 1,
+      "stdoutBytes": 0,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "diagnostic": "offline-acceptance.json result.branchInput 归档多出字段 ['extra']"
+    },
+    {
+      "input": "用 false 替换数值 0",
+      "exit": 1,
+      "stdoutBytes": 0,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "diagnostic": "offline-acceptance.json result.ordinaryClone.resumeAttempts 不符，重算 0，归档 false"
+    },
+    {
+      "input": "将 result.ordinaryClone.pending 反转",
+      "exit": 1,
+      "stdoutBytes": 0,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "diagnostic": "offline-acceptance.json result.ordinaryClone.pending[0] 不符，重算 2，归档 0"
+    },
+    {
+      "input": "调整键序、空白及缩进",
+      "exit": 0,
+      "stdoutBytes": 1357,
+      "stdoutSha256": "0cfdf774392212f4db3423173097cbf065259020ba9a62727ebfd2b881975952",
+      "diagnostic": ""
+    }
+  ]
+}

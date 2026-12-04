@@ -693,6 +693,8 @@ python3 -E -S -B eng/replay_r5_restore.py handoff
 python3 -E -S -B eng/check_r5_restore_counterexamples.py
 ```
 
+公开离线回执 `offline-acceptance.json` 另存了采集时的完整输出。主仓 `56ff102` 的原件可复算一致。只改这份公开回执时，归档版本的 `handoff` 仍输出重算值并退出 0。[两份汇总的范围与临时副本复现](simpletasksystem-create-handoff-ci/offline-report-review.md)
+
 #### 创建后中断公开回执的完整比对
 
 在含公开回执且已初始化固定 Samples 的普通克隆，运行上方的 `handoff` 和反例命令。`handoff` 从 21 份创建后中断原件和 18 份分支输入重算一次，核对现场 `acceptance.json` 的 `verifiedFiles`、`branchChecks`、`ordinaryClone`，再核对公开 `offline-acceptance.json` 的整个 `result`，包含两批清单的摘要。公开回执的采集提交为 `70226ad`。[现场汇总](simpletasksystem-after-create/acceptance.json) · [公开回执](simpletasksystem-after-create/offline-acceptance.json)
@@ -702,6 +704,18 @@ python3 -E -S -B eng/check_r5_restore_counterexamples.py
 2026-12-04，普通克隆、真实 `main` 推送和手动作业均通过六项检查。托管事件 SHA 与主仓 HEAD 均为 `491871bbad61764cd5e49ae57dbf3bdc2042c27f`，Samples gitlink 与子仓 HEAD 均为 `ca9eb2e994be69e8c059b85204e5412cf28227be`。三份摘要逐项对上十九个用例、双租户原件重放、查询七例、两批恢复文件、不同 ID 的业务接续和创建后接续。第六项重算的待办为 2 → 1 → 0 → 0，接续阶段零次写尝试，整轮各一次 PUT 200 和 POST 200。[普通克隆摘要](simpletasksystem-create-handoff-ci/offline-report/local-summary.txt) · [推送摘要](simpletasksystem-create-handoff-ci/offline-report/push-summary.txt) · [手动摘要](simpletasksystem-create-handoff-ci/offline-report/manual-summary.txt) · [推送作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47295361536/job/144913467797) · [手动作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47295365818/job/144913485648)
 
 八个反例在三处均各执行一次。现场汇总错值的诊断指向 `acceptance.json ordinaryClone.resumeAttempts`，公开回执错值的诊断指向 `offline-acceptance.json result.ordinaryClone.resumeAttempts`。隔离克隆分别只改公开回执、删去新增反例的调用、让新增反例意外退出 0，三轮其余五项均通过，第六项均失败，最终检查均退出 1。[两次托管身份及反例清单](simpletasksystem-create-handoff-ci/offline-report/hosted.json) · [隔离输入、逐步退出码与诊断](simpletasksystem-create-handoff-ci/offline-report/local-workflow.json)
+
+#### 创建后中断两份汇总的数值精度
+
+在 `828c08e`、Samples `ca9eb2e9` 上，两份汇总各有一次将 `2.0000000000000001` 当成 `2` 而通过的记录。[修复前的八次复现](simpletasksystem-create-handoff-ci/number-precision-review.md)
+
+受验主仓为 `abc156e7fba0885adaa57375499b843ff63c84c9`，Samples gitlink 与实取 HEAD 均为 `ca9eb2e994be69e8c059b85204e5412cf28227be`。从已初始化固定 Samples 的主仓根目录执行 `python3 -E -S -B eng/replay_r5_restore.py handoff`。分别把现场与公开汇总中的 `committedNewId` 写为 `2`、`2.0`、`2e0`，六次退出 0，输出均与冻结基线逐字节相同（1357 字节，SHA-256 为 `0cfdf774392212f4db3423173097cbf065259020ba9a62727ebfd2b881975952`）。原有十组字段输入的退出码、输出和诊断均与上一批一致。[十八组输入、逐例诊断和输出摘要](simpletasksystem-create-handoff-ci/number-precision/fields.json)
+
+仅将其中一份副本的该数字文本改为 `2.0000000000000001`，两轮均退出 1、标准输出为空。现场汇总报告 `acceptance.json ordinaryClone.committedNewId 不符，重算 2，归档 2.0000000000000001`。公开回执报告 `offline-acceptance.json result.ordinaryClone.committedNewId 不符，重算 2，归档 2.0000000000000001`。
+
+在同一普通克隆执行 `python3 -E -S -B eng/check_r5_restore_counterexamples.py`。2026-12-04，普通克隆、真实推送与手动作业均通过六项检查。第六项的十个具名反例各运行一次，均退出 1 并命中预期诊断。两次托管事件 SHA 均等于检出的主仓 HEAD，Samples HEAD 均等于 gitlink。[普通克隆摘要](simpletasksystem-create-handoff-ci/number-precision/local-summary.txt) · [推送摘要](simpletasksystem-create-handoff-ci/number-precision/push-summary.txt) · [手动摘要](simpletasksystem-create-handoff-ci/number-precision/manual-summary.txt) · [推送作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47298701669/job/144924529737) · [手动作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47298706539/job/144924552801)
+
+在隔离克隆分别只改坏现场汇总和公开回执。另两轮分别删去公开回执精度反例的调用、将该反例的输入改为等值的 `2.0`。四轮使用工作流的实际命令，其余五项均通过，第六项失败，最终检查均退出 1。[隔离输入、步骤退出码及诊断](simpletasksystem-create-handoff-ci/number-precision/local-workflow.json) · [两次托管身份与十例明细](simpletasksystem-create-handoff-ci/number-precision/hosted.json)
 
 ### SimpleTaskSystem 查询七例托管验收
 

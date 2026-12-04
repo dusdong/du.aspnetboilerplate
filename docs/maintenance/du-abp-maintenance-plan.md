@@ -342,7 +342,23 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 
 #### 下一轮 R5 工作计划
 
+##### 第三批恢复汇总的数值精度修复
+
+从主仓 `828c08e`、Samples `ca9eb2e9` 接续。冻结原件的新任务 ID 为 `2`。分别只把现场汇总或公开回执中的该 ID 改为 `2.0000000000000001`，归档入口两次都退出 0。受验提交 `abc156e` 已用同一批冻结原件完成修复验收。[八次基线复跑](../validation/simpletasksystem-create-handoff-ci/number-precision-review.md) · [变更提案](../../openspec/changes/archive/2026-12-04-fix-r5-create-handoff-number-precision/proposal.md)
+
+| 工作包 | 进度 | 交付与验收 |
+| --- | --- | --- |
+| 1 · 整理复跑文档 | 已接入 | 两份复现页与索引、样例指南、维护计划一并交付。页面命令分别在 `56ff102`、`828c08e` 的普通克隆复现了所载结果。[历史字段复现](../validation/simpletasksystem-create-handoff-ci/offline-report-review.md) · [数值精度复现](../validation/simpletasksystem-create-handoff-ci/number-precision-review.md) |
+| 2 · 两份汇总精确比较 | 3/3 | 六次等值重放均与基线逐字节相同，两次精度差异均点名对应字段并保留完整小数，原有十组字段输入通过复验。[逐例回执](../validation/simpletasksystem-create-handoff-ci/number-precision/fields.json) |
+| 3 · 第六项 CI 验收 | 3/3 | 普通克隆、推送和手动均通过六项及十个具名反例。两个汇总错值、反例漏跑和意外通过的四次隔离作业均失败。[步骤回执](../validation/simpletasksystem-create-handoff-ci/number-precision/local-workflow.json) · [托管验收](../validation/simpletasksystem-create-handoff-ci/number-precision/hosted.json) |
+
+主仓 `abc156e` 固定 Samples `ca9eb2e9`。本地及托管维护回归均通过 49/49、415/415。[样例指南](../validation/samples.md#创建后中断两份汇总的数值精度) · [推送作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47298701669/job/144924529737) · [手动作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47298706539/job/144924552801) · [归档任务](../../openspec/changes/archive/2026-12-04-fix-r5-create-handoff-number-precision/tasks.md)
+
+跨实例恢复 D 继续按采用需求或指南发布计划启动。R5 公告、反馈和 AUTH-02 沿各自的窗口或实包回执条件接续。[现有维护安排](#第三批公开离线回执与重放结果核对)
+
 ##### 第三批公开离线回执与重放结果核对
+
+本轮从归档主仓 `56ff102`、Samples `ca9eb2e9` 接续。公开回执原件与重放结果一致。只改临时副本中的 `result.ordinaryClone.resumeAttempts` 时，重算值为 0、回执值为 1，归档版入口仍退出 0。[两份回执及差异复现](../validation/simpletasksystem-create-handoff-ci/offline-report-review.md)
 
 | 工作包 | 进度 | 验收依据 |
 | --- | --- | --- |
