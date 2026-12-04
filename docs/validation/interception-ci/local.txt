@@ -1,0 +1,123 @@
+Samples 4fa4614d2924706d67979baef5f8a2ac63cafa8c
+
+[normal]
+original	0
+r5	0
+total	0
+
+[normal/original]
+input	0
+sdk	0
+runtimes	0
+restore	0
+build	0
+probe	0
+identity	0
+environment	.NET 8.0.30	Darwin 27.2.0 Darwin Kernel Version 27.2.0: Wed Oct 14 23:47:58 PDT 2026; root:xnu-13432.41.4~25/RELEASE_ARM64_T6050	Arm64
+case	INT-01-target	PASS
+case	INT-01-plain	PASS
+case	INT-02-sync-return	PASS
+case	INT-03-task-target-first	PASS
+case	INT-03-task-action-first	PASS
+case	INT-04-generic-target-first	PASS
+case	INT-04-generic-action-first	PASS
+case	INT-05-sync-fault	PASS
+case	INT-05-task-fault	PASS
+case	INT-05-generic-fault	PASS
+case	INT-08-overlapping-generic-calls	PASS
+case	INT-06-task-cancellation	PASS
+case	INT-06-generic-cancellation	PASS
+case	INT-07-audit-success	PASS
+case	INT-07-audit-fault	PASS
+case	INT-07-uow-success	PASS
+case	INT-07-uow-fault	PASS
+summary	passed=17	failed=0	executed=17
+
+[normal/r5]
+input	0
+sdk	0
+runtimes	0
+restore	0
+build	0
+probe	0
+identity	0
+environment	.NET 10.0.15	macOS 27.2.1	Arm64
+case	INT-01-target	PASS
+case	INT-01-plain	PASS
+case	INT-02-sync-return	PASS
+case	INT-03-task-target-first	PASS
+case	INT-03-task-action-first	PASS
+case	INT-04-generic-target-first	PASS
+case	INT-04-generic-action-first	PASS
+case	INT-05-sync-fault	PASS
+case	INT-05-task-fault	PASS
+case	INT-05-generic-fault	PASS
+case	INT-08-overlapping-generic-calls	PASS
+case	INT-06-task-cancellation	PASS
+case	INT-06-generic-cancellation	PASS
+case	INT-07-audit-success	PASS
+case	INT-07-audit-fault	PASS
+case	INT-07-uow-success	PASS
+case	INT-07-uow-fault	PASS
+summary	passed=17	failed=0	executed=17
+
+[missing]
+original	1
+r5	0
+total	1
+
+[missing/original]
+input	0
+sdk	0
+runtimes	0
+restore	0
+build	0
+probe	1
+identity	skipped
+environment	.NET 8.0.30	Darwin 27.2.0 Darwin Kernel Version 27.2.0: Wed Oct 14 23:47:58 PDT 2026; root:xnu-13432.41.4~25/RELEASE_ARM64_T6050	Arm64
+case	INT-01-target	PASS
+case	INT-01-plain	PASS
+case	INT-02-sync-return	PASS
+case	INT-03-task-target-first	PASS
+case	INT-03-task-action-first	PASS
+case	INT-04-generic-target-first	PASS
+case	INT-04-generic-action-first	PASS
+case	INT-05-sync-fault	PASS
+case	INT-05-task-fault	PASS
+case	INT-05-generic-fault	PASS
+case	INT-08-overlapping-generic-calls	PASS
+case	INT-06-task-cancellation	PASS
+case	INT-06-generic-cancellation	PASS
+case	INT-07-audit-success	PASS
+case	INT-07-audit-fault	PASS
+case	INT-07-uow-success	PASS
+coverage	missing	INT-07-uow-fault
+summary	passed=16	failed=0	executed=16
+
+[missing/r5]
+input	0
+sdk	0
+runtimes	0
+restore	0
+build	0
+probe	0
+identity	0
+environment	.NET 10.0.15	macOS 27.2.1	Arm64
+case	INT-01-target	PASS
+case	INT-01-plain	PASS
+case	INT-02-sync-return	PASS
+case	INT-03-task-target-first	PASS
+case	INT-03-task-action-first	PASS
+case	INT-04-generic-target-first	PASS
+case	INT-04-generic-action-first	PASS
+case	INT-05-sync-fault	PASS
+case	INT-05-task-fault	PASS
+case	INT-05-generic-fault	PASS
+case	INT-08-overlapping-generic-calls	PASS
+case	INT-06-task-cancellation	PASS
+case	INT-06-generic-cancellation	PASS
+case	INT-07-audit-success	PASS
+case	INT-07-audit-fault	PASS
+case	INT-07-uow-success	PASS
+case	INT-07-uow-fault	PASS
+summary	passed=17	failed=0	executed=17

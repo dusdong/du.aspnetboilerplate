@@ -1,0 +1,119 @@
+name: InterceptionDemo 双版本公开包复验
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  verify:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - name: 检出事件提交
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: 核对事件提交并获取固定的 Samples
+        id: input
+        run: |
+          checkout_sha=$(git rev-parse --verify HEAD)
+          echo "checkout_sha=$checkout_sha" | tee -a "$GITHUB_OUTPUT"
+          [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$checkout_sha" == "$GITHUB_SHA" ]] || { echo '手动事件或主仓提交不符'; exit 1; }
+
+          tree=$(git ls-tree "$GITHUB_SHA" -- aspnetboilerplate-samples)
+          read -r mode type gitlink path <<< "$tree"
+          [[ "$mode $type $path" == '160000 commit aspnetboilerplate-samples' ]] || { echo 'Samples gitlink 无效'; exit 1; }
+          echo "samples_gitlink=$gitlink" | tee -a "$GITHUB_OUTPUT"
+          git submodule update --init -- aspnetboilerplate-samples
+          samples_sha=$(git -C aspnetboilerplate-samples rev-parse --verify HEAD)
+          echo "samples_sha=$samples_sha" | tee -a "$GITHUB_OUTPUT"
+          [[ "$samples_sha" == "$gitlink" ]] || { echo 'Samples 检出与 gitlink 不符'; exit 1; }
+
+      - name: 准备 Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+
+      - name: 安装双版本共享运行时与构建 SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        env:
+          DOTNET_INSTALL_DIR: ${{ runner.temp }}/interception-dotnet
+        with:
+          dotnet-version: |
+            8.0.424
+            10.0.404
+          architecture: arm64
+          skip-lts-prepass: true
+
+      - name: 记录架构、SDK 与共享运行时
+        run: |
+          arch=$(uname -m)
+          echo "architecture=$arch"
+          test "$arch" = arm64
+          dotnet --list-sdks
+          dotnet --list-runtimes
+
+      - name: 执行 Samples 双版本复跑命令
+        id: probe
+        run: |
+          status=0
+          python3 -B aspnetboilerplate-samples/InterceptionDemo/aspnet-core/validation/run-public.py \
+            "$RUNNER_TEMP/interception-evidence" || status=$?
+          echo "command_exit=$status" | tee -a "$GITHUB_OUTPUT"
+          exit "$status"
+
+      - name: 保存包身份、实载程序集和阶段原件
+        if: ${{ always() && steps.probe.outcome != 'skipped' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: interception-public-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/interception-evidence/
+          if-no-files-found: warn
+
+      - name: 汇总实际输入、阶段及逐例判定
+        if: always()
+        env:
+          CHECKOUT_SHA: ${{ steps.input.outputs.checkout_sha }}
+          SAMPLES_GITLINK: ${{ steps.input.outputs.samples_gitlink }}
+          SAMPLES_SHA: ${{ steps.input.outputs.samples_sha }}
+          COMMAND_EXIT: ${{ steps.probe.outputs.command_exit }}
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          evidence="$RUNNER_TEMP/interception-evidence"
+          {
+            echo '### InterceptionDemo 双版本公开包复验'
+            echo
+            echo '```text'
+            printf 'event=%s\nevent_sha=%s\ncheckout_sha=%s\nsamples_gitlink=%s\nsamples_sha=%s\n' \
+              "$GITHUB_EVENT_NAME" "$GITHUB_SHA" "${CHECKOUT_SHA:-未取得}" "${SAMPLES_GITLINK:-未取得}" "${SAMPLES_SHA:-未取得}"
+            printf 'runner=%s/%s\n' "$RUNNER_OS" "$RUNNER_ARCH"
+            for side in original r5; do
+              echo "[$side]"
+              if [[ -z "$COMMAND_EXIT" ]]; then
+                echo '复跑命令未执行，还原、构建和探针均跳过'
+                continue
+              fi
+              if [[ -f "$evidence/$side/exits.tsv" ]]; then
+                cat "$evidence/$side/exits.tsv"
+              else
+                echo '未取得阶段回执'
+              fi
+              if [[ -f "$evidence/$side/failure.txt" ]]; then cat "$evidence/$side/failure.txt"; fi
+              if [[ -f "$evidence/$side/probe.log" ]]; then
+                awk -F '\t' '$1 == "case" || $1 == "coverage" || $1 == "summary" || $1 == "host-failure"' "$evidence/$side/probe.log"
+              else
+                echo '探针未执行或未生成日志'
+              fi
+            done
+            if [[ -f "$evidence/summary.tsv" ]]; then cat "$evidence/summary.tsv"; fi
+            printf 'command_exit=%s\njob=%s\n' "${COMMAND_EXIT:-未执行}" "$JOB_STATUS"
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
