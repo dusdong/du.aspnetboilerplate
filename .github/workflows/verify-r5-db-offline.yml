@@ -89,13 +89,13 @@ jobs:
         run: |
           python3 -E -S -B eng/replay_r5_restore.py business 2>&1 | tee "$RUNNER_TEMP/restore-business.log"
 
-      - name: 核对创建后中断的 21 份原件及接续结果
+      - name: 从 21 份原件核对创建后中断的现场汇总和公开离线回执
         id: handoff
         if: ${{ !cancelled() && steps.input.outcome == 'success' && steps.python.outcome == 'success' }}
         run: |
           python3 -E -S -B eng/replay_r5_restore.py handoff 2>&1 | tee "$RUNNER_TEMP/create-handoff.log"
 
-      - name: 执行恢复反例并核对逐例回执
+      - name: 执行八个恢复反例并核对逐例回执
         id: counterexamples
         if: ${{ !cancelled() && steps.input.outcome == 'success' && steps.python.outcome == 'success' }}
         run: |

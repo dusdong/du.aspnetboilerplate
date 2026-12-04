@@ -61,13 +61,18 @@ def check_samples():
 
 def compare_field(field, actual, archived):
     if isinstance(actual, dict) and isinstance(archived, dict):
-        require(actual.keys() == archived.keys(),
-                f"{field} 字段不符，重算 {sorted(actual)}，归档 {sorted(archived)}")
-        for key in actual:
-            compare_field(f"{field}.{key}", actual[key], archived[key])
-    else:
-        require(json.dumps(actual, sort_keys=True) == json.dumps(archived, sort_keys=True),
-                f"{field} 不符，重算 {actual!r}，归档 {archived!r}")
+        for key, value in actual.items():
+            require(key in archived, f"{field}.{key} 归档缺少字段")
+            compare_field(f"{field}.{key}", value, archived[key])
+        extra = sorted(archived.keys() - actual.keys())
+        require(not extra, f"{field} 归档多出字段 {extra}")
+    elif isinstance(actual, list) and isinstance(archived, list):
+        require(len(actual) == len(archived), f"{field} 数组长度不符，重算 {len(actual)}，归档 {len(archived)}")
+        for index, (value, saved) in enumerate(zip(actual, archived)):
+            compare_field(f"{field}[{index}]", value, saved)
+    elif actual != archived or isinstance(actual, bool) != isinstance(archived, bool):
+        raise ValueError(f"{field} 不符，重算 {json.dumps(actual, ensure_ascii=False)}，"
+                         f"归档 {json.dumps(archived, ensure_ascii=False)}")
 
 
 def check_handoff(root):
@@ -80,8 +85,16 @@ def check_handoff(root):
     archived = json.loads((root / CREATED).parent.joinpath("acceptance.json").read_bytes())
     for key, value in actual.items():
         require(key in archived, f"acceptance.json 缺少 {key}")
-        compare_field(key, value, archived[key])
-    return dict(manifestSha256=integrity["manifestSha256"], branchInput=branch_input, **actual)
+        compare_field(f"acceptance.json {key}", value, archived[key])
+    result = dict(manifestSha256=integrity["manifestSha256"], branchInput=branch_input, **actual)
+    public = (root / CREATED).parent / "offline-acceptance.json"
+    try:
+        report = json.loads(public.read_bytes())
+    except ValueError as exc:
+        raise ValueError(f"{public.name} JSON 无效，{exc}") from exc
+    require(isinstance(report, dict) and "result" in report, f"{public.name} 缺少 result")
+    compare_field(f"{public.name} result", result, report["result"])
+    return result
 
 
 def check_batch(path):

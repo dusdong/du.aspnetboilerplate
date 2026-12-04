@@ -11,7 +11,8 @@ from replay_r5_restore import CREATED, HISTORY, IDS, ROOT, TOOLS, require
 
 
 EXPECTED_CASES = ("单字节变更", "原件及摘要行同时缺失", "新任务 ID 错置", "缺少最终 GetTasks",
-                  "第三批缺少 handoff.json 及摘要行", "第三段多一次写尝试", "汇总错报第三段尝试数")
+                  "第三批缺少 handoff.json 及摘要行", "第三段多一次写尝试", "汇总错报第三段尝试数",
+                  "公开回执错报第三段尝试数")
 
 
 def run():
@@ -24,7 +25,9 @@ def run():
         shutil.copy2((evidence / IDS).parent / "business.json", sql.parent)
         created = temp / CREATED
         acceptance = created.parent / "acceptance.json"
+        public = created.parent / "offline-acceptance.json"
         shutil.copy2((evidence / CREATED).parent / acceptance.name, acceptance)
+        shutil.copy2((evidence / CREATED).parent / public.name, public)
         results = []
         errors = []
 
@@ -96,7 +99,14 @@ def run():
         require(report["ordinaryClone"]["resumeAttempts"] == 0, "反例输入的归档尝试数应为零")
         report["ordinaryClone"]["resumeAttempts"] = 1
         acceptance.write_text(json.dumps(report, ensure_ascii=False))
-        rejected("汇总错报第三段尝试数", handoff, "ordinaryClone.resumeAttempts 不符，重算 0，归档 1")
+        rejected("汇总错报第三段尝试数", handoff, "acceptance.json ordinaryClone.resumeAttempts 不符，重算 0，归档 1")
+        shutil.copy2((evidence / CREATED).parent / acceptance.name, acceptance)
+
+        report = json.loads(public.read_bytes())
+        require(report["result"]["ordinaryClone"]["resumeAttempts"] == 0, "公开回执反例需要第三段写尝试为零的输入")
+        report["result"]["ordinaryClone"]["resumeAttempts"] = 1
+        public.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
+        rejected("公开回执错报第三段尝试数", handoff, "offline-acceptance.json result.ordinaryClone.resumeAttempts 不符，重算 0，归档 1")
 
         if errors:
             raise ValueError(json.dumps(results, ensure_ascii=False, indent=2) + "\n" + "\n".join(errors))
