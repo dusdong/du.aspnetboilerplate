@@ -12,6 +12,11 @@ on:
       - docs/validation/tenant-audit/sql.json
       - docs/validation/tenant-audit/receipts/**
       - docs/validation/simpletasksystem-upgraded-audit/**
+      - docs/validation/simpletasksystem-interrupted-restore/**
+      - docs/validation/simpletasksystem-restored-task-ids/**
+      - eng/replay_r5_restore.py
+      - eng/r5_restore_business.py
+      - eng/check_r5_restore_counterexamples.py
 
 permissions:
   contents: read
@@ -71,7 +76,19 @@ jobs:
           python3 -E -S -B aspnetboilerplate-samples/SimpleTaskSystem/validation/check_query_receipts.py \
             docs/validation/simpletasksystem-upgraded-audit 2>&1 | tee "$RUNNER_TEMP/audit-query.log"
 
-      - name: 记录输入、十九例、双租户重放与查询七例
+      - name: 核对两批恢复文件、三阶段清单与具名反例
+        id: files
+        if: ${{ !cancelled() && steps.input.outcome == 'success' && steps.python.outcome == 'success' }}
+        run: |
+          python3 -E -S -B eng/replay_r5_restore.py files 2>&1 | tee "$RUNNER_TEMP/restore-files.log"
+
+      - name: 从恢复原件复核不同 ID 的业务接续
+        id: business
+        if: ${{ !cancelled() && steps.input.outcome == 'success' && steps.python.outcome == 'success' }}
+        run: |
+          python3 -E -S -B eng/replay_r5_restore.py business 2>&1 | tee "$RUNNER_TEMP/restore-business.log"
+
+      - name: 记录两仓输入及五项离线结果
         if: always()
         env:
           CHECKOUT_SHA: ${{ steps.input.outputs.checkout_sha }}
@@ -80,6 +97,8 @@ jobs:
           TEST_STATUS: ${{ steps.tests.outcome }}
           REPLAY_STATUS: ${{ steps.replay.outcome }}
           QUERY_STATUS: ${{ steps.query.outcome }}
+          FILES_STATUS: ${{ steps.files.outcome }}
+          BUSINESS_STATUS: ${{ steps.business.outcome }}
           JOB_STATUS: ${{ job.status }}
         run: |
           {
@@ -106,7 +125,20 @@ jobs:
             elif [[ -f "$RUNNER_TEMP/audit-query.log" ]]; then
               cat "$RUNNER_TEMP/audit-query.log"
             fi
+            printf '恢复文件步骤=%s\n' "$FILES_STATUS"
+            if [[ "$FILES_STATUS" == skipped ]]; then
+              echo '两批恢复文件核验均未执行'
+            elif [[ -f "$RUNNER_TEMP/restore-files.log" ]]; then
+              cat "$RUNNER_TEMP/restore-files.log"
+            fi
+            printf '恢复业务步骤=%s\n' "$BUSINESS_STATUS"
+            if [[ "$BUSINESS_STATUS" == skipped ]]; then
+              echo '不同 ID 的业务接续核验未执行'
+            elif [[ -f "$RUNNER_TEMP/restore-business.log" ]]; then
+              cat "$RUNNER_TEMP/restore-business.log"
+            fi
             printf 'job=%s\n' "$JOB_STATUS"
             echo '```'
           } | tee -a "$GITHUB_STEP_SUMMARY"
-          [[ "$TEST_STATUS" == success && "$REPLAY_STATUS" == success && "$QUERY_STATUS" == success ]]
+          [[ "$TEST_STATUS" == success && "$REPLAY_STATUS" == success && "$QUERY_STATUS" == success &&
+             "$FILES_STATUS" == success && "$BUSINESS_STATUS" == success ]]
