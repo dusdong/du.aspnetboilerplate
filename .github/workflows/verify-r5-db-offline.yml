@@ -11,6 +11,7 @@ on:
       - eng/replay_r5_tenant_audit.py
       - docs/validation/tenant-audit/sql.json
       - docs/validation/tenant-audit/receipts/**
+      - docs/validation/simpletasksystem-upgraded-audit/**
 
 permissions:
   contents: read
@@ -52,17 +53,25 @@ jobs:
 
       - name: 执行 DB-05、DB-07、审计参数和回滚审计共十九例
         id: tests
+        if: ${{ !cancelled() && steps.input.outcome == 'success' && steps.python.outcome == 'success' }}
         working-directory: aspnetboilerplate-samples/MultipleDbContextEfCoreDemo
         run: |
-          python3 -B ../../eng/r5_db_offline.py | tee "$RUNNER_TEMP/db-offline.log"
+          python3 -B ../../eng/r5_db_offline.py 2>&1 | tee "$RUNNER_TEMP/db-offline.log"
 
       - name: 重放双租户审计原件
         id: replay
         if: ${{ !cancelled() && steps.input.outcome == 'success' && steps.python.outcome == 'success' }}
         run: |
-          python3 -B eng/replay_r5_tenant_audit.py | tee "$RUNNER_TEMP/tenant-audit-replay.log"
+          python3 -B eng/replay_r5_tenant_audit.py 2>&1 | tee "$RUNNER_TEMP/tenant-audit-replay.log"
 
-      - name: 记录输入、十九例与原件重放
+      - name: 重放 SimpleTaskSystem 升级审计查询七例
+        id: query
+        if: ${{ !cancelled() && steps.input.outcome == 'success' && steps.python.outcome == 'success' }}
+        run: |
+          python3 -E -S -B aspnetboilerplate-samples/SimpleTaskSystem/validation/check_query_receipts.py \
+            docs/validation/simpletasksystem-upgraded-audit 2>&1 | tee "$RUNNER_TEMP/audit-query.log"
+
+      - name: 记录输入、十九例、双租户重放与查询七例
         if: always()
         env:
           CHECKOUT_SHA: ${{ steps.input.outputs.checkout_sha }}
@@ -70,6 +79,7 @@ jobs:
           SAMPLES_SHA: ${{ steps.input.outputs.samples_sha }}
           TEST_STATUS: ${{ steps.tests.outcome }}
           REPLAY_STATUS: ${{ steps.replay.outcome }}
+          QUERY_STATUS: ${{ steps.query.outcome }}
           JOB_STATUS: ${{ job.status }}
         run: |
           {
@@ -84,13 +94,19 @@ jobs:
             elif [[ -f "$RUNNER_TEMP/db-offline.log" ]]; then
               cat "$RUNNER_TEMP/db-offline.log"
             fi
-            printf '原件重放步骤=%s\n' "$REPLAY_STATUS"
+            printf '双租户原件重放步骤=%s\n' "$REPLAY_STATUS"
             if [[ "$REPLAY_STATUS" == skipped ]]; then
               echo '原件校验、版本核对、正常重放、错归属重放均未执行'
             elif [[ -f "$RUNNER_TEMP/tenant-audit-replay.log" ]]; then
               cat "$RUNNER_TEMP/tenant-audit-replay.log"
             fi
+            printf 'SimpleTaskSystem 查询七例步骤=%s\n' "$QUERY_STATUS"
+            if [[ "$QUERY_STATUS" == skipped ]]; then
+              echo '升级审计原件校验和查询七例均未执行'
+            elif [[ -f "$RUNNER_TEMP/audit-query.log" ]]; then
+              cat "$RUNNER_TEMP/audit-query.log"
+            fi
             printf 'job=%s\n' "$JOB_STATUS"
             echo '```'
           } | tee -a "$GITHUB_STEP_SUMMARY"
-          [[ "$TEST_STATUS" == success && "$REPLAY_STATUS" == success ]]
+          [[ "$TEST_STATUS" == success && "$REPLAY_STATUS" == success && "$QUERY_STATUS" == success ]]
