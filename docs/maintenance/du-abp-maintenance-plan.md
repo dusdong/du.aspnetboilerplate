@@ -342,6 +342,18 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 
 #### 下一轮 R5 工作计划
 
+##### SimpleTaskSystem 查询七例离线 CI
+
+从主仓 `af8f6f6`、Samples `22fdffe9` 接续。接入提交 `e3d7150` 固定受验 Samples `0c20b1f7`，六项任务均已完成。[归档任务](../../openspec/changes/archive/2026-12-04-add-r5-simpletasksystem-audit-query-offline-ci/tasks.md) · [三项结果与复跑命令](../validation/samples.md#simpletasksystem-查询七例托管验收)
+
+| 工作包 | 完成情况 | 验收结果 |
+| --- | --- | --- |
+| A · Samples 七例完整性 | 2/2 | 14 份摘要吻合，七例各完成一次。漏项、重复替代均非零退出，逐名给出差异。 |
+| B · 主仓工作流 | 2/2 | 独立执行十九例、双租户重放和查询七例。逐一制造业务失败时另外两项通过，最终检查均失败。 |
+| C · 共同候选验收 | 2/2 | 普通克隆和同一提交的推送、手动作业均通过。单字节损坏时七例在业务重放前失败。 |
+
+恢复补录 SQL 在恢复脚本、对账规则或任务写入行为变化时按需复跑。[恢复演练与三份清单](../validation/samples.md#查询回执核验与补录中断接续)
+
 ##### SimpleTaskSystem 查询回执与补录中断接续
 
 主仓 `11dba80` 固定受验 Samples `22fdffe9`。两项独立验收完成。[实测及复跑命令](../validation/samples.md#查询回执核验与补录中断接续)

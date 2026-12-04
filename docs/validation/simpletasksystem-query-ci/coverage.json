@@ -1,0 +1,113 @@
+{
+  "mainBaseline": "af8f6f64fefecf311568c2ea41a438ebe0609fe1",
+  "samplesBaseline": "22fdffe9a7c68718b656bc01cfc23a3168c819b8",
+  "samplesTested": "0c20b1f7aa8e2a527a2b9bdd46b0b76ce1c81d7b",
+  "input": "docs/validation/simpletasksystem-upgraded-audit",
+  "command": "python3 -E -S -B aspnetboilerplate-samples/SimpleTaskSystem/validation/check_query_receipts.py docs/validation/simpletasksystem-upgraded-audit",
+  "network": "sandbox-exec deny network*",
+  "cases": {
+    "baseline-missing": {
+      "exit": 0,
+      "verifiedFiles": 14,
+      "completed": [
+        "归档两笔",
+        "错误数据库",
+        "HTTP 500",
+        "错误筛选",
+        "提前读回",
+        "SQL 等长错文"
+      ]
+    },
+    "baseline-duplicate": {
+      "exit": 0,
+      "verifiedFiles": 14,
+      "completed": [
+        "归档两笔",
+        "错误数据库",
+        "HTTP 500",
+        "HTTP 500",
+        "错误筛选",
+        "提前读回",
+        "SQL 等长错文"
+      ]
+    },
+    "candidate-normal": {
+      "exit": 0,
+      "verifiedFiles": 14,
+      "completed": [
+        "归档两笔",
+        "错误数据库",
+        "HTTP 500",
+        "错误方法",
+        "错误筛选",
+        "提前读回",
+        "SQL 等长错文"
+      ]
+    },
+    "candidate-missing": {
+      "exit": 1,
+      "diagnostic": "查询七例执行不完整，缺少 错误方法"
+    },
+    "candidate-duplicate": {
+      "exit": 1,
+      "diagnostic": "查询七例执行不完整，缺少 错误方法，重复 HTTP 500（2 次）"
+    },
+    "candidate-unknown": {
+      "exit": 1,
+      "diagnostic": "查询七例执行不完整，缺少 错误方法，清单外 清单外实验"
+    },
+    "candidate-diagnostic": {
+      "exit": 1,
+      "diagnostic": "错误方法 诊断不符 GetTasks 方法不符，期望 GET，实际 POST"
+    }
+  },
+  "candidateReport": {
+    "manifestSha256": "b529b6bc726fbbc638b007d3a8ea3ddd4835b93377dae47a86bd633c20eb39d5",
+    "verifiedFiles": 14,
+    "cases": [
+      {
+        "case": "归档两笔",
+        "exit": 0,
+        "stderr": "",
+        "seconds": 0.036047
+      },
+      {
+        "case": "错误数据库",
+        "exit": 1,
+        "stderr": "GetTasks 数据库不符，期望 STS_auditf325099c52de，实际 STS_auditf325099c52de_other",
+        "seconds": 0.035553
+      },
+      {
+        "case": "HTTP 500",
+        "exit": 1,
+        "stderr": "GetTasks 状态不符，期望 200，实际 500",
+        "seconds": 0.036483
+      },
+      {
+        "case": "错误方法",
+        "exit": 1,
+        "stderr": "GetTasks 方法不符，期望 GET，实际 POST",
+        "seconds": 0.036349
+      },
+      {
+        "case": "错误筛选",
+        "exit": 1,
+        "stderr": "GetTasks 筛选不符，期望 State=0，实际 State=2",
+        "seconds": 0.036664
+      },
+      {
+        "case": "提前读回",
+        "exit": 1,
+        "stderr": "GetTasks 顺序不符，期望在两笔正式创建之后，实际在创建完成之前",
+        "seconds": 0.036529
+      },
+      {
+        "case": "SQL 等长错文",
+        "exit": 1,
+        "stderr": "auditf325099c52de-4097 审计全文差异",
+        "seconds": 0.036213
+      }
+    ],
+    "elapsedSeconds": 0.270312
+  }
+}

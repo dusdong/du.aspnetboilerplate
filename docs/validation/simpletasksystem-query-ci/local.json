@@ -1,0 +1,175 @@
+{
+  "main": "e3d71504ea14403d83b976050f42fe01700fd97a",
+  "gitlink": "0c20b1f7aa8e2a527a2b9bdd46b0b76ce1c81d7b",
+  "samplesHead": "0c20b1f7aa8e2a527a2b9bdd46b0b76ce1c81d7b",
+  "triggers": {
+    "workflow_dispatch": null,
+    "push": {
+      "branches": [
+        "main"
+      ],
+      "paths": [
+        "aspnetboilerplate-samples",
+        ".github/workflows/verify-r5-db-offline.yml",
+        "eng/r5_db_offline.py",
+        "eng/replay_r5_tenant_audit.py",
+        "docs/validation/tenant-audit/sql.json",
+        "docs/validation/tenant-audit/receipts/**",
+        "docs/validation/simpletasksystem-upgraded-audit/**"
+      ]
+    }
+  },
+  "businessGuard": "${{ !cancelled() && steps.input.outcome == 'success' && steps.python.outcome == 'success' }}",
+  "checks": {
+    "normal": {
+      "inputExit": 0,
+      "observedReplayStartsInSeparateProbe": 7,
+      "outcomes": {
+        "tests": "success",
+        "replay": "success",
+        "query": "success"
+      },
+      "commandExits": {
+        "tests": 0,
+        "replay": 0,
+        "query": 0
+      },
+      "finalExit": 0
+    },
+    "tests-failed": {
+      "inputExit": 0,
+      "changedFile": "aspnetboilerplate-samples/MultipleDbContextEfCoreDemo/aspnet-core/validation/test_db05_verifier.py",
+      "changedBytes": 1,
+      "beforeSha256": "df0ff668aa31d885c5b36abc40cc493c295c6a702fc8c48944d2d9b4f162276f",
+      "afterSha256": "8040f3f95f874453ec5d5fefb546134b6eddfea6d57bd0f4e8b0e8dfd4530b9a",
+      "outcomes": {
+        "tests": "failure",
+        "replay": "success",
+        "query": "success"
+      },
+      "commandExits": {
+        "tests": 1,
+        "replay": 0,
+        "query": 0
+      },
+      "finalExit": 1
+    },
+    "replay-failed": {
+      "inputExit": 0,
+      "changedFile": "docs/validation/tenant-audit/receipts/tenant-audit-prepare.log",
+      "changedBytes": 1,
+      "beforeSha256": "431e7de9a2d0dc76025580c6dd00c187a91bc767d04f58796c68812145680665",
+      "afterSha256": "3e8b5b07a0e0cbd200c7c8429d2d371bc2f770300b8ad14add1d0fa9e1343001",
+      "outcomes": {
+        "tests": "success",
+        "replay": "failure",
+        "query": "success"
+      },
+      "commandExits": {
+        "tests": 0,
+        "replay": 1,
+        "query": 0
+      },
+      "finalExit": 1
+    },
+    "query-failed": {
+      "inputExit": 0,
+      "changedFile": "docs/validation/simpletasksystem-upgraded-audit/http.json",
+      "changedBytes": 1,
+      "beforeSha256": "62496c7914f5986bd42bfdbbb879fa5c6c73360e899748ff46d29f8862d88c3d",
+      "afterSha256": "31d66e6a5f811dac6a2cd49dfa53184dc467d84d18e8ee96152e011c4e066201",
+      "observedReplayStartsInSeparateProbe": 0,
+      "diagnostic": "http.json SHA-256 不符",
+      "outcomes": {
+        "tests": "success",
+        "replay": "success",
+        "query": "failure"
+      },
+      "commandExits": {
+        "tests": 0,
+        "replay": 0,
+        "query": 1
+      },
+      "finalExit": 1
+    },
+    "input-failed": {
+      "inputExit": 1,
+      "inputDiagnostic": "checkout_sha=e3d71504ea14403d83b976050f42fe01700fd97a\n主仓检出与事件提交不符",
+      "outcomes": {
+        "tests": "skipped",
+        "replay": "skipped",
+        "query": "skipped"
+      },
+      "commandExits": {
+        "tests": null,
+        "replay": null,
+        "query": null
+      },
+      "finalExit": 1
+    },
+    "python-unavailable": {
+      "inputExit": 0,
+      "outcomes": {
+        "tests": "skipped",
+        "replay": "skipped",
+        "query": "skipped"
+      },
+      "commandExits": {
+        "tests": null,
+        "replay": null,
+        "query": null
+      },
+      "finalExit": 1
+    }
+  },
+  "method": "在普通克隆和隔离克隆检查工作流的实际触发路径、公共输入守卫及摘要绑定，按 Actions 的 Bash 参数执行相同的 run 段。Python 准备失败按 skipped 状态单独核对摘要和最终退出。",
+  "normalQuery": {
+    "manifestSha256": "b529b6bc726fbbc638b007d3a8ea3ddd4835b93377dae47a86bd633c20eb39d5",
+    "verifiedFiles": 14,
+    "cases": [
+      {
+        "case": "归档两笔",
+        "exit": 0,
+        "stderr": "",
+        "seconds": 0.034358
+      },
+      {
+        "case": "错误数据库",
+        "exit": 1,
+        "stderr": "GetTasks 数据库不符，期望 STS_auditf325099c52de，实际 STS_auditf325099c52de_other",
+        "seconds": 0.034665
+      },
+      {
+        "case": "HTTP 500",
+        "exit": 1,
+        "stderr": "GetTasks 状态不符，期望 200，实际 500",
+        "seconds": 0.037439
+      },
+      {
+        "case": "错误方法",
+        "exit": 1,
+        "stderr": "GetTasks 方法不符，期望 GET，实际 POST",
+        "seconds": 0.034947
+      },
+      {
+        "case": "错误筛选",
+        "exit": 1,
+        "stderr": "GetTasks 筛选不符，期望 State=0，实际 State=2",
+        "seconds": 0.034832
+      },
+      {
+        "case": "提前读回",
+        "exit": 1,
+        "stderr": "GetTasks 顺序不符，期望在两笔正式创建之后，实际在创建完成之前",
+        "seconds": 0.034572
+      },
+      {
+        "case": "SQL 等长错文",
+        "exit": 1,
+        "stderr": "auditf325099c52de-4097 审计全文差异",
+        "seconds": 0.035609
+      }
+    ],
+    "elapsedSeconds": 0.262208
+  }
+}

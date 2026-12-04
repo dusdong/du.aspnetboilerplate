@@ -600,6 +600,36 @@ python3 -B "$tool/reconcile.py" "$b/backup.json" "$b/source-resumed.json" "$b/ta
 python3 -B "$tool/reconcile.py" "$b/backup.json" "$b/source-final.json" "$b/after.json"
 ```
 
+### SimpleTaskSystem 查询七例托管验收
+
+2026-12-04，主仓 `e3d71504ea14403d83b976050f42fe01700fd97a` 接入 Samples `0c20b1f7aa8e2a527a2b9bdd46b0b76ce1c81d7b`。普通克隆、真实 `main` 推送和同一提交的手动运行均核对了主仓 HEAD、gitlink 和实际 Samples HEAD。两次托管事件 SHA 均等于检出的主仓 HEAD。[自动推送作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47280663309/job/144865184979) · [手动作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47280668340/job/144865207113)
+
+在作业摘要或“记录输入、十九例、双租户重放与查询七例”步骤查看三项结果。十九例按四组列出 4、3、6、6 个用例。双租户重放校验 13 份原件、四笔正常结果及错归属诊断。查询七例输出 JSON，其中 `verifiedFiles` 为 14，`manifestSha256` 对应归档清单，`cases` 列出实际名称、子命令退出码、诊断及耗时。[普通克隆摘要](simpletasksystem-query-ci/local-summary.txt) · [推送摘要](simpletasksystem-query-ci/push-summary.txt) · [手动摘要](simpletasksystem-query-ci/manual-summary.txt) · [14 份原件清单](simpletasksystem-upgraded-audit/SHA256SUMS)
+
+| 查询用例 | 子命令退出码 | 两次托管验收的判据 |
+| --- | --- | --- |
+| 归档两笔 | 0 | 两笔完整报告逐项等于归档 |
+| 错误数据库 | 1 | 点名期望及实际库名 |
+| HTTP 500 | 1 | 期望 200，实际 500 |
+| 错误方法 | 1 | 期望 GET，实际 POST |
+| 错误筛选 | 1 | 期望 State=0，实际 State=2 |
+| 提前读回 | 1 | 查询早于两笔正式创建完成 |
+| SQL 等长错文 | 1 | 指出超长标记和审计全文差异 |
+
+每例各完成一次，七例总入口退出 0。在两个独立副本中移除“错误方法”、用第二次“HTTP 500”执行替代它，旧版 `22fdffe9` 都退出 0。交付版两轮均退出 1。后一轮同时报告“缺少 错误方法”和“重复 HTTP 500（2 次）”。[逐名完整性与隔离回执](simpletasksystem-query-ci/coverage.json)
+
+在隔离克隆仅将 `http.json` 的一个空格换成制表符，JSON 正文值相同。七例步骤点名该文件 SHA-256 不符，退出 1。独立跟踪同一输入的业务重放进程启动数为 0，正常输入为 7。十九例和双租户重放通过，最终检查退出 1。分别使十九例或双租户重放失败时，其余两项也都执行并通过。事件 SHA 不匹配时三项均跳过，摘要逐项标为未执行。[单字节损坏摘要](simpletasksystem-query-ci/one-byte-summary.txt) · [各步骤退出与最终检查](simpletasksystem-query-ci/local.json)
+
+从已初始化固定 Samples 的主仓根目录执行以下命令可复跑三个业务步骤。工作流支持 `workflow_dispatch` 和所列路径在 `main` 上的推送，升级审计原件目录中的 `SHA256SUMS` 也在触发范围内。恢复补录的 SQL 演练继续按需执行。[工作流](../../.github/workflows/verify-r5-db-offline.yml) · [恢复演练](#查询回执核验与补录中断接续)
+
+```bash
+test "$(git rev-parse HEAD:aspnetboilerplate-samples)" = "$(git -C aspnetboilerplate-samples rev-parse HEAD)" || exit 1
+(cd aspnetboilerplate-samples/MultipleDbContextEfCoreDemo && python3 -B ../../eng/r5_db_offline.py)
+python3 -B eng/replay_r5_tenant_audit.py
+python3 -E -S -B aspnetboilerplate-samples/SimpleTaskSystem/validation/check_query_receipts.py \
+  docs/validation/simpletasksystem-upgraded-audit
+```
+
 ## SimpleTaskSystem Identity 会话续期实测
 
 2026-12-01，在 macOS ARM64 用样例 Web.Host、ASP.NET Core `8.0.22`、独立 SQL Server 2022 样例库和 Chrome for Testing `158.0.8127.88` 复验。输入为 Samples `e53d6089` 加已验收的 Angular 19 工作树及本轮续期改动。两侧分别实际安装和构建，验证浏览器收到的主脚本和资源脚本与对应构建一致。[样例配置](../../aspnetboilerplate-samples/SimpleTaskSystem/README.md#登录与续期) · [双包封存身份](../maintenance/r5-angular19-package-pair.md#固定输入) · [归档提案](../../openspec/changes/archive/2026-12-01-add-sample-identity-session-refresh/proposal.md)
