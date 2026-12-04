@@ -1,0 +1,223 @@
+{
+  "jointCandidate": {
+    "samplesSha": "98e9e5c9d7e95c24b96c997e519f65089ddb6ef2",
+    "materialRef": "cfb78d3f6dda8b209ad1f86193cfabb06c227a0f",
+    "observations": {
+      "db-public": {
+        "scope": "通过命令行参数进入双库的实际输入准备，正例在还原前停止",
+        "exit": 0,
+        "download": {
+          "verified-downloads.json": "200 https://raw.githubusercontent.com/dusdong/du.aspnetboilerplate/cfb78d3f6dda8b209ad1f86193cfabb06c227a0f/docs/maintenance/r5-webhook-public-evidence/verified-downloads.json",
+          "package-evidence.json": "200 https://raw.githubusercontent.com/dusdong/du.aspnetboilerplate/cfb78d3f6dda8b209ad1f86193cfabb06c227a0f/docs/maintenance/r5-webhook-public-evidence/package-evidence.json"
+        },
+        "sha256": {
+          "verified-downloads.json": "ed808d98bde4e4933b361932e486ce1ceeb1f5d31cf082b40abe84ad194c6911",
+          "package-evidence.json": "c681ada0785365c4efd445bfccb71e06316771241f0ceb508c2e6d6648683e68"
+        },
+        "batchSha256": "6b9f93d3d7495f7c3783740034c2fa6c33734099f4024781c57f3b20875138a6",
+        "sources": {
+          "nuget.org": "https://api.nuget.org/v3/index.json"
+        }
+      },
+      "it-public": {
+        "scope": "两侧完整还原、构建及探针",
+        "exit": 0,
+        "download": {
+          "verified-downloads.json": "200 https://raw.githubusercontent.com/dusdong/du.aspnetboilerplate/cfb78d3f6dda8b209ad1f86193cfabb06c227a0f/docs/maintenance/r5-webhook-public-evidence/verified-downloads.json",
+          "package-evidence.json": "200 https://raw.githubusercontent.com/dusdong/du.aspnetboilerplate/cfb78d3f6dda8b209ad1f86193cfabb06c227a0f/docs/maintenance/r5-webhook-public-evidence/package-evidence.json"
+        },
+        "sha256": {
+          "verified-downloads.json": "ed808d98bde4e4933b361932e486ce1ceeb1f5d31cf082b40abe84ad194c6911",
+          "package-evidence.json": "c681ada0785365c4efd445bfccb71e06316771241f0ceb508c2e6d6648683e68"
+        },
+        "batchSha256": "6b9f93d3d7495f7c3783740034c2fa6c33734099f4024781c57f3b20875138a6",
+        "sources": {
+          "nuget.org": "https://api.nuget.org/v3/index.json"
+        },
+        "r5Exit": {
+          "input": "0",
+          "sdk": "0",
+          "runtimes": "0",
+          "restore": "0",
+          "build": "0",
+          "probe": "0",
+          "identity": "0"
+        },
+        "r5Cases": 17,
+        "total": 0
+      }
+    },
+    "jointSqlAcceptance": {
+      "run": "run-20261204T024228Z_01a8df",
+      "sources": {
+        "nuget.org": "https://api.nuget.org/v3/index.json"
+      },
+      "downloadsAndHashesMatchBoth": true,
+      "restore": 0,
+      "build": 0,
+      "outcome": "passed"
+    }
+  },
+  "downloadChange": {
+    "samplesSha": "a3f4f864be8fe8d952f31fa1edbe3349d620b650",
+    "materialRef": "cfb78d3f6dda8b209ad1f86193cfabb06c227a0f",
+    "observations": {
+      "db-local": {
+        "scope": "通过命令行参数进入双库的实际输入准备，正例在还原前停止",
+        "exit": 0,
+        "download": {},
+        "batchSha256": "6b9f93d3d7495f7c3783740034c2fa6c33734099f4024781c57f3b20875138a6",
+        "sources": [
+          "candidates",
+          "carry",
+          "nuget.org"
+        ],
+        "mapping": {
+          "candidates": [
+            "Du.Abp",
+            "Du.Abp.AutoMapper",
+            "Du.Abp.Castle.Log4Net",
+            "Du.Abp.Zero.Common",
+            "Du.Abp.ZeroCore",
+            "Du.Abp.ZeroCore.EntityFrameworkCore"
+          ],
+          "carry": [
+            "Du.Abp.EntityFramework.Common",
+            "Du.Abp.EntityFrameworkCore",
+            "Du.AutoMapper",
+            "Du.AutoMapper.Collection"
+          ],
+          "nuget.org": [
+            "*"
+          ]
+        }
+      },
+      "db-manifest": {
+        "scope": "通过命令行参数进入双库的实际输入准备，正例在还原前停止",
+        "exit": 0,
+        "download": {
+          "package-evidence.json": "200 https://raw.githubusercontent.com/dusdong/du.aspnetboilerplate/cfb78d3f6dda8b209ad1f86193cfabb06c227a0f/docs/maintenance/r5-webhook-public-evidence/package-evidence.json"
+        },
+        "sha256": {
+          "verified-downloads.json": "ed808d98bde4e4933b361932e486ce1ceeb1f5d31cf082b40abe84ad194c6911",
+          "package-evidence.json": "c681ada0785365c4efd445bfccb71e06316771241f0ceb508c2e6d6648683e68"
+        },
+        "batchSha256": "6b9f93d3d7495f7c3783740034c2fa6c33734099f4024781c57f3b20875138a6",
+        "sources": {
+          "nuget.org": "https://api.nuget.org/v3/index.json"
+        }
+      },
+      "db-missing-hash": {
+        "scope": "通过命令行参数进入双库的实际输入准备，正例在还原前停止",
+        "exit": 1,
+        "download": {
+          "verified-downloads.json": "200 https://raw.githubusercontent.com/dusdong/du.aspnetboilerplate/cfb78d3f6dda8b209ad1f86193cfabb06c227a0f/docs/maintenance/r5-webhook-public-evidence/verified-downloads.json"
+        },
+        "changed": "verified-downloads.json",
+        "byteDifferences": 1,
+        "sha256": "1ad0bfe2dcbcac915dcdabd6184749b8c4191075fe7d2742bf59982858eb6454",
+        "fixedSha256": "ed808d98bde4e4933b361932e486ce1ceeb1f5d31cf082b40abe84ad194c6911",
+        "diagnostic": "failed: 公开签后清单的 SHA-256 不符。",
+        "r5Restore": "未启动"
+      },
+      "db-public": {
+        "scope": "通过命令行参数进入双库的实际输入准备，正例在还原前停止",
+        "exit": 0,
+        "download": {
+          "verified-downloads.json": "200 https://raw.githubusercontent.com/dusdong/du.aspnetboilerplate/cfb78d3f6dda8b209ad1f86193cfabb06c227a0f/docs/maintenance/r5-webhook-public-evidence/verified-downloads.json",
+          "package-evidence.json": "200 https://raw.githubusercontent.com/dusdong/du.aspnetboilerplate/cfb78d3f6dda8b209ad1f86193cfabb06c227a0f/docs/maintenance/r5-webhook-public-evidence/package-evidence.json"
+        },
+        "sha256": {
+          "verified-downloads.json": "ed808d98bde4e4933b361932e486ce1ceeb1f5d31cf082b40abe84ad194c6911",
+          "package-evidence.json": "c681ada0785365c4efd445bfccb71e06316771241f0ceb508c2e6d6648683e68"
+        },
+        "batchSha256": "6b9f93d3d7495f7c3783740034c2fa6c33734099f4024781c57f3b20875138a6",
+        "sources": {
+          "nuget.org": "https://api.nuget.org/v3/index.json"
+        }
+      },
+      "it-local": {
+        "scope": "两侧完整还原、构建及探针",
+        "exit": 0,
+        "download": {},
+        "batchSha256": "6b9f93d3d7495f7c3783740034c2fa6c33734099f4024781c57f3b20875138a6",
+        "sources": [
+          "candidates",
+          "carry",
+          "nuget.org"
+        ],
+        "mapping": {
+          "candidates": [
+            "Du.Abp",
+            "Du.Abp.AutoMapper",
+            "Du.Abp.Castle.Log4Net",
+            "Du.Abp.Zero.Common",
+            "Du.Abp.ZeroCore",
+            "Du.Abp.ZeroCore.EntityFrameworkCore"
+          ],
+          "carry": [
+            "Du.Abp.EntityFramework.Common",
+            "Du.Abp.EntityFrameworkCore",
+            "Du.AutoMapper",
+            "Du.AutoMapper.Collection"
+          ],
+          "nuget.org": [
+            "*"
+          ]
+        },
+        "r5Exit": {
+          "input": "0",
+          "sdk": "0",
+          "runtimes": "0",
+          "restore": "0",
+          "build": "0",
+          "probe": "0",
+          "identity": "0"
+        },
+        "r5Cases": 17,
+        "total": 0
+      },
+      "it-missing-hash": {
+        "scope": "两侧完整还原、构建及探针",
+        "exit": 1,
+        "download": {
+          "verified-downloads.json": "200 https://raw.githubusercontent.com/dusdong/du.aspnetboilerplate/cfb78d3f6dda8b209ad1f86193cfabb06c227a0f/docs/maintenance/r5-webhook-public-evidence/verified-downloads.json",
+          "package-evidence.json": "200 https://raw.githubusercontent.com/dusdong/du.aspnetboilerplate/cfb78d3f6dda8b209ad1f86193cfabb06c227a0f/docs/maintenance/r5-webhook-public-evidence/package-evidence.json"
+        },
+        "changed": "package-evidence.json",
+        "byteDifferences": 1,
+        "sha256": "0f8cef5a3093f5bc91683ddd7cce3a8995204278bc4f0ebc7b1d181fdae288c1",
+        "fixedSha256": "c681ada0785365c4efd445bfccb71e06316771241f0ceb508c2e6d6648683e68",
+        "diagnostic": "r5 input 失败：公开逐包证据的 SHA-256 不符。",
+        "r5Restore": "未启动"
+      },
+      "it-public": {
+        "scope": "两侧完整还原、构建及探针",
+        "exit": 0,
+        "download": {
+          "verified-downloads.json": "200 https://raw.githubusercontent.com/dusdong/du.aspnetboilerplate/cfb78d3f6dda8b209ad1f86193cfabb06c227a0f/docs/maintenance/r5-webhook-public-evidence/verified-downloads.json",
+          "package-evidence.json": "200 https://raw.githubusercontent.com/dusdong/du.aspnetboilerplate/cfb78d3f6dda8b209ad1f86193cfabb06c227a0f/docs/maintenance/r5-webhook-public-evidence/package-evidence.json"
+        },
+        "sha256": {
+          "verified-downloads.json": "ed808d98bde4e4933b361932e486ce1ceeb1f5d31cf082b40abe84ad194c6911",
+          "package-evidence.json": "c681ada0785365c4efd445bfccb71e06316771241f0ceb508c2e6d6648683e68"
+        },
+        "batchSha256": "6b9f93d3d7495f7c3783740034c2fa6c33734099f4024781c57f3b20875138a6",
+        "sources": {
+          "nuget.org": "https://api.nuget.org/v3/index.json"
+        },
+        "r5Exit": {
+          "input": "0",
+          "sdk": "0",
+          "runtimes": "0",
+          "restore": "0",
+          "build": "0",
+          "probe": "0",
+          "identity": "0"
+        },
+        "r5Cases": 17,
+        "total": 0
+      }
+    }
+  }
+}

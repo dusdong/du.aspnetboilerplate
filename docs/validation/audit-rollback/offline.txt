@@ -1,0 +1,16 @@
+Samples 98e9e5c9d7e95c24b96c997e519f65089ddb6ef2
+Python 3.14.7
+普通克隆，仅用跟踪文件，禁用网络、site 与外部命令搜索路径。
+python3 -E -S -B aspnet-core/validation/test_audit_parameters.py -v
+
+test_complete_receipt (__main__.AuditParameterTests.test_complete_receipt) ... ok
+test_missing_sql_row (__main__.AuditParameterTests.test_missing_sql_row) ... ok
+test_wrong_truncation_with_same_length (__main__.AuditParameterTests.test_wrong_truncation_with_same_length) ... ok
+test_wrong_user_with_correct_parameters (__main__.AuditParameterTests.test_wrong_user_with_correct_parameters) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.000s
+
+OK
+
+command_exit=0

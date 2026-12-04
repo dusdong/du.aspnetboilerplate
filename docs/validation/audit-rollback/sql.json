@@ -1,0 +1,151 @@
+{
+  "samples": "98e9e5c9d7e95c24b96c997e519f65089ddb6ef2",
+  "tree": "a4d50de93652575bbe869137bb3501485addc30d",
+  "run": "run-20261204T024228Z_01a8df",
+  "command": "python3 -B aspnet-core/validation/verify-r5.py --mode audit-rollback --output <回执目录>",
+  "sqlServer": "Microsoft SQL Server 2022 (RTM-CU23) (KB5078297) - 16.0.4236.2 (X64) ",
+  "databases": {
+    "Default": "R5DbTarget_Default_20261204T024228Z_01a8df",
+    "Second": "R5DbTarget_Second_20261204T024228Z_01a8df"
+  },
+  "image": "mcr.microsoft.com/mssql/server@sha256:0ec7739e1c5ec2f57861facbe1f2b74f1d3e147c7c97edf91eeea920c5944d9c",
+  "seedIdentity": {
+    "tenant": "Default",
+    "user": "admin"
+  },
+  "sdk": "10.0.404",
+  "runtime": "10.0.15",
+  "configuration": "Release",
+  "framework": "net10.0",
+  "source": "https://api.nuget.org/v3/index.json",
+  "coldCaches": {
+    "NUGET_PACKAGES": true,
+    "NUGET_HTTP_CACHE_PATH": true,
+    "NUGET_PLUGINS_CACHE_PATH": true
+  },
+  "warnings": 214,
+  "errors": 0,
+  "evidence": {
+    "commit": {
+      "session": {
+        "database": "R5DbTarget_Default_20261204T024228Z_01a8df",
+        "tenantId": 1,
+        "userId": 2,
+        "marker": "r5-target-20261204T024228Z_01a8df-commit",
+        "store": "Abp.Auditing.AuditingStore",
+        "service": "AuditedPersonService",
+        "method": "WriteAsync"
+      },
+      "inTransaction": {
+        "database": "R5DbTarget_Default_20261204T024228Z_01a8df",
+        "id": 1,
+        "marker": "r5-target-20261204T024228Z_01a8df-commit",
+        "count": 1,
+        "unit": "Abp.EntityFrameworkCore.Uow.EfCoreUnitOfWork",
+        "transaction": "Microsoft.Data.SqlClient.SqlTransaction"
+      },
+      "caller": {
+        "marker": "r5-target-20261204T024228Z_01a8df-commit",
+        "id": 1
+      },
+      "personRows": [
+        [
+          "1",
+          "r5-target-20261204T024228Z_01a8df-commit"
+        ]
+      ],
+      "auditRow": [
+        "1",
+        "1",
+        "2",
+        "AuditedPersonService",
+        "WriteAsync",
+        "{\"marker\":\"r5-target-20261204T024228Z_01a8df-commit\",\"fail\":false}",
+        "<NULL>",
+        "<NULL>"
+      ]
+    },
+    "rollback": {
+      "session": {
+        "database": "R5DbTarget_Default_20261204T024228Z_01a8df",
+        "tenantId": 1,
+        "userId": 2,
+        "marker": "r5-target-20261204T024228Z_01a8df-rollback",
+        "store": "Abp.Auditing.AuditingStore",
+        "service": "AuditedPersonService",
+        "method": "WriteAsync"
+      },
+      "inTransaction": {
+        "database": "R5DbTarget_Default_20261204T024228Z_01a8df",
+        "id": 2,
+        "marker": "r5-target-20261204T024228Z_01a8df-rollback",
+        "count": 1,
+        "unit": "Abp.EntityFrameworkCore.Uow.EfCoreUnitOfWork",
+        "transaction": "Microsoft.Data.SqlClient.SqlTransaction"
+      },
+      "caller": {
+        "marker": "r5-target-20261204T024228Z_01a8df-rollback",
+        "type": "ExpectedAuditRollback",
+        "message": "r5-target-20261204T024228Z_01a8df-rollback"
+      },
+      "personRows": [],
+      "auditRow": [
+        "2",
+        "1",
+        "2",
+        "AuditedPersonService",
+        "WriteAsync",
+        "{\"marker\":\"r5-target-20261204T024228Z_01a8df-rollback\",\"fail\":true}",
+        "r5-target-20261204T024228Z_01a8df-rollback",
+        "ExpectedAuditRollback: r5-target-20261204T024228Z_01a8df-rollback"
+      ]
+    },
+    "migrationCounts": {
+      "Default": 29,
+      "Second": 1
+    }
+  },
+  "sql": {
+    "before": [
+      "DATABASE|R5DbTarget_Default_20261204T024228Z_01a8df",
+      "ADMIN|1|2"
+    ],
+    "postCommit": [
+      "DATABASE|R5DbTarget_Default_20261204T024228Z_01a8df",
+      "ADMIN|1|2",
+      "PERSON|1|r5-target-20261204T024228Z_01a8df-commit",
+      "AUDIT|1|1|2|AuditedPersonService|WriteAsync|{\"marker\":\"r5-target-20261204T024228Z_01a8df-commit\",\"fail\":false}|<NULL>|<NULL>"
+    ],
+    "postRollback": [
+      "DATABASE|R5DbTarget_Default_20261204T024228Z_01a8df",
+      "ADMIN|1|2",
+      "PERSON|1|r5-target-20261204T024228Z_01a8df-commit",
+      "AUDIT|1|1|2|AuditedPersonService|WriteAsync|{\"marker\":\"r5-target-20261204T024228Z_01a8df-commit\",\"fail\":false}|<NULL>|<NULL>",
+      "AUDIT|2|1|2|AuditedPersonService|WriteAsync|{\"marker\":\"r5-target-20261204T024228Z_01a8df-rollback\",\"fail\":true}|r5-target-20261204T024228Z_01a8df-rollback|ExpectedAuditRollback: r5-target-20261204T024228Z_01a8df-rollback"
+    ],
+    "afterRemovingRollbackAuditFromCopy": [
+      "DATABASE|R5DbTarget_Default_20261204T024228Z_01a8df",
+      "ADMIN|1|2",
+      "PERSON|1|r5-target-20261204T024228Z_01a8df-commit",
+      "AUDIT|1|1|2|AuditedPersonService|WriteAsync|{\"marker\":\"r5-target-20261204T024228Z_01a8df-commit\",\"fail\":false}|<NULL>|<NULL>"
+    ]
+  },
+  "missingFailureAuditDiagnostic": "ValueError: r5-target-20261204T024228Z_01a8df-rollback 应有一条审计记录，实得 0 条。",
+  "exits": {
+    "restore": 0,
+    "build": 0,
+    "migrator-first": 0,
+    "rollback-sql-before": 0,
+    "probe-commit": 0,
+    "rollback-sql-commit": 0,
+    "probe-rollback": 0,
+    "rollback-sql-rollback": 0,
+    "rollback-check": 0,
+    "rollback-missing-check": 1,
+    "container-remove": 0,
+    "container-status-after-cleanup": 0
+  },
+  "commandExit": 0,
+  "containerRemoved": true,
+  "temporaryCachesRemoved": true
+}
