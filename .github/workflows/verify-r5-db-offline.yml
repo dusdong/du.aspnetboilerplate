@@ -8,6 +8,7 @@ on:
       - aspnetboilerplate-samples
       - .github/workflows/verify-r5-db-offline.yml
       - eng/r5_db_offline.py
+      - eng/run_r5_offline_suite.py
       - eng/replay_r5_tenant_audit.py
       - docs/validation/tenant-audit/sql.json
       - docs/validation/tenant-audit/receipts/**
