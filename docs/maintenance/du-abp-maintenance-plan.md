@@ -342,6 +342,15 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 
 #### 下一轮 R5 工作计划
 
+##### SimpleTaskSystem 恢复文件核验与跨库任务 ID
+
+2026-12-04，两项变更已完成。主仓 `70779f2` 接入 Samples `8740b09d`。文件核验与不同任务 ID 的验收共用同一备份及一次 SQL Server 2022 演练，运行标记为 `restorebfaba65d7d79`。[SQL 结果及复跑命令](../validation/samples.md#恢复文件与不同任务-id-的验收结果)
+
+| 工作包 | 完成情况 | 验收结果 |
+| --- | --- | --- |
+| [A · 恢复文件证据完整性](../../openspec/changes/archive/2026-12-04-fix-r5-simpletasksystem-restore-file-evidence/tasks.md) | 3/3 | 历史 17 份摘要与三份清单吻合，十个文件反例分别退出 1。共同现场的三个阶段均对上备份逻辑文件，升级库与恢复库物理路径分离。[文件回执](../validation/simpletasksystem-restored-task-ids/file-evidence.json) |
+| [B · 不同任务 ID 下的补录](../../openspec/changes/archive/2026-12-04-validate-r5-simpletasksystem-restored-task-ids/tasks.md) | 4/4 | 旧 ID 两端均为 1，新 ID 升级侧为 2、恢复侧为 4。更换 Host 后仅创建剩余任务，待办 2 → 1 → 0。普通克隆复算与现场一致。[接续与资源回收记录](../validation/simpletasksystem-restored-task-ids/business.json) |
+
 ##### SimpleTaskSystem 查询七例离线 CI
 
 从主仓 `af8f6f6`、Samples `22fdffe9` 接续。接入提交 `e3d7150` 固定受验 Samples `0c20b1f7`，六项任务均已完成。[归档任务](../../openspec/changes/archive/2026-12-04-add-r5-simpletasksystem-audit-query-offline-ci/tasks.md) · [三项结果与复跑命令](../validation/samples.md#simpletasksystem-查询七例托管验收)

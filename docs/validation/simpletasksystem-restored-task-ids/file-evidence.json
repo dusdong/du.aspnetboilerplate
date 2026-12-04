@@ -1,0 +1,268 @@
+{
+  "mainCommit": "70779f294c39e10d99040a64fb5fc1bb2d3b890a",
+  "samplesGitlink": "8740b09dfa89e9cc95dd76b5d780f7d75fc4c300",
+  "checkedOutSamples": "8740b09dfa89e9cc95dd76b5d780f7d75fc4c300",
+  "run": "restorebfaba65d7d79",
+  "backupSet": "7723CAC6-2721-4F09-9B31-3B92D76C82C7",
+  "command": "python3 -E -S -B aspnetboilerplate-samples/SimpleTaskSystem/validation/check_restore_files.py <原件目录>",
+  "historicalInput": "docs/validation/simpletasksystem-interrupted-restore",
+  "historical": {
+    "verifiedFiles": 17,
+    "replayed": [
+      {
+        "inputs": [
+          "backup.json",
+          "source.json",
+          "before.json"
+        ],
+        "report": "plan-before.json",
+        "exit": 0,
+        "pending": 2,
+        "matchesArchive": true
+      },
+      {
+        "inputs": [
+          "backup.json",
+          "source-resumed.json",
+          "target-resumed.json"
+        ],
+        "report": "plan-resumed.json",
+        "exit": 0,
+        "pending": 1,
+        "matchesArchive": true
+      },
+      {
+        "inputs": [
+          "backup.json",
+          "source-final.json",
+          "after.json"
+        ],
+        "report": "plan-after.json",
+        "exit": 0,
+        "pending": 0,
+        "matchesArchive": true
+      }
+    ],
+    "rejected": [
+      {
+        "case": "恢复库空清单",
+        "input": "after.json",
+        "exit": 1,
+        "diagnostic": "恢复库 files 缺少文件清单（ROWS、LOG）",
+        "stdoutBytes": 0
+      },
+      {
+        "case": "恢复库缺日志",
+        "input": "after.json",
+        "exit": 1,
+        "diagnostic": "恢复库 逻辑文件名不符，缺少 ['STS_restore353d405f5073_log (LOG)']，多出 []",
+        "stdoutBytes": 0
+      },
+      {
+        "case": "升级库缺数据",
+        "input": "source-final.json",
+        "exit": 1,
+        "diagnostic": "升级库 逻辑文件名不符，缺少 ['STS_restore353d405f5073 (ROWS)']，多出 []",
+        "stdoutBytes": 0
+      },
+      {
+        "case": "备份缺数据",
+        "input": "backup.json",
+        "exit": 1,
+        "diagnostic": "备份快照缺少 ROWS 文件",
+        "stdoutBytes": 0
+      },
+      {
+        "case": "备份缺日志",
+        "input": "backup.json",
+        "exit": 1,
+        "diagnostic": "备份快照缺少 LOG 文件",
+        "stdoutBytes": 0
+      },
+      {
+        "case": "逻辑名不同",
+        "input": "after.json",
+        "exit": 1,
+        "diagnostic": "恢复库 逻辑文件名不符，缺少 ['STS_restore353d405f5073 (ROWS)']，多出 ['STS_restore353d405f5073_other']",
+        "stdoutBytes": 0
+      },
+      {
+        "case": "文件类型不同",
+        "input": "after.json",
+        "exit": 1,
+        "diagnostic": "恢复库 STS_restore353d405f5073 类型不符，期望 ROWS，实际 LOG",
+        "stdoutBytes": 0
+      },
+      {
+        "case": "物理路径缺失",
+        "input": "after.json",
+        "exit": 1,
+        "diagnostic": "恢复库 STS_restore353d405f5073 缺少非空物理路径",
+        "stdoutBytes": 0
+      },
+      {
+        "case": "物理路径为空白",
+        "input": "after.json",
+        "exit": 1,
+        "diagnostic": "恢复库 STS_restore353d405f5073 缺少非空物理路径",
+        "stdoutBytes": 0
+      },
+      {
+        "case": "跨库路径重合",
+        "input": "after.json",
+        "exit": 1,
+        "diagnostic": "升级库与恢复库物理路径重合 ['/var/opt/mssql/data/STS_restore353d405f5073.mdf']",
+        "stdoutBytes": 0
+      }
+    ]
+  },
+  "liveInput": "docs/validation/simpletasksystem-restored-task-ids/sql",
+  "live": {
+    "verifiedFiles": 18,
+    "replayed": [
+      {
+        "inputs": [
+          "backup.json",
+          "source.json",
+          "before.json"
+        ],
+        "report": "plan-before.json",
+        "exit": 0,
+        "pending": 2,
+        "matchesArchive": true
+      },
+      {
+        "inputs": [
+          "backup.json",
+          "source-resumed.json",
+          "target-resumed.json"
+        ],
+        "report": "plan-resumed.json",
+        "exit": 0,
+        "pending": 1,
+        "matchesArchive": true
+      },
+      {
+        "inputs": [
+          "backup.json",
+          "source-final.json",
+          "after.json"
+        ],
+        "report": "plan-after.json",
+        "exit": 0,
+        "pending": 0,
+        "matchesArchive": true
+      }
+    ],
+    "rejected": [
+      {
+        "case": "恢复库空清单",
+        "input": "after.json",
+        "exit": 1,
+        "diagnostic": "恢复库 files 缺少文件清单（ROWS、LOG）",
+        "stdoutBytes": 0
+      },
+      {
+        "case": "恢复库缺日志",
+        "input": "after.json",
+        "exit": 1,
+        "diagnostic": "恢复库 逻辑文件名不符，缺少 ['STS_restorebfaba65d7d79_log (LOG)']，多出 []",
+        "stdoutBytes": 0
+      },
+      {
+        "case": "升级库缺数据",
+        "input": "source-final.json",
+        "exit": 1,
+        "diagnostic": "升级库 逻辑文件名不符，缺少 ['STS_restorebfaba65d7d79 (ROWS)']，多出 []",
+        "stdoutBytes": 0
+      },
+      {
+        "case": "备份缺数据",
+        "input": "backup.json",
+        "exit": 1,
+        "diagnostic": "备份快照缺少 ROWS 文件",
+        "stdoutBytes": 0
+      },
+      {
+        "case": "备份缺日志",
+        "input": "backup.json",
+        "exit": 1,
+        "diagnostic": "备份快照缺少 LOG 文件",
+        "stdoutBytes": 0
+      },
+      {
+        "case": "逻辑名不同",
+        "input": "after.json",
+        "exit": 1,
+        "diagnostic": "恢复库 逻辑文件名不符，缺少 ['STS_restorebfaba65d7d79 (ROWS)']，多出 ['STS_restorebfaba65d7d79_other']",
+        "stdoutBytes": 0
+      },
+      {
+        "case": "文件类型不同",
+        "input": "after.json",
+        "exit": 1,
+        "diagnostic": "恢复库 STS_restorebfaba65d7d79 类型不符，期望 ROWS，实际 LOG",
+        "stdoutBytes": 0
+      },
+      {
+        "case": "物理路径缺失",
+        "input": "after.json",
+        "exit": 1,
+        "diagnostic": "恢复库 STS_restorebfaba65d7d79 缺少非空物理路径",
+        "stdoutBytes": 0
+      },
+      {
+        "case": "物理路径为空白",
+        "input": "after.json",
+        "exit": 1,
+        "diagnostic": "恢复库 STS_restorebfaba65d7d79 缺少非空物理路径",
+        "stdoutBytes": 0
+      },
+      {
+        "case": "跨库路径重合",
+        "input": "after.json",
+        "exit": 1,
+        "diagnostic": "升级库与恢复库物理路径重合 ['/var/opt/mssql/data/STS_restorebfaba65d7d79.mdf']",
+        "stdoutBytes": 0
+      }
+    ]
+  },
+  "sqlFiles": {
+    "backup": [
+      {
+        "name": "STS_restorebfaba65d7d79",
+        "type_desc": "ROWS",
+        "physical_name": "/var/opt/mssql/data/STS_restorebfaba65d7d79.mdf"
+      },
+      {
+        "name": "STS_restorebfaba65d7d79_log",
+        "type_desc": "LOG",
+        "physical_name": "/var/opt/mssql/data/STS_restorebfaba65d7d79_log.ldf"
+      }
+    ],
+    "upgraded": [
+      {
+        "name": "STS_restorebfaba65d7d79",
+        "type_desc": "ROWS",
+        "physical_name": "/var/opt/mssql/data/STS_restorebfaba65d7d79.mdf"
+      },
+      {
+        "name": "STS_restorebfaba65d7d79_log",
+        "type_desc": "LOG",
+        "physical_name": "/var/opt/mssql/data/STS_restorebfaba65d7d79_log.ldf"
+      }
+    ],
+    "restored": [
+      {
+        "name": "STS_restorebfaba65d7d79",
+        "type_desc": "ROWS",
+        "physical_name": "/var/opt/mssql/data/STS_restorebfaba65d7d79_restore.mdf"
+      },
+      {
+        "name": "STS_restorebfaba65d7d79_log",
+        "type_desc": "LOG",
+        "physical_name": "/var/opt/mssql/data/STS_restorebfaba65d7d79_restore.ldf"
+      }
+    ]
+  }
+}

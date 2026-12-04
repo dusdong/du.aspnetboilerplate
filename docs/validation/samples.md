@@ -600,6 +600,30 @@ python3 -B "$tool/reconcile.py" "$b/backup.json" "$b/source-resumed.json" "$b/ta
 python3 -B "$tool/reconcile.py" "$b/backup.json" "$b/source-final.json" "$b/after.json"
 ```
 
+### 恢复文件与不同任务 ID 的验收结果
+
+2026-12-04，主仓 `70779f294c39e10d99040a64fb5fc1bb2d3b890a` 固定 Samples `8740b09dfa89e9cc95dd76b5d780f7d75fc4c300`。两项验收共用运行 `restorebfaba65d7d79`、同一备份集及同一 gitlink。公开 R5 `v10.5.4` 在升级库停写后，恢复侧由 .NET 8 / ABP 9.1.0 的原版 Host 接续。SQL Server 2022 实测版本为 `16.0.4236.2`。[备份集与介质摘要](simpletasksystem-restored-task-ids/sql/media.json) · [运行入口、包与进程身份](simpletasksystem-restored-task-ids/sql/environment.json)
+
+**A · 文件核验。** 普通克隆校验了历史 17 份 SHA-256，三次重放与原报告逐项一致。十份隔离副本覆盖恢复库空清单、恢复库缺日志、升级库缺数据、备份缺数据或日志、逻辑名或类型不符、路径字段缺失、空白路径及跨库路径重合。每份副本命中预期诊断，退出 `1`，标准输出为零字节。本轮 18 份 SQL 和运行原件摘要全部吻合。首次、接续及终态都对上备份中的两个逻辑文件和各自的 `ROWS`、`LOG` 类型，两库使用不同的物理路径。三份现场清单与普通克隆的输出逐字节一致。[逐例诊断与两库文件路径](simpletasksystem-restored-task-ids/file-evidence.json) · [本轮 18 份原件清单](simpletasksystem-restored-task-ids/sql/SHA256SUMS)
+
+**B · 业务接续。** 核实恢复库身份后，自增计数由 1 调至 3，前后均只有备份中的一条任务，行内容相同。恢复侧第一次由 PID `56541` 执行一次 PUT 200。独立 SQL 此时只读到已完成的旧任务。该 Host 结束后，PID `56781` 以同一账号重新登录，根据两库新快照仅执行一次 POST 200。创建后再次登录，GetTasks 按标记查得的两个 ID 与本库独立 SQL 相同。升级库两条任务从停写至终态保持原值。[自增准备前后](simpletasksystem-restored-task-ids/sql/id-gap.json) · [更新提交读数](simpletasksystem-restored-task-ids/sql/update-committed.json) · [脱敏 HTTP](simpletasksystem-restored-task-ids/sql/http.json)
+
+| 任务标记 | 备份 ID | 升级库 ID | 恢复库 ID | 两库终态及指派人 |
+| --- | --- | --- | --- | --- |
+| `restorebfaba65d7d79-old` | 1 | 1 | 1 | 已完成（2），用户 1 |
+| `restorebfaba65d7d79-new` | — | 2 | 4 | 进行中（1），用户 1 |
+
+三阶段待办数为 **2 → 1 → 0**。现场结束后，四个 Host、两个 Migrator 均已退出，专用容器已移除，容器挂载数为 0，本轮 SQL、构建及克隆临时目录已回收。[首次清单](simpletasksystem-restored-task-ids/sql/plan-before.json) · [接续清单](simpletasksystem-restored-task-ids/sql/plan-resumed.json) · [终态清单](simpletasksystem-restored-task-ids/sql/plan-after.json) · [两个实际 ID 对](simpletasksystem-restored-task-ids/sql/task-ids.json) · [业务验收及资源回收](simpletasksystem-restored-task-ids/business.json)
+
+在已初始化 Samples 的普通主仓克隆根目录执行以下离线命令。SQL 现场继续按需运行，构建命令和两个中断接续开关见 [Samples 复跑说明](../../aspnetboilerplate-samples/SimpleTaskSystem/README.md#恢复文件核验与不同任务-id)。
+
+```bash
+test "$(git rev-parse HEAD:aspnetboilerplate-samples)" = "$(git -C aspnetboilerplate-samples rev-parse HEAD)" || exit 1
+check=aspnetboilerplate-samples/SimpleTaskSystem/validation/check_restore_files.py
+python3 -E -S -B "$check" docs/validation/simpletasksystem-interrupted-restore
+python3 -E -S -B "$check" docs/validation/simpletasksystem-restored-task-ids/sql
+```
+
 ### SimpleTaskSystem 查询七例托管验收
 
 2026-12-04，主仓 `e3d71504ea14403d83b976050f42fe01700fd97a` 接入 Samples `0c20b1f7aa8e2a527a2b9bdd46b0b76ce1c81d7b`。普通克隆、真实 `main` 推送和同一提交的手动运行均核对了主仓 HEAD、gitlink 和实际 Samples HEAD。两次托管事件 SHA 均等于检出的主仓 HEAD。[自动推送作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47280663309/job/144865184979) · [手动作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47280668340/job/144865207113)

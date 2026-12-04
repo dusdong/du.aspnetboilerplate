@@ -1,0 +1,61 @@
+{
+  "mainCommit": "70779f294c39e10d99040a64fb5fc1bb2d3b890a",
+  "samplesGitlink": "8740b09dfa89e9cc95dd76b5d780f7d75fc4c300",
+  "checkedOutSamples": "8740b09dfa89e9cc95dd76b5d780f7d75fc4c300",
+  "run": "restorebfaba65d7d79",
+  "backupSet": "7723CAC6-2721-4F09-9B31-3B92D76C82C7",
+  "sqlVersion": "16.0.4236.2",
+  "command": "python3 -B validation/restore.py \"$work/release\" \"$work/different-ids\" --interrupt-after-update --different-task-ids",
+  "build": "SDK 10.0.404，五个 Release 入口退出 0，复用 nuget.org 包缓存",
+  "sqlRunExit": 0,
+  "taskIds": {
+    "backupId": 1,
+    "pairs": [
+      {
+        "marker": "restorebfaba65d7d79-old",
+        "sourceId": 1,
+        "restoredId": 1
+      },
+      {
+        "marker": "restorebfaba65d7d79-new",
+        "sourceId": 2,
+        "restoredId": 4
+      }
+    ]
+  },
+  "pending": [
+    2,
+    1,
+    0
+  ],
+  "operatorId": 1,
+  "restoreWrites": [
+    {
+      "hostPid": 56541,
+      "method": "PUT",
+      "path": "/api/services/app/Task/UpdateTask",
+      "status": 200
+    },
+    {
+      "hostPid": 56781,
+      "method": "POST",
+      "path": "/api/services/app/Task/CreateTask",
+      "status": 200
+    }
+  ],
+  "sourceFrozen": true,
+  "freshGetTasksMatchesSQL": true,
+  "ordinaryCloneMatchesLive": true,
+  "cleanup": {
+    "containerId": "2e5acede38406c52d226e826ee7a70317ced385f864213810f3d29a7d136c39e",
+    "containerRemoved": true,
+    "mounts": [],
+    "stoppedHostPids": [
+      55891,
+      56161,
+      56541,
+      56781
+    ],
+    "temporaryWorkdirRemoved": true
+  }
+}
