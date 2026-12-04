@@ -2,7 +2,7 @@
 
 ## Context
 
-起点为主仓 `042a6c9` 固定的 Samples `8c6cef4d`。现有 `verify-r5.py --mode audit` 在隔离 SQL Server 上启动 Migrator、调用 Probe、独立查询并汇总包与实载程序集。Probe 用实际 `IAuditSerializer` 序列化，显式要求 ASCII，Python 核验器也检查 `isascii()`。当前推送入口逐名核对 4＋3＋4＋6 例。[ASCII 取证说明](../../../docs/validation/samples.md#旧库审计参数实际落库)
+起点为主仓 `042a6c9` 固定的 Samples `8c6cef4d`。现有 `verify-r5.py --mode audit` 在隔离 SQL Server 上启动 Migrator、调用 Probe、独立查询并汇总包与实载程序集。Probe 用实际 `IAuditSerializer` 序列化，显式要求 ASCII，Python 核验器也检查 `isascii()`。当前推送入口逐名核对 4＋3＋4＋6 例。[ASCII 取证说明](../../../../docs/validation/samples.md#旧库审计参数实际落库)
 
 ## Goals / Non-Goals
 

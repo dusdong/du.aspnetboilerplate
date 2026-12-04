@@ -1,0 +1,84 @@
+https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47270061316/job/144830197811
+event=push
+event_sha=3af82f7bafdb05c490c05d410b50c75b430eb716
+checkout_sha=3af82f7bafdb05c490c05d410b50c75b430eb716
+samples_gitlink=b7f64e3f33f0a050574411d469ca93c08cc00e3e
+samples_sha=b7f64e3f33f0a050574411d469ca93c08cc00e3e
+十九例步骤=success
+DB-05 $ python3 -B aspnet-core/validation/test_db05_verifier.py -v
+test_course_rollback_observation_in_wrong_database_is_rejected (__main__.Db05VerifierTests.test_course_rollback_observation_in_wrong_database_is_rejected) ... ok
+test_duplicate_course_rollback_observation_is_rejected (__main__.Db05VerifierTests.test_duplicate_course_rollback_observation_is_rejected) ... ok
+test_missing_course_rollback_observation_is_rejected (__main__.Db05VerifierTests.test_missing_course_rollback_observation_is_rejected) ... ok
+test_valid_receipt_returns_four_commit_and_rollback_scenarios (__main__.Db05VerifierTests.test_valid_receipt_returns_four_commit_and_rollback_scenarios) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.001s
+
+OK
+DB-05 exit=0 result=PASS
+DB-07 $ python3 -B aspnet-core/validation/test_db07_verifier.py -v
+test_complete_receipt_preserves_role_isolation_results (__main__.Db07VerifierTests.test_complete_receipt_preserves_role_isolation_results) ... ok
+test_missing_tenant_b_list_is_rejected (__main__.Db07VerifierTests.test_missing_tenant_b_list_is_rejected) ... ok
+test_missing_tenant_b_role_in_final_sql_is_rejected (__main__.Db07VerifierTests.test_missing_tenant_b_role_in_final_sql_is_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.002s
+
+OK
+DB-07 exit=0 result=PASS
+AUDIT-PARAMETERS $ python3 -B aspnet-core/validation/test_audit_parameters.py -v
+test_complete_receipt (__main__.AuditParameterTests.test_complete_receipt) ... ok
+test_missing_sql_row (__main__.AuditParameterTests.test_missing_sql_row) ... ok
+test_wrong_truncation_with_same_length (__main__.AuditParameterTests.test_wrong_truncation_with_same_length) ... ok
+test_wrong_user_with_correct_parameters (__main__.AuditParameterTests.test_wrong_user_with_correct_parameters) ... ok
+test_chinese_sql_receipt (__main__.ChineseAuditParameterTests.test_chinese_sql_receipt) ... ok
+test_chinese_wrong_prefix_same_length (__main__.ChineseAuditParameterTests.test_chinese_wrong_prefix_same_length) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.054s
+
+OK
+AUDIT-PARAMETERS exit=0 result=PASS
+AUDIT-ROLLBACK $ python3 -B aspnet-core/validation/test_audit_rollback.py -v
+test_commit_read_after_return (__main__.AuditRollbackTests.test_commit_read_after_return) ... ok
+test_commit_with_exception (__main__.AuditRollbackTests.test_commit_with_exception) ... ok
+test_complete_receipt (__main__.AuditRollbackTests.test_complete_receipt) ... ok
+test_missing_failure_audit (__main__.AuditRollbackTests.test_missing_failure_audit) ... ok
+test_rollback_read_after_exception (__main__.AuditRollbackTests.test_rollback_read_after_exception) ... ok
+test_rollback_with_return (__main__.AuditRollbackTests.test_rollback_with_return) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.001s
+
+OK
+AUDIT-ROLLBACK exit=0 result=PASS
+总入口 exit=0
+原件重放步骤=success
+sha256=431e7de9a2d0dc76025580c6dd00c187a91bc767d04f58796c68812145680665 file=tenant-audit-prepare.log
+sha256=3cc1e6e656bf2cdfc975a58d360a19323accf72976d299e2dafb7f0ba39cd3ea file=tenant-audit-probe-a-commit.log
+sha256=306012cd9421c5c479e60ba0d49c0bd4c07a51b59820da729f0a54ab02b0590a file=tenant-audit-probe-a-rollback.log
+sha256=e1440bbad5d91dfdd7e09e1638b76d9b072c5efdff5511157aa846a73700f53d file=tenant-audit-probe-b-commit.log
+sha256=10016ad570188cd56772d8cb2edf6124bb2a2bf2be0d17d51d095043c601c682 file=tenant-audit-probe-b-rollback.log
+sha256=3430cbaf28f27851d1f61209fff94e878574f26c0dd5b06a73cb39373fe395c8 file=tenant-audit-sql-a-commit.log
+sha256=00a29ad7f450dbcc9268ed012c314e2655707049c7453f25475087e3c7240a35 file=tenant-audit-sql-a-rollback.log
+sha256=aa163dbbba4feee2beca614a1d7c9d120e83d70102babb4a56e4409ff8425d6f file=tenant-audit-sql-b-commit.log
+sha256=0eae3a5927d34362c41fdc5e1da7d5c0c9bb74b65235030252d0fe73592878b4 file=tenant-audit-sql-b-rollback.log
+sha256=c0fb32114f2395392ca91e334ce33f257fbc5f5788d8a38794a27b4d42792de8 file=tenant-audit-sql-before.log
+sha256=ad9db5bbcc7daec541d05b13c192018fbb4d53583306445cc2f7d7ba106385cb file=tenant-audit-wrong-owner-check.log
+sha256=b12836a6a6793f3999a554db6580e93aed56560e80c631deef8b0731313d0019 file=tenant-audit-wrong-owner.log
+sha256=31ba0bbc9692c5ba2b79ef1e4a4be436a33bedff4bbba654824dbbe900dbbc74 file=tenant-audit.sql
+原件校验 result=PASS files=13
+历史取证 Samples=6ff76c3adacc540422975272c7f9ee4095fdcf66
+期望 Samples gitlink=b7f64e3f33f0a050574411d469ca93c08cc00e3e
+重放核验器 Samples=b7f64e3f33f0a050574411d469ca93c08cc00e3e
+版本核对 result=PASS
+正常核验 exit=0
+a-commit marker=r5-target-20261204T033446Z_5b1a7c-a-commit tenant=1 user=2 personRows=1 auditId=2
+b-commit marker=r5-target-20261204T033446Z_5b1a7c-b-commit tenant=2 user=3 personRows=1 auditId=3
+a-rollback marker=r5-target-20261204T033446Z_5b1a7c-a-rollback tenant=1 user=2 personRows=0 auditId=4
+b-rollback marker=r5-target-20261204T033446Z_5b1a7c-b-rollback tenant=2 user=3 personRows=0 auditId=5
+正常重放 result=PASS calls=4
+错归属核验 exit=1
+r5-target-20261204T033446Z_5b1a7c-b-rollback 审计身份不符：期望租户 2、用户 3，实际租户 1、用户 2。
+错归属重放 result=PASS
+job=success

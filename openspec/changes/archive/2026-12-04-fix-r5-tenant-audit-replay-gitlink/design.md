@@ -2,7 +2,7 @@
 
 ## Context
 
-`eng/replay_r5_tenant_audit.py` 先核对 13 份 SHA-256，随后打印历史 Samples 和实际 Samples，再调用子仓中的核验器。CI 另外核对事件 SHA、主仓 HEAD、事件树 gitlink 和子仓 HEAD。本地脚本可独立调用。[错版本复现实例](../../../docs/validation/samples.md#审计事件顺序十七例与原件重放)
+`eng/replay_r5_tenant_audit.py` 先核对 13 份 SHA-256，随后打印历史 Samples 和实际 Samples，再调用子仓中的核验器。CI 另外核对事件 SHA、主仓 HEAD、事件树 gitlink 和子仓 HEAD。本地脚本可独立调用。[错版本复现实例](../../../../docs/validation/samples.md#审计事件顺序十七例与原件重放)
 
 ## Goals / Non-Goals
 

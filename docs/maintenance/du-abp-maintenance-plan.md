@@ -350,11 +350,14 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 | --- | --- | --- |
 | A · [审计事件顺序](../../openspec/changes/archive/2026-12-04-fix-r5-audit-transaction-event-order/tasks.md) | 3/3 | 普通 Samples 克隆通过六例。单租户两笔和双租户四笔报告均与归档一致。成功、回滚两份倒序副本各退出 1，均指出标记和倒序事件。 |
 | B · [双租户原件重放 CI](../../openspec/changes/archive/2026-12-04-verify-r5-tenant-audit-receipts-in-ci/tasks.md) | 4/4 | 普通克隆与真实推送同过十七例。独立步骤核对 13 份摘要，正常四笔重放退出 0，错归属副本按完整诊断退出 1。单字节损坏时，隔离作业的最终检查退出 1。 |
-| C · 中文审计参数 | 独立候选，待排期 | 沿用既定 SQL 验收条件。 |
+| C · [中文审计参数落库及离线回归](../../openspec/changes/archive/2026-12-04-validate-r5-chinese-audit-parameters/tasks.md) | 6/6 | 两次业务返回完整，独立 SQL 各读回一条归属正确的 2048 字节记录。1024 单元全文一致，1025 单元保留前 1021 单元和三个句点。禁网回归重放同轮原件，并拒绝等长错文。[SQL 与离线结果](../validation/samples.md#中文审计参数落库与离线重放) |
+| [本地重放核对 Samples 版本](../../openspec/changes/archive/2026-12-04-fix-r5-tenant-audit-replay-gitlink/tasks.md) | 3/3 | 摘要校验后分别报告历史取证 SHA、当前 gitlink 和实际 Samples HEAD。错版本在两次业务核验前退出 1。[匹配与错版本回执](../validation/samples.md#十九例离线回归与固定版本重放) |
 
 真实推送的事件 SHA 与检出的主仓 HEAD 一致，提交树的 Samples gitlink 与检出的核验器 HEAD 一致。两项验收在同一作业中分别报告。[真实推送作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47266596821/job/144818616190) · [托管逐例与重放回执](../validation/audit-order-ci/hosted.txt)
 
 接入提交的本地与托管维护回归均通过 CONF-01 49/49、全套 414/414，无失败、错误或跳过。两份归档的 4 条要求、16 个场景已同步至维护基线。全仓严格校验通过 17/17，历史归档通过 83/83。[接入提交的维护作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47266596969/job/144818617121)
+
+2026-12-04，版本核对修正 `936bff9` 先在既有十七例及独立重放中验收。中文 SQL 取证提交 `99a5bd72`、离线候选 `b7f64e3f` 分别留有回执。主仓 `3af82f7bafdb05c490c05d410b50c75b430eb716` 的真实推送核对两仓身份，通过 4＋3＋6＋6 共十九例，独立步骤通过 13 份摘要、四笔正常结果和错归属诊断。[版本修正推送](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47269607533/job/144828691677) · [十九例接入推送](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47270061316/job/144830197811) · [本轮回执](../validation/audit-zh/hosted.txt)
 
 ##### 审计回执、离线 CI 与双租户归属
 

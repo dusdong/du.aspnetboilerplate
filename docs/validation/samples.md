@@ -67,11 +67,13 @@ python3 -B eng/replay_r5_tenant_audit.py &&
 
 版本修正单独在主仓 `936bff9` 验收。当时的 gitlink 为 `8c6cef4d`，历史 SQL 取证版本为 `6ff76c3a`。匹配时独立重放退出 0。仅将子仓切回取证版本，同一命令在 13 份摘要通过后打印期望与实际完整 SHA，退出 1，正常和错归属核验均未启动。损坏一字节的定向回归仍优先报告摘要错误。[匹配版本](tenant-audit-gitlink/local-replay.txt) · [错版本](tenant-audit-gitlink/mismatch.txt) · [修正提交的十七例推送与独立重放](tenant-audit-gitlink/hosted.txt)
 
+主仓 `3af82f7bafdb05c490c05d410b50c75b430eb716` 同次固定 Samples `b7f64e3f33f0a050574411d469ca93c08cc00e3e` 并接入中文两例。普通克隆与真实推送均通过 19/19，每个名称各执行一次。事件 SHA 与检出提交一致，gitlink 与实际子仓 HEAD 一致。独立重放核对了 13/13 份摘要，四笔结果完整相等，错归属核验按预期退出 1。六轮失败、跳过和漏跑对照均使总入口退出 1，其余三组每轮完整执行。[普通克隆十九例](audit-zh/local.txt) · [独立重放](audit-zh/local-replay.txt) · [六轮反例](audit-zh/group-negatives.json) · [托管回执](audit-zh/hosted.txt) · [真实推送](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47270061316/job/144830197811)
+
 ### 审计事件顺序、十七例与原件重放
 
 Samples `8c6cef4d` 要求每次调用的事务内读数早于唯一终态，两条观测之间允许有普通输出或其他运行观测。普通克隆的回滚组六例通过。正式 CLI 重放单租户两笔和双租户四笔报告，均与归档逐项相同。只在双租户 A 成功、B 回滚日志副本中各交换两行，修正前两次均退出 0，修正后均退出 1，诊断指出对应标记及晚于返回或异常的事务内读数。[远端 Samples 六例回执](audit-order-ci/samples.txt) · [两套原件、倒序副本摘要及具体诊断](audit-order-ci/order.json)
 
-在已初始化 Samples 的普通主仓克隆根目录运行以下两条命令。四组总入口逐名核对 DB-05 四例、DB-07 三例、审计参数四例与回滚审计六例。第二条命令先将归档目录与清单的 13 项逐一核对 SHA-256，再用本次 Samples 核验器比较两位管理员、四笔调用的完整报告及错归属诊断。日志分别列出历史 SQL 取证提交与本次核验器提交。
+复跑本节历史十七例时，在主仓 `4a8f16f` 及其固定 Samples 的普通克隆根目录运行以下两条命令。四组总入口逐名核对 DB-05 四例、DB-07 三例、审计参数四例与回滚审计六例。第二条命令先将归档目录与清单的 13 项逐一核对 SHA-256，再用本次 Samples 核验器比较两位管理员、四笔调用的完整报告及错归属诊断。日志分别列出历史 SQL 取证提交与本次核验器提交。
 
 ```sh
 (cd aspnetboilerplate-samples/MultipleDbContextEfCoreDemo && python3 -B ../../eng/r5_db_offline.py)
