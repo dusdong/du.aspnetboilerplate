@@ -18,6 +18,27 @@
 
 2026-12-04，Samples `dbd83c68` 交付 DB-07。公开 R5 `v10.5.4` 的共享 Default 库通过角色归属、列表隔离、本方更新和双向跨租户目标不可见四个场景。[DB-07 实测与复跑](#db-07-共享-default-库角色租户隔离实测) · [归档任务](../../openspec/changes/archive/2026-12-04-validate-r5-multiple-dbcontext-tenant-roles/tasks.md)
 
+## 两租户的审计归属
+
+2026-12-04 在固定 Samples `6ff76c3adacc540422975272c7f9ee4095fdcf66` 的普通克隆中，从空缓存还原公开 R5 v10.5.4，以 SDK 10.0.404 构建 Release 并在 .NET 10.0.15 与隔离 SQL Server 2022 CU23（16.0.4236.2）上运行。构建有 214 条警告，0 个错误。Default 与 Second 分别应用 29 和 1 条迁移。四笔业务与审计使用共享 Default 库。[包与各进程实载 DLL](tenant-audit/packages.json) · [环境、迁移、SQL 与退出码](tenant-audit/sql.json)
+
+租户服务创建新租户 B，Identity 在各自会话内读取两位真实管理员。独立 SQL 从租户表与用户表确认 A 为租户 1、用户 2，B 为租户 2、用户 3。调用前的四个标记均无业务行或审计行。每个会话经 Castle 代理调用同一 `AuditedPersonService.WriteAsync`，在物理事务内按 ID 和标记查得一行。下表的 Person 行数取自作用域释放后的新连接。[初始快照](tenant-audit/receipts/tenant-audit-sql-before.log) · [四笔调用后的 SQL](tenant-audit/receipts/tenant-audit-sql-b-rollback.log)
+
+| 调用 | 租户 / 用户 | 事务内 Person ID / 行数 | 唯一调用方终态 | 最终 Person 行数 | 审计 ID（各一行） |
+| --- | --- | --- | --- | --- | --- |
+| A 成功 | 1 / 2 | 1 / 1 | 返回 1 | 1 | 2 |
+| B 成功 | 2 / 3 | 2 / 1 | 返回 2 | 1 | 3 |
+| A 回滚 | 1 / 2 | 3 / 1 | `ExpectedAuditRollback`，消息等于本次标记 | 0 | 4 |
+| B 回滚 | 2 / 3 | 4 / 1 | `ExpectedAuditRollback`，消息等于本次标记 | 0 | 5 |
+
+两条成功审计的异常字段均为空。两条失败审计均保留本次异常类型与完整标记，先前提交的两条 Person 在最终快照仍可读。仅将 B 回滚审计的身份换为 A 的真实身份后，核验命令退出 1，报告“r5-target-20261204T033446Z_5b1a7c-b-rollback 审计身份不符：期望租户 2、用户 3，实际租户 1、用户 2。”。正式命令退出 0，专用容器与还原缓存已回收。Person 以标记和 ID 追踪，本轮验证的租户及用户归属取自审计行。[错置身份的副本](tenant-audit/receipts/tenant-audit-wrong-owner.log) · [拒绝诊断](tenant-audit/receipts/tenant-audit-wrong-owner-check.log) · [既有单租户实测](#回滚后的失败审计)
+
+在 Samples 的 `MultipleDbContextEfCoreDemo` 目录复跑现场验收。已归档的 SQL 与调用日志也可直接交给 `verify_tenant_audit.py` 重放。主仓的 `docs/validation/tenant-audit/receipts/` 提供该命令所需的全部输入。[Samples 指南](https://github.com/dusdong/aspnetboilerplate-samples/blob/6ff76c3adacc540422975272c7f9ee4095fdcf66/MultipleDbContextEfCoreDemo/README.md#两租户的成功与回滚审计)
+
+```sh
+python3 -B aspnet-core/validation/verify-r5.py --mode tenant-audit --output "$PWD/tenant-audit-evidence"
+```
+
 ## 双库与审计的四组离线回归
 
 Samples `c858d3156bff21898753d1daa377b7c94a48b7e5` 修正了回滚审计的调用方终态判定。用上一轮 SQL 运行 `run-20261204T024228Z_01a8df` 的三份 SQL 快照、两份探针日志重放，退出 0。成功、回滚两份完整报告均与归档 JSON 一致。旧核验器在成功日志追加异常或回滚日志追加返回时仍退出 0。修正后两个副本均退出 1，诊断列出该次标记及两种事件。单独删去失败审计行时，核验器按该标记报实得 0 条，退出 1。[重放命令、输入摘要与逐轮诊断](audit-offline-ci/replay.json) · [原始 SQL 实测](#回滚后的失败审计)

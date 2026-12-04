@@ -1,0 +1,3 @@
+{"observation":"runtime","data":{"FrameworkDescription":".NET 10.0.15","architecture":"Arm64"}}
+{"observation":"tenant-audit-tenant-created","data":{"tenantId":2,"TenancyName":"tenant-audit-15600d2f3ed34cdfb84b96cc90f411b1"}}
+{"observation":"tenant-audit-administrators","data":[{"Side":"a","TenantId":1,"UserId":2},{"Side":"b","TenantId":2,"UserId":3}]}

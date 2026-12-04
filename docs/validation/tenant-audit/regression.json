@@ -1,0 +1,359 @@
+{
+  "samples": "6ff76c3adacc540422975272c7f9ee4095fdcf66",
+  "singleTenantHistoricalReplay": {
+    "run": "run-20261204T024228Z_01a8df",
+    "verifierSha256": "3bf8cb948502f541b953288771d3b5867caa75f357c5799e6258124401fa96ad",
+    "expectedReports": "docs/validation/audit-rollback/sql.json evidence.commit, evidence.rollback",
+    "inputs": {
+      "rollback-sql-before.log": "678206088507083a67171188f2c7e981726d1ed481db42bebd939d423f7fb78f",
+      "rollback-sql-commit.log": "0a1c0f6b181f4843151bbcdfb9d41fbb7336570b420b958dc8a8ad5378690b33",
+      "rollback-sql-rollback.log": "8ba4fa39f5c069072cb36e91d99b631aa8841969d82893cd481c040f7161269c",
+      "probe-commit.log": "25ae0e4cca254cbad430e0e175a9f49f70fce16c1bbd9a2bc61eb2d35e7eb57e",
+      "probe-rollback.log": "9ff6f7e6f263d7fb6738a9e313d618572bc9e3fbc6a3e6dcf70395fa4c83c55f",
+      "rollback-missing-audit.log": "0a1c0f6b181f4843151bbcdfb9d41fbb7336570b420b958dc8a8ad5378690b33",
+      "commit-with-exception.log": "ea9205cc18736e984f53db109dfcb380855b3f4f0cd5271b16a20b01b4e9faca",
+      "rollback-with-return.log": "14b576fd69d16883f5d6cd4db8bdeb9f578959a2d1f76db490b62c450a30dc7f"
+    },
+    "results": {
+      "complete": {
+        "inputs": [
+          "rollback-sql-before.log",
+          "rollback-sql-commit.log",
+          "rollback-sql-rollback.log",
+          "probe-commit.log",
+          "probe-rollback.log"
+        ],
+        "exit": 0,
+        "reportsEqual": true
+      },
+      "missing": {
+        "inputs": [
+          "rollback-sql-before.log",
+          "rollback-sql-commit.log",
+          "rollback-missing-audit.log",
+          "probe-commit.log",
+          "probe-rollback.log"
+        ],
+        "exit": 1,
+        "diagnostic": "ValueError: r5-target-20261204T024228Z_01a8df-rollback 应有一条审计记录，实得 0 条。"
+      },
+      "commit-with-exception": {
+        "inputs": [
+          "rollback-sql-before.log",
+          "rollback-sql-commit.log",
+          "rollback-sql-rollback.log",
+          "commit-with-exception.log",
+          "probe-rollback.log"
+        ],
+        "exit": 1,
+        "diagnostic": "ValueError: r5-target-20261204T024228Z_01a8df-commit 需要唯一调用方终态，实得 ['caller-return', 'caller-exception']。"
+      },
+      "rollback-with-return": {
+        "inputs": [
+          "rollback-sql-before.log",
+          "rollback-sql-commit.log",
+          "rollback-sql-rollback.log",
+          "probe-commit.log",
+          "rollback-with-return.log"
+        ],
+        "exit": 1,
+        "diagnostic": "ValueError: r5-target-20261204T024228Z_01a8df-rollback 需要唯一调用方终态，实得 ['caller-exception', 'caller-return']。"
+      }
+    }
+  },
+  "sqlRuns": {
+    "db07": {
+      "run": "run-20261204T033555Z_851ecf",
+      "commandExit": 0,
+      "exits": {
+        "download-verified-downloads.json": 0,
+        "download-package-evidence.json": 0,
+        "samples-head": 0,
+        "samples-diff": 0,
+        "dotnet-info": 0,
+        "dotnet-runtimes": 0,
+        "restore": 0,
+        "build": 0,
+        "inspect-assets": 0,
+        "container-run": 0,
+        "ready-01": 1,
+        "ready-02": 0,
+        "container-port": 0,
+        "sql-server-version": 0,
+        "create-databases": 0,
+        "empty-Default": 0,
+        "empty-Second": 0,
+        "migrator-first": 0,
+        "first-Default": 0,
+        "first-Second": 0,
+        "probe": 0,
+        "tenant-roles-final-Default": 0,
+        "tenant-roles-final-Second": 0,
+        "container-remove": 0,
+        "container-status-after-cleanup": 0
+      },
+      "results": {
+        "database": "R5DbTarget_Default_20261204T033555Z_851ecf",
+        "marker": "db07-20261204T033555Z851ecf",
+        "tenantB": {
+          "tenantId": 2,
+          "TenancyName": "db07-4d26ccdb66014b16b64a7245b03b9ec8"
+        },
+        "created": [
+          {
+            "Side": "host",
+            "TenantId": null,
+            "Id": 4,
+            "Name": "db07-20261204T033555Z851ecf-host",
+            "DisplayName": "db07-20261204T033555Z851ecf-host"
+          },
+          {
+            "Side": "a",
+            "TenantId": 1,
+            "Id": 5,
+            "Name": "db07-20261204T033555Z851ecf-a",
+            "DisplayName": "db07-20261204T033555Z851ecf-a"
+          },
+          {
+            "Side": "b",
+            "TenantId": 2,
+            "Id": 6,
+            "Name": "db07-20261204T033555Z851ecf-b",
+            "DisplayName": "db07-20261204T033555Z851ecf-b"
+          }
+        ],
+        "ownUpdates": [
+          {
+            "Side": "a",
+            "Id": 5,
+            "Name": "db07-20261204T033555Z851ecf-a",
+            "DisplayName": "db07-20261204T033555Z851ecf-a-updated"
+          },
+          {
+            "Side": "b",
+            "Id": 6,
+            "Name": "db07-20261204T033555Z851ecf-b",
+            "DisplayName": "db07-20261204T033555Z851ecf-b-updated"
+          }
+        ],
+        "roleSql": [
+          {
+            "phase": "created",
+            "database": "R5DbTarget_Default_20261204T033555Z_851ecf",
+            "rows": [
+              {
+                "Id": 4,
+                "TenantId": null,
+                "Name": "db07-20261204T033555Z851ecf-host",
+                "DisplayName": "db07-20261204T033555Z851ecf-host"
+              },
+              {
+                "Id": 5,
+                "TenantId": 1,
+                "Name": "db07-20261204T033555Z851ecf-a",
+                "DisplayName": "db07-20261204T033555Z851ecf-a"
+              },
+              {
+                "Id": 6,
+                "TenantId": 2,
+                "Name": "db07-20261204T033555Z851ecf-b",
+                "DisplayName": "db07-20261204T033555Z851ecf-b"
+              }
+            ]
+          },
+          {
+            "phase": "own-updated",
+            "database": "R5DbTarget_Default_20261204T033555Z_851ecf",
+            "rows": [
+              {
+                "Id": 4,
+                "TenantId": null,
+                "Name": "db07-20261204T033555Z851ecf-host",
+                "DisplayName": "db07-20261204T033555Z851ecf-host"
+              },
+              {
+                "Id": 5,
+                "TenantId": 1,
+                "Name": "db07-20261204T033555Z851ecf-a",
+                "DisplayName": "db07-20261204T033555Z851ecf-a-updated"
+              },
+              {
+                "Id": 6,
+                "TenantId": 2,
+                "Name": "db07-20261204T033555Z851ecf-b",
+                "DisplayName": "db07-20261204T033555Z851ecf-b-updated"
+              }
+            ]
+          },
+          {
+            "phase": "after-a-to-b",
+            "database": "R5DbTarget_Default_20261204T033555Z_851ecf",
+            "rows": [
+              {
+                "Id": 4,
+                "TenantId": null,
+                "Name": "db07-20261204T033555Z851ecf-host",
+                "DisplayName": "db07-20261204T033555Z851ecf-host"
+              },
+              {
+                "Id": 5,
+                "TenantId": 1,
+                "Name": "db07-20261204T033555Z851ecf-a",
+                "DisplayName": "db07-20261204T033555Z851ecf-a-updated"
+              },
+              {
+                "Id": 6,
+                "TenantId": 2,
+                "Name": "db07-20261204T033555Z851ecf-b",
+                "DisplayName": "db07-20261204T033555Z851ecf-b-updated"
+              }
+            ]
+          },
+          {
+            "phase": "after-b-to-a",
+            "database": "R5DbTarget_Default_20261204T033555Z_851ecf",
+            "rows": [
+              {
+                "Id": 4,
+                "TenantId": null,
+                "Name": "db07-20261204T033555Z851ecf-host",
+                "DisplayName": "db07-20261204T033555Z851ecf-host"
+              },
+              {
+                "Id": 5,
+                "TenantId": 1,
+                "Name": "db07-20261204T033555Z851ecf-a",
+                "DisplayName": "db07-20261204T033555Z851ecf-a-updated"
+              },
+              {
+                "Id": 6,
+                "TenantId": 2,
+                "Name": "db07-20261204T033555Z851ecf-b",
+                "DisplayName": "db07-20261204T033555Z851ecf-b-updated"
+              }
+            ]
+          }
+        ]
+      },
+      "containerRemoved": true,
+      "temporaryCachesRemoved": true
+    },
+    "audit-rollback": {
+      "run": "run-20261204T033633Z_6d5a17",
+      "commandExit": 0,
+      "exits": {
+        "download-verified-downloads.json": 0,
+        "download-package-evidence.json": 0,
+        "samples-head": 0,
+        "samples-diff": 0,
+        "dotnet-info": 0,
+        "dotnet-runtimes": 0,
+        "restore": 0,
+        "build": 0,
+        "inspect-assets": 0,
+        "container-run": 0,
+        "ready-01": 1,
+        "ready-02": 0,
+        "container-port": 0,
+        "sql-server-version": 0,
+        "create-databases": 0,
+        "empty-Default": 0,
+        "empty-Second": 0,
+        "migrator-first": 0,
+        "first-Default": 0,
+        "first-Second": 0,
+        "rollback-sql-before": 0,
+        "probe-commit": 0,
+        "rollback-sql-commit": 0,
+        "probe-rollback": 0,
+        "rollback-sql-rollback": 0,
+        "rollback-check": 0,
+        "rollback-missing-check": 1,
+        "container-remove": 0,
+        "container-status-after-cleanup": 0
+      },
+      "results": {
+        "commit": {
+          "session": {
+            "database": "R5DbTarget_Default_20261204T033633Z_6d5a17",
+            "tenantId": 1,
+            "userId": 2,
+            "marker": "r5-target-20261204T033633Z_6d5a17-commit",
+            "store": "Abp.Auditing.AuditingStore",
+            "service": "AuditedPersonService",
+            "method": "WriteAsync"
+          },
+          "inTransaction": {
+            "database": "R5DbTarget_Default_20261204T033633Z_6d5a17",
+            "id": 1,
+            "marker": "r5-target-20261204T033633Z_6d5a17-commit",
+            "count": 1,
+            "unit": "Abp.EntityFrameworkCore.Uow.EfCoreUnitOfWork",
+            "transaction": "Microsoft.Data.SqlClient.SqlTransaction"
+          },
+          "caller": {
+            "marker": "r5-target-20261204T033633Z_6d5a17-commit",
+            "id": 1
+          },
+          "personRows": [
+            [
+              "1",
+              "r5-target-20261204T033633Z_6d5a17-commit"
+            ]
+          ],
+          "auditRow": [
+            "1",
+            "1",
+            "2",
+            "AuditedPersonService",
+            "WriteAsync",
+            "{\"marker\":\"r5-target-20261204T033633Z_6d5a17-commit\",\"fail\":false}",
+            "<NULL>",
+            "<NULL>"
+          ]
+        },
+        "rollback": {
+          "session": {
+            "database": "R5DbTarget_Default_20261204T033633Z_6d5a17",
+            "tenantId": 1,
+            "userId": 2,
+            "marker": "r5-target-20261204T033633Z_6d5a17-rollback",
+            "store": "Abp.Auditing.AuditingStore",
+            "service": "AuditedPersonService",
+            "method": "WriteAsync"
+          },
+          "inTransaction": {
+            "database": "R5DbTarget_Default_20261204T033633Z_6d5a17",
+            "id": 2,
+            "marker": "r5-target-20261204T033633Z_6d5a17-rollback",
+            "count": 1,
+            "unit": "Abp.EntityFrameworkCore.Uow.EfCoreUnitOfWork",
+            "transaction": "Microsoft.Data.SqlClient.SqlTransaction"
+          },
+          "caller": {
+            "marker": "r5-target-20261204T033633Z_6d5a17-rollback",
+            "type": "ExpectedAuditRollback",
+            "message": "r5-target-20261204T033633Z_6d5a17-rollback"
+          },
+          "personRows": [],
+          "auditRow": [
+            "2",
+            "1",
+            "2",
+            "AuditedPersonService",
+            "WriteAsync",
+            "{\"marker\":\"r5-target-20261204T033633Z_6d5a17-rollback\",\"fail\":true}",
+            "r5-target-20261204T033633Z_6d5a17-rollback",
+            "ExpectedAuditRollback: r5-target-20261204T033633Z_6d5a17-rollback"
+          ]
+        },
+        "migrationCounts": {
+          "Default": 29,
+          "Second": 1
+        }
+      },
+      "containerRemoved": true,
+      "temporaryCachesRemoved": true
+    }
+  }
+}

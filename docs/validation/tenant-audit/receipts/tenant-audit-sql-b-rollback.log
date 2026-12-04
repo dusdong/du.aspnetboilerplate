@@ -1,0 +1,10 @@
+DATABASE|R5DbTarget_Default_20261204T033446Z_5b1a7c
+ADMIN|1|2
+PERSON|1|r5-target-20261204T033446Z_5b1a7c-a-commit
+PERSON|2|r5-target-20261204T033446Z_5b1a7c-b-commit
+AUDIT|2|1|2|AuditedPersonService|WriteAsync|{"marker":"r5-target-20261204T033446Z_5b1a7c-a-commit","fail":false}|<NULL>|<NULL>
+AUDIT|3|2|3|AuditedPersonService|WriteAsync|{"marker":"r5-target-20261204T033446Z_5b1a7c-b-commit","fail":false}|<NULL>|<NULL>
+AUDIT|4|1|2|AuditedPersonService|WriteAsync|{"marker":"r5-target-20261204T033446Z_5b1a7c-a-rollback","fail":true}|r5-target-20261204T033446Z_5b1a7c-a-rollback|ExpectedAuditRollback: r5-target-20261204T033446Z_5b1a7c-a-rollback
+AUDIT|5|2|3|AuditedPersonService|WriteAsync|{"marker":"r5-target-20261204T033446Z_5b1a7c-b-rollback","fail":true}|r5-target-20261204T033446Z_5b1a7c-b-rollback|ExpectedAuditRollback: r5-target-20261204T033446Z_5b1a7c-b-rollback
+OWNER|Default|1|2
+OWNER|tenant-audit-15600d2f3ed34cdfb84b96cc90f411b1|2|3

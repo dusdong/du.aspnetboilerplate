@@ -1,0 +1,250 @@
+{
+  "samples": "6ff76c3adacc540422975272c7f9ee4095fdcf66",
+  "sampleTree": "48eafe97767bdd5c9709c6092d5b36dc0a3c7b67",
+  "run": "run-20261204T033446Z_5b1a7c",
+  "command": "python3 -B aspnet-core/validation/verify-r5.py --mode tenant-audit --output <回执目录>",
+  "sdk": "10.0.404",
+  "runtime": {
+    "FrameworkDescription": ".NET 10.0.15",
+    "architecture": "Arm64"
+  },
+  "configuration": "Release",
+  "framework": "net10.0",
+  "sqlServer": "Microsoft SQL Server 2022 (RTM-CU23) (KB5078297) - 16.0.4236.2 (X64)",
+  "image": "mcr.microsoft.com/mssql/server@sha256:0ec7739e1c5ec2f57861facbe1f2b74f1d3e147c7c97edf91eeea920c5944d9c",
+  "databases": {
+    "Default": "R5DbTarget_Default_20261204T033446Z_5b1a7c",
+    "Second": "R5DbTarget_Second_20261204T033446Z_5b1a7c"
+  },
+  "marker": "r5-target-20261204T033446Z_5b1a7c",
+  "coldCaches": {
+    "NUGET_PACKAGES": true,
+    "NUGET_HTTP_CACHE_PATH": true,
+    "NUGET_PLUGINS_CACHE_PATH": true
+  },
+  "buildWarnings": 214,
+  "buildErrors": 0,
+  "evidence": {
+    "database": "R5DbTarget_Default_20261204T033446Z_5b1a7c",
+    "tenantB": "tenant-audit-15600d2f3ed34cdfb84b96cc90f411b1",
+    "administrators": {
+      "a": [
+        "1",
+        "2"
+      ],
+      "b": [
+        "2",
+        "3"
+      ]
+    },
+    "calls": {
+      "a-commit": {
+        "session": {
+          "database": "R5DbTarget_Default_20261204T033446Z_5b1a7c",
+          "tenantId": 1,
+          "userId": 2,
+          "marker": "r5-target-20261204T033446Z_5b1a7c-a-commit",
+          "store": "Abp.Auditing.AuditingStore",
+          "service": "AuditedPersonService",
+          "method": "WriteAsync"
+        },
+        "inTransaction": {
+          "database": "R5DbTarget_Default_20261204T033446Z_5b1a7c",
+          "id": 1,
+          "marker": "r5-target-20261204T033446Z_5b1a7c-a-commit",
+          "count": 1,
+          "unit": "Abp.EntityFrameworkCore.Uow.EfCoreUnitOfWork",
+          "transaction": "Microsoft.Data.SqlClient.SqlTransaction"
+        },
+        "caller": {
+          "marker": "r5-target-20261204T033446Z_5b1a7c-a-commit",
+          "id": 1
+        },
+        "personRows": [
+          [
+            "1",
+            "r5-target-20261204T033446Z_5b1a7c-a-commit"
+          ]
+        ],
+        "auditRow": [
+          "2",
+          "1",
+          "2",
+          "AuditedPersonService",
+          "WriteAsync",
+          "{\"marker\":\"r5-target-20261204T033446Z_5b1a7c-a-commit\",\"fail\":false}",
+          "<NULL>",
+          "<NULL>"
+        ]
+      },
+      "b-commit": {
+        "session": {
+          "database": "R5DbTarget_Default_20261204T033446Z_5b1a7c",
+          "tenantId": 2,
+          "userId": 3,
+          "marker": "r5-target-20261204T033446Z_5b1a7c-b-commit",
+          "store": "Abp.Auditing.AuditingStore",
+          "service": "AuditedPersonService",
+          "method": "WriteAsync"
+        },
+        "inTransaction": {
+          "database": "R5DbTarget_Default_20261204T033446Z_5b1a7c",
+          "id": 2,
+          "marker": "r5-target-20261204T033446Z_5b1a7c-b-commit",
+          "count": 1,
+          "unit": "Abp.EntityFrameworkCore.Uow.EfCoreUnitOfWork",
+          "transaction": "Microsoft.Data.SqlClient.SqlTransaction"
+        },
+        "caller": {
+          "marker": "r5-target-20261204T033446Z_5b1a7c-b-commit",
+          "id": 2
+        },
+        "personRows": [
+          [
+            "2",
+            "r5-target-20261204T033446Z_5b1a7c-b-commit"
+          ]
+        ],
+        "auditRow": [
+          "3",
+          "2",
+          "3",
+          "AuditedPersonService",
+          "WriteAsync",
+          "{\"marker\":\"r5-target-20261204T033446Z_5b1a7c-b-commit\",\"fail\":false}",
+          "<NULL>",
+          "<NULL>"
+        ]
+      },
+      "a-rollback": {
+        "session": {
+          "database": "R5DbTarget_Default_20261204T033446Z_5b1a7c",
+          "tenantId": 1,
+          "userId": 2,
+          "marker": "r5-target-20261204T033446Z_5b1a7c-a-rollback",
+          "store": "Abp.Auditing.AuditingStore",
+          "service": "AuditedPersonService",
+          "method": "WriteAsync"
+        },
+        "inTransaction": {
+          "database": "R5DbTarget_Default_20261204T033446Z_5b1a7c",
+          "id": 3,
+          "marker": "r5-target-20261204T033446Z_5b1a7c-a-rollback",
+          "count": 1,
+          "unit": "Abp.EntityFrameworkCore.Uow.EfCoreUnitOfWork",
+          "transaction": "Microsoft.Data.SqlClient.SqlTransaction"
+        },
+        "caller": {
+          "marker": "r5-target-20261204T033446Z_5b1a7c-a-rollback",
+          "type": "ExpectedAuditRollback",
+          "message": "r5-target-20261204T033446Z_5b1a7c-a-rollback"
+        },
+        "personRows": [],
+        "auditRow": [
+          "4",
+          "1",
+          "2",
+          "AuditedPersonService",
+          "WriteAsync",
+          "{\"marker\":\"r5-target-20261204T033446Z_5b1a7c-a-rollback\",\"fail\":true}",
+          "r5-target-20261204T033446Z_5b1a7c-a-rollback",
+          "ExpectedAuditRollback: r5-target-20261204T033446Z_5b1a7c-a-rollback"
+        ]
+      },
+      "b-rollback": {
+        "session": {
+          "database": "R5DbTarget_Default_20261204T033446Z_5b1a7c",
+          "tenantId": 2,
+          "userId": 3,
+          "marker": "r5-target-20261204T033446Z_5b1a7c-b-rollback",
+          "store": "Abp.Auditing.AuditingStore",
+          "service": "AuditedPersonService",
+          "method": "WriteAsync"
+        },
+        "inTransaction": {
+          "database": "R5DbTarget_Default_20261204T033446Z_5b1a7c",
+          "id": 4,
+          "marker": "r5-target-20261204T033446Z_5b1a7c-b-rollback",
+          "count": 1,
+          "unit": "Abp.EntityFrameworkCore.Uow.EfCoreUnitOfWork",
+          "transaction": "Microsoft.Data.SqlClient.SqlTransaction"
+        },
+        "caller": {
+          "marker": "r5-target-20261204T033446Z_5b1a7c-b-rollback",
+          "type": "ExpectedAuditRollback",
+          "message": "r5-target-20261204T033446Z_5b1a7c-b-rollback"
+        },
+        "personRows": [],
+        "auditRow": [
+          "5",
+          "2",
+          "3",
+          "AuditedPersonService",
+          "WriteAsync",
+          "{\"marker\":\"r5-target-20261204T033446Z_5b1a7c-b-rollback\",\"fail\":true}",
+          "r5-target-20261204T033446Z_5b1a7c-b-rollback",
+          "ExpectedAuditRollback: r5-target-20261204T033446Z_5b1a7c-b-rollback"
+        ]
+      }
+    },
+    "migrationCounts": {
+      "Default": 29,
+      "Second": 1
+    }
+  },
+  "wrongOwnerDiagnostic": "r5-target-20261204T033446Z_5b1a7c-b-rollback 审计身份不符：期望租户 2、用户 3，实际租户 1、用户 2。",
+  "exits": {
+    "download-verified-downloads.json": 0,
+    "download-package-evidence.json": 0,
+    "samples-head": 0,
+    "samples-diff": 0,
+    "dotnet-info": 0,
+    "dotnet-runtimes": 0,
+    "restore": 0,
+    "build": 0,
+    "inspect-assets": 0,
+    "container-run": 0,
+    "ready-01": 1,
+    "ready-02": 0,
+    "container-port": 0,
+    "sql-server-version": 0,
+    "create-databases": 0,
+    "empty-Default": 0,
+    "empty-Second": 0,
+    "migrator-first": 0,
+    "first-Default": 0,
+    "first-Second": 0,
+    "tenant-audit-prepare": 0,
+    "tenant-audit-sql-before": 0,
+    "tenant-audit-probe-a-commit": 0,
+    "tenant-audit-sql-a-commit": 0,
+    "tenant-audit-probe-b-commit": 0,
+    "tenant-audit-sql-b-commit": 0,
+    "tenant-audit-probe-a-rollback": 0,
+    "tenant-audit-sql-a-rollback": 0,
+    "tenant-audit-probe-b-rollback": 0,
+    "tenant-audit-sql-b-rollback": 0,
+    "tenant-audit-check": 0,
+    "tenant-audit-wrong-owner-check": 1,
+    "container-remove": 0,
+    "container-status-after-cleanup": 0
+  },
+  "commandExit": 0,
+  "containerRemoved": true,
+  "temporaryCachesRemoved": true,
+  "receiptSha256": {
+    "tenant-audit-prepare.log": "431e7de9a2d0dc76025580c6dd00c187a91bc767d04f58796c68812145680665",
+    "tenant-audit-probe-a-commit.log": "3cc1e6e656bf2cdfc975a58d360a19323accf72976d299e2dafb7f0ba39cd3ea",
+    "tenant-audit-probe-b-commit.log": "e1440bbad5d91dfdd7e09e1638b76d9b072c5efdff5511157aa846a73700f53d",
+    "tenant-audit-probe-a-rollback.log": "306012cd9421c5c479e60ba0d49c0bd4c07a51b59820da729f0a54ab02b0590a",
+    "tenant-audit-probe-b-rollback.log": "10016ad570188cd56772d8cb2edf6124bb2a2bf2be0d17d51d095043c601c682",
+    "tenant-audit-sql-before.log": "c0fb32114f2395392ca91e334ce33f257fbc5f5788d8a38794a27b4d42792de8",
+    "tenant-audit-sql-a-commit.log": "3430cbaf28f27851d1f61209fff94e878574f26c0dd5b06a73cb39373fe395c8",
+    "tenant-audit-sql-b-commit.log": "aa163dbbba4feee2beca614a1d7c9d120e83d70102babb4a56e4409ff8425d6f",
+    "tenant-audit-sql-a-rollback.log": "00a29ad7f450dbcc9268ed012c314e2655707049c7453f25475087e3c7240a35",
+    "tenant-audit-sql-b-rollback.log": "0eae3a5927d34362c41fdc5e1da7d5c0c9bb74b65235030252d0fe73592878b4",
+    "tenant-audit.sql": "31ba0bbc9692c5ba2b79ef1e4a4be436a33bedff4bbba654824dbbe900dbbc74",
+    "tenant-audit-wrong-owner.log": "b12836a6a6793f3999a554db6580e93aed56560e80c631deef8b0731313d0019",
+    "tenant-audit-wrong-owner-check.log": "ad9db5bbcc7daec541d05b13c192018fbb4d53583306445cc2f7d7ba106385cb"
+  }
+}
