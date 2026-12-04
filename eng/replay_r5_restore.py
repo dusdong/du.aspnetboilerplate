@@ -5,6 +5,7 @@ import json
 import subprocess
 import sys
 from collections import Counter
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
 from r5_restore_business import derive, require
@@ -59,6 +60,13 @@ def check_samples():
     require(expected == actual, f"Samples gitlink 不符，期望 {expected.decode()}，实际 {actual.decode()}")
 
 
+def read_summary(path):
+    try:
+        return json.loads(path.read_bytes(), parse_float=Decimal)
+    except (ValueError, InvalidOperation) as exc:
+        raise ValueError(f"{path.name} JSON 无效，{exc}") from exc
+
+
 def compare_field(field, actual, archived):
     if isinstance(actual, dict) and isinstance(archived, dict):
         for key, value in actual.items():
@@ -71,8 +79,13 @@ def compare_field(field, actual, archived):
         for index, (value, saved) in enumerate(zip(actual, archived)):
             compare_field(f"{field}[{index}]", value, saved)
     elif actual != archived or isinstance(actual, bool) != isinstance(archived, bool):
-        raise ValueError(f"{field} 不符，重算 {json.dumps(actual, ensure_ascii=False)}，"
-                         f"归档 {json.dumps(archived, ensure_ascii=False)}")
+        if isinstance(archived, Decimal):
+            saved = str(archived)
+        elif isinstance(archived, (list, dict)):
+            saved = "JSON 数组" if isinstance(archived, list) else "JSON 对象"
+        else:
+            saved = json.dumps(archived, ensure_ascii=False)
+        raise ValueError(f"{field} 不符，重算 {json.dumps(actual, ensure_ascii=False)}，归档 {saved}")
 
 
 def check_handoff(root):
@@ -82,16 +95,14 @@ def check_handoff(root):
     branch = json.loads(sample_command("check_create_handoff.py", "branch", root / IDS))
     receipt = json.loads(sample_command("check_create_handoff.py", "receipt", root / CREATED))
     actual = dict(verifiedFiles=integrity["files"], branchChecks=branch, ordinaryClone=receipt)
-    archived = json.loads((root / CREATED).parent.joinpath("acceptance.json").read_bytes())
+    directory = (root / CREATED).parent
+    archived = read_summary(directory / "acceptance.json")
     for key, value in actual.items():
         require(key in archived, f"acceptance.json 缺少 {key}")
         compare_field(f"acceptance.json {key}", value, archived[key])
     result = dict(manifestSha256=integrity["manifestSha256"], branchInput=branch_input, **actual)
-    public = (root / CREATED).parent / "offline-acceptance.json"
-    try:
-        report = json.loads(public.read_bytes())
-    except ValueError as exc:
-        raise ValueError(f"{public.name} JSON 无效，{exc}") from exc
+    public = directory / "offline-acceptance.json"
+    report = read_summary(public)
     require(isinstance(report, dict) and "result" in report, f"{public.name} 缺少 result")
     compare_field(f"{public.name} result", result, report["result"])
     return result

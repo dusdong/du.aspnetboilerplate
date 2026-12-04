@@ -1,9 +1,11 @@
 """在临时副本中分别验证恢复文件和恢复业务的拒绝原因。"""
 import json
+import re
 import shutil
 import subprocess
 import sys
 from collections import Counter
+from decimal import Decimal
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -12,7 +14,7 @@ from replay_r5_restore import CREATED, HISTORY, IDS, ROOT, TOOLS, require
 
 EXPECTED_CASES = ("单字节变更", "原件及摘要行同时缺失", "新任务 ID 错置", "缺少最终 GetTasks",
                   "第三批缺少 handoff.json 及摘要行", "第三段多一次写尝试", "汇总错报第三段尝试数",
-                  "公开回执错报第三段尝试数")
+                  "公开回执错报第三段尝试数", "现场汇总新任务 ID 精度差异", "公开回执新任务 ID 精度差异")
 
 
 def run():
@@ -107,6 +109,20 @@ def run():
         report["result"]["ordinaryClone"]["resumeAttempts"] = 1
         public.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
         rejected("公开回执错报第三段尝试数", handoff, "offline-acceptance.json result.ordinaryClone.resumeAttempts 不符，重算 0，归档 1")
+        shutil.copy2((evidence / CREATED).parent / public.name, public)
+
+        for path, name, field in (
+            (acceptance, "现场汇总新任务 ID 精度差异", "ordinaryClone.committedNewId"),
+            (public, "公开回执新任务 ID 精度差异", "result.ordinaryClone.committedNewId"),
+        ):
+            original = path.read_bytes()
+            matches = list(re.finditer(rb'"committedNewId"\s*:\s*([-0-9.eE+]+)(?=\s*[,}])', original))
+            require(len(matches) == 1 and Decimal(matches[0][1].decode()) == 2,
+                    f"{path.name} 精度反例需要唯一且数值为 2 的 committedNewId")
+            start, end = matches[0].span(1)
+            path.write_bytes(original[:start] + b"2.0000000000000001" + original[end:])
+            rejected(name, handoff, f"{path.name} {field} 不符，重算 2，归档 2.0000000000000001")
+            path.write_bytes(original)
 
         if errors:
             raise ValueError(json.dumps(results, ensure_ascii=False, indent=2) + "\n" + "\n".join(errors))

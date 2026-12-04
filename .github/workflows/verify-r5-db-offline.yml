@@ -95,7 +95,7 @@ jobs:
         run: |
           python3 -E -S -B eng/replay_r5_restore.py handoff 2>&1 | tee "$RUNNER_TEMP/create-handoff.log"
 
-      - name: 执行八个恢复反例并核对逐例回执
+      - name: 执行十个恢复反例并核对逐例回执
         id: counterexamples
         if: ${{ !cancelled() && steps.input.outcome == 'success' && steps.python.outcome == 'success' }}
         run: |
