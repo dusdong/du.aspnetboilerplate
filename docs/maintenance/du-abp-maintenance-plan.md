@@ -342,6 +342,20 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 
 #### 下一轮 R5 工作计划
 
+##### 第六项 CI 的六个等值数值正例
+
+`abc156e` 已验收两份汇总各自接受 `2`、`2.0`、`2e0`。在归档版 `a72dfd0`、Samples `ca9eb2e9` 上模拟误拒等值小数时，原件重放与十个反例仍全部通过，六个等值输入中却有四个失败。本轮以这四例能否使现有第六项和最终作业失败作为验收依据。[隔离复核与字节基线](../validation/simpletasksystem-create-handoff-ci/equivalent-number-coverage.md) · [OpenSpec 提案](../../openspec/changes/archive/2026-12-04-verify-r5-create-handoff-equivalent-numbers-in-ci/proposal.md)
+
+| 工作包 | 状态 | 交付与验收 |
+| --- | --- | --- |
+| 1 · 存量文档核对 | 已交付 | 主仓 `97ff837` 修正两处归档设计链接，并在文档索引登记 Default 库旧审计列的 1024／1025 字符边界。[旧库审计参数实测](../validation/samples.md#旧库审计参数实际落库) |
+| 2 · 离线正例 | 3/3 | 六次正式重放均与冻结的 1,357 字节一致。漏跑、重复替代及等长错字节均被拒绝。[正例回执](../validation/simpletasksystem-create-handoff-ci/equivalent-numbers/normal-summary.txt) · [隔离回执](../validation/simpletasksystem-create-handoff-ci/equivalent-numbers/isolation.json) |
+| 3 · 第六项 CI | 3/3 | 主仓 `9cf74c0` 固定 Samples `ca9eb2e9`，普通克隆、推送和手动均通过六项。模拟误拒时，两例整数通过、四例小数或指数写法失败，原件与十个反例通过，最终退出 1。[推送作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47302496648/job/144937258935) · [手动作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47302501731/job/144937289500) · [归档任务](../../openspec/changes/archive/2026-12-04-verify-r5-create-handoff-equivalent-numbers-in-ci/tasks.md) |
+
+本地及托管维护回归均通过 49/49、415/415。[受验身份与逐例结果](../validation/simpletasksystem-create-handoff-ci/equivalent-numbers/hosted.json) · [样例复跑指南](../validation/samples.md#创建后中断的六个等值数值正例)
+
+跨实例 SQL 演练 D 在相应指南准备发布或有采用需求时启动。公告与反馈沿来源检查点续查，AUTH-02 按侧等待实包回执，冻结 ERROR-01 保留既有记录。[独立事项与触发条件](#第三批公开离线回执与重放结果核对)
+
 ##### 第三批恢复汇总的数值精度修复
 
 从主仓 `828c08e`、Samples `ca9eb2e9` 接续。冻结原件的新任务 ID 为 `2`。分别只把现场汇总或公开回执中的该 ID 改为 `2.0000000000000001`，归档入口两次都退出 0。受验提交 `abc156e` 已用同一批冻结原件完成修复验收。[八次基线复跑](../validation/simpletasksystem-create-handoff-ci/number-precision-review.md) · [变更提案](../../openspec/changes/archive/2026-12-04-fix-r5-create-handoff-number-precision/proposal.md)
