@@ -342,6 +342,10 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 
 #### 下一轮 R5 工作计划
 
+##### 回滚终态与四组离线 CI
+
+2026-12-04 从 `2b23de5` / `98e9e5c9` 接续。A、B 共 8 项验收完成。Samples `c858d315` 在核对标记和载荷前要求每次调用只有一个终态。五份正式 SQL 与探针原件重放结果与归档一致；缺少失败审计和两个方向的终态冲突均退出 1。主仓 `3de6308` 在同一提交固定该 Samples 并接入四组离线测试。普通克隆和真实推送作业各通过十五例，四组及总入口均退出 0。六轮失败、跳过和漏跑反例的总入口都退出 1，其余组每轮完整通过。[重放与复跑命令](../validation/samples.md#双库与审计的四组离线回归) · [托管作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47258986631/job/144793443240) · [A 归档](../../openspec/changes/archive/2026-12-04-fix-r5-audit-rollback-caller-outcome/tasks.md) · [B 归档](../../openspec/changes/archive/2026-12-04-extend-r5-db-offline-ci-with-audit/tasks.md)
+
 ##### 回滚后的审计与公开材料复跑
 
 2026-12-04，主仓从 `221f375` 接入 Samples `98e9e5c9`，登记提交 `3a3d6da` 的 gitlink 与受验代码一致。A、B、C 共 10 项已验收。

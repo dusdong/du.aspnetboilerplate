@@ -31,6 +31,8 @@ python3 -B ../../eng/r5_db_offline.py
 
 独立从登记远端检出该 Samples 并禁网后，完整回执、缺少失败审计、成功混入异常、回滚混入返回四例各通过一次。总入口按组和用例名分别核验 DB-05 四例、DB-07 三例、旧审计参数四例、回滚审计四例。主仓用隔离脚本复验六轮反例，三轮沿用 DB-05，另三轮分别给审计组注入断言失败、跳过或漏跑。每轮总入口均退出 1，其余三组完整执行。断言失败的子进程退出 1，跳过与漏跑的子进程退出 0。[Samples 禁网回执](audit-offline-ci/samples.txt) · [六轮分组回执](audit-offline-ci/negative.json)
 
+主仓 `3de6308987f5f6d4d87ae3a281bc123a6389c152` 在同一次 `main` 推送中更新 Samples gitlink、总入口、失败回归及工作流。实际 `push` 事件 SHA 与主仓 HEAD 相同，事件树的 gitlink 与实际 Samples HEAD 同为 `c858d3156bff21898753d1daa377b7c94a48b7e5`。普通克隆与托管运行逐组逐名一致，4＋3＋4＋4 例各通过一次，无跳过，四组子进程和总入口退出码均为 0。[普通克隆回执](audit-offline-ci/local.txt) · [托管逐例回执](audit-offline-ci/hosted.txt) · [真实推送作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47258986631/job/144793443240) · [终态修正规范](../../openspec/changes/archive/2026-12-04-fix-r5-audit-rollback-caller-outcome/tasks.md) · [四组 CI 规范](../../openspec/changes/archive/2026-12-04-extend-r5-db-offline-ci-with-audit/tasks.md)
+
 ## 回滚后的失败审计
 
 2026-12-04，主仓 `3a3d6daba3bed746f3259d0b2cac5cd2d3134ecb` 固定 Samples `98e9e5c9d7e95c24b96c997e519f65089ddb6ef2`。正式 SQL 验收使用包含下载修正 `a3f4f864` 的共同候选。两次调用使用同一测试租户和种子管理员，通过 Castle 代理的 `AuditedPersonService.WriteAsync` 写入分别带有成功和失败标记的 Person。[主仓接入](https://github.com/dusdong/du.aspnetboilerplate/commit/3a3d6daba3bed746f3259d0b2cac5cd2d3134ecb) · [包与实载程序集](audit-rollback/packages.json)
