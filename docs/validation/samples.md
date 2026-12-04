@@ -559,6 +559,47 @@ python3 -B "$tool/audit_replay.py" "$b" --sql "$b/wrong-text.json"
 
 建议 SQL 演练保留按需执行。若审计存储、参数序列化或核验器继续演进，可单独评估把标准库离线重放接入 CI。现有双库十九例及双租户原件重放仍按各自范围验收。[接入推送的既有双库作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47274668459/job/144845411777)
 
+### 查询回执核验与补录中断接续
+
+2026-12-04，主仓 `11dba80c291e6af0424703df98046f2afaa55344` 固定受验 Samples `22fdffe9a7c68718b656bc01cfc23a3168c819b8`。本批从主仓 `2792b2b`、Samples `99a2f5d0` 接续。[样例现场与离线复跑命令](../../aspnetboilerplate-samples/SimpleTaskSystem/README.md#升级审计的查询回执与中断补录)
+
+接入推送按相同 gitlink 通过既有双库十九例和双租户原件重放，维护回归通过 49/49、415/415。下列 A、B 现场与离线回执来自本次本地验收。[既有双库检查](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47277596074/job/144855037195) · [维护回归](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47277596115/job/144855037250)
+
+**A · 两笔创建后的业务查询。** 使用上节的 14 份原件及其 SHA-256 清单。基线版在响应正文保持不变时接受四种错误查询，也接受提前的查询，五次报告均与正式报告相同。修正版按 HTTP 记录位置关联两笔已成功的正式创建，核对观察版 Host、本轮升级库、方法、完整路径、筛选和状态，再用该响应中的任务对照独立 SQL。普通克隆在 macOS 禁网环境运行标准库回归，七例合计 0.293 秒。[逐例命令、耗时及完整诊断](simpletasksystem-audit-query/replay.json) · [归档 HTTP](simpletasksystem-upgraded-audit/http.json) · [归档报告](simpletasksystem-upgraded-audit/report.json)
+
+| 输入 | 退出码 | 核验结果 |
+| --- | --- | --- |
+| 正式查询 | 0 | 两笔完整报告与归档逐项相同 |
+| 仅改库名 | 1 | 期望 `STS_auditf325099c52de`，实际库名多出 `_other` |
+| 仅改状态 | 1 | 期望 200，实际 500 |
+| 仅改方法 | 1 | 期望 GET，实际 POST |
+| 仅改筛选 | 1 | 期望 `State=0`，实际 `State=2` |
+| 查询提前至第二次创建前 | 1 | 指出缺少两笔创建完成后的查询 |
+| SQL 等长错文 | 1 | 点名 `auditf325099c52de-4097` 的审计全文差异 |
+
+**B · 更新已提交后的中断。** 在独立 SQL Server 2022 `16.0.4236.2` 使用原版 .NET 8 / ABP 9.1.0 和 .NET 10 / 公开 R5 10.5.4。原版停写后制作并校验备份，原库同库升级，再将备份恢复至独立文件。恢复库宿主测试账号为用户 1。[备份集与摘要](simpletasksystem-interrupted-restore/media.json) · [库名、包及 Host 进程](simpletasksystem-interrupted-restore/environment.json)
+
+| 恢复阶段 | 只读清单 | 业务现场 |
+| --- | --- | --- |
+| 首次登录 | 2 项，更新旧任务、创建新任务 | Host 10084 执行一次 PUT 200。结束 Host 前，独立 SQL 只读到已完成的旧任务 ID 1。 |
+| 重启原版 Host 并登录 | 1 项，仅创建新任务 | Host 10412 以同一账号接手，重新读取两个库。按中间清单的来源描述和指派人创建，POST 200。 |
+| 再次登录并读回 | 0 项 | GetTasks 与独立 SQL 均确认旧任务已完成、新任务进行中，均指派给用户 1。两库分别按标记查回新 ID，均为 2。 |
+
+恢复侧整轮恰有一次 PUT 和一次 POST。升级侧在重新接手及最终核对时，两条任务均与停写快照一致。普通克隆从三组 SQL 快照复算的清单逐字节等于现场文件。原有连续补录命令在另一个专用库复跑通过。现场 Host 已退出，容器及临时构建和 SQL 工作目录已回收，正式容器挂载数为零。[中断点 SQL](simpletasksystem-interrupted-restore/update-committed.json) · [三次待办与实际写入](simpletasksystem-interrupted-restore/handoff.json) · [脱敏 HTTP](simpletasksystem-interrupted-restore/http.json) · [离线复算及资源核对](simpletasksystem-interrupted-restore/replay.json)
+
+从已初始化 Samples 的主仓根目录重放。下列三次对账命令的输出分别与同目录 `plan-before.json`、`plan-resumed.json`、`plan-after.json` 对照。
+
+```bash
+test "$(git rev-parse HEAD:aspnetboilerplate-samples)" = "$(git -C aspnetboilerplate-samples rev-parse HEAD)" || exit 1
+tool=aspnetboilerplate-samples/SimpleTaskSystem/validation
+b=docs/validation/simpletasksystem-interrupted-restore
+python3 -E -S -B "$tool/check_query_receipts.py" docs/validation/simpletasksystem-upgraded-audit
+(cd "$b" && shasum -a 256 -c SHA256SUMS) || exit 1
+python3 -B "$tool/reconcile.py" "$b/backup.json" "$b/source.json" "$b/before.json"
+python3 -B "$tool/reconcile.py" "$b/backup.json" "$b/source-resumed.json" "$b/target-resumed.json"
+python3 -B "$tool/reconcile.py" "$b/backup.json" "$b/source-final.json" "$b/after.json"
+```
+
 ## SimpleTaskSystem Identity 会话续期实测
 
 2026-12-01，在 macOS ARM64 用样例 Web.Host、ASP.NET Core `8.0.22`、独立 SQL Server 2022 样例库和 Chrome for Testing `158.0.8127.88` 复验。输入为 Samples `e53d6089` 加已验收的 Angular 19 工作树及本轮续期改动。两侧分别实际安装和构建，验证浏览器收到的主脚本和资源脚本与对应构建一致。[样例配置](../../aspnetboilerplate-samples/SimpleTaskSystem/README.md#登录与续期) · [双包封存身份](../maintenance/r5-angular19-package-pair.md#固定输入) · [归档提案](../../openspec/changes/archive/2026-12-01-add-sample-identity-session-refresh/proposal.md)

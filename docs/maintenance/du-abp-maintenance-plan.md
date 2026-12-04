@@ -342,6 +342,17 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 
 #### 下一轮 R5 工作计划
 
+##### SimpleTaskSystem 查询回执与补录中断接续
+
+主仓 `11dba80` 固定受验 Samples `22fdffe9`。两项独立验收完成。[实测及复跑命令](../validation/samples.md#查询回执核验与补录中断接续)
+
+| 工作包 | 进度 | 结果 |
+| --- | --- | --- |
+| [A · 升级审计查询回执](../../openspec/changes/archive/2026-12-04-fix-r5-simpletasksystem-audit-query-receipt/tasks.md) | 4/4 | 14 份摘要吻合，归档两笔报告一致。四个错误查询字段、查询提前及 SQL 等长错文各退出 1，均命中指定诊断。 |
+| [B · 恢复库补录中断接续](../../openspec/changes/archive/2026-12-04-validate-r5-simpletasksystem-interrupted-restore/tasks.md) | 5/5 | 更新落库后停止第一段 Host。第二段重新读库并仅创建剩余任务。三份清单的待办数为 2、1、0，恢复库整轮各一次 PUT 200 和 POST 200。 |
+
+**另立轻量离线 CI 变更。** 既有十九例验证双库样例及其审计，独立重放验证双租户审计的十三份原件和归属。A 增加 SimpleTaskSystem 的查询来源、顺序和返回状态约束，五个旧版误通过输入在本轮均已复现。七例只需标准库和固定的 14 份回执，实测合计 0.293 秒。后续接入时需同步固定 Samples 版本、原件清单和触发路径。本批保留命令入口，B 的数据库演练按需运行。[逐例实测](../validation/simpletasksystem-audit-query/replay.json)
+
 ##### SimpleTaskSystem 恢复补录与升级审计
 
 2026-12-04，主仓 `b96f511` 固定受验 Samples `99a2f5d0`，两项均在独立 SQL Server 2022 完成。[复跑命令、原件和两仓身份](../validation/samples.md#simpletasksystem-恢复补录与升级审计)
