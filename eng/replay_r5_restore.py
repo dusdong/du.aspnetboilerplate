@@ -14,12 +14,16 @@ SAMPLES = ROOT / "aspnetboilerplate-samples"
 TOOLS = SAMPLES / "SimpleTaskSystem/validation"
 HISTORY = "simpletasksystem-interrupted-restore"
 IDS = "simpletasksystem-restored-task-ids/sql"
+CREATED = "simpletasksystem-after-create/sql"
 # 成员和清单摘要取自主仓 772bbd4b2eea308513c8ab1a9684142dda5c520f。
 COMMON = set("""after backup before environment handoff http media plan-after plan-before plan-resumed
                 source-final source-resumed source target-resumed update-committed upgraded""".split())
 BATCHES = {
     HISTORY: (COMMON | {"replay"}, "58055f5c9a6f4cfe3165d299943f6a06a6d458532358de2b266d4aa2d3e168de"),
     IDS: (COMMON | {"id-gap", "task-ids"}, "da5a3622a8e8a954cde10b06c46e9816339531e20515a4234706491038834b63"),
+    # 第三批原件在 3f6da90e9c91869c187f89df194545f57ffbda81 接入。
+    CREATED: (COMMON | {"create-committed", "plan-after-create", "source-after-create", "target-after-create",
+                        "task-attempts"}, "4da2e6d83ac0befd876a00a043502943473917a619bc8af15184fba875e3b3ef"),
 }
 STAGES = [("source", "before", "plan-before", 2), ("source-resumed", "target-resumed", "plan-resumed", 1),
           ("source-final", "after", "plan-after", 0)]
@@ -47,6 +51,37 @@ def sample_command(script, *paths):
     result = subprocess.run([sys.executable, "-E", "-S", "-B", TOOLS / script, *paths], capture_output=True)
     require(result.returncode == 0, result.stderr.decode().strip() or f"{script} 退出 {result.returncode}")
     return result.stdout
+
+
+def check_samples():
+    expected = subprocess.check_output(["git", "-C", ROOT, "rev-parse", "HEAD:aspnetboilerplate-samples"]).strip()
+    actual = subprocess.check_output(["git", "-C", SAMPLES, "rev-parse", "HEAD"]).strip()
+    require(expected == actual, f"Samples gitlink 不符，期望 {expected.decode()}，实际 {actual.decode()}")
+
+
+def compare_field(field, actual, archived):
+    if isinstance(actual, dict) and isinstance(archived, dict):
+        require(actual.keys() == archived.keys(),
+                f"{field} 字段不符，重算 {sorted(actual)}，归档 {sorted(archived)}")
+        for key in actual:
+            compare_field(f"{field}.{key}", actual[key], archived[key])
+    else:
+        require(json.dumps(actual, sort_keys=True) == json.dumps(archived, sort_keys=True),
+                f"{field} 不符，重算 {actual!r}，归档 {archived!r}")
+
+
+def check_handoff(root):
+    integrity = manifest(root, CREATED)
+    branch_input = manifest(root, IDS)
+    check_samples()
+    branch = json.loads(sample_command("check_create_handoff.py", "branch", root / IDS))
+    receipt = json.loads(sample_command("check_create_handoff.py", "receipt", root / CREATED))
+    actual = dict(verifiedFiles=integrity["files"], branchChecks=branch, ordinaryClone=receipt)
+    archived = json.loads((root / CREATED).parent.joinpath("acceptance.json").read_bytes())
+    for key, value in actual.items():
+        require(key in archived, f"acceptance.json 缺少 {key}")
+        compare_field(key, value, archived[key])
+    return dict(manifestSha256=integrity["manifestSha256"], branchInput=branch_input, **actual)
 
 
 def check_batch(path):
@@ -80,17 +115,17 @@ def check_batch(path):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("check", choices=["files", "business"])
-    parser.add_argument("--evidence", type=Path, default=ROOT / "docs/validation", help="含两个归档目录的证据根目录")
+    parser.add_argument("check", choices=["files", "business", "handoff"])
+    parser.add_argument("--evidence", type=Path, default=ROOT / "docs/validation", help="恢复证据归档根目录")
     args = parser.parse_args()
     try:
         if args.check == "files":
-            results = {batch: manifest(args.evidence, batch) for batch in BATCHES}
-            expected = subprocess.check_output(["git", "-C", ROOT, "rev-parse", "HEAD:aspnetboilerplate-samples"]).strip()
-            actual = subprocess.check_output(["git", "-C", SAMPLES, "rev-parse", "HEAD"]).strip()
-            require(expected == actual, f"Samples gitlink 不符，期望 {expected.decode()}，实际 {actual.decode()}")
-            for batch in BATCHES:
+            results = {batch: manifest(args.evidence, batch) for batch in (HISTORY, IDS)}
+            check_samples()
+            for batch in results:
                 results[batch].update(check_batch(args.evidence / batch))
+        elif args.check == "handoff":
+            results = check_handoff(args.evidence)
         else:
             integrity = manifest(args.evidence, IDS)
             results = dict(**integrity, **derive(args.evidence / IDS))

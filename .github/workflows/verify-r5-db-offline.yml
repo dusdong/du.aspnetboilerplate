@@ -14,6 +14,7 @@ on:
       - docs/validation/simpletasksystem-upgraded-audit/**
       - docs/validation/simpletasksystem-interrupted-restore/**
       - docs/validation/simpletasksystem-restored-task-ids/**
+      - docs/validation/simpletasksystem-after-create/**
       - eng/replay_r5_restore.py
       - eng/r5_restore_business.py
       - eng/check_r5_restore_counterexamples.py
@@ -88,7 +89,19 @@ jobs:
         run: |
           python3 -E -S -B eng/replay_r5_restore.py business 2>&1 | tee "$RUNNER_TEMP/restore-business.log"
 
-      - name: 记录两仓输入及五项离线结果
+      - name: 核对创建后中断的 21 份原件及接续结果
+        id: handoff
+        if: ${{ !cancelled() && steps.input.outcome == 'success' && steps.python.outcome == 'success' }}
+        run: |
+          python3 -E -S -B eng/replay_r5_restore.py handoff 2>&1 | tee "$RUNNER_TEMP/create-handoff.log"
+
+      - name: 执行恢复反例并核对逐例回执
+        id: counterexamples
+        if: ${{ !cancelled() && steps.input.outcome == 'success' && steps.python.outcome == 'success' }}
+        run: |
+          python3 -E -S -B eng/check_r5_restore_counterexamples.py 2>&1 | tee "$RUNNER_TEMP/restore-counterexamples.log"
+
+      - name: 记录两仓输入、六项离线结果及反例明细
         if: always()
         env:
           CHECKOUT_SHA: ${{ steps.input.outputs.checkout_sha }}
@@ -99,6 +112,8 @@ jobs:
           QUERY_STATUS: ${{ steps.query.outcome }}
           FILES_STATUS: ${{ steps.files.outcome }}
           BUSINESS_STATUS: ${{ steps.business.outcome }}
+          HANDOFF_STATUS: ${{ steps.handoff.outcome }}
+          CASES_STATUS: ${{ steps.counterexamples.outcome }}
           JOB_STATUS: ${{ job.status }}
         run: |
           {
@@ -137,8 +152,21 @@ jobs:
             elif [[ -f "$RUNNER_TEMP/restore-business.log" ]]; then
               cat "$RUNNER_TEMP/restore-business.log"
             fi
+            if [[ "$HANDOFF_STATUS" == success && "$CASES_STATUS" == success ]]; then
+              echo '创建后接续步骤=success'
+            elif [[ "$HANDOFF_STATUS" == skipped && "$CASES_STATUS" == skipped ]]; then
+              echo '创建后接续步骤=skipped'
+              echo '第三批重放与恢复反例均未执行'
+            else
+              echo '创建后接续步骤=failure'
+            fi
+            printf '第三批重放=%s\n' "$HANDOFF_STATUS"
+            if [[ -f "$RUNNER_TEMP/create-handoff.log" ]]; then cat "$RUNNER_TEMP/create-handoff.log"; fi
+            printf '恢复反例=%s\n' "$CASES_STATUS"
+            if [[ -f "$RUNNER_TEMP/restore-counterexamples.log" ]]; then cat "$RUNNER_TEMP/restore-counterexamples.log"; fi
             printf 'job=%s\n' "$JOB_STATUS"
             echo '```'
           } | tee -a "$GITHUB_STEP_SUMMARY"
           [[ "$TEST_STATUS" == success && "$REPLAY_STATUS" == success && "$QUERY_STATUS" == success &&
-             "$FILES_STATUS" == success && "$BUSINESS_STATUS" == success ]]
+             "$FILES_STATUS" == success && "$BUSINESS_STATUS" == success &&
+             "$HANDOFF_STATUS" == success && "$CASES_STATUS" == success ]]
