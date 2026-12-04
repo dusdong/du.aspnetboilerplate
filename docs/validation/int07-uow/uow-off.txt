@@ -1,0 +1,29 @@
+Samples aae33d2ca59408b2d7e028b0bfa96a543b481c69
+公开 R5 隔离副本仅将专用方法的 [UnitOfWork] 改为 [UnitOfWork(IsDisabled = true)]，复跑相同的十七个场景。
+exit	negative-restore	0
+exit	uow-off-build	0
+exit	uow-off	1
+event	INT-07-uow-success	ReadAsync	proxy-chain	Abp.Dependency.AbpAsyncDeterminationInterceptor`1[Abp.Runtime.Validation.Interception.ValidationInterceptor], Abp.Dependency.AbpAsyncDeterminationInterceptor`1[Abp.Auditing.AuditingInterceptor], Abp.Dependency.AbpAsyncDeterminationInterceptor`1[Abp.Domain.Uow.UnitOfWorkInterceptor], Abp.Dependency.AbpAsyncDeterminationInterceptor`1[InterceptionDemo.Interceptors.MeasureDurationWithPostAsyncActionInterceptor]
+event	INT-07-uow-success	ReadAsync	caller-before	current=(null)
+event	INT-07-uow-success	ReadAsync	target-start
+event	INT-07-uow-success	ReadAsync	uow-missing	type=(null), disposed=
+event	INT-07-uow-success	ReadAsync	action-start	Waiting after method execution for ReadAsync
+event	INT-07-uow-success	ReadAsync	caller-received-task	original=WaitingForActivation, proxy=WaitingForActivation
+event	INT-07-uow-success	ReadAsync	target-terminal	RanToCompletion, value=1729
+event	INT-07-uow-success	ReadAsync	action-end	Waited after method execution for ReadAsync
+event	INT-07-uow-success	ReadAsync	timing	MeasureDurationWithPostAsyncActionInterceptor: ReadAsync executed in 201.798 milliseconds.
+event	INT-07-uow-success	ReadAsync	caller-completed	proxy=RanToCompletion, value=1729
+event	INT-07-uow-success	ReadAsync	caller-after	current=(null)
+case	INT-07-uow-success	FAIL	System.InvalidOperationException: 事件序列不符。预期 [caller-before, target-start, uow-active, action-start, caller-received-task, target-terminal, action-end, timing, uow-completed, uow-disposed, caller-completed, caller-after]，实测 [caller-before, target-start, uow-missing, action-start, caller-received-task, target-terminal, action-end, timing, caller-completed, caller-after]。
+event	INT-07-uow-fault	ReadAsync	proxy-chain	Abp.Dependency.AbpAsyncDeterminationInterceptor`1[Abp.Runtime.Validation.Interception.ValidationInterceptor], Abp.Dependency.AbpAsyncDeterminationInterceptor`1[Abp.Auditing.AuditingInterceptor], Abp.Dependency.AbpAsyncDeterminationInterceptor`1[Abp.Domain.Uow.UnitOfWorkInterceptor], Abp.Dependency.AbpAsyncDeterminationInterceptor`1[InterceptionDemo.Interceptors.MeasureDurationWithPostAsyncActionInterceptor]
+event	INT-07-uow-fault	ReadAsync	caller-before	current=(null)
+event	INT-07-uow-fault	ReadAsync	target-start
+event	INT-07-uow-fault	ReadAsync	uow-missing	type=(null), disposed=
+event	INT-07-uow-fault	ReadAsync	action-start	Waiting after method execution for ReadAsync
+event	INT-07-uow-fault	ReadAsync	caller-received-task	original=WaitingForActivation, proxy=WaitingForActivation
+event	INT-07-uow-fault	ReadAsync	target-terminal	Faulted, InterceptionProbe.ProbeFault, INT-07-uow-fault/8d5f96b733ef4c9bb8a3cc60bf815de8
+event	INT-07-uow-fault	ReadAsync	action-end	Waited after method execution for ReadAsync
+event	INT-07-uow-fault	ReadAsync	caller-faulted	proxy=Faulted, InterceptionProbe.ProbeFault, INT-07-uow-fault/8d5f96b733ef4c9bb8a3cc60bf815de8
+event	INT-07-uow-fault	ReadAsync	caller-after	current=(null)
+case	INT-07-uow-fault	FAIL	System.InvalidOperationException: 事件序列不符。预期 [caller-before, target-start, uow-active, action-start, caller-received-task, target-terminal, action-end, uow-failed, uow-disposed, caller-faulted, caller-after]，实测 [caller-before, target-start, uow-missing, action-start, caller-received-task, target-terminal, action-end, caller-faulted, caller-after]。
+summary	passed=15	failed=2	executed=17

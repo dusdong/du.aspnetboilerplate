@@ -1,0 +1,78 @@
+Samples aae33d2ca59408b2d7e028b0bfa96a543b481c69
+InterceptionDemo tree a1295fe25d3874b23ce6ddae9de2653d2b3706f3
+SDK 10.0.404
+配置 Release
+目标 net10.0
+NuGet https://api.nuget.org/v3/index.json
+exit	sdk	0
+exit	runtimes	0
+exit	restore	0
+exit	build	0
+exit	probe	0
+build-warnings	238	CS1570=4, CS1591=234
+package	Du.Abp/10.5.4	e6792caa12a283b3e9d6bc595e852b4b6ebe65f2dd4e83b8bec696e3746bff19
+package	Du.Abp.AutoMapper/10.5.4	d237423ed70cf28feeecba68a48b4130f7dbe16b61ee9fe00ac8c59d4746e661
+package	Du.Abp.EntityFramework.Common/10.5.1	14c3269f6151cc795290beb8d94b0e781d47c9621f5850049ca5f78b6db748c6
+package	Du.Abp.EntityFrameworkCore/10.5.1	4c5d0d45bd2b32d364463942e077013f6cdc54c078d075edfda947fb5ea493d8
+package	Du.Abp.Zero.Common/10.5.4	d5b06bd8ca7c15add4054678db6bc882da02c32f5eafe8161e5d5fccbefb7a69
+package	Du.Abp.ZeroCore/10.5.4	dbbd5a7f8702d100cb4bef572c8a861b6b93ad00c17eaa5e02554e1bfb331b67
+package	Du.Abp.ZeroCore.EntityFrameworkCore/10.5.4	6d058d8c6105f04d5b3f277c21bc093099a96bf7d949d7c691e64751988d3bb6
+package	Du.AutoMapper/14.0.1	e93025f85ccbf1c68738fd2a14a741ec62b482ea8f9a825b019b7b13d1345bd4
+package	Du.AutoMapper.Collection/11.0.1	1a18668579da5051d6df46d7c7b00afd3186ab50a41df3bd5a91a64db2532004
+environment	.NET 10.0.15	macOS 27.2.1	Arm64
+case	INT-01-target	PASS
+case	INT-01-plain	PASS
+case	INT-02-sync-return	PASS
+case	INT-03-task-target-first	PASS
+case	INT-03-task-action-first	PASS
+case	INT-04-generic-target-first	PASS
+case	INT-04-generic-action-first	PASS
+case	INT-05-sync-fault	PASS
+case	INT-05-task-fault	PASS
+case	INT-05-generic-fault	PASS
+case	INT-08-overlapping-generic-calls	PASS
+case	INT-06-task-cancellation	PASS
+case	INT-06-generic-cancellation	PASS
+case	INT-07-audit-success	PASS
+case	INT-07-audit-fault	PASS
+event	INT-07-uow-success	ReadAsync	proxy-chain	Abp.Dependency.AbpAsyncDeterminationInterceptor`1[Abp.Runtime.Validation.Interception.ValidationInterceptor], Abp.Dependency.AbpAsyncDeterminationInterceptor`1[Abp.Auditing.AuditingInterceptor], Abp.Dependency.AbpAsyncDeterminationInterceptor`1[Abp.Domain.Uow.UnitOfWorkInterceptor], Abp.Dependency.AbpAsyncDeterminationInterceptor`1[InterceptionDemo.Interceptors.MeasureDurationWithPostAsyncActionInterceptor]
+event	INT-07-uow-success	ReadAsync	caller-before	current=(null)
+event	INT-07-uow-success	ReadAsync	target-start
+event	INT-07-uow-success	ReadAsync	uow-active	type=Abp.Domain.Uow.NullUnitOfWork, disposed=False
+event	INT-07-uow-success	ReadAsync	action-start	Waiting after method execution for ReadAsync
+event	INT-07-uow-success	ReadAsync	caller-received-task	original=WaitingForActivation, proxy=WaitingForActivation
+event	INT-07-uow-success	ReadAsync	target-terminal	RanToCompletion, value=1729
+event	INT-07-uow-success	ReadAsync	action-end	Waited after method execution for ReadAsync
+event	INT-07-uow-success	ReadAsync	timing	MeasureDurationWithPostAsyncActionInterceptor: ReadAsync executed in 201.836 milliseconds.
+event	INT-07-uow-success	ReadAsync	uow-completed
+event	INT-07-uow-success	ReadAsync	uow-disposed
+event	INT-07-uow-success	ReadAsync	caller-completed	proxy=RanToCompletion, value=1729
+event	INT-07-uow-success	ReadAsync	caller-after	current=(null)
+case	INT-07-uow-success	PASS
+event	INT-07-uow-fault	ReadAsync	proxy-chain	Abp.Dependency.AbpAsyncDeterminationInterceptor`1[Abp.Runtime.Validation.Interception.ValidationInterceptor], Abp.Dependency.AbpAsyncDeterminationInterceptor`1[Abp.Auditing.AuditingInterceptor], Abp.Dependency.AbpAsyncDeterminationInterceptor`1[Abp.Domain.Uow.UnitOfWorkInterceptor], Abp.Dependency.AbpAsyncDeterminationInterceptor`1[InterceptionDemo.Interceptors.MeasureDurationWithPostAsyncActionInterceptor]
+event	INT-07-uow-fault	ReadAsync	caller-before	current=(null)
+event	INT-07-uow-fault	ReadAsync	target-start
+event	INT-07-uow-fault	ReadAsync	uow-active	type=Abp.Domain.Uow.NullUnitOfWork, disposed=False
+event	INT-07-uow-fault	ReadAsync	action-start	Waiting after method execution for ReadAsync
+event	INT-07-uow-fault	ReadAsync	caller-received-task	original=WaitingForActivation, proxy=WaitingForActivation
+event	INT-07-uow-fault	ReadAsync	target-terminal	Faulted, InterceptionProbe.ProbeFault, INT-07-uow-fault/19cacf4e0c2a4660b0f428e7765e5cba
+event	INT-07-uow-fault	ReadAsync	action-end	Waited after method execution for ReadAsync
+event	INT-07-uow-fault	ReadAsync	uow-failed
+event	INT-07-uow-fault	ReadAsync	uow-disposed
+event	INT-07-uow-fault	ReadAsync	caller-faulted	proxy=Faulted, InterceptionProbe.ProbeFault, INT-07-uow-fault/19cacf4e0c2a4660b0f428e7765e5cba
+event	INT-07-uow-fault	ReadAsync	caller-after	current=(null)
+case	INT-07-uow-fault	PASS
+assembly	Abp, Version=10.5.1.0, Culture=neutral, PublicKeyToken=null	Abp.dll	0a022e3afeb761df0009356d29ed9c45cccb341eca5fe916f503ea999c47f02a	.NETCoreApp,Version=v10.0
+assembly	Abp.AutoMapper, Version=10.5.1.0, Culture=neutral, PublicKeyToken=null	Abp.AutoMapper.dll	82bb376e405ba42dbbe2bd7caab4590691a0374bb4e0772797cbf3e24cb95137	.NETCoreApp,Version=v9.0
+assembly	Abp.Zero.Common, Version=10.5.1.0, Culture=neutral, PublicKeyToken=null	Abp.Zero.Common.dll	68d0c8fb1a0eed7dbd1a35654725c1c6ee310f4315d7123451ebb76ee416be7d	.NETCoreApp,Version=v9.0
+assembly	Abp.ZeroCore, Version=10.5.1.0, Culture=neutral, PublicKeyToken=null	Abp.ZeroCore.dll	3d566e1141c213caf43e5e059fcb82c3c2edc33eefb876102a4e9e17b6271cc2	.NETCoreApp,Version=v9.0
+assembly	AutoMapper, Version=14.0.0.0, Culture=neutral, PublicKeyToken=be96cd2c38ef1005	AutoMapper.dll	1d752c32c70cff281afc3bee951abdf763b0910ba74be6a4772854149fe75bd0	.NETCoreApp,Version=v8.0
+assembly	Castle.Core, Version=5.0.0.0, Culture=neutral, PublicKeyToken=407dd0808d44fbdc	Castle.Core.dll	7bc5dcd9bc87a516bfb98bd24b3d51e594d051de520d608b12f9daa73c85431b	.NETCoreApp,Version=v6.0
+assembly	Castle.Core.AsyncInterceptor, Version=2.1.0.0, Culture=neutral, PublicKeyToken=e33b67d3bb5581e4	Castle.Core.AsyncInterceptor.dll	fd57cf24bfdc8f9b0479a9fb5a65e820bc9c4fc3d9707124895d667849ffef0d	.NETCoreApp,Version=v6.0
+assembly	Castle.Windsor, Version=6.0.0.0, Culture=neutral, PublicKeyToken=407dd0808d44fbdc	Castle.Windsor.dll	1a59b51da06fa70bbb31ea1f648e0e6e18727675e91e1578a22ac26643293472	.NETCoreApp,Version=v6.0
+assembly	InterceptionDemo.Application, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null	InterceptionDemo.Application.dll	d7a7388032a7784a21e6ba3be7256a4bb7cc1c23b4d8cbbe9a0d9b39edf702a5	.NETCoreApp,Version=v10.0
+assembly	InterceptionDemo.Core, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null	InterceptionDemo.Core.dll	db2dd020257186882e9dbfef5e407734fff3e4cbd8f22bf97566e211612a5feb	.NETCoreApp,Version=v10.0
+assembly	InterceptionProbe, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null	InterceptionProbe.dll	f98dcdd174bb0cb5026a72c015969d90c10000b0466ab6e9f6839de8621556a1	.NETCoreApp,Version=v10.0
+summary	passed=17	failed=0	executed=17
+counts	INT-07-uow-success	action-start=1, action-end=1, timing=1
+counts	INT-07-uow-fault	action-start=1, action-end=1, timing=0
