@@ -18,6 +18,8 @@ on:
       - eng/replay_r5_restore.py
       - eng/r5_restore_business.py
       - eng/check_r5_restore_counterexamples.py
+      - eng/check_r5_restore_equivalent_numbers.py
+      - docs/validation/simpletasksystem-create-handoff-ci/number-precision/local-summary.txt
 
 permissions:
   contents: read
@@ -95,6 +97,12 @@ jobs:
         run: |
           python3 -E -S -B eng/replay_r5_restore.py handoff 2>&1 | tee "$RUNNER_TEMP/create-handoff.log"
 
+      - name: 重放两份汇总的六个等值数值正例
+        id: equivalent
+        if: ${{ !cancelled() && steps.input.outcome == 'success' && steps.python.outcome == 'success' }}
+        run: |
+          python3 -E -S -B eng/check_r5_restore_equivalent_numbers.py 2>&1 | tee "$RUNNER_TEMP/restore-equivalent.log"
+
       - name: 执行十个恢复反例并核对逐例回执
         id: counterexamples
         if: ${{ !cancelled() && steps.input.outcome == 'success' && steps.python.outcome == 'success' }}
@@ -113,6 +121,7 @@ jobs:
           FILES_STATUS: ${{ steps.files.outcome }}
           BUSINESS_STATUS: ${{ steps.business.outcome }}
           HANDOFF_STATUS: ${{ steps.handoff.outcome }}
+          EQUIVALENT_STATUS: ${{ steps.equivalent.outcome }}
           CASES_STATUS: ${{ steps.counterexamples.outcome }}
           JOB_STATUS: ${{ job.status }}
         run: |
@@ -152,16 +161,18 @@ jobs:
             elif [[ -f "$RUNNER_TEMP/restore-business.log" ]]; then
               cat "$RUNNER_TEMP/restore-business.log"
             fi
-            if [[ "$HANDOFF_STATUS" == success && "$CASES_STATUS" == success ]]; then
+            if [[ "$HANDOFF_STATUS" == success && "$EQUIVALENT_STATUS" == success && "$CASES_STATUS" == success ]]; then
               echo '创建后接续步骤=success'
-            elif [[ "$HANDOFF_STATUS" == skipped && "$CASES_STATUS" == skipped ]]; then
+            elif [[ "$HANDOFF_STATUS" == skipped && "$EQUIVALENT_STATUS" == skipped && "$CASES_STATUS" == skipped ]]; then
               echo '创建后接续步骤=skipped'
-              echo '第三批重放与恢复反例均未执行'
+              echo '第三批重放、六个等值正例与恢复反例均未执行'
             else
               echo '创建后接续步骤=failure'
             fi
             printf '第三批重放=%s\n' "$HANDOFF_STATUS"
             if [[ -f "$RUNNER_TEMP/create-handoff.log" ]]; then cat "$RUNNER_TEMP/create-handoff.log"; fi
+            printf '等值正例=%s\n' "$EQUIVALENT_STATUS"
+            if [[ -f "$RUNNER_TEMP/restore-equivalent.log" ]]; then cat "$RUNNER_TEMP/restore-equivalent.log"; fi
             printf '恢复反例=%s\n' "$CASES_STATUS"
             if [[ -f "$RUNNER_TEMP/restore-counterexamples.log" ]]; then cat "$RUNNER_TEMP/restore-counterexamples.log"; fi
             printf 'job=%s\n' "$JOB_STATUS"
@@ -169,4 +180,4 @@ jobs:
           } | tee -a "$GITHUB_STEP_SUMMARY"
           [[ "$TEST_STATUS" == success && "$REPLAY_STATUS" == success && "$QUERY_STATUS" == success &&
              "$FILES_STATUS" == success && "$BUSINESS_STATUS" == success &&
-             "$HANDOFF_STATUS" == success && "$CASES_STATUS" == success ]]
+             "$HANDOFF_STATUS" == success && "$EQUIVALENT_STATUS" == success && "$CASES_STATUS" == success ]]
