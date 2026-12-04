@@ -31,7 +31,9 @@
 | A 回滚 | 1 / 2 | 3 / 1 | `ExpectedAuditRollback`，消息等于本次标记 | 0 | 4 |
 | B 回滚 | 2 / 3 | 4 / 1 | `ExpectedAuditRollback`，消息等于本次标记 | 0 | 5 |
 
-两条成功审计的异常字段均为空。两条失败审计均保留本次异常类型与完整标记，先前提交的两条 Person 在最终快照仍可读。仅将 B 回滚审计的身份换为 A 的真实身份后，核验命令退出 1，报告“r5-target-20261204T033446Z_5b1a7c-b-rollback 审计身份不符：期望租户 2、用户 3，实际租户 1、用户 2。”。正式命令退出 0，专用容器与还原缓存已回收。Person 以标记和 ID 追踪，本轮验证的租户及用户归属取自审计行。[错置身份的副本](tenant-audit/receipts/tenant-audit-wrong-owner.log) · [拒绝诊断](tenant-audit/receipts/tenant-audit-wrong-owner-check.log) · [既有单租户实测](#回滚后的失败审计)
+两条成功审计的异常字段均为空。两条失败审计均保留本次异常类型与完整标记，先前提交的两条 Person 在最终快照仍可读。仅将 B 回滚审计的身份换为 A 的真实身份后，核验命令退出 1，报告“r5-target-20261204T033446Z_5b1a7c-b-rollback 审计身份不符：期望租户 2、用户 3，实际租户 1、用户 2。”正式命令退出 0，专用容器与还原缓存已回收。Person 以标记和 ID 追踪，本轮验证的租户及用户归属取自审计行。[错置身份的副本](tenant-audit/receipts/tenant-audit-wrong-owner.log) · [拒绝诊断](tenant-audit/receipts/tenant-audit-wrong-owner-check.log) · [既有单租户实测](#回滚后的失败审计)
+
+主仓 `957f3e84d850ce2d552e7236fe2c760b50775ee0` 的 gitlink、登记远端 Samples `master` 和三个 SQL 模式的受验提交均为 `6ff76c3adacc540422975272c7f9ee4095fdcf66`。同一候选重放此前单租户正式原件，成功与回滚的报告均与归档一致。另从空缓存重跑 DB-07 和单租户回滚模式，两次正式命令均退出 0，专用资源均已回收。本次 gitlink 推送的四组离线用例共通过 15/15。[主仓接入提交](https://github.com/dusdong/du.aspnetboilerplate/commit/957f3e84d850ce2d552e7236fe2c760b50775ee0) · [共用路径回归回执](tenant-audit/regression.json) · [推送作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47260687954/job/144799096734) · [归档任务](../../openspec/changes/archive/2026-12-04-validate-r5-tenant-audit-attribution/tasks.md)
 
 在 Samples 的 `MultipleDbContextEfCoreDemo` 目录复跑现场验收。已归档的 SQL 与调用日志也可直接交给 `verify_tenant_audit.py` 重放。主仓的 `docs/validation/tenant-audit/receipts/` 提供该命令所需的全部输入。[Samples 指南](https://github.com/dusdong/aspnetboilerplate-samples/blob/6ff76c3adacc540422975272c7f9ee4095fdcf66/MultipleDbContextEfCoreDemo/README.md#两租户的成功与回滚审计)
 

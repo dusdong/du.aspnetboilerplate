@@ -342,6 +342,20 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 
 #### 下一轮 R5 工作计划
 
+##### 审计回执、离线 CI 与双租户归属
+
+2026-12-04 以主仓 `2b23de5` 和 Samples `98e9e5c9` 为起点。A、B 同批接入，C 随后独立完成，三份变更合计 12/12 项。[双租户审计实测](../validation/samples.md#两租户的审计归属)
+
+| 工作包 | 完成情况 | 验收结果 |
+| --- | --- | --- |
+| A · [回滚调用的唯一终态](../../openspec/changes/archive/2026-12-04-fix-r5-audit-rollback-caller-outcome/tasks.md) | 已归档，4/4 | 正式原件重放与归档结果一致。禁网普通克隆通过完整回执、缺少失败审计、成功混入异常、回滚混入返回四例。 |
+| B · [双库 CI 接入审计回归](../../openspec/changes/archive/2026-12-04-extend-r5-db-offline-ci-with-audit/tasks.md) | 已归档，4/4 | A 的受验提交可从登记远端取得后，同一主仓提交接入 gitlink 和工作流。普通克隆与真实推送作业均按名称通过 4＋3＋4＋4 例。任一新增组失败、跳过或漏跑时，总入口报错并跑完其余组。 |
+| C · [两个租户的审计归属](../../openspec/changes/archive/2026-12-04-validate-r5-tenant-audit-attribution/tasks.md) | 独立归档，4/4 | 两位管理员的成功调用各得一条业务行与一条成功审计，回滚调用各得零条业务行与一条失败审计。四笔事务内均有一行。只将 B 的失败审计改记到 A 名下时退出 1，标记和两组身份均与原件相符。 |
+
+A、B 已在同一次推送完成托管接入。[四组实测](#回滚终态与四组离线-ci)
+
+主仓 `957f3e8` 从登记远端回读后，gitlink 与本轮 SQL 实测的 Samples `6ff76c3a` 一致。[独立 SQL、逐笔结果与复跑命令](../validation/samples.md#两租户的审计归属) · [错归属原始诊断](../validation/tenant-audit/receipts/tenant-audit-wrong-owner-check.log)
+
 ##### 回滚终态与四组离线 CI
 
 2026-12-04 从 `2b23de5` / `98e9e5c9` 接续。A、B 共 8 项验收完成。Samples `c858d315` 在核对标记和载荷前要求每次调用只有一个终态。五份正式 SQL 与探针原件重放结果与归档一致；缺少失败审计和两个方向的终态冲突均退出 1。主仓 `3de6308` 在同一提交固定该 Samples 并接入四组离线测试。普通克隆和真实推送作业各通过十五例，四组及总入口均退出 0。六轮失败、跳过和漏跑反例的总入口都退出 1，其余组每轮完整通过。[重放与复跑命令](../validation/samples.md#双库与审计的四组离线回归) · [托管作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47258986631/job/144793443240) · [A 归档](../../openspec/changes/archive/2026-12-04-fix-r5-audit-rollback-caller-outcome/tasks.md) · [B 归档](../../openspec/changes/archive/2026-12-04-extend-r5-db-offline-ci-with-audit/tasks.md)
