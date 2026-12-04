@@ -35,7 +35,7 @@
 
 主仓 `957f3e84d850ce2d552e7236fe2c760b50775ee0` 的 gitlink、登记远端 Samples `master` 和三个 SQL 模式的受验提交均为 `6ff76c3adacc540422975272c7f9ee4095fdcf66`。同一候选重放此前单租户正式原件，成功与回滚的报告均与归档一致。另从空缓存重跑 DB-07 和单租户回滚模式，两次正式命令均退出 0，专用资源均已回收。本次 gitlink 推送的四组离线用例共通过 15/15。[主仓接入提交](https://github.com/dusdong/du.aspnetboilerplate/commit/957f3e84d850ce2d552e7236fe2c760b50775ee0) · [共用路径回归回执](tenant-audit/regression.json) · [推送作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47260687954/job/144799096734) · [归档任务](../../openspec/changes/archive/2026-12-04-validate-r5-tenant-audit-attribution/tasks.md)
 
-在 Samples 的 `MultipleDbContextEfCoreDemo` 目录复跑现场验收。已归档的 SQL 与调用日志也可直接交给 `verify_tenant_audit.py` 重放。主仓的 `docs/validation/tenant-audit/receipts/` 提供该命令所需的全部输入。[Samples 指南](https://github.com/dusdong/aspnetboilerplate-samples/blob/6ff76c3adacc540422975272c7f9ee4095fdcf66/MultipleDbContextEfCoreDemo/README.md#两租户的成功与回滚审计)
+在 Samples 的 `MultipleDbContextEfCoreDemo` 目录执行以下命令，可在隔离 SQL Server 上重新采集四笔调用。[Samples 指南](https://github.com/dusdong/aspnetboilerplate-samples/blob/6ff76c3adacc540422975272c7f9ee4095fdcf66/MultipleDbContextEfCoreDemo/README.md#两租户的成功与回滚审计)
 
 ```sh
 python3 -B aspnet-core/validation/verify-r5.py --mode tenant-audit --output "$PWD/tenant-audit-evidence"
@@ -73,16 +73,25 @@ python3 -B eng/replay_r5_tenant_audit.py &&
 
 Samples `8c6cef4d` 要求每次调用的事务内读数早于唯一终态，两条观测之间允许有普通输出或其他运行观测。普通克隆的回滚组六例通过。正式 CLI 重放单租户两笔和双租户四笔报告，均与归档逐项相同。只在双租户 A 成功、B 回滚日志副本中各交换两行，修正前两次均退出 0，修正后均退出 1，诊断指出对应标记及晚于返回或异常的事务内读数。[远端 Samples 六例回执](audit-order-ci/samples.txt) · [两套原件、倒序副本摘要及具体诊断](audit-order-ci/order.json)
 
-复跑本节历史十七例时，在主仓 `4a8f16f` 及其固定 Samples 的普通克隆根目录运行以下两条命令。四组总入口逐名核对 DB-05 四例、DB-07 三例、审计参数四例与回滚审计六例。第二条命令先将归档目录与清单的 13 项逐一核对 SHA-256，再用本次 Samples 核验器比较两位管理员、四笔调用的完整报告及错归属诊断。日志分别列出历史 SQL 取证提交与本次核验器提交。
+复跑本节历史十七例时，在主仓 `4a8f16f` 及其固定 Samples 的普通克隆根目录运行以下命令。先核对主仓 gitlink 和实际 Samples HEAD，再逐名运行 DB-05 四例、DB-07 三例、审计参数四例与回滚审计六例。独立的重放脚本会核对 13 份原件的 SHA-256、四笔正常结果以及错归属诊断。在本节的历史十七例版本中，脚本会打印历史取证提交和实际核验器提交，下面的命令在测试前检查固定版本。
 
 ```sh
-(cd aspnetboilerplate-samples/MultipleDbContextEfCoreDemo && python3 -B ../../eng/r5_db_offline.py)
-python3 -B eng/replay_r5_tenant_audit.py
+(
+  set -e
+  pinned_samples=$(git rev-parse --verify HEAD:aspnetboilerplate-samples)
+  actual_samples=$(git -C aspnetboilerplate-samples rev-parse --verify HEAD)
+  if [ "$actual_samples" != "$pinned_samples" ]; then
+    printf 'Samples 提交不符，主仓固定 %s，实际检出 %s\n' "$pinned_samples" "$actual_samples" >&2
+    exit 1
+  fi
+  (cd aspnetboilerplate-samples/MultipleDbContextEfCoreDemo && python3 -B ../../eng/r5_db_offline.py)
+  python3 -B eng/replay_r5_tenant_audit.py
+)
 ```
 
 主仓 `4a8f16faddbe6db1ec3e341b4e6dfc617f77c8d5` 的普通克隆与真实 `main` 推送均通过 17/17，无跳过及漏跑。事件 SHA 等于检出的主仓 HEAD，gitlink 和实际 Samples HEAD 均为 `8c6cef4dde0174f580fb19c02327c23bafcfffa5`。原件重放在另一独立步骤验证 13/13 份摘要，四笔完整报告一致，错归属副本明确报告期望租户 2、用户 3，实际租户 1、用户 2。[普通克隆十七例](audit-order-ci/local.txt) · [普通克隆原件重放](audit-order-ci/local-replay.txt) · [托管分步回执](audit-order-ci/hosted.txt) · [推送作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47266596821/job/144818616190)
 
-在同一主仓根目录也可独立重放旧的单租户原件。输出对应归档中的 `evidence.commit` 和 `evidence.rollback`。[单租户 SQL 与探针原件](audit-order-ci/single-tenant) · [预期报告](audit-rollback/sql.json)
+归档提交 `042a6c9` 补入了三份单租户 SQL 快照与两份探针日志。在该版本的主仓根目录可直接执行下列命令，输出对应归档中的 `evidence.commit` 和 `evidence.rollback`。[单租户 SQL 与探针原件](audit-order-ci/single-tenant) · [预期报告](audit-rollback/sql.json)
 
 ```sh
 single=docs/validation/audit-order-ci/single-tenant
@@ -92,7 +101,9 @@ python3 -B aspnetboilerplate-samples/MultipleDbContextEfCoreDemo/aspnet-core/val
   "$single/probe-commit.log" "$single/probe-rollback.log"
 ```
 
-隔离副本中只改一份探针原件的首字节，四组仍通过 17/17，重放步骤在业务核验前点名摘要不符的文件并退出 1，工作流最终检查退出 1。六轮断言失败、跳过及漏跑回归的总入口也均退出 1，每轮其余三组全部通过。[单字节损坏与步骤退出码](audit-order-ci/isolation.txt) · [六轮分组回执](audit-order-ci/negative.json)
+复核时，在主仓 `042a6c9` 的本地隔离克隆中把 Samples 切回历史取证版 `6ff76c3a`，单独运行 `eng/replay_r5_tenant_audit.py` 仍退出 0。上面的提交检查能在运行测试前识别这个组合。托管作业已在取件步骤核对两仓身份。从主仓 `936bff9` 起，直接执行重放脚本也会核对 gitlink。[当前普通克隆入口](#十九例离线回归与固定版本重放)
+
+另在固定 `8c6cef4d` 的隔离副本中只改一份探针原件的首字节，按工作流原有 Bash 步骤执行，四组仍通过 17/17，重放在业务核验前点名摘要不符的文件并退出 1，最终检查退出 1。六轮断言失败、跳过及漏跑回归的总入口也均退出 1，每轮其余三组全部通过。[单字节损坏与步骤退出码](audit-order-ci/isolation.txt) · [六轮分组回执](audit-order-ci/negative.json)
 
 ## 双库与审计的四组离线回归
 
@@ -122,6 +133,8 @@ python3 -B ../../eng/r5_db_offline.py
 
 最终 SQL 仍可读到成功组原记录。仅从最终快照副本删除失败审计行后，核验器明确报告该标记实得 0 条并退出 1。正式验收总命令退出 0，临时容器和还原缓存已回收。按阶段保留的原始 SQL、探针和构建日志位于验收机 `.git/r5-audit-rollback/run-20261204T024228Z_01a8df/`。
 
+复核时，以正式 SQL 快照和两份探针日志重放，输出与归档回执一致。成功日志只有一次 `caller-return`，回滚日志只有一次 `caller-exception`。另在各自副本为同一标记追加相反的调用方事件，两次核验仍退出 `0`。该差异已在 Samples `c858d315` 修正。[终态重放与拒绝诊断](#双库与审计的四组离线回归) [核验器](https://github.com/dusdong/aspnetboilerplate-samples/blob/98e9e5c9d7e95c24b96c997e519f65089ddb6ef2/MultipleDbContextEfCoreDemo/aspnet-core/validation/verify_audit_rollback.py#L44-L50)
+
 在普通 Samples 克隆的 `MultipleDbContextEfCoreDemo` 目录复跑。使用指南列出的 SDK、公开包源与 SQL Server 镜像，将回执写入新目录。[SQL 与调用方原件](audit-rollback/sql.json) · [固定版双库指南](https://github.com/dusdong/aspnetboilerplate-samples/blob/98e9e5c9d7e95c24b96c997e519f65089ddb6ef2/MultipleDbContextEfCoreDemo/README.md) · [归档任务](../../openspec/changes/archive/2026-12-04-validate-r5-audit-after-rollback/tasks.md)
 
 ```sh
@@ -132,7 +145,7 @@ python3 -B aspnet-core/validation/verify-r5.py --mode audit-rollback --output "$
 
 双库与 InterceptionDemo 的公开入口从固定提交 `cfb78d3f` 直接读取两份原始文件。实际最终地址均为该提交的 raw.githubusercontent.com 地址，HTTP 状态均为 200。两入口分别核对 `verified-downloads.json` 与 `package-evidence.json` 的原 SHA-256，并关联同一冻结批次 `6b9f93d3d7495f7c3783740034c2fa6c33734099f4024781c57f3b20875138a6`。双库的公开消费回执来自上表的同一次 SQL 运行，冷还原仅使用 nuget.org。[两入口、材料摘要与冻结批次](audit-rollback/downloads.json) · [同轮包证据](audit-rollback/packages.json)
 
-隔离副本只改变双库清单或拦截器逐包证据中的一个字节，两入口分别报告对应材料摘要不符，均退出 1，两侧各自的 R5 还原均未启动。双库 `--manifest` 从给定路径读取清单，并从固定地址取得逐包证据。双库 `--batch` 和拦截器 `--local-batch` 均使用冻结件，六个维护包映射到 `candidates`，四个沿用包映射到 `carry`，其他依赖映射到 nuget.org。[输入选项与反例回执](audit-rollback/downloads.json) · [归档任务](../../openspec/changes/archive/2026-12-04-align-r5-sample-evidence-downloads/tasks.md)
+下载修正提交 `a3f4f864` 留有反例与本地输入选项的回执。只改变双库清单或拦截器逐包证据的一个字节，对应入口均在 R5 还原前指出文件摘要不符并退出 1。双库 `--manifest` 验到读取指定清单并取得固定逐包证据，`--batch` 验到生成冻结批次的源映射，两项都在还原前结束。拦截器 `--local-batch` 完成两侧还原、构建与探针。两入口的本地批次均将六个维护包映射到 `candidates`、四个沿用包映射到 `carry`，其他依赖映射到 nuget.org。共同候选 `98e9e5c9` 重验了两个公开入口，双库公开还原及 SQL 结果见上表。[各提交的输入选项与反例回执](audit-rollback/downloads.json) · [归档任务](../../openspec/changes/archive/2026-12-04-align-r5-sample-evidence-downloads/tasks.md)
 
 ### 旧审计列核验器的四例离线回归
 
@@ -157,6 +170,8 @@ python3 -B aspnetboilerplate-samples/InterceptionDemo/aspnet-core/validation/run
 ## 旧库审计参数实际落库
 
 主仓 `62068dd26cf4b8fce43eedbcfd93cc6efd0be73a` 固定 Samples `ef502444c098e237b1768a3c2deee452aa44decb`，其父提交是已通过工作单元验收的 `aae33d2c`。本次在专用 SQL Server 2022 `16.0.4236.2` 上经正常 Migrator 初始化 Default、Second 两个测试库，分别执行 29 和 1 条迁移。独立 SQL 确认 Default 的 `dbo.AbpAuditLogs.Parameters` 为 `nvarchar(1024)`。SDK 10.0.404 从独立空缓存仅用 nuget.org 还原公开 R5 v10.5.4 组合，Release 构建和 Migrator 均退出 0；运行时 .NET 10.0.15，构建 214 个警告、0 个错误。Probe 和 Migrator 各解析 66 个包，入选资产及实际加载的程序集摘要分别留存。[主仓接入](https://github.com/dusdong/du.aspnetboilerplate/commit/62068dd26cf4b8fce43eedbcfd93cc6efd0be73a) · [包与实载 DLL 回执](audit-parameters/packages.json)
+
+SQL 回执的 `samples` 字段记录 Samples 提交，`tree` 字段记录该提交下的 `MultipleDbContextEfCoreDemo` 子目录树。可从主仓运行 `git -C aspnetboilerplate-samples rev-parse ef502444:MultipleDbContextEfCoreDemo`，与回执中的 `c79642ce3600293d47a8560ca756b0afce0c9c18` 核对。[SQL 回执](audit-parameters/audit-parameters.json)
 
 租户 1 的种子管理员（用户 2）通过同一 Castle 代理调用 `AuditParameterService.EchoAsync`。实际存储为 `Abp.Auditing.AuditingStore`。序列化后的 ASCII 文本包含不同的运行标记，两次业务返回均与各自传入值全文一致。调用前独立查询均为零行，作用域结束后按本次标记分别读回一行，服务、方法、租户、用户全部匹配。
 
@@ -208,6 +223,8 @@ python3 -E -S -B aspnet-core/validation/test_audit_parameters.py -v
 
 2026-12-04，主仓从 `2521e31d9950325fe179681dadcab8d65c25d6a1` 推送至 `16a6a2d965b844c79e61f9170cd07f6e58675d8f`。此次修改了 `.github/workflows/verify-r5-db-offline.yml`，前后两棵树的 Samples gitlink 均为 `c4765361f215a4cc0ac3809d40678aea49f4f0f4`。双库作业事件为 `push`，检出的主仓等于 after，实取 Samples 等于该 gitlink。DB-05 和 DB-07 分别退出 0。[推送差异](https://github.com/dusdong/du.aspnetboilerplate/compare/2521e31...16a6a2d) · [双库托管作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47242165688/job/144735536335) · [手动及 gitlink 历史回执](#双库离线-ci)
 
+路径过滤还包含主仓判定脚本 `eng/r5_db_offline.py`。`16a6a2d` 这次推送命中的是工作流文件。单改判定脚本的触发行为可在该脚本下次实际变更时核对。[固定版本的触发配置](https://github.com/dusdong/du.aspnetboilerplate/blob/16a6a2d965b844c79e61f9170cd07f6e58675d8f/.github/workflows/verify-r5-db-offline.yml#L3-L10)
+
 | 分组 | 运行标识 | 作业输出 |
 | --- | --- | --- |
 | DB-05 | `test_course_rollback_observation_in_wrong_database_is_rejected` | `ok` |
@@ -248,7 +265,7 @@ python3 -E -S -B aspnet-core/validation/test_audit_parameters.py -v
 | [`workflow_dispatch`](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47237811466/job/144721451637) | `8b12fa5160230b23986cf8eb11abb5ac8859bc7c` | `ae599373088dd3d37b13f6d1d07e98012f087601` | 4/4，退出 0 | 3/3，退出 0 |
 | [`push`](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47238366820/job/144723188312) | `07ad80195c8739ff362ee33a7fa028e053e58dc9` | `c4765361f215a4cc0ac3809d40678aea49f4f0f4` | 4/4，退出 0 | 3/3，退出 0 |
 
-两份作业的以下七例各出现一次，均报告 `ok`。原始日志和作业摘要均保留 README 命令的标准错误与退出码。
+在已初始化 Samples 的主仓，从 `aspnetboilerplate-samples/MultipleDbContextEfCoreDemo` 运行 `python3 -B ../../eng/r5_db_offline.py` 即可复跑同一检查。两次托管作业均在测试步骤各执行以下七例一次，逐例报告 `ok`。末步将同一份输出写入作业摘要，回看完整日志时按步骤计数。
 
 | DB-05 | DB-07 |
 | --- | --- |
@@ -309,13 +326,15 @@ DB-07 的 Probe 和验收命令均退出 `0`，Second 的最终 SQL 快照等于
 
 ### 收尾审查与回执完整性
 
-2026-12-04，用最终 Samples `581ccb54` 的汇总函数重放上述 DB-07 通过轮原件。12 条角色调用的会话与工作单元租户相符，权限及过滤均已开启。三方列表各有一条本方标记角色，两次交叉更新后的三行 SQL 分别与本方更新后的基准相同。DB-05 离线命令在同一提交另行复跑，四例均通过。主仓 `8270336` 的两个索引入口共六个链接与锚点均已核实。该提交固定 Samples `581ccb54`，推送 CI 实际检出 `8270336`，CONF-01 通过 49/49，维护工具全套通过 407/407。[文档索引](../README.md#按任务查阅) · [收尾作业日志](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47227512256/job/144685624969)
+2026-12-04，修正前以 Samples `581ccb54` 的汇总函数重放上述 DB-07 通过轮原件。12 条角色调用的会话与工作单元租户相符，权限及过滤均已开启。三方列表各有一条本方标记角色，两次交叉更新后的三行 SQL 分别与本方更新后的基准相同。DB-05 离线命令在同一提交另行复跑，四例均通过。主仓 `8270336` 的两个索引入口共六个链接与锚点均已核实。该提交固定 Samples `581ccb54`，推送 CI 实际检出 `8270336`，CONF-01 通过 49/49，维护工具全套通过 407/407。[文档索引](../README.md#按任务查阅) · [收尾作业日志](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47227512256/job/144685624969)
 
 #### DB-07 核验器离线回归
 
 2026-12-04，在普通本地 Samples 克隆以 `581ccb54` 为基线，只加入验收脚本、DB-07 离线测试和样例 README，生成临时候选 Git 树 `df3cd0bbef769fbb487f932ece411e679d7115f1`。在干净检出用 macOS ARM64、Python `3.14.7` 执行 README 命令，DB-07 三例和 DB-05 四例均逐名通过，两条命令各退出 `0`。随仓用例使用构造数据和 Python 3.9+ 标准库。用同一份 DB-07 测试对照基线，完整用例通过，两个缺证用例因旧版接受缺损输入而失败，退出 `1`。
 
 随后从 `.gitmodules` 登记的公开远端独立克隆 `master`，检出交付提交 `ae599373088dd3d37b13f6d1d07e98012f087601`。提交树 `df3cd0bbef769fbb487f932ece411e679d7115f1` 与本地受验树一致，三份变更文件的 SHA-256 逐项匹配。在公开克隆复跑，DB-07 三例和 DB-05 四例均通过，两条命令各退出 `0`。完整原件与两个缺损副本也得到同样的判定，重放命令退出 `0`。主仓接入时以 `git ls-tree` 从索引树回读 Samples gitlink，指向该公开提交。按该 Samples 提交查询到零次 Actions 运行。[Samples 交付提交](https://github.com/dusdong/aspnetboilerplate-samples/commit/ae599373088dd3d37b13f6d1d07e98012f087601) · [固定版离线复跑指南](https://github.com/dusdong/aspnetboilerplate-samples/blob/ae599373088dd3d37b13f6d1d07e98012f087601/MultipleDbContextEfCoreDemo/README.md#db-07-回执离线回归)
+
+收尾提交 `7156523` 固定 Samples `ae599373`。本次复核在该 Samples 提交上重放完整原件及两个删减副本，并复跑下列离线用例，DB-07 通过 3/3、DB-05 通过 4/4。主仓推送作业实际检出 `7156523`，CONF-01 通过 49/49、维护工具 Python 全套通过 407/407，失败、错误和跳过均为零。[收尾提交](https://github.com/dusdong/du.aspnetboilerplate/commit/715652392edb08366b528c62fdf35b9478da07a8) · [收尾作业日志](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47234821094/job/144711002744)
 
 在普通 Samples 克隆的 `MultipleDbContextEfCoreDemo` 目录执行：
 
@@ -326,7 +345,7 @@ python3 -B aspnet-core/validation/test_db05_verifier.py -v
 
 用基线和候选的 `verify_tenant_roles` 分别重放 `run-20261203T224430Z_df83fb` 原件。两者的角色报告九个字段、值及顺序均与 `assertions.json` 相同，序列化后的 SHA-256 为 `a9a8a0b803c37720d5db67a7cb26ec6608b9b3a7f6cf0ca614e75ed3d75810d6`。`migrationCounts` 由现场入口追加。另从原件分别构造两个内存副本，核对完成事件和两库终态 SQL 快照均与原件一致。[基线汇总函数](https://github.com/dusdong/aspnetboilerplate-samples/blob/581ccb54b83f31289c92d6176c25b2d9300a7a20/MultipleDbContextEfCoreDemo/aspnet-core/validation/verify-r5.py#L165-L186) · [原件重放设计](../../openspec/changes/archive/2026-12-04-fix-r5-db07-receipt-completeness/design.md)
 
-| 对通过轮副本的修改 | 基线 `581ccb54` | 修正候选 |
+| 对通过轮副本的修改 | 基线 `581ccb54` | 交付版 `ae599373` |
 | --- | --- | --- |
 | 只删除租户 B 的首次列表观测（`db07-visible`，`operation=list`），保留 B 本方更新读回 | 接受，列表只剩宿主和 A。 | 拒绝并报告 `DB-07 B/list 缺少 db07-visible 回执。` |
 | 只删除 `after-b-to-a` 阶段 SQL 观测中租户 B 的角色行（ID 6） | 接受，最后阶段只剩两行。 | 拒绝并报告 `DB-07 after-b-to-a 的 SQL 缺少本轮角色 ID 6。` |
@@ -347,13 +366,15 @@ python3 -B aspnet-core/validation/verify-r5.py --output "$PWD/db-05-receipts"
 
 ## DB-05 单库事务实测
 
-2026-12-04 04:34（北京时间）启动 `run-20261203T203422Z_9acbc4`。公开 R5 `v10.5.4` 的 Default／Person 和 Second／Course 各通过一次成功提交与一次写入后异常回滚。每次写入各用一个工作单元，异常退出后的独立 SQL 快照确认回滚行消失、成功行保留。结论覆盖本次包、SQL Server 与两条单库工作单元路径。DB-06 跨库原子性与 DB-07 多租户隔离分别验收。[前轮双库实测](#45-r5-公开包双库实测)
+2026-12-04 04:34（北京时间）启动 `run-20261203T203422Z_9acbc4`。公开 R5 `v10.5.4` 的 Default／Person 和 Second／Course 各通过一次成功提交与一次写入后异常回滚。每次写入各用一个工作单元，异常退出后的独立 SQL 快照确认回滚行消失、成功行保留。结论覆盖本次包、SQL Server 与两条单库工作单元路径。[前轮双库实测](#45-r5-公开包双库实测) · [DB-06 事务支持范围](#db-06-事务支持范围)
 
 ### 固定输入与交付对应关系
 
 主仓基线 `b6a8b7e48bb6c397339c22a2bc89bf9a8ca6cca1` 固定 Samples `d501429f0552440ffd12f50c6fb3a4db77097119`。现场在该 Samples 基线上叠加三文件候选，补丁 SHA-256 为 `fb30ad8fd0f83c5b58635734278b7bb3ce1d7da0deb92a00e005211fb80e0b43`。从主仓 `.gitmodules` 登记的 GitHub 仓库独立取得 Samples `master` 上的交付提交 `d291e7af25b3f9a3ec59e50b96ab1594bfa35998`，其提交树 `a2dab21ee1f10804191b607cc56e6d42bda3f5f8` 中，11 份验收输入与实跑采集文件逐字节一致。主仓已推送提交 `68584f5340a4a5e4ab21b6ce945340b0c8ec699e`。从远端取回该提交后，用 `git ls-tree` 确认其 `aspnetboilerplate-samples` gitlink 指向上述 Samples 提交。[主仓交付提交](https://github.com/dusdong/du.aspnetboilerplate/commit/68584f5340a4a5e4ab21b6ce945340b0c8ec699e) · [Samples 交付提交](https://github.com/dusdong/aspnetboilerplate-samples/commit/d291e7af25b3f9a3ec59e50b96ab1594bfa35998)
 
 主仓推送作业实际检出 `68584f5`，CONF-01 定向回归 49/49，维护工具 Python 全套 407/407，失败、错误及跳过均为零，作业退出 `0`。四个提交与回滚场景、迁移、种子和同库重跑的 SQL 读数来自现场公开包实测。[主仓推送 CI](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47200086661/job/144589002449)
+
+收尾提交 `afc0004` 补记了维护计划和样例页，gitlink 继续指向 `d291e7af`。该次推送作业检出 `afc0004`，CONF-01 通过 49/49，维护工具全套通过 407/407，失败、错误和跳过均为零，作业退出 `0`。本次审查另行核对了现场清单的 113 项 SHA-256，并用交付版核验器离线重放原始回执。四个业务场景均通过，事务内观测缺失、重复和错库的三个反例均被拒绝。[收尾提交](https://github.com/dusdong/du.aspnetboilerplate/commit/afc000472f731bebd9352a67e5ce7aee70905e66) · [收尾作业日志](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47215402573/job/144643475836)
 
 应用以 macOS `27.2.1` ARM64 原生进程运行，使用 SDK `10.0.404`、`net10.0`、.NET 与 ASP.NET Core `10.0.15`、EF Core SQL Server `10.0.15`、SqlClient `6.1.7`。SQL Server 2022 Developer `16.0.4236.2` 使用 Linux AMD64 镜像 `mcr.microsoft.com/mssql/server@sha256:0ec7739e1c5ec2f57861facbe1f2b74f1d3e147c7c97edf91eeea920c5944d9c`。
 
@@ -446,6 +467,8 @@ python3 -E -S -B eng/tests/run_verify_maintenance_python_tests.py
 2026-12-03，在 macOS 27.2.1 ARM64、Python 3.12.14、Git 2.55.0 上，从 `80db5dd` 的未初始化子模块克隆叠加两份回归候选文件。定向 2/2、CONF-01 49/49、全套 407/407，失败、错误与跳过均为零，两条命令均退出 `0`。在另一克隆故意只执行 Web.Host 时，第二例因缺少 Migrator 的实际还原与构建调用而失败，定向和全套均退出 `1`。随后正式候选复跑通过。
 
 同日从公开仓库重新克隆主仓 `main`，实际检出 `f37ad16353719dd57f7ebce213412ae0acd6af39`。工作树干净，直接使用该提交的测试，Samples gitlink 为 `d501429f0552440ffd12f50c6fb3a4db77097119`，子模块未初始化。Python 3.12.14 定向 2/2、CONF-01 49/49、全套 407/407，两条命令均退出 `0`。同一提交的 `push` 作业在 `macos-26-arm64` 用 Python 3.12.10 实际检出 `f37ad16`，CONF-01 49/49、全套 407/407，两个新增用例均为 `ok`，作业退出 `0`。上述复跑与作业的失败、错误和跳过均为零。[推送作业日志](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47135348551/job/144355812588) · [归档任务](../../openspec/changes/archive/2026-12-03-add-r5-simpletasksystem-offline-build-failure-regression/tasks.md)
+
+2026-12-04 复核归档提交 `b6a8b7e`。其推送作业实际检出该提交，使用 Python `3.12.10`，上述两例均逐名报告 `ok`。CONF-01 定向执行 49/49 项，维护工具全套执行 407/407 项，失败、错误和跳过均为零，总退出码为 `0`。本地复跑两例通过。归档任务 4/4，新增的 1 条要求、3 个场景与稳定规范逐字一致。全仓严格校验通过 17/17，历史归档检查通过 63/63。[归档提交](https://github.com/dusdong/du.aspnetboilerplate/commit/b6a8b7e48bb6c397339c22a2bc89bf9a8ca6cca1) · [归档提交的推送作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47137282946/job/144362761737) · [稳定规范](../../openspec/specs/maintenance-baseline/spec.md#requirement-普通克隆可离线复验-simpletasksystem-双入口构建的失败结果)
 
 离线回归验证退出状态、实际调用和阶段结果。公开包的冷还原、真实 Release 构建和程序集核对见本节的手动构建回执，数据库和浏览器行为见[公开指南独立复跑](#simpletasksystem-公开指南独立复跑)。
 
@@ -615,13 +638,25 @@ python3 -B "$tool/reconcile.py" "$b/backup.json" "$b/source-final.json" "$b/afte
 
 三阶段待办数为 **2 → 1 → 0**。现场结束后，四个 Host、两个 Migrator 均已退出，专用容器已移除，容器挂载数为 0，本轮 SQL、构建及克隆临时目录已回收。[首次清单](simpletasksystem-restored-task-ids/sql/plan-before.json) · [接续清单](simpletasksystem-restored-task-ids/sql/plan-resumed.json) · [终态清单](simpletasksystem-restored-task-ids/sql/plan-after.json) · [两个实际 ID 对](simpletasksystem-restored-task-ids/sql/task-ids.json) · [业务验收及资源回收](simpletasksystem-restored-task-ids/business.json)
 
-在已初始化 Samples 的普通主仓克隆根目录执行以下离线命令。SQL 现场继续按需运行，构建命令和两个中断接续开关见 [Samples 复跑说明](../../aspnetboilerplate-samples/SimpleTaskSystem/README.md#恢复文件核验与不同任务-id)。
+**归档与 CI。** 2026-12-04 回读 GitHub Actions，接入提交 `70779f2` 的作业检出了固定的 Samples，既有十九例、双租户重放和查询七例全部通过。归档提交 `772bbd4` 固定同一 gitlink，维护回归 CONF-01 为 49/49，全套为 415/415，失败、错误和跳过均为零。A、B 的验收依据是上面的 SQL 现场原件和离线复算。[接入离线作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47284110474/job/144876523146) · [归档维护作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47284458978/job/144877670492)
+
+**复跑时先核对归档清单。** 在临时副本中同时移除 `task-ids.json` 和它的摘要行，单独运行 `check_restore_files.py` 仍退出 0，报告 17 份文件。它按传入清单校验摘要，三阶段对账只读取其中的快照和任务清单。下面的命令先比对归档提交中的两份 `SHA256SUMS`，再验证文件内容。历史批次应报告 17 份，本轮应报告 18 份，两者均应得到 2 → 1 → 0 和十个预期拒绝结果。
+
+**复跑历史版本。** 在专用于历史复验的干净主仓克隆根目录执行以下命令。主仓 `772bbd4` 固定 Samples `8740b09d`。复跑当前版本请直接使用[主仓恢复核验入口](#恢复证据离线-ci-与创建后中断接续)。SQL 现场的构建与运行开关见 [Samples 复跑说明](../../aspnetboilerplate-samples/SimpleTaskSystem/README.md#恢复文件核验与不同任务-id)。
 
 ```bash
-test "$(git rev-parse HEAD:aspnetboilerplate-samples)" = "$(git -C aspnetboilerplate-samples rev-parse HEAD)" || exit 1
-check=aspnetboilerplate-samples/SimpleTaskSystem/validation/check_restore_files.py
-python3 -E -S -B "$check" docs/validation/simpletasksystem-interrupted-restore
-python3 -E -S -B "$check" docs/validation/simpletasksystem-restored-task-ids/sql
+(
+  set -eu
+  git switch --detach 772bbd4
+  git submodule update --init -- aspnetboilerplate-samples
+  test "$(git rev-parse 772bbd4:aspnetboilerplate-samples)" = "$(git -C aspnetboilerplate-samples rev-parse HEAD)"
+  historical=docs/validation/simpletasksystem-interrupted-restore
+  current=docs/validation/simpletasksystem-restored-task-ids/sql
+  git diff --exit-code 772bbd4 -- "$historical/SHA256SUMS" "$current/SHA256SUMS"
+  check=aspnetboilerplate-samples/SimpleTaskSystem/validation/check_restore_files.py
+  python3 -E -S -B "$check" "$historical"
+  python3 -E -S -B "$check" "$current"
+)
 ```
 
 ### 恢复证据离线 CI 与创建后中断接续
@@ -638,12 +673,16 @@ python3 -E -S -B "$check" docs/validation/simpletasksystem-restored-task-ids/sql
 
 普通克隆的隔离副本中，变更一个字节或同时删除 `task-ids.json` 及其清单行，都在启动业务重放前点名该文件。把归档的新 ID 从 4 改成 5 或移除最终 GetTasks 时，同一个业务判定函数分别指出标记及 ID 差异、缺少最终查询，均退出 1。另对工作流五项逐一注入失败，每轮其余四项全部通过，汇总退出 1。事件 SHA 不符时，摘要列出五项均未执行。接入推送的维护回归通过 49/49、415/415。[四个反例](simpletasksystem-restore-ci/counterexamples.json) · [七轮工作流退出码](simpletasksystem-restore-ci/local-workflow.json) · [维护回归](simpletasksystem-restore-ci/maintenance.txt)
 
-在已初始化 Samples 的主仓根目录复跑新增的两项及隔离副本。三个既有业务命令见[查询七例托管验收](#simpletasksystem-查询七例托管验收)。
+**复跑当前版本。** 在干净主仓克隆根目录执行以下命令，按当前主仓提交初始化 Samples。归档版本 `22bdf03` 对应 Samples `ca9eb2e9`。前两条 Python 命令分别核验文件与业务原件，最后一条在临时副本复跑反例。三个既有业务命令见[查询七例托管验收](#simpletasksystem-查询七例托管验收)。
 
 ```bash
-python3 -E -S -B eng/replay_r5_restore.py files
-python3 -E -S -B eng/replay_r5_restore.py business
-python3 -E -S -B eng/check_r5_restore_counterexamples.py
+(
+  set -eu
+  git submodule update --init -- aspnetboilerplate-samples
+  python3 -E -S -B eng/replay_r5_restore.py files
+  python3 -E -S -B eng/replay_r5_restore.py business
+  python3 -E -S -B eng/check_r5_restore_counterexamples.py
+)
 ```
 
 **创建后中断。** 现场独立使用 Samples `ca9eb2e994be69e8c059b85204e5412cf28227be`，主仓 `3f6da90e9c91869c187f89df194545f57ffbda81` 固定同一 gitlink。SQL Server 2022 `16.0.4236.2` 运行标记为 `restore156a53b9e2ff`。原版 .NET 8 / ABP 9.1.0、公开 R5 v10.5.4 的 Host 和 Migrator 均由同一候选构建。[备份集及校验结果](simpletasksystem-after-create/sql/media.json) · [包、入口与进程身份](simpletasksystem-after-create/sql/environment.json)
@@ -682,7 +721,7 @@ sql=docs/validation/simpletasksystem-after-create/sql
 | 缺少最终 GetTasks | 缺少创建后最终新会话的查询回执 |
 | 第三批缺少 handoff.json 及摘要行 | 点名缺少 `handoff.json`，重放子进程启动数为零 |
 | 第三段多一次写尝试 | 仅向 `task-attempts.json` 添加第三段发送记录，Samples 的 `receipt` 报告恢复侧发送尝试或写入回执数不符 |
-| 汇总错报第三段尝试数 | 21 份原件完好，`ordinaryClone.resumeAttempts` 重算为 0、归档副本为 1 |
+| 汇总错报第三段尝试数 | 21 份原件完好，现场汇总 `acceptance.json` 的 `ordinaryClone.resumeAttempts` 重算为 0、归档副本为 1 |
 
 在隔离克隆仅改坏第三批汇总、漏跑多写反例、或让多写反例意外退出 0 时，这三轮的其余五项均完成并通过，最终检查各退出 1。公共输入的事件 SHA 不符时，六项均标为未执行，最终检查退出 1。维护回归本地与托管均通过 49/49、415/415。[隔离步骤、诊断及最终退出码](simpletasksystem-create-handoff-ci/local-workflow.json) · [维护作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47291524000/job/144900826571)
 
@@ -1119,10 +1158,14 @@ python3 "$evidence/r5/replay.py" original --dotnet /usr/local/share/dotnet/dotne
 | DB-03 | 已有连接接入 | 按约定复用连接，并正确处理其生命周期 |
 | DB-04 | 两套迁移与初始化 | 迁移作用于正确上下文，重复初始化符合预期 |
 | DB-05 | 正常提交与异常回滚 | 公开 R5 已逐库通过提交与回滚对照。[实际 SQL 读数与复跑](#db-05-单库事务实测) |
-| DB-06 | 如果承诺跨上下文事务 | 在选定 Provider 与配置下，验证所承诺的原子性 |
+| DB-06 | 跨上下文事务 | 已核对公开包源码与样例配置，当前 Default／Second 双库组合没有全局原子提交保证。[事务支持范围](#db-06-事务支持范围) |
 | DB-07 | 共享 Default 库的角色租户隔离 | 公开 R5 的三方列表、本方更新、双向不可见和独立 SQL 已通过。[DB-07 实测](#db-07-共享-default-库角色租户隔离实测) |
 
-DB-06 与 DB-07 分别按目标应用的 Provider、事务配置和租户隔离要求验收。DB-05 的结果适用于上文逐库实测的四个场景。
+#### DB-06 事务支持范围
+
+公开 R5 `v10.5.4` 组合沿用 `Du.Abp.EntityFrameworkCore 10.5.1`，签后包登记的源码为 `bed57726`。事务工作单元先保存活动上下文，再调用事务策略提交。在同一工作单元中，以相同连接字符串取得的关系型上下文可以复用已打开的连接和同一数据库事务。不同连接字符串分别建立事务，完成时逐项提交。[签后包与源码身份](../maintenance/r5-webhook-public-evidence/package-evidence.json) · [工作单元完成路径](https://github.com/dusdong/aspnetboilerplate/blob/bed57726b56f6f9de5c2d82e8dbe55e0130bddd0/src/Abp.EntityFrameworkCore/EntityFrameworkCore/Uow/EfCoreUnitOfWork.cs#L74-L91) · [事务复用与提交](https://github.com/dusdong/aspnetboilerplate/blob/bed57726b56f6f9de5c2d82e8dbe55e0130bddd0/src/Abp.EntityFrameworkCore/EntityFrameworkCore/Uow/DbContextEfCoreTransactionStrategy.cs#L30-L82)
+
+Samples `d291e7af` 的 Probe 要求 Default 和 Second 指向两个不同的库。样例按上下文选择连接，使用上述默认事务策略。若第一笔事务已提交，后一笔提交失败，前一库的写入可以保留。因此该配置只承诺已在 DB-05 实测的逐库事务结果。本次结论来自包源码与样例配置审查，尚无跨库提交中断的 SQL 实测回执。若以后为某个具体组合提供跨库原子性保证，应登记 Provider、协调机制和配置，实测提交过程中第二笔失败时两库的独立终态。[样例连接路由](https://github.com/dusdong/aspnetboilerplate-samples/blob/d291e7af25b3f9a3ec59e50b96ab1594bfa35998/MultipleDbContextEfCoreDemo/aspnet-core/src/MultipleDbContextEfCoreDemo.EntityFrameworkCore/EntityFrameworkCore/SampleConnectionStringResolver.cs) · [Probe 的双库前提](https://github.com/dusdong/aspnetboilerplate-samples/blob/d291e7af25b3f9a3ec59e50b96ab1594bfa35998/MultipleDbContextEfCoreDemo/aspnet-core/validation/Probe/Program.cs#L46-L53) · [DB-05 实测](#db-05-单库事务实测)
 
 应使用实际支持的数据库 Provider 验证相应行为；将全部测试改成内存数据库，不能替代对真实连接、迁移和事务的验证。
 

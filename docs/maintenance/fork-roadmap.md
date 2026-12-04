@@ -8,7 +8,7 @@ Webhook 出站防护（#7221）已随 `v10.5.4` 公开发行，两个维护样�
 
 SimpleTaskSystem 随主仓 `dc6e32c` 接入公开 R5。在 macOS ARM64 和 SQL Server 2022 上，同一冻结 Angular 19 在 .NET 10 后端读回原版任务并创建新任务，随后从升级前备份恢复独立库，经 .NET 8 后端读回原任务。恢复点后的写入保留在升级库，回切时需另行对账。主仓 `9fd75f6` 已接入独立复跑验证过的修订指南。[样例迁移与恢复验收](../validation/samples.md#simpletasksystem-r5-公开包采用) · [公开指南复跑](../validation/samples.md#simpletasksystem-公开指南独立复跑)
 
-TENANT-01 和 LANG-01 均已在 GitHub `main` 交付。LANG-01 实现提交为 `bc55f69`，R0 CI 回执收录于 `92d1c9e`。BOOT-01、TENANT-01 和 LANG-01 的 Python 回归已接入独立 R5 检查，规范已同步，八项任务已归档。该变更随 `ca5da8d` 收尾。公告和反馈按已有水位并行续查。 [正式实测及交付回执](r5-angular19-anonymous-bootstrap.md#lang-01-匿名宿主语言切换) · [R5 CI 回执](r5-angular19-anonymous-bootstrap.md#主仓-r5-匿名判定回归) · [下一轮工作计划](du-abp-maintenance-plan.md#下一轮-r5-工作计划)
+TENANT-01 和 LANG-01 均已在 GitHub `main` 交付。LANG-01 实现提交为 `bc55f69`，R0 CI 回执收录于 `92d1c9e`。BOOT-01、TENANT-01 和 LANG-01 的 Python 回归已接入独立 R5 检查，规范已同步，八项任务已归档。该变更随 `ca5da8d` 收尾。[正式实测及交付回执](r5-angular19-anonymous-bootstrap.md#lang-01-匿名宿主语言切换) · [R5 CI 回执](r5-angular19-anonymous-bootstrap.md#主仓-r5-匿名判定回归)
 
 CONF-01 在 Chrome for Testing `158.0.8127.88` 通过双侧本地验收。两份固定前端共用公开 `v10.5.2` R5 Host 和专用 SQL Server 新库，分别完成租户选择、授权查询与退出。原版 Chrome 历史报告保留普通业务和实发请求证据，全上下文存储仍为缺项。稳定规范已同步，六项任务已归档。[实测与复跑](r5-angular19-anonymous-bootstrap.md#conf-01-随身份变化加载用户配置) · [稳定规范](../../openspec/specs/template-maintenance-package-consumption/spec.md#requirement-固定-angular-19-模板可从匿名宿主进入租户用户列表并退出) · [归档任务](../../openspec/changes/archive/2026-11-29-validate-r5-angular19-anonymous-user-configuration/tasks.md)
 
@@ -367,7 +367,7 @@ R4 的交接基线是已公开的 `v10.5.1`。macOS ARM64、SQL Server Developer
 | 运行环境 | .NET 9 已停止服务，迁至支持中的 .NET 10。当前两套共享框架的基线为 `10.0.15`，按官方后续服务版复查，并继续跟踪 CVE-2026-56158 原始范围。 |
 | 应用 | 按部署实测两个入口的加载版本并复核包图，结合实际配置验证集合映射与回退点。更换平台、Provider 或 Angular 产物后形成对应实测。 |
 
-[四方详细行动](r5-public-patch-review.md#本轮维护决定) · [12 月 1 日检查点](r5-public-patch-review.md#2026-12-01-公告与消费者反馈检查点)
+[当时的四方行动](r5-public-patch-review.md#本轮维护决定) · [12 月 1 日检查点](r5-public-patch-review.md#2026-12-01-公告与消费者反馈检查点)
 
 审查收尾提交 `800cdbe` 已交付至 GitHub `main`。稳定规范新增一条要求和四个场景，归档任务 6/6。归档前全仓严格校验 16/16。该提交下活动变更为零，稳定规范 15/15、归档 21/21，收尾记录检查了 64 组本地链接和 38 个锚点。该提交的改动未命中 R0 推送触发路径，GitHub Actions 运行数为零。[收尾提交](https://github.com/dusdong/du.aspnetboilerplate/commit/800cdbea50fe7ed2b481f2d1303a1d0c64a3c37c) · [稳定规范](../../openspec/specs/maintenance-release-review/spec.md#requirement-跨公开补丁的审查能说明既有结论的适用范围) · [审查任务归档](../../openspec/changes/archive/2026-11-27-review-r5-public-patch-baseline/tasks.md)
 

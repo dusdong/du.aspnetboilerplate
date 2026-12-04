@@ -374,12 +374,15 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 
 本轮从归档主仓 `56ff102`、Samples `ca9eb2e9` 接续。公开回执原件与重放结果一致。只改临时副本中的 `result.ordinaryClone.resumeAttempts` 时，重算值为 0、回执值为 1，归档版入口仍退出 0。[两份回执及差异复现](../validation/simpletasksystem-create-handoff-ci/offline-report-review.md)
 
-| 工作包 | 进度 | 验收依据 |
+| 工作包 | 进度 | 验收与依赖 |
 | --- | --- | --- |
+| 1 · 既有文档收口 | 七份已有修改完成本地入口审查 | 核对首页、文档索引、维护计划、路线、样例指南和两份归档设计的变更行。原有 56 处相对链接和其中 38 处 Markdown 标题锚点均可定位。两份归档设计的链接已随 `97ff837` 交付，分别指向[双库离线 CI](../validation/samples.md#双库离线-ci)和[回滚审计 SQL](../validation/audit-rollback/sql.json)。 |
 | 2 · 公开回执离线比对 | 3/3 | 正式入口对照现场三项和公开回执完整 `result`。十组输入中，原件及等价排版通过，八组错误输入均退出 1 且标准输出为空。[逐项诊断](../validation/simpletasksystem-create-handoff-ci/offline-report/fields.json) |
 | 3 · 第六项 CI 接入 | 3/3 | 同一提交在普通克隆、推送及手动作业均通过六项和八个具名反例。三轮隔离验证均保留其余五项通过，最终退出 1。[隔离回执](../validation/simpletasksystem-create-handoff-ci/offline-report/local-workflow.json) |
 
 主仓 `491871b` 固定 Samples `ca9eb2e9`。两次托管事件 SHA 均与检出的主仓 HEAD 一致，gitlink 均与 Samples HEAD 一致。回执继续保留历史采集提交 `70226ad`。维护工具定向 49/49、全套 415/415 通过。跨实例 SQL 演练 D 独立排期。[样例指南](../validation/samples.md#创建后中断公开回执的完整比对) · [推送作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47295361536/job/144913467797) · [手动作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47295365818/job/144913485648) · [归档任务](../../openspec/changes/archive/2026-12-04-verify-r5-create-handoff-offline-report/tasks.md)
+
+跨实例恢复 D 在准备发布相应指南或收到采用需求时独立立项。R5 公告与反馈按各来源的维护窗口或新事件续查。AUTH-02 取得任一侧完整实包回执及独立摘要后先核验该侧，冻结 ERROR-01 保留 4/5 的历史记录。[D 的演练范围](#simpletasksystem-第三批恢复原件与托管验收) · [公告检查点](r5-public-patch-review.md#本批各来源的下轮检查点) · [AUTH-02](../../openspec/changes/validate-r5-angular19-auth-refresh/tasks.md) · [冻结 ERROR-01](../../openspec/changes/validate-r5-angular19-user-error-recovery/tasks.md)
 
 ##### SimpleTaskSystem 第三批恢复原件与托管验收
 
@@ -387,8 +390,11 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 
 | 工作包 | 进度 | 验收依据 |
 | --- | --- | --- |
+| A · 历史与当前复跑路径 | 两个独立克隆已通过 | 按指南原文执行。历史组合 `772bbd4 / 8740b09d` 两批各读到 17、18 份原件，待办均为 2、1、0，各有十个预期拒绝。当前组合 `22bdf03 / ca9eb2e9` 的文件、业务、四个隔离反例入口均通过。[历史入口](../validation/samples.md#恢复文件与不同任务-id-的验收结果) · [当前入口](../validation/samples.md#恢复证据离线-ci-与创建后中断接续) |
 | B · 第三批 21 份原件 | 3/3 | 冻结成员和摘要均吻合，分支对照及四阶段结果与归档一致。缺件、多写、汇总错值分别命中预期诊断。[离线验收汇总](../validation/simpletasksystem-after-create/offline-acceptance.json) |
 | C · 六项离线 CI | 3/3 | 普通克隆、单独变更第三批目录的真实推送及同一提交的手动作业均通过六项，七个反例各退出 1。漏跑和意外通过均使最终检查失败。[托管回执](../validation/simpletasksystem-create-handoff-ci/hosted.json) |
+
+**D · 跨实例恢复候选。** 项目准备发布跨实例恢复说明，或具体采用方提出该需求时，另立现场变更。用专用源 SQL Server 2022 实例制作备份，将 `.bak` 导出到源数据卷以外并记录备份集及 SHA-256。停止专用源实例，在使用独立数据卷的全新目标实例核对介质摘要，执行带校验和的备份验证与实际恢复；原版 Host 连接目标库，以新会话登录，和独立 SQL 对照备份时的账号、任务标记、ID 及业务字段。记录两实例及卷身份、源停止时点和回收结果。该候选待触发，单独验收。[现有同实例独立库演练](../validation/samples.md#恢复文件与不同任务-id-的验收结果)
 
 ##### SimpleTaskSystem 恢复证据离线 CI 与创建后中断接续
 
@@ -401,14 +407,18 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 | [3 · 工作流](../../openspec/changes/archive/2026-12-04-add-r5-restore-evidence-offline-ci/tasks.md) | 2/2 | 普通克隆、真实推送与同一提交的手动作业均通过五项。五轮单项失败隔离和公共输入错误均使最终检查退出 1。 |
 | [4 · 创建后中断](../../openspec/changes/archive/2026-12-04-validate-r5-restore-after-create/tasks.md) | 4/4 | 独立 SQL 见证创建后结束第二段。第三段重算零待办，任务写尝试为零。整轮一次 PUT 200、一次 POST 200，21 份原件已复算。 |
 
+AUTH-02 按侧接收可定位的实包回执及独立摘要。R5 公告与反馈在维护窗口或出现新事件时从各自检查点续查。冻结 ERROR-01 保留 4/5 的历史判定。[AUTH-02 接续条件](r5-angular19-auth-refresh-plan.md) · [维护检查点](r5-public-patch-review.md#本批各来源的下轮检查点) · [冻结 ERROR-01](../../openspec/changes/validate-r5-angular19-user-error-recovery/tasks.md)
+
 ##### SimpleTaskSystem 恢复文件核验与跨库任务 ID
 
-2026-12-04，两项变更已完成。主仓 `70779f2` 接入 Samples `8740b09d`。文件核验与不同任务 ID 的验收共用同一备份及一次 SQL Server 2022 演练，运行标记为 `restorebfaba65d7d79`。[SQL 结果及复跑命令](../validation/samples.md#恢复文件与不同任务-id-的验收结果)
+2026-12-04，两项变更共 7/7 项已验收并归档。主仓接入提交 `70779f2` 和归档提交 `772bbd4` 均已推送，均固定 Samples `8740b09d`。两项验收共用同一备份和一次 SQL Server 2022 演练 `restorebfaba65d7d79`。归档后 OpenSpec 全仓严格校验通过 17/17，归档任务检查通过 92/92。[SQL 结果、复跑命令与 CI 回执](../validation/samples.md#恢复文件与不同任务-id-的验收结果)
 
 | 工作包 | 完成情况 | 验收结果 |
 | --- | --- | --- |
 | [A · 恢复文件证据完整性](../../openspec/changes/archive/2026-12-04-fix-r5-simpletasksystem-restore-file-evidence/tasks.md) | 3/3 | 历史 17 份摘要与三份清单吻合，十个文件反例分别退出 1。共同现场的三个阶段均对上备份逻辑文件，升级库与恢复库物理路径分离。[文件回执](../validation/simpletasksystem-restored-task-ids/file-evidence.json) |
 | [B · 不同任务 ID 下的补录](../../openspec/changes/archive/2026-12-04-validate-r5-simpletasksystem-restored-task-ids/tasks.md) | 4/4 | 旧 ID 两端均为 1，新 ID 升级侧为 2、恢复侧为 4。更换 Host 后仅创建剩余任务，待办 2 → 1 → 0。普通克隆复算与现场一致。[接续与资源回收记录](../validation/simpletasksystem-restored-task-ids/business.json) |
+
+两批原件已作为恢复证据离线 CI 的固定输入。涉及恢复脚本、对账规则或任务写入行为的变化时，按需复跑隔离 SQL 演练。[本轮排期](#simpletasksystem-恢复证据离线-ci-与创建后中断接续)
 
 ##### SimpleTaskSystem 查询七例离线 CI
 
@@ -451,13 +461,13 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 | 工作包 | 进度 | 验收结果 |
 | --- | --- | --- |
 | A · [审计事件顺序](../../openspec/changes/archive/2026-12-04-fix-r5-audit-transaction-event-order/tasks.md) | 3/3 | 普通 Samples 克隆通过六例。单租户两笔和双租户四笔报告均与归档一致。成功、回滚两份倒序副本各退出 1，均指出标记和倒序事件。 |
-| B · [双租户原件重放 CI](../../openspec/changes/archive/2026-12-04-verify-r5-tenant-audit-receipts-in-ci/tasks.md) | 4/4 | 普通克隆与真实推送同过十七例。独立步骤核对 13 份摘要，正常四笔重放退出 0，错归属副本按完整诊断退出 1。单字节损坏时，隔离作业的最终检查退出 1。 |
+| B · [双租户原件重放 CI](../../openspec/changes/archive/2026-12-04-verify-r5-tenant-audit-receipts-in-ci/tasks.md) | 4/4 | 普通克隆与真实推送同过十七例。独立步骤核对 13 份摘要，正常四笔重放退出 0，错归属副本按完整诊断退出 1。单字节损坏时，在本地隔离副本执行工作流的 Bash 步骤，十七例、原件重放和最终检查依次退出 0、1、1。 |
 | C · [中文审计参数落库及离线回归](../../openspec/changes/archive/2026-12-04-validate-r5-chinese-audit-parameters/tasks.md) | 6/6 | 两次业务返回完整，独立 SQL 各读回一条归属正确的 2048 字节记录。1024 单元全文一致，1025 单元保留前 1021 单元和三个句点。禁网回归重放同轮原件，并拒绝等长错文。[SQL 与离线结果](../validation/samples.md#中文审计参数落库与离线重放) |
 | [本地重放核对 Samples 版本](../../openspec/changes/archive/2026-12-04-fix-r5-tenant-audit-replay-gitlink/tasks.md) | 3/3 | 摘要校验后分别报告历史取证 SHA、当前 gitlink 和实际 Samples HEAD。错版本在两次业务核验前退出 1。[匹配与错版本回执](../validation/samples.md#十九例离线回归与固定版本重放) |
 
 真实推送的事件 SHA 与检出的主仓 HEAD 一致，提交树的 Samples gitlink 与检出的核验器 HEAD 一致。两项验收在同一作业中分别报告。[真实推送作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47266596821/job/144818616190) · [托管逐例与重放回执](../validation/audit-order-ci/hosted.txt)
 
-接入提交的本地与托管维护回归均通过 CONF-01 49/49、全套 414/414，无失败、错误或跳过。两份归档的 4 条要求、16 个场景已同步至维护基线。全仓严格校验通过 17/17，历史归档通过 83/83。[接入提交的维护作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47266596969/job/144818617121)
+2026-12-04 回读 GitHub，主仓 `main` 指向归档提交 `042a6c9`，其 gitlink 与接入提交 `4a8f16f` 均指向 Samples `master` 的 `8c6cef4d`。接入提交的本地与托管维护回归均通过，归档提交的推送作业也实际检出 `042a6c9`，CONF-01 49/49、全套 414/414，失败、错误和跳过均为零。两份归档共 7/7 项，4 条要求、16 个场景与稳定规范逐项一致。全仓严格校验通过 17/17，历史归档通过 83/83。[接入提交的维护作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47266596969/job/144818617121) · [归档提交的维护作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47266955967/job/144819840558)
 
 2026-12-04，版本核对修正 `936bff9` 先在既有十七例及独立重放中验收。中文 SQL 取证提交 `99a5bd72`、离线候选 `b7f64e3f` 分别留有回执。主仓 `3af82f7bafdb05c490c05d410b50c75b430eb716` 的真实推送核对两仓身份，通过 4＋3＋6＋6 共十九例，独立步骤通过 13 份摘要、四笔正常结果和错归属诊断。[版本修正推送](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47269607533/job/144828691677) · [十九例接入推送](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47270061316/job/144830197811) · [本轮回执](../validation/audit-zh/hosted.txt)
 
@@ -468,12 +478,12 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 | 工作包 | 完成情况 | 验收结果 |
 | --- | --- | --- |
 | A · [回滚调用的唯一终态](../../openspec/changes/archive/2026-12-04-fix-r5-audit-rollback-caller-outcome/tasks.md) | 已归档，4/4 | 正式原件重放与归档结果一致。禁网普通克隆通过完整回执、缺少失败审计、成功混入异常、回滚混入返回四例。 |
-| B · [双库 CI 接入审计回归](../../openspec/changes/archive/2026-12-04-extend-r5-db-offline-ci-with-audit/tasks.md) | 已归档，4/4 | A 的受验提交可从登记远端取得后，同一主仓提交接入 gitlink 和工作流。普通克隆与真实推送作业均按名称通过 4＋3＋4＋4 例。任一新增组失败、跳过或漏跑时，总入口报错并跑完其余组。 |
+| B · [双库 CI 接入审计回归](../../openspec/changes/archive/2026-12-04-extend-r5-db-offline-ci-with-audit/tasks.md) | 已归档，4/4 | 主仓 `3de6308` 同时接入 Samples `c858d315` 和四组工作流，普通克隆与真实推送作业均通过十五例。六轮反例中，DB-05 覆盖断言失败、跳过及漏跑，旧审计参数组覆盖断言失败，回滚审计组覆盖跳过及漏跑。每轮总入口退出 1，其余三组完整通过。 |
 | C · [两个租户的审计归属](../../openspec/changes/archive/2026-12-04-validate-r5-tenant-audit-attribution/tasks.md) | 独立归档，4/4 | 两位管理员的成功调用各得一条业务行与一条成功审计，回滚调用各得零条业务行与一条失败审计。四笔事务内均有一行。只将 B 的失败审计改记到 A 名下时退出 1，标记和两组身份均与原件相符。 |
 
 A、B 已在同一次推送完成托管接入。[四组实测](#回滚终态与四组离线-ci)
 
-主仓 `957f3e8` 从登记远端回读后，gitlink 与本轮 SQL 实测的 Samples `6ff76c3a` 一致。[独立 SQL、逐笔结果与复跑命令](../validation/samples.md#两租户的审计归属) · [错归属原始诊断](../validation/tenant-audit/receipts/tenant-audit-wrong-owner-check.log)
+2026-12-04 回读 GitHub，主仓 `main` 指向归档提交 `03807f2`，Samples `master` 指向 `6ff76c3a`。接入提交 `957f3e8` 和归档提交均固定该 Samples。接入推送的双库离线作业通过 15/15；归档提交的维护 CI 实际检出 `03807f2`，CONF-01 49/49、全套 413/413，失败、错误、跳过均为零。三份归档的 4 条要求、14 个场景与稳定规范逐项一致，复核时全仓严格校验通过 17/17，历史归档通过 81/81。[双库离线作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47260687954/job/144799096734) · [归档维护 CI](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47260925417/job/144799871081) · [独立 SQL 原件重放](../validation/samples.md#重放两租户审计原件)
 
 ##### 回滚终态与四组离线 CI
 
@@ -481,7 +491,7 @@ A、B 已在同一次推送完成托管接入。[四组实测](#回滚终态与�
 
 ##### 回滚后的审计与公开材料复跑
 
-2026-12-04，主仓从 `221f375` 接入 Samples `98e9e5c9`，登记提交 `3a3d6da` 的 gitlink 与受验代码一致。A、B、C 共 10 项已验收。
+2026-12-04，主仓 `3a3d6da` 接入 Samples `98e9e5c9`。归档提交 `2b23de5` 继续固定该 gitlink，复核时与 GitHub 两仓默认分支对应。三份归档完成 10/10 项，3 条要求、9 个场景与稳定规范逐字一致。全仓严格校验通过 17/17，历史归档通过 78/78。[归档提交](https://github.com/dusdong/du.aspnetboilerplate/commit/2b23de59d741774bb94e6a4542c4009e29dd0762)
 
 | 工作包 | 已取得的结果 | 证据 |
 | --- | --- | --- |
@@ -489,9 +499,13 @@ A、B 已在同一次推送完成托管接入。[四组实测](#回滚终态与�
 | B · 签后材料 | 两入口读到相同固定材料与冻结批次。两种单字节损坏均在 R5 还原前拒绝。双库正常还原与 A 共用同一候选和正式 SQL 运行。 | [输入、映射及反例](../validation/samples.md#两个样例的公开签后材料) · [归档](../../openspec/changes/archive/2026-12-04-align-r5-sample-evidence-downloads/tasks.md) |
 | C · 旧审计列离线回归 | 完整回执、缺行、等长错文和错误归属四例均按预期判定，禁网普通克隆 4/4，退出 0。 | [离线命令与实测](../validation/samples.md#旧审计列核验器的四例离线回归) · [归档](../../openspec/changes/archive/2026-12-04-add-r5-audit-parameter-offline-regression/tasks.md) |
 
+接入提交的双库 CI 实际检出 `3a3d6da` 与 Samples `98e9e5c9`，执行 DB-05 四例、DB-07 三例，全部通过。上表 C 的四例在禁网普通克隆中独立复跑。归档提交的维护 CI 实际检出 `2b23de5`，CONF-01 49/49、全套 410/410，失败、错误和跳过均为零。[双库 CI](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47254069322/job/144776803227) · [归档维护 CI](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47254207325/job/144777272235)
+
 ##### 拦截器双版本手动 CI
 
 2026-12-04，主仓 `c04efa3` 固定 Samples `948320f5`。在 B 双侧十七例及主仓 gitlink 就绪后，默认分支的手动作业核对了事件与主仓 HEAD、gitlink 与 Samples HEAD。普通克隆和托管作业执行相同命令，原版 ABP 9.0.0 与公开 R5 v10.5.4 分别通过 17/17，总退出码为 0。漏跑对照中原版指出缺少 `INT-07-uow-fault`，R5 通过十七例，总命令退出 1。从共同起点 `85c74c5` / `d4e6c6c0` 接续的 A、B、C 共 15 项均已验收。[成功作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47248996984/job/144759535433) · [复跑命令与两次手动回执](../validation/samples.md#拦截器双版本手动-ci) · [C 归档任务](../../openspec/changes/archive/2026-12-04-add-r5-interception-manual-ci/tasks.md)
+
+归档提交 `221f375` 仍固定 Samples `948320f5`。2026-12-04 复核时，两仓远端默认分支分别指向这两个提交。三份归档共完成 15/15 项，3 条要求、9 个场景与稳定规范逐字一致。全仓严格校验 17/17，历史归档校验 75/75。归档提交的推送作业实际检出 `221f375`，CONF-01 49/49、维护工具全套 410/410，失败、错误和跳过均为零。[归档提交](https://github.com/dusdong/du.aspnetboilerplate/commit/221f375289486a6ebf8f6cf6b83fe98c478d1381) · [归档提交的维护 CI](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47249539794/job/144761420242)
 
 ##### 旧库审计参数接入
 
@@ -509,11 +523,19 @@ A、B 已在同一次推送完成托管接入。[四组实测](#回滚终态与�
 
 主仓 `063ffac` 接入 Samples `d4e6c6c0`。INT-07 的成功与异常调用各有一条实际审计写入，原版与公开 R5 均通过十五例，关闭审计的隔离对照退出 1。[双侧回执及审计范围](../validation/samples.md#int-07-审计与默认计时组合) · [C 归档任务](../../openspec/changes/archive/2026-12-04-validate-r5-interception-audit-composition/tasks.md)
 
+2026-12-04 复核，A、B、C 分别完成 4/4、5/5、5/5。主仓归档提交 `85c74c5` 的 gitlink 与 GitHub Samples `master` 均指向 `d4e6c6c0`，其父提交是 B 已验收的 `dca3805e`。三份归档的需求和场景与稳定规范逐项一致。OpenSpec 全仓严格校验通过 17/17，历史归档通过 72/72。归档后的维护工具 CI 实际检出 `85c74c5`，CONF-01 49/49、全套 410/410，失败、错误与跳过均为零。[归档提交](https://github.com/dusdong/du.aspnetboilerplate/commit/85c74c5df18b6cbe3f369bf1dfdd642ed2b38c75) · [归档提交的推送 CI](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47243370230/job/144739533827)
+
+日常 R5 增量审查继续按维护窗口或新事件接续。[日常维护检查点](r5-public-patch-review.md#本批各来源的下轮检查点)
+
 ##### 双库离线 CI 与拦截器并发验收
 
 2026-12-04，双库离线工作流先随主仓 `8b12fa5` 上线并手动运行，再由 `07ad801` 接入 INT-08 的真实 gitlink 推送自动运行。两次均通过 DB-05 四例和 DB-07 三例。[两次托管回执及输入](../validation/samples.md#双库离线-ci) · [CI 归档任务](../../openspec/changes/archive/2026-12-04-add-r5-db05-db07-offline-ci/tasks.md)
 
 Samples `c4765361` 在原版 ABP 9.0.0 与公开 R5 v10.5.4 上各通过十一例。B 先返回 82 时 A 的两个任务均待完成，A 随后返回 41。漏跑、重复和返回值串用三个反例均退出 1。[INT-08 实测与复跑](../validation/samples.md#int-08-并发隔离) · [INT-08 归档任务](../../openspec/changes/archive/2026-12-04-validate-r5-interception-concurrent-calls/tasks.md)
+
+主仓 `2521e31` 归档 CI 4/4、INT-08 5/5，gitlink 指向 `c4765361`。两份增量规范的 2 条要求、6 个场景已同步至稳定规范。复核时 OpenSpec 全仓严格校验通过 17/17、历史归档通过 69/69。该归档提交的维护工具 CI 实际检出 `2521e31`，CONF-01 49/49、全套 407/407，失败、错误与跳过均为零。[归档提交](https://github.com/dusdong/du.aspnetboilerplate/commit/2521e31d9950325fe179681dadcab8d65c25d6a1) · [归档提交的推送 CI](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47239038562/job/144725460999)
+
+维护审查 C 按既有窗口或新事件接续。AUTH-02（2/4）、冻结 ERROR-01（4/5）及 DB-06 继续按各自入口的条件处理。[维护审查安排](#双入口离线回归与维护审查安排) · [DB-06 支持范围](../validation/samples.md#db-06-事务支持范围)
 
 ##### DB-07 共享 Default 库角色租户隔离
 
@@ -534,6 +556,19 @@ Samples `dbd83c68` 已推送并从登记远端独立取回。两次通过的实�
 ##### DB-05 核验器离线回归
 
 Samples 已交付 `581ccb54`，从登记远端独立取回后确认包含 DB-07，README 命令在干净克隆中四例通过，退出 `0`。从远端 `main` 取回主仓 `1075786`，核对其 Samples gitlink 指向 `581ccb54`。推送作业实际检出 `1075786`，CONF-01 定向 49/49、维护工具 Python 全套 407/407，失败、错误和跳过均为零。四项任务已归档，`maintenance-baseline` 同步一条要求与四个场景。[主仓交付提交](https://github.com/dusdong/du.aspnetboilerplate/commit/1075786f8b81b280a352b46c7518530fa46c10df) · [主仓推送作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47224802440/job/144676164764) · [离线复跑与交付证据](../validation/samples.md#db-05-核验器离线回归) · [现场 SQL 读数](../validation/samples.md#db-05-单库事务实测) · [归档任务](../../openspec/changes/archive/2026-12-04-add-r5-db05-offline-verifier-regression/tasks.md)
+
+维护审查 C 沿 12 月 3 日各来源的独立检查点，在下个维护窗口或收到新事件时启动。AUTH-02 按单侧完整脱敏原件及独立摘要接续，冻结 ERROR-01 保留原验收状态。这三项独立于 DB-05。[逐来源检查点](r5-public-patch-review.md#本批各来源的下轮检查点) · [AUTH-02](../../openspec/changes/validate-r5-angular19-auth-refresh/tasks.md) · [冻结 ERROR-01](../../openspec/changes/validate-r5-angular19-user-error-recovery/tasks.md)
+
+##### 双库样例后续工作安排
+
+2026-12-04，主仓 `afc0004` 固定 Samples `d291e7af`。本批已核对 DB-06 的事务支持范围，后续 Samples 分别交付了 DB-07 与 DB-05 核验器离线回归。
+
+| 工作 | 当前状态 | 下一次验收 |
+| --- | --- | --- |
+| DB-06 · 跨上下文事务 | 源码和配置审查已完成。当前双库使用分别提交的本地事务。 | 当前组合没有全局原子提交保证。后续如有具体协调机制及支持承诺，再验证提交中断后的两库终态。[支持范围与源码](../validation/samples.md#db-06-事务支持范围) |
+| DB-05 · 核验器离线回归 | Samples `581ccb54` 已交付，公开克隆四例通过。 | 按 README 复跑构造回执。[离线入口](../validation/samples.md#db-05-核验器离线回归) · [现场 SQL 证据](../validation/samples.md#db-05-单库事务实测) |
+
+DB-07 的现场结果沿用已交付回执。后续公开克隆已在包含 DB-07 的 Samples 组合上复跑 DB-05 离线四例。
 
 ##### 双入口离线回归与维护审查安排
 
@@ -574,7 +609,7 @@ B、C 的 OpenSpec 任务 6/6 已归档，`maintenance-baseline` 同步两条要
 
 **交付 CI 与活动变更。** 主仓 GitHub Actions 实际检出本轮交付提交 `9fd75f6`，运行 CONF-01 49/49 和维护工具 Python 405/405，含五项样例 AUTH-02 离线核验器回归，失败、错误、跳过均为零，作业退出 `0`。该工作流在 `main` 推送后的固定检出上运行 `eng/tests/run_verify_maintenance_python_tests.py`。四入口、Angular 静态业务和 SQL 恢复的本批结果来自本地验收。AUTH-02 维持 2/4、四组实包共享失败回执 0/4；任一侧完整脱敏回执及独立摘要到齐后先做任务 2.2 单侧核验，四组均可判定后进入 3.1。冻结 ERROR-01 维持 4/5，旧模板页脚失败按冻结输入复核，修复版沿其独立交付。[固定工作流](https://github.com/dusdong/du.aspnetboilerplate/blob/9fd75f650af3fa77285f665062d66263c87304bc/.github/workflows/verify-maintenance-python.yml) · [本轮交付 CI](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47106062715/job/144252089569) · [AUTH-02](../../openspec/changes/validate-r5-angular19-auth-refresh/tasks.md) · [冻结 ERROR-01](../../openspec/changes/validate-r5-angular19-user-error-recovery/tasks.md)
 
-其他事项按实际需求另行启动。样例 CI 原定在有重复验证需求时先评估公开源还原与 Release 构建，现已交付并通过首次手动验收，见[双入口构建说明与回执](../validation/samples.md#simpletasksystem-r5-双入口构建)。真实测试项目需要迁移时再核对 TestBase 和旧 Web.Tests 的 MVC 缺口。Windows、Linux 原生应用、其他 Provider 或 Angular 组合在有具体消费需求或列入支持时分环境验证。发行、自有 npm 和 R6 架构事项沿既有决策入口推进。
+样例 CI 原定在有重复验证需求时先评估公开源还原与 Release 构建，现已交付并通过首次手动验收，见[双入口构建说明与回执](../validation/samples.md#simpletasksystem-r5-双入口构建)。真实测试项目需要迁移时，再核对两个公开 TestBase 包的需求和版本；旧 Web.Tests 引用缺失的 Web.Mvc 项目，单独追踪。Windows、Linux 原生应用、其他 Provider 或 Angular 组合在有具体消费需求或列入支持时分环境验证。发行、自有 npm 和 R6 架构事项沿既有决策入口推进。
 
 ##### 本批采用的既有交付与检查点
 
@@ -596,7 +631,11 @@ B、C 的 OpenSpec 任务 6/6 已归档，`maintenance-baseline` 同步两条要
 
 **2026-12-03 公开 `v10.5.4` 增量审查。** 签后两版八份原图、四入口实载、新图公告和 #4688 正常业务对照均已核对，固定四入口的维护包决定为无需补丁。CVE-2026-56158 的组件、版本与 RID 仍待核实，服务记录和现场适用性沿独立检查点续查。存量 .NET 9 迁往 .NET 10 LTS，模板、运行环境与消费者各按实际包图、实载和现场业务复查。本轮六个分支终点和各来源水位已作为后续样例审查的起点。[审查决定](r5-public-patch-review.md#2026-12-03-公开-webhook-保护版审查) · [当轮检查点](r5-public-patch-review.md#上游公告和反馈的覆盖与下轮检查点) · [固定四入口历史运行](r5-public-release.md#webhook-1054-公开发行与运行验收)
 
+AUTH-02 任一侧出现可信自然采集线索即登记。取得该侧完整脱敏原件和独立 SHA-256 后，按任务 2.2 单侧核验并登记可判定的组。四组均可判定后进入任务 3.1。冻结 ERROR-01 维持 4/5，保留旧组合的页脚失败，复核按冻结输入，模板修复沿独立交付记录。[单侧核验入口](r5-angular19-auth-refresh.md#先核验一份单侧原件) · [AUTH-02 活动任务](../../openspec/changes/validate-r5-angular19-auth-refresh/tasks.md) · [冻结 ERROR-01](../../openspec/changes/validate-r5-angular19-user-error-recovery/tasks.md)
+
 **SimpleTaskSystem 的 R5 公开包入口已随 Samples `2e7a9f6cf84373cf25002a84e83f9528448f08c7` 交付。** 从 `.gitmodules` 登记的 GitHub 仓库独立获取并核对样例树 `5d7343d3a46a1442d24101bb77ab971a914dfefd`。主仓 `dc6e32c` 的 gitlink 已固定该提交，11/11 项任务已归档。在 macOS ARM64 与隔离 SQL Server 验证了原版 .NET 8／ABP `9.1.0`，以及公开 `v10.5.4` 的 `net10.0` 双入口和同一冻结 Angular 19。独立空库完成 29 条迁移，同库保留原 28 条并追加 1 条，恢复库用原版 Host 读回原任务且无升级后标记。默认登录及独立 HTTPS 自然到期续期通过。[主仓交付提交](https://github.com/dusdong/du.aspnetboilerplate/commit/dc6e32c6464a482dc12db155a5487b60ef14c647) · [Samples 交付提交](https://github.com/dusdong/aspnetboilerplate-samples/commit/2e7a9f6cf84373cf25002a84e83f9528448f08c7) · [验收与本机回执](../validation/samples.md#simpletasksystem-r5-公开包采用) · [固定版复跑](https://github.com/dusdong/aspnetboilerplate-samples/blob/2e7a9f6cf84373cf25002a84e83f9528448f08c7/SimpleTaskSystem/README.md#r5-公开包入口) · [归档任务](../../openspec/changes/archive/2026-12-03-adopt-r5-public-packages-in-simpletasksystem/tasks.md)
+
+Windows、Linux 原生应用与其他 Provider 在相应组合纳入支持或有明确消费需求时安排实跑。生产部署、订阅迁移与受保护回退在部署责任方获授权并核对现场配置后实施。[生产运行交接](r5-webhook-stable-handoff.md#定制客户端代理与内网订阅)
 
 **2026-12-01 计划记录（历史）。**
 
@@ -651,7 +690,7 @@ AUTH-02 活动任务为 2/4，两侧共享失败跨轮实包回执为 0/4，历�
 
 Samples `d291e7af` 增加 DB-05 的两库各自提交和异常回滚对照，公开 `v10.5.4` 包组合的四个场景均已通过。[DB-05 实测与复跑](../validation/samples.md#db-05-单库事务实测)
 
-**主仓 `153d1a26` 已接入 Samples `3cf1c6be` 的 InterceptionProbe 计数与退出状态修复。** 冻结提交 `5598ef6f` 用 `10 - failed` 推算通过数。修复版按每次调用记录 `case`、标识及 `PASS` 或 `FAIL`，分别统计执行、通过、失败数。探针逐项对照冻结的十个标识，并在覆盖异常时列出具体标识。只有十个场景各执行一次、断言全部通过且宿主正常结束时，进程才退出 `0`。[探针入口](../../aspnetboilerplate-samples/InterceptionDemo/aspnet-core/validation/InterceptionProbe/Program.cs) · [交付与 CI](../validation/samples.md#探针计数与退出状态复核)
+**主仓 `153d1a26` 已接入 Samples `3cf1c6be` 的 InterceptionProbe 计数与退出状态修复。** 冻结提交 `5598ef6f` 用 `10 - failed` 推算通过数。修复版按每次调用记录 `case`、标识及 `PASS` 或 `FAIL`，分别统计执行、通过、失败数。探针逐项对照冻结的十个标识，并在覆盖异常时列出具体标识。只有十个场景各执行一次、断言全部通过且宿主正常结束时，进程才退出 `0`。[十例版探针](https://github.com/dusdong/aspnetboilerplate-samples/blob/3cf1c6be8ae88ec2afa657d8d629b0aede7f1a7f/InterceptionDemo/aspnet-core/validation/InterceptionProbe/Program.cs) · [交付与 CI](../validation/samples.md#探针计数与退出状态复核)
 
 首行是计数修复候选和交付版在原版、公开 R5 分别取得的实包结果，交付版两次 Bash 均退出 `0`。后四行是在原版组合隔离副本上执行的候选受控反例。
 
