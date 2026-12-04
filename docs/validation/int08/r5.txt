@@ -1,0 +1,59 @@
+Samples c4765361f215a4cc0ac3809d40678aea49f4f0f4
+SDK 10.0.404
+NuGet https://api.nuget.org/v3/index.json
+配置 Release
+目标 net10.0
+exit	sdk	0
+exit	runtimes	0
+exit	restore	0
+exit	build	0
+exit	probe	0
+package	Du.Abp/10.5.4	e6792caa12a283b3e9d6bc595e852b4b6ebe65f2dd4e83b8bec696e3746bff19
+package	Du.Abp.AutoMapper/10.5.4	d237423ed70cf28feeecba68a48b4130f7dbe16b61ee9fe00ac8c59d4746e661
+package	Du.Abp.EntityFramework.Common/10.5.1	14c3269f6151cc795290beb8d94b0e781d47c9621f5850049ca5f78b6db748c6
+package	Du.Abp.EntityFrameworkCore/10.5.1	4c5d0d45bd2b32d364463942e077013f6cdc54c078d075edfda947fb5ea493d8
+package	Du.Abp.Zero.Common/10.5.4	d5b06bd8ca7c15add4054678db6bc882da02c32f5eafe8161e5d5fccbefb7a69
+package	Du.Abp.ZeroCore/10.5.4	dbbd5a7f8702d100cb4bef572c8a861b6b93ad00c17eaa5e02554e1bfb331b67
+package	Du.Abp.ZeroCore.EntityFrameworkCore/10.5.4	6d058d8c6105f04d5b3f277c21bc093099a96bf7d949d7c691e64751988d3bb6
+package	Du.AutoMapper/14.0.1	e93025f85ccbf1c68738fd2a14a741ec62b482ea8f9a825b019b7b13d1345bd4
+package	Du.AutoMapper.Collection/11.0.1	1a18668579da5051d6df46d7c7b00afd3186ab50a41df3bd5a91a64db2532004
+environment	.NET 10.0.15	macOS 27.2.1	Arm64
+case	INT-01-target	PASS
+case	INT-01-plain	PASS
+case	INT-02-sync-return	PASS
+case	INT-03-task-target-first	PASS
+case	INT-03-task-action-first	PASS
+case	INT-04-generic-target-first	PASS
+case	INT-04-generic-action-first	PASS
+case	INT-05-sync-fault	PASS
+case	INT-05-task-fault	PASS
+case	INT-05-generic-fault	PASS
+event	INT-08-overlapping-generic-calls/A	ReadAsync	target-start
+event	INT-08-overlapping-generic-calls/A	ReadAsync	action-start	Waiting after method execution for ReadAsync
+event	INT-08-overlapping-generic-calls/A	ReadAsync	caller-received-task	original=WaitingForActivation, proxy=WaitingForActivation
+event	INT-08-overlapping-generic-calls/B	ReadAsync	target-start
+event	INT-08-overlapping-generic-calls/B	ReadAsync	action-start	Waiting after method execution for ReadAsync
+event	INT-08-overlapping-generic-calls/B	ReadAsync	caller-received-task	original=WaitingForActivation, proxy=WaitingForActivation
+event	INT-08-overlapping-generic-calls	ReadAsync	both-entered	A.original=WaitingForActivation, A.proxy=WaitingForActivation, B.original=WaitingForActivation, B.proxy=WaitingForActivation
+event	INT-08-overlapping-generic-calls/B	ReadAsync	target-terminal	original=RanToCompletion, value=82
+event	INT-08-overlapping-generic-calls/B	ReadAsync	action-end	Waited after method execution for ReadAsync
+event	INT-08-overlapping-generic-calls/B	ReadAsync	timing	MeasureDurationWithPostAsyncActionInterceptor: ReadAsync executed in 201.111 milliseconds.
+event	INT-08-overlapping-generic-calls/B	ReadAsync	caller-completed	proxy=RanToCompletion, value=82
+event	INT-08-overlapping-generic-calls	ReadAsync	B-returned-before-A	B.value=82, A.original=WaitingForActivation, A.proxy=WaitingForActivation
+event	INT-08-overlapping-generic-calls/A	ReadAsync	target-terminal	original=RanToCompletion, value=41
+event	INT-08-overlapping-generic-calls/A	ReadAsync	action-end	Waited after method execution for ReadAsync
+event	INT-08-overlapping-generic-calls/A	ReadAsync	timing	MeasureDurationWithPostAsyncActionInterceptor: ReadAsync executed in 201.743 milliseconds.
+event	INT-08-overlapping-generic-calls/A	ReadAsync	caller-completed	proxy=RanToCompletion, value=41
+case	INT-08-overlapping-generic-calls	PASS
+assembly	Abp, Version=10.5.1.0, Culture=neutral, PublicKeyToken=null	Abp.dll	0a022e3afeb761df0009356d29ed9c45cccb341eca5fe916f503ea999c47f02a	.NETCoreApp,Version=v10.0
+assembly	Abp.AutoMapper, Version=10.5.1.0, Culture=neutral, PublicKeyToken=null	Abp.AutoMapper.dll	82bb376e405ba42dbbe2bd7caab4590691a0374bb4e0772797cbf3e24cb95137	.NETCoreApp,Version=v9.0
+assembly	Abp.Zero.Common, Version=10.5.1.0, Culture=neutral, PublicKeyToken=null	Abp.Zero.Common.dll	68d0c8fb1a0eed7dbd1a35654725c1c6ee310f4315d7123451ebb76ee416be7d	.NETCoreApp,Version=v9.0
+assembly	Abp.ZeroCore, Version=10.5.1.0, Culture=neutral, PublicKeyToken=null	Abp.ZeroCore.dll	3d566e1141c213caf43e5e059fcb82c3c2edc33eefb876102a4e9e17b6271cc2	.NETCoreApp,Version=v9.0
+assembly	AutoMapper, Version=14.0.0.0, Culture=neutral, PublicKeyToken=be96cd2c38ef1005	AutoMapper.dll	1d752c32c70cff281afc3bee951abdf763b0910ba74be6a4772854149fe75bd0	.NETCoreApp,Version=v8.0
+assembly	Castle.Core, Version=5.0.0.0, Culture=neutral, PublicKeyToken=407dd0808d44fbdc	Castle.Core.dll	7bc5dcd9bc87a516bfb98bd24b3d51e594d051de520d608b12f9daa73c85431b	.NETCoreApp,Version=v6.0
+assembly	Castle.Core.AsyncInterceptor, Version=2.1.0.0, Culture=neutral, PublicKeyToken=e33b67d3bb5581e4	Castle.Core.AsyncInterceptor.dll	fd57cf24bfdc8f9b0479a9fb5a65e820bc9c4fc3d9707124895d667849ffef0d	.NETCoreApp,Version=v6.0
+assembly	Castle.Windsor, Version=6.0.0.0, Culture=neutral, PublicKeyToken=407dd0808d44fbdc	Castle.Windsor.dll	1a59b51da06fa70bbb31ea1f648e0e6e18727675e91e1578a22ac26643293472	.NETCoreApp,Version=v6.0
+assembly	InterceptionDemo.Application, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null	InterceptionDemo.Application.dll	b4ab8281562eeab81e19144b4bca2ec13d858325827f5cba5c51419798b1370d	.NETCoreApp,Version=v10.0
+assembly	InterceptionDemo.Core, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null	InterceptionDemo.Core.dll	fbe74e9d337719cd571fe58f6ade43fe0c90e91ddad4ce54857fe4490e706e1a	.NETCoreApp,Version=v10.0
+assembly	InterceptionProbe, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null	InterceptionProbe.dll	a041d7b3027ca4bd4008a0ea269dc8df4f65e85ffe974ca3397def3e4e49c359	.NETCoreApp,Version=v10.0
+summary	passed=11	failed=0	executed=11

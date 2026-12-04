@@ -18,6 +18,46 @@
 
 2026-12-04，Samples `dbd83c68` 交付 DB-07。公开 R5 `v10.5.4` 的共享 Default 库通过角色归属、列表隔离、本方更新和双向跨租户目标不可见四个场景。[DB-07 实测与复跑](#db-07-共享-default-库角色租户隔离实测) · [归档任务](../../openspec/changes/archive/2026-12-04-validate-r5-multiple-dbcontext-tenant-roles/tasks.md)
 
+## 双库离线 CI 与 INT-08 实测
+
+### 双库离线 CI
+
+工作流从事件提交的树读取 `160000 commit`，只检出该树指定的 Samples。下表主仓 SHA 同时为事件 SHA 和实取 HEAD，Samples SHA 同时为 gitlink 和子仓实取 HEAD。[工作流](../../.github/workflows/verify-r5-db-offline.yml) · [逐例判定入口](../../eng/r5_db_offline.py)
+
+| 托管事件 | 主仓 SHA | Samples SHA | DB-05 | DB-07 |
+| --- | --- | --- | --- | --- |
+| [`workflow_dispatch`](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47237811466/job/144721451637) | `8b12fa5160230b23986cf8eb11abb5ac8859bc7c` | `ae599373088dd3d37b13f6d1d07e98012f087601` | 4/4，退出 0 | 3/3，退出 0 |
+| [`push`](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47238366820/job/144723188312) | `07ad80195c8739ff362ee33a7fa028e053e58dc9` | `c4765361f215a4cc0ac3809d40678aea49f4f0f4` | 4/4，退出 0 | 3/3，退出 0 |
+
+两份作业的以下七例各出现一次，均报告 `ok`。原始日志和作业摘要均保留 README 命令的标准错误与退出码。
+
+| DB-05 | DB-07 |
+| --- | --- |
+| `test_course_rollback_observation_in_wrong_database_is_rejected` | `test_complete_receipt_preserves_role_isolation_results` |
+| `test_duplicate_course_rollback_observation_is_rejected` | `test_missing_tenant_b_list_is_rejected` |
+| `test_missing_course_rollback_observation_is_rejected` | `test_missing_tenant_b_role_in_final_sql_is_rejected` |
+| `test_valid_receipt_returns_four_commit_and_rollback_scenarios` | |
+
+在 `ae599373` 的三个临时副本中，对 DB-05 的 `test_duplicate_course_rollback_observation_is_rejected` 分别注入失败断言、标记跳过、改名使其漏跑。DB-05 命令依次退出 `1/0/0`，逐名判定三次均失败，总命令均退出 `1`。三轮的 DB-07 均执行三例并退出 `0`。另以临时 Git 仓分别验证主仓 SHA 不符和缺少 gitlink，输入检查均退出 `1`。SQL Server 现场结果见 [DB-05 实测](#db-05-单库事务实测)与 [DB-07 实测](#db-07-共享-default-库角色租户隔离实测)。
+
+### INT-08 并发隔离
+
+2026-12-04，主仓 `07ad80195c8739ff362ee33a7fa028e053e58dc9` 接入 Samples `c4765361f215a4cc0ac3809d40678aea49f4f0f4`。两侧均从该提交干净导出，使用独立空包缓存和 HTTP 缓存，只从 nuget.org 还原。环境为 macOS 27.2.1 ARM64、SDK 10.0.404。两份回执列出各阶段退出码、十一个场景的逐名结果、INT-08 的完整事件序列及实载程序集的名称、版本、目标框架和 SHA-256。[固定版复跑命令](https://github.com/dusdong/aspnetboilerplate-samples/blob/c4765361f215a4cc0ac3809d40678aea49f4f0f4/InterceptionDemo/aspnet-core/validation/README.md) · [主仓接入](https://github.com/dusdong/du.aspnetboilerplate/commit/07ad80195c8739ff362ee33a7fa028e053e58dc9)
+
+| 输入 | 原版 | 公开 R5 |
+| --- | --- | --- |
+| 框架与包 | `net8.0`、ABP 9.0.0 | `net10.0`、公开 v10.5.4 |
+| 共享运行时 | 8.0.30 | 10.0.15 |
+| 解析包数、实载 Abp 版本 | 87，9.0.0.0 | 43，10.5.1.0 |
+| 还原、Release 构建、探针退出码 | 0 / 0 / 0 | 0 / 0 / 0 |
+| 构建警告、错误 | 239 / 0 | 238 / 0 |
+| 逐项回执 | [通过 11/11](int08/original.txt) | [通过 11/11](int08/r5.txt) |
+| B、A 的实测计时（毫秒） | 201.167、201.890 | 201.111、201.743 |
+
+同一 `IProbeService` 代理先启动 A、再启动 B。两个目标都已进入时，四个任务均为 `WaitingForActivation`。放行 B 的原任务并执行其后置动作后，调用方读回 `82`，此刻 A 的原任务与代理任务仍为 `WaitingForActivation`。随后放行 A，读回 `41`。两侧均按各自标记核对一次目标进入、动作开始、动作结束、计时及调用方完成。R5 的九个 Du 包已对照公开签后包和所选程序集，运行日志中的实载 DLL 摘要与 Release 输出一致。[签后核对材料](../maintenance/r5-webhook-public-evidence/README.md)
+
+在隔离的 R5 副本中，删除 INT-08 调度后虽有十例通过，仍报告 `coverage missing INT-08-overlapping-generic-calls`。重复调度后十二次调用通过，报告同一标识 `duplicate count=2`。交换目标返回值后，B 的断言报告“预期返回 82，实得 41”，共通过十例、失败一例。三次探针均退出 `1`。完整还原、构建和反例原件位于验收机 `.git/r5-sample-interception/int08/`。
+
 ## DB-07 共享 Default 库角色租户隔离实测
 
 ### 公开包、源码和数据库输入

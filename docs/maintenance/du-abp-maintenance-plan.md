@@ -342,6 +342,12 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 
 #### 下一轮 R5 工作计划
 
+##### 双库离线 CI 与拦截器并发验收
+
+2026-12-04，双库离线工作流先随主仓 `8b12fa5` 上线并手动运行，再由 `07ad801` 接入 INT-08 的真实 gitlink 推送自动运行。两次均通过 DB-05 四例和 DB-07 三例。[两次托管回执及输入](../validation/samples.md#双库离线-ci) · [CI 归档任务](../../openspec/changes/archive/2026-12-04-add-r5-db05-db07-offline-ci/tasks.md)
+
+Samples `c4765361` 在原版 ABP 9.0.0 与公开 R5 v10.5.4 上各通过十一例。B 先返回 82 时 A 的两个任务均待完成，A 随后返回 41。漏跑、重复和返回值串用三个反例均退出 1。[INT-08 实测与复跑](../validation/samples.md#int-08-并发隔离) · [INT-08 归档任务](../../openspec/changes/archive/2026-12-04-validate-r5-interception-concurrent-calls/tasks.md)
+
 ##### DB-07 共享 Default 库角色租户隔离
 
 2026-12-04，`MultipleDbContextEfCoreDemo` 以公开 `v10.5.4` 在专用 SQL Server 通过 DB-07 的四个场景。宿主与两个租户分别创建、查询本方标记角色。A、B 各自更新并从新作用域读回，双向交叉更新均由角色管理器报告目标不可见，独立 SQL 确认三行归属和最终值。同一候选的默认 DB-05 公开回归通过。[DB-07 实测、失败原件与复跑](../validation/samples.md#db-07-共享-default-库角色租户隔离实测)
