@@ -14,7 +14,7 @@
 | 复验已交付的两个 Webhook `10.5.4` 维护样例 | [Samples 交付与复跑](validation/samples.md#r5-webhook-1054-样例采用) · [样例归档](../openspec/changes/archive/2026-12-03-adopt-r5-webhook-packages-in-samples/tasks.md) |
 | 将 SimpleTaskSystem 原版任务迁到公开 R5，从升级前备份恢复 | [交付与验收](validation/samples.md#simpletasksystem-r5-公开包采用) · [初次采用的固定复跑步骤](https://github.com/dusdong/aspnetboilerplate-samples/blob/2e7a9f6cf84373cf25002a84e83f9528448f08c7/SimpleTaskSystem/README.md#r5-公开包入口) |
 | 复跑 SimpleTaskSystem 恢复证据离线 CI 和创建后中断接续 | [四个工作包的结果](maintenance/du-abp-maintenance-plan.md#simpletasksystem-恢复证据离线-ci-与创建后中断接续) · [离线 CI 与 SQL 实测](validation/samples.md#恢复证据离线-ci-与创建后中断接续) |
-| 在普通克隆复跑当前六项双库与审计检查 | [总命令、分项命令与回执](validation/r5-db-offline.md) · [交付与验收](maintenance/du-abp-maintenance-plan.md#四份文档交付与普通克隆六项复跑) |
+| 在普通克隆复跑当前六项双库与审计检查 | [总命令、分项命令与回执](validation/r5-db-offline.md) · [交付与验收](maintenance/du-abp-maintenance-plan.md#四份文档交付与普通克隆六项复跑) · [总命令漏跑与重复替代复现](validation/r5-local-offline-suite/dispatch-coverage-review.md) · [调度修复验收](validation/r5-db-offline.md#调度修复的同提交回执) |
 | 复跑创建后中断的 21 份原件与六项离线 CI | [复跑命令、反例及托管回执](validation/samples.md#第三批创建后中断原件的离线验收) · [B、C 验收结果](maintenance/du-abp-maintenance-plan.md#simpletasksystem-第三批恢复原件与托管验收) |
 | 核对第三批恢复汇总与重放结果 | [`56ff102` 公开回执旧行为](validation/simpletasksystem-create-handoff-ci/offline-report-review.md) · [`491871b` 字段核对与托管验收](validation/samples.md#创建后中断公开回执的完整比对) · [`828c08e` 两份汇总的数值精度复现](validation/simpletasksystem-create-handoff-ci/number-precision-review.md) · [精度修复与验收](maintenance/du-abp-maintenance-plan.md#第三批恢复汇总的数值精度修复) |
 | 核对两份恢复汇总的六个等值正例 | [`a72dfd0` 隔离复核与冻结输出](validation/simpletasksystem-create-handoff-ci/equivalent-number-coverage.md) · [第六项 CI 验收](maintenance/du-abp-maintenance-plan.md#第六项-ci-的六个等值数值正例) |

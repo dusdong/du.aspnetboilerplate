@@ -1,0 +1,23 @@
+mutant
+test_all_eight_calls_run_once (test_r5_offline_suite_dispatch.OfflineSuiteDispatchTests.test_all_eight_calls_run_once) ... ok
+test_missing_equivalent_call_fails (test_r5_offline_suite_dispatch.OfflineSuiteDispatchTests.test_missing_equivalent_call_fails) ... FAIL
+test_same_label_repeated_handoff_fails (test_r5_offline_suite_dispatch.OfflineSuiteDispatchTests.test_same_label_repeated_handoff_fails) ... FAIL
+Maintenance Python CONF-01 discovered=49 executed=49 failures=0 errors=0 skipped=0 load_errors=0 status=通过 exit_status=0
+Maintenance Python FULL discovered=418 executed=418 failures=2 errors=0 skipped=0 load_errors=0 status=执行失败 exit_status=1
+Maintenance Python TOTAL exit_status=1
+
+restored
+test_all_eight_calls_run_once (test_r5_offline_suite_dispatch.OfflineSuiteDispatchTests.test_all_eight_calls_run_once) ... ok
+test_missing_equivalent_call_fails (test_r5_offline_suite_dispatch.OfflineSuiteDispatchTests.test_missing_equivalent_call_fails) ... ok
+test_same_label_repeated_handoff_fails (test_r5_offline_suite_dispatch.OfflineSuiteDispatchTests.test_same_label_repeated_handoff_fails) ... ok
+Maintenance Python CONF-01 discovered=49 executed=49 failures=0 errors=0 skipped=0 load_errors=0 status=通过 exit_status=0
+Maintenance Python FULL discovered=418 executed=418 failures=0 errors=0 skipped=0 load_errors=0 status=通过 exit_status=0
+Maintenance Python TOTAL exit_status=0
+
+maint https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47317605044/job/144988526224
+test_all_eight_calls_run_once (test_r5_offline_suite_dispatch.OfflineSuiteDispatchTests.test_all_eight_calls_run_once) ... ok
+test_missing_equivalent_call_fails (test_r5_offline_suite_dispatch.OfflineSuiteDispatchTests.test_missing_equivalent_call_fails) ... ok
+test_same_label_repeated_handoff_fails (test_r5_offline_suite_dispatch.OfflineSuiteDispatchTests.test_same_label_repeated_handoff_fails) ... ok
+Maintenance Python CONF-01 discovered=49 executed=49 failures=0 errors=0 skipped=0 load_errors=0 status=通过 exit_status=0
+Maintenance Python FULL discovered=418 executed=418 failures=0 errors=0 skipped=0 load_errors=0 status=通过 exit_status=0
+Maintenance Python TOTAL exit_status=0

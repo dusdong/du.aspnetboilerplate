@@ -1,0 +1,352 @@
+{
+  "main": "c93f3482b5b4dce12e1ad1720710cd44c1340be1",
+  "samplesGitlink": "ca9eb2e994be69e8c059b85204e5412cf28227be",
+  "samplesHead": "ca9eb2e994be69e8c059b85204e5412cf28227be",
+  "jobs": {
+    "push": "https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47317605023/job/144988526018",
+    "manual": "https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47317604378/job/144988530598",
+    "maint": "https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47317605044/job/144988526224"
+  },
+  "dispatch": [
+    {
+      "mode": "normal",
+      "code": 0,
+      "groups": {
+        "十九例": "success",
+        "双租户原件重放": "success",
+        "SimpleTaskSystem 查询七例": "success",
+        "恢复文件": "success",
+        "恢复业务": "success",
+        "创建后接续": "success"
+      },
+      "launches": [
+        {
+          "cwd": "aspnetboilerplate-samples/MultipleDbContextEfCoreDemo",
+          "args": [
+            "-B",
+            "../../eng/r5_db_offline.py"
+          ]
+        },
+        {
+          "cwd": ".",
+          "args": [
+            "-B",
+            "eng/replay_r5_tenant_audit.py"
+          ]
+        },
+        {
+          "cwd": ".",
+          "args": [
+            "-E",
+            "-S",
+            "-B",
+            "aspnetboilerplate-samples/SimpleTaskSystem/validation/check_query_receipts.py",
+            "docs/validation/simpletasksystem-upgraded-audit"
+          ]
+        },
+        {
+          "cwd": ".",
+          "args": [
+            "-E",
+            "-S",
+            "-B",
+            "eng/replay_r5_restore.py",
+            "files"
+          ]
+        },
+        {
+          "cwd": ".",
+          "args": [
+            "-E",
+            "-S",
+            "-B",
+            "eng/replay_r5_restore.py",
+            "business"
+          ]
+        },
+        {
+          "cwd": ".",
+          "args": [
+            "-E",
+            "-S",
+            "-B",
+            "eng/replay_r5_restore.py",
+            "handoff"
+          ]
+        },
+        {
+          "cwd": ".",
+          "args": [
+            "-E",
+            "-S",
+            "-B",
+            "eng/check_r5_restore_equivalent_numbers.py"
+          ]
+        },
+        {
+          "cwd": ".",
+          "args": [
+            "-E",
+            "-S",
+            "-B",
+            "eng/check_r5_restore_counterexamples.py"
+          ]
+        }
+      ],
+      "handoff": 1,
+      "equivalent": 1,
+      "coverage": [
+        "调度核对 十九例 / 十九例 cwd=aspnetboilerplate-samples/MultipleDbContextEfCoreDemo python -B ../../eng/r5_db_offline.py 期望 1 次，实际 1 次",
+        "调度核对 双租户原件重放 / 双租户原件重放 cwd=. python -B eng/replay_r5_tenant_audit.py 期望 1 次，实际 1 次",
+        "调度核对 SimpleTaskSystem 查询七例 / 查询七例 cwd=. python -E -S -B aspnetboilerplate-samples/SimpleTaskSystem/validation/check_query_receipts.py docs/validation/simpletasksystem-upgraded-audit 期望 1 次，实际 1 次",
+        "调度核对 恢复文件 / 恢复文件 cwd=. python -E -S -B eng/replay_r5_restore.py files 期望 1 次，实际 1 次",
+        "调度核对 恢复业务 / 恢复业务 cwd=. python -E -S -B eng/replay_r5_restore.py business 期望 1 次，实际 1 次",
+        "调度核对 创建后接续 / 第三批重放 cwd=. python -E -S -B eng/replay_r5_restore.py handoff 期望 1 次，实际 1 次",
+        "调度核对 创建后接续 / 等值正例 cwd=. python -E -S -B eng/check_r5_restore_equivalent_numbers.py 期望 1 次，实际 1 次",
+        "调度核对 创建后接续 / 恢复反例 cwd=. python -E -S -B eng/check_r5_restore_counterexamples.py 期望 1 次，实际 1 次"
+      ]
+    },
+    {
+      "mode": "missing",
+      "code": 1,
+      "groups": {
+        "十九例": "success",
+        "双租户原件重放": "success",
+        "SimpleTaskSystem 查询七例": "success",
+        "恢复文件": "success",
+        "恢复业务": "success",
+        "创建后接续": "failure"
+      },
+      "launches": [
+        {
+          "cwd": "aspnetboilerplate-samples/MultipleDbContextEfCoreDemo",
+          "args": [
+            "-B",
+            "../../eng/r5_db_offline.py"
+          ]
+        },
+        {
+          "cwd": ".",
+          "args": [
+            "-B",
+            "eng/replay_r5_tenant_audit.py"
+          ]
+        },
+        {
+          "cwd": ".",
+          "args": [
+            "-E",
+            "-S",
+            "-B",
+            "aspnetboilerplate-samples/SimpleTaskSystem/validation/check_query_receipts.py",
+            "docs/validation/simpletasksystem-upgraded-audit"
+          ]
+        },
+        {
+          "cwd": ".",
+          "args": [
+            "-E",
+            "-S",
+            "-B",
+            "eng/replay_r5_restore.py",
+            "files"
+          ]
+        },
+        {
+          "cwd": ".",
+          "args": [
+            "-E",
+            "-S",
+            "-B",
+            "eng/replay_r5_restore.py",
+            "business"
+          ]
+        },
+        {
+          "cwd": ".",
+          "args": [
+            "-E",
+            "-S",
+            "-B",
+            "eng/replay_r5_restore.py",
+            "handoff"
+          ]
+        },
+        {
+          "cwd": ".",
+          "args": [
+            "-E",
+            "-S",
+            "-B",
+            "eng/check_r5_restore_counterexamples.py"
+          ]
+        }
+      ],
+      "handoff": 1,
+      "equivalent": 0,
+      "coverage": [
+        "调度核对 十九例 / 十九例 cwd=aspnetboilerplate-samples/MultipleDbContextEfCoreDemo python -B ../../eng/r5_db_offline.py 期望 1 次，实际 1 次",
+        "调度核对 双租户原件重放 / 双租户原件重放 cwd=. python -B eng/replay_r5_tenant_audit.py 期望 1 次，实际 1 次",
+        "调度核对 SimpleTaskSystem 查询七例 / 查询七例 cwd=. python -E -S -B aspnetboilerplate-samples/SimpleTaskSystem/validation/check_query_receipts.py docs/validation/simpletasksystem-upgraded-audit 期望 1 次，实际 1 次",
+        "调度核对 恢复文件 / 恢复文件 cwd=. python -E -S -B eng/replay_r5_restore.py files 期望 1 次，实际 1 次",
+        "调度核对 恢复业务 / 恢复业务 cwd=. python -E -S -B eng/replay_r5_restore.py business 期望 1 次，实际 1 次",
+        "调度核对 创建后接续 / 第三批重放 cwd=. python -E -S -B eng/replay_r5_restore.py handoff 期望 1 次，实际 1 次",
+        "调度核对 缺失 创建后接续 / 等值正例 cwd=. python -E -S -B eng/check_r5_restore_equivalent_numbers.py 期望 1 次，实际 0 次",
+        "调度核对 创建后接续 / 恢复反例 cwd=. python -E -S -B eng/check_r5_restore_counterexamples.py 期望 1 次，实际 1 次"
+      ]
+    },
+    {
+      "mode": "repeat",
+      "code": 1,
+      "groups": {
+        "十九例": "success",
+        "双租户原件重放": "success",
+        "SimpleTaskSystem 查询七例": "success",
+        "恢复文件": "success",
+        "恢复业务": "success",
+        "创建后接续": "failure"
+      },
+      "launches": [
+        {
+          "cwd": "aspnetboilerplate-samples/MultipleDbContextEfCoreDemo",
+          "args": [
+            "-B",
+            "../../eng/r5_db_offline.py"
+          ]
+        },
+        {
+          "cwd": ".",
+          "args": [
+            "-B",
+            "eng/replay_r5_tenant_audit.py"
+          ]
+        },
+        {
+          "cwd": ".",
+          "args": [
+            "-E",
+            "-S",
+            "-B",
+            "aspnetboilerplate-samples/SimpleTaskSystem/validation/check_query_receipts.py",
+            "docs/validation/simpletasksystem-upgraded-audit"
+          ]
+        },
+        {
+          "cwd": ".",
+          "args": [
+            "-E",
+            "-S",
+            "-B",
+            "eng/replay_r5_restore.py",
+            "files"
+          ]
+        },
+        {
+          "cwd": ".",
+          "args": [
+            "-E",
+            "-S",
+            "-B",
+            "eng/replay_r5_restore.py",
+            "business"
+          ]
+        },
+        {
+          "cwd": ".",
+          "args": [
+            "-E",
+            "-S",
+            "-B",
+            "eng/replay_r5_restore.py",
+            "handoff"
+          ]
+        },
+        {
+          "cwd": ".",
+          "args": [
+            "-E",
+            "-S",
+            "-B",
+            "eng/replay_r5_restore.py",
+            "handoff"
+          ]
+        },
+        {
+          "cwd": ".",
+          "args": [
+            "-E",
+            "-S",
+            "-B",
+            "eng/check_r5_restore_counterexamples.py"
+          ]
+        }
+      ],
+      "handoff": 2,
+      "equivalent": 0,
+      "coverage": [
+        "调度核对 十九例 / 十九例 cwd=aspnetboilerplate-samples/MultipleDbContextEfCoreDemo python -B ../../eng/r5_db_offline.py 期望 1 次，实际 1 次",
+        "调度核对 双租户原件重放 / 双租户原件重放 cwd=. python -B eng/replay_r5_tenant_audit.py 期望 1 次，实际 1 次",
+        "调度核对 SimpleTaskSystem 查询七例 / 查询七例 cwd=. python -E -S -B aspnetboilerplate-samples/SimpleTaskSystem/validation/check_query_receipts.py docs/validation/simpletasksystem-upgraded-audit 期望 1 次，实际 1 次",
+        "调度核对 恢复文件 / 恢复文件 cwd=. python -E -S -B eng/replay_r5_restore.py files 期望 1 次，实际 1 次",
+        "调度核对 恢复业务 / 恢复业务 cwd=. python -E -S -B eng/replay_r5_restore.py business 期望 1 次，实际 1 次",
+        "调度核对 重复 创建后接续 / 第三批重放 cwd=. python -E -S -B eng/replay_r5_restore.py handoff 期望 1 次，实际 2 次",
+        "调度核对 缺失 创建后接续 / 等值正例 cwd=. python -E -S -B eng/check_r5_restore_equivalent_numbers.py 期望 1 次，实际 0 次",
+        "调度核对 创建后接续 / 恢复反例 cwd=. python -E -S -B eng/check_r5_restore_counterexamples.py 期望 1 次，实际 1 次"
+      ]
+    }
+  ],
+  "otherFailures": [
+    {
+      "input": "empty",
+      "starts": 0,
+      "code": 1,
+      "groups": {
+        "十九例": "skipped",
+        "双租户原件重放": "skipped",
+        "SimpleTaskSystem 查询七例": "skipped",
+        "恢复文件": "skipped",
+        "恢复业务": "skipped",
+        "创建后接续": "skipped"
+      }
+    },
+    {
+      "input": "mismatch",
+      "starts": 0,
+      "code": 1,
+      "groups": {
+        "十九例": "skipped",
+        "双租户原件重放": "skipped",
+        "SimpleTaskSystem 查询七例": "skipped",
+        "恢复文件": "skipped",
+        "恢复业务": "skipped",
+        "创建后接续": "skipped"
+      }
+    },
+    {
+      "input": "query",
+      "starts": 8,
+      "code": 1,
+      "groups": {
+        "十九例": "success",
+        "双租户原件重放": "success",
+        "SimpleTaskSystem 查询七例": "failure",
+        "恢复文件": "success",
+        "恢复业务": "success",
+        "创建后接续": "success"
+      }
+    },
+    {
+      "input": "decimal",
+      "starts": 8,
+      "code": 1,
+      "groups": {
+        "十九例": "success",
+        "双租户原件重放": "success",
+        "SimpleTaskSystem 查询七例": "success",
+        "恢复文件": "success",
+        "恢复业务": "success",
+        "创建后接续": "failure"
+      }
+    }
+  ]
+}

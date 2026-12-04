@@ -342,6 +342,18 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 
 #### 下一轮 R5 工作计划
 
+##### 本地总命令的漏跑与重复替代
+
+从归档主仓 `b8eb9dc`、Samples `ca9eb2e9` 接续。该版本按原始调度执行八条业务命令，六项全部通过。在隔离进程只移除等值正例，或保留标签再执行一次 `handoff`，第六项和整轮仍报告成功。B 和 C 共用一份 OpenSpec，先修正本地判定，再验证维护 CI 能检出判定退化。[三轮复现](../validation/r5-local-offline-suite/dispatch-coverage-review.md) · [OpenSpec 提案](../../openspec/changes/archive/2026-12-04-fix-r5-offline-suite-dispatch-coverage/proposal.md)
+
+| 工作包 | 进度 | 交付与验收 |
+| --- | --- | --- |
+| A · 两段历史文档 | 已交付 `d2c31d6`、`8a4d63d` | 两侧首次构建告警各有 CS1591 234 条、CS1570 4 条，原版另有 CS0618 1 条。逐项读回 13,392 个缓存保留副本，长度和摘要均与恢复清单及删除日志吻合，实际写回仍待需要时执行。[告警](../validation/samples.md#int-08-并发隔离) · [恢复来源](../validation/samples.md#simpletasksystem-公开指南独立复跑) |
+| B · 八个入口的实际调用 | 2/2 | `c93f348` 的正常调度八个入口各一次。漏跑与重复替代分别启动七次、八次，均检出等值正例缺失，后者另检出 `handoff` 执行两次。两轮前五项通过，第六项失败，整轮退出 1。[复跑与诊断](../validation/r5-db-offline.md#核对八个实际调用) |
+| C · 维护回归与同提交验收 | 2/2，已归档 | `c93f348 / ca9eb2e9` 的普通克隆、真实推送及手动作业均通过六项。维护 CI 实际执行新增三例，全套 418/418，CONF-01 为 49/49。隔离撤掉判定后全套两例失败、退出 1。[三处摘要与维护回执](../validation/r5-db-offline.md#调度修复的同提交回执) · [维护 CI](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47317605044/job/144988526224) · [归档任务](../../openspec/changes/archive/2026-12-04-fix-r5-offline-suite-dispatch-coverage/tasks.md) |
+
+R5 公告与反馈、AUTH-02 和跨实例恢复 D 仍按各自条件启动。冻结 ERROR-01 保留原组合的历史记录。[启动条件与验收动作](#四份文档交付与普通克隆六项复跑)
+
 ##### 四份文档交付与普通克隆六项复跑
 
 2026-12-04 从归档提交 `9b7ef36`、Samples `ca9eb2e9` 接续。四份文档的历史段落先随 `12975bb` 交付。普通克隆的六项总命令随后在 `a23b2dd` 取得同提交的本地、推送与手动回执。[上批归档](../../openspec/changes/archive/2026-12-04-verify-r5-create-handoff-equivalent-numbers-in-ci/tasks.md) · [本次回执和复跑命令](../validation/r5-db-offline.md#同一提交的三份回执)
