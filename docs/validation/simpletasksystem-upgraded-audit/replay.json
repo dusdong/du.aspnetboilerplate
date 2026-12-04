@@ -1,0 +1,37 @@
+{
+  "normalExit": 0,
+  "normalReport": [
+    {
+      "marker": "auditf325099c52de-4096",
+      "taskId": 3,
+      "auditId": 3,
+      "ServiceName": "SimpleTaskSystem.Tasks.TaskAppService",
+      "MethodName": "CreateTask",
+      "TenantId": null,
+      "UserId": 1,
+      "inputUnits": 4096,
+      "storedUnits": 4096,
+      "dataLength": 8192,
+      "descriptionUnits": 4049,
+      "chineseOffsetUnits": 47,
+      "storage": "全文"
+    },
+    {
+      "marker": "auditf325099c52de-4097",
+      "taskId": 4,
+      "auditId": 4,
+      "ServiceName": "SimpleTaskSystem.Tasks.TaskAppService",
+      "MethodName": "CreateTask",
+      "TenantId": null,
+      "UserId": 1,
+      "inputUnits": 4097,
+      "storedUnits": 4096,
+      "dataLength": 8192,
+      "descriptionUnits": 4050,
+      "chineseOffsetUnits": 47,
+      "storage": "前 4093 单元加 ..."
+    }
+  ],
+  "wrongTextExit": 1,
+  "diagnostic": "auditf325099c52de-4097 审计全文差异"
+}

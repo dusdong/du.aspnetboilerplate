@@ -1,0 +1,22 @@
+[
+  {
+    "Id": 1,
+    "BrowserInfo": "Python-urllib/3.14",
+    "ClientIpAddress": "127.0.0.1",
+    "ClientName": null,
+    "CustomData": null,
+    "Exception": null,
+    "ExecutionDuration": 20,
+    "ExecutionTime": "2026-12-04T13:31:28.2712960",
+    "ImpersonatorTenantId": null,
+    "ImpersonatorUserId": null,
+    "MethodName": "CreateTask",
+    "Parameters": "{\"input\":{\"description\":\"auditf325099c52de-short\",\"assignedUserId\":1}}",
+    "ServiceName": "SimpleTaskSystem.Tasks.TaskAppService",
+    "TenantId": null,
+    "UserId": 1,
+    "ReturnValue": null,
+    "ExceptionMessage": null,
+    "bytes": 140
+  }
+]

@@ -1,0 +1,13 @@
+{
+  "mainBaseline": "f62ef2dcc8b3d0dd9cfd6e9285cb3d6232005fad",
+  "samplesBaseline": "b7f64e3f33f0a050574411d469ca93c08cc00e3e",
+  "samplesTested": "99a2f5d0d2e158c1fcec226736dee4a975181e89",
+  "cleanClone": true,
+  "hostOS": "macOS 27.2.1",
+  "architecture": "arm64",
+  "sdk": "10.0.404",
+  "build": "Release",
+  "buildExit": 0,
+  "runExit": 0,
+  "packages": "复用已从 nuget.org 还原的包缓存，本次重新构建并核对来源、闭包内 ABP 包摘要及入口 DLL。"
+}

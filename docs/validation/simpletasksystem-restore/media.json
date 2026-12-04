@@ -1,0 +1,14 @@
+{
+  "backupSet": {
+    "backup_set_uuid": "B713EFCD-3A42-4DEC-B39D-6322674F04C6",
+    "database_name": "STS_restorec357a222bf77",
+    "is_copy_only": true,
+    "has_backup_checksums": true,
+    "first_lsn": 42000000356800001,
+    "last_lsn": 42000000359200001,
+    "backup_start_date": "2026-12-04T05:31:29",
+    "backup_finish_date": "2026-12-04T05:31:29"
+  },
+  "sha256": "a06b068a2a5b112174eac4703d571ba0a0f98722aa03e5213a9b4a983f2ff1bc",
+  "verifyOnly": "The backup set on file 1 is valid."
+}
