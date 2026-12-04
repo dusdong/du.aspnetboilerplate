@@ -1,0 +1,10 @@
+checkout_sha=a23b2dd070d4dee4817b71712eb09c445f2d12d7
+samples_gitlink=ca9eb2e994be69e8c059b85204e5412cf28227be
+输入核对失败，Samples 未初始化，需要独立检出 ca9eb2e994be69e8c059b85204e5412cf28227be
+十九例步骤=skipped（未执行）
+双租户原件重放步骤=skipped（未执行）
+SimpleTaskSystem 查询七例步骤=skipped（未执行）
+恢复文件步骤=skipped（未执行）
+恢复业务步骤=skipped（未执行）
+创建后接续步骤=skipped（未执行）
+总命令 exit=1

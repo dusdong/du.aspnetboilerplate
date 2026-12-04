@@ -1,0 +1,131 @@
+{
+  "main": "a23b2dd070d4dee4817b71712eb09c445f2d12d7",
+  "gitlink": "ca9eb2e994be69e8c059b85204e5412cf28227be",
+  "samplesHead": "ca9eb2e994be69e8c059b85204e5412cf28227be",
+  "runs": {
+    "normal": {
+      "totalExit": 0,
+      "groupStatus": {
+        "十九例": "success",
+        "双租户原件重放": "success",
+        "SimpleTaskSystem 查询七例": "success",
+        "恢复文件": "success",
+        "恢复业务": "success",
+        "创建后接续": "success"
+      },
+      "childExits": {
+        "十九例": "0",
+        "双租户原件重放": "0",
+        "查询七例": "0",
+        "恢复文件": "0",
+        "恢复业务": "0",
+        "第三批重放": "0",
+        "等值正例": "0",
+        "恢复反例": "0"
+      },
+      "businessStarts": 8,
+      "commands": [
+        "-B ../../eng/r5_db_offline.py",
+        "-B eng/replay_r5_tenant_audit.py",
+        "-E -S -B aspnetboilerplate-samples/SimpleTaskSystem/validation/check_query_receipts.py docs/validation/simpletasksystem-upgraded-audit",
+        "-E -S -B eng/replay_r5_restore.py files",
+        "-E -S -B eng/replay_r5_restore.py business",
+        "-E -S -B eng/replay_r5_restore.py handoff",
+        "-E -S -B eng/check_r5_restore_equivalent_numbers.py",
+        "-E -S -B eng/check_r5_restore_counterexamples.py"
+      ]
+    },
+    "empty": {
+      "totalExit": 1,
+      "groupStatus": {
+        "十九例": "skipped",
+        "双租户原件重放": "skipped",
+        "SimpleTaskSystem 查询七例": "skipped",
+        "恢复文件": "skipped",
+        "恢复业务": "skipped",
+        "创建后接续": "skipped"
+      },
+      "childExits": {},
+      "businessStarts": 0,
+      "commands": []
+    },
+    "mismatch": {
+      "totalExit": 1,
+      "groupStatus": {
+        "十九例": "skipped",
+        "双租户原件重放": "skipped",
+        "SimpleTaskSystem 查询七例": "skipped",
+        "恢复文件": "skipped",
+        "恢复业务": "skipped",
+        "创建后接续": "skipped"
+      },
+      "childExits": {},
+      "businessStarts": 0,
+      "commands": []
+    },
+    "query": {
+      "totalExit": 1,
+      "groupStatus": {
+        "十九例": "success",
+        "双租户原件重放": "success",
+        "SimpleTaskSystem 查询七例": "failure",
+        "恢复文件": "success",
+        "恢复业务": "success",
+        "创建后接续": "success"
+      },
+      "childExits": {
+        "十九例": "0",
+        "双租户原件重放": "0",
+        "查询七例": "1",
+        "恢复文件": "0",
+        "恢复业务": "0",
+        "第三批重放": "0",
+        "等值正例": "0",
+        "恢复反例": "0"
+      },
+      "businessStarts": 8,
+      "commands": [
+        "-B ../../eng/r5_db_offline.py",
+        "-B eng/replay_r5_tenant_audit.py",
+        "-E -S -B aspnetboilerplate-samples/SimpleTaskSystem/validation/check_query_receipts.py docs/validation/simpletasksystem-upgraded-audit",
+        "-E -S -B eng/replay_r5_restore.py files",
+        "-E -S -B eng/replay_r5_restore.py business",
+        "-E -S -B eng/replay_r5_restore.py handoff",
+        "-E -S -B eng/check_r5_restore_equivalent_numbers.py",
+        "-E -S -B eng/check_r5_restore_counterexamples.py"
+      ]
+    },
+    "decimal": {
+      "totalExit": 1,
+      "groupStatus": {
+        "十九例": "success",
+        "双租户原件重放": "success",
+        "SimpleTaskSystem 查询七例": "success",
+        "恢复文件": "success",
+        "恢复业务": "success",
+        "创建后接续": "failure"
+      },
+      "childExits": {
+        "十九例": "0",
+        "双租户原件重放": "0",
+        "查询七例": "0",
+        "恢复文件": "0",
+        "恢复业务": "0",
+        "第三批重放": "0",
+        "等值正例": "1",
+        "恢复反例": "0"
+      },
+      "businessStarts": 8,
+      "commands": [
+        "-B ../../eng/r5_db_offline.py",
+        "-B eng/replay_r5_tenant_audit.py",
+        "-E -S -B aspnetboilerplate-samples/SimpleTaskSystem/validation/check_query_receipts.py docs/validation/simpletasksystem-upgraded-audit",
+        "-E -S -B eng/replay_r5_restore.py files",
+        "-E -S -B eng/replay_r5_restore.py business",
+        "-E -S -B eng/replay_r5_restore.py handoff",
+        "-E -S -B eng/check_r5_restore_equivalent_numbers.py",
+        "-E -S -B eng/check_r5_restore_counterexamples.py"
+      ]
+    }
+  }
+}

@@ -1,0 +1,520 @@
+checkout_sha=a23b2dd070d4dee4817b71712eb09c445f2d12d7
+samples_gitlink=ca9eb2e994be69e8c059b85204e5412cf28227be
+samples_sha=ca9eb2e994be69e8c059b85204e5412cf28227be
+十九例步骤=success
+DB-05 $ python3 -B aspnet-core/validation/test_db05_verifier.py -v
+test_course_rollback_observation_in_wrong_database_is_rejected (__main__.Db05VerifierTests.test_course_rollback_observation_in_wrong_database_is_rejected) ... ok
+test_duplicate_course_rollback_observation_is_rejected (__main__.Db05VerifierTests.test_duplicate_course_rollback_observation_is_rejected) ... ok
+test_missing_course_rollback_observation_is_rejected (__main__.Db05VerifierTests.test_missing_course_rollback_observation_is_rejected) ... ok
+test_valid_receipt_returns_four_commit_and_rollback_scenarios (__main__.Db05VerifierTests.test_valid_receipt_returns_four_commit_and_rollback_scenarios) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.000s
+
+OK
+DB-05 exit=0 result=PASS
+DB-07 $ python3 -B aspnet-core/validation/test_db07_verifier.py -v
+test_complete_receipt_preserves_role_isolation_results (__main__.Db07VerifierTests.test_complete_receipt_preserves_role_isolation_results) ... ok
+test_missing_tenant_b_list_is_rejected (__main__.Db07VerifierTests.test_missing_tenant_b_list_is_rejected) ... ok
+test_missing_tenant_b_role_in_final_sql_is_rejected (__main__.Db07VerifierTests.test_missing_tenant_b_role_in_final_sql_is_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.001s
+
+OK
+DB-07 exit=0 result=PASS
+AUDIT-PARAMETERS $ python3 -B aspnet-core/validation/test_audit_parameters.py -v
+test_complete_receipt (__main__.AuditParameterTests.test_complete_receipt) ... ok
+test_missing_sql_row (__main__.AuditParameterTests.test_missing_sql_row) ... ok
+test_wrong_truncation_with_same_length (__main__.AuditParameterTests.test_wrong_truncation_with_same_length) ... ok
+test_wrong_user_with_correct_parameters (__main__.AuditParameterTests.test_wrong_user_with_correct_parameters) ... ok
+test_chinese_sql_receipt (__main__.ChineseAuditParameterTests.test_chinese_sql_receipt) ... ok
+test_chinese_wrong_prefix_same_length (__main__.ChineseAuditParameterTests.test_chinese_wrong_prefix_same_length) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.074s
+
+OK
+AUDIT-PARAMETERS exit=0 result=PASS
+AUDIT-ROLLBACK $ python3 -B aspnet-core/validation/test_audit_rollback.py -v
+test_commit_read_after_return (__main__.AuditRollbackTests.test_commit_read_after_return) ... ok
+test_commit_with_exception (__main__.AuditRollbackTests.test_commit_with_exception) ... ok
+test_complete_receipt (__main__.AuditRollbackTests.test_complete_receipt) ... ok
+test_missing_failure_audit (__main__.AuditRollbackTests.test_missing_failure_audit) ... ok
+test_rollback_read_after_exception (__main__.AuditRollbackTests.test_rollback_read_after_exception) ... ok
+test_rollback_with_return (__main__.AuditRollbackTests.test_rollback_with_return) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.000s
+
+OK
+AUDIT-ROLLBACK exit=0 result=PASS
+总入口 exit=0
+双租户原件重放步骤=success
+sha256=431e7de9a2d0dc76025580c6dd00c187a91bc767d04f58796c68812145680665 file=tenant-audit-prepare.log
+sha256=3cc1e6e656bf2cdfc975a58d360a19323accf72976d299e2dafb7f0ba39cd3ea file=tenant-audit-probe-a-commit.log
+sha256=306012cd9421c5c479e60ba0d49c0bd4c07a51b59820da729f0a54ab02b0590a file=tenant-audit-probe-a-rollback.log
+sha256=e1440bbad5d91dfdd7e09e1638b76d9b072c5efdff5511157aa846a73700f53d file=tenant-audit-probe-b-commit.log
+sha256=10016ad570188cd56772d8cb2edf6124bb2a2bf2be0d17d51d095043c601c682 file=tenant-audit-probe-b-rollback.log
+sha256=3430cbaf28f27851d1f61209fff94e878574f26c0dd5b06a73cb39373fe395c8 file=tenant-audit-sql-a-commit.log
+sha256=00a29ad7f450dbcc9268ed012c314e2655707049c7453f25475087e3c7240a35 file=tenant-audit-sql-a-rollback.log
+sha256=aa163dbbba4feee2beca614a1d7c9d120e83d70102babb4a56e4409ff8425d6f file=tenant-audit-sql-b-commit.log
+sha256=0eae3a5927d34362c41fdc5e1da7d5c0c9bb74b65235030252d0fe73592878b4 file=tenant-audit-sql-b-rollback.log
+sha256=c0fb32114f2395392ca91e334ce33f257fbc5f5788d8a38794a27b4d42792de8 file=tenant-audit-sql-before.log
+sha256=ad9db5bbcc7daec541d05b13c192018fbb4d53583306445cc2f7d7ba106385cb file=tenant-audit-wrong-owner-check.log
+sha256=b12836a6a6793f3999a554db6580e93aed56560e80c631deef8b0731313d0019 file=tenant-audit-wrong-owner.log
+sha256=31ba0bbc9692c5ba2b79ef1e4a4be436a33bedff4bbba654824dbbe900dbbc74 file=tenant-audit.sql
+原件校验 result=PASS files=13
+历史取证 Samples=6ff76c3adacc540422975272c7f9ee4095fdcf66
+期望 Samples gitlink=ca9eb2e994be69e8c059b85204e5412cf28227be
+重放核验器 Samples=ca9eb2e994be69e8c059b85204e5412cf28227be
+版本核对 result=PASS
+正常核验 exit=0
+a-commit marker=r5-target-20261204T033446Z_5b1a7c-a-commit tenant=1 user=2 personRows=1 auditId=2
+b-commit marker=r5-target-20261204T033446Z_5b1a7c-b-commit tenant=2 user=3 personRows=1 auditId=3
+a-rollback marker=r5-target-20261204T033446Z_5b1a7c-a-rollback tenant=1 user=2 personRows=0 auditId=4
+b-rollback marker=r5-target-20261204T033446Z_5b1a7c-b-rollback tenant=2 user=3 personRows=0 auditId=5
+正常重放 result=PASS calls=4
+错归属核验 exit=1
+r5-target-20261204T033446Z_5b1a7c-b-rollback 审计身份不符：期望租户 2、用户 3，实际租户 1、用户 2。
+错归属重放 result=PASS
+SimpleTaskSystem 查询七例步骤=failure
+http.json SHA-256 不符
+恢复文件步骤=success
+{
+  "simpletasksystem-interrupted-restore": {
+    "files": 17,
+    "manifestSha256": "58055f5c9a6f4cfe3165d299943f6a06a6d458532358de2b266d4aa2d3e168de",
+    "plans": [
+      {
+        "plan": "plan-before",
+        "pending": 2,
+        "bytes": 1658,
+        "matchesBytes": true
+      },
+      {
+        "plan": "plan-resumed",
+        "pending": 1,
+        "bytes": 1857,
+        "matchesBytes": true
+      },
+      {
+        "plan": "plan-after",
+        "pending": 0,
+        "bytes": 2231,
+        "matchesBytes": true
+      }
+    ],
+    "rejected": [
+      {
+        "case": "恢复库空清单",
+        "input": "after.json",
+        "exit": 1,
+        "diagnostic": "恢复库 files 缺少文件清单（ROWS、LOG）",
+        "stdoutBytes": 0
+      },
+      {
+        "case": "恢复库缺日志",
+        "input": "after.json",
+        "exit": 1,
+        "diagnostic": "恢复库 逻辑文件名不符，缺少 ['STS_restore353d405f5073_log (LOG)']，多出 []",
+        "stdoutBytes": 0
+      },
+      {
+        "case": "升级库缺数据",
+        "input": "source-final.json",
+        "exit": 1,
+        "diagnostic": "升级库 逻辑文件名不符，缺少 ['STS_restore353d405f5073 (ROWS)']，多出 []",
+        "stdoutBytes": 0
+      },
+      {
+        "case": "备份缺数据",
+        "input": "backup.json",
+        "exit": 1,
+        "diagnostic": "备份快照缺少 ROWS 文件",
+        "stdoutBytes": 0
+      },
+      {
+        "case": "备份缺日志",
+        "input": "backup.json",
+        "exit": 1,
+        "diagnostic": "备份快照缺少 LOG 文件",
+        "stdoutBytes": 0
+      },
+      {
+        "case": "逻辑名不同",
+        "input": "after.json",
+        "exit": 1,
+        "diagnostic": "恢复库 逻辑文件名不符，缺少 ['STS_restore353d405f5073 (ROWS)']，多出 ['STS_restore353d405f5073_other']",
+        "stdoutBytes": 0
+      },
+      {
+        "case": "文件类型不同",
+        "input": "after.json",
+        "exit": 1,
+        "diagnostic": "恢复库 STS_restore353d405f5073 类型不符，期望 ROWS，实际 LOG",
+        "stdoutBytes": 0
+      },
+      {
+        "case": "物理路径缺失",
+        "input": "after.json",
+        "exit": 1,
+        "diagnostic": "恢复库 STS_restore353d405f5073 缺少非空物理路径",
+        "stdoutBytes": 0
+      },
+      {
+        "case": "物理路径为空白",
+        "input": "after.json",
+        "exit": 1,
+        "diagnostic": "恢复库 STS_restore353d405f5073 缺少非空物理路径",
+        "stdoutBytes": 0
+      },
+      {
+        "case": "跨库路径重合",
+        "input": "after.json",
+        "exit": 1,
+        "diagnostic": "升级库与恢复库物理路径重合 ['/var/opt/mssql/data/STS_restore353d405f5073.mdf']",
+        "stdoutBytes": 0
+      }
+    ]
+  },
+  "simpletasksystem-restored-task-ids/sql": {
+    "files": 18,
+    "manifestSha256": "da5a3622a8e8a954cde10b06c46e9816339531e20515a4234706491038834b63",
+    "plans": [
+      {
+        "plan": "plan-before",
+        "pending": 2,
+        "bytes": 1658,
+        "matchesBytes": true
+      },
+      {
+        "plan": "plan-resumed",
+        "pending": 1,
+        "bytes": 1857,
+        "matchesBytes": true
+      },
+      {
+        "plan": "plan-after",
+        "pending": 0,
+        "bytes": 2231,
+        "matchesBytes": true
+      }
+    ],
+    "rejected": [
+      {
+        "case": "恢复库空清单",
+        "input": "after.json",
+        "exit": 1,
+        "diagnostic": "恢复库 files 缺少文件清单（ROWS、LOG）",
+        "stdoutBytes": 0
+      },
+      {
+        "case": "恢复库缺日志",
+        "input": "after.json",
+        "exit": 1,
+        "diagnostic": "恢复库 逻辑文件名不符，缺少 ['STS_restorebfaba65d7d79_log (LOG)']，多出 []",
+        "stdoutBytes": 0
+      },
+      {
+        "case": "升级库缺数据",
+        "input": "source-final.json",
+        "exit": 1,
+        "diagnostic": "升级库 逻辑文件名不符，缺少 ['STS_restorebfaba65d7d79 (ROWS)']，多出 []",
+        "stdoutBytes": 0
+      },
+      {
+        "case": "备份缺数据",
+        "input": "backup.json",
+        "exit": 1,
+        "diagnostic": "备份快照缺少 ROWS 文件",
+        "stdoutBytes": 0
+      },
+      {
+        "case": "备份缺日志",
+        "input": "backup.json",
+        "exit": 1,
+        "diagnostic": "备份快照缺少 LOG 文件",
+        "stdoutBytes": 0
+      },
+      {
+        "case": "逻辑名不同",
+        "input": "after.json",
+        "exit": 1,
+        "diagnostic": "恢复库 逻辑文件名不符，缺少 ['STS_restorebfaba65d7d79 (ROWS)']，多出 ['STS_restorebfaba65d7d79_other']",
+        "stdoutBytes": 0
+      },
+      {
+        "case": "文件类型不同",
+        "input": "after.json",
+        "exit": 1,
+        "diagnostic": "恢复库 STS_restorebfaba65d7d79 类型不符，期望 ROWS，实际 LOG",
+        "stdoutBytes": 0
+      },
+      {
+        "case": "物理路径缺失",
+        "input": "after.json",
+        "exit": 1,
+        "diagnostic": "恢复库 STS_restorebfaba65d7d79 缺少非空物理路径",
+        "stdoutBytes": 0
+      },
+      {
+        "case": "物理路径为空白",
+        "input": "after.json",
+        "exit": 1,
+        "diagnostic": "恢复库 STS_restorebfaba65d7d79 缺少非空物理路径",
+        "stdoutBytes": 0
+      },
+      {
+        "case": "跨库路径重合",
+        "input": "after.json",
+        "exit": 1,
+        "diagnostic": "升级库与恢复库物理路径重合 ['/var/opt/mssql/data/STS_restorebfaba65d7d79.mdf']",
+        "stdoutBytes": 0
+      }
+    ]
+  }
+}
+恢复业务步骤=success
+{
+  "files": 18,
+  "manifestSha256": "da5a3622a8e8a954cde10b06c46e9816339531e20515a4234706491038834b63",
+  "run": "restorebfaba65d7d79",
+  "backupSet": "7723CAC6-2721-4F09-9B31-3B92D76C82C7",
+  "pairs": [
+    {
+      "marker": "restorebfaba65d7d79-old",
+      "sourceId": 1,
+      "restoredId": 1
+    },
+    {
+      "marker": "restorebfaba65d7d79-new",
+      "sourceId": 2,
+      "restoredId": 4
+    }
+  ],
+  "identityBefore": 1,
+  "identityAfter": 3,
+  "pending": [
+    2,
+    1,
+    0
+  ],
+  "restoreWrites": [
+    {
+      "hostPid": 56541,
+      "method": "PUT",
+      "path": "/api/services/app/Task/UpdateTask",
+      "status": 200
+    },
+    {
+      "hostPid": 56781,
+      "method": "POST",
+      "path": "/api/services/app/Task/CreateTask",
+      "status": 200
+    }
+  ],
+  "freshGetTasksMatchesSQL": true,
+  "sourceFrozen": true
+}
+创建后接续步骤=success
+第三批重放=success
+{
+  "manifestSha256": "4da2e6d83ac0befd876a00a043502943473917a619bc8af15184fba875e3b3ef",
+  "branchInput": {
+    "files": 18,
+    "manifestSha256": "da5a3622a8e8a954cde10b06c46e9816339531e20515a4234706491038834b63"
+  },
+  "verifiedFiles": 21,
+  "branchChecks": [
+    {
+      "snapshot": "after",
+      "pending": 0,
+      "attempts": []
+    },
+    {
+      "snapshot": "target-resumed",
+      "pending": 1,
+      "attempts": [
+        [
+          "POST",
+          "restorebfaba65d7d79-new",
+          1
+        ]
+      ]
+    }
+  ],
+  "ordinaryClone": {
+    "run": "restore156a53b9e2ff",
+    "backupSet": "3589C218-CC07-40C4-9961-B06EC6090E2D",
+    "pending": [
+      2,
+      1,
+      0,
+      0
+    ],
+    "stages": [
+      "update",
+      "create",
+      "resume"
+    ],
+    "hostPids": [
+      10772,
+      10952,
+      11187
+    ],
+    "writes": [
+      {
+        "stage": "update",
+        "method": "PUT",
+        "status": 200
+      },
+      {
+        "stage": "create",
+        "method": "POST",
+        "status": 200
+      }
+    ],
+    "resumeAttempts": 0,
+    "sourceFrozen": true,
+    "pairs": [
+      {
+        "marker": "restore156a53b9e2ff-old",
+        "sourceId": 1,
+        "targetId": 1
+      },
+      {
+        "marker": "restore156a53b9e2ff-new",
+        "sourceId": 2,
+        "targetId": 2
+      }
+    ],
+    "committedNewId": 2
+  }
+}
+等值正例=success
+{
+  "baselineBytes": 1357,
+  "baselineSha256": "0cfdf774392212f4db3423173097cbf065259020ba9a62727ebfd2b881975952",
+  "cases": [
+    {
+      "file": "acceptance.json",
+      "literal": "2",
+      "exit": 0,
+      "stdoutBytes": 1357,
+      "stdoutSha256": "0cfdf774392212f4db3423173097cbf065259020ba9a62727ebfd2b881975952",
+      "matchesBytes": true,
+      "diagnostic": ""
+    },
+    {
+      "file": "acceptance.json",
+      "literal": "2.0",
+      "exit": 0,
+      "stdoutBytes": 1357,
+      "stdoutSha256": "0cfdf774392212f4db3423173097cbf065259020ba9a62727ebfd2b881975952",
+      "matchesBytes": true,
+      "diagnostic": ""
+    },
+    {
+      "file": "acceptance.json",
+      "literal": "2e0",
+      "exit": 0,
+      "stdoutBytes": 1357,
+      "stdoutSha256": "0cfdf774392212f4db3423173097cbf065259020ba9a62727ebfd2b881975952",
+      "matchesBytes": true,
+      "diagnostic": ""
+    },
+    {
+      "file": "offline-acceptance.json",
+      "literal": "2",
+      "exit": 0,
+      "stdoutBytes": 1357,
+      "stdoutSha256": "0cfdf774392212f4db3423173097cbf065259020ba9a62727ebfd2b881975952",
+      "matchesBytes": true,
+      "diagnostic": ""
+    },
+    {
+      "file": "offline-acceptance.json",
+      "literal": "2.0",
+      "exit": 0,
+      "stdoutBytes": 1357,
+      "stdoutSha256": "0cfdf774392212f4db3423173097cbf065259020ba9a62727ebfd2b881975952",
+      "matchesBytes": true,
+      "diagnostic": ""
+    },
+    {
+      "file": "offline-acceptance.json",
+      "literal": "2e0",
+      "exit": 0,
+      "stdoutBytes": 1357,
+      "stdoutSha256": "0cfdf774392212f4db3423173097cbf065259020ba9a62727ebfd2b881975952",
+      "matchesBytes": true,
+      "diagnostic": ""
+    }
+  ]
+}
+恢复反例=success
+{
+  "cases": [
+    {
+      "case": "单字节变更",
+      "exit": 1,
+      "diagnostic": "simpletasksystem-restored-task-ids/sql/task-ids.json SHA-256 不符"
+    },
+    {
+      "case": "原件及摘要行同时缺失",
+      "exit": 1,
+      "diagnostic": "simpletasksystem-restored-task-ids/sql 摘要清单成员不符，缺少 ['task-ids.json']，多出或重复 []"
+    },
+    {
+      "case": "新任务 ID 错置",
+      "exit": 1,
+      "diagnostic": "restorebfaba65d7d79-new ID 映射不符，SQL {'backupId': 1, 'pairs': [{'marker': 'restorebfaba65d7d79-old', 'sourceId': 1, 'restoredId': 1}, {'marker': 'restorebfaba65d7d79-new', 'sourceId': 2, 'restoredId': 4}]}，归档 {'backupId': 1, 'pairs': [{'marker': 'restorebfaba65d7d79-old', 'sourceId': 1, 'restoredId': 1}, {'marker': 'restorebfaba65d7d79-new', 'sourceId': 2, 'restoredId': 5}]}"
+    },
+    {
+      "case": "缺少最终 GetTasks",
+      "exit": 1,
+      "diagnostic": "缺少创建后最终新会话 GetTasks 回执"
+    },
+    {
+      "case": "第三批缺少 handoff.json 及摘要行",
+      "exit": 1,
+      "diagnostic": "simpletasksystem-after-create/sql 摘要清单成员不符，缺少 ['handoff.json']，多出或重复 []"
+    },
+    {
+      "case": "第三段多一次写尝试",
+      "exit": 1,
+      "diagnostic": "恢复侧发送尝试或写入回执数不符"
+    },
+    {
+      "case": "汇总错报第三段尝试数",
+      "exit": 1,
+      "diagnostic": "acceptance.json ordinaryClone.resumeAttempts 不符，重算 0，归档 1"
+    },
+    {
+      "case": "公开回执错报第三段尝试数",
+      "exit": 1,
+      "diagnostic": "offline-acceptance.json result.ordinaryClone.resumeAttempts 不符，重算 0，归档 1"
+    },
+    {
+      "case": "现场汇总新任务 ID 精度差异",
+      "exit": 1,
+      "diagnostic": "acceptance.json ordinaryClone.committedNewId 不符，重算 2，归档 2.0000000000000001"
+    },
+    {
+      "case": "公开回执新任务 ID 精度差异",
+      "exit": 1,
+      "diagnostic": "offline-acceptance.json result.ordinaryClone.committedNewId 不符，重算 2，归档 2.0000000000000001"
+    }
+  ],
+  "fileFailureSubprocesses": 0
+}
+子命令 十九例 exit=0
+子命令 双租户原件重放 exit=0
+子命令 查询七例 exit=1
+子命令 恢复文件 exit=0
+子命令 恢复业务 exit=0
+子命令 第三批重放 exit=0
+子命令 等值正例 exit=0
+子命令 恢复反例 exit=0
+总命令 exit=1

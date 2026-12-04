@@ -342,6 +342,25 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 
 #### 下一轮 R5 工作计划
 
+##### 四份文档交付与普通克隆六项复跑
+
+2026-12-04 从归档提交 `9b7ef36`、Samples `ca9eb2e9` 接续。四份文档的历史段落先随 `12975bb` 交付。普通克隆的六项总命令随后在 `a23b2dd` 取得同提交的本地、推送与手动回执。[上批归档](../../openspec/changes/archive/2026-12-04-verify-r5-create-handoff-equivalent-numbers-in-ci/tasks.md) · [本次回执和复跑命令](../validation/r5-db-offline.md#同一提交的三份回执)
+
+| 工作包 | 进度 | 交付与验收 |
+| --- | --- | --- |
+| A · 四份存量文档 | 已交付 `12975bb` | 独立克隆核对 18 组历史提交与 gitlink，按各版指南复跑离线命令并复核链接。DB-06 的两库各自提交本地事务。两处归档设计链接与旧审计列索引沿用 `97ff837` 的记录。 |
+| B · 本地六项复跑 | 3/3，已归档 | 主仓 `a23b2dd` 固定 Samples `ca9eb2e9`。三份摘要均为 6/6，第六项的六个等值正例和十个反例各执行一次。四次隔离运行均退出 1，输入错误的两轮均未启动业务。维护回归 CONF-01 为 49/49，全套为 415/415。[隔离记录](../validation/r5-local-offline-suite/isolation.json) · [真实推送](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47309714231/job/144961640212) · [手动作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47309714692/job/144961648774) · [归档任务](../../openspec/changes/archive/2026-12-04-add-r5-local-offline-suite/tasks.md) |
+
+A 的历史恢复命令已在独立克隆按指南原文复跑。`772bbd4` 固定 `8740b09d`，两批各核对 17、18 份原件，三份清单均与各自归档一致，待办均为 2 → 1 → 0。DB-06 目前可说明两套本地事务的提交边界，DB-05 和 DB-07 各自的现场结论按原组合引用。[历史命令](../validation/samples.md#恢复文件与不同任务-id-的验收结果) · [DB-06 范围](../validation/samples.md#db-06-事务支持范围)
+
+| 独立事项 | 启动条件 | 验收动作 |
+| --- | --- | --- |
+| R5 公告及消费者反馈 | 到维护窗口或出现新事件 | 上游三仓六分支、包与运行时公告、Issues 与评论分别从各自的完整检查点续查，合并维护决定并登记下轮起点。[逐来源检查点](r5-public-patch-review.md#本批各来源的下轮检查点) |
+| AUTH-02，2/4 | 任一侧提供可定位的采集运行、完整脱敏原件和独立摘要 | 先用 `replay --side` 核验到件侧的 `false` 和 Observable 报错，逐组登记。四组均可判定后完成兼容范围登记。[现有任务](../../openspec/changes/validate-r5-angular19-auth-refresh/tasks.md) |
+| D · 跨实例 SQL Server 2022 恢复 | 准备发布跨实例恢复指南，或有具体采用需求 | 独立立项，将备份导出源卷，停源后在独立目标卷校验和恢复。由原版 Host 新会话与独立 SQL 核对账号、任务和 ID，登记资源回收。[现场验收范围](#simpletasksystem-第三批恢复原件与托管验收) |
+
+冻结 ERROR-01 的 4/5 继续反映原模板页脚的实测偏差。修复候选已单独验收。[冻结任务与修复记录](../../openspec/changes/validate-r5-angular19-user-error-recovery/tasks.md)
+
 ##### 第六项 CI 的六个等值数值正例
 
 `abc156e` 已验收两份汇总各自接受 `2`、`2.0`、`2e0`。在归档版 `a72dfd0`、Samples `ca9eb2e9` 上模拟误拒等值小数时，原件重放与十个反例仍全部通过，六个等值输入中却有四个失败。本轮以这四例能否使现有第六项和最终作业失败作为验收依据。[隔离复核与字节基线](../validation/simpletasksystem-create-handoff-ci/equivalent-number-coverage.md) · [OpenSpec 提案](../../openspec/changes/archive/2026-12-04-verify-r5-create-handoff-equivalent-numbers-in-ci/proposal.md)

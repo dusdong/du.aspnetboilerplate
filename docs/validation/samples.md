@@ -4,6 +4,8 @@
 
 ## 样例维护范围
 
+普通克隆初始化主仓固定的 Samples 后，从主仓根目录执行 `python3 -B eng/run_r5_offline_suite.py`。主仓 `a23b2dd`、Samples `ca9eb2e9` 的普通克隆、真实推送与手动作业均通过六项检查。[复跑指南与三份回执](r5-db-offline.md#同一提交的三份回执) · [隔离结果](r5-db-offline.md#隔离克隆的四次失败)
+
 主仓已接入由本项目维护的 Samples fork。上游参考基线为 `e53d60895d354eb066c39d73c9e38c0c133fc69b`。按选定场景维护消费者，可以在对应样例中修正接入、按需升级依赖，并使用样例现有业务入口验证兼容性。[子模块地址](../../.gitmodules) · [R0 样例参考和状态](../maintenance/release-baseline.json)
 
 `SimpleTaskSystem` 是本轮 Angular 19 消费样例，固定 `Angular 19.2.1`、`abp-ng2-module 12.1.0` 与 `abp-web-resources 6.1.0`。同一前端已分别连接原版 .NET 8 和公开 R5 的 .NET 10 后端，验证任务接续与备份恢复。[迁移验收](#simpletasksystem-r5-公开包采用) · [样例说明](../../aspnetboilerplate-samples/SimpleTaskSystem/README.md#angular-19-维护入口)
