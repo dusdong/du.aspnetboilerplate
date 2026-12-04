@@ -18,6 +18,39 @@
 
 2026-12-04，Samples `dbd83c68` 交付 DB-07。公开 R5 `v10.5.4` 的共享 Default 库通过角色归属、列表隔离、本方更新和双向跨租户目标不可见四个场景。[DB-07 实测与复跑](#db-07-共享-default-库角色租户隔离实测) · [归档任务](../../openspec/changes/archive/2026-12-04-validate-r5-multiple-dbcontext-tenant-roles/tasks.md)
 
+## 回滚后的失败审计
+
+2026-12-04，主仓 `3a3d6daba3bed746f3259d0b2cac5cd2d3134ecb` 固定 Samples `98e9e5c9d7e95c24b96c997e519f65089ddb6ef2`。正式 SQL 验收使用包含下载修正 `a3f4f864` 的共同候选。两次调用使用同一测试租户和种子管理员，通过 Castle 代理的 `AuditedPersonService.WriteAsync` 写入分别带有成功和失败标记的 Person。[主仓接入](https://github.com/dusdong/du.aspnetboilerplate/commit/3a3d6daba3bed746f3259d0b2cac5cd2d3134ecb) · [包与实载程序集](audit-rollback/packages.json)
+
+公开 R5 v10.5.4 使用 SDK 10.0.404 从独立空缓存仅经 nuget.org 还原，在 .NET 10.0.15 与 SQL Server 2022（16.0.4236.2）的 Default 单库执行。Release 构建有 214 条警告、0 个错误，首次迁移在 Default 与 Second 分别应用 29 和 1 条。调用前按两个标记查询，业务行和审计行均为零。两次调用使用 `Abp.Auditing.AuditingStore`，独立 SQL 均对上租户 1、用户 2、服务、方法和标记。
+
+| 代理调用 | 当前事务内按 ID 与标记读数 | 调用方结果 | 新连接按本次标记读回 |
+| --- | --- | --- | --- |
+| 成功 | Person ID 1，1 行 | 返回 ID 1 | 1 条 Person、1 条成功审计。审计 ID 1，异常字段为空 |
+| 目标异常 | Person ID 2，1 行 | 收到 `ExpectedAuditRollback`，消息为本次失败标记 | 0 条 Person、1 条失败审计。审计 ID 2，异常消息与调用方标记相同 |
+
+最终 SQL 仍可读到成功组原记录。仅从最终快照副本删除失败审计行后，核验器明确报告该标记实得 0 条并退出 1。正式验收总命令退出 0，临时容器和还原缓存已回收。按阶段保留的原始 SQL、探针和构建日志位于验收机 `.git/r5-audit-rollback/run-20261204T024228Z_01a8df/`。
+
+在普通 Samples 克隆的 `MultipleDbContextEfCoreDemo` 目录复跑。使用指南列出的 SDK、公开包源与 SQL Server 镜像，将回执写入新目录。[SQL 与调用方原件](audit-rollback/sql.json) · [固定版双库指南](https://github.com/dusdong/aspnetboilerplate-samples/blob/98e9e5c9d7e95c24b96c997e519f65089ddb6ef2/MultipleDbContextEfCoreDemo/README.md) · [归档任务](../../openspec/changes/archive/2026-12-04-validate-r5-audit-after-rollback/tasks.md)
+
+```sh
+python3 -B aspnet-core/validation/verify-r5.py --mode audit-rollback --output "$PWD/audit-rollback-evidence"
+```
+
+### 两个样例的公开签后材料
+
+双库与 InterceptionDemo 的公开入口从固定提交 `cfb78d3f` 直接读取两份原始文件。实际最终地址均为该提交的 raw.githubusercontent.com 地址，HTTP 状态均为 200。两入口分别核对 `verified-downloads.json` 与 `package-evidence.json` 的原 SHA-256，并关联同一冻结批次 `6b9f93d3d7495f7c3783740034c2fa6c33734099f4024781c57f3b20875138a6`。双库的公开消费回执来自上表的同一次 SQL 运行，冷还原仅使用 nuget.org。[两入口、材料摘要与冻结批次](audit-rollback/downloads.json) · [同轮包证据](audit-rollback/packages.json)
+
+隔离副本只改变双库清单或拦截器逐包证据中的一个字节，两入口分别报告对应材料摘要不符，均退出 1，两侧各自的 R5 还原均未启动。双库 `--manifest` 从给定路径读取清单，并从固定地址取得逐包证据。双库 `--batch` 和拦截器 `--local-batch` 均使用冻结件，六个维护包映射到 `candidates`，四个沿用包映射到 `carry`，其他依赖映射到 nuget.org。[输入选项与反例回执](audit-rollback/downloads.json) · [归档任务](../../openspec/changes/archive/2026-12-04-align-r5-sample-evidence-downloads/tasks.md)
+
+### 旧审计列核验器的四例离线回归
+
+在普通 Samples 克隆的 `MultipleDbContextEfCoreDemo` 目录执行以下命令。共同候选在禁网环境以 Python 标准库通过四个具名用例，每例一次，无跳过，退出 0。完整回执核对两次业务返回与两条审计行。三个反例分别命中缺行、等长错文和用户归属不符。错文仅替换保留前缀中的一个 ASCII 字符，标记、末尾 `...`、1024 字符长度和 2048 字节读数均与有效回执一致。[四例输出](audit-rollback/offline.txt) · [既有 SQL 实测](#旧库审计参数实际落库) · [归档任务](../../openspec/changes/archive/2026-12-04-add-r5-audit-parameter-offline-regression/tasks.md)
+
+```sh
+python3 -E -S -B aspnet-core/validation/test_audit_parameters.py -v
+```
+
 ## 拦截器双版本手动 CI
 
 从已初始化 Samples 子模块的主仓根目录运行以下命令。原版需要 .NET 8 和 ASP.NET Core 8，公开 R5 需要对应的 10 运行时，两侧均使用 SDK 10.0.404。传入一个新目录，每侧的 `probe.log`、`exits.tsv`、`identity.json` 和 `release/` 分别保留逐例判定、阶段退出码、程序集身份和实际 DLL。总退出码见 `summary.tsv`。[Samples 普通克隆用法](https://github.com/dusdong/aspnetboilerplate-samples/blob/948320f503ef93977c01b93d8be61ac4ca5bf5e1/InterceptionDemo/aspnet-core/validation/README.md)

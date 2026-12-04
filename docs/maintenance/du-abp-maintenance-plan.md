@@ -342,6 +342,16 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 
 #### 下一轮 R5 工作计划
 
+##### 回滚后的审计与公开材料复跑
+
+2026-12-04，主仓从 `221f375` 接入 Samples `98e9e5c9`，登记提交 `3a3d6da` 的 gitlink 与受验代码一致。A、B、C 共 10 项已验收。
+
+| 工作包 | 已取得的结果 | 证据 |
+| --- | --- | --- |
+| A · 回滚后的失败审计 | Default 成功调用保留 1 条 Person 和 1 条成功审计。失败调用抛错前事务内读到 1 条，调用方收到同类型、同标记异常，独立 SQL 读到 0 条 Person 和 1 条失败审计。 | [SQL 与调用结果](../validation/samples.md#回滚后的失败审计) · [归档](../../openspec/changes/archive/2026-12-04-validate-r5-audit-after-rollback/tasks.md) |
+| B · 签后材料 | 两入口读到相同固定材料与冻结批次。两种单字节损坏均在 R5 还原前拒绝。双库正常还原与 A 共用同一候选和正式 SQL 运行。 | [输入、映射及反例](../validation/samples.md#两个样例的公开签后材料) · [归档](../../openspec/changes/archive/2026-12-04-align-r5-sample-evidence-downloads/tasks.md) |
+| C · 旧审计列离线回归 | 完整回执、缺行、等长错文和错误归属四例均按预期判定，禁网普通克隆 4/4，退出 0。 | [离线命令与实测](../validation/samples.md#旧审计列核验器的四例离线回归) · [归档](../../openspec/changes/archive/2026-12-04-add-r5-audit-parameter-offline-regression/tasks.md) |
+
 ##### 拦截器双版本手动 CI
 
 2026-12-04，主仓 `c04efa3` 固定 Samples `948320f5`。在 B 双侧十七例及主仓 gitlink 就绪后，默认分支的手动作业核对了事件与主仓 HEAD、gitlink 与 Samples HEAD。普通克隆和托管作业执行相同命令，原版 ABP 9.0.0 与公开 R5 v10.5.4 分别通过 17/17，总退出码为 0。漏跑对照中原版指出缺少 `INT-07-uow-fault`，R5 通过十七例，总命令退出 1。从共同起点 `85c74c5` / `d4e6c6c0` 接续的 A、B、C 共 15 项均已验收。[成功作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47248996984/job/144759535433) · [复跑命令与两次手动回执](../validation/samples.md#拦截器双版本手动-ci) · [C 归档任务](../../openspec/changes/archive/2026-12-04-add-r5-interception-manual-ci/tasks.md)
