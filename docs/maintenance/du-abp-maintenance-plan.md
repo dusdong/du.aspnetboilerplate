@@ -342,6 +342,10 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 
 #### 下一轮 R5 工作计划
 
+##### 旧库审计参数接入
+
+主仓 `62068dd` 固定 Samples `ef502444`，包含 B 的 `aae33d2c`。在 SQL Server 2022 和公开 R5 v10.5.4 组合上，独立 SQL 读回 Default 历史列中的两条审计记录，1024 字符原样保存，1025 字符保留前 1021 字符并追加三个句点，两条均占 2048 字节。缺失标记反例已通过。[A 的 SQL、包与存储身份](../validation/samples.md#旧库审计参数实际落库) · [归档任务](../../openspec/changes/archive/2026-12-04-validate-r5-audit-parameter-storage/tasks.md)
+
 ##### 工作单元生命周期接入
 
 主仓 `7d5cf11cc96f664779be92ebaf4c07bd65037675` 固定双侧各 17/17 的 Samples `aae33d2ca59408b2d7e028b0bfa96a543b481c69`。两侧观测到实际的 `NullUnitOfWork`，成功完成或异常失败后各释放一次。禁用反例保留业务返回值且探针退出 1。此主子仓组合为双版本手动 CI 的验收基线。[工作单元实测与逐例回执](../validation/samples.md#默认计时与工作单元生命周期) · [B 归档任务](../../openspec/changes/archive/2026-12-04-validate-r5-interception-uow-lifecycle/tasks.md)

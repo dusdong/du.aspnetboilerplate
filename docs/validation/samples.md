@@ -18,6 +18,23 @@
 
 2026-12-04，Samples `dbd83c68` 交付 DB-07。公开 R5 `v10.5.4` 的共享 Default 库通过角色归属、列表隔离、本方更新和双向跨租户目标不可见四个场景。[DB-07 实测与复跑](#db-07-共享-default-库角色租户隔离实测) · [归档任务](../../openspec/changes/archive/2026-12-04-validate-r5-multiple-dbcontext-tenant-roles/tasks.md)
 
+## 旧库审计参数实际落库
+
+主仓 `62068dd26cf4b8fce43eedbcfd93cc6efd0be73a` 固定 Samples `ef502444c098e237b1768a3c2deee452aa44decb`，其父提交是已通过工作单元验收的 `aae33d2c`。本次在专用 SQL Server 2022 `16.0.4236.2` 上经正常 Migrator 初始化 Default、Second 两个测试库，分别执行 29 和 1 条迁移。独立 SQL 确认 Default 的 `dbo.AbpAuditLogs.Parameters` 为 `nvarchar(1024)`。SDK 10.0.404 从独立空缓存仅用 nuget.org 还原公开 R5 v10.5.4 组合，Release 构建和 Migrator 均退出 0；运行时 .NET 10.0.15，构建 214 个警告、0 个错误。Probe 和 Migrator 各解析 66 个包，入选资产及实际加载的程序集摘要分别留存。[主仓接入](https://github.com/dusdong/du.aspnetboilerplate/commit/62068dd26cf4b8fce43eedbcfd93cc6efd0be73a) · [包与实载 DLL 回执](audit-parameters/packages.json)
+
+租户 1 的种子管理员（用户 2）通过同一 Castle 代理调用 `AuditParameterService.EchoAsync`。实际存储为 `Abp.Auditing.AuditingStore`。序列化后的 ASCII 文本包含不同的运行标记，两次业务返回均与各自传入值全文一致。调用前独立查询均为零行，作用域结束后按本次标记分别读回一行，服务、方法、租户、用户全部匹配。
+
+| 序列化输入长度 | 审计行 ID | 独立 SQL 读回的参数 | `DATALENGTH` |
+| ---: | ---: | --- | ---: |
+| 1024 | 1 | 与序列化原文逐字符相同 | 2048 字节 |
+| 1025 | 2 | 原文前 1021 个字符加三个英文句点 `...` | 2048 字节 |
+
+改用未写入标记查询同一库，将零行结果交给核验器，核验器指出预期标记缺行并退出 1。整轮验收退出 0，专用容器及本轮空缓存已回收。原始结果位于验收机 `.git/r5-audit-parameter-storage/run-20261204T015253Z_4dd03a/`。从固定 Samples 的 `MultipleDbContextEfCoreDemo` 目录复跑，回执包含合成输入、业务返回、调用前后 SQL 全文及各阶段退出码。[SQL 与业务回执](audit-parameters/audit-parameters.json) · [复跑环境与命令](https://github.com/dusdong/aspnetboilerplate-samples/blob/ef502444c098e237b1768a3c2deee452aa44decb/MultipleDbContextEfCoreDemo/README.md#审计参数在-default-历史列中的存储)
+
+```bash
+python3 -B aspnet-core/validation/verify-r5.py --mode audit --output /绝对路径/审计参数验收回执
+```
+
 ## 默认计时与工作单元生命周期
 
 主仓 `7d5cf11cc96f664779be92ebaf4c07bd65037675` 固定 Samples `aae33d2ca59408b2d7e028b0bfa96a543b481c69`。在 macOS 27.2.1 ARM64 上用 SDK 10.0.404 对同一提交先运行原版 .NET 8.0.30／ABP 9.0.0，再运行 .NET 10.0.15／公开 R5 v10.5.4。两侧从独立空缓存仅用 nuget.org 还原，Release 构建、探针均退出 0，十七个标识分别通过一次。各核对 11 个实载程序集，R5 的 9 个 Du 包与签后材料匹配。原版与 R5 构建分别有 239、238 个警告，错误均为零。[主仓接入](https://github.com/dusdong/du.aspnetboilerplate/commit/7d5cf11cc96f664779be92ebaf4c07bd65037675) · [固定版复跑指南](https://github.com/dusdong/aspnetboilerplate-samples/blob/aae33d2ca59408b2d7e028b0bfa96a543b481c69/InterceptionDemo/aspnet-core/validation/README.md)
