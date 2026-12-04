@@ -1,0 +1,57 @@
+{
+  "mainBaseline": "2792b2bf6a07aa7c577b5775849dc25caa9069bf",
+  "testedSamples": "22fdffe9a7c68718b656bc01cfc23a3168c819b8",
+  "runCommand": "python3 -B validation/restore.py \"$work/release\" \"$work/interrupted\" --interrupt-after-update",
+  "build": "SDK 10.0.404，Release，复用 nuget.org 包缓存，五个入口构建退出 0",
+  "sqlRunExit": 0,
+  "containerId": "0650976361e0a66f14e92bc4407ecb34568ff160ea604e09b09d7dea64b8da1c",
+  "mounts": [],
+  "containerRemoved": true,
+  "stoppedHostPids": [
+    9700,
+    9938,
+    10084,
+    10412
+  ],
+  "replayed": [
+    {
+      "inputs": [
+        "backup.json",
+        "source.json",
+        "before.json"
+      ],
+      "report": "plan-before.json",
+      "exit": 0,
+      "pending": 2,
+      "reportSha256": "1294f5d8879d6974db95d9de885a55f783a2d999c6f4ce710af456d304304f96",
+      "matchesLive": true
+    },
+    {
+      "inputs": [
+        "backup.json",
+        "source-resumed.json",
+        "target-resumed.json"
+      ],
+      "report": "plan-resumed.json",
+      "exit": 0,
+      "pending": 1,
+      "reportSha256": "e2510759c832754cdaacf637481bc04de92c3c0876cbdc5c074f28ffd050bfe4",
+      "matchesLive": true
+    },
+    {
+      "inputs": [
+        "backup.json",
+        "source-final.json",
+        "after.json"
+      ],
+      "report": "plan-after.json",
+      "exit": 0,
+      "pending": 0,
+      "reportSha256": "5497eeb9dfc71cf72464ee46ba9cc3da8bb366f35edc6dcfc484e6e2384fea59",
+      "matchesLive": true
+    }
+  ],
+  "continuousRunExit": 0,
+  "continuousContainerRemoved": true,
+  "temporaryBuildAndSQLWorkdirsRemoved": true
+}

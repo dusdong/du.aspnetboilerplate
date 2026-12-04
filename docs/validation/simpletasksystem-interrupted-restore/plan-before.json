@@ -1,0 +1,67 @@
+{
+  "source": {
+    "name": "STS_restore353d405f5073",
+    "guid": "E1FC939F-23CD-48A5-8778-E7058C36A8FD",
+    "family": "3FBD1A00-28C9-478C-88A9-7906FD01AB8A"
+  },
+  "target": {
+    "name": "STS_restore353d405f5073_restore",
+    "guid": "D1D4A06C-B439-4196-8CB8-2B894B59EB29",
+    "family": "3FBD1A00-28C9-478C-88A9-7906FD01AB8A"
+  },
+  "items": [
+    {
+      "marker": "restore353d405f5073-old",
+      "source": {
+        "Id": 1,
+        "Description": "restore353d405f5073-old",
+        "State": 2,
+        "AssignedUserId": 1,
+        "CreationTime": "2026-12-04T13:54:43.7624820"
+      },
+      "target": {
+        "Id": 1,
+        "Description": "restore353d405f5073-old",
+        "State": 1,
+        "AssignedUserId": 1,
+        "CreationTime": "2026-12-04T13:54:43.7624820"
+      },
+      "action": "更新"
+    },
+    {
+      "marker": "restore353d405f5073-new",
+      "source": {
+        "Id": 2,
+        "Description": "restore353d405f5073-new",
+        "State": 1,
+        "AssignedUserId": 1,
+        "CreationTime": "2026-12-04T13:54:50.0319410"
+      },
+      "target": null,
+      "action": "创建"
+    }
+  ],
+  "loginsAfterBackup": {
+    "STS_restore353d405f5073": [
+      {
+        "Id": 2,
+        "TenantId": null,
+        "UserId": 1,
+        "UserNameOrEmailAddress": "admin",
+        "Result": 1,
+        "CreationTime": "2026-12-04T13:54:49.7878650"
+      }
+    ],
+    "STS_restore353d405f5073_restore": [
+      {
+        "Id": 2,
+        "TenantId": null,
+        "UserId": 1,
+        "UserNameOrEmailAddress": "admin",
+        "Result": 1,
+        "CreationTime": "2026-12-04T13:54:53.8966390"
+      }
+    ]
+  },
+  "pending": 2
+}

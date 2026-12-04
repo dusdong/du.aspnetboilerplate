@@ -1,0 +1,81 @@
+{
+  "inputMain": "2792b2bf6a07aa7c577b5775849dc25caa9069bf",
+  "inputSamples": "99a2f5d0d2e158c1fcec226736dee4a975181e89",
+  "testedSamples": "22fdffe9a7c68718b656bc01cfc23a3168c819b8",
+  "command": "python3 -E -S -B aspnetboilerplate-samples/SimpleTaskSystem/validation/check_query_receipts.py docs/validation/simpletasksystem-upgraded-audit",
+  "environment": "macOS arm64，普通克隆，sandbox-exec 禁止网络，Python 3.14.7",
+  "baselineFalsePasses": [
+    {
+      "field": "database",
+      "exit": 0,
+      "equalsArchived": true
+    },
+    {
+      "field": "status",
+      "exit": 0,
+      "equalsArchived": true
+    },
+    {
+      "field": "method",
+      "exit": 0,
+      "equalsArchived": true
+    },
+    {
+      "field": "path",
+      "exit": 0,
+      "equalsArchived": true
+    },
+    {
+      "field": "order",
+      "exit": 0,
+      "equalsArchived": true
+    }
+  ],
+  "manifestSha256": "b529b6bc726fbbc638b007d3a8ea3ddd4835b93377dae47a86bd633c20eb39d5",
+  "verifiedFiles": 14,
+  "cases": [
+    {
+      "case": "归档两笔",
+      "exit": 0,
+      "stderr": "",
+      "seconds": 0.039541
+    },
+    {
+      "case": "错误数据库",
+      "exit": 1,
+      "stderr": "GetTasks 数据库不符，期望 STS_auditf325099c52de，实际 STS_auditf325099c52de_other",
+      "seconds": 0.041458
+    },
+    {
+      "case": "HTTP 500",
+      "exit": 1,
+      "stderr": "GetTasks 状态不符，期望 200，实际 500",
+      "seconds": 0.039094
+    },
+    {
+      "case": "错误方法",
+      "exit": 1,
+      "stderr": "GetTasks 方法不符，期望 GET，实际 POST",
+      "seconds": 0.039506
+    },
+    {
+      "case": "错误筛选",
+      "exit": 1,
+      "stderr": "GetTasks 筛选不符，期望 State=0，实际 State=2",
+      "seconds": 0.038501
+    },
+    {
+      "case": "提前读回",
+      "exit": 1,
+      "stderr": "GetTasks 顺序不符，期望在两笔正式创建之后，实际在创建完成之前",
+      "seconds": 0.038677
+    },
+    {
+      "case": "SQL 等长错文",
+      "exit": 1,
+      "stderr": "auditf325099c52de-4097 审计全文差异",
+      "seconds": 0.0389
+    }
+  ],
+  "elapsedSeconds": 0.293255
+}
