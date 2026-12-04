@@ -342,6 +342,12 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 
 #### 下一轮 R5 工作计划
 
+##### 双库 CI 触发与拦截器验收
+
+主仓 `16a6a2d` 单独更新工作流。前后 gitlink 同为 `c4765361`，自动作业七例全过，维护 CI 的三个新反例和全套 410 例通过。[托管回执与离线复跑](../validation/samples.md#双库工作流自身变更触发) · [A 归档任务](../../openspec/changes/archive/2026-12-04-extend-r5-db-offline-ci-triggers/tasks.md)
+
+主仓 `6a0852f` 固定双侧 13/13 的 Samples `dca3805e`。INT-06 两种方法均保持目标取消令牌，后置动作各完成一次，成功计时为零。该主子仓组合是 INT-07 的接入起点。[INT-06 实测与反例](../validation/samples.md#int-06-目标任务取消传播) · [B 归档任务](../../openspec/changes/archive/2026-12-04-validate-r5-interception-task-cancellation/tasks.md)
+
 ##### 双库离线 CI 与拦截器并发验收
 
 2026-12-04，双库离线工作流先随主仓 `8b12fa5` 上线并手动运行，再由 `07ad801` 接入 INT-08 的真实 gitlink 推送自动运行。两次均通过 DB-05 四例和 DB-07 三例。[两次托管回执及输入](../validation/samples.md#双库离线-ci) · [CI 归档任务](../../openspec/changes/archive/2026-12-04-add-r5-db05-db07-offline-ci/tasks.md)

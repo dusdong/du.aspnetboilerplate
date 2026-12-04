@@ -373,7 +373,7 @@ R0 命令 SHALL 仅在所有必需步骤成功且实际证据与基线一致时�
 
 ### Requirement: 主仓 CI 按事件提交的 Samples gitlink 运行双库离线回归
 
-主仓 SHALL 提供手动及 `main` 更新 Samples gitlink 两种托管入口。作业 SHALL 核对事件 SHA、实际主仓 SHA、该树的 gitlink 和实际 Samples SHA，并分组报告双库样例中 DB-05 四例、DB-07 三例的名称、结果及命令退出状态。
+主仓 SHALL 支持手动运行，并在 `main` 的推送更新 Samples gitlink、双库离线工作流或其逐例判定脚本时自动运行。作业 SHALL 核对事件 SHA、实际主仓 SHA、该树的 gitlink 和实际 Samples SHA，并分组报告双库样例中 DB-05 四例、DB-07 三例的名称、结果及命令退出状态。
 
 #### Scenario: 手动运行固定版本
 
@@ -389,3 +389,22 @@ R0 命令 SHALL 仅在所有必需步骤成功且实际证据与基线一致时�
 
 - **WHEN** 固定提交取件失败、身份不符，或任一组命令退出非零、约定用例缺失或跳过
 - **THEN** 作业失败，日志区分输入错误与具体测试组的失败，标明已执行的结果及未执行项
+
+#### Scenario: 变更主仓判定逻辑时复跑固定样例
+
+- **WHEN** 一次推送到 `main` 的变更涉及 `.github/workflows/verify-r5-db-offline.yml` 或 `eng/r5_db_offline.py`，推送前后 Samples gitlink 相同
+- **THEN** 推送自动触发双库作业，日志可核对事件 SHA 与实际主仓 HEAD、gitlink 与实际 Samples HEAD，并分别判定 DB-05 四例及 DB-07 三例
+
+### Requirement: 普通主仓克隆可复验双库离线判定入口的失败结果
+
+主仓维护回归 SHALL 在无子模块、无验收机原件的普通克隆中调用正式判定入口，分别复验 DB-05 的断言失败、跳过与漏跑，并检查每次 DB-07 仍完整执行。
+
+#### Scenario: DB-05 的断言失败
+
+- **WHEN** DB-05 一个约定用例断言失败，DB-07 三例通过
+- **THEN** DB-05 子进程退出 1，总入口标出失败用例并退出 1，DB-07 三个约定标识各报告一次通过、子进程退出 0
+
+#### Scenario: DB-05 子进程成功退出但覆盖不全
+
+- **WHEN** 分别跳过或漏跑 DB-05 一个约定用例，DB-05 子进程各自退出 0
+- **THEN** 两轮均报告该标识未按约定通过，总入口各退出 1。每轮 DB-07 三个约定标识各通过一次且子进程退出 0

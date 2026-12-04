@@ -7,5 +7,5 @@
 
 ## 2. 托管验收与交付
 
-- [ ] 2.1 按授权接入一次含新增触发路径的真实 `main` 推送，核对 before／after 的 Samples gitlink 相同。登记 `push` 运行链接、事件 SHA、实取主子仓 SHA、DB-05 四例和 DB-07 三例逐名结果及两组退出码。
-- [ ] 2.2 将托管正例与三个离线反例的实际结果登记在样例页和维护计划，核对主仓维护 CI，按实测同步 `maintenance-baseline`、归档并严格校验。
+- [x] 2.1 按授权接入一次含新增触发路径的真实 `main` 推送，核对 before／after 的 Samples gitlink 相同。登记 `push` 运行链接、事件 SHA、实取主子仓 SHA、DB-05 四例和 DB-07 三例逐名结果及两组退出码。
+- [x] 2.2 将托管正例与三个离线反例的实际结果登记在样例页和维护计划，核对主仓维护 CI，按实测同步 `maintenance-baseline`、归档并严格校验。

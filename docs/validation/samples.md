@@ -18,6 +18,30 @@
 
 2026-12-04，Samples `dbd83c68` 交付 DB-07。公开 R5 `v10.5.4` 的共享 Default 库通过角色归属、列表隔离、本方更新和双向跨租户目标不可见四个场景。[DB-07 实测与复跑](#db-07-共享-default-库角色租户隔离实测) · [归档任务](../../openspec/changes/archive/2026-12-04-validate-r5-multiple-dbcontext-tenant-roles/tasks.md)
 
+## 双库 CI 触发与拦截器验收
+
+### 双库工作流自身变更触发
+
+2026-12-04，主仓从 `2521e31d9950325fe179681dadcab8d65c25d6a1` 推送至 `16a6a2d965b844c79e61f9170cd07f6e58675d8f`。此次修改了 `.github/workflows/verify-r5-db-offline.yml`，前后两棵树的 Samples gitlink 均为 `c4765361f215a4cc0ac3809d40678aea49f4f0f4`。双库作业事件为 `push`，检出的主仓等于 after，实取 Samples 等于该 gitlink。DB-05 和 DB-07 分别退出 0。[推送差异](https://github.com/dusdong/du.aspnetboilerplate/compare/2521e31...16a6a2d) · [双库托管作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47242165688/job/144735536335) · [手动及 gitlink 历史回执](#双库离线-ci)
+
+| 分组 | 运行标识 | 作业输出 |
+| --- | --- | --- |
+| DB-05 | `test_course_rollback_observation_in_wrong_database_is_rejected` | `ok` |
+| DB-05 | `test_duplicate_course_rollback_observation_is_rejected` | `ok` |
+| DB-05 | `test_missing_course_rollback_observation_is_rejected` | `ok` |
+| DB-05 | `test_valid_receipt_returns_four_commit_and_rollback_scenarios` | `ok` |
+| DB-07 | `test_complete_receipt_preserves_role_isolation_results` | `ok` |
+| DB-07 | `test_missing_tenant_b_list_is_rejected` | `ok` |
+| DB-07 | `test_missing_tenant_b_role_in_final_sql_is_rejected` | `ok` |
+
+普通克隆在主仓根目录运行 `python3 -E -S -B eng/tests/test_r5_db_offline.py -v`。三例使用临时 unittest 输入调用真实判定脚本，均针对 DB-05 的 `test_duplicate_course_rollback_observation_is_rejected`。断言失败、跳过、漏跑三轮的 DB-05 子退出码依次为 `1/0/0`，总入口均退出 `1` 并指出该标识。三轮的 DB-07 均有三个逐名 `ok` 且退出 `0`。未初始化子模块的干净克隆通过三例。同一次推送的维护 CI 逐名执行三例，CONF-01 49/49，全套 410/410，失败、错误及跳过均为零。[主仓反例](../../eng/tests/test_r5_db_offline.py) · [维护 CI](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47242165665/job/144735537084) · [归档任务](../../openspec/changes/archive/2026-12-04-extend-r5-db-offline-ci-triggers/tasks.md)
+
+### INT-06 目标任务取消传播
+
+主仓 `6a0852f2ac02d4b6a706d5848222cae03455538c` 从登记远端接入 Samples `dca3805e1df142ec93812c6237bc98ad498a3274`。从该候选先运行原版，再运行公开 R5。两侧在 macOS ARM64 上用 SDK 10.0.404、独立空缓存和 nuget.org 冷还原，Release 构建与探针均退出 0。原版 .NET 8.0.30／ABP 9.0.0 解析 87 个包，构建 239 个警告。公开 R5 .NET 10.0.15／v10.5.4 解析 43 个包，构建 238 个警告。两侧均无构建错误，各核对 11 个实载程序集，R5 的 9 个 Du 包对上签后材料。[固定版复跑指南](https://github.com/dusdong/aspnetboilerplate-samples/blob/dca3805e1df142ec93812c6237bc98ad498a3274/InterceptionDemo/aspnet-core/validation/README.md) · [主仓接入](https://github.com/dusdong/du.aspnetboilerplate/commit/6a0852f2ac02d4b6a706d5848222cae03455538c)
+
+`INT-06-task-cancellation` 和 `INT-06-generic-cancellation` 都在后置动作结束前观察到原任务为 `Canceled`、代理为 `WaitingForActivation`。动作结束后代理为 `Canceled`，调用方收到 `TaskCanceledException`，携带的令牌等于本次已取消令牌。每例动作起止各一次，成功计时零次。两组均有十三个唯一标识，每例一次通过。隔离 R5 副本换用另一枚已取消令牌后，两例均报告 `tokenMatches=False`；十一例通过、两例失败，退出 1。原始还原、构建与探针日志保存在验收机 `.git/r5-sample-interception/int06/`。[原版 13/13](int06/original.txt) · [公开 R5 13/13](int06/r5.txt) · [错误令牌反例](int06/wrong-token.txt) · [归档任务](../../openspec/changes/archive/2026-12-04-validate-r5-interception-task-cancellation/tasks.md)
+
 ## 双库离线 CI 与 INT-08 实测
 
 ### 双库离线 CI
