@@ -520,6 +520,45 @@ B 初版差异 SHA-256 为 `8b57c15886b4d38d82574872d6d6a550b3375b5384848dbd502f
 
 本次独立复跑的实测范围为上述三条路径。原版 Tests 9/9、冻结 Angular Karma 14/14、可选 Identity 自然到期续期和 R5 空库新装仍使用各自的历史证据；旧 Web.Tests 的 Web.Mvc 缺口与公开 R5 TestBase 缺版本也保留原记录。本轮交付 CI 检出 `9fd75f6`，CONF-01 定向 49/49、维护工具 Python 全套 405/405，失败、错误、跳过均为零。四入口还原、浏览器业务与 SQL 恢复由本地独立复跑提供证据。[原交付验收](#simpletasksystem-r5-公开包采用) · [本轮交付 CI](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47106062715/job/144252089569) · [样例两入口审查](../maintenance/r5-public-patch-review.md#2026-12-03-simpletasksystem-消费与维护复核)
 
+## SimpleTaskSystem 恢复补录与升级审计
+
+2026-12-04 从主仓 `f62ef2d`、Samples `b7f64e3f` 接续。主仓接入提交 `b96f5113db17ad377fe396bb3e91bb7f6693eaf4` 固定受验 Samples `99a2f5d0d2e158c1fcec226736dee4a975181e89`。在该 Samples 提交的干净克隆重新构建 Release，复用来自 nuget.org 的包缓存。原版 .NET 8 / ABP 9.1.0 与 .NET 10 / 公开 R5 10.5.4 分别运行 Migrator、Host。两场演练独立使用 SQL Server 2022 `16.0.4236.2`，专用 Host 均已退出，SQL 容器及卷均已回收。[从零复跑](../../aspnetboilerplate-samples/SimpleTaskSystem/README.md#恢复点后的任务补录与升级审计参数) · [A 入口与包](simpletasksystem-restore/environment.json) · [B 入口与包](simpletasksystem-upgraded-audit/environment.json)
+
+**A · 恢复点后的任务。** 原版备份时宿主账号 `admin`（用户 1）有一条进行中任务。停写制作的 COPY_ONLY 备份通过 CHECKSUM 和 VERIFYONLY。同一库升级后保留原 28 条迁移并追加 R5 的第 29 条。独立恢复库保留原 28 条，源和目标的数据库 GUID、物理文件分别核对。首次只读清单要求更新原任务、创建新任务。经恢复库原版 Host 各执行一次，对同一账号重新登录后用 GetTasks 和 SQL 逐笔核对，第二次清单为零项。升级侧两笔任务与停写快照逐字段一致。[备份集与摘要](simpletasksystem-restore/media.json) · [补录前清单](simpletasksystem-restore/plan-before.json) · [补录后清单](simpletasksystem-restore/plan-after.json) · [脱敏 HTTP](simpletasksystem-restore/http.json)
+
+| 标记 | 升级库 ID | 恢复库补录前 | 恢复库补录后 |
+| --- | --- | --- | --- |
+| `restorec357a222bf77-old` | 1 | ID 1，进行中 | ID 1，已完成，指派给用户 1 |
+| `restorec357a222bf77-new` | 2 | 无记录 | ID 2，进行中，指派给用户 1 |
+
+CreateTask 未返回 ID，两端 ID 均由标记查回。备份后的登录按库单列，升级库一次，恢复库两次。两次清单保留了各自的登录时间和任务创建时间。[升级侧终态 SQL](simpletasksystem-restore/source-final.json) · [恢复侧终态 SQL](simpletasksystem-restore/after.json)
+
+**B · 升级库的中文审计。** 独立库 `STS_auditf325099c52de` 从 28 条迁移升级到 29 条，参数列从 `nvarchar(1024)` 扩为 `nvarchar(max)`。短标记创建审计 ID 1 在升级前后全行一致。两笔正式调用均由宿主用户 1 经授权 CreateTask 完成，服务端进入真实审计存储前均读到位于偏移 47（从零计）的汉字。GetTasks 与独立 SQL 读回的业务描述、ID、指派用户一致。[原审计行](simpletasksystem-upgraded-audit/legacy-audit.json) · [迁移后原行](simpletasksystem-upgraded-audit/retained-audit.json) · [服务端原文](simpletasksystem-upgraded-audit/server.jsonl) · [独立 SQL](simpletasksystem-upgraded-audit/audit-rows.json)
+
+| 审计原文（UTF-16 单元） | 任务 ID／审计 ID | 业务描述单元数 | SQL 审计参数 | DATALENGTH |
+| --- | --- | --- | --- | --- |
+| 4096 | 3／3 | 4049 | 全文一致 | 8192 字节 |
+| 4097 | 4／4 | 4050 | 原文前 4093 单元加 `...` | 8192 字节 |
+
+正式原件重放退出 0，两笔与现场报告一致。只把超长行前缀中的“汉”改为“字”，标记、三个英文句点、字节数均相同，重放退出 1 并报告 `auditf325099c52de-4097 审计全文差异`。[现场报告](simpletasksystem-upgraded-audit/report.json) · [离线正反例](simpletasksystem-upgraded-audit/replay.json)
+
+在固定主仓提交并初始化 Samples 后，从主仓根目录执行以下命令。末条预期退出 1。
+
+```bash
+tool=aspnetboilerplate-samples/SimpleTaskSystem/validation
+a=docs/validation/simpletasksystem-restore
+b=docs/validation/simpletasksystem-upgraded-audit
+test "$(git rev-parse HEAD:aspnetboilerplate-samples)" = "$(git -C aspnetboilerplate-samples rev-parse HEAD)" || exit 1
+(cd "$a" && shasum -a 256 -c SHA256SUMS) || exit 1
+(cd "$b" && shasum -a 256 -c SHA256SUMS) || exit 1
+python3 -B "$tool/reconcile.py" "$a/backup.json" "$a/source.json" "$a/before.json"
+python3 -B "$tool/reconcile.py" "$a/backup.json" "$a/source-final.json" "$a/after.json"
+python3 -B "$tool/audit_replay.py" "$b"
+python3 -B "$tool/audit_replay.py" "$b" --sql "$b/wrong-text.json"
+```
+
+建议 SQL 演练保留按需执行。若审计存储、参数序列化或核验器继续演进，可单独评估把标准库离线重放接入 CI。现有双库十九例及双租户原件重放仍按各自范围验收。[接入推送的既有双库作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47274668459/job/144845411777)
+
 ## SimpleTaskSystem Identity 会话续期实测
 
 2026-12-01，在 macOS ARM64 用样例 Web.Host、ASP.NET Core `8.0.22`、独立 SQL Server 2022 样例库和 Chrome for Testing `158.0.8127.88` 复验。输入为 Samples `e53d6089` 加已验收的 Angular 19 工作树及本轮续期改动。两侧分别实际安装和构建，验证浏览器收到的主脚本和资源脚本与对应构建一致。[样例配置](../../aspnetboilerplate-samples/SimpleTaskSystem/README.md#登录与续期) · [双包封存身份](../maintenance/r5-angular19-package-pair.md#固定输入) · [归档提案](../../openspec/changes/archive/2026-12-01-add-sample-identity-session-refresh/proposal.md)

@@ -342,6 +342,17 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 
 #### 下一轮 R5 工作计划
 
+##### SimpleTaskSystem 恢复补录与升级审计
+
+2026-12-04，主仓 `b96f511` 固定受验 Samples `99a2f5d0`，两项均在独立 SQL Server 2022 完成。[复跑命令、原件和两仓身份](../validation/samples.md#simpletasksystem-恢复补录与升级审计)
+
+| 工作包 | 进度 | 实测结果 |
+| --- | --- | --- |
+| [A · 恢复点后任务对账与补录](../../openspec/changes/archive/2026-12-04-validate-r5-simpletasksystem-restore-reconciliation/tasks.md) | 5/5 | 首次对账一笔待更新、一笔待创建。恢复库原版补录后两笔任务与升级库对应，新会话和独立 SQL 复核后零项待补录。 |
+| [B · 升级后审计参数落库](../../openspec/changes/archive/2026-12-04-validate-r5-simpletasksystem-upgraded-audit-parameters/tasks.md) | 5/5 | 原审计保留。4096 单元全文、4097 单元截断，两笔均为 8192 字节。正式原件重放一致，等长错文退出 1。 |
+
+本批保留手动 SQL 演练和离线重放入口，托管工作流沿用既有检查。
+
 ##### 审计事件顺序与双租户原件重放
 
 从主仓 `03807f2`、Samples `6ff76c3a` 接续。A、B 共用主仓接入提交 `4a8f16faddbe6db1ec3e341b4e6dfc617f77c8d5`，受验 Samples 为 `8c6cef4dde0174f580fb19c02327c23bafcfffa5`，七项任务均已验收。此前十五例的托管结果按原提交保留。[本批复跑及回执](../validation/samples.md#审计事件顺序十七例与原件重放)
