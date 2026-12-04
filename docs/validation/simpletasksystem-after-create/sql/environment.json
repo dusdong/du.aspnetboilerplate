@@ -1,0 +1,132 @@
+{
+  "run": "restore156a53b9e2ff",
+  "image": "mcr.microsoft.com/mssql/server@sha256:0ec7739e1c5ec2f57861facbe1f2b74f1d3e147c7c97edf91eeea920c5944d9c",
+  "container": "sts-restore156a53b9e2ff",
+  "database": "STS_restore156a53b9e2ff",
+  "entries": {
+    "original-Migrator": {
+      "entry": "SimpleTaskSystem.Migrator.dll",
+      "sha256": "b91196dd041f1897b9019e22003ce7f17bb1f5faddbbdf7b62b45a684a4c823e",
+      "tfm": "net8.0",
+      "packageSource": "https://api.nuget.org/v3/index.json",
+      "packages": {
+        "Abp/9.1.0": "sha512-QAlFAc/CJcwu94WVZF1i3yJVJhqSX1fpT9HR8tlfiXwua7kmxL30CKm76Mhuqon1n+aoiH7EW9Kx28OHsiFsyg==",
+        "Abp.AutoMapper/9.1.0": "sha512-VcoV33x/R9JIRkI8Byn1mFVGY3/fw83b9wvJmCL6l/4YZCGtM9OvtQTk9tw3WiE1WRd/DcHSromUSwPPtq188A==",
+        "Abp.Castle.Log4Net/9.1.0": "sha512-cqzDXNJAEFsCLiw3XR9ctrAN4aSgcJgaBNnqZi4C+SeUnUcQiXaF0s30AbZUcNBKExTusfxrlo34Ar2e7ULiJg==",
+        "Abp.EntityFramework.Common/9.1.0": "sha512-o41y3M7lTJTnzLk+LwtdJh+NGHFpkBe7S4kXsr25W1kQjAxi3PHOOczxWXhKfQy1p3fNGylt+OSL6FOsebU36A==",
+        "Abp.EntityFrameworkCore/9.1.0": "sha512-biyC+WsR3NQQybNVCMjVBEsQCxJwWD3ESxM+/sA12xgAgLaYyC0ayXkQ8FPGXeIt3SBI78gVNvAE1dSAHe/Jiw==",
+        "Abp.Zero.Common/9.1.0": "sha512-ruYqzicvydlMDkXE1BqCv0cRALI5F3UQusF1dUX2WMnY7ukp2INrKZYMwqrYbMkcW/RXI8KcsORgxOgwOCcVJw==",
+        "Abp.ZeroCore/9.1.0": "sha512-viQkjb/6wGmlRpHBbNF4t7xg/34YYYPHq/5fjo0KLhXVFprMhUjuIGIyrJiblfA6jFw+Cwhg+xa+bIcnItAYAw==",
+        "Abp.ZeroCore.EntityFrameworkCore/9.1.0": "sha512-L63BwcMKFkpgRS44q35SPm71LdxBIGwJnfehMBpc0UUyLxELrKqSYlb717anZyVoKiDXPFhn/limxiItPKri/g=="
+      }
+    },
+    "original-Web.Host": {
+      "entry": "SimpleTaskSystem.Web.Host.dll",
+      "sha256": "3a70e3ac2c05e3cec9717ca70eebad2a27b459f2d25ec31a693be814347297d2",
+      "tfm": "net8.0",
+      "packageSource": "https://api.nuget.org/v3/index.json",
+      "packages": {
+        "Abp/9.1.0": "sha512-QAlFAc/CJcwu94WVZF1i3yJVJhqSX1fpT9HR8tlfiXwua7kmxL30CKm76Mhuqon1n+aoiH7EW9Kx28OHsiFsyg==",
+        "Abp.AspNetCore/9.1.0": "sha512-5YR7UI6loIz79//MTyZRrZjuemsNMmiWe/izVfLEpU/p7HuQZXP/I+1O7syVxPDHrniFbXixg6AGuuDBm5Oc0w==",
+        "Abp.AspNetCore.SignalR/9.1.0": "sha512-GnOfru7/QHjxVxs8SIJvR4FObAHkx8VrjLTdml72wzN/94oiD5u/qaaAjTHPmiE67J6TMemZwFGfDTfojPFnMg==",
+        "Abp.AutoMapper/9.1.0": "sha512-VcoV33x/R9JIRkI8Byn1mFVGY3/fw83b9wvJmCL6l/4YZCGtM9OvtQTk9tw3WiE1WRd/DcHSromUSwPPtq188A==",
+        "Abp.Castle.Log4Net/9.1.0": "sha512-cqzDXNJAEFsCLiw3XR9ctrAN4aSgcJgaBNnqZi4C+SeUnUcQiXaF0s30AbZUcNBKExTusfxrlo34Ar2e7ULiJg==",
+        "Abp.EntityFramework.Common/9.1.0": "sha512-o41y3M7lTJTnzLk+LwtdJh+NGHFpkBe7S4kXsr25W1kQjAxi3PHOOczxWXhKfQy1p3fNGylt+OSL6FOsebU36A==",
+        "Abp.EntityFrameworkCore/9.1.0": "sha512-biyC+WsR3NQQybNVCMjVBEsQCxJwWD3ESxM+/sA12xgAgLaYyC0ayXkQ8FPGXeIt3SBI78gVNvAE1dSAHe/Jiw==",
+        "Abp.Web.Common/9.1.0": "sha512-gv1PSz4WKoy6r0fzRBR2OUHuwwy2eadecS3qgDZf34iYM00EF7+SQGH29xNrpDkpmRSFYz3zymcFtHopJfLfrQ==",
+        "Abp.Zero.Common/9.1.0": "sha512-ruYqzicvydlMDkXE1BqCv0cRALI5F3UQusF1dUX2WMnY7ukp2INrKZYMwqrYbMkcW/RXI8KcsORgxOgwOCcVJw==",
+        "Abp.ZeroCore/9.1.0": "sha512-viQkjb/6wGmlRpHBbNF4t7xg/34YYYPHq/5fjo0KLhXVFprMhUjuIGIyrJiblfA6jFw+Cwhg+xa+bIcnItAYAw==",
+        "Abp.ZeroCore.EntityFrameworkCore/9.1.0": "sha512-L63BwcMKFkpgRS44q35SPm71LdxBIGwJnfehMBpc0UUyLxELrKqSYlb717anZyVoKiDXPFhn/limxiItPKri/g=="
+      }
+    },
+    "r5-Migrator": {
+      "entry": "SimpleTaskSystem.Migrator.dll",
+      "sha256": "7be62a4c72d4f208585f42a1fa95cdd9d5087b93673582b24609a8a57de54142",
+      "tfm": "net10.0",
+      "packageSource": "https://api.nuget.org/v3/index.json",
+      "packages": {
+        "Du.Abp/10.5.4": "sha512-jgq3rl8i1R+Rg2I9ecF1dUFIVdWLgwvmUHOKBr9eTYBcrIQsJmej43mVXehfHLem8z+hkFRQzUWINYTalN/2fw==",
+        "Du.Abp.AutoMapper/10.5.4": "sha512-LOZIFyS1ZMjsgj5ZyNgflGeVbcGiPCxJck32kk3nFmhoOQWtlVDBGZffOImtAp1rArtktMg/rZUH4PxH2y2Xhg==",
+        "Du.Abp.Castle.Log4Net/10.5.4": "sha512-TfP268HvlD0Wku9st6DPxeUNhZJ2FnDEUd7gaLM5KKa1/lxRDNWHh3/g999lc6ftT3in1T3d7BKHMERgdIHncA==",
+        "Du.Abp.EntityFramework.Common/10.5.1": "sha512-6qzTrTvDk7czxQ2gkjIo5M0yHEPXssvGc6GPNUa8iLEzvCsQ8f4lhpBNBKS5Maim10+iuZU4V7FlSgUc13pRzg==",
+        "Du.Abp.EntityFrameworkCore/10.5.1": "sha512-CkUoSsLtteTOpUr0pdPGPqEghRsiRNqUmZP/a85HcmR5vEQxqcPqXPpJMaIh4LgJtsfYx2zgZV9G4WTPPK9cMA==",
+        "Du.Abp.Zero.Common/10.5.4": "sha512-JgxyUekTyddVb7RkFOU694S1TwHNORRbIvRTU2uoOKWzrPtAkfBgJxwBgBKGq6+E3jewZvXg3pH/EKIaTVZjoQ==",
+        "Du.Abp.ZeroCore/10.5.4": "sha512-vD9I+Nx1u1nD5lBsN3Xz/guXcyN+TDu+mvrw2BL+9cU8hMWUxKqglM/W06y4zOo3BevK+YIK552ZytyvWWNZyQ==",
+        "Du.Abp.ZeroCore.EntityFrameworkCore/10.5.4": "sha512-F3Rq+WncbblcDllc4Cq3A1dhjrRer0/ii5k0VHakcfY9QkZZNYbbCL3AwAq23fwuLGwxmobdG9XzoLNWUQYyxw=="
+      }
+    },
+    "r5-Web.Host": {
+      "entry": "SimpleTaskSystem.Web.Host.dll",
+      "sha256": "a81a4b2bfb7c64cc38ce6ac020beca50a3c14e7594ab707cbfd3f2cdaa72c10e",
+      "tfm": "net10.0",
+      "packageSource": "https://api.nuget.org/v3/index.json",
+      "packages": {
+        "Du.Abp/10.5.4": "sha512-jgq3rl8i1R+Rg2I9ecF1dUFIVdWLgwvmUHOKBr9eTYBcrIQsJmej43mVXehfHLem8z+hkFRQzUWINYTalN/2fw==",
+        "Du.Abp.AspNetCore/10.5.4": "sha512-Qg6/CFJpkwLfIAUaZiD0tYRklQqMxwNu38I4417h2x7VEWENV4srnSSpfMwkboc0/7RHn4f/WLFNRe6Rxlpx9g==",
+        "Du.Abp.AspNetCore.SignalR/10.5.4": "sha512-gdB6MoCbhvWrVJRLf61kG2JaWYnVrtBNpvPztIYI4glwCoYLDo+lwISiFIwYgXNTErVSokfVPO8hOa2ouwdIkw==",
+        "Du.Abp.AutoMapper/10.5.4": "sha512-LOZIFyS1ZMjsgj5ZyNgflGeVbcGiPCxJck32kk3nFmhoOQWtlVDBGZffOImtAp1rArtktMg/rZUH4PxH2y2Xhg==",
+        "Du.Abp.Castle.Log4Net/10.5.4": "sha512-TfP268HvlD0Wku9st6DPxeUNhZJ2FnDEUd7gaLM5KKa1/lxRDNWHh3/g999lc6ftT3in1T3d7BKHMERgdIHncA==",
+        "Du.Abp.EntityFramework.Common/10.5.1": "sha512-6qzTrTvDk7czxQ2gkjIo5M0yHEPXssvGc6GPNUa8iLEzvCsQ8f4lhpBNBKS5Maim10+iuZU4V7FlSgUc13pRzg==",
+        "Du.Abp.EntityFrameworkCore/10.5.1": "sha512-CkUoSsLtteTOpUr0pdPGPqEghRsiRNqUmZP/a85HcmR5vEQxqcPqXPpJMaIh4LgJtsfYx2zgZV9G4WTPPK9cMA==",
+        "Du.Abp.Web.Common/10.5.1": "sha512-OAcdD9bf+OxHzBbsgDLNxNE8XFSSC77kg9+K/dC5DpiIZkYWNnE4vuuTX4uW+1gcCkUUXrfnGF1n/zkWAqQ7jA==",
+        "Du.Abp.Zero.Common/10.5.4": "sha512-JgxyUekTyddVb7RkFOU694S1TwHNORRbIvRTU2uoOKWzrPtAkfBgJxwBgBKGq6+E3jewZvXg3pH/EKIaTVZjoQ==",
+        "Du.Abp.ZeroCore/10.5.4": "sha512-vD9I+Nx1u1nD5lBsN3Xz/guXcyN+TDu+mvrw2BL+9cU8hMWUxKqglM/W06y4zOo3BevK+YIK552ZytyvWWNZyQ==",
+        "Du.Abp.ZeroCore.EntityFrameworkCore/10.5.4": "sha512-F3Rq+WncbblcDllc4Cq3A1dhjrRer0/ii5k0VHakcfY9QkZZNYbbCL3AwAq23fwuLGwxmobdG9XzoLNWUQYyxw=="
+      }
+    }
+  },
+  "processes": [
+    {
+      "mode": "original",
+      "entry": "Migrator",
+      "database": "STS_restore156a53b9e2ff",
+      "exit": 0
+    },
+    {
+      "database": "STS_restore156a53b9e2ff",
+      "mode": "original",
+      "hostPid": 10244,
+      "entry": "Web.Host",
+      "exit": 0
+    },
+    {
+      "mode": "r5",
+      "entry": "Migrator",
+      "database": "STS_restore156a53b9e2ff",
+      "exit": 0
+    },
+    {
+      "database": "STS_restore156a53b9e2ff",
+      "mode": "r5",
+      "hostPid": 10588,
+      "entry": "Web.Host",
+      "exit": 0
+    },
+    {
+      "database": "STS_restore156a53b9e2ff_restore",
+      "mode": "original",
+      "hostPid": 10772,
+      "stage": "update",
+      "entry": "Web.Host",
+      "exit": 0
+    },
+    {
+      "database": "STS_restore156a53b9e2ff_restore",
+      "mode": "original",
+      "hostPid": 10952,
+      "stage": "create",
+      "entry": "Web.Host",
+      "exit": 0
+    },
+    {
+      "database": "STS_restore156a53b9e2ff_restore",
+      "mode": "original",
+      "hostPid": 11187,
+      "stage": "resume",
+      "entry": "Web.Host",
+      "exit": 0
+    }
+  ],
+  "sqlVersion": "16.0.4236.2",
+  "containerRemoved": true
+}

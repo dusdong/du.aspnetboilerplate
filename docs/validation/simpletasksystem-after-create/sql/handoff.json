@@ -1,0 +1,41 @@
+{
+  "database": "STS_restore156a53b9e2ff_restore",
+  "operatorId": 1,
+  "writes": [
+    {
+      "database": "STS_restore156a53b9e2ff_restore",
+      "mode": "original",
+      "hostPid": 10772,
+      "stage": "update",
+      "method": "PUT",
+      "path": "/api/services/app/Task/UpdateTask",
+      "status": 200,
+      "attempt": 1,
+      "request": {
+        "id": 1,
+        "state": 2
+      },
+      "result": null
+    },
+    {
+      "database": "STS_restore156a53b9e2ff_restore",
+      "mode": "original",
+      "hostPid": 10952,
+      "stage": "create",
+      "method": "POST",
+      "path": "/api/services/app/Task/CreateTask",
+      "status": 200,
+      "attempt": 2,
+      "request": {
+        "description": "restore156a53b9e2ff-new",
+        "assignedUserId": 1
+      },
+      "result": null
+    }
+  ],
+  "pending": [
+    2,
+    1,
+    0
+  ]
+}

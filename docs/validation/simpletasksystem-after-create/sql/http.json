@@ -1,0 +1,279 @@
+[
+  {
+    "database": "STS_restore156a53b9e2ff",
+    "mode": "original",
+    "hostPid": 10244,
+    "method": "POST",
+    "path": "/api/TokenAuth/Authenticate",
+    "status": 200,
+    "userId": 1
+  },
+  {
+    "database": "STS_restore156a53b9e2ff",
+    "mode": "original",
+    "hostPid": 10244,
+    "method": "GET",
+    "path": "/api/services/app/Session/GetCurrentLoginInformations",
+    "status": 200,
+    "userId": 1,
+    "userName": "admin",
+    "tenantId": null
+  },
+  {
+    "database": "STS_restore156a53b9e2ff",
+    "mode": "original",
+    "hostPid": 10244,
+    "method": "POST",
+    "path": "/api/services/app/Task/CreateTask",
+    "status": 200,
+    "request": {
+      "description": "restore156a53b9e2ff-old",
+      "assignedUserId": 1
+    },
+    "result": null
+  },
+  {
+    "database": "STS_restore156a53b9e2ff",
+    "mode": "original",
+    "hostPid": 10244,
+    "method": "GET",
+    "path": "/api/services/app/Task/GetTasks?State=0",
+    "status": 200,
+    "request": null,
+    "result": {
+      "tasks": [
+        {
+          "assignedUserId": 1,
+          "assignedUserName": "admin",
+          "description": "restore156a53b9e2ff-old",
+          "creationTime": "2026-12-04T15:09:16.18281",
+          "state": 1,
+          "id": 1
+        }
+      ]
+    }
+  },
+  {
+    "database": "STS_restore156a53b9e2ff",
+    "mode": "r5",
+    "hostPid": 10588,
+    "method": "POST",
+    "path": "/api/TokenAuth/Authenticate",
+    "status": 200,
+    "userId": 1
+  },
+  {
+    "database": "STS_restore156a53b9e2ff",
+    "mode": "r5",
+    "hostPid": 10588,
+    "method": "GET",
+    "path": "/api/services/app/Session/GetCurrentLoginInformations",
+    "status": 200,
+    "userId": 1,
+    "userName": "admin",
+    "tenantId": null
+  },
+  {
+    "database": "STS_restore156a53b9e2ff",
+    "mode": "r5",
+    "hostPid": 10588,
+    "method": "PUT",
+    "path": "/api/services/app/Task/UpdateTask",
+    "status": 200,
+    "request": {
+      "id": 1,
+      "state": 2
+    },
+    "result": null
+  },
+  {
+    "database": "STS_restore156a53b9e2ff",
+    "mode": "r5",
+    "hostPid": 10588,
+    "method": "POST",
+    "path": "/api/services/app/Task/CreateTask",
+    "status": 200,
+    "request": {
+      "description": "restore156a53b9e2ff-new",
+      "assignedUserId": 1
+    },
+    "result": null
+  },
+  {
+    "database": "STS_restore156a53b9e2ff",
+    "mode": "r5",
+    "hostPid": 10588,
+    "method": "GET",
+    "path": "/api/services/app/Task/GetTasks?State=0",
+    "status": 200,
+    "request": null,
+    "result": {
+      "tasks": [
+        {
+          "assignedUserId": 1,
+          "assignedUserName": "admin",
+          "description": "restore156a53b9e2ff-old",
+          "creationTime": "2026-12-04T15:09:16.18281",
+          "state": 2,
+          "id": 1
+        },
+        {
+          "assignedUserId": 1,
+          "assignedUserName": "admin",
+          "description": "restore156a53b9e2ff-new",
+          "creationTime": "2026-12-04T15:09:23.389404",
+          "state": 1,
+          "id": 2
+        }
+      ]
+    }
+  },
+  {
+    "database": "STS_restore156a53b9e2ff_restore",
+    "mode": "original",
+    "hostPid": 10772,
+    "stage": "update",
+    "method": "POST",
+    "path": "/api/TokenAuth/Authenticate",
+    "status": 200,
+    "userId": 1
+  },
+  {
+    "database": "STS_restore156a53b9e2ff_restore",
+    "mode": "original",
+    "hostPid": 10772,
+    "stage": "update",
+    "method": "GET",
+    "path": "/api/services/app/Session/GetCurrentLoginInformations",
+    "status": 200,
+    "userId": 1,
+    "userName": "admin",
+    "tenantId": null
+  },
+  {
+    "database": "STS_restore156a53b9e2ff_restore",
+    "mode": "original",
+    "hostPid": 10772,
+    "stage": "update",
+    "method": "GET",
+    "path": "/api/services/app/Task/GetTasks?State=0",
+    "status": 200,
+    "request": null,
+    "result": {
+      "tasks": [
+        {
+          "assignedUserId": 1,
+          "assignedUserName": "admin",
+          "description": "restore156a53b9e2ff-old",
+          "creationTime": "2026-12-04T15:09:16.18281",
+          "state": 1,
+          "id": 1
+        }
+      ]
+    }
+  },
+  {
+    "database": "STS_restore156a53b9e2ff_restore",
+    "mode": "original",
+    "hostPid": 10772,
+    "stage": "update",
+    "method": "PUT",
+    "path": "/api/services/app/Task/UpdateTask",
+    "status": 200,
+    "attempt": 1,
+    "request": {
+      "id": 1,
+      "state": 2
+    },
+    "result": null
+  },
+  {
+    "database": "STS_restore156a53b9e2ff_restore",
+    "mode": "original",
+    "hostPid": 10952,
+    "stage": "create",
+    "method": "POST",
+    "path": "/api/TokenAuth/Authenticate",
+    "status": 200,
+    "userId": 1
+  },
+  {
+    "database": "STS_restore156a53b9e2ff_restore",
+    "mode": "original",
+    "hostPid": 10952,
+    "stage": "create",
+    "method": "GET",
+    "path": "/api/services/app/Session/GetCurrentLoginInformations",
+    "status": 200,
+    "userId": 1,
+    "userName": "admin",
+    "tenantId": null
+  },
+  {
+    "database": "STS_restore156a53b9e2ff_restore",
+    "mode": "original",
+    "hostPid": 10952,
+    "stage": "create",
+    "method": "POST",
+    "path": "/api/services/app/Task/CreateTask",
+    "status": 200,
+    "attempt": 2,
+    "request": {
+      "description": "restore156a53b9e2ff-new",
+      "assignedUserId": 1
+    },
+    "result": null
+  },
+  {
+    "database": "STS_restore156a53b9e2ff_restore",
+    "mode": "original",
+    "hostPid": 11187,
+    "stage": "resume",
+    "method": "POST",
+    "path": "/api/TokenAuth/Authenticate",
+    "status": 200,
+    "userId": 1
+  },
+  {
+    "database": "STS_restore156a53b9e2ff_restore",
+    "mode": "original",
+    "hostPid": 11187,
+    "stage": "resume",
+    "method": "GET",
+    "path": "/api/services/app/Session/GetCurrentLoginInformations",
+    "status": 200,
+    "userId": 1,
+    "userName": "admin",
+    "tenantId": null
+  },
+  {
+    "database": "STS_restore156a53b9e2ff_restore",
+    "mode": "original",
+    "hostPid": 11187,
+    "stage": "resume",
+    "method": "GET",
+    "path": "/api/services/app/Task/GetTasks?State=0",
+    "status": 200,
+    "request": null,
+    "result": {
+      "tasks": [
+        {
+          "assignedUserId": 1,
+          "assignedUserName": "admin",
+          "description": "restore156a53b9e2ff-old",
+          "creationTime": "2026-12-04T15:09:16.18281",
+          "state": 2,
+          "id": 1
+        },
+        {
+          "assignedUserId": 1,
+          "assignedUserName": "admin",
+          "description": "restore156a53b9e2ff-new",
+          "creationTime": "2026-12-04T15:09:35.771142",
+          "state": 1,
+          "id": 2
+        }
+      ]
+    }
+  }
+]
