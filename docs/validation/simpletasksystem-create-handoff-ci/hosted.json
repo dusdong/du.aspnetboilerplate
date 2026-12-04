@@ -1,0 +1,49 @@
+{
+  "githubCompare": {
+    "before": "70226ad244bec1c4b0258168ca99cf8bb52d7903",
+    "commits": [
+      "55534792c74832406fa6482fede97135555f33ef"
+    ],
+    "paths": [
+      {
+        "filename": "docs/validation/simpletasksystem-after-create/offline-acceptance.json",
+        "status": "added"
+      }
+    ],
+    "status": "ahead"
+  },
+  "runs": [
+    {
+      "event": "push",
+      "headSha": "55534792c74832406fa6482fede97135555f33ef",
+      "checkoutSha": "55534792c74832406fa6482fede97135555f33ef",
+      "gitlink": "ca9eb2e994be69e8c059b85204e5412cf28227be",
+      "samplesHead": "ca9eb2e994be69e8c059b85204e5412cf28227be",
+      "runId": 47291523956,
+      "jobUrl": "https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47291523956/job/144900826816",
+      "jobConclusion": "success",
+      "sixResultsMatchLocal": true,
+      "skippedSteps": [],
+      "summary": "push-summary.txt"
+    },
+    {
+      "event": "workflow_dispatch",
+      "headSha": "55534792c74832406fa6482fede97135555f33ef",
+      "checkoutSha": "55534792c74832406fa6482fede97135555f33ef",
+      "gitlink": "ca9eb2e994be69e8c059b85204e5412cf28227be",
+      "samplesHead": "ca9eb2e994be69e8c059b85204e5412cf28227be",
+      "runId": 47291529849,
+      "jobUrl": "https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47291529849/job/144900850432",
+      "jobConclusion": "success",
+      "sixResultsMatchLocal": true,
+      "skippedSteps": [],
+      "summary": "manual-summary.txt"
+    }
+  ],
+  "maintenanceJob": "https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47291524000/job/144900826571",
+  "maintenance": [
+    "2026-12-04T07:44:51.7308980Z Maintenance Python CONF-01 discovered=49 executed=49 failures=0 errors=0 skipped=0 load_errors=0 status=通过 exit_status=0",
+    "2026-12-04T07:44:51.8317900Z Maintenance Python FULL discovered=415 executed=415 failures=0 errors=0 skipped=0 load_errors=0 status=通过 exit_status=0",
+    "2026-12-04T07:44:51.8318340Z Maintenance Python TOTAL exit_status=0"
+  ]
+}

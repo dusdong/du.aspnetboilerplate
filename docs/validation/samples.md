@@ -666,6 +666,33 @@ sql=docs/validation/simpletasksystem-after-create/sql
 (cd "$sql" && shasum -a 256 -c SHA256SUMS) && python3 -E -S -B "$check" receipt "$sql"
 ```
 
+### 第三批创建后中断原件的离线验收
+
+2026-12-04，主仓 `70226ad` 接入第六项检查。受验提交 `55534792c74832406fa6482fede97135555f33ef` 只新增第三批目录的 `offline-acceptance.json`，触发真实 `main` 推送作业。该提交的普通克隆及两次托管作业均核对主仓 HEAD、gitlink 和实际 Samples HEAD。两个托管事件 SHA 均等于 `5553479` 的完整提交，固定 Samples 为 `ca9eb2e994be69e8c059b85204e5412cf28227be`。[触发路径和两仓身份](simpletasksystem-create-handoff-ci/hosted.json) · [推送作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47291523956/job/144900826816) · [手动作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47291529849/job/144900850432)
+
+**第三批原件。** 正式入口以主仓 `3f6da90` 固定的 21 个成员和清单 SHA-256 `4da2e6d83ac0befd876a00a043502943473917a619bc8af15184fba875e3b3ef` 核对文件。不同 ID 批次的 18 份原件核准后，Samples 的 `branch` 从终态和接续快照分别得出零次写调用、仅一次创建。`receipt` 从第三批原件重放 `restore156a53b9e2ff`，四次待办为 **2 → 1 → 0 → 0**，第三段写尝试为零，整轮恢复侧一次 PUT 200、一次 POST 200。创建提交点和最终读回的新 ID 均为 2，旧 ID 为 1。最终 GetTasks 与 SQL 对上两条任务，升级侧维持停写快照。文件数、两份实际输出与 `acceptance.json` 的 `verifiedFiles`、`branchChecks`、`ordinaryClone` 逐项一致。[冻结清单](simpletasksystem-after-create/sql/SHA256SUMS) · [现场归档](simpletasksystem-after-create/acceptance.json) · [离线验收汇总](simpletasksystem-after-create/offline-acceptance.json)
+
+**六项 CI。** 普通克隆、推送和手动作业均通过十九例、双租户重放、查询七例、前两批恢复文件、不同 ID 业务核验及创建后接续。前两批各验 17、18 份原件，各有三份逐字节一致的清单及十个文件反例。下表七个恢复反例在三次验收中均各执行一次，子命令退出 1，各次原始摘要保留实际诊断。[普通克隆摘要](simpletasksystem-create-handoff-ci/local-summary.txt) · [推送摘要](simpletasksystem-create-handoff-ci/push-summary.txt) · [手动摘要](simpletasksystem-create-handoff-ci/manual-summary.txt)
+
+| 隔离反例 | 实际拒绝依据 |
+| --- | --- |
+| 单字节变更 | 不同 ID 批次的 `task-ids.json` 摘要不符 |
+| 原件及摘要行同时缺失 | 冻结成员中缺少 `task-ids.json` |
+| 新任务 ID 错置 | 同一标记的恢复侧 ID 在 SQL 为 4，在副本映射中为 5 |
+| 缺少最终 GetTasks | 缺少创建后最终新会话的查询回执 |
+| 第三批缺少 handoff.json 及摘要行 | 点名缺少 `handoff.json`，重放子进程启动数为零 |
+| 第三段多一次写尝试 | 仅向 `task-attempts.json` 添加第三段发送记录，Samples 的 `receipt` 报告恢复侧发送尝试或写入回执数不符 |
+| 汇总错报第三段尝试数 | 21 份原件完好，`ordinaryClone.resumeAttempts` 重算为 0、归档副本为 1 |
+
+在隔离克隆仅改坏第三批汇总、漏跑多写反例、或让多写反例意外退出 0 时，这三轮的其余五项均完成并通过，最终检查各退出 1。公共输入的事件 SHA 不符时，六项均标为未执行，最终检查退出 1。维护回归本地与托管均通过 49/49、415/415。[隔离步骤、诊断及最终退出码](simpletasksystem-create-handoff-ci/local-workflow.json) · [维护作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47291524000/job/144900826571)
+
+在已初始化 Samples 的普通主仓克隆根目录执行以下命令。命令从归档读取输入，反例只修改临时副本。其余五项的复跑入口见[上一批样例指南](#恢复证据离线-ci-与创建后中断接续)。
+
+```bash
+python3 -E -S -B eng/replay_r5_restore.py handoff
+python3 -E -S -B eng/check_r5_restore_counterexamples.py
+```
+
 ### SimpleTaskSystem 查询七例托管验收
 
 2026-12-04，主仓 `e3d71504ea14403d83b976050f42fe01700fd97a` 接入 Samples `0c20b1f7aa8e2a527a2b9bdd46b0b76ce1c81d7b`。普通克隆、真实 `main` 推送和同一提交的手动运行均核对了主仓 HEAD、gitlink 和实际 Samples HEAD。两次托管事件 SHA 均等于检出的主仓 HEAD。[自动推送作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47280663309/job/144865184979) · [手动作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47280668340/job/144865207113)

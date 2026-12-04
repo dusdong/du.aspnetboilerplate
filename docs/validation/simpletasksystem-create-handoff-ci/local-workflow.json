@@ -1,0 +1,109 @@
+{
+  "parentSha": "70226ad244bec1c4b0258168ca99cf8bb52d7903",
+  "changedPaths": [
+    "docs/validation/simpletasksystem-after-create/offline-acceptance.json"
+  ],
+  "cases": [
+    {
+      "case": "普通克隆",
+      "eventSha": "55534792c74832406fa6482fede97135555f33ef",
+      "checkout_sha": "55534792c74832406fa6482fede97135555f33ef",
+      "samples_gitlink": "ca9eb2e994be69e8c059b85204e5412cf28227be",
+      "samples_sha": "ca9eb2e994be69e8c059b85204e5412cf28227be",
+      "inputExit": 0,
+      "steps": {
+        "tests": 0,
+        "replay": 0,
+        "query": 0,
+        "files": 0,
+        "business": 0,
+        "handoff": 0,
+        "counterexamples": 0
+      },
+      "diagnostic": [],
+      "finalExit": 0
+    },
+    {
+      "case": "新增项失败",
+      "eventSha": "55534792c74832406fa6482fede97135555f33ef",
+      "checkout_sha": "55534792c74832406fa6482fede97135555f33ef",
+      "samples_gitlink": "ca9eb2e994be69e8c059b85204e5412cf28227be",
+      "samples_sha": "ca9eb2e994be69e8c059b85204e5412cf28227be",
+      "inputExit": 0,
+      "steps": {
+        "tests": 0,
+        "replay": 0,
+        "query": 0,
+        "files": 0,
+        "business": 0,
+        "handoff": 1,
+        "counterexamples": 0
+      },
+      "diagnostic": [
+        "ordinaryClone.sourceFrozen 不符，重算 True，归档 False"
+      ],
+      "finalExit": 1
+    },
+    {
+      "case": "漏跑多写反例",
+      "eventSha": "55534792c74832406fa6482fede97135555f33ef",
+      "checkout_sha": "55534792c74832406fa6482fede97135555f33ef",
+      "samples_gitlink": "ca9eb2e994be69e8c059b85204e5412cf28227be",
+      "samples_sha": "ca9eb2e994be69e8c059b85204e5412cf28227be",
+      "inputExit": 0,
+      "steps": {
+        "tests": 0,
+        "replay": 0,
+        "query": 0,
+        "files": 0,
+        "business": 0,
+        "handoff": 0,
+        "counterexamples": 1
+      },
+      "diagnostic": [
+        "恢复反例执行清单不符，缺少 ['第三段多一次写尝试']，多出或重复 []"
+      ],
+      "finalExit": 1
+    },
+    {
+      "case": "多写反例意外通过",
+      "eventSha": "55534792c74832406fa6482fede97135555f33ef",
+      "checkout_sha": "55534792c74832406fa6482fede97135555f33ef",
+      "samples_gitlink": "ca9eb2e994be69e8c059b85204e5412cf28227be",
+      "samples_sha": "ca9eb2e994be69e8c059b85204e5412cf28227be",
+      "inputExit": 0,
+      "steps": {
+        "tests": 0,
+        "replay": 0,
+        "query": 0,
+        "files": 0,
+        "business": 0,
+        "handoff": 0,
+        "counterexamples": 1
+      },
+      "diagnostic": [
+        "第三段多一次写尝试 期望退出 1、空标准输出及诊断 '恢复侧发送尝试或写入回执数不符'，实际退出 0，标准输出 '{\\n  \"run\": \"restore156a53b9e2ff\",\\n  \"backupSet\": \"3589C218-CC07-40C4-9961-B06EC6090E2D\",\\n  \"pending\": [\\n    2,\\n    1,\\n    0,\\n    0\\n  ],\\n  \"stages\": [\\n    \"update\",\\n    \"create\",\\n    \"resume\"\\n  ],\\n  \"hostPids\": [\\n    10772,\\n    10952,\\n    11187\\n  ],\\n  \"writes\": [\\n    {\\n      \"stage\": \"update\",\\n      \"method\": \"PUT\",\\n      \"status\": 200\\n    },\\n    {\\n      \"stage\": \"create\",\\n      \"method\": \"POST\",\\n      \"status\": 200\\n    }\\n  ],\\n  \"resumeAttempts\": 0,\\n  \"sourceFrozen\": true,\\n  \"pairs\": [\\n    {\\n      \"marker\": \"restore156a53b9e2ff-old\",\\n      \"sourceId\": 1,\\n      \"targetId\": 1\\n    },\\n    {\\n      \"marker\": \"restore156a53b9e2ff-new\",\\n      \"sourceId\": 2,\\n      \"targetId\": 2\\n    }\\n  ],\\n  \"committedNewId\": 2\\n}\\n'，诊断 ''"
+      ],
+      "finalExit": 1
+    },
+    {
+      "case": "公共输入错误",
+      "eventSha": "0000000000000000000000000000000000000000",
+      "checkout_sha": "55534792c74832406fa6482fede97135555f33ef",
+      "inputExit": 1,
+      "steps": {
+        "tests": null,
+        "replay": null,
+        "query": null,
+        "files": null,
+        "business": null,
+        "handoff": null,
+        "counterexamples": null
+      },
+      "diagnostic": [
+        "主仓检出与事件提交不符"
+      ],
+      "finalExit": 1
+    }
+  ]
+}

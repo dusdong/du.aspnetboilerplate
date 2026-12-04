@@ -342,6 +342,15 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 
 #### 下一轮 R5 工作计划
 
+##### SimpleTaskSystem 第三批恢复原件与托管验收
+
+从主仓 `22bdf03`、Samples `ca9eb2e9` 接续。B、C 共 **6/6** 项已通过。主仓 `70226ad` 接入六项工作流，`5553479` 仅新增第三批目录的离线验收汇总，自动推送和手动作业均已核对。[归档任务](../../openspec/changes/archive/2026-12-04-extend-r5-offline-ci-with-create-handoff/tasks.md) · [六项结果及复跑命令](../validation/samples.md#第三批创建后中断原件的离线验收)
+
+| 工作包 | 进度 | 验收依据 |
+| --- | --- | --- |
+| B · 第三批 21 份原件 | 3/3 | 冻结成员和摘要均吻合，分支对照及四阶段结果与归档一致。缺件、多写、汇总错值分别命中预期诊断。[离线验收汇总](../validation/simpletasksystem-after-create/offline-acceptance.json) |
+| C · 六项离线 CI | 3/3 | 普通克隆、单独变更第三批目录的真实推送及同一提交的手动作业均通过六项，七个反例各退出 1。漏跑和意外通过均使最终检查失败。[托管回执](../validation/simpletasksystem-create-handoff-ci/hosted.json) |
+
 ##### SimpleTaskSystem 恢复证据离线 CI 与创建后中断接续
 
 两份 OpenSpec 已完成 **10/10** 项。离线 CI 在主仓 `336f687`、Samples `8740b09d` 上验收。创建后中断的 SQL 演练独立使用 Samples `ca9eb2e9`，由主仓 `3f6da90` 接入。[样例验收结果及复跑命令](../validation/samples.md#恢复证据离线-ci-与创建后中断接续)
