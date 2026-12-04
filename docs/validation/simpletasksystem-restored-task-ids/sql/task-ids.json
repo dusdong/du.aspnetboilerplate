@@ -1,0 +1,15 @@
+{
+  "backupId": 1,
+  "pairs": [
+    {
+      "marker": "restorebfaba65d7d79-old",
+      "sourceId": 1,
+      "restoredId": 1
+    },
+    {
+      "marker": "restorebfaba65d7d79-new",
+      "sourceId": 2,
+      "restoredId": 4
+    }
+  ]
+}

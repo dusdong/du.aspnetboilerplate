@@ -1,0 +1,37 @@
+{
+  "database": "STS_restorebfaba65d7d79_restore",
+  "operatorId": 1,
+  "writes": [
+    {
+      "database": "STS_restorebfaba65d7d79_restore",
+      "mode": "original",
+      "hostPid": 56541,
+      "method": "PUT",
+      "path": "/api/services/app/Task/UpdateTask",
+      "status": 200,
+      "request": {
+        "id": 1,
+        "state": 2
+      },
+      "result": null
+    },
+    {
+      "database": "STS_restorebfaba65d7d79_restore",
+      "mode": "original",
+      "hostPid": 56781,
+      "method": "POST",
+      "path": "/api/services/app/Task/CreateTask",
+      "status": 200,
+      "request": {
+        "description": "restorebfaba65d7d79-new",
+        "assignedUserId": 1
+      },
+      "result": null
+    }
+  ],
+  "pending": [
+    2,
+    1,
+    0
+  ]
+}

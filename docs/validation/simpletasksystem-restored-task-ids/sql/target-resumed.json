@@ -1,0 +1,183 @@
+{
+  "database": [
+    {
+      "name": "STS_restorebfaba65d7d79_restore",
+      "guid": "E8863A69-E5E9-4928-A83F-E0E00021BA7A",
+      "family": "FCF8BCEC-D536-438D-BAB4-3159888DDC86"
+    }
+  ],
+  "files": [
+    {
+      "name": "STS_restorebfaba65d7d79",
+      "type_desc": "ROWS",
+      "physical_name": "/var/opt/mssql/data/STS_restorebfaba65d7d79_restore.mdf"
+    },
+    {
+      "name": "STS_restorebfaba65d7d79_log",
+      "type_desc": "LOG",
+      "physical_name": "/var/opt/mssql/data/STS_restorebfaba65d7d79_restore.ldf"
+    }
+  ],
+  "migrations": [
+    {
+      "MigrationId": "20170424115119_Initial_Migrations",
+      "ProductVersion": "8.0.1"
+    },
+    {
+      "MigrationId": "20170608053244_Upgraded_To_Abp_2_1_0",
+      "ProductVersion": "8.0.1"
+    },
+    {
+      "MigrationId": "20170621153937_Added_Description_And_IsActive_To_Role",
+      "ProductVersion": "8.0.1"
+    },
+    {
+      "MigrationId": "20170703134115_Remove_IsActive_From_Role",
+      "ProductVersion": "8.0.1"
+    },
+    {
+      "MigrationId": "20170804083601_Upgraded_To_Abp_v2.2.2",
+      "ProductVersion": "8.0.1"
+    },
+    {
+      "MigrationId": "20180201051646_Upgraded_To_Abp_v3.4.0",
+      "ProductVersion": "8.0.1"
+    },
+    {
+      "MigrationId": "20180320131229_Upgraded_To_Abp_v3_5_0",
+      "ProductVersion": "8.0.1"
+    },
+    {
+      "MigrationId": "20180509121141_Upgraded_To_Abp_v3_6_1",
+      "ProductVersion": "8.0.1"
+    },
+    {
+      "MigrationId": "20180726102703_Upgrade_ABP_3.8.0",
+      "ProductVersion": "8.0.1"
+    },
+    {
+      "MigrationId": "20180731132139_Upgrade_ABP_3.8.1",
+      "ProductVersion": "8.0.1"
+    },
+    {
+      "MigrationId": "20180927062608_Upgrade_ABP_3.8.3",
+      "ProductVersion": "8.0.1"
+    },
+    {
+      "MigrationId": "20181013103914_Upgraded_To_Abp_v3_9_0",
+      "ProductVersion": "8.0.1"
+    },
+    {
+      "MigrationId": "20190208051931_Upgrade_ABP_4_2_0",
+      "ProductVersion": "8.0.1"
+    },
+    {
+      "MigrationId": "20190703062215_Upgraded_To_Abp_4_7_0",
+      "ProductVersion": "8.0.1"
+    },
+    {
+      "MigrationId": "20190719143908_Upgraded_To_Abp_4_8_0",
+      "ProductVersion": "8.0.1"
+    },
+    {
+      "MigrationId": "20191216011543_Upgraded_To_Abp_5_1_0",
+      "ProductVersion": "8.0.1"
+    },
+    {
+      "MigrationId": "20200220110527_Upgraded_To_Abp_5_2_0",
+      "ProductVersion": "8.0.1"
+    },
+    {
+      "MigrationId": "20200320114152_Upgraded_To_Abp_5_4_0",
+      "ProductVersion": "8.0.1"
+    },
+    {
+      "MigrationId": "20200604091046_Upgraded_To_Abp_5_9",
+      "ProductVersion": "8.0.1"
+    },
+    {
+      "MigrationId": "20200928141743_Upgraded_To_ABP_5_13_0",
+      "ProductVersion": "8.0.1"
+    },
+    {
+      "MigrationId": "20201112121732_Upgraded_To_ABP_6_0",
+      "ProductVersion": "8.0.1"
+    },
+    {
+      "MigrationId": "20201217144556_Upgrade_To_ABP_6_1_1",
+      "ProductVersion": "8.0.1"
+    },
+    {
+      "MigrationId": "20210324090321_Upgrade_To_ABP_6_3",
+      "ProductVersion": "8.0.1"
+    },
+    {
+      "MigrationId": "20210628103231_Upgrade_To_ABP_6_4_rc1",
+      "ProductVersion": "8.0.1"
+    },
+    {
+      "MigrationId": "20220622074714_Upgrade_To_ABP_7.3",
+      "ProductVersion": "8.0.1"
+    },
+    {
+      "MigrationId": "20221213132802_Upgraded_To_Abp_8_0",
+      "ProductVersion": "8.0.1"
+    },
+    {
+      "MigrationId": "20240125104915_Upgraded_To_Abp_9_1",
+      "ProductVersion": "8.0.1"
+    },
+    {
+      "MigrationId": "20240214111727_Added_Task_Entity",
+      "ProductVersion": "8.0.1"
+    }
+  ],
+  "column": [
+    {
+      "type": "nvarchar",
+      "max_length": 2048
+    }
+  ],
+  "operator": [
+    {
+      "Id": 1,
+      "TenantId": null,
+      "UserName": "admin"
+    }
+  ],
+  "tasks": [
+    {
+      "Id": 1,
+      "Description": "restorebfaba65d7d79-old",
+      "State": 2,
+      "AssignedUserId": 1,
+      "CreationTime": "2026-12-04T14:45:53.2787980"
+    }
+  ],
+  "logins": [
+    {
+      "Id": 1,
+      "TenantId": null,
+      "UserId": 1,
+      "UserNameOrEmailAddress": "admin",
+      "Result": 1,
+      "CreationTime": "2026-12-04T14:45:53.0750670"
+    },
+    {
+      "Id": 2,
+      "TenantId": null,
+      "UserId": 1,
+      "UserNameOrEmailAddress": "admin",
+      "Result": 1,
+      "CreationTime": "2026-12-04T14:46:04.3760110"
+    },
+    {
+      "Id": 3,
+      "TenantId": null,
+      "UserId": 1,
+      "UserNameOrEmailAddress": "admin",
+      "Result": 1,
+      "CreationTime": "2026-12-04T14:46:09.3124870"
+    }
+  ]
+}

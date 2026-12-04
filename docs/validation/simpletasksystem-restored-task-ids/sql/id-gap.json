@@ -1,0 +1,35 @@
+{
+  "database": {
+    "name": "STS_restorebfaba65d7d79_restore",
+    "guid": "E8863A69-E5E9-4928-A83F-E0E00021BA7A",
+    "family": "FCF8BCEC-D536-438D-BAB4-3159888DDC86"
+  },
+  "sourceNewId": 2,
+  "requestedSeed": 3,
+  "before": {
+    "currentId": 1,
+    "taskCount": 1,
+    "tasks": [
+      {
+        "Id": 1,
+        "Description": "restorebfaba65d7d79-old",
+        "State": 1,
+        "AssignedUserId": 1,
+        "CreationTime": "2026-12-04T14:45:53.2787980"
+      }
+    ]
+  },
+  "after": {
+    "currentId": 3,
+    "taskCount": 1,
+    "tasks": [
+      {
+        "Id": 1,
+        "Description": "restorebfaba65d7d79-old",
+        "State": 1,
+        "AssignedUserId": 1,
+        "CreationTime": "2026-12-04T14:45:53.2787980"
+      }
+    ]
+  }
+}
