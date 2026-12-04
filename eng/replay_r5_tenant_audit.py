@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 ARCHIVE = ROOT / "docs/validation/tenant-audit"
 SAMPLES = ROOT / "aspnetboilerplate-samples"
 VERIFIER = SAMPLES / "MultipleDbContextEfCoreDemo/aspnet-core/validation/verify_tenant_audit.py"
-STAGES = ("原件校验", "正常重放", "错归属重放")
+STAGES = ("原件校验", "版本核对", "正常重放", "错归属重放")
 
 
 def check_files(directory, manifest):
@@ -41,9 +41,24 @@ def main():
         check_files(receipts, archive["receiptSha256"])
         print("原件校验 result=PASS files=13")
 
-        stage = "正常重放"
+        stage = "版本核对"
+        print(f"历史取证 Samples={archive['samples']}")
+        entry = subprocess.check_output(["git", "-C", str(ROOT), "ls-tree", "HEAD", "--", SAMPLES.name],
+                                        text=True).split()
+        if len(entry) != 4 or entry[:2] != ["160000", "commit"] or entry[3] != SAMPLES.name:
+            raise ValueError("当前主仓 HEAD 缺少 Samples gitlink。")
+        expected_sha = entry[2]
+        print(f"期望 Samples gitlink={expected_sha}")
+        top = subprocess.check_output(["git", "-C", str(SAMPLES), "rev-parse", "--show-toplevel"], text=True).strip()
+        if Path(top).resolve() != SAMPLES:
+            raise ValueError("Samples 尚未检出为独立 Git 工作树。")
         sha = subprocess.check_output(["git", "-C", str(SAMPLES), "rev-parse", "--verify", "HEAD"], text=True).strip()
-        print(f"历史取证 Samples={archive['samples']}\n重放核验器 Samples={sha}")
+        print(f"重放核验器 Samples={sha}")
+        if sha != expected_sha:
+            raise ValueError(f"Samples 版本不符，期望 {expected_sha}，实际 {sha}。")
+        print("版本核对 result=PASS")
+
+        stage = "正常重放"
         normal = verify_snapshot(receipts, archive, "tenant-audit-sql-b-rollback.log")
         print(f"正常核验 exit={normal.returncode}")
         if normal.returncode:
