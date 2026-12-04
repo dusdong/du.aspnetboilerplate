@@ -2,7 +2,7 @@
 
 ## Context
 
-基线为主仓 `2b23de5`、Samples `98e9e5c9`。在 `MultipleDbContextEfCoreDemo/aspnet-core/validation/verify_audit_rollback.py` 中，每次调用已有独立日志。核验器根据场景只读取预期的那种事件。原始 SQL 与探针日志在验收机 `.git/r5-audit-rollback/run-20261204T024228Z_01a8df/`，主仓公开了[对应 SQL 结果](../../../docs/validation/audit-rollback/sql.json)。
+基线为主仓 `2b23de5`、Samples `98e9e5c9`。在 `MultipleDbContextEfCoreDemo/aspnet-core/validation/verify_audit_rollback.py` 中，每次调用已有独立日志。核验器根据场景只读取预期的那种事件。原始 SQL 与探针日志在验收机 `.git/r5-audit-rollback/run-20261204T024228Z_01a8df/`，主仓公开了[对应 SQL 结果](../../../../docs/validation/audit-rollback/sql.json)。
 
 ## Goals / Non-Goals
 
