@@ -1,0 +1,80 @@
+{
+  "mainCommit": "70226ad244bec1c4b0258168ca99cf8bb52d7903",
+  "samplesGitlink": "ca9eb2e994be69e8c059b85204e5412cf28227be",
+  "checkedOutSamples": "ca9eb2e994be69e8c059b85204e5412cf28227be",
+  "command": "python3 -E -S -B eng/replay_r5_restore.py handoff",
+  "exit": 0,
+  "result": {
+    "manifestSha256": "4da2e6d83ac0befd876a00a043502943473917a619bc8af15184fba875e3b3ef",
+    "branchInput": {
+      "files": 18,
+      "manifestSha256": "da5a3622a8e8a954cde10b06c46e9816339531e20515a4234706491038834b63"
+    },
+    "verifiedFiles": 21,
+    "branchChecks": [
+      {
+        "snapshot": "after",
+        "pending": 0,
+        "attempts": []
+      },
+      {
+        "snapshot": "target-resumed",
+        "pending": 1,
+        "attempts": [
+          [
+            "POST",
+            "restorebfaba65d7d79-new",
+            1
+          ]
+        ]
+      }
+    ],
+    "ordinaryClone": {
+      "run": "restore156a53b9e2ff",
+      "backupSet": "3589C218-CC07-40C4-9961-B06EC6090E2D",
+      "pending": [
+        2,
+        1,
+        0,
+        0
+      ],
+      "stages": [
+        "update",
+        "create",
+        "resume"
+      ],
+      "hostPids": [
+        10772,
+        10952,
+        11187
+      ],
+      "writes": [
+        {
+          "stage": "update",
+          "method": "PUT",
+          "status": 200
+        },
+        {
+          "stage": "create",
+          "method": "POST",
+          "status": 200
+        }
+      ],
+      "resumeAttempts": 0,
+      "sourceFrozen": true,
+      "pairs": [
+        {
+          "marker": "restore156a53b9e2ff-old",
+          "sourceId": 1,
+          "targetId": 1
+        },
+        {
+          "marker": "restore156a53b9e2ff-new",
+          "sourceId": 2,
+          "targetId": 2
+        }
+      ],
+      "committedNewId": 2
+    }
+  }
+}
