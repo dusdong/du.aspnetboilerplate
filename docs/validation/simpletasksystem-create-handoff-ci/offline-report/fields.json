@@ -1,0 +1,67 @@
+{
+  "command": "python3 -E -S -B eng/replay_r5_restore.py handoff --evidence docs/validation",
+  "historicalCommit": "70226ad244bec1c4b0258168ca99cf8bb52d7903",
+  "baselineStdoutSha256": "0cfdf774392212f4db3423173097cbf065259020ba9a62727ebfd2b881975952",
+  "cases": [
+    {
+      "input": "冻结原件",
+      "exit": 0,
+      "stdoutBytes": 1357,
+      "diagnostic": ""
+    },
+    {
+      "input": "仅将 result.ordinaryClone.resumeAttempts 从 0 改为 1",
+      "exit": 1,
+      "stdoutBytes": 0,
+      "diagnostic": "offline-acceptance.json result.ordinaryClone.resumeAttempts 不符，重算 0，归档 1"
+    },
+    {
+      "input": "移除公开回执",
+      "exit": 1,
+      "stdoutBytes": 0,
+      "diagnostic": "[Errno 2] No such file or directory: 'docs/validation/simpletasksystem-after-create/offline-acceptance.json'"
+    },
+    {
+      "input": "截去 JSON 末尾右大括号",
+      "exit": 1,
+      "stdoutBytes": 0,
+      "diagnostic": "offline-acceptance.json JSON 无效，Expecting ',' delimiter: line 80 column 1 (char 1785)"
+    },
+    {
+      "input": "移除 result",
+      "exit": 1,
+      "stdoutBytes": 0,
+      "diagnostic": "offline-acceptance.json 缺少 result"
+    },
+    {
+      "input": "移除 result.manifestSha256",
+      "exit": 1,
+      "stdoutBytes": 0,
+      "diagnostic": "offline-acceptance.json result.manifestSha256 归档缺少字段"
+    },
+    {
+      "input": "在 result.branchInput 增加 extra",
+      "exit": 1,
+      "stdoutBytes": 0,
+      "diagnostic": "offline-acceptance.json result.branchInput 归档多出字段 ['extra']"
+    },
+    {
+      "input": "用 false 替换数值 0",
+      "exit": 1,
+      "stdoutBytes": 0,
+      "diagnostic": "offline-acceptance.json result.ordinaryClone.resumeAttempts 不符，重算 0，归档 false"
+    },
+    {
+      "input": "将 result.ordinaryClone.pending 反转",
+      "exit": 1,
+      "stdoutBytes": 0,
+      "diagnostic": "offline-acceptance.json result.ordinaryClone.pending[0] 不符，重算 2，归档 0"
+    },
+    {
+      "input": "调整键序、空白及缩进",
+      "exit": 0,
+      "stdoutBytes": 1357,
+      "diagnostic": ""
+    }
+  ]
+}

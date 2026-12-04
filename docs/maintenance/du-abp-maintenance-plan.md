@@ -342,6 +342,15 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 
 #### 下一轮 R5 工作计划
 
+##### 第三批公开离线回执与重放结果核对
+
+| 工作包 | 进度 | 验收依据 |
+| --- | --- | --- |
+| 2 · 公开回执离线比对 | 3/3 | 正式入口对照现场三项和公开回执完整 `result`。十组输入中，原件及等价排版通过，八组错误输入均退出 1 且标准输出为空。[逐项诊断](../validation/simpletasksystem-create-handoff-ci/offline-report/fields.json) |
+| 3 · 第六项 CI 接入 | 3/3 | 同一提交在普通克隆、推送及手动作业均通过六项和八个具名反例。三轮隔离验证均保留其余五项通过，最终退出 1。[隔离回执](../validation/simpletasksystem-create-handoff-ci/offline-report/local-workflow.json) |
+
+主仓 `491871b` 固定 Samples `ca9eb2e9`。两次托管事件 SHA 均与检出的主仓 HEAD 一致，gitlink 均与 Samples HEAD 一致。回执继续保留历史采集提交 `70226ad`。维护工具定向 49/49、全套 415/415 通过。跨实例 SQL 演练 D 独立排期。[样例指南](../validation/samples.md#创建后中断公开回执的完整比对) · [推送作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47295361536/job/144913467797) · [手动作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47295365818/job/144913485648) · [归档任务](../../openspec/changes/archive/2026-12-04-verify-r5-create-handoff-offline-report/tasks.md)
+
 ##### SimpleTaskSystem 第三批恢复原件与托管验收
 
 从主仓 `22bdf03`、Samples `ca9eb2e9` 接续。B、C 共 **6/6** 项已通过。主仓 `70226ad` 接入六项工作流，`5553479` 仅新增第三批目录的离线验收汇总，自动推送和手动作业均已核对。[归档任务](../../openspec/changes/archive/2026-12-04-extend-r5-offline-ci-with-create-handoff/tasks.md) · [六项结果及复跑命令](../validation/samples.md#第三批创建后中断原件的离线验收)

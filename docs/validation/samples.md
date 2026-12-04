@@ -693,6 +693,16 @@ python3 -E -S -B eng/replay_r5_restore.py handoff
 python3 -E -S -B eng/check_r5_restore_counterexamples.py
 ```
 
+#### 创建后中断公开回执的完整比对
+
+在含公开回执且已初始化固定 Samples 的普通克隆，运行上方的 `handoff` 和反例命令。`handoff` 从 21 份创建后中断原件和 18 份分支输入重算一次，核对现场 `acceptance.json` 的 `verifiedFiles`、`branchChecks`、`ordinaryClone`，再核对公开 `offline-acceptance.json` 的整个 `result`，包含两批清单的摘要。公开回执的采集提交为 `70226ad`。[现场汇总](simpletasksystem-after-create/acceptance.json) · [公开回执](simpletasksystem-after-create/offline-acceptance.json)
+
+原件退出 0，标准输出与基线逐字节一致（1357 字节）。单改公开回执的第三段写尝试数，命令退出 1、标准输出为空，标准错误为 `offline-acceptance.json result.ordinaryClone.resumeAttempts 不符，重算 0，归档 1`。缺文件、无效 JSON、缺少 `result`、缺字段、多字段、布尔值替代数值和数组倒序也分别被拒绝。调整对象键序及空白后仍输出相同结果。[十组输入、退出码及诊断](simpletasksystem-create-handoff-ci/offline-report/fields.json)
+
+2026-12-04，普通克隆、真实 `main` 推送和手动作业均通过六项检查。托管事件 SHA 与主仓 HEAD 均为 `491871bbad61764cd5e49ae57dbf3bdc2042c27f`，Samples gitlink 与子仓 HEAD 均为 `ca9eb2e994be69e8c059b85204e5412cf28227be`。三份摘要逐项对上十九个用例、双租户原件重放、查询七例、两批恢复文件、不同 ID 的业务接续和创建后接续。第六项重算的待办为 2 → 1 → 0 → 0，接续阶段零次写尝试，整轮各一次 PUT 200 和 POST 200。[普通克隆摘要](simpletasksystem-create-handoff-ci/offline-report/local-summary.txt) · [推送摘要](simpletasksystem-create-handoff-ci/offline-report/push-summary.txt) · [手动摘要](simpletasksystem-create-handoff-ci/offline-report/manual-summary.txt) · [推送作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47295361536/job/144913467797) · [手动作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47295365818/job/144913485648)
+
+八个反例在三处均各执行一次。现场汇总错值的诊断指向 `acceptance.json ordinaryClone.resumeAttempts`，公开回执错值的诊断指向 `offline-acceptance.json result.ordinaryClone.resumeAttempts`。隔离克隆分别只改公开回执、删去新增反例的调用、让新增反例意外退出 0，三轮其余五项均通过，第六项均失败，最终检查均退出 1。[两次托管身份及反例清单](simpletasksystem-create-handoff-ci/offline-report/hosted.json) · [隔离输入、逐步退出码与诊断](simpletasksystem-create-handoff-ci/offline-report/local-workflow.json)
+
 ### SimpleTaskSystem 查询七例托管验收
 
 2026-12-04，主仓 `e3d71504ea14403d83b976050f42fe01700fd97a` 接入 Samples `0c20b1f7aa8e2a527a2b9bdd46b0b76ce1c81d7b`。普通克隆、真实 `main` 推送和同一提交的手动运行均核对了主仓 HEAD、gitlink 和实际 Samples HEAD。两次托管事件 SHA 均等于检出的主仓 HEAD。[自动推送作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47280663309/job/144865184979) · [手动作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47280668340/job/144865207113)

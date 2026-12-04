@@ -1,0 +1,61 @@
+{
+  "ordinaryClone": "local-summary.txt",
+  "historicalCollectionCommit": "70226ad244bec1c4b0258168ca99cf8bb52d7903",
+  "runs": [
+    {
+      "event": "push",
+      "eventSha": "491871bbad61764cd5e49ae57dbf3bdc2042c27f",
+      "checkoutSha": "491871bbad61764cd5e49ae57dbf3bdc2042c27f",
+      "samplesGitlink": "ca9eb2e994be69e8c059b85204e5412cf28227be",
+      "samplesHead": "ca9eb2e994be69e8c059b85204e5412cf28227be",
+      "jobUrl": "https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47295361536/job/144913467797",
+      "conclusion": "success",
+      "sixResultsMatchLocal": true,
+      "counterexamples": [
+        "单字节变更",
+        "原件及摘要行同时缺失",
+        "新任务 ID 错置",
+        "缺少最终 GetTasks",
+        "第三批缺少 handoff.json 及摘要行",
+        "第三段多一次写尝试",
+        "汇总错报第三段尝试数",
+        "公开回执错报第三段尝试数"
+      ],
+      "summary": "push-summary.txt"
+    },
+    {
+      "event": "workflow_dispatch",
+      "eventSha": "491871bbad61764cd5e49ae57dbf3bdc2042c27f",
+      "checkoutSha": "491871bbad61764cd5e49ae57dbf3bdc2042c27f",
+      "samplesGitlink": "ca9eb2e994be69e8c059b85204e5412cf28227be",
+      "samplesHead": "ca9eb2e994be69e8c059b85204e5412cf28227be",
+      "jobUrl": "https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47295365818/job/144913485648",
+      "conclusion": "success",
+      "sixResultsMatchLocal": true,
+      "counterexamples": [
+        "单字节变更",
+        "原件及摘要行同时缺失",
+        "新任务 ID 错置",
+        "缺少最终 GetTasks",
+        "第三批缺少 handoff.json 及摘要行",
+        "第三段多一次写尝试",
+        "汇总错报第三段尝试数",
+        "公开回执错报第三段尝试数"
+      ],
+      "summary": "manual-summary.txt"
+    }
+  ],
+  "maintenance": {
+    "jobUrl": "https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47295361602/job/144913467179",
+    "local": [
+      "Maintenance Python CONF-01 discovered=49 executed=49 failures=0 errors=0 skipped=0 load_errors=0 status=通过 exit_status=0",
+      "Maintenance Python FULL discovered=415 executed=415 failures=0 errors=0 skipped=0 load_errors=0 status=通过 exit_status=0",
+      "Maintenance Python TOTAL exit_status=0"
+    ],
+    "hosted": [
+      "Maintenance Python CONF-01 discovered=49 executed=49 failures=0 errors=0 skipped=0 load_errors=0 status=通过 exit_status=0",
+      "Maintenance Python FULL discovered=415 executed=415 failures=0 errors=0 skipped=0 load_errors=0 status=通过 exit_status=0",
+      "Maintenance Python TOTAL exit_status=0"
+    ]
+  }
+}
