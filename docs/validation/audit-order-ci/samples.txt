@@ -1,0 +1,15 @@
+Samples 8c6cef4dde0174f580fb19c02327c23bafcfffa5
+Python 3.14.7
+命令 python3 -E -S -B aspnet-core/validation/test_audit_rollback.py -v
+退出 0
+test_commit_read_after_return (__main__.AuditRollbackTests.test_commit_read_after_return) ... ok
+test_commit_with_exception (__main__.AuditRollbackTests.test_commit_with_exception) ... ok
+test_complete_receipt (__main__.AuditRollbackTests.test_complete_receipt) ... ok
+test_missing_failure_audit (__main__.AuditRollbackTests.test_missing_failure_audit) ... ok
+test_rollback_read_after_exception (__main__.AuditRollbackTests.test_rollback_read_after_exception) ... ok
+test_rollback_with_return (__main__.AuditRollbackTests.test_rollback_with_return) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.000s
+
+OK

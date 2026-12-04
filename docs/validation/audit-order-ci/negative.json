@@ -1,0 +1,170 @@
+[
+  {
+    "test": "test_audit_parameters_failure_still_runs_other_groups",
+    "targetGroup": "AUDIT-PARAMETERS",
+    "diagnostic": "AUDIT-PARAMETERS test_complete_receipt 期望一次 ok，实际 ['FAIL']",
+    "groups": {
+      "DB-05": {
+        "passed": 4,
+        "childExit": 0,
+        "result": "PASS"
+      },
+      "DB-07": {
+        "passed": 3,
+        "childExit": 0,
+        "result": "PASS"
+      },
+      "AUDIT-PARAMETERS": {
+        "passed": 3,
+        "childExit": 1,
+        "result": "FAIL"
+      },
+      "AUDIT-ROLLBACK": {
+        "passed": 6,
+        "childExit": 0,
+        "result": "PASS"
+      }
+    },
+    "total": 1
+  },
+  {
+    "test": "test_audit_rollback_missing_still_runs_other_groups",
+    "targetGroup": "AUDIT-ROLLBACK",
+    "diagnostic": "AUDIT-ROLLBACK test_complete_receipt 期望一次 ok，实际 []",
+    "groups": {
+      "DB-05": {
+        "passed": 4,
+        "childExit": 0,
+        "result": "PASS"
+      },
+      "DB-07": {
+        "passed": 3,
+        "childExit": 0,
+        "result": "PASS"
+      },
+      "AUDIT-PARAMETERS": {
+        "passed": 4,
+        "childExit": 0,
+        "result": "PASS"
+      },
+      "AUDIT-ROLLBACK": {
+        "passed": 5,
+        "childExit": 0,
+        "result": "FAIL"
+      }
+    },
+    "total": 1
+  },
+  {
+    "test": "test_audit_rollback_skip_still_runs_other_groups",
+    "targetGroup": "AUDIT-ROLLBACK",
+    "diagnostic": "AUDIT-ROLLBACK test_commit_with_exception 期望一次 ok，实际 [\"skipped '跳过反例'\"]",
+    "groups": {
+      "DB-05": {
+        "passed": 4,
+        "childExit": 0,
+        "result": "PASS"
+      },
+      "DB-07": {
+        "passed": 3,
+        "childExit": 0,
+        "result": "PASS"
+      },
+      "AUDIT-PARAMETERS": {
+        "passed": 4,
+        "childExit": 0,
+        "result": "PASS"
+      },
+      "AUDIT-ROLLBACK": {
+        "passed": 5,
+        "childExit": 0,
+        "result": "FAIL"
+      }
+    },
+    "total": 1
+  },
+  {
+    "test": "test_db05_assertion_failure_still_runs_db07",
+    "targetGroup": "DB-05",
+    "diagnostic": "DB-05 test_duplicate_course_rollback_observation_is_rejected 期望一次 ok，实际 ['FAIL']",
+    "groups": {
+      "DB-05": {
+        "passed": 3,
+        "childExit": 1,
+        "result": "FAIL"
+      },
+      "DB-07": {
+        "passed": 3,
+        "childExit": 0,
+        "result": "PASS"
+      },
+      "AUDIT-PARAMETERS": {
+        "passed": 4,
+        "childExit": 0,
+        "result": "PASS"
+      },
+      "AUDIT-ROLLBACK": {
+        "passed": 6,
+        "childExit": 0,
+        "result": "PASS"
+      }
+    },
+    "total": 1
+  },
+  {
+    "test": "test_db05_missing_with_zero_child_exit_still_runs_db07",
+    "targetGroup": "DB-05",
+    "diagnostic": "DB-05 test_duplicate_course_rollback_observation_is_rejected 期望一次 ok，实际 []",
+    "groups": {
+      "DB-05": {
+        "passed": 3,
+        "childExit": 0,
+        "result": "FAIL"
+      },
+      "DB-07": {
+        "passed": 3,
+        "childExit": 0,
+        "result": "PASS"
+      },
+      "AUDIT-PARAMETERS": {
+        "passed": 4,
+        "childExit": 0,
+        "result": "PASS"
+      },
+      "AUDIT-ROLLBACK": {
+        "passed": 6,
+        "childExit": 0,
+        "result": "PASS"
+      }
+    },
+    "total": 1
+  },
+  {
+    "test": "test_db05_skip_with_zero_child_exit_still_runs_db07",
+    "targetGroup": "DB-05",
+    "diagnostic": "DB-05 test_duplicate_course_rollback_observation_is_rejected 期望一次 ok，实际 [\"skipped '跳过反例'\"]",
+    "groups": {
+      "DB-05": {
+        "passed": 3,
+        "childExit": 0,
+        "result": "FAIL"
+      },
+      "DB-07": {
+        "passed": 3,
+        "childExit": 0,
+        "result": "PASS"
+      },
+      "AUDIT-PARAMETERS": {
+        "passed": 4,
+        "childExit": 0,
+        "result": "PASS"
+      },
+      "AUDIT-ROLLBACK": {
+        "passed": 6,
+        "childExit": 0,
+        "result": "PASS"
+      }
+    },
+    "total": 1
+  }
+]

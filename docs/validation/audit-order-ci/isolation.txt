@@ -1,0 +1,23 @@
+隔离副本执行工作流中的 bash 步骤
+文件 tenant-audit-probe-a-commit.log，只改第 1 个字节，7b → 7a
+四组步骤退出 0，原件重放步骤退出 1，最终步骤退出 1
+sha256=431e7de9a2d0dc76025580c6dd00c187a91bc767d04f58796c68812145680665 file=tenant-audit-prepare.log
+原件校验 result=FAIL tenant-audit-probe-a-commit.log 摘要不符，期望 3cc1e6e656bf2cdfc975a58d360a19323accf72976d299e2dafb7f0ba39cd3ea，实际 8350908eba31ec68915445b51e0d52030178c55cb8c0bc25781757db419a418f。
+正常重放 未执行
+错归属重放 未执行
+
+输入准备失败时的汇总输出
+### 双库与审计离线回归
+
+```text
+event=local
+event_sha=preflight
+checkout_sha=未取得
+samples_gitlink=未取得
+samples_sha=未取得
+十七例步骤=skipped
+输入准备失败，DB-05、DB-07、AUDIT-PARAMETERS、AUDIT-ROLLBACK 均未执行
+原件重放步骤=skipped
+原件校验、正常重放、错归属重放均未执行
+job=failure
+```

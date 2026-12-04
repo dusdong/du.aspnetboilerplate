@@ -1,0 +1,118 @@
+{
+  "baseline": {
+    "verifierSamples": "6ff76c3adacc540422975272c7f9ee4095fdcf66",
+    "single": {
+      "run": "run-20261204T024228Z_01a8df",
+      "inputs": {
+        "rollback-sql-before.log": "678206088507083a67171188f2c7e981726d1ed481db42bebd939d423f7fb78f",
+        "rollback-sql-commit.log": "0a1c0f6b181f4843151bbcdfb9d41fbb7336570b420b958dc8a8ad5378690b33",
+        "rollback-sql-rollback.log": "8ba4fa39f5c069072cb36e91d99b631aa8841969d82893cd481c040f7161269c",
+        "probe-commit.log": "25ae0e4cca254cbad430e0e175a9f49f70fce16c1bbd9a2bc61eb2d35e7eb57e",
+        "probe-rollback.log": "9ff6f7e6f263d7fb6738a9e313d618572bc9e3fbc6a3e6dcf70395fa4c83c55f"
+      },
+      "exit": 0,
+      "matching": [
+        "commit",
+        "rollback"
+      ]
+    },
+    "dual": {
+      "run": "run-20261204T033446Z_5b1a7c",
+      "expectedFields": [
+        "database",
+        "tenantB",
+        "administrators",
+        "calls"
+      ],
+      "exit": 0,
+      "matching": [
+        "a-commit",
+        "b-commit",
+        "a-rollback",
+        "b-rollback"
+      ]
+    },
+    "reversed": [
+      {
+        "file": "tenant-audit-probe-a-commit.log",
+        "swappedLines": [
+          3,
+          4
+        ],
+        "originalSha256": "3cc1e6e656bf2cdfc975a58d360a19323accf72976d299e2dafb7f0ba39cd3ea",
+        "copySha256": "051456e0979b5f074f35c272076e215fc63f9f538d5bba3dd84bd8c064e3b1ac",
+        "exit": 0,
+        "diagnostic": ""
+      },
+      {
+        "file": "tenant-audit-probe-b-rollback.log",
+        "swappedLines": [
+          3,
+          4
+        ],
+        "originalSha256": "10016ad570188cd56772d8cb2edf6124bb2a2bf2be0d17d51d095043c601c682",
+        "copySha256": "67a823ef36a334006c935f63c10e34483a8d8d93e64604980f835077f1f04494",
+        "exit": 0,
+        "diagnostic": ""
+      }
+    ]
+  },
+  "candidate": {
+    "verifierSamples": "8c6cef4dde0174f580fb19c02327c23bafcfffa5",
+    "single": {
+      "run": "run-20261204T024228Z_01a8df",
+      "inputs": {
+        "rollback-sql-before.log": "678206088507083a67171188f2c7e981726d1ed481db42bebd939d423f7fb78f",
+        "rollback-sql-commit.log": "0a1c0f6b181f4843151bbcdfb9d41fbb7336570b420b958dc8a8ad5378690b33",
+        "rollback-sql-rollback.log": "8ba4fa39f5c069072cb36e91d99b631aa8841969d82893cd481c040f7161269c",
+        "probe-commit.log": "25ae0e4cca254cbad430e0e175a9f49f70fce16c1bbd9a2bc61eb2d35e7eb57e",
+        "probe-rollback.log": "9ff6f7e6f263d7fb6738a9e313d618572bc9e3fbc6a3e6dcf70395fa4c83c55f"
+      },
+      "exit": 0,
+      "matching": [
+        "commit",
+        "rollback"
+      ]
+    },
+    "dual": {
+      "run": "run-20261204T033446Z_5b1a7c",
+      "expectedFields": [
+        "database",
+        "tenantB",
+        "administrators",
+        "calls"
+      ],
+      "exit": 0,
+      "matching": [
+        "a-commit",
+        "b-commit",
+        "a-rollback",
+        "b-rollback"
+      ]
+    },
+    "reversed": [
+      {
+        "file": "tenant-audit-probe-a-commit.log",
+        "swappedLines": [
+          3,
+          4
+        ],
+        "originalSha256": "3cc1e6e656bf2cdfc975a58d360a19323accf72976d299e2dafb7f0ba39cd3ea",
+        "copySha256": "051456e0979b5f074f35c272076e215fc63f9f538d5bba3dd84bd8c064e3b1ac",
+        "exit": 1,
+        "diagnostic": "r5-target-20261204T033446Z_5b1a7c-a-commit 的 person-in-transaction 晚于 caller-return。"
+      },
+      {
+        "file": "tenant-audit-probe-b-rollback.log",
+        "swappedLines": [
+          3,
+          4
+        ],
+        "originalSha256": "10016ad570188cd56772d8cb2edf6124bb2a2bf2be0d17d51d095043c601c682",
+        "copySha256": "67a823ef36a334006c935f63c10e34483a8d8d93e64604980f835077f1f04494",
+        "exit": 1,
+        "diagnostic": "r5-target-20261204T033446Z_5b1a7c-b-rollback 的 person-in-transaction 晚于 caller-exception。"
+      }
+    ]
+  }
+}

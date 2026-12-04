@@ -27,6 +27,8 @@ GROUPS = {
         "test_missing_failure_audit",
         "test_commit_with_exception",
         "test_rollback_with_return",
+        "test_commit_read_after_return",
+        "test_rollback_read_after_exception",
     )),
 }
 

@@ -41,6 +41,34 @@
 python3 -B aspnet-core/validation/verify-r5.py --mode tenant-audit --output "$PWD/tenant-audit-evidence"
 ```
 
+### 重放两租户审计原件
+
+在已初始化 Samples 子模块的主仓根目录执行以下命令，只需 Python 标准库。这里的库名与标记取自本次归档的 `sql.json`。第一条 Python 命令应退出 0，输出两位管理员和四笔调用。第二条应退出 1，指出 B 的失败审计被记在 A 名下。[原件摘要、库名与标记](tenant-audit/sql.json) · [预期拒绝诊断](tenant-audit/receipts/tenant-audit-wrong-owner-check.log)
+
+```sh
+tenant_receipts=docs/validation/tenant-audit/receipts
+tenant_verifier=aspnetboilerplate-samples/MultipleDbContextEfCoreDemo/aspnet-core/validation/verify_tenant_audit.py
+tenant_db=R5DbTarget_Default_20261204T033446Z_5b1a7c
+tenant_marker=r5-target-20261204T033446Z_5b1a7c
+python3 -E -S -B "$tenant_verifier" "$tenant_receipts" "$tenant_db" "$tenant_marker" "$tenant_receipts/tenant-audit-sql-b-rollback.log"
+python3 -E -S -B "$tenant_verifier" "$tenant_receipts" "$tenant_db" "$tenant_marker" "$tenant_receipts/tenant-audit-wrong-owner.log"
+```
+
+在历史取证提交 `6ff76c3a` 上复核时，13 份留存文件的 SHA-256 均与清单一致。四笔原始探针日志均先记录事务内读数，再记录调用方返回或异常。在 B 回滚日志的副本中，仅对调 `person-in-transaction` 与 `caller-exception` 两行，核验器仍退出 0，报告与原件相同。该版本只按事件的唯一性和内容判定。[B 回滚探针原件](tenant-audit/receipts/tenant-audit-probe-b-rollback.log)
+
+### 审计事件顺序、十七例与原件重放
+
+Samples `8c6cef4d` 要求每次调用的事务内读数早于唯一终态，两条观测之间允许有普通输出或其他运行观测。普通克隆的回滚组六例通过。正式 CLI 重放单租户两笔和双租户四笔报告，均与归档逐项相同。只在双租户 A 成功、B 回滚日志副本中各交换两行，修正前两次均退出 0，修正后均退出 1，诊断指出对应标记及晚于返回或异常的事务内读数。[远端 Samples 六例回执](audit-order-ci/samples.txt) · [两套原件、倒序副本摘要及具体诊断](audit-order-ci/order.json)
+
+在已初始化 Samples 的普通主仓克隆根目录运行以下两条命令。四组总入口逐名核对 DB-05 四例、DB-07 三例、审计参数四例与回滚审计六例。第二条命令先将归档目录与清单的 13 项逐一核对 SHA-256，再用本次 Samples 核验器比较两位管理员、四笔调用的完整报告及错归属诊断。日志分别列出历史 SQL 取证提交与本次核验器提交。
+
+```sh
+(cd aspnetboilerplate-samples/MultipleDbContextEfCoreDemo && python3 -B ../../eng/r5_db_offline.py)
+python3 -B eng/replay_r5_tenant_audit.py
+```
+
+隔离副本中只改一份探针原件的首字节，四组仍通过 17/17，重放步骤在业务核验前点名摘要不符的文件并退出 1，工作流最终检查退出 1。六轮断言失败、跳过及漏跑回归的总入口也均退出 1，每轮其余三组全部通过。[单字节损坏与步骤退出码](audit-order-ci/isolation.txt) · [六轮分组回执](audit-order-ci/negative.json)
+
 ## 双库与审计的四组离线回归
 
 Samples `c858d3156bff21898753d1daa377b7c94a48b7e5` 修正了回滚审计的调用方终态判定。用上一轮 SQL 运行 `run-20261204T024228Z_01a8df` 的三份 SQL 快照、两份探针日志重放，退出 0。成功、回滚两份完整报告均与归档 JSON 一致。旧核验器在成功日志追加异常或回滚日志追加返回时仍退出 0。修正后两个副本均退出 1，诊断列出该次标记及两种事件。单独删去失败审计行时，核验器按该标记报实得 0 条，退出 1。[重放命令、输入摘要与逐轮诊断](audit-offline-ci/replay.json) · [原始 SQL 实测](#回滚后的失败审计)

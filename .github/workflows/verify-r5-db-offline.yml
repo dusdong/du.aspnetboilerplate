@@ -8,6 +8,9 @@ on:
       - aspnetboilerplate-samples
       - .github/workflows/verify-r5-db-offline.yml
       - eng/r5_db_offline.py
+      - eng/replay_r5_tenant_audit.py
+      - docs/validation/tenant-audit/sql.json
+      - docs/validation/tenant-audit/receipts/**
 
 permissions:
   contents: read
@@ -42,23 +45,31 @@ jobs:
           [[ "$samples_sha" == "$gitlink" ]] || { echo 'Samples 检出与 gitlink 不符'; exit 1; }
 
       - name: 准备 Python
+        id: python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
 
-      - name: 执行 DB-05、DB-07、审计参数和回滚审计共十五例
+      - name: 执行 DB-05、DB-07、审计参数和回滚审计共十七例
         id: tests
         working-directory: aspnetboilerplate-samples/MultipleDbContextEfCoreDemo
         run: |
           python3 -B ../../eng/r5_db_offline.py | tee "$RUNNER_TEMP/db-offline.log"
 
-      - name: 记录输入和四组逐例结果
+      - name: 重放双租户审计原件
+        id: replay
+        if: ${{ !cancelled() && steps.input.outcome == 'success' && steps.python.outcome == 'success' }}
+        run: |
+          python3 -B eng/replay_r5_tenant_audit.py | tee "$RUNNER_TEMP/tenant-audit-replay.log"
+
+      - name: 记录输入、十七例与原件重放
         if: always()
         env:
           CHECKOUT_SHA: ${{ steps.input.outputs.checkout_sha }}
           SAMPLES_GITLINK: ${{ steps.input.outputs.samples_gitlink }}
           SAMPLES_SHA: ${{ steps.input.outputs.samples_sha }}
           TEST_STATUS: ${{ steps.tests.outcome }}
+          REPLAY_STATUS: ${{ steps.replay.outcome }}
           JOB_STATUS: ${{ job.status }}
         run: |
           {
@@ -67,11 +78,19 @@ jobs:
             echo '```text'
             printf 'event=%s\nevent_sha=%s\ncheckout_sha=%s\nsamples_gitlink=%s\nsamples_sha=%s\n' \
               "$GITHUB_EVENT_NAME" "$GITHUB_SHA" "${CHECKOUT_SHA:-未取得}" "${SAMPLES_GITLINK:-未取得}" "${SAMPLES_SHA:-未取得}"
+            printf '十七例步骤=%s\n' "$TEST_STATUS"
             if [[ "$TEST_STATUS" == skipped ]]; then
               echo '输入准备失败，DB-05、DB-07、AUDIT-PARAMETERS、AUDIT-ROLLBACK 均未执行'
             elif [[ -f "$RUNNER_TEMP/db-offline.log" ]]; then
               cat "$RUNNER_TEMP/db-offline.log"
             fi
+            printf '原件重放步骤=%s\n' "$REPLAY_STATUS"
+            if [[ "$REPLAY_STATUS" == skipped ]]; then
+              echo '原件校验、正常重放、错归属重放均未执行'
+            elif [[ -f "$RUNNER_TEMP/tenant-audit-replay.log" ]]; then
+              cat "$RUNNER_TEMP/tenant-audit-replay.log"
+            fi
             printf 'job=%s\n' "$JOB_STATUS"
             echo '```'
           } | tee -a "$GITHUB_STEP_SUMMARY"
+          [[ "$TEST_STATUS" == success && "$REPLAY_STATUS" == success ]]
