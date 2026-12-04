@@ -22,6 +22,7 @@ A、B 可从 Samples `581ccb54` 并行开始。C 使用合并两项成果后的�
 - 2.1 同一组 DB-07 用例对照 Samples `581ccb54` 和修正版，基线完整用例通过，两个缺损用例均失败，退出 `1`。修正版三例全部通过，退出 `0`。[固定版 Samples README](https://github.com/dusdong/aspnetboilerplate-samples/blob/ae599373088dd3d37b13f6d1d07e98012f087601/MultipleDbContextEfCoreDemo/README.md#db-07-回执离线回归)
 - 3.1 同一干净候选的 DB-07 三例和 DB-05 四例逐名通过，命令各退出 `0`。候选在两库历史终态快照上重放完整原件及两个单点缺损，命令退出 `0`。现场 Probe 与 SQL 采集文件逐字节核对通过。[样例验收与复跑](../../../../docs/validation/samples.md#db-07-核验器离线回归)
 - 3.2 Samples 已交付 `ae599373088dd3d37b13f6d1d07e98012f087601`，从登记远端独立克隆并核对候选树 `df3cd0bbef769fbb487f932ece411e679d7115f1` 及三个文件摘要。公开克隆复跑的 DB-07 三例、DB-05 四例和原件重放均通过。主仓接入时通过 `git ls-tree` 回读索引树，Samples gitlink 指向该公开提交。按 Samples 提交查询到零次 Actions 运行。[Samples 交付提交](https://github.com/dusdong/aspnetboilerplate-samples/commit/ae599373088dd3d37b13f6d1d07e98012f087601)
+- 从远端 `main` 取回主仓 `e0491976bdf0ce8a152ca79fc5bcebb9e97ace5e`，用 `git ls-tree` 确认 Samples gitlink 指向 `ae599373088dd3d37b13f6d1d07e98012f087601`。推送作业 `verify-maintenance-python` 实际检出同一主仓提交，CONF-01 定向 49/49、维护工具 Python 全套 407/407，作业通过。[主仓交付提交](https://github.com/dusdong/du.aspnetboilerplate/commit/e0491976bdf0ce8a152ca79fc5bcebb9e97ace5e) · [主仓推送作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47233193425/job/144705356954)
 
 ## Workflow follow-up
 
