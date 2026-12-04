@@ -67,7 +67,7 @@
 | 复跑 DB-05 核验器的四例离线回归 | [离线命令与结果](validation/samples.md#db-05-核验器离线回归) · [稳定规范](../openspec/specs/maintenance-baseline/spec.md#requirement-普通-samples-克隆可离线复验-db-05-的回执判定) · [归档任务](../openspec/changes/archive/2026-12-04-add-r5-db05-offline-verifier-regression/tasks.md#验收记录) |
 | 复验 DB-07 共享 Default 库的角色租户隔离 | [实测结果与复跑](validation/samples.md#db-07-共享-default-库角色租户隔离实测) · [核验器离线复跑](validation/samples.md#db-07-核验器离线回归) · [稳定规范](../openspec/specs/core-package-consumption/spec.md#requirement-r5-双库样例可验证共享-default-库角色的租户隔离) · [归档任务](../openspec/changes/archive/2026-12-04-validate-r5-multiple-dbcontext-tenant-roles/tasks.md#验收记录) |
 | 复跑 DB-05、DB-07 两组离线核验器并核对托管作业 | [手动与 gitlink 推送](validation/samples.md#双库离线-ci) · [工作流自身变更与三个离线反例](validation/samples.md#双库工作流自身变更触发) |
-| 复验 InterceptionDemo 默认计时拦截器的原版和公开 R5 行为 | [十五例与 INT-07 审计](validation/samples.md#int-07-审计与默认计时组合) · [INT-06 取消](validation/samples.md#int-06-目标任务取消传播) · [INT-08 并发](validation/samples.md#int-08-并发隔离) · [首轮十例复跑](validation/samples.md#复跑命令与原件位置) |
+| 复验 InterceptionDemo 默认计时拦截器的原版和公开 R5 行为 | [十七例复跑与手动作业](validation/samples.md#拦截器双版本手动-ci) · [工作单元](validation/samples.md#默认计时与工作单元生命周期) · [审计](validation/samples.md#int-07-审计与默认计时组合) · [取消](validation/samples.md#int-06-目标任务取消传播) · [并发](validation/samples.md#int-08-并发隔离) |
 | 选择样例专项消费验收场景 | [Samples 取舍与兼容验收](validation/samples.md) |
 
 ## 权威来源

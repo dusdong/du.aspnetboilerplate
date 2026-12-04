@@ -1,0 +1,115 @@
+[首次运行]
+https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47247881812/job/144755711746
+event=workflow_dispatch
+event_sha=02d445de9de79f2f0001deea91ed12a4600ef0b1
+checkout_sha=02d445de9de79f2f0001deea91ed12a4600ef0b1
+samples_gitlink=4fa4614d2924706d67979baef5f8a2ac63cafa8c
+samples_sha=4fa4614d2924706d67979baef5f8a2ac63cafa8c
+runner=macOS/ARM64
+[original]
+input	0
+probe	0
+summary	passed=17	failed=0	executed=17
+[r5]
+input	56
+probe	skipped
+original	0
+r5	56
+total	56
+command_exit=56
+job=failure
+R5 公开签后材料请求返回 HTTP 403。
+
+[修正后运行]
+https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47248996984/job/144759535433
+event=workflow_dispatch
+event_sha=c04efa3d69a0eabcd66228ce44d2db88dd545c25
+checkout_sha=c04efa3d69a0eabcd66228ce44d2db88dd545c25
+samples_gitlink=948320f503ef93977c01b93d8be61ac4ca5bf5e1
+samples_sha=948320f503ef93977c01b93d8be61ac4ca5bf5e1
+runner=macOS/ARM64
+[original]
+input	0
+sdk	0
+runtimes	0
+restore	0
+build	0
+probe	0
+identity	0
+case	INT-01-target	PASS
+case	INT-01-plain	PASS
+case	INT-02-sync-return	PASS
+case	INT-03-task-target-first	PASS
+case	INT-03-task-action-first	PASS
+case	INT-04-generic-target-first	PASS
+case	INT-04-generic-action-first	PASS
+case	INT-05-sync-fault	PASS
+case	INT-05-task-fault	PASS
+case	INT-05-generic-fault	PASS
+case	INT-08-overlapping-generic-calls	PASS
+case	INT-06-task-cancellation	PASS
+case	INT-06-generic-cancellation	PASS
+case	INT-07-audit-success	PASS
+case	INT-07-audit-fault	PASS
+case	INT-07-uow-success	PASS
+case	INT-07-uow-fault	PASS
+summary	passed=17	failed=0	executed=17
+[r5]
+input	0
+sdk	0
+runtimes	0
+restore	0
+build	0
+probe	0
+identity	0
+case	INT-01-target	PASS
+case	INT-01-plain	PASS
+case	INT-02-sync-return	PASS
+case	INT-03-task-target-first	PASS
+case	INT-03-task-action-first	PASS
+case	INT-04-generic-target-first	PASS
+case	INT-04-generic-action-first	PASS
+case	INT-05-sync-fault	PASS
+case	INT-05-task-fault	PASS
+case	INT-05-generic-fault	PASS
+case	INT-08-overlapping-generic-calls	PASS
+case	INT-06-task-cancellation	PASS
+case	INT-06-generic-cancellation	PASS
+case	INT-07-audit-success	PASS
+case	INT-07-audit-fault	PASS
+case	INT-07-uow-success	PASS
+case	INT-07-uow-fault	PASS
+summary	passed=17	failed=0	executed=17
+original	0
+r5	0
+total	0
+command_exit=0
+job=success
+
+[托管制品复核]
+original	environment	.NET 8.0.30	Darwin 25.6.0 Darwin Kernel Version 25.6.0: Mon Oct 12 00:39:04 PDT 2026; root:xnu-12377.161.15.701.48~2/RELEASE_ARM64_VMAPPLE	Arm64
+original	net8.0	assemblies=11
+original	Abp.AutoMapper.dll	bc0efc2f3c51c4c6e1f9ac73c109eeee9898a6f7d3775e342e379c6e2220a94b
+original	Abp.Zero.Common.dll	a83225f5b8ccae1cf773224e4139ab0dd3122adb7ada3342ef8b813bae82ff0d
+original	Abp.ZeroCore.dll	0ef134c497a3e4b3f50d1f5020aba2860f9cb9be2aff23ba40761880a448acde
+original	Abp.dll	d061fded5f47fa080415cfbc84cd2756920eac9dea9c8e25060de5201966764b
+original	AutoMapper.dll	20f2c40a3873028e496a956eb8007f653e4e1b089245910ac6d63b10c3421f7f
+original	Castle.Core.AsyncInterceptor.dll	fd57cf24bfdc8f9b0479a9fb5a65e820bc9c4fc3d9707124895d667849ffef0d
+original	Castle.Core.dll	9c5762ae27f2afe0913e8ffa494f705ffe9680699aa4fb79c2613344c918ee28
+original	Castle.Windsor.dll	1a59b51da06fa70bbb31ea1f648e0e6e18727675e91e1578a22ac26643293472
+original	InterceptionDemo.Application.dll	bbdac8c45116a1c0349c6365056cec90a980702f04632c26bceaacabf8a229db
+original	InterceptionDemo.Core.dll	3d2e8358f9a9af0f9f87fa8730950e1f0bce393ca23886438bd7841e87b8f7a6
+original	InterceptionProbe.dll	b6e5d473c030c0b52adab511336b7b06e022d636ff7ffd0610515cd1000e2f65
+r5	environment	.NET 10.0.15	macOS 26.7.2	Arm64
+r5	net10.0	assemblies=11
+r5	Abp.AutoMapper.dll	82bb376e405ba42dbbe2bd7caab4590691a0374bb4e0772797cbf3e24cb95137
+r5	Abp.Zero.Common.dll	68d0c8fb1a0eed7dbd1a35654725c1c6ee310f4315d7123451ebb76ee416be7d
+r5	Abp.ZeroCore.dll	3d566e1141c213caf43e5e059fcb82c3c2edc33eefb876102a4e9e17b6271cc2
+r5	Abp.dll	0a022e3afeb761df0009356d29ed9c45cccb341eca5fe916f503ea999c47f02a
+r5	AutoMapper.dll	1d752c32c70cff281afc3bee951abdf763b0910ba74be6a4772854149fe75bd0
+r5	Castle.Core.AsyncInterceptor.dll	fd57cf24bfdc8f9b0479a9fb5a65e820bc9c4fc3d9707124895d667849ffef0d
+r5	Castle.Core.dll	7bc5dcd9bc87a516bfb98bd24b3d51e594d051de520d608b12f9daa73c85431b
+r5	Castle.Windsor.dll	1a59b51da06fa70bbb31ea1f648e0e6e18727675e91e1578a22ac26643293472
+r5	InterceptionDemo.Application.dll	c72d49f574764c2261629babbe03bef48e95ea80a9217168614539ee630533d5
+r5	InterceptionDemo.Core.dll	5ea64bfa31abbb1f304d81666292e85133db0893b7c6fccec793123f4f33bf8e
+r5	InterceptionProbe.dll	10cb7e8d81d04b38483f724201f171d1886bde8ea9979bc90cc61f5a7e7d9ab3

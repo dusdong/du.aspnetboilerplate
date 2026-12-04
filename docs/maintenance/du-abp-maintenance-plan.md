@@ -342,6 +342,10 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 
 #### 下一轮 R5 工作计划
 
+##### 拦截器双版本手动 CI
+
+2026-12-04，主仓 `c04efa3` 固定 Samples `948320f5`。在 B 双侧十七例及主仓 gitlink 就绪后，默认分支的手动作业核对了事件与主仓 HEAD、gitlink 与 Samples HEAD。普通克隆和托管作业执行相同命令，原版 ABP 9.0.0 与公开 R5 v10.5.4 分别通过 17/17，总退出码为 0。漏跑对照中原版指出缺少 `INT-07-uow-fault`，R5 通过十七例，总命令退出 1。从共同起点 `85c74c5` / `d4e6c6c0` 接续的 A、B、C 共 15 项均已验收。[成功作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47248996984/job/144759535433) · [复跑命令与两次手动回执](../validation/samples.md#拦截器双版本手动-ci) · [C 归档任务](../../openspec/changes/archive/2026-12-04-add-r5-interception-manual-ci/tasks.md)
+
 ##### 旧库审计参数接入
 
 主仓 `62068dd` 固定 Samples `ef502444`，包含 B 的 `aae33d2c`。在 SQL Server 2022 和公开 R5 v10.5.4 组合上，独立 SQL 读回 Default 历史列中的两条审计记录，1024 字符原样保存，1025 字符保留前 1021 字符并追加三个句点，两条均占 2048 字节。缺失标记反例已通过。[A 的 SQL、包与存储身份](../validation/samples.md#旧库审计参数实际落库) · [归档任务](../../openspec/changes/archive/2026-12-04-validate-r5-audit-parameter-storage/tasks.md)
@@ -514,7 +518,7 @@ Samples `d291e7af` 增加 DB-05 的两库各自提交和异常回滚对照，公
 
 候选六个进程的原始 `case`、汇总和退出码均已逐个核对。重复替代产生十条 `PASS`，同时报告漏项与重复项。真实断言失败留下了调用返回值 `1729`、反例期望值 `1730` 及对应栈。首次交付结论以冻结版原始 `case` 记录为准。[候选与修复版复跑回执](../validation/samples.md#探针计数与退出状态复核) · [拦截器首次交付与复核](../validation/samples.md#拦截器交付与复核)
 
-上表记录 macOS ARM64 上 ABP `9.0.0` 与公开 R5 `v10.5.2` 的首轮十例。后续在公开 R5 `v10.5.4` 对照组合中，INT-08 验证重叠调用隔离，INT-06 验证目标任务取消，INT-07 验证审计与默认计时共同生效。工作单元组合仍待独立实测。[后续回执](../validation/samples.md#双库-ci-触发与拦截器验收)
+上表记录 macOS ARM64 上 ABP `9.0.0` 与公开 R5 `v10.5.2` 的首轮十例。后续在公开 R5 `v10.5.4` 对照组合中，INT-08 验证重叠调用隔离，INT-06 验证目标任务取消，INT-07 分别验证审计写入和工作单元生命周期与默认计时共同生效。两侧十七例均已通过默认分支手动作业。[INT-06 至 INT-08 回执](../validation/samples.md#双库-ci-触发与拦截器验收) · [工作单元实测](../validation/samples.md#默认计时与工作单元生命周期) · [双版本手动作业](../validation/samples.md#拦截器双版本手动-ci)
 
 ## 9. CI 与发行证据
 

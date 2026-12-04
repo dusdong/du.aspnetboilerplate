@@ -10,13 +10,25 @@
 
 `MultipleDbContextEfCoreDemo` 已用 R5 公开包完成 SQL Server 双库实测。Person 和 Course 分别由正常仓储提交至 Default 和 Second，迁移、种子及业务记录在同库重跑后保持一致。Samples 已推送双库验证入口，8 项 OpenSpec 任务已归档。[双库实测与复跑](#45-r5-公开包双库实测) · [双库交付与复核](#双库交付与复核) · [稳定规范](../../openspec/specs/core-package-consumption/spec.md#requirement-r5-多-dbcontext-样例使用可追溯的公开包) · [归档任务](../../openspec/changes/archive/2026-12-01-validate-r5-sample-multiple-dbcontext/tasks.md)
 
-`InterceptionDemo` 在 Samples `d4e6c6c0` 上用原版 ABP `9.0.0` 和公开 R5 `v10.5.4` 各通过十五例。从首轮十例起，依次接入 INT-08 的同代理重叠调用、INT-06 的目标任务取消，以及 INT-07 的审计成功与异常写入。[双侧十五例与审计范围](#int-07-审计与默认计时组合) · [取消传播](#int-06-目标任务取消传播) · [重叠调用](#int-08-并发隔离) · [首轮计数修复](#探针计数与退出状态复核)
+`InterceptionDemo` 在 Samples `aae33d2c` 上用原版 ABP 9.0.0 和公开 R5 v10.5.4 各通过十七例，覆盖默认计时、同代理并发、目标任务取消、审计和工作单元生命周期。Samples `948320f5` 将双版本公开复跑收为一个命令，默认分支手动作业已用该命令通过双侧十七例。[工作单元生命周期](#默认计时与工作单元生命周期) · [双版本命令与手动 CI](#拦截器双版本手动-ci) · [十五例与审计范围](#int-07-审计与默认计时组合) · [取消传播](#int-06-目标任务取消传播) · [重叠调用](#int-08-并发隔离)
 
 2026-12-03，Samples `84181428` 已交付两个 Webhook `10.5.4` 维护样例，主仓已接入。公开验收从 nuget.org 独立冷还原，采用任务 10/10 已归档。[交付实测与复跑](#r5-webhook-1054-样例采用)
 
 2026-12-04，Samples `d291e7af` 交付 DB-05 验收入口。公开 `v10.5.4` 的两个测试库各通过正常提交和异常回滚对照。[DB-05 实测与复跑](#db-05-单库事务实测) · [稳定规范](../../openspec/specs/core-package-consumption/spec.md#requirement-r5-双库样例可逐库验证单个工作单元的提交与异常回滚) · [归档任务](../../openspec/changes/archive/2026-12-04-validate-r5-multiple-dbcontext-single-db-rollback/tasks.md)
 
 2026-12-04，Samples `dbd83c68` 交付 DB-07。公开 R5 `v10.5.4` 的共享 Default 库通过角色归属、列表隔离、本方更新和双向跨租户目标不可见四个场景。[DB-07 实测与复跑](#db-07-共享-default-库角色租户隔离实测) · [归档任务](../../openspec/changes/archive/2026-12-04-validate-r5-multiple-dbcontext-tenant-roles/tasks.md)
+
+## 拦截器双版本手动 CI
+
+从已初始化 Samples 子模块的主仓根目录运行以下命令。原版需要 .NET 8 和 ASP.NET Core 8，公开 R5 需要对应的 10 运行时，两侧均使用 SDK 10.0.404。传入一个新目录，每侧的 `probe.log`、`exits.tsv`、`identity.json` 和 `release/` 分别保留逐例判定、阶段退出码、程序集身份和实际 DLL。总退出码见 `summary.tsv`。[Samples 普通克隆用法](https://github.com/dusdong/aspnetboilerplate-samples/blob/948320f503ef93977c01b93d8be61ac4ca5bf5e1/InterceptionDemo/aspnet-core/validation/README.md)
+
+```bash
+python3 -B aspnetboilerplate-samples/InterceptionDemo/aspnet-core/validation/run-public.py "$PWD/interception-evidence"
+```
+
+2026-12-04 在 GitHub 默认分支 `main` 手动触发。事件 SHA 和作业实际检出的主仓 HEAD 均为 `c04efa3d69a0eabcd66228ce44d2db88dd545c25`。该树的 gitlink 与实际 Samples HEAD 均为 `948320f503ef93977c01b93d8be61ac4ca5bf5e1`，包含 B 的工作单元场景及 A 的双库审计入口。托管 macOS ARM64 从独立空缓存分别冷还原、Release 构建和运行两侧。原版 ABP 9.0.0 与公开 R5 v10.5.4 的十七个约定标识各通过一次，两个探针及总命令均退出 0。下载作业制品后，分别以实存 DLL 核对了每侧 11 个加载记录的 SHA-256。[成功作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47248996984/job/144759535433) · [逐例及程序集回执](interception-ci/hosted.txt) · [托管制品](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47248996984/artifacts/15796835585)
+
+首次手动作业中原版通过 17/17，R5 读取公开清单时 GitHub Contents API 返回 HTTP 403，总命令退出 56。Samples 随后改从同一固定提交的原始文件地址读取，两份材料仍按原 SHA-256 验证。普通克隆也在修正后的 Samples 上独立通过双侧 17/17。隔离副本仅在原版省略 `INT-07-uow-fault`，原版记录缺项并退出 1，R5 通过 17/17，总命令退出 1。[首次作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47247881812/job/144755711746) · [普通克隆及漏跑回执](interception-ci/local.txt) · [归档任务](../../openspec/changes/archive/2026-12-04-add-r5-interception-manual-ci/tasks.md)
 
 ## 旧库审计参数实际落库
 
@@ -44,7 +56,7 @@ python3 -B aspnet-core/validation/verify-r5.py --mode audit --output /绝对路�
 | `INT-07-uow-success` | 起止各一次，计时一次 | `Completed → Disposed`，各一次 | `RanToCompletion`，值为 1729 |
 | `INT-07-uow-fault` | 起止各一次，计时零次 | `Failed → Disposed`，各一次 | `Faulted`，`ProbeFault` 类型与本次标记吻合 |
 
-两侧实际实现均为 `Abp.Domain.Uow.NullUnitOfWork`，进入目标时尚未释放，调用前后的 `IUnitOfWorkManager.Current` 均为空。隔离 R5 副本只禁用该方法的工作单元，成功业务仍返回 1729，两个新场景均因缺少活动实例与生命周期事件失败，探针退出 1。原十五例的 111 条事件在各侧与前轮一致，本轮两侧的 136 条事件在归一化计时和动态异常标记后逐条一致。这里验收工作单元生命周期，SQL 事务结果见 DB-05。[原版回执](int07-uow/original.txt) · [公开 R5 回执](int07-uow/r5.txt) · [禁用反例](int07-uow/uow-off.txt) · [DB-05 单库事务实测](#db-05-单库事务实测)
+两侧实际实现均为 `Abp.Domain.Uow.NullUnitOfWork`，进入目标时尚未释放，调用前后的 `IUnitOfWorkManager.Current` 均为空。隔离 R5 副本只禁用该方法的工作单元，成功业务仍返回 1729，两个新场景均因缺少活动实例与生命周期事件失败，探针退出 1。原十五例的 111 条事件在各侧与前轮一致，本轮两侧的 136 条事件在归一化计时和动态异常标记后逐条一致。验收机保留本次完整原件，位于 `.git/r5-sample-interception/int07-uow/{original,r5}/`，包含冷还原、构建、探针原始日志及各阶段退出码。SQL 事务结果见 DB-05。[原版回执](int07-uow/original.txt) · [公开 R5 回执](int07-uow/r5.txt) · [禁用反例](int07-uow/uow-off.txt) · [DB-05 单库事务实测](#db-05-单库事务实测)
 
 ## 双库 CI 触发与拦截器验收
 
@@ -846,7 +858,7 @@ Core 项目声明 .NET 8、ABP 9.0.0。关键注册器监听 Castle 的组件注
 | INT-07 | 与工作单元或审计组合 | 多个实际启用的拦截器按预期协同 |
 | INT-08 | 并发请求 | 不共享或污染应属于单次调用的状态 |
 
-这张表是维护版拟议的验收范围。不能把示例代码中存在异步拦截器，直接写成上述所有场景已经通过。
+上表保留最初的选例口径。双侧十七例已覆盖目标任务取消令牌、同一代理的重叠调用、异步成功及异常的审计写入和工作单元生命周期。双库样例另有真实 SQL 对照，分别验证事务回滚与旧审计列的实际存储。[取消传播](#int-06-目标任务取消传播) · [审计写入](#int-07-审计与默认计时组合) · [并发隔离](#int-08-并发隔离) · [工作单元生命周期](#默认计时与工作单元生命周期) · [DB-05](#db-05-单库事务实测) · [旧库审计列](#旧库审计参数实际落库)
 
 ## 六、其他样例怎样取舍？
 
