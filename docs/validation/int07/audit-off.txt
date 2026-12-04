@@ -1,0 +1,27 @@
+Samples d4e6c6c073723d86570de1210a8bf5d16d97bd9e
+公开 R5 隔离副本保持匿名审计关闭，复跑相同的十五个场景。
+exit	negative-restore	0
+exit	audit-off-build	0
+exit	audit-off	1
+event	INT-07-audit-success	ReadAsync	proxy-chain	Abp.Dependency.AbpAsyncDeterminationInterceptor`1[Abp.Runtime.Validation.Interception.ValidationInterceptor], Abp.Dependency.AbpAsyncDeterminationInterceptor`1[Abp.Auditing.AuditingInterceptor], Abp.Dependency.AbpAsyncDeterminationInterceptor`1[Abp.Domain.Uow.UnitOfWorkInterceptor], Abp.Dependency.AbpAsyncDeterminationInterceptor`1[InterceptionDemo.Interceptors.MeasureDurationWithPostAsyncActionInterceptor]
+event	INT-07-audit-success	ReadAsync	target-start
+event	INT-07-audit-success	ReadAsync	action-start	Waiting after method execution for ReadAsync
+event	INT-07-audit-success	ReadAsync	caller-received-task	original=WaitingForActivation, proxy=WaitingForActivation
+event	INT-07-audit-success	ReadAsync	target-terminal	RanToCompletion, value=1729
+event	INT-07-audit-success	ReadAsync	caller-observed-target-only	original=RanToCompletion, proxy=WaitingForActivation
+event	INT-07-audit-success	ReadAsync	action-end	Waited after method execution for ReadAsync
+event	INT-07-audit-success	ReadAsync	timing	MeasureDurationWithPostAsyncActionInterceptor: ReadAsync executed in 201.383 milliseconds.
+event	INT-07-audit-success	ReadAsync	caller-completed	proxy=RanToCompletion, value=1729
+event	INT-07-audit-success	ReadAsync	audit-delta	before=0, after=0, added=0
+case	INT-07-audit-success	FAIL	System.InvalidOperationException: 本次调用应新增一条审计记录，实得 0 条。
+event	INT-07-audit-fault	ReadAsync	proxy-chain	Abp.Dependency.AbpAsyncDeterminationInterceptor`1[Abp.Runtime.Validation.Interception.ValidationInterceptor], Abp.Dependency.AbpAsyncDeterminationInterceptor`1[Abp.Auditing.AuditingInterceptor], Abp.Dependency.AbpAsyncDeterminationInterceptor`1[Abp.Domain.Uow.UnitOfWorkInterceptor], Abp.Dependency.AbpAsyncDeterminationInterceptor`1[InterceptionDemo.Interceptors.MeasureDurationWithPostAsyncActionInterceptor]
+event	INT-07-audit-fault	ReadAsync	target-start
+event	INT-07-audit-fault	ReadAsync	action-start	Waiting after method execution for ReadAsync
+event	INT-07-audit-fault	ReadAsync	caller-received-task	original=WaitingForActivation, proxy=WaitingForActivation
+event	INT-07-audit-fault	ReadAsync	target-terminal	Faulted, InterceptionProbe.ProbeFault, INT-07-audit-fault/152c2ae448604c788cb0684fe313fdfe
+event	INT-07-audit-fault	ReadAsync	caller-observed-target-only	original=Faulted, proxy=WaitingForActivation
+event	INT-07-audit-fault	ReadAsync	action-end	Waited after method execution for ReadAsync
+event	INT-07-audit-fault	ReadAsync	caller-faulted	proxy=Faulted, InterceptionProbe.ProbeFault, INT-07-audit-fault/152c2ae448604c788cb0684fe313fdfe
+event	INT-07-audit-fault	ReadAsync	audit-delta	before=0, after=0, added=0
+case	INT-07-audit-fault	FAIL	System.InvalidOperationException: 本次调用应新增一条审计记录，实得 0 条。
+summary	passed=13	failed=2	executed=15
