@@ -348,6 +348,8 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 
 主仓 `6a0852f` 固定双侧 13/13 的 Samples `dca3805e`。INT-06 两种方法均保持目标取消令牌，后置动作各完成一次，成功计时为零。该主子仓组合是 INT-07 的接入起点。[INT-06 实测与反例](../validation/samples.md#int-06-目标任务取消传播) · [B 归档任务](../../openspec/changes/archive/2026-12-04-validate-r5-interception-task-cancellation/tasks.md)
 
+主仓 `063ffac` 接入 Samples `d4e6c6c0`。INT-07 的成功与异常调用各有一条实际审计写入，原版与公开 R5 均通过十五例，关闭审计的隔离对照退出 1。[双侧回执及审计范围](../validation/samples.md#int-07-审计与默认计时组合) · [C 归档任务](../../openspec/changes/archive/2026-12-04-validate-r5-interception-audit-composition/tasks.md)
+
 ##### 双库离线 CI 与拦截器并发验收
 
 2026-12-04，双库离线工作流先随主仓 `8b12fa5` 上线并手动运行，再由 `07ad801` 接入 INT-08 的真实 gitlink 推送自动运行。两次均通过 DB-05 四例和 DB-07 三例。[两次托管回执及输入](../validation/samples.md#双库离线-ci) · [CI 归档任务](../../openspec/changes/archive/2026-12-04-add-r5-db05-db07-offline-ci/tasks.md)
@@ -504,7 +506,7 @@ Samples `d291e7af` 增加 DB-05 的两库各自提交和异常回滚对照，公
 
 候选六个进程的原始 `case`、汇总和退出码均已逐个核对。重复替代产生十条 `PASS`，同时报告漏项与重复项。真实断言失败留下了调用返回值 `1729`、反例期望值 `1730` 及对应栈。首次交付结论以冻结版原始 `case` 记录为准。[候选与修复版复跑回执](../validation/samples.md#探针计数与退出状态复核) · [拦截器首次交付与复核](../validation/samples.md#拦截器交付与复核)
 
-探针维护沿用现有 OpenSpec。兼容范围仍限于 macOS ARM64 上的原 `net8.0`、ABP `9.0.0` 与 `net10.0`、公开 R5 `v10.5.2` 两组定向入口及默认计时拦截器的 INT-01 至 INT-05。INT-06 至 INT-08、其他拦截器、数据库、Web/UI、映射业务及其他系统留待独立验收。[稳定规范](../../openspec/specs/core-package-consumption/spec.md#requirement-拦截样例的原版与-r5-公开包对照可追溯) · [下一轮 R5 工作计划](#下一轮-r5-工作计划)
+上表记录 macOS ARM64 上 ABP `9.0.0` 与公开 R5 `v10.5.2` 的首轮十例。后续在公开 R5 `v10.5.4` 对照组合中，INT-08 验证重叠调用隔离，INT-06 验证目标任务取消，INT-07 验证审计与默认计时共同生效。工作单元组合仍待独立实测。[后续回执](../validation/samples.md#双库-ci-触发与拦截器验收)
 
 ## 9. CI 与发行证据
 

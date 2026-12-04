@@ -10,7 +10,7 @@
 
 `MultipleDbContextEfCoreDemo` 已用 R5 公开包完成 SQL Server 双库实测。Person 和 Course 分别由正常仓储提交至 Default 和 Second，迁移、种子及业务记录在同库重跑后保持一致。Samples 已推送双库验证入口，8 项 OpenSpec 任务已归档。[双库实测与复跑](#45-r5-公开包双库实测) · [双库交付与复核](#双库交付与复核) · [稳定规范](../../openspec/specs/core-package-consumption/spec.md#requirement-r5-多-dbcontext-样例使用可追溯的公开包) · [归档任务](../../openspec/changes/archive/2026-12-01-validate-r5-sample-multiple-dbcontext/tasks.md)
 
-`InterceptionDemo` 的默认计时拦截器已完成原版与 R5 公开包对照，INT-01 至 INT-05 的十个场景两侧均通过。定向入口最初随 Samples `5598ef6` 交付，5 项任务已归档。计数与退出状态修复已随 Samples `3cf1c6be` 交付并完成双侧干净复跑。[计数与退出状态复核](#探针计数与退出状态复核) · [拦截器实测与复跑](#interceptiondemo-原版与-r5-公开包实测) · [首次交付与复核](#拦截器交付与复核) · [原验收计划](#下一轮拦截器验收计划)
+`InterceptionDemo` 在 Samples `d4e6c6c0` 上用原版 ABP `9.0.0` 和公开 R5 `v10.5.4` 各通过十五例。从首轮十例起，依次接入 INT-08 的同代理重叠调用、INT-06 的目标任务取消，以及 INT-07 的审计成功与异常写入。[双侧十五例与审计范围](#int-07-审计与默认计时组合) · [取消传播](#int-06-目标任务取消传播) · [重叠调用](#int-08-并发隔离) · [首轮计数修复](#探针计数与退出状态复核)
 
 2026-12-03，Samples `84181428` 已交付两个 Webhook `10.5.4` 维护样例，主仓已接入。公开验收从 nuget.org 独立冷还原，采用任务 10/10 已归档。[交付实测与复跑](#r5-webhook-1054-样例采用)
 
@@ -41,6 +41,17 @@
 主仓 `6a0852f2ac02d4b6a706d5848222cae03455538c` 从登记远端接入 Samples `dca3805e1df142ec93812c6237bc98ad498a3274`。从该候选先运行原版，再运行公开 R5。两侧在 macOS ARM64 上用 SDK 10.0.404、独立空缓存和 nuget.org 冷还原，Release 构建与探针均退出 0。原版 .NET 8.0.30／ABP 9.0.0 解析 87 个包，构建 239 个警告。公开 R5 .NET 10.0.15／v10.5.4 解析 43 个包，构建 238 个警告。两侧均无构建错误，各核对 11 个实载程序集，R5 的 9 个 Du 包对上签后材料。[固定版复跑指南](https://github.com/dusdong/aspnetboilerplate-samples/blob/dca3805e1df142ec93812c6237bc98ad498a3274/InterceptionDemo/aspnet-core/validation/README.md) · [主仓接入](https://github.com/dusdong/du.aspnetboilerplate/commit/6a0852f2ac02d4b6a706d5848222cae03455538c)
 
 `INT-06-task-cancellation` 和 `INT-06-generic-cancellation` 都在后置动作结束前观察到原任务为 `Canceled`、代理为 `WaitingForActivation`。动作结束后代理为 `Canceled`，调用方收到 `TaskCanceledException`，携带的令牌等于本次已取消令牌。每例动作起止各一次，成功计时零次。两组均有十三个唯一标识，每例一次通过。隔离 R5 副本换用另一枚已取消令牌后，两例均报告 `tokenMatches=False`；十一例通过、两例失败，退出 1。原始还原、构建与探针日志保存在验收机 `.git/r5-sample-interception/int06/`。[原版 13/13](int06/original.txt) · [公开 R5 13/13](int06/r5.txt) · [错误令牌反例](int06/wrong-token.txt) · [归档任务](../../openspec/changes/archive/2026-12-04-validate-r5-interception-task-cancellation/tasks.md)
+
+### INT-07 审计与默认计时组合
+
+从主仓 `6a0852f` 已接入的十三例 Samples `dca3805e` 继续。主仓 `063ffac05251877c1902334d3d2363d52073f682` 的 gitlink 固定为 `d4e6c6c073723d86570de1210a8bf5d16d97bd9e`，与登记远端交付的 Samples 一致。探针只在两次 INT-07 调用期间允许匿名审计，均走同一已解析的 Castle 代理方法 `InterceptionProbe.ProbeService.ReadAsync`。此前十三例结束时记录型 `IAuditingStore` 为空。[主仓接入](https://github.com/dusdong/du.aspnetboilerplate/commit/063ffac05251877c1902334d3d2363d52073f682) · [固定版复跑指南](https://github.com/dusdong/aspnetboilerplate-samples/blob/d4e6c6c073723d86570de1210a8bf5d16d97bd9e/InterceptionDemo/aspnet-core/validation/README.md)
+
+| 实际调用 | 审计存储 | 调用方 | 后置动作与计时 |
+| --- | --- | --- | --- |
+| 成功 | 0 → 1，`SaveAsync` 一次，记录的异常为空 | 代理 `RanToCompletion`，读回 1729 | 动作起止各一次，成功计时一次 |
+| 目标异常 | 1 → 2，`SaveAsync` 一次，记录同一 `ProbeFault` 类型和本次唯一标记 | 代理 `Faulted`，收到同一类型与标记 | 动作起止各一次，成功计时零次 |
+
+两侧均用 macOS ARM64、SDK 10.0.404 从 nuget.org 独立冷还原并执行 Release 构建。原版 .NET 8／ABP 9.0.0 与 .NET 10／公开 R5 v10.5.4 各通过十五个唯一场景，阶段退出码均为 0。原版与 R5 构建分别报告 239 和 238 个警告，错误均为零。各侧分别核对 11 个实载程序集，R5 选中的 9 个 Du 包与签后材料匹配。对计时值及本次生成的异常标记做归一化后，两侧各自原十三例的 90 条事件与 INT-06 基线一致，两侧十五例的 111 条事件也逐条一致。关闭匿名审计的隔离 R5 副本仍读回 1729，此次新增记录为零，触发缺失写入断言；异常例同样缺少写入，合计十三例通过、两例失败，退出 1。验收覆盖经典 ABP 审计写入 `IAuditingStore` 与默认计时的组合，工作单元事务与数据库审计持久化另行验收。完整原件位于验收机 `.git/r5-sample-interception/int07/`。[原版 15/15](int07/original.txt) · [公开 R5 15/15](int07/r5.txt) · [关闭审计反例](int07/audit-off.txt) · [归档任务](../../openspec/changes/archive/2026-12-04-validate-r5-interception-audit-composition/tasks.md)
 
 ## 双库离线 CI 与 INT-08 实测
 
@@ -493,7 +504,7 @@ cd .git/r5-sample-interception/count-exit-20261201 &&
 | INT-04 | `Task<int>` 也覆盖目标先结束和附加动作先结束，等待、计时和成功终态与 INT-03 一致，调用方取得原任务的 `1729`。 |
 | INT-05 | 同步异常从调用处抛出且附加动作事件为零。原 `Task`、`Task<int>` 先 `Faulted` 时，代理在附加动作结束前保持待完成，此后 `Faulted`。三条路径均收到对应的原 `ProbeFault` 类型及各自唯一标记，成功计时均为零。 |
 
-逐调用对账仅归一化计时耗时和逐次生成的异常标记值，三次异常各自在同一调用的目标与调用方之间保持同一标记。兼容结论限于上述两种组合及 macOS ARM64 的定向入口。INT-06 至 INT-08（取消、工作单元或审计组合、并发隔离）、另外两种拦截器、数据库、Web/UI 运行、映射业务及其他系统均未验收。
+首轮十例只对计时耗时和动态生成的异常标记作归一化，同一调用的目标与调用方均保留同一标记。该轮结论限于上述两种组合及 macOS ARM64 定向入口。后续在公开 R5 v10.5.4 组合补验了重叠调用、目标取消和审计写入。[INT-08 实测](#int-08-并发隔离) · [INT-06 实测](#int-06-目标任务取消传播) · [INT-07 审计实测](#int-07-审计与默认计时组合)
 
 ### 复跑命令与原件位置
 
