@@ -1,0 +1,4 @@
+{"observation":"runtime","data":{"FrameworkDescription":".NET 10.0.15","architecture":"Arm64"}}
+{"observation":"rollback-session","data":{"database":"R5DbTarget_Default_20261204T024228Z_01a8df","tenantId":1,"userId":2,"marker":"r5-target-20261204T024228Z_01a8df-rollback","store":"Abp.Auditing.AuditingStore","service":"AuditedPersonService","method":"WriteAsync"}}
+{"observation":"person-in-transaction","data":{"database":"R5DbTarget_Default_20261204T024228Z_01a8df","id":2,"marker":"r5-target-20261204T024228Z_01a8df-rollback","count":1,"unit":"Abp.EntityFrameworkCore.Uow.EfCoreUnitOfWork","transaction":"Microsoft.Data.SqlClient.SqlTransaction"}}
+{"observation":"caller-exception","data":{"marker":"r5-target-20261204T024228Z_01a8df-rollback","type":"ExpectedAuditRollback","message":"r5-target-20261204T024228Z_01a8df-rollback"}}

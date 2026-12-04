@@ -67,13 +67,25 @@ Samples `8c6cef4d` 要求每次调用的事务内读数早于唯一终态，两�
 python3 -B eng/replay_r5_tenant_audit.py
 ```
 
+主仓 `4a8f16faddbe6db1ec3e341b4e6dfc617f77c8d5` 的普通克隆与真实 `main` 推送均通过 17/17，无跳过及漏跑。事件 SHA 等于检出的主仓 HEAD，gitlink 和实际 Samples HEAD 均为 `8c6cef4dde0174f580fb19c02327c23bafcfffa5`。原件重放在另一独立步骤验证 13/13 份摘要，四笔完整报告一致，错归属副本明确报告期望租户 2、用户 3，实际租户 1、用户 2。[普通克隆十七例](audit-order-ci/local.txt) · [普通克隆原件重放](audit-order-ci/local-replay.txt) · [托管分步回执](audit-order-ci/hosted.txt) · [推送作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47266596821/job/144818616190)
+
+在同一主仓根目录也可独立重放旧的单租户原件。输出对应归档中的 `evidence.commit` 和 `evidence.rollback`。[单租户 SQL 与探针原件](audit-order-ci/single-tenant) · [预期报告](audit-rollback/sql.json)
+
+```sh
+single=docs/validation/audit-order-ci/single-tenant
+python3 -B aspnetboilerplate-samples/MultipleDbContextEfCoreDemo/aspnet-core/validation/verify_audit_rollback.py \
+  R5DbTarget_Default_20261204T024228Z_01a8df r5-target-20261204T024228Z_01a8df \
+  "$single/rollback-sql-before.log" "$single/rollback-sql-commit.log" "$single/rollback-sql-rollback.log" \
+  "$single/probe-commit.log" "$single/probe-rollback.log"
+```
+
 隔离副本中只改一份探针原件的首字节，四组仍通过 17/17，重放步骤在业务核验前点名摘要不符的文件并退出 1，工作流最终检查退出 1。六轮断言失败、跳过及漏跑回归的总入口也均退出 1，每轮其余三组全部通过。[单字节损坏与步骤退出码](audit-order-ci/isolation.txt) · [六轮分组回执](audit-order-ci/negative.json)
 
 ## 双库与审计的四组离线回归
 
 Samples `c858d3156bff21898753d1daa377b7c94a48b7e5` 修正了回滚审计的调用方终态判定。用上一轮 SQL 运行 `run-20261204T024228Z_01a8df` 的三份 SQL 快照、两份探针日志重放，退出 0。成功、回滚两份完整报告均与归档 JSON 一致。旧核验器在成功日志追加异常或回滚日志追加返回时仍退出 0。修正后两个副本均退出 1，诊断列出该次标记及两种事件。单独删去失败审计行时，核验器按该标记报实得 0 条，退出 1。[重放命令、输入摘要与逐轮诊断](audit-offline-ci/replay.json) · [原始 SQL 实测](#回滚后的失败审计)
 
-从普通 Samples 克隆的 `MultipleDbContextEfCoreDemo` 目录运行第一条命令。从已初始化 Samples 的主仓克隆进入 `aspnetboilerplate-samples/MultipleDbContextEfCoreDemo`，运行第二条。两条命令仅依赖 Python 标准库。
+复跑本节的历史十五例时，使用主仓 `3de6308` 及其固定的 Samples `c858d315`。在子仓的 `MultipleDbContextEfCoreDemo` 目录运行第一条命令，在该主仓克隆的 `aspnetboilerplate-samples/MultipleDbContextEfCoreDemo` 目录运行第二条。两条命令仅依赖 Python 标准库。
 
 ```sh
 python3 -E -S -B aspnet-core/validation/test_audit_rollback.py -v

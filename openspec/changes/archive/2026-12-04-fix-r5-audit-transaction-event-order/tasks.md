@@ -7,8 +7,12 @@
 
 ## 2. 交接受验提交
 
-- [ ] 2.1 按授权交付 Samples，从登记远端取得同一提交并复跑六例，记录用例名、提交和退出码。将可重放的证据写入主仓样例页，与 B 的同一主仓接入提交核对 gitlink。
+- [x] 2.1 按授权交付 Samples，从登记远端取得同一提交并复跑六例，记录用例名、提交和退出码。将可重放的证据写入主仓样例页，与 B 的同一主仓接入提交核对 gitlink。
 
 ## Workflow follow-up
 
 - 与 B 的接入结果一同复核 A 的 gitlink，归档时同步终态要求，更新维护计划和活动变更链接。
+
+## 验收记录
+
+登记远端 Samples 六例通过。单租户两笔和双租户四笔均与归档报告相同，原字节只对调两行的成功和回滚副本各退出 1。 主仓 `4a8f16faddbe6db1ec3e341b4e6dfc617f77c8d5` 接入 Samples `8c6cef4dde0174f580fb19c02327c23bafcfffa5`，两仓已从登记远端回读。[复跑命令与证据](../../../../docs/validation/samples.md#审计事件顺序十七例与原件重放) · [真实推送作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47266596821/job/144818616190)

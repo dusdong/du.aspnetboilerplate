@@ -1,0 +1,5 @@
+DATABASE|R5DbTarget_Default_20261204T024228Z_01a8df
+ADMIN|1|2
+PERSON|1|r5-target-20261204T024228Z_01a8df-commit
+AUDIT|1|1|2|AuditedPersonService|WriteAsync|{"marker":"r5-target-20261204T024228Z_01a8df-commit","fail":false}|<NULL>|<NULL>
+AUDIT|2|1|2|AuditedPersonService|WriteAsync|{"marker":"r5-target-20261204T024228Z_01a8df-rollback","fail":true}|r5-target-20261204T024228Z_01a8df-rollback|ExpectedAuditRollback: r5-target-20261204T024228Z_01a8df-rollback

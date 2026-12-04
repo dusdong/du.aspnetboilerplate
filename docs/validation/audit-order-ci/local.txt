@@ -1,0 +1,48 @@
+main=4a8f16faddbe6db1ec3e341b4e6dfc617f77c8d5
+samples=8c6cef4dde0174f580fb19c02327c23bafcfffa5
+DB-05 $ python3 -B aspnet-core/validation/test_db05_verifier.py -v
+test_course_rollback_observation_in_wrong_database_is_rejected (__main__.Db05VerifierTests.test_course_rollback_observation_in_wrong_database_is_rejected) ... ok
+test_duplicate_course_rollback_observation_is_rejected (__main__.Db05VerifierTests.test_duplicate_course_rollback_observation_is_rejected) ... ok
+test_missing_course_rollback_observation_is_rejected (__main__.Db05VerifierTests.test_missing_course_rollback_observation_is_rejected) ... ok
+test_valid_receipt_returns_four_commit_and_rollback_scenarios (__main__.Db05VerifierTests.test_valid_receipt_returns_four_commit_and_rollback_scenarios) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.000s
+
+OK
+DB-05 exit=0 result=PASS
+DB-07 $ python3 -B aspnet-core/validation/test_db07_verifier.py -v
+test_complete_receipt_preserves_role_isolation_results (__main__.Db07VerifierTests.test_complete_receipt_preserves_role_isolation_results) ... ok
+test_missing_tenant_b_list_is_rejected (__main__.Db07VerifierTests.test_missing_tenant_b_list_is_rejected) ... ok
+test_missing_tenant_b_role_in_final_sql_is_rejected (__main__.Db07VerifierTests.test_missing_tenant_b_role_in_final_sql_is_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.001s
+
+OK
+DB-07 exit=0 result=PASS
+AUDIT-PARAMETERS $ python3 -B aspnet-core/validation/test_audit_parameters.py -v
+test_complete_receipt (__main__.AuditParameterTests.test_complete_receipt) ... ok
+test_missing_sql_row (__main__.AuditParameterTests.test_missing_sql_row) ... ok
+test_wrong_truncation_with_same_length (__main__.AuditParameterTests.test_wrong_truncation_with_same_length) ... ok
+test_wrong_user_with_correct_parameters (__main__.AuditParameterTests.test_wrong_user_with_correct_parameters) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.000s
+
+OK
+AUDIT-PARAMETERS exit=0 result=PASS
+AUDIT-ROLLBACK $ python3 -B aspnet-core/validation/test_audit_rollback.py -v
+test_commit_read_after_return (__main__.AuditRollbackTests.test_commit_read_after_return) ... ok
+test_commit_with_exception (__main__.AuditRollbackTests.test_commit_with_exception) ... ok
+test_complete_receipt (__main__.AuditRollbackTests.test_complete_receipt) ... ok
+test_missing_failure_audit (__main__.AuditRollbackTests.test_missing_failure_audit) ... ok
+test_rollback_read_after_exception (__main__.AuditRollbackTests.test_rollback_read_after_exception) ... ok
+test_rollback_with_return (__main__.AuditRollbackTests.test_rollback_with_return) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.000s
+
+OK
+AUDIT-ROLLBACK exit=0 result=PASS
+总入口 exit=0
