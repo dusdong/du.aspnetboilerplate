@@ -348,6 +348,10 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 
 Samples `dbd83c68` 已推送并从登记远端独立取回。两次通过的实测各有 12 份输入与远端提交树一致，主仓更新后的 gitlink 已对账。五项任务已归档，一条要求与四个场景已同步。远端主仓 `1c6055c` 的 gitlink 指向 `dbd83c68`。推送作业实际检出 `1c6055c`，CONF-01 定向 49/49、维护工具 Python 全套 407/407。Samples `dbd83c68` 无对应 Actions 运行。[主仓交付提交](https://github.com/dusdong/du.aspnetboilerplate/commit/1c6055c65016e034effce4c7a2d3d79a41696ee3) · [主仓推送作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47222622256/job/144668562279) · [稳定规范](../../openspec/specs/core-package-consumption/spec.md#requirement-r5-双库样例可验证共享-default-库角色的租户隔离) · [归档任务](../../openspec/changes/archive/2026-12-04-validate-r5-multiple-dbcontext-tenant-roles/tasks.md)
 
+收尾审查确认 DB-07 现场原件完整，并在 Samples 基线 `581ccb54` 复现两处汇总判定缺口。两份缺损副本分别缺少租户 B 的列表观测和最后阶段 SQL 的 B 角色行。[收尾审查与回执对照](../validation/samples.md#收尾审查与回执完整性)
+
+**回执核验器实施与交付（2026-12-04）。** Samples `581ccb54` 为实施基线。修正版建立本轮角色与会话、列表、本方更新及四阶段 SQL 的对应关系，并随仓提供一正两反回归。Samples 已交付 `ae599373088dd3d37b13f6d1d07e98012f087601`，登记远端的独立克隆与本地验收候选树一致，DB-07 三例和 DB-05 四例均通过。完整原件的九个角色报告字段与历史断言一致，两个缺损副本均按具体原因拒绝。主仓接入的 Samples gitlink 指向该公开提交。五项任务已归档，`maintenance-baseline` 同步一条要求和三个场景。[归档提案](../../openspec/changes/archive/2026-12-04-fix-r5-db07-receipt-completeness/proposal.md) · [归档任务](../../openspec/changes/archive/2026-12-04-fix-r5-db07-receipt-completeness/tasks.md#验收记录) · [离线用例与重放结果](../validation/samples.md#db-07-核验器离线回归)
+
 ##### DB-05 单库工作单元提交与异常回滚
 
 2026-12-04，`MultipleDbContextEfCoreDemo` 的 DB-05 四个场景已通过公开 R5 `v10.5.4` 实测。Default／Person 和 Second／Course 各用两个独立的工作单元，分别完成成功提交和异常回滚。两条异常行在抛错前的事务内各为一条，释放工作单元后从独立连接查得零条，两条成功行各保留一条。同一对库重跑 Migrator 后，两份 SQL 快照分别与重跑前逐字节一致。[实际 SQL 读数与复跑](../validation/samples.md#db-05-单库事务实测)

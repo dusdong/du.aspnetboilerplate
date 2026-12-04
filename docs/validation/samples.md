@@ -48,6 +48,32 @@ DB-07 的 Probe 和验收命令均退出 `0`，Second 的最终 SQL 快照等于
 - 首轮 `run-20261203T224124Z_07e1ed` 通过迁移与租户 B 创建。Probe 退出 `1`，宿主首个角色名长 33，超过现有角色 DTO 的 32 字符上限，应用服务校验拒绝。缩短标记后继续验证。
 - 第二轮 `run-20261203T224229Z_7dfd2d` 的 SQL 已记录租户 B 管理员角色、成员关系和 `Pages.Roles` 授权，但复用 Migrator 的 `NullEventBus` 使正常的权限缓存失效机制无法生效，Probe 在 B 的权限检查退出 `1`。最终 Probe 保留样例 Identity 装配，使用正常 ABP 事件总线随实体变更使缓存失效。原业务服务、权限和租户过滤沿用样例规则。
 
+### 收尾审查与回执完整性
+
+2026-12-04，用最终 Samples `581ccb54` 的汇总函数重放上述 DB-07 通过轮原件。12 条角色调用的会话与工作单元租户相符，权限及过滤均已开启。三方列表各有一条本方标记角色，两次交叉更新后的三行 SQL 分别与本方更新后的基准相同。DB-05 离线命令在同一提交另行复跑，四例均通过。主仓 `8270336` 的两个索引入口共六个链接与锚点均已核实。该提交固定 Samples `581ccb54`，推送 CI 实际检出 `8270336`，CONF-01 通过 49/49，维护工具全套通过 407/407。[文档索引](../README.md#按任务查阅) · [收尾作业日志](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47227512256/job/144685624969)
+
+#### DB-07 核验器离线回归
+
+2026-12-04，在普通本地 Samples 克隆以 `581ccb54` 为基线，只加入验收脚本、DB-07 离线测试和样例 README，生成临时候选 Git 树 `df3cd0bbef769fbb487f932ece411e679d7115f1`。在干净检出用 macOS ARM64、Python `3.14.7` 执行 README 命令，DB-07 三例和 DB-05 四例均逐名通过，两条命令各退出 `0`。随仓用例使用构造数据和 Python 3.9+ 标准库。用同一份 DB-07 测试对照基线，完整用例通过，两个缺证用例因旧版接受缺损输入而失败，退出 `1`。
+
+随后从 `.gitmodules` 登记的公开远端独立克隆 `master`，检出交付提交 `ae599373088dd3d37b13f6d1d07e98012f087601`。提交树 `df3cd0bbef769fbb487f932ece411e679d7115f1` 与本地受验树一致，三份变更文件的 SHA-256 逐项匹配。在公开克隆复跑，DB-07 三例和 DB-05 四例均通过，两条命令各退出 `0`。完整原件与两个缺损副本也得到同样的判定，重放命令退出 `0`。主仓接入时以 `git ls-tree` 从索引树回读 Samples gitlink，指向该公开提交。按该 Samples 提交查询到零次 Actions 运行。[Samples 交付提交](https://github.com/dusdong/aspnetboilerplate-samples/commit/ae599373088dd3d37b13f6d1d07e98012f087601) · [固定版离线复跑指南](https://github.com/dusdong/aspnetboilerplate-samples/blob/ae599373088dd3d37b13f6d1d07e98012f087601/MultipleDbContextEfCoreDemo/README.md#db-07-回执离线回归)
+
+在普通 Samples 克隆的 `MultipleDbContextEfCoreDemo` 目录执行：
+
+```sh
+python3 -B aspnet-core/validation/test_db07_verifier.py -v
+python3 -B aspnet-core/validation/test_db05_verifier.py -v
+```
+
+用基线和候选的 `verify_tenant_roles` 分别重放 `run-20261203T224430Z_df83fb` 原件。两者的角色报告九个字段、值及顺序均与 `assertions.json` 相同，序列化后的 SHA-256 为 `a9a8a0b803c37720d5db67a7cb26ec6608b9b3a7f6cf0ca614e75ed3d75810d6`。`migrationCounts` 由现场入口追加。另从原件分别构造两个内存副本，核对完成事件和两库终态 SQL 快照均与原件一致。[基线汇总函数](https://github.com/dusdong/aspnetboilerplate-samples/blob/581ccb54b83f31289c92d6176c25b2d9300a7a20/MultipleDbContextEfCoreDemo/aspnet-core/validation/verify-r5.py#L165-L186) · [原件重放设计](../../openspec/changes/archive/2026-12-04-fix-r5-db07-receipt-completeness/design.md)
+
+| 对通过轮副本的修改 | 基线 `581ccb54` | 修正候选 |
+| --- | --- | --- |
+| 只删除租户 B 的首次列表观测（`db07-visible`，`operation=list`），保留 B 本方更新读回 | 接受，列表只剩宿主和 A。 | 拒绝并报告 `DB-07 B/list 缺少 db07-visible 回执。` |
+| 只删除 `after-b-to-a` 阶段 SQL 观测中租户 B 的角色行（ID 6） | 接受，最后阶段只剩两行。 | 拒绝并报告 `DB-07 after-b-to-a 的 SQL 缺少本轮角色 ID 6。` |
+
+两轮重放命令均退出 `0`，原件的五份输入摘要一致。候选差异限于 Python 汇总逻辑、离线测试与 README，本轮使用历史现场原件离线重放。验收机的 `.git/fix-r5-db07-receipt-completeness/C/` 保存命令、逐名输出、退出码和候选摘要。公开包的 SQL Server 现场入口见下文。[回执完整性规范](../../openspec/specs/maintenance-baseline/spec.md#requirement-普通-samples-克隆可离线核验-db-07-角色回执的完整性) · [归档任务](../../openspec/changes/archive/2026-12-04-fix-r5-db07-receipt-completeness/tasks.md#验收记录) · [现场入口](#复跑与原件) · [现场稳定规范](../../openspec/specs/core-package-consumption/spec.md#requirement-r5-双库样例可验证共享-default-库角色的租户隔离)
+
 ### 复跑与原件
 
 ```sh
