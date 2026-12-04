@@ -1,0 +1,112 @@
+[
+  {
+    "case": "normal",
+    "eventSha": "336f687ca0333b0446b1d29da3b21886e14e3067",
+    "checkout_sha": "336f687ca0333b0446b1d29da3b21886e14e3067",
+    "samples_gitlink": "8740b09dfa89e9cc95dd76b5d780f7d75fc4c300",
+    "samples_sha": "8740b09dfa89e9cc95dd76b5d780f7d75fc4c300",
+    "inputExit": 0,
+    "exits": {
+      "tests": 0,
+      "replay": 0,
+      "query": 0,
+      "files": 0,
+      "business": 0
+    },
+    "finalExit": 0
+  },
+  {
+    "case": "invalid-input",
+    "eventSha": "0000000000000000000000000000000000000000",
+    "checkout_sha": "336f687ca0333b0446b1d29da3b21886e14e3067",
+    "inputExit": 1,
+    "exits": {
+      "tests": null,
+      "replay": null,
+      "query": null,
+      "files": null,
+      "business": null
+    },
+    "finalExit": 1
+  },
+  {
+    "case": "tests",
+    "eventSha": "336f687ca0333b0446b1d29da3b21886e14e3067",
+    "checkout_sha": "336f687ca0333b0446b1d29da3b21886e14e3067",
+    "samples_gitlink": "8740b09dfa89e9cc95dd76b5d780f7d75fc4c300",
+    "samples_sha": "8740b09dfa89e9cc95dd76b5d780f7d75fc4c300",
+    "inputExit": 0,
+    "exits": {
+      "tests": 1,
+      "replay": 0,
+      "query": 0,
+      "files": 0,
+      "business": 0
+    },
+    "finalExit": 1
+  },
+  {
+    "case": "replay",
+    "eventSha": "336f687ca0333b0446b1d29da3b21886e14e3067",
+    "checkout_sha": "336f687ca0333b0446b1d29da3b21886e14e3067",
+    "samples_gitlink": "8740b09dfa89e9cc95dd76b5d780f7d75fc4c300",
+    "samples_sha": "8740b09dfa89e9cc95dd76b5d780f7d75fc4c300",
+    "inputExit": 0,
+    "exits": {
+      "tests": 0,
+      "replay": 1,
+      "query": 0,
+      "files": 0,
+      "business": 0
+    },
+    "finalExit": 1
+  },
+  {
+    "case": "query",
+    "eventSha": "336f687ca0333b0446b1d29da3b21886e14e3067",
+    "checkout_sha": "336f687ca0333b0446b1d29da3b21886e14e3067",
+    "samples_gitlink": "8740b09dfa89e9cc95dd76b5d780f7d75fc4c300",
+    "samples_sha": "8740b09dfa89e9cc95dd76b5d780f7d75fc4c300",
+    "inputExit": 0,
+    "exits": {
+      "tests": 0,
+      "replay": 0,
+      "query": 1,
+      "files": 0,
+      "business": 0
+    },
+    "finalExit": 1
+  },
+  {
+    "case": "files",
+    "eventSha": "336f687ca0333b0446b1d29da3b21886e14e3067",
+    "checkout_sha": "336f687ca0333b0446b1d29da3b21886e14e3067",
+    "samples_gitlink": "8740b09dfa89e9cc95dd76b5d780f7d75fc4c300",
+    "samples_sha": "8740b09dfa89e9cc95dd76b5d780f7d75fc4c300",
+    "inputExit": 0,
+    "exits": {
+      "tests": 0,
+      "replay": 0,
+      "query": 0,
+      "files": 1,
+      "business": 0
+    },
+    "finalExit": 1
+  },
+  {
+    "case": "business",
+    "eventSha": "336f687ca0333b0446b1d29da3b21886e14e3067",
+    "checkout_sha": "336f687ca0333b0446b1d29da3b21886e14e3067",
+    "samples_gitlink": "8740b09dfa89e9cc95dd76b5d780f7d75fc4c300",
+    "samples_sha": "8740b09dfa89e9cc95dd76b5d780f7d75fc4c300",
+    "inputExit": 0,
+    "exits": {
+      "tests": 0,
+      "replay": 0,
+      "query": 0,
+      "files": 0,
+      "business": 1
+    },
+    "finalExit": 1
+  }
+]

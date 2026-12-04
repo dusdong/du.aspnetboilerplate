@@ -1,0 +1,128 @@
+{
+  "mainCommit": "3f6da90e9c91869c187f89df194545f57ffbda81",
+  "samplesGitlink": "ca9eb2e994be69e8c059b85204e5412cf28227be",
+  "checkedOutSamples": "ca9eb2e994be69e8c059b85204e5412cf28227be",
+  "sqlVersion": "16.0.4236.2",
+  "command": "python3 -B validation/restore.py \"$work/release\" \"$work/created\" --interrupt-after-update --interrupt-after-create",
+  "build": "SDK 10.0.404，五个 Release 入口构建通过，复用 nuget.org 包缓存",
+  "sqlExit": 0,
+  "verifiedFiles": 21,
+  "branchChecks": [
+    {
+      "snapshot": "after",
+      "pending": 0,
+      "attempts": []
+    },
+    {
+      "snapshot": "target-resumed",
+      "pending": 1,
+      "attempts": [
+        [
+          "POST",
+          "restorebfaba65d7d79-new",
+          1
+        ]
+      ]
+    }
+  ],
+  "ordinaryClone": {
+    "run": "restore156a53b9e2ff",
+    "backupSet": "3589C218-CC07-40C4-9961-B06EC6090E2D",
+    "pending": [
+      2,
+      1,
+      0,
+      0
+    ],
+    "stages": [
+      "update",
+      "create",
+      "resume"
+    ],
+    "hostPids": [
+      10772,
+      10952,
+      11187
+    ],
+    "writes": [
+      {
+        "stage": "update",
+        "method": "PUT",
+        "status": 200
+      },
+      {
+        "stage": "create",
+        "method": "POST",
+        "status": 200
+      }
+    ],
+    "resumeAttempts": 0,
+    "sourceFrozen": true,
+    "pairs": [
+      {
+        "marker": "restore156a53b9e2ff-old",
+        "sourceId": 1,
+        "targetId": 1
+      },
+      {
+        "marker": "restore156a53b9e2ff-new",
+        "sourceId": 2,
+        "targetId": 2
+      }
+    ],
+    "committedNewId": 2
+  },
+  "legacyRuns": [
+    {
+      "options": [],
+      "run": "restore40f28a42c769",
+      "exit": 0,
+      "pending": [
+        2,
+        0
+      ],
+      "containerRemoved": true
+    },
+    {
+      "options": [
+        "--interrupt-after-update"
+      ],
+      "run": "restore375fdf32d789",
+      "exit": 0,
+      "pending": [
+        2,
+        1,
+        0
+      ],
+      "containerRemoved": true
+    },
+    {
+      "options": [
+        "--interrupt-after-update",
+        "--different-task-ids"
+      ],
+      "run": "restore0fb20b0cec7c",
+      "exit": 0,
+      "pending": [
+        2,
+        1,
+        0
+      ],
+      "containerRemoved": true
+    }
+  ],
+  "cleanup": {
+    "container": "sts-restore156a53b9e2ff",
+    "id": "0b35959f25056475241e91c7e755888e1daf2b49fb514dfb22b5d360679d41cd",
+    "mounts": [],
+    "removed": true,
+    "exitedHostPids": [
+      10244,
+      10588,
+      10772,
+      10952,
+      11187
+    ],
+    "temporaryDirectoryRemoved": true
+  }
+}

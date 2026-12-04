@@ -1,0 +1,25 @@
+{
+  "cases": [
+    {
+      "case": "单字节变更",
+      "exit": 1,
+      "diagnostic": "simpletasksystem-restored-task-ids/sql/task-ids.json SHA-256 不符"
+    },
+    {
+      "case": "原件及摘要行同时缺失",
+      "exit": 1,
+      "diagnostic": "simpletasksystem-restored-task-ids/sql 摘要清单成员不符，缺少 ['task-ids.json']，多出或重复 []"
+    },
+    {
+      "case": "新任务 ID 错置",
+      "exit": 1,
+      "diagnostic": "restorebfaba65d7d79-new ID 映射不符，SQL {'backupId': 1, 'pairs': [{'marker': 'restorebfaba65d7d79-old', 'sourceId': 1, 'restoredId': 1}, {'marker': 'restorebfaba65d7d79-new', 'sourceId': 2, 'restoredId': 4}]}，归档 {'backupId': 1, 'pairs': [{'marker': 'restorebfaba65d7d79-old', 'sourceId': 1, 'restoredId': 1}, {'marker': 'restorebfaba65d7d79-new', 'sourceId': 2, 'restoredId': 5}]}"
+    },
+    {
+      "case": "缺少最终 GetTasks",
+      "exit": 1,
+      "diagnostic": "缺少创建后最终新会话 GetTasks 回执"
+    }
+  ],
+  "fileFailureSubprocesses": 0
+}

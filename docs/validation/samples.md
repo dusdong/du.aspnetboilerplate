@@ -624,6 +624,48 @@ python3 -E -S -B "$check" docs/validation/simpletasksystem-interrupted-restore
 python3 -E -S -B "$check" docs/validation/simpletasksystem-restored-task-ids/sql
 ```
 
+### 恢复证据离线 CI 与创建后中断接续
+
+**离线 CI。** 2026-12-04，普通克隆、真实 `main` 推送和手动作业均验收主仓 `336f687ca0333b0446b1d29da3b21886e14e3067`，事件 SHA 与主仓 HEAD 相符，gitlink 与 Samples HEAD 均为 `8740b09dfa89e9cc95dd76b5d780f7d75fc4c300`。三次五项全部执行并通过。[普通克隆摘要](simpletasksystem-restore-ci/local-summary.txt) · [推送作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47287515247/job/144887665138) · [推送摘要](simpletasksystem-restore-ci/push-summary.txt) · [手动作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47287519576/job/144887683326) · [手动摘要](simpletasksystem-restore-ci/manual-summary.txt)
+
+| 工作流步骤 | 三次共同结果 |
+| --- | --- |
+| 双库及审计十九例 | 4＋3＋6＋6，各例通过一次 |
+| 双租户重放 | 13 份原件、四笔调用、错归属诊断通过 |
+| 查询七例 | 14 份原件，七个具名结果符合预期 |
+| 恢复文件核验 | 两批冻结成员及摘要分别为 17/17、18/18。每批三阶段待办 2 → 1 → 0，输出逐字节一致。十个具名文件反例各执行一次，均命中诊断、退出 1、标准输出为空。 |
+| 恢复业务核验 | 从 `restorebfaba65d7d79` 的备份、自增、SQL 和 HTTP 原件得出 1 → 1、2 → 4，自增计数 1 → 3。恢复侧一次 PUT 200、一次 POST 200，最终新会话读回与 SQL 相符，升级侧任务保持停写读数。 |
+
+普通克隆的隔离副本中，变更一个字节或同时删除 `task-ids.json` 及其清单行，都在启动业务重放前点名该文件。把归档的新 ID 从 4 改成 5 或移除最终 GetTasks 时，同一个业务判定函数分别指出标记及 ID 差异、缺少最终查询，均退出 1。另对工作流五项逐一注入失败，每轮其余四项全部通过，汇总退出 1。事件 SHA 不符时，摘要列出五项均未执行。接入推送的维护回归通过 49/49、415/415。[四个反例](simpletasksystem-restore-ci/counterexamples.json) · [七轮工作流退出码](simpletasksystem-restore-ci/local-workflow.json) · [维护回归](simpletasksystem-restore-ci/maintenance.txt)
+
+在已初始化 Samples 的主仓根目录复跑新增的两项及隔离副本。三个既有业务命令见[查询七例托管验收](#simpletasksystem-查询七例托管验收)。
+
+```bash
+python3 -E -S -B eng/replay_r5_restore.py files
+python3 -E -S -B eng/replay_r5_restore.py business
+python3 -E -S -B eng/check_r5_restore_counterexamples.py
+```
+
+**创建后中断。** 现场独立使用 Samples `ca9eb2e994be69e8c059b85204e5412cf28227be`，主仓 `3f6da90e9c91869c187f89df194545f57ffbda81` 固定同一 gitlink。SQL Server 2022 `16.0.4236.2` 运行标记为 `restore156a53b9e2ff`。原版 .NET 8 / ABP 9.1.0、公开 R5 v10.5.4 的 Host 和 Migrator 均由同一候选构建。[备份集及校验结果](simpletasksystem-after-create/sql/media.json) · [包、入口与进程身份](simpletasksystem-after-create/sql/environment.json)
+
+| 恢复侧原版 Host | 新快照待办 | 任务写尝试 | 独立读数 |
+| --- | ---: | --- | --- |
+| 更新，PID 10772 | 2 | 一次 PUT 200 | 只读到已完成的旧行，ID 1 |
+| 创建，PID 10952 | 1 | 一次 POST 200 | 新标记恰有一行，ID 2。向接续方交付确认及创建后业务查询之前结束 Host。 |
+| 重启接续，PID 11187 | 0 | 0 次 | 同一账号重新登录，重读两库。GetTasks 与独立 SQL 对上旧 ID 1、新 ID 2，两个标记各一行，描述、状态和指派人一致。 |
+
+终态再次对账为零。升级侧任务与停写快照一致。普通克隆核对 21 份原件及四份清单，并复算发送尝试、HTTP 次序和两侧 ID。连续补录、更新后中断、不同 ID 三种原命令另行通过。五个现场 Host 均已退出，专用容器已移除、挂载数为零，本轮临时目录已回收。[发送前的两笔尝试](simpletasksystem-after-create/sql/task-attempts.json) · [脱敏 HTTP](simpletasksystem-after-create/sql/http.json) · [创建中断点 SQL](simpletasksystem-after-create/sql/create-committed.json) · [第三段零待办清单](simpletasksystem-after-create/sql/plan-after-create.json) · [离线分支、现场与资源回收](simpletasksystem-after-create/acceptance.json)
+
+从已接入创建后中断提交的主仓根目录运行以下命令。第一条验证现场共用分支在历史终态及中间快照上分别写零次、仅创建一次。第二组重放本轮原件。新建 SQL 现场的构建和运行命令见 [Samples 指南](../../aspnetboilerplate-samples/SimpleTaskSystem/README.md#创建已提交后重启接续)。
+
+```bash
+test "$(git rev-parse HEAD:aspnetboilerplate-samples)" = "$(git -C aspnetboilerplate-samples rev-parse HEAD)" || exit 1
+check=aspnetboilerplate-samples/SimpleTaskSystem/validation/check_create_handoff.py
+python3 -E -S -B "$check" branch docs/validation/simpletasksystem-restored-task-ids/sql
+sql=docs/validation/simpletasksystem-after-create/sql
+(cd "$sql" && shasum -a 256 -c SHA256SUMS) && python3 -E -S -B "$check" receipt "$sql"
+```
+
 ### SimpleTaskSystem 查询七例托管验收
 
 2026-12-04，主仓 `e3d71504ea14403d83b976050f42fe01700fd97a` 接入 Samples `0c20b1f7aa8e2a527a2b9bdd46b0b76ce1c81d7b`。普通克隆、真实 `main` 推送和同一提交的手动运行均核对了主仓 HEAD、gitlink 和实际 Samples HEAD。两次托管事件 SHA 均等于检出的主仓 HEAD。[自动推送作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47280663309/job/144865184979) · [手动作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47280668340/job/144865207113)

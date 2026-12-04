@@ -342,6 +342,17 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 
 #### 下一轮 R5 工作计划
 
+##### SimpleTaskSystem 恢复证据离线 CI 与创建后中断接续
+
+两份 OpenSpec 已完成 **10/10** 项。离线 CI 在主仓 `336f687`、Samples `8740b09d` 上验收。创建后中断的 SQL 演练独立使用 Samples `ca9eb2e9`，由主仓 `3f6da90` 接入。[样例验收结果及复跑命令](../validation/samples.md#恢复证据离线-ci-与创建后中断接续)
+
+| 工作包 | 已完成 | 实测结果 |
+| --- | --- | --- |
+| [1 · 两批冻结文件](../../openspec/changes/archive/2026-12-04-add-r5-restore-evidence-offline-ci/tasks.md) | 2/2 | 历史 17 份和不同 ID 批次 18 份原件通过。每批三份清单逐字节一致，十个具名反例逐一通过。删除原件及其摘要行仍点名缺件。 |
+| [2 · 不同 ID 的业务原件](../../openspec/changes/archive/2026-12-04-add-r5-restore-evidence-offline-ci/tasks.md) | 2/2 | 从原件重建旧 ID 1 → 1、新 ID 2 → 4、两次写入与末次新会话读回。错 ID 与缺查询均命中业务诊断。 |
+| [3 · 工作流](../../openspec/changes/archive/2026-12-04-add-r5-restore-evidence-offline-ci/tasks.md) | 2/2 | 普通克隆、真实推送与同一提交的手动作业均通过五项。五轮单项失败隔离和公共输入错误均使最终检查退出 1。 |
+| [4 · 创建后中断](../../openspec/changes/archive/2026-12-04-validate-r5-restore-after-create/tasks.md) | 4/4 | 独立 SQL 见证创建后结束第二段。第三段重算零待办，任务写尝试为零。整轮一次 PUT 200、一次 POST 200，21 份原件已复算。 |
+
 ##### SimpleTaskSystem 恢复文件核验与跨库任务 ID
 
 2026-12-04，两项变更已完成。主仓 `70779f2` 接入 Samples `8740b09d`。文件核验与不同任务 ID 的验收共用同一备份及一次 SQL Server 2022 演练，运行标记为 `restorebfaba65d7d79`。[SQL 结果及复跑命令](../validation/samples.md#恢复文件与不同任务-id-的验收结果)
