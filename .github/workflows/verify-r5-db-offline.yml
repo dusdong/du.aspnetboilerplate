@@ -1,0 +1,74 @@
+name: DB-05 与 DB-07 离线回归
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [aspnetboilerplate-samples]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: 检出事件提交
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: 核对主仓提交并获取固定的 Samples
+        id: input
+        run: |
+          checkout_sha=$(git rev-parse --verify HEAD)
+          printf 'checkout_sha=%s\n' "$checkout_sha" | tee -a "$GITHUB_OUTPUT"
+          [[ "$checkout_sha" == "$GITHUB_SHA" ]] || { echo '主仓检出与事件提交不符'; exit 1; }
+          tree=$(git ls-tree "$GITHUB_SHA" -- aspnetboilerplate-samples)
+          read -r mode type gitlink path <<< "$tree"
+          [[ "$mode $type $path" == '160000 commit aspnetboilerplate-samples' ]] || { echo 'Samples gitlink 无效'; exit 1; }
+          printf 'samples_gitlink=%s\n' "$gitlink" | tee -a "$GITHUB_OUTPUT"
+          git submodule update --init -- aspnetboilerplate-samples
+          samples_sha=$(git -C aspnetboilerplate-samples rev-parse --verify HEAD)
+          printf 'samples_sha=%s\n' "$samples_sha" | tee -a "$GITHUB_OUTPUT"
+          [[ "$samples_sha" == "$gitlink" ]] || { echo 'Samples 检出与 gitlink 不符'; exit 1; }
+
+      - name: 准备 Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+
+      - name: 执行 DB-05 四例和 DB-07 三例
+        id: tests
+        working-directory: aspnetboilerplate-samples/MultipleDbContextEfCoreDemo
+        run: |
+          python3 -B ../../eng/r5_db_offline.py | tee "$RUNNER_TEMP/db-offline.log"
+
+      - name: 记录输入和逐例结果
+        if: always()
+        env:
+          CHECKOUT_SHA: ${{ steps.input.outputs.checkout_sha }}
+          SAMPLES_GITLINK: ${{ steps.input.outputs.samples_gitlink }}
+          SAMPLES_SHA: ${{ steps.input.outputs.samples_sha }}
+          TEST_STATUS: ${{ steps.tests.outcome }}
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          {
+            echo '### 双库离线回归'
+            echo
+            echo '```text'
+            printf 'event=%s\nevent_sha=%s\ncheckout_sha=%s\nsamples_gitlink=%s\nsamples_sha=%s\n' \
+              "$GITHUB_EVENT_NAME" "$GITHUB_SHA" "${CHECKOUT_SHA:-未取得}" "${SAMPLES_GITLINK:-未取得}" "${SAMPLES_SHA:-未取得}"
+            if [[ "$TEST_STATUS" == skipped ]]; then
+              echo '输入准备失败，DB-05、DB-07 均未执行'
+            elif [[ -f "$RUNNER_TEMP/db-offline.log" ]]; then
+              cat "$RUNNER_TEMP/db-offline.log"
+            fi
+            printf 'job=%s\n' "$JOB_STATUS"
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
