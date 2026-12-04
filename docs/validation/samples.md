@@ -292,6 +292,8 @@ python3 -E -S -B aspnet-core/validation/test_audit_parameters.py -v
 | 逐项回执 | [通过 11/11](int08/original.txt) | [通过 11/11](int08/r5.txt) |
 | B、A 的实测计时（毫秒） | 201.167、201.890 | 201.111、201.743 |
 
+在验收机 `.git/r5-sample-interception/int08/` 下，分别统计 `original/build.log` 与 `r5/build.log` 在构建成功汇总前首次输出的诊断。两侧各有 234 条缺少 XML 注释（`CS1591`）和 4 条 XML 注释格式诊断（`CS1570`）。原版另有 1 条 `ISystemClock` 过时警告（`CS0618`）。
+
 同一 `IProbeService` 代理先启动 A、再启动 B。两个目标都已进入时，四个任务均为 `WaitingForActivation`。放行 B 的原任务并执行其后置动作后，调用方读回 `82`，此刻 A 的原任务与代理任务仍为 `WaitingForActivation`。随后放行 A，读回 `41`。两侧均按各自标记核对一次目标进入、动作开始、动作结束、计时及调用方完成。R5 的九个 Du 包已对照公开签后包和所选程序集，运行日志中的实载 DLL 摘要与 Release 输出一致。[签后核对材料](../maintenance/r5-webhook-public-evidence/README.md)
 
 在隔离的 R5 副本中，删除 INT-08 调度后虽有十例通过，仍报告 `coverage missing INT-08-overlapping-generic-calls`。重复调度后十二次调用通过，报告同一标识 `duplicate count=2`。交换目标返回值后，B 的断言报告“预期返回 82，实得 41”，共通过十例、失败一例。三次探针均退出 `1`。完整还原、构建和反例原件位于验收机 `.git/r5-sample-interception/int08/`。
