@@ -5,8 +5,10 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
 import time
 
 from r1_restore_inventory import NUGET_SOURCE
@@ -56,9 +58,24 @@ WEBHOOK_INPUTS = read_json(Path(__file__).with_name("r5_webhook_hosted.json"))
 WEBHOOK = Batch("publish-r5-webhook.yml", "R5 Webhook NuGet", "v10.5.4",
                 {name: row["sha256"] for name, row in WEBHOOK_INPUTS["archives"].items()})
 WEBHOOK_BATCH_SHA = WEBHOOK_INPUTS["batchSha256"]
-HOSTED_GITLINKS = {APP_VIEW.workflow: APP_VIEW_GITLINKS, WEBHOOK.workflow: WEBHOOK_INPUTS["productionGitlinks"]}
+STANDALONE_MAPPER_INPUTS = read_json(Path(__file__).with_name("r5_standalone_mapper_hosted.json"))
+STANDALONE_MAPPER = Batch(
+    "publish-r5-standalone-mapper.yml", "R5 Standalone AutoMapper NuGet", "v10.5.5",
+    {name: row["sha256"] for name, row in STANDALONE_MAPPER_INPUTS["archives"].items()},
+)
+HOSTED_GITLINKS = {
+    APP_VIEW.workflow: APP_VIEW_GITLINKS,
+    WEBHOOK.workflow: WEBHOOK_INPUTS["productionGitlinks"],
+    STANDALONE_MAPPER.workflow: STANDALONE_MAPPER_INPUTS["productionGitlinks"],
+}
+PINNED_WORKFLOWS = (WEBHOOK, STANDALONE_MAPPER)
+HOSTED_INPUTS = {
+    WEBHOOK.workflow: WEBHOOK_INPUTS,
+    STANDALONE_MAPPER.workflow: STANDALONE_MAPPER_INPUTS,
+}
 
 HEAD_STEP = "核对工作流提交和生产 gitlink"
+PREPARE_STEP = "核对单件放行和冻结实物"
 JOB = "publish"
 CHECK_STEP = "核对 OIDC 登录"
 PUSH_STEP = "上传单个冻结归档"
@@ -133,12 +150,12 @@ def check_gitlinks(commit, batch=APP_VIEW):
     require(tree["sha"] == tree_sha and tree["truncated"] is False, "GitHub 提交树回读不完整")
     links = {row["path"]: row["sha"] for row in tree["tree"] if row["mode"] == "160000"
              and row["type"] == "commit" and row["path"] in expected}
-    require(links == expected, "提交的三个生产 gitlink 与冻结批次不符")
+    require(links == expected, "提交的生产 gitlink 与冻结批次不符")
 
 
 check_app_view_gitlinks = check_gitlinks
 
-def check_tag(batch=MAPPING, target=TAG_COMMIT):
+def check_tag(batch=MAPPING, target=TAG_COMMIT, *, head=None):
     target = commit_sha(target)
     ref = github(f"git/ref/tags/{batch.tag}")["object"]
     require(ref["type"] == "tag", f"{batch.tag} 须为附注 tag")
@@ -147,7 +164,21 @@ def check_tag(batch=MAPPING, target=TAG_COMMIT):
             f"{batch.tag} 未指向已核定的协调提交")
     if batch.workflow in HOSTED_GITLINKS:
         check_gitlinks(target, batch)
+    if batch == STANDALONE_MAPPER:
+        head = commit_sha(head)
+        if target != head:
+            comparison = github(f"compare/{target}...{head}?per_page=1")
+            require(comparison["merge_base_commit"]["sha"] == target and comparison["status"] == "ahead",
+                    f"{batch.tag} 目标未接入已核定的 main 工作流提交")
     return ref["sha"]
+
+
+def check_main_head(head, batch):
+    head = commit_sha(head)
+    ref = github("git/ref/heads/main")["object"]
+    require(ref["sha"] == head, "远端 main 已离开获批准的工作流提交")
+    check_gitlinks(head, batch)
+    return head
 
 
 def draft_assets(draft_id, batch=MAPPING):
@@ -161,12 +192,23 @@ def draft_assets(draft_id, batch=MAPPING):
     for name, digest in batch.archives.items():
         row = assets[name]
         github_id(row["id"])
-        if batch == WEBHOOK:
-            require(row.get("size") == WEBHOOK_INPUTS["archives"][name]["length"], f"草稿附件长度不匹配：{name}")
+        if batch in PINNED_WORKFLOWS:
+            require(row.get("size") == HOSTED_INPUTS[batch.workflow]["archives"][name]["length"],
+                    f"草稿附件长度不匹配：{name}")
         require(row["state"] == "uploaded" and row["digest"] == f"sha256:{digest}",
                 f"GitHub 草稿附件状态或 SHA-256 不匹配：{name}")
     require(len({str(row["id"]) for row in assets.values()}) == len(assets), "草稿附件 ID 重复")
     return assets
+
+
+def download_asset(directory, name, row, batch):
+    path = directory / name
+    github(f"releases/assets/{row['id']}", download=path)
+    require(sha256(path) == batch.archives[name], f"托管 runner 下载件 SHA-256 不匹配：{name}")
+    if batch in PINNED_WORKFLOWS:
+        require(path.stat().st_size == HOSTED_INPUTS[batch.workflow]["archives"][name]["length"],
+                f"托管下载件长度不匹配：{name}")
+    return path
 
 
 def run_title(mode, intent="", batch=MAPPING):
@@ -238,7 +280,7 @@ def dispatch(archive, remote, ticket, batch=MAPPING):
               "asset_id": remote["assetId"], "intent": ticket, "login_run": remote["loginRun"]}
     if batch.workflow in HOSTED_GITLINKS:
         inputs["tag_commit"] = remote["tagCommit"]
-    if batch == WEBHOOK:
+    if batch in PINNED_WORKFLOWS:
         inputs["workflow_commit"] = remote["head"]
     result = github(f"actions/workflows/{batch.workflow}/dispatches", method="POST",
                     data={"ref": "main", "inputs": inputs})
@@ -269,19 +311,22 @@ def runner_archive(batch=MAPPING):
     require(os.environ["GITHUB_REPOSITORY"] == REPO and os.environ["GITHUB_REF"] == "refs/heads/main"
             and os.environ["GITHUB_EVENT_NAME"] == "workflow_dispatch" and os.environ["GITHUB_RUN_ATTEMPT"] == "1",
             "只允许目标仓库 main 的首次手动运行")
-    if batch == WEBHOOK:
+    if batch in PINNED_WORKFLOWS:
         check_runner_commit(batch)
     return Path(os.environ["RUNNER_TEMP"]) / "r5-publish" / archive
 
 
 def check_runner_commit(batch):
     head = commit_sha(os.environ["GITHUB_SHA"])
-    if batch == WEBHOOK:
+    if batch in PINNED_WORKFLOWS:
         require(head == commit_sha(os.environ["R5_WORKFLOW_COMMIT"])
                 and os.environ["GITHUB_WORKFLOW_REF"] == f"{REPO}/.github/workflows/{batch.workflow}@refs/heads/main"
                 and os.environ["GITHUB_REPOSITORY"] == REPO and os.environ["GITHUB_REF"] == "refs/heads/main"
                 and os.environ["GITHUB_EVENT_NAME"] == "workflow_dispatch" and os.environ["GITHUB_RUN_ATTEMPT"] == "1",
                 "工作流 SHA、路径或首次手动运行身份不匹配")
+    if batch == STANDALONE_MAPPER:
+        require(head == commit_sha(os.environ["GITHUB_WORKFLOW_SHA"]),
+                "运行所用工作流文件的提交与获批准提交不符")
     return head
 
 
@@ -305,12 +350,17 @@ def prepare_runner(batch=MAPPING):
     require_login(login_run, head, batch)
     if batch.workflow in HOSTED_GITLINKS:
         identity = runner_identity(path)
-        check_tag(batch, identity["tagCommit"])
+        if batch == STANDALONE_MAPPER:
+            check_main_head(head, batch)
+            tag_object = check_tag(batch, identity["tagCommit"], head=head)
+        else:
+            check_tag(batch, identity["tagCommit"])
     else:
         check_tag()
     # 先返回 dispatch 运行 ID，本地持久化后才写附件 label。作业可能在这一小段窗口内已启动。
     for attempt in range(16):
-        asset = draft_assets(draft_id, batch)[path.name]
+        assets = draft_assets(draft_id, batch)
+        asset = assets[path.name]
         require(str(asset["id"]) == asset_id, "固定草稿附件 ID 已改变")
         if asset.get("label") == label:
             break
@@ -321,10 +371,20 @@ def prepare_runner(batch=MAPPING):
     if batch.workflow in HOSTED_GITLINKS:
         run_attempt(run_id, run_title("publish", ticket, batch), head, batch=batch)
     path.parent.mkdir()
-    github(f"releases/assets/{asset_id}", download=path)
-    require(sha256(path) == batch.archives[path.name], "托管 runner 下载件 SHA-256 不匹配")
-    if batch == WEBHOOK:
-        require(path.stat().st_size == WEBHOOK_INPUTS["archives"][path.name]["length"], "托管下载件长度不匹配")
+    if batch == STANDALONE_MAPPER:
+        with TemporaryDirectory(prefix="r5-mapper-draft-", dir=path.parent) as temporary:
+            directory = Path(temporary)
+            verified = {}
+            for name in batch.archives:
+                row = assets[name]
+                download_asset(directory, name, row, batch)
+                verified[name] = {"id": github_id(row["id"]), "length": row["size"], "sha256": batch.archives[name]}
+            shutil.move(directory / path.name, path)
+        print(json.dumps(identity | {"workflow": f".github/workflows/{batch.workflow}", "tag": batch.tag,
+                                    "tagObject": tag_object, "verifiedDraftArchives": verified,
+                                    "batchSha256": STANDALONE_MAPPER_INPUTS["batchSha256"]}, ensure_ascii=False))
+    else:
+        download_asset(path.parent, path.name, asset, batch)
     if batch.workflow in HOSTED_GITLINKS:
         (path.parent / "verified-permit.json").write_text(json.dumps(identity), encoding="utf-8")
     print(f"{path.name} SHA-256 {batch.archives[path.name]}，与本轮冻结归档一致")
@@ -385,16 +445,25 @@ if __name__ == "__main__":
             print(json.dumps({name: {"id": row["id"], "digest": row["digest"]}
                               for name, row in draft_assets(sys.argv[2]).items()}, indent=2))
             sys.exit(0)
-        if len(sys.argv) == 3 and sys.argv[1] in ("app-view", "webhook"):
-            batch = APP_VIEW if sys.argv[1] == "app-view" else WEBHOOK
+        hosted = {"app-view": APP_VIEW, "webhook": WEBHOOK, "standalone-mapper": STANDALONE_MAPPER}
+        if len(sys.argv) == 3 and sys.argv[1] in hosted:
+            batch = hosted[sys.argv[1]]
             if sys.argv[2] == "check-head":
                 head = check_runner_commit(batch)
-                check_gitlinks(head, batch)
+                if batch == STANDALONE_MAPPER:
+                    checked_out = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+                    require(checked_out == head, "检出的提交与获批准的工作流提交不符")
+                    check_main_head(head, batch)
+                else:
+                    check_gitlinks(head, batch)
                 evidence = {"workflowCommit": head,
-                            "batchSha256": APP_VIEW_BATCH_SHA if batch == APP_VIEW else WEBHOOK_BATCH_SHA,
+                            "batchSha256": HOSTED_INPUTS.get(batch.workflow, {}).get("batchSha256", APP_VIEW_BATCH_SHA),
                             "productionGitlinks": HOSTED_GITLINKS[batch.workflow], "archives": batch.archives}
                 if batch == WEBHOOK:
                     evidence["manifestSha256"] = WEBHOOK_INPUTS["manifestSha256"]
+                if batch == STANDALONE_MAPPER:
+                    evidence.update(repository=REPO, workflow=f".github/workflows/{batch.workflow}",
+                                    environment="nuget-r5", runId=github_id(os.environ["GITHUB_RUN_ID"]))
                 print(json.dumps(evidence, indent=2))
                 sys.exit(0)
             if sys.argv[2] == "prepare":
@@ -405,6 +474,7 @@ if __name__ == "__main__":
             sys.exit(prepare_runner())
         if sys.argv[1:] == ["push"]:
             sys.exit(push_runner())
-        sys.exit("用法：r5_oidc.py prepare|push|check-draft DRAFT_ID | (app-view|webhook) check-head|prepare|push")
+        sys.exit("用法：r5_oidc.py prepare|push|check-draft DRAFT_ID | "
+                 "(app-view|webhook|standalone-mapper) check-head|prepare|push")
     except (KeyError, OSError, ValueError, VerificationError, subprocess.TimeoutExpired) as error:
         sys.exit(f"R5 托管发行失败：{error}")

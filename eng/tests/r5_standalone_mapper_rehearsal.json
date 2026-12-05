@@ -1,0 +1,38 @@
+{
+  "schema": "du.r5.standalone-mapper-rehearsal/1",
+  "candidateManifestSha256": "23780212b9478d1fa2aca1400c7943e19476d4d1f2832159cc92e36b7b079eee",
+  "packageId": "Du.AutoMapper",
+  "version": "14.0.2-local.1",
+  "archives": {
+    "main": {
+      "name": "Du.AutoMapper.14.0.2-local.1.nupkg",
+      "sha256": "6036418ac0603f7c7620c732f973f8b6584ac05907238fe0f33b0cd703c9d63a",
+      "size": 135945
+    },
+    "symbols": {
+      "name": "Du.AutoMapper.14.0.2-local.1.snupkg",
+      "sha256": "d6e1b5033a93bbe0e76eef6071ac93136349edf69f7893e0ddadecf710c64dab",
+      "size": 148496
+    }
+  },
+  "candidateSource": {
+    "engineBaseCommit": "54f6277af80783e5d07e896f75df0dcc0c4b4502",
+    "enginePatchSha256": "0acef99de075cc830845c710b949910f94c628afd2cb4817f2307c252e809404",
+    "coordinationBaseCommit": "112db068704c4b2747cab4e3d46719f68e314270"
+  },
+  "simulatedRelease": {
+    "repository": "dusdong/du.aspnetboilerplate",
+    "workflow": "publish-r5-standalone-mapper.yml",
+    "branch": "main",
+    "environment": "nuget-r5",
+    "workflowTitle": "R5 Standalone Mapper Rehearsal",
+    "workflowCommit": "112db068704c4b2747cab4e3d46719f68e314270",
+    "productionGitlinks": {"AutoMapper": "54f6277af80783e5d07e896f75df0dcc0c4b4502"},
+    "tag": "r5-mapper-4604-local-rehearsal",
+    "tagCommit": "112db068704c4b2747cab4e3d46719f68e314270",
+    "tagObject": "cccccccccccccccccccccccccccccccccccccccc",
+    "draftId": "7100",
+    "assetIds": {"main": "7200", "symbols": "7201"},
+    "loginRun": "7300"
+  }
+}

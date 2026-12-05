@@ -6,6 +6,12 @@
 
 两代公开包还在固定模板与各自的 SQL Server 新库中验证了用户更新。显式空值保留直接角色，单元素数组替换，空数组清空关联，创建时间保持原值。[固定模板用户角色更新实测](../maintenance/r5-template-user-role-update.md)
 
+### 可空目标成员的运行时映射（2026-12-05）
+
+公开 `Du.AutoMapper 14.0.1` 已复现上游 #4604。成员通过返回 `int` 的 `ExtractInt()` 映射到 `int?`，且启用 `MapAtRuntime()` 时，输入 `"1"` 和 `null` 各自尝试同一配置，均在创建 `MapperConfiguration` 时抛出 `System.ArgumentException`。预期分别为 `1` 和 `null`，两例均未产生目标值。结论来自 macOS ARM64 上直接消费签后引擎的独立 `net10.0` 进程。[实包回执与复跑](../../eng/r5-mapper-nullable-runtime/README.md) · [影响范围与处置](../maintenance/r5-public-patch-review.md#automapper-4604-签后实包复核)
+
+`Du.AutoMapper 14.0.2` 正式归档已本地待发，实测范围为直接引用引擎。与预发行候选相同，稳定包使用同一 Mapper 取得两个目的实例，成员值分别为 `1` 和 `null`。旧闭包恢复业务配置后读回同一订单。公开 Collection `11.0.1` 和适配器 `10.5.4`、`10.5.2` 均继续解析到 `14.0.1`，公开发行和签后复验待办。[稳定包安装、验证与回退](../maintenance/r5-mapper-4604-standalone-release-plan.md#直接消费者安装与回退) · [下游采用范围](../maintenance/r5-mapper-4604-patch-plan.md#实际解析与采用边界)
+
 <a id="当前状态2026-11-26"></a>
 
 ## R5 候选验收（2026-11-26）

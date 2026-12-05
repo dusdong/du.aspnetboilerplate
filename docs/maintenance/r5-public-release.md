@@ -181,4 +181,8 @@ GitHub Release `465909963` 于 2026-12-02 07:24:16 UTC 公开。附注 tag `v10.
 
 回退采用上表同批实测回执并复核两份恢复介质。订阅配置、恢复点、按事件对账等原件留在维护方受控位置。定制发送器、代理与现场采用由相应应用和出口责任方实证。该轮实测覆盖隔离条件下的固定模板默认传输，生产部署、其他 Provider 与 Windows 和 Linux 扩展原生应用验证另行验收。[当前订阅运行验收](r5-public-install.md#订阅运行验收) · [定制传输与回退责任](r5-webhook-stable-handoff.md#定制客户端代理与内网订阅)
 
-Samples `84181428` 已完成独立公开源复跑，拦截原版和维护入口各通过十例，双库首迁分别通过 29 条与 1 条迁移，分库写入、新上下文读回及同库重跑通过。后续 SimpleTaskSystem 的公开指南复跑与维护审查已随主仓 `9fd75f6` 归档。[Samples 实测与复跑](../validation/samples.md#r5-webhook-1054-样例采用) · [样例采用任务 10/10](../../openspec/changes/archive/2026-12-03-adopt-r5-webhook-packages-in-samples/tasks.md) · [维护审查续查起点](r5-public-patch-review.md#本批各来源的下轮检查点)
+Samples `84181428` 已完成独立公开源复跑，拦截原版和维护入口各通过十例，双库首迁分别通过 29 条与 1 条迁移，分库写入、新上下文读回及同库重跑通过。后续 SimpleTaskSystem 的公开指南复跑与维护审查已随主仓 `9fd75f6` 归档。[Samples 实测与复跑](../validation/samples.md#r5-webhook-1054-样例采用) · [样例采用任务 10/10](../../openspec/changes/archive/2026-12-03-adopt-r5-webhook-packages-in-samples/tasks.md) · [当前维护审查续查起点](r5-public-patch-review.md#签后映射事件各来源的下轮检查点)
+
+## AutoMapper #4604 独立引擎待发状态
+
+`Du.AutoMapper 14.0.2` 的稳定主包和符号包已完成直接消费与旧闭包回退的本地验收。拟用标签为主仓 `v10.5.5`，待纳入生产 gitlink 的协调提交交付后确定目标。公开归档、签后验证、符号服务读回和仅公开源消费按独立发行任务接续。[稳定归档待发交接](r5-mapper-4604-standalone-release-plan.md#稳定包待发清单与复验) · [公开发行任务](../../openspec/changes/publish-r5-standalone-mapper-release/tasks.md)

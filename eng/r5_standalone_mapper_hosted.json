@@ -1,0 +1,16 @@
+{
+  "batchSha256": "bd0d9de80a5bee328cd56e82c0ca8a62bd3c8d57bfcd1cf977a1418d66ca203c",
+  "productionGitlinks": {
+    "AutoMapper": "c83883c944a898cbaca4a86f1da5a9312dbadddf"
+  },
+  "archives": {
+    "Du.AutoMapper.14.0.2.nupkg": {
+      "sha256": "d75e3c806f988eb82928bd73bf0cfccadf837b752147d7e9dd23643a2becabb9",
+      "length": 136524
+    },
+    "Du.AutoMapper.14.0.2.snupkg": {
+      "sha256": "619be59de3c8f5ebade7ed6baee4e1358f9a5b438ae51b8c85b109676f6e8de9",
+      "length": 148606
+    }
+  }
+}

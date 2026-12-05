@@ -57,6 +57,9 @@ def release_manifest(batch, digest):
 class LocalGallery:
     """观察与接收保存在独立于发布者记账的目录。"""
 
+    owner = OWNER
+    signature = MOCK_SIGNATURE
+
     def __init__(self, root, manifest):
         self.directory = root / "gallery"
         self.directory.mkdir(exist_ok=True)
@@ -71,7 +74,7 @@ class LocalGallery:
                     self.symbols[debug["name"].lower(), debug["guid"].lower()] = (name, asset)
 
     def owners(self, name):
-        return {"owners": [OWNER], "source": "local-gallery"}
+        return {"owners": [self.owner], "source": "local-gallery"}
 
     def certificates(self, work):
         return set()
@@ -108,7 +111,7 @@ class LocalGallery:
                         if mismatch and file.filename.endswith(".nuspec"):
                             content += b"\n"
                         signed.writestr(file, content)
-                    signed.writestr(SIGNATURE, MOCK_SIGNATURE)
+                    signed.writestr(SIGNATURE, self.signature)
                 data = output.getvalue()
         return result | {"httpStatus": 200, "mode": accepted["index"]}, data
 

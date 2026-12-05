@@ -1,0 +1,70 @@
+using System.Runtime.Loader;
+using System.Security.Cryptography;
+using System.Text.Json;
+using AutoMapper;
+
+var mode = args[0];
+var path = args[1];
+var before = mode == "baseline"
+    ? new StoredOrder(4604, 0, "dispatch-confirmed")
+    : JsonSerializer.Deserialize<StoredOrder>(File.ReadAllBytes(path))!;
+var destination = new OrderSummary { Id = before.Id, Quantity = before.Quantity, Status = before.Status };
+var quantity = mode == "rollback" ? before.Quantity : before.Quantity + 1;
+
+var configuration = new MapperConfiguration(cfg => cfg.CreateMap<OrderUpdate, OrderSummary>()
+    .ForMember(dest => dest.Id, opt => opt.Ignore())
+    .ForMember(dest => dest.Status, opt => opt.Ignore()));
+configuration.AssertConfigurationIsValid();
+var result = configuration.CreateMapper().Map(new OrderUpdate(quantity), destination);
+
+var sameDestination = ReferenceEquals(result, destination);
+var after = new StoredOrder(result.Id, result.Quantity, result.Status);
+if (!sameDestination || after.Id != 4604 || after.Quantity != (mode == "baseline" ? 1 : 2)
+    || after.Status != "dispatch-confirmed")
+{
+    Console.Error.WriteLine($"订单映射结果无效 {after}，目的实例复用 {sameDestination}");
+    return 1;
+}
+
+// 候选进程更新同一订单。回退进程只读已更新的文件。
+if (mode != "rollback")
+{
+    using var storage = File.Open(path, mode == "baseline" ? FileMode.CreateNew : FileMode.Truncate);
+    JsonSerializer.Serialize(storage, after);
+}
+
+var loaded = AssemblyLoadContext.All
+    .SelectMany(context => context.Assemblies
+        .Where(assembly => assembly.GetName().Name == "AutoMapper")
+        .Select(assembly => new
+        {
+            Context = context.Name,
+            assembly.FullName,
+            assembly.Location,
+            ModuleVersionId = assembly.ManifestModule.ModuleVersionId,
+            Sha256 = Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(assembly.Location)))
+        }))
+    .ToArray();
+Console.WriteLine(JsonSerializer.Serialize(new
+{
+    Mode = mode,
+    Environment.ProcessId,
+    RuntimeVersion = Environment.Version,
+    AppContext.TargetFrameworkName,
+    DataPath = path,
+    DataSha256 = Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(path))),
+    SameDestination = sameDestination,
+    Before = before,
+    Result = after,
+    Loaded = loaded
+}, new JsonSerializerOptions { WriteIndented = true }));
+return 0;
+
+sealed record StoredOrder(int Id, int Quantity, string Status);
+sealed record OrderUpdate(int Quantity);
+sealed class OrderSummary
+{
+    public int Id { get; init; }
+    public int Quantity { get; set; }
+    public required string Status { get; init; }
+}

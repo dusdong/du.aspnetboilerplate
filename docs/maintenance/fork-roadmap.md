@@ -1,10 +1,14 @@
 # 参考 Silo：一条适合维护型 fork 的路线
 
-## 当前阶段（2026-12-03）
+## 当前阶段（2026-12-05）
 
 R0–R4 已完成，项目处于 R5 持续维护。#7223 已随 `v10.5.3` 公开发行。主仓 `bc7e92b` 修复公开符号核验并归档本版维护审查，该提交的三项 `main` 推送检查均通过。[主仓交付](https://github.com/dusdong/du.aspnetboilerplate/commit/bc7e92b847a760e86807d53ed284d199255b54e6) · [审查归档](../../openspec/changes/archive/2026-12-02-review-r5-app-view-public-baseline/tasks.md)
 
-Webhook 出站防护（#7221）已随 `v10.5.4` 公开发行，两个维护样例已随 Samples `84181428` 交付。发行与样例采用均已同步规范并归档。下一轮依赖公告和消费者反馈审查按 12 月 3 日的来源表分别接续。[公开发行](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.5.4) · [固定新库安装指南](https://github.com/dusdong/du.aspnetboilerplate/blob/cfb78d3f6dda8b209ad1f86193cfabb06c227a0f/docs/maintenance/r5-public-install.md#webhook-出站保护安装) · [发行和运行实测](r5-public-release.md#webhook-1054-公开发行与运行验收) · [已交付样例](../validation/samples.md#r5-webhook-1054-样例采用) · [下一轮工作计划](du-abp-maintenance-plan.md#下一轮-r5-工作计划) · [分来源检查点](r5-public-patch-review.md#本批各来源的下轮检查点)
+Webhook 出站防护（#7221）已随 `v10.5.4` 公开发行，两个维护样例已随 Samples `84181428` 交付。发行与样例采用均已同步规范并归档。12 月 5 日已完成固定模板四入口和 SimpleTaskSystem 两入口的本地复审，六入口均无需补丁。本轮已同步稳定规范，六项任务已在本地归档。这是早间 NuGet 换页窗口的历史决定。[公开发行](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.5.4) · [固定新库安装指南](https://github.com/dusdong/du.aspnetboilerplate/blob/cfb78d3f6dda8b209ad1f86193cfabb06c227a0f/docs/maintenance/r5-public-install.md#webhook-出站保护安装) · [发行和运行实测](r5-public-release.md#webhook-1054-公开发行与运行验收) · [已交付样例](../validation/samples.md#r5-webhook-1054-样例采用) · [本轮归档任务](../../openspec/changes/archive/2026-12-05-review-r5-public-maintenance-window/tasks.md) · [下一轮工作计划](du-abp-maintenance-plan.md#下一轮-r5-工作计划) · [早间窗口](r5-public-patch-review.md#2026-12-05-公开维护窗口决定)
+
+固定 `module-zero-core-template` 于 12 月 5 日使用签后 `v10.5.4` 完成 .NET 9 到 .NET 10 的 SQL Server 隔离演练。两代 Host 在同库读回同一租户业务键，升级前与升级后恢复点均在独立库验证。维护方已整理准备清单，实际采用方的应用、两代入口、隔离库、备份和业务输入待提供。[模板演练与现场记录](r5-site-runtime-migration.md#固定模板隔离演练)
+
+签后 `Du.AutoMapper 14.0.1` 在两次独立消费中确认 #4604 配置失败，本轮判定需独立引擎补丁。直接引擎 `14.0.2` 的稳定归档已本地待发，三阶段消费和可启动旧配置回退已验。下游公开组合仍选中 `14.0.1`。Git 交付、公开发行和签后复验待办。六入口各自沿用已验的业务路径。[稳定包验收与适用范围](r5-mapper-4604-standalone-release-plan.md) · [本轮决定](r5-public-patch-review.md#2026-12-05-签后映射事件复审) · [下一次逐来源检查点](r5-public-patch-review.md#签后映射事件各来源的下轮检查点)
 
 SimpleTaskSystem 随主仓 `dc6e32c` 接入公开 R5。在 macOS ARM64 和 SQL Server 2022 上，同一冻结 Angular 19 在 .NET 10 后端读回原版任务并创建新任务，随后从升级前备份恢复独立库，经 .NET 8 后端读回原任务。恢复点后的写入保留在升级库，回切时需另行对账。主仓 `9fd75f6` 已接入独立复跑验证过的修订指南。[样例迁移与恢复验收](../validation/samples.md#simpletasksystem-r5-公开包采用) · [公开指南复跑](../validation/samples.md#simpletasksystem-公开指南独立复跑)
 
@@ -387,7 +391,7 @@ R4 的交接基线是已公开的 `v10.5.1`。macOS ARM64、SQL Server Developer
 
 2026-11-27，收尾提交 `75ca30d` 已交付至 GitHub `main`。该提交下五项任务全部归档，稳定规范新增三个场景，活动变更为零。Python 回归 56/56，稳定规范 15/15，归档检查 22/22。归档后的 CLI 探针读到五份规划制品。同库业务结论来自此前 22/22 阶段的正式实跑。GitHub Actions 为此提交通过了 R0 基线复验。[收尾提交](https://github.com/dusdong/du.aspnetboilerplate/commit/75ca30d93ebe3855c03d85f5020d202f4e1371f9) · [R0 运行](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/45947407474) · [同库实跑与清理边界](r5-automapper-template.md#公开-r4r5-同库回退实测)
 
-**公告与反馈按 12 月 3 日的来源表续查。** 上游沿三仓六分支终点接续，包公告、Microsoft 服务公告、主仓 Issues 和评论各沿其检查点接续。待核实或暂缓的兼容事项按当轮登记的条件复查。[分来源检查点](r5-public-patch-review.md#本批各来源的下轮检查点) · [样例与模板逐入口处置](r5-public-patch-review.md#2026-12-03-simpletasksystem-消费与维护复核) · [12 月 1 日 18:16 历史复核](r5-public-patch-review.md#1816-增量复核)
+**公告与反馈按签后映射事件的来源表续查。** 上游沿三仓六分支终点接续，包公告、Microsoft 服务公告、主仓 Issues 和评论各沿其检查点接续。待核实或暂缓的兼容事项按当轮登记的条件复查。[分来源检查点](r5-public-patch-review.md#签后映射事件各来源的下轮检查点) · [事件与六入口决定](r5-public-patch-review.md#2026-12-05-签后映射事件复审) · [12 月 1 日 18:16 历史复核](r5-public-patch-review.md#1816-增量复核)
 
 CVE-2026-56158 的部署适用性沿 `2026-11-30T23:05:28Z` 的独立服务参考续查。取得现代 .NET 的官方组件、版本和 RID 范围后，再对照样例与模板各入口实际加载的资产。若指向独立包，再按包图判断维护包责任。Windows .NET Framework 的文档更正单独保留。[12 月 3 日部署范围记录](r5-public-patch-review.md#运行环境与部署待核实项)
 
