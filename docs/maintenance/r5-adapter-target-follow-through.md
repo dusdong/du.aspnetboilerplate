@@ -1,10 +1,12 @@
 # 两版适配器的目标宿主与时间戳复核
 
-2026-12-06，两版适配器的指定 macOS ARM64 入口均完成严格还原失败取证，原专项 4/4 已本地归档。两版包侧均为**暂不能判定**。当前版时间戳诊断 4/4 已同步稳定规范并本地归档。三件代表包在同宿主逐件验签，定位到同一张被拒绝的中间证书。[分版回执与维护决定](r5-adapter-strict-restore.md) · [诊断归档任务](../../openspec/changes/archive/2026-12-06-diagnose-r5-adapter-timestamp-chains/tasks.md)
+2026-12-06，两版适配器的指定 macOS ARM64 入口均完成严格还原失败取证，原专项 4/4 已归档并随主仓交付。两版包侧均为**暂不能判定**。当前版时间戳诊断 4/4 已同步稳定规范并随同一提交交付。三件代表包在同宿主逐件验签，定位到同一张被拒绝的中间证书。[分版回执与维护决定](r5-adapter-strict-restore.md) · [诊断归档任务](../../openspec/changes/archive/2026-12-06-diagnose-r5-adapter-timestamp-chains/tasks.md)
 
 ## 前批 Git 交付
 
-上一批从 `0f8cb80b` 出发，26 路径的清单 SHA-256 为 `a950eeed87655e025450748da2891071e3fe5a909b9a5a594da52e1a06cbfacb`。清单对应的观察版 Host 工具与归档、当时的当前版严格还原回执，已随 `a61f50a8154d6e62493a025a580bc8f258d4b545` 推送。实际触发的维护工具 Python 回归（CONF-01 49/49、全套 422/422）和 R5 匿名回归（54/54）均通过。本文和本次两专项收口为本地工作树变更。[观察版验收](r5-sample-observed-host.md) · [主仓提交](https://github.com/dusdong/du.aspnetboilerplate/commit/a61f50a8154d6e62493a025a580bc8f258d4b545) · [维护工具 CI](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47636900782) · [匿名回归 CI](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47636900864)
+上一批从 `0f8cb80b` 出发，26 路径的清单 SHA-256 为 `a950eeed87655e025450748da2891071e3fe5a909b9a5a594da52e1a06cbfacb`。清单对应的观察版 Host 工具与归档、当时的当前版严格还原回执，已随 `a61f50a8154d6e62493a025a580bc8f258d4b545` 推送。实际触发的维护工具 Python 回归（CONF-01 49/49、全套 422/422）和 R5 匿名回归（54/54）均通过。[观察版验收](r5-sample-observed-host.md) · [主仓提交](https://github.com/dusdong/du.aspnetboilerplate/commit/a61f50a8154d6e62493a025a580bc8f258d4b545) · [维护工具 CI](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47636900782) · [匿名回归 CI](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47636900864)
+
+两专项归档及维护记录的 32 个路径随后随 `2b118be6` 快进交付。该次唯一触发的维护工具 CI 检出同一提交，CONF-01 49/49、全套 422/422，首次通过。基于该提交覆盖本地候选后，普通克隆已断网复核四个入口，搬移后报告逐字节一致。[归档提交](https://github.com/dusdong/du.aspnetboilerplate/commit/2b118be64357f2c24b16fbdeaed4b80cd933b819) · [同提交 CI](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47641156856/job/146055633176) · [离线复跑结果](r5-adapter-target-replay.md)
 
 ## 当前版两入口的诊断差异
 

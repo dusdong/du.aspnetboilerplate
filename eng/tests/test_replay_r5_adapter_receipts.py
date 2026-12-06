@@ -1,3 +1,4 @@
+from hashlib import sha256
 from os import SEEK_END
 from pathlib import Path
 import re
@@ -28,6 +29,23 @@ EXPECTED_RUNS = {
 }
 MAINTENANCE_HOST = "macos-arm64-maintenance"
 DIAGNOSTIC_COUNTS = "  11 个第三方包版本，NU3028 14 条，NU3037 14 条"
+TARGET_RECEIPTS = RECEIPTS / "target-host"
+TARGET_SUCCESS = "四份指定目标宿主回执离线核验通过。离线核验退出 0。"
+# 预期值来自两版原轮取证和无参数基线，与仓内索引独立。
+TARGET_RUNS = (
+    ("10.5.4", "10.5.4", "consumer", "Consumer.csproj", "03b934b9876041d6ba1632913461c5f93fce4fd3",
+     "r5-sample-observed-host-20261206/adapter-target/consumer-official", "macos-arm64",
+     11, 14, 14, 0, "85bea8c5c78ebbe5d843757374f44908dfc66d96b4bfa605908aba885cd89e01"),
+    ("10.5.4", "10.5.4", "host", "SimpleTaskSystem.Web.Host.csproj", "ca9eb2e994be69e8c059b85204e5412cf28227be",
+     "r5-sample-observed-host-20261206/adapter-target/host-official", "macos-arm64",
+     32, 128, 47, 4, "ceb0f2214a45a694eeba432f30842063febb5b5fa0f2cb06341f29f1db7d8cce"),
+    ("10.5.2", "10.5.1", "consumer", "Consumer.csproj", "03b934b9876041d6ba1632913461c5f93fce4fd3",
+     "r5-adapter-chain-followthrough-20261206/history/target/official/consumer", "macos-arm64-interceptiondemo-r5-history",
+     11, 14, 14, 0, "d86558f291d74c04645d191ad08d0c3e8681b21f2234a88ba09b215773b6b647"),
+    ("10.5.2", "10.5.1", "sample", "InterceptionProbe.csproj", "3cf1c6be8ae88ec2afa657d8d629b0aede7f1a7f",
+     "r5-adapter-chain-followthrough-20261206/history/target/official/sample", "macos-arm64-interceptiondemo-r5-history",
+     11, 42, 14, 0, "87790d27cfa68853e0d38a8b83e60dd5e9a2616151779e9efa7125cca7be7489"),
+)
 
 
 class AdapterReceiptReplayTests(unittest.TestCase):
@@ -167,6 +185,106 @@ class AdapterReceiptReplayTests(unittest.TestCase):
         name = "inputs-10.5.4.json"
         shutil.copyfile(self.clone / RECEIPTS / "inputs-10.5.2.json", self.clone / RECEIPTS / name)
         self.assert_rejected("10.5.4", name, "SHA-256 不符")
+
+
+class TargetHostReceiptReplayTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.parent = Path(temp.name)
+        self.checkout = self.parent / "checkout"
+        (self.checkout / SCRIPT.parent).mkdir(parents=True)
+        shutil.copyfile(ROOT / SCRIPT, self.checkout / SCRIPT)
+        shutil.copytree(ROOT / RECEIPTS, self.checkout / RECEIPTS)
+
+    def replay(self, *args):
+        return subprocess.run(
+            [sys.executable, "-I", "-B", str(self.checkout / SCRIPT), *args],
+            cwd=self.parent,
+            capture_output=True,
+        )
+
+    def assert_rejected(self, reason, *args):
+        result = self.replay(*args)
+        self.assertNotEqual(result.returncode, 0, result.stdout)
+        self.assertEqual(result.stdout, b"")
+        self.assertIn(reason, result.stderr.decode("utf-8"))
+        self.assertNotIn(EXIT_ZERO, result.stderr.decode("utf-8"))
+
+    def test_target_mode_reports_four_bound_failures_and_follow_up(self):
+        result = self.replay("--target-host")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stderr, b"")
+        report = result.stdout.decode("utf-8")
+        sections = re.split(r"(?m)^Du\.Abp\.AutoMapper ", report.split("\n10.5.4 版本内集合，")[0])[1:]
+        self.assertEqual(len(sections), len(TARGET_RUNS))
+        for section, expected in zip(sections, TARGET_RUNS):
+            adapter, kernel, entry, project, commit, run, host, packages, raw, dedup, g2, log_digest = expected
+            with self.subTest(adapter=adapter, entry=entry):
+                lines = section.splitlines()
+                self.assertEqual(lines[0], f"{adapter} → Du.Abp [{kernel}]，入口 {entry}（{project}）")
+                self.assertTrue(lines[1].startswith(f"  源码提交 {commit}，原轮 {run}，"), lines[1])
+                self.assertIn(f"  指定宿主 {host}，macOS 27.2.1 (26B131) arm64／net10.0，SDK 10.0.404", lines)
+                self.assertIn(f"  原件 {run}/restore.log，SHA-256 {log_digest}", lines)
+                self.assertIn("  原还原退出 1，失败阶段为包签名校验。", lines)
+                self.assertIn("  后续阶段 四维护包逐件验签 未运行，Release 构建 未运行，DLL 实载 未运行，业务 未运行。", lines)
+                self.assertIn(f"  {packages} 个第三方报错包版本。", lines)
+                for code in ("NU3028", "NU3037"):
+                    self.assertIn(f"  {code} 原始 {raw} 条，末尾重印 {raw} 条，去重 {dedup} 条。", lines)
+                self.assertIn(f"  NU3028 时间戳角色 G2 {g2}、G3 {dedup - g2}。", lines)
+        for adapter, packages, diagnostics in (("10.5.4", 21, 66), ("10.5.2", 0, 0)):
+            self.assertIn(
+                f"{adapter} 版本内集合，交集 11 个包版本、28 项去重诊断，仅单根 0 个包版本、0 项去重诊断，"
+                f"仅样例 {packages} 个包版本、{diagnostics} 项去重诊断。",
+                report.splitlines(),
+            )
+        self.assertIn("四次正式失败轮缺少这三件归档的原轮整包 SHA-256，原轮全字节身份未知。", report)
+        self.assertIn("10.5.4 与 10.5.2 包侧决定均为暂不能判定。", report)
+        self.assertEqual(report.splitlines()[-1], TARGET_SUCCESS)
+
+    def test_default_report_retains_baseline_bytes(self):
+        result = self.replay()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stderr, b"")
+        self.assertEqual(sha256(result.stdout).hexdigest(),
+                         "25804ea84601c19fa7cc2e9665532db8de7f2a7cc4dde17bd3caa343a0b3b7e8")
+
+    def test_missing_target_receipt_identifies_file(self):
+        relative = TARGET_RECEIPTS / "10.5.4-host.json"
+        (self.checkout / relative).unlink()
+        self.assert_rejected(f"{relative.as_posix()}：[Errno 2]", "--target-host")
+
+    def test_modified_target_receipt_identifies_file(self):
+        relative = TARGET_RECEIPTS / "10.5.4-consumer.json"
+        with (self.checkout / relative).open("ab") as receipt:
+            receipt.write(b" ")
+        self.assert_rejected(f"{relative.as_posix()}：SHA-256 不符", "--target-host")
+
+    def test_historical_entry_replacements_reject_both_directions(self):
+        for replaced, substitute in (("consumer", "sample"), ("sample", "consumer")):
+            with self.subTest(replaced=replaced):
+                relative = TARGET_RECEIPTS / f"10.5.2-{replaced}.json"
+                substitute_path = TARGET_RECEIPTS / f"10.5.2-{substitute}.json"
+                shutil.copyfile(ROOT / substitute_path, self.checkout / relative)
+                try:
+                    self.assert_rejected(f"{relative.as_posix()}：SHA-256 不符", "--target-host")
+                finally:
+                    shutil.copyfile(ROOT / relative, self.checkout / relative)
+
+    def test_cross_version_consumer_identifies_overwritten_file(self):
+        relative = TARGET_RECEIPTS / "10.5.4-consumer.json"
+        shutil.copyfile(ROOT / TARGET_RECEIPTS / "10.5.2-consumer.json", self.checkout / relative)
+        self.assert_rejected(f"{relative.as_posix()}：SHA-256 不符", "--target-host")
+
+    def test_earlier_maintenance_receipt_cannot_replace_target(self):
+        relative = TARGET_RECEIPTS / "10.5.2-consumer.json"
+        shutil.copyfile(ROOT / RECEIPTS / "inputs-10.5.2.json", self.checkout / relative)
+        self.assert_rejected(f"{relative.as_posix()}：SHA-256 不符", "--target-host")
+
+    def test_unknown_parameter_or_combination_cannot_fall_back_to_default(self):
+        for args in (("--target-hots",), ("--target-host", "extra")):
+            with self.subTest(args=args):
+                self.assert_rejected(f"未知参数或参数组合 {' '.join(args)}", *args)
 
 
 if __name__ == "__main__":

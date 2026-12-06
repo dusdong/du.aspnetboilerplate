@@ -1,0 +1,2619 @@
+{
+  "adapter": "10.5.4",
+  "kernel": "10.5.4",
+  "entry": "host",
+  "run": "r5-sample-observed-host-20261206/adapter-target/host-official",
+  "sourceCommit": "ca9eb2e994be69e8c059b85204e5412cf28227be",
+  "project": "SimpleTaskSystem.Web.Host.csproj",
+  "host": "macos-arm64",
+  "platform": {
+    "os": "macOS 27.2.1 (26B131)",
+    "arch": "arm64",
+    "tfm": "net10.0"
+  },
+  "sdk": "10.0.404",
+  "source": "https://api.nuget.org/v3/index.json",
+  "signatureVerification": true,
+  "startUtc": "2026-12-06T08:57:10.468504+00:00",
+  "endUtc": "2026-12-06T08:57:45.785807+00:00",
+  "restoreExit": 1,
+  "stages": {
+    "verify": null,
+    "build": null,
+    "load": null,
+    "business": null
+  },
+  "sources": {
+    "restoreLog": {
+      "path": "r5-sample-observed-host-20261206/adapter-target/host-official/restore.log",
+      "sha256": "ceb0f2214a45a694eeba432f30842063febb5b5fa0f2cb06341f29f1db7d8cce"
+    },
+    "details": {
+      "path": "r5-sample-observed-host-20261206/adapter-target/host-official/details.json",
+      "sha256": "1e70163075e4cf7c825f46144147fbfb58fb663aaeee07b7107f650d3742c7da"
+    },
+    "command": {
+      "path": "r5-sample-observed-host-20261206/adapter-target/host-official/restore.command.json",
+      "sha256": "6921904692fe6c48d0b2eb9fdbce169ee22312419d4a19626c2471463aa1eaf3"
+    }
+  },
+  "residualGraphs": {
+    "SimpleTaskSystem.Application": {
+      "direct": {},
+      "logs": {
+        "NU3028": 14,
+        "NU3037": 14
+      },
+      "nugetCache": {
+        "path": "source/SimpleTaskSystem/aspnet-core/src/SimpleTaskSystem.Application/obj/project.nuget.cache",
+        "sha256": "9a62354a460a27ceb115e015bebac835405cfc5850e536b7a868946070e9bd9e",
+        "success": false
+      },
+      "path": "source/SimpleTaskSystem/aspnet-core/src/SimpleTaskSystem.Application/obj/project.assets.json",
+      "sha256": "8b5b93d21eb4b0be225a8bbc463b14a5af1ad9010470cefdba3103938df55fca",
+      "targets": {
+        "net10.0": {
+          "maintenancePackageAssets": {},
+          "packageCount": 3,
+          "packages": [
+            "Castle.Windsor.MsDependencyInjection/4.1.0",
+            "Microsoft.EntityFrameworkCore.Abstractions/10.0.15",
+            "Microsoft.Extensions.Caching.Memory/10.0.15"
+          ],
+          "projects": [
+            "SimpleTaskSystem.Core/1.0.0"
+          ]
+        },
+        "net10.0/osx-arm64": {
+          "maintenancePackageAssets": {},
+          "packageCount": 3,
+          "packages": [
+            "Castle.Windsor.MsDependencyInjection/4.1.0",
+            "Microsoft.EntityFrameworkCore.Abstractions/10.0.15",
+            "Microsoft.Extensions.Caching.Memory/10.0.15"
+          ],
+          "projects": [
+            "SimpleTaskSystem.Core/1.0.0"
+          ]
+        }
+      }
+    },
+    "SimpleTaskSystem.Core": {
+      "direct": {
+        "Castle.Windsor.MsDependencyInjection": {
+          "target": "Package",
+          "version": "[4.1.0, )"
+        },
+        "Du.Abp.AutoMapper": {
+          "target": "Package",
+          "version": "[10.5.4, 10.5.4]"
+        },
+        "Du.Abp.ZeroCore.EntityFrameworkCore": {
+          "target": "Package",
+          "version": "[10.5.4, 10.5.4]"
+        }
+      },
+      "logs": {
+        "NU3028": 14,
+        "NU3037": 14
+      },
+      "nugetCache": {
+        "path": "source/SimpleTaskSystem/aspnet-core/src/SimpleTaskSystem.Core/obj/project.nuget.cache",
+        "sha256": "8c3d9e145b9182acb32f3a31dfebe35f15bbc8ab78986118f1f8dacb9cd51ee7",
+        "success": false
+      },
+      "path": "source/SimpleTaskSystem/aspnet-core/src/SimpleTaskSystem.Core/obj/project.assets.json",
+      "sha256": "ffe32b5328987ab325618b91b38eccf34d5c8bc1bb42b7a5620fa6f070ee4455",
+      "targets": {
+        "net10.0": {
+          "maintenancePackageAssets": {},
+          "packageCount": 3,
+          "packages": [
+            "Castle.Windsor.MsDependencyInjection/4.1.0",
+            "Microsoft.EntityFrameworkCore.Abstractions/10.0.15",
+            "Microsoft.Extensions.Caching.Memory/10.0.15"
+          ],
+          "projects": []
+        },
+        "net10.0/osx-arm64": {
+          "maintenancePackageAssets": {},
+          "packageCount": 3,
+          "packages": [
+            "Castle.Windsor.MsDependencyInjection/4.1.0",
+            "Microsoft.EntityFrameworkCore.Abstractions/10.0.15",
+            "Microsoft.Extensions.Caching.Memory/10.0.15"
+          ],
+          "projects": []
+        }
+      }
+    },
+    "SimpleTaskSystem.EntityFrameworkCore": {
+      "direct": {
+        "Microsoft.EntityFrameworkCore.Design": {
+          "include": "Runtime, Build, Native, ContentFiles, Analyzers, BuildTransitive",
+          "suppressParent": "All",
+          "target": "Package",
+          "version": "[10.0.15, 10.0.15]"
+        },
+        "Microsoft.EntityFrameworkCore.SqlServer": {
+          "target": "Package",
+          "version": "[10.0.15, 10.0.15]"
+        },
+        "Microsoft.EntityFrameworkCore.Tools": {
+          "include": "Runtime, Build, Native, ContentFiles, Analyzers",
+          "suppressParent": "All",
+          "target": "Package",
+          "version": "[10.0.15, 10.0.15]"
+        }
+      },
+      "logs": {
+        "NU3028": 20,
+        "NU3037": 20
+      },
+      "nugetCache": {
+        "path": "source/SimpleTaskSystem/aspnet-core/src/SimpleTaskSystem.EntityFrameworkCore/obj/project.nuget.cache",
+        "sha256": "d8170b2dbbb3fdb8762a266489b0142d18eafce9f36420e61a9bb70aac381b32",
+        "success": false
+      },
+      "path": "source/SimpleTaskSystem/aspnet-core/src/SimpleTaskSystem.EntityFrameworkCore/obj/project.assets.json",
+      "sha256": "ee5612d58780b917ef1269df827f63a4dffe0aa9e5afcf3199b0e38714d187d5",
+      "targets": {
+        "net10.0": {
+          "maintenancePackageAssets": {},
+          "packageCount": 3,
+          "packages": [
+            "Castle.Windsor.MsDependencyInjection/4.1.0",
+            "Microsoft.EntityFrameworkCore.Abstractions/10.0.15",
+            "Microsoft.Extensions.Caching.Memory/10.0.15"
+          ],
+          "projects": [
+            "SimpleTaskSystem.Core/1.0.0"
+          ]
+        },
+        "net10.0/osx-arm64": {
+          "maintenancePackageAssets": {},
+          "packageCount": 3,
+          "packages": [
+            "Castle.Windsor.MsDependencyInjection/4.1.0",
+            "Microsoft.EntityFrameworkCore.Abstractions/10.0.15",
+            "Microsoft.Extensions.Caching.Memory/10.0.15"
+          ],
+          "projects": [
+            "SimpleTaskSystem.Core/1.0.0"
+          ]
+        }
+      }
+    },
+    "SimpleTaskSystem.Web.Core": {
+      "direct": {
+        "Du.Abp.AspNetCore": {
+          "target": "Package",
+          "version": "[10.5.4, 10.5.4]"
+        },
+        "Du.Abp.AspNetCore.SignalR": {
+          "target": "Package",
+          "version": "[10.5.4, 10.5.4]"
+        },
+        "Du.Abp.ZeroCore": {
+          "target": "Package",
+          "version": "[10.5.4, 10.5.4]"
+        },
+        "Microsoft.AspNetCore.Authentication.JwtBearer": {
+          "target": "Package",
+          "version": "[10.0.15, 10.0.15]"
+        },
+        "Swashbuckle.AspNetCore": {
+          "target": "Package",
+          "version": "[6.5.0, )"
+        }
+      },
+      "logs": {
+        "NU3028": 43,
+        "NU3037": 43
+      },
+      "nugetCache": {
+        "path": "source/SimpleTaskSystem/aspnet-core/src/SimpleTaskSystem.Web.Core/obj/project.nuget.cache",
+        "sha256": "a86cf70375bef30d24b1ff749379da6bc605ad14d116505ea9c76e9f09e286e0",
+        "success": false
+      },
+      "path": "source/SimpleTaskSystem/aspnet-core/src/SimpleTaskSystem.Web.Core/obj/project.assets.json",
+      "sha256": "fb805a1f294c62cc3d320e7c67177ba108a05467c3b49df1d8a0bf5250390881",
+      "targets": {
+        "net10.0": {
+          "maintenancePackageAssets": {},
+          "packageCount": 3,
+          "packages": [
+            "Castle.Windsor.MsDependencyInjection/4.1.0",
+            "Microsoft.EntityFrameworkCore.Abstractions/10.0.15",
+            "Microsoft.Extensions.Caching.Memory/10.0.15"
+          ],
+          "projects": [
+            "SimpleTaskSystem.Application/1.0.0",
+            "SimpleTaskSystem.Core/1.0.0",
+            "SimpleTaskSystem.EntityFrameworkCore/1.0.0"
+          ]
+        },
+        "net10.0/osx-arm64": {
+          "maintenancePackageAssets": {},
+          "packageCount": 3,
+          "packages": [
+            "Castle.Windsor.MsDependencyInjection/4.1.0",
+            "Microsoft.EntityFrameworkCore.Abstractions/10.0.15",
+            "Microsoft.Extensions.Caching.Memory/10.0.15"
+          ],
+          "projects": [
+            "SimpleTaskSystem.Application/1.0.0",
+            "SimpleTaskSystem.Core/1.0.0",
+            "SimpleTaskSystem.EntityFrameworkCore/1.0.0"
+          ]
+        }
+      }
+    },
+    "SimpleTaskSystem.Web.Host": {
+      "direct": {
+        "Du.Abp.Castle.Log4Net": {
+          "target": "Package",
+          "version": "[10.5.4, 10.5.4]"
+        },
+        "Microsoft.EntityFrameworkCore.Design": {
+          "include": "Runtime, Build, Native, ContentFiles, Analyzers, BuildTransitive",
+          "suppressParent": "All",
+          "target": "Package",
+          "version": "[10.0.15, 10.0.15]"
+        }
+      },
+      "logs": {
+        "NU3028": 37,
+        "NU3037": 37
+      },
+      "nugetCache": {
+        "path": "source/SimpleTaskSystem/aspnet-core/src/SimpleTaskSystem.Web.Host/obj/project.nuget.cache",
+        "sha256": "6a183c938a7de7d1ba27a74d16059ebe78210cd680f54f44f15b2f9ea7395c61",
+        "success": false
+      },
+      "path": "source/SimpleTaskSystem/aspnet-core/src/SimpleTaskSystem.Web.Host/obj/project.assets.json",
+      "sha256": "beed100aee84fbe0764275b07c0feb6e669519f7e5fb7ccbf3b2adca1fa26386",
+      "targets": {
+        "net10.0": {
+          "maintenancePackageAssets": {},
+          "packageCount": 2,
+          "packages": [
+            "Castle.Windsor.MsDependencyInjection/4.1.0",
+            "Microsoft.EntityFrameworkCore.Abstractions/10.0.15"
+          ],
+          "projects": [
+            "SimpleTaskSystem.Application/1.0.0",
+            "SimpleTaskSystem.Core/1.0.0",
+            "SimpleTaskSystem.EntityFrameworkCore/1.0.0",
+            "SimpleTaskSystem.Web.Core/1.0.0"
+          ]
+        },
+        "net10.0/osx-arm64": {
+          "maintenancePackageAssets": {},
+          "packageCount": 2,
+          "packages": [
+            "Castle.Windsor.MsDependencyInjection/4.1.0",
+            "Microsoft.EntityFrameworkCore.Abstractions/10.0.15"
+          ],
+          "projects": [
+            "SimpleTaskSystem.Application/1.0.0",
+            "SimpleTaskSystem.Core/1.0.0",
+            "SimpleTaskSystem.EntityFrameworkCore/1.0.0",
+            "SimpleTaskSystem.Web.Core/1.0.0"
+          ]
+        }
+      }
+    }
+  },
+  "diagnostics": [
+    {
+      "project": "SimpleTaskSystem.Application.csproj",
+      "package": "Nito.Disposables 2.2.1",
+      "signatureType": "repository primary signature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 640,
+      "reprintLine": 4286
+    },
+    {
+      "project": "SimpleTaskSystem.Application.csproj",
+      "package": "Nito.Disposables 2.2.1",
+      "signatureType": "repository primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 652,
+      "reprintLine": 4154
+    },
+    {
+      "project": "SimpleTaskSystem.Application.csproj",
+      "package": "System.ComponentModel.Annotations 5.0.0",
+      "signatureType": "author primary signature",
+      "code": "NU3037",
+      "certificateSha256": "3f9001ea83c560d712c24cf213c3d312cb3bff51ee89435d3430bd06b5d0eece",
+      "logLine": 666,
+      "reprintLine": 4287
+    },
+    {
+      "project": "SimpleTaskSystem.Application.csproj",
+      "package": "System.ComponentModel.Annotations 5.0.0",
+      "signatureType": "author primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 678,
+      "reprintLine": 4155
+    },
+    {
+      "project": "SimpleTaskSystem.Application.csproj",
+      "package": "System.ComponentModel.Annotations 5.0.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3037",
+      "certificateSha256": "0e5f38f57dc1bcc806d8494f4f90fbcedd988b46760709cbeec6f4219aa6157d",
+      "logLine": 693,
+      "reprintLine": 4288
+    },
+    {
+      "project": "SimpleTaskSystem.Application.csproj",
+      "package": "System.ComponentModel.Annotations 5.0.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 705,
+      "reprintLine": 4156
+    },
+    {
+      "project": "SimpleTaskSystem.Application.csproj",
+      "package": "Microsoft.Extensions.DependencyModel 6.0.0",
+      "signatureType": "author primary signature",
+      "code": "NU3037",
+      "certificateSha256": "aa12da22a49bce7d5c1ae64cc1f3d892f150da76140f210abd2cbffca2c18a27",
+      "logLine": 719,
+      "reprintLine": 4289
+    },
+    {
+      "project": "SimpleTaskSystem.Application.csproj",
+      "package": "Microsoft.Extensions.DependencyModel 6.0.0",
+      "signatureType": "author primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 731,
+      "reprintLine": 4157
+    },
+    {
+      "project": "SimpleTaskSystem.Application.csproj",
+      "package": "Microsoft.Extensions.DependencyModel 6.0.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 746,
+      "reprintLine": 4290
+    },
+    {
+      "project": "SimpleTaskSystem.Application.csproj",
+      "package": "Microsoft.Extensions.DependencyModel 6.0.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 758,
+      "reprintLine": 4158
+    },
+    {
+      "project": "SimpleTaskSystem.Application.csproj",
+      "package": "Nito.AsyncEx.Context 5.1.2",
+      "signatureType": "repository primary signature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 775,
+      "reprintLine": 4291
+    },
+    {
+      "project": "SimpleTaskSystem.Application.csproj",
+      "package": "Nito.AsyncEx.Context 5.1.2",
+      "signatureType": "repository primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 787,
+      "reprintLine": 4159
+    },
+    {
+      "project": "SimpleTaskSystem.Application.csproj",
+      "package": "Castle.Core 4.4.0",
+      "signatureType": "repository primary signature",
+      "code": "NU3037",
+      "certificateSha256": "0e5f38f57dc1bcc806d8494f4f90fbcedd988b46760709cbeec6f4219aa6157d",
+      "logLine": 803,
+      "reprintLine": 4292
+    },
+    {
+      "project": "SimpleTaskSystem.Application.csproj",
+      "package": "Castle.Core 4.4.0",
+      "signatureType": "repository primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 815,
+      "reprintLine": 4160
+    },
+    {
+      "project": "SimpleTaskSystem.Core.csproj",
+      "package": "Castle.Core 5.1.0",
+      "signatureType": "repository primary signature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 831,
+      "reprintLine": 4293
+    },
+    {
+      "project": "SimpleTaskSystem.Core.csproj",
+      "package": "Castle.Core 5.1.0",
+      "signatureType": "repository primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 843,
+      "reprintLine": 4161
+    },
+    {
+      "project": "SimpleTaskSystem.Core.csproj",
+      "package": "Castle.Core 4.4.0",
+      "signatureType": "repository primary signature",
+      "code": "NU3037",
+      "certificateSha256": "0e5f38f57dc1bcc806d8494f4f90fbcedd988b46760709cbeec6f4219aa6157d",
+      "logLine": 859,
+      "reprintLine": 4294
+    },
+    {
+      "project": "SimpleTaskSystem.Core.csproj",
+      "package": "Castle.Core 4.4.0",
+      "signatureType": "repository primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 871,
+      "reprintLine": 4162
+    },
+    {
+      "project": "SimpleTaskSystem.Application.csproj",
+      "package": "Castle.Core 5.1.0",
+      "signatureType": "repository primary signature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 887,
+      "reprintLine": 4295
+    },
+    {
+      "project": "SimpleTaskSystem.Application.csproj",
+      "package": "Castle.Core 5.1.0",
+      "signatureType": "repository primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 899,
+      "reprintLine": 4163
+    },
+    {
+      "project": "SimpleTaskSystem.Application.csproj",
+      "package": "Nito.AsyncEx.Coordination 5.1.2",
+      "signatureType": "repository primary signature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 915,
+      "reprintLine": 4296
+    },
+    {
+      "project": "SimpleTaskSystem.Application.csproj",
+      "package": "Nito.AsyncEx.Coordination 5.1.2",
+      "signatureType": "repository primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 927,
+      "reprintLine": 4164
+    },
+    {
+      "project": "SimpleTaskSystem.Core.csproj",
+      "package": "Nito.AsyncEx.Tasks 5.1.2",
+      "signatureType": "repository primary signature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 945,
+      "reprintLine": 4297
+    },
+    {
+      "project": "SimpleTaskSystem.Core.csproj",
+      "package": "Nito.AsyncEx.Tasks 5.1.2",
+      "signatureType": "repository primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 957,
+      "reprintLine": 4165
+    },
+    {
+      "project": "SimpleTaskSystem.Core.csproj",
+      "package": "Nito.Disposables 2.2.1",
+      "signatureType": "repository primary signature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 973,
+      "reprintLine": 4298
+    },
+    {
+      "project": "SimpleTaskSystem.Core.csproj",
+      "package": "Nito.Disposables 2.2.1",
+      "signatureType": "repository primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 985,
+      "reprintLine": 4166
+    },
+    {
+      "project": "SimpleTaskSystem.Core.csproj",
+      "package": "System.Diagnostics.EventLog 6.0.0",
+      "signatureType": "author primary signature",
+      "code": "NU3037",
+      "certificateSha256": "aa12da22a49bce7d5c1ae64cc1f3d892f150da76140f210abd2cbffca2c18a27",
+      "logLine": 999,
+      "reprintLine": 4299
+    },
+    {
+      "project": "SimpleTaskSystem.Core.csproj",
+      "package": "System.Diagnostics.EventLog 6.0.0",
+      "signatureType": "author primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 1011,
+      "reprintLine": 4167
+    },
+    {
+      "project": "SimpleTaskSystem.Core.csproj",
+      "package": "System.Diagnostics.EventLog 6.0.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 1026,
+      "reprintLine": 4300
+    },
+    {
+      "project": "SimpleTaskSystem.Core.csproj",
+      "package": "System.Diagnostics.EventLog 6.0.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 1038,
+      "reprintLine": 4168
+    },
+    {
+      "project": "SimpleTaskSystem.Application.csproj",
+      "package": "Nito.AsyncEx.Tasks 5.1.2",
+      "signatureType": "repository primary signature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 1054,
+      "reprintLine": 4301
+    },
+    {
+      "project": "SimpleTaskSystem.Application.csproj",
+      "package": "Nito.AsyncEx.Tasks 5.1.2",
+      "signatureType": "repository primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 1066,
+      "reprintLine": 4169
+    },
+    {
+      "project": "SimpleTaskSystem.Application.csproj",
+      "package": "Castle.Core.AsyncInterceptor 2.1.0",
+      "signatureType": "repository primary signature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 1083,
+      "reprintLine": 4302
+    },
+    {
+      "project": "SimpleTaskSystem.Application.csproj",
+      "package": "Castle.Core.AsyncInterceptor 2.1.0",
+      "signatureType": "repository primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 1095,
+      "reprintLine": 4170
+    },
+    {
+      "project": "SimpleTaskSystem.Core.csproj",
+      "package": "Microsoft.Extensions.DependencyModel 6.0.0",
+      "signatureType": "author primary signature",
+      "code": "NU3037",
+      "certificateSha256": "aa12da22a49bce7d5c1ae64cc1f3d892f150da76140f210abd2cbffca2c18a27",
+      "logLine": 1109,
+      "reprintLine": 4303
+    },
+    {
+      "project": "SimpleTaskSystem.Core.csproj",
+      "package": "Microsoft.Extensions.DependencyModel 6.0.0",
+      "signatureType": "author primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 1121,
+      "reprintLine": 4171
+    },
+    {
+      "project": "SimpleTaskSystem.Core.csproj",
+      "package": "Microsoft.Extensions.DependencyModel 6.0.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 1136,
+      "reprintLine": 4304
+    },
+    {
+      "project": "SimpleTaskSystem.Core.csproj",
+      "package": "Microsoft.Extensions.DependencyModel 6.0.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 1148,
+      "reprintLine": 4172
+    },
+    {
+      "project": "SimpleTaskSystem.Core.csproj",
+      "package": "Castle.Core.AsyncInterceptor 2.1.0",
+      "signatureType": "repository primary signature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 1164,
+      "reprintLine": 4305
+    },
+    {
+      "project": "SimpleTaskSystem.Core.csproj",
+      "package": "Castle.Core.AsyncInterceptor 2.1.0",
+      "signatureType": "repository primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 1176,
+      "reprintLine": 4173
+    },
+    {
+      "project": "SimpleTaskSystem.Application.csproj",
+      "package": "Nito.Collections.Deque 1.1.1",
+      "signatureType": "repository primary signature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 1192,
+      "reprintLine": 4306
+    },
+    {
+      "project": "SimpleTaskSystem.Application.csproj",
+      "package": "Nito.Collections.Deque 1.1.1",
+      "signatureType": "repository primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 1204,
+      "reprintLine": 4174
+    },
+    {
+      "project": "SimpleTaskSystem.Application.csproj",
+      "package": "System.Diagnostics.EventLog 6.0.0",
+      "signatureType": "author primary signature",
+      "code": "NU3037",
+      "certificateSha256": "aa12da22a49bce7d5c1ae64cc1f3d892f150da76140f210abd2cbffca2c18a27",
+      "logLine": 1219,
+      "reprintLine": 4307
+    },
+    {
+      "project": "SimpleTaskSystem.Application.csproj",
+      "package": "System.Diagnostics.EventLog 6.0.0",
+      "signatureType": "author primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 1231,
+      "reprintLine": 4175
+    },
+    {
+      "project": "SimpleTaskSystem.Application.csproj",
+      "package": "System.Diagnostics.EventLog 6.0.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 1246,
+      "reprintLine": 4308
+    },
+    {
+      "project": "SimpleTaskSystem.Application.csproj",
+      "package": "System.Diagnostics.EventLog 6.0.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 1258,
+      "reprintLine": 4176
+    },
+    {
+      "project": "SimpleTaskSystem.Core.csproj",
+      "package": "Nito.AsyncEx.Coordination 5.1.2",
+      "signatureType": "repository primary signature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 1274,
+      "reprintLine": 4309
+    },
+    {
+      "project": "SimpleTaskSystem.Core.csproj",
+      "package": "Nito.AsyncEx.Coordination 5.1.2",
+      "signatureType": "repository primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 1286,
+      "reprintLine": 4177
+    },
+    {
+      "project": "SimpleTaskSystem.Core.csproj",
+      "package": "Nito.Collections.Deque 1.1.1",
+      "signatureType": "repository primary signature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 1302,
+      "reprintLine": 4310
+    },
+    {
+      "project": "SimpleTaskSystem.Core.csproj",
+      "package": "Nito.Collections.Deque 1.1.1",
+      "signatureType": "repository primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 1314,
+      "reprintLine": 4178
+    },
+    {
+      "project": "SimpleTaskSystem.Core.csproj",
+      "package": "System.ComponentModel.Annotations 5.0.0",
+      "signatureType": "author primary signature",
+      "code": "NU3037",
+      "certificateSha256": "3f9001ea83c560d712c24cf213c3d312cb3bff51ee89435d3430bd06b5d0eece",
+      "logLine": 1332,
+      "reprintLine": 4311
+    },
+    {
+      "project": "SimpleTaskSystem.Core.csproj",
+      "package": "System.ComponentModel.Annotations 5.0.0",
+      "signatureType": "author primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 1344,
+      "reprintLine": 4179
+    },
+    {
+      "project": "SimpleTaskSystem.Core.csproj",
+      "package": "System.ComponentModel.Annotations 5.0.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3037",
+      "certificateSha256": "0e5f38f57dc1bcc806d8494f4f90fbcedd988b46760709cbeec6f4219aa6157d",
+      "logLine": 1359,
+      "reprintLine": 4312
+    },
+    {
+      "project": "SimpleTaskSystem.Core.csproj",
+      "package": "System.ComponentModel.Annotations 5.0.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 1371,
+      "reprintLine": 4180
+    },
+    {
+      "project": "SimpleTaskSystem.Core.csproj",
+      "package": "Nito.AsyncEx.Context 5.1.2",
+      "signatureType": "repository primary signature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 1387,
+      "reprintLine": 4313
+    },
+    {
+      "project": "SimpleTaskSystem.Core.csproj",
+      "package": "Nito.AsyncEx.Context 5.1.2",
+      "signatureType": "repository primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 1399,
+      "reprintLine": 4181
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "Castle.LoggingFacility.MsLogging 3.1.0",
+      "signatureType": "repository primary signature",
+      "code": "NU3037",
+      "certificateSha256": "0e5f38f57dc1bcc806d8494f4f90fbcedd988b46760709cbeec6f4219aa6157d",
+      "logLine": 1416,
+      "reprintLine": 4314
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "Castle.LoggingFacility.MsLogging 3.1.0",
+      "signatureType": "repository primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 1428,
+      "reprintLine": 4182
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Host.csproj",
+      "package": "Nito.Disposables 2.2.1",
+      "signatureType": "repository primary signature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 1444,
+      "reprintLine": 4315
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Host.csproj",
+      "package": "Nito.Disposables 2.2.1",
+      "signatureType": "repository primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 1456,
+      "reprintLine": 4183
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "Microsoft.Extensions.Logging 2.0.0",
+      "signatureType": "repository primary signature",
+      "code": "NU3037",
+      "certificateSha256": "0e5f38f57dc1bcc806d8494f4f90fbcedd988b46760709cbeec6f4219aa6157d",
+      "logLine": 1472,
+      "reprintLine": 4316
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "Microsoft.Extensions.Logging 2.0.0",
+      "signatureType": "repository primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 1484,
+      "reprintLine": 4184
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Host.csproj",
+      "package": "Nito.AsyncEx.Coordination 5.1.2",
+      "signatureType": "repository primary signature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 1500,
+      "reprintLine": 4317
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Host.csproj",
+      "package": "Nito.AsyncEx.Coordination 5.1.2",
+      "signatureType": "repository primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 1512,
+      "reprintLine": 4185
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Host.csproj",
+      "package": "Castle.LoggingFacility.MsLogging 3.1.0",
+      "signatureType": "repository primary signature",
+      "code": "NU3037",
+      "certificateSha256": "0e5f38f57dc1bcc806d8494f4f90fbcedd988b46760709cbeec6f4219aa6157d",
+      "logLine": 1528,
+      "reprintLine": 4318
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Host.csproj",
+      "package": "Castle.LoggingFacility.MsLogging 3.1.0",
+      "signatureType": "repository primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 1540,
+      "reprintLine": 4186
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "Nito.Disposables 2.2.1",
+      "signatureType": "repository primary signature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 1556,
+      "reprintLine": 4319
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "Nito.Disposables 2.2.1",
+      "signatureType": "repository primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 1568,
+      "reprintLine": 4187
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Host.csproj",
+      "package": "System.ComponentModel.Annotations 5.0.0",
+      "signatureType": "author primary signature",
+      "code": "NU3037",
+      "certificateSha256": "3f9001ea83c560d712c24cf213c3d312cb3bff51ee89435d3430bd06b5d0eece",
+      "logLine": 1583,
+      "reprintLine": 4320
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Host.csproj",
+      "package": "System.ComponentModel.Annotations 5.0.0",
+      "signatureType": "author primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 1595,
+      "reprintLine": 4188
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Host.csproj",
+      "package": "System.ComponentModel.Annotations 5.0.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3037",
+      "certificateSha256": "0e5f38f57dc1bcc806d8494f4f90fbcedd988b46760709cbeec6f4219aa6157d",
+      "logLine": 1610,
+      "reprintLine": 4321
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Host.csproj",
+      "package": "System.ComponentModel.Annotations 5.0.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 1622,
+      "reprintLine": 4189
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Host.csproj",
+      "package": "System.CodeDom 6.0.0",
+      "signatureType": "author primary signature",
+      "code": "NU3037",
+      "certificateSha256": "aa12da22a49bce7d5c1ae64cc1f3d892f150da76140f210abd2cbffca2c18a27",
+      "logLine": 1637,
+      "reprintLine": 4322
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Host.csproj",
+      "package": "System.CodeDom 6.0.0",
+      "signatureType": "author primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 1649,
+      "reprintLine": 4190
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Host.csproj",
+      "package": "System.CodeDom 6.0.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 1664,
+      "reprintLine": 4323
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Host.csproj",
+      "package": "System.CodeDom 6.0.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 1676,
+      "reprintLine": 4191
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Host.csproj",
+      "package": "Microsoft.Extensions.DependencyModel 6.0.0",
+      "signatureType": "author primary signature",
+      "code": "NU3037",
+      "certificateSha256": "aa12da22a49bce7d5c1ae64cc1f3d892f150da76140f210abd2cbffca2c18a27",
+      "logLine": 1690,
+      "reprintLine": 4324
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Host.csproj",
+      "package": "Microsoft.Extensions.DependencyModel 6.0.0",
+      "signatureType": "author primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 1702,
+      "reprintLine": 4192
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Host.csproj",
+      "package": "Microsoft.Extensions.DependencyModel 6.0.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 1717,
+      "reprintLine": 4325
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Host.csproj",
+      "package": "Microsoft.Extensions.DependencyModel 6.0.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 1729,
+      "reprintLine": 4193
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "Nito.AsyncEx.Coordination 5.1.2",
+      "signatureType": "repository primary signature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 1745,
+      "reprintLine": 4326
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "Nito.AsyncEx.Coordination 5.1.2",
+      "signatureType": "repository primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 1757,
+      "reprintLine": 4194
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "Nito.AsyncEx.Context 5.1.2",
+      "signatureType": "repository primary signature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 1773,
+      "reprintLine": 4327
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "Nito.AsyncEx.Context 5.1.2",
+      "signatureType": "repository primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 1785,
+      "reprintLine": 4195
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Host.csproj",
+      "package": "Microsoft.CodeAnalysis.Common 4.0.0",
+      "signatureType": "author primary signature",
+      "code": "NU3037",
+      "certificateSha256": "aa12da22a49bce7d5c1ae64cc1f3d892f150da76140f210abd2cbffca2c18a27",
+      "logLine": 1799,
+      "reprintLine": 4328
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Host.csproj",
+      "package": "Microsoft.CodeAnalysis.Common 4.0.0",
+      "signatureType": "author primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 1811,
+      "reprintLine": 4196
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Host.csproj",
+      "package": "Microsoft.CodeAnalysis.Common 4.0.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 1826,
+      "reprintLine": 4329
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Host.csproj",
+      "package": "Microsoft.CodeAnalysis.Common 4.0.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 1838,
+      "reprintLine": 4197
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "Castle.Core 5.1.0",
+      "signatureType": "repository primary signature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 1854,
+      "reprintLine": 4330
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "Castle.Core 5.1.0",
+      "signatureType": "repository primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 1866,
+      "reprintLine": 4198
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "System.ComponentModel.Annotations 5.0.0",
+      "signatureType": "author primary signature",
+      "code": "NU3037",
+      "certificateSha256": "3f9001ea83c560d712c24cf213c3d312cb3bff51ee89435d3430bd06b5d0eece",
+      "logLine": 1880,
+      "reprintLine": 4331
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "System.ComponentModel.Annotations 5.0.0",
+      "signatureType": "author primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 1892,
+      "reprintLine": 4199
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "System.ComponentModel.Annotations 5.0.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3037",
+      "certificateSha256": "0e5f38f57dc1bcc806d8494f4f90fbcedd988b46760709cbeec6f4219aa6157d",
+      "logLine": 1907,
+      "reprintLine": 4332
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "System.ComponentModel.Annotations 5.0.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 1919,
+      "reprintLine": 4200
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "Microsoft.Extensions.DependencyModel 6.0.0",
+      "signatureType": "author primary signature",
+      "code": "NU3037",
+      "certificateSha256": "aa12da22a49bce7d5c1ae64cc1f3d892f150da76140f210abd2cbffca2c18a27",
+      "logLine": 1933,
+      "reprintLine": 4333
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "Microsoft.Extensions.DependencyModel 6.0.0",
+      "signatureType": "author primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 1945,
+      "reprintLine": 4201
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "Microsoft.Extensions.DependencyModel 6.0.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 1960,
+      "reprintLine": 4334
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "Microsoft.Extensions.DependencyModel 6.0.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 1972,
+      "reprintLine": 4202
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "Nito.AsyncEx.Tasks 5.1.2",
+      "signatureType": "repository primary signature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 1988,
+      "reprintLine": 4335
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "Nito.AsyncEx.Tasks 5.1.2",
+      "signatureType": "repository primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 2000,
+      "reprintLine": 4203
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "Castle.LoggingFacility 4.1.0",
+      "signatureType": "repository primary signature",
+      "code": "NU3037",
+      "certificateSha256": "0e5f38f57dc1bcc806d8494f4f90fbcedd988b46760709cbeec6f4219aa6157d",
+      "logLine": 2016,
+      "reprintLine": 4336
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "Castle.LoggingFacility 4.1.0",
+      "signatureType": "repository primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 2028,
+      "reprintLine": 4204
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Host.csproj",
+      "package": "Nito.AsyncEx.Context 5.1.2",
+      "signatureType": "repository primary signature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 2044,
+      "reprintLine": 4337
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Host.csproj",
+      "package": "Nito.AsyncEx.Context 5.1.2",
+      "signatureType": "repository primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 2056,
+      "reprintLine": 4205
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "Microsoft.CodeAnalysis.CSharp 4.0.0",
+      "signatureType": "author primary signature",
+      "code": "NU3037",
+      "certificateSha256": "aa12da22a49bce7d5c1ae64cc1f3d892f150da76140f210abd2cbffca2c18a27",
+      "logLine": 2071,
+      "reprintLine": 4338
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "Microsoft.CodeAnalysis.CSharp 4.0.0",
+      "signatureType": "author primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 2083,
+      "reprintLine": 4206
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "Microsoft.CodeAnalysis.CSharp 4.0.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 2098,
+      "reprintLine": 4339
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "Microsoft.CodeAnalysis.CSharp 4.0.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 2110,
+      "reprintLine": 4207
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "Castle.Core.AsyncInterceptor 2.1.0",
+      "signatureType": "repository primary signature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 2126,
+      "reprintLine": 4340
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "Castle.Core.AsyncInterceptor 2.1.0",
+      "signatureType": "repository primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 2138,
+      "reprintLine": 4208
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "Microsoft.Extensions.ApiDescription.Server 6.0.5",
+      "signatureType": "author primary signature",
+      "code": "NU3037",
+      "certificateSha256": "aa12da22a49bce7d5c1ae64cc1f3d892f150da76140f210abd2cbffca2c18a27",
+      "logLine": 2152,
+      "reprintLine": 4341
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "Microsoft.Extensions.ApiDescription.Server 6.0.5",
+      "signatureType": "author primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 2164,
+      "reprintLine": 4209
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "Microsoft.Extensions.ApiDescription.Server 6.0.5",
+      "signatureType": "repository countersignature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 2179,
+      "reprintLine": 4342
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "Microsoft.Extensions.ApiDescription.Server 6.0.5",
+      "signatureType": "repository countersignature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 2191,
+      "reprintLine": 4210
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "Microsoft.CodeAnalysis.Analyzers 3.3.2",
+      "signatureType": "author primary signature",
+      "code": "NU3037",
+      "certificateSha256": "aa12da22a49bce7d5c1ae64cc1f3d892f150da76140f210abd2cbffca2c18a27",
+      "logLine": 2206,
+      "reprintLine": 4343
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "Microsoft.CodeAnalysis.Analyzers 3.3.2",
+      "signatureType": "author primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 2218,
+      "reprintLine": 4211
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "Microsoft.CodeAnalysis.Analyzers 3.3.2",
+      "signatureType": "repository countersignature",
+      "code": "NU3037",
+      "certificateSha256": "0e5f38f57dc1bcc806d8494f4f90fbcedd988b46760709cbeec6f4219aa6157d",
+      "logLine": 2233,
+      "reprintLine": 4344
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "Microsoft.CodeAnalysis.Analyzers 3.3.2",
+      "signatureType": "repository countersignature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 2245,
+      "reprintLine": 4212
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Host.csproj",
+      "package": "Castle.Core 5.1.0",
+      "signatureType": "repository primary signature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 2261,
+      "reprintLine": 4345
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Host.csproj",
+      "package": "Castle.Core 5.1.0",
+      "signatureType": "repository primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 2273,
+      "reprintLine": 4213
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "Microsoft.OpenApi 1.2.3",
+      "signatureType": "author primary signature",
+      "code": "NU3037",
+      "certificateSha256": "3f9001ea83c560d712c24cf213c3d312cb3bff51ee89435d3430bd06b5d0eece",
+      "logLine": 2287,
+      "reprintLine": 4346
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "Microsoft.OpenApi 1.2.3",
+      "signatureType": "author primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 2299,
+      "reprintLine": 4214
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "Microsoft.OpenApi 1.2.3",
+      "signatureType": "repository countersignature",
+      "code": "NU3037",
+      "certificateSha256": "0e5f38f57dc1bcc806d8494f4f90fbcedd988b46760709cbeec6f4219aa6157d",
+      "logLine": 2314,
+      "reprintLine": 4347
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "Microsoft.OpenApi 1.2.3",
+      "signatureType": "repository countersignature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 2326,
+      "reprintLine": 4215
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Host.csproj",
+      "package": "Microsoft.CodeAnalysis.CSharp 4.0.0",
+      "signatureType": "author primary signature",
+      "code": "NU3037",
+      "certificateSha256": "aa12da22a49bce7d5c1ae64cc1f3d892f150da76140f210abd2cbffca2c18a27",
+      "logLine": 2340,
+      "reprintLine": 4348
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Host.csproj",
+      "package": "Microsoft.CodeAnalysis.CSharp 4.0.0",
+      "signatureType": "author primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 2352,
+      "reprintLine": 4216
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Host.csproj",
+      "package": "Microsoft.CodeAnalysis.CSharp 4.0.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 2367,
+      "reprintLine": 4349
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Host.csproj",
+      "package": "Microsoft.CodeAnalysis.CSharp 4.0.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 2379,
+      "reprintLine": 4217
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "Microsoft.AspNetCore.Razor.Language 6.0.0",
+      "signatureType": "author primary signature",
+      "code": "NU3037",
+      "certificateSha256": "aa12da22a49bce7d5c1ae64cc1f3d892f150da76140f210abd2cbffca2c18a27",
+      "logLine": 2393,
+      "reprintLine": 4350
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "Microsoft.AspNetCore.Razor.Language 6.0.0",
+      "signatureType": "author primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 2405,
+      "reprintLine": 4218
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "Microsoft.AspNetCore.Razor.Language 6.0.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 2420,
+      "reprintLine": 4351
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "Microsoft.AspNetCore.Razor.Language 6.0.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 2432,
+      "reprintLine": 4219
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "Nito.Collections.Deque 1.1.1",
+      "signatureType": "repository primary signature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 2448,
+      "reprintLine": 4352
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "Nito.Collections.Deque 1.1.1",
+      "signatureType": "repository primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 2460,
+      "reprintLine": 4220
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "System.Diagnostics.EventLog 6.0.0",
+      "signatureType": "author primary signature",
+      "code": "NU3037",
+      "certificateSha256": "aa12da22a49bce7d5c1ae64cc1f3d892f150da76140f210abd2cbffca2c18a27",
+      "logLine": 2474,
+      "reprintLine": 4353
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "System.Diagnostics.EventLog 6.0.0",
+      "signatureType": "author primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 2486,
+      "reprintLine": 4221
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "System.Diagnostics.EventLog 6.0.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 2501,
+      "reprintLine": 4354
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "System.Diagnostics.EventLog 6.0.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 2513,
+      "reprintLine": 4222
+    },
+    {
+      "project": "SimpleTaskSystem.EntityFrameworkCore.csproj",
+      "package": "Nito.Disposables 2.2.1",
+      "signatureType": "repository primary signature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 2529,
+      "reprintLine": 4355
+    },
+    {
+      "project": "SimpleTaskSystem.EntityFrameworkCore.csproj",
+      "package": "Nito.Disposables 2.2.1",
+      "signatureType": "repository primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 2541,
+      "reprintLine": 4223
+    },
+    {
+      "project": "SimpleTaskSystem.EntityFrameworkCore.csproj",
+      "package": "Nito.AsyncEx.Coordination 5.1.2",
+      "signatureType": "repository primary signature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 2557,
+      "reprintLine": 4356
+    },
+    {
+      "project": "SimpleTaskSystem.EntityFrameworkCore.csproj",
+      "package": "Nito.AsyncEx.Coordination 5.1.2",
+      "signatureType": "repository primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 2569,
+      "reprintLine": 4224
+    },
+    {
+      "project": "SimpleTaskSystem.EntityFrameworkCore.csproj",
+      "package": "Nito.AsyncEx.Context 5.1.2",
+      "signatureType": "repository primary signature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 2585,
+      "reprintLine": 4357
+    },
+    {
+      "project": "SimpleTaskSystem.EntityFrameworkCore.csproj",
+      "package": "Nito.AsyncEx.Context 5.1.2",
+      "signatureType": "repository primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 2597,
+      "reprintLine": 4225
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Host.csproj",
+      "package": "System.Configuration.ConfigurationManager 4.5.0",
+      "signatureType": "author primary signature",
+      "code": "NU3037",
+      "certificateSha256": "3f9001ea83c560d712c24cf213c3d312cb3bff51ee89435d3430bd06b5d0eece",
+      "logLine": 2611,
+      "reprintLine": 4358
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Host.csproj",
+      "package": "System.Configuration.ConfigurationManager 4.5.0",
+      "signatureType": "author primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 2623,
+      "reprintLine": 4226
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Host.csproj",
+      "package": "System.Configuration.ConfigurationManager 4.5.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3037",
+      "certificateSha256": "0e5f38f57dc1bcc806d8494f4f90fbcedd988b46760709cbeec6f4219aa6157d",
+      "logLine": 2638,
+      "reprintLine": 4359
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Host.csproj",
+      "package": "System.Configuration.ConfigurationManager 4.5.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 2650,
+      "reprintLine": 4227
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Host.csproj",
+      "package": "Microsoft.Extensions.ApiDescription.Server 6.0.5",
+      "signatureType": "author primary signature",
+      "code": "NU3037",
+      "certificateSha256": "aa12da22a49bce7d5c1ae64cc1f3d892f150da76140f210abd2cbffca2c18a27",
+      "logLine": 2664,
+      "reprintLine": 4360
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Host.csproj",
+      "package": "Microsoft.Extensions.ApiDescription.Server 6.0.5",
+      "signatureType": "author primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 2676,
+      "reprintLine": 4228
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Host.csproj",
+      "package": "Microsoft.Extensions.ApiDescription.Server 6.0.5",
+      "signatureType": "repository countersignature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 2691,
+      "reprintLine": 4361
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Host.csproj",
+      "package": "Microsoft.Extensions.ApiDescription.Server 6.0.5",
+      "signatureType": "repository countersignature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 2703,
+      "reprintLine": 4229
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "Microsoft.AspNetCore.Mvc.Razor.Extensions 6.0.0",
+      "signatureType": "author primary signature",
+      "code": "NU3037",
+      "certificateSha256": "aa12da22a49bce7d5c1ae64cc1f3d892f150da76140f210abd2cbffca2c18a27",
+      "logLine": 2717,
+      "reprintLine": 4362
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "Microsoft.AspNetCore.Mvc.Razor.Extensions 6.0.0",
+      "signatureType": "author primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 2729,
+      "reprintLine": 4230
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "Microsoft.AspNetCore.Mvc.Razor.Extensions 6.0.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 2744,
+      "reprintLine": 4363
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "Microsoft.AspNetCore.Mvc.Razor.Extensions 6.0.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 2756,
+      "reprintLine": 4231
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "NETStandard.Library 1.6.1",
+      "signatureType": "repository primary signature",
+      "code": "NU3037",
+      "certificateSha256": "0e5f38f57dc1bcc806d8494f4f90fbcedd988b46760709cbeec6f4219aa6157d",
+      "logLine": 2772,
+      "reprintLine": 4364
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "NETStandard.Library 1.6.1",
+      "signatureType": "repository primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 2784,
+      "reprintLine": 4232
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Host.csproj",
+      "package": "Nito.AsyncEx.Tasks 5.1.2",
+      "signatureType": "repository primary signature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 2800,
+      "reprintLine": 4365
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Host.csproj",
+      "package": "Nito.AsyncEx.Tasks 5.1.2",
+      "signatureType": "repository primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 2812,
+      "reprintLine": 4233
+    },
+    {
+      "project": "SimpleTaskSystem.EntityFrameworkCore.csproj",
+      "package": "Microsoft.Extensions.DependencyModel 6.0.0",
+      "signatureType": "author primary signature",
+      "code": "NU3037",
+      "certificateSha256": "aa12da22a49bce7d5c1ae64cc1f3d892f150da76140f210abd2cbffca2c18a27",
+      "logLine": 2826,
+      "reprintLine": 4366
+    },
+    {
+      "project": "SimpleTaskSystem.EntityFrameworkCore.csproj",
+      "package": "Microsoft.Extensions.DependencyModel 6.0.0",
+      "signatureType": "author primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 2838,
+      "reprintLine": 4234
+    },
+    {
+      "project": "SimpleTaskSystem.EntityFrameworkCore.csproj",
+      "package": "Microsoft.Extensions.DependencyModel 6.0.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 2853,
+      "reprintLine": 4367
+    },
+    {
+      "project": "SimpleTaskSystem.EntityFrameworkCore.csproj",
+      "package": "Microsoft.Extensions.DependencyModel 6.0.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 2865,
+      "reprintLine": 4235
+    },
+    {
+      "project": "SimpleTaskSystem.EntityFrameworkCore.csproj",
+      "package": "System.CodeDom 6.0.0",
+      "signatureType": "author primary signature",
+      "code": "NU3037",
+      "certificateSha256": "aa12da22a49bce7d5c1ae64cc1f3d892f150da76140f210abd2cbffca2c18a27",
+      "logLine": 2879,
+      "reprintLine": 4368
+    },
+    {
+      "project": "SimpleTaskSystem.EntityFrameworkCore.csproj",
+      "package": "System.CodeDom 6.0.0",
+      "signatureType": "author primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 2891,
+      "reprintLine": 4236
+    },
+    {
+      "project": "SimpleTaskSystem.EntityFrameworkCore.csproj",
+      "package": "System.CodeDom 6.0.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 2906,
+      "reprintLine": 4369
+    },
+    {
+      "project": "SimpleTaskSystem.EntityFrameworkCore.csproj",
+      "package": "System.CodeDom 6.0.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 2918,
+      "reprintLine": 4237
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Host.csproj",
+      "package": "Castle.LoggingFacility 4.1.0",
+      "signatureType": "repository primary signature",
+      "code": "NU3037",
+      "certificateSha256": "0e5f38f57dc1bcc806d8494f4f90fbcedd988b46760709cbeec6f4219aa6157d",
+      "logLine": 2934,
+      "reprintLine": 4370
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Host.csproj",
+      "package": "Castle.LoggingFacility 4.1.0",
+      "signatureType": "repository primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 2946,
+      "reprintLine": 4238
+    },
+    {
+      "project": "SimpleTaskSystem.EntityFrameworkCore.csproj",
+      "package": "System.ComponentModel.Annotations 5.0.0",
+      "signatureType": "author primary signature",
+      "code": "NU3037",
+      "certificateSha256": "3f9001ea83c560d712c24cf213c3d312cb3bff51ee89435d3430bd06b5d0eece",
+      "logLine": 2960,
+      "reprintLine": 4371
+    },
+    {
+      "project": "SimpleTaskSystem.EntityFrameworkCore.csproj",
+      "package": "System.ComponentModel.Annotations 5.0.0",
+      "signatureType": "author primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 2972,
+      "reprintLine": 4239
+    },
+    {
+      "project": "SimpleTaskSystem.EntityFrameworkCore.csproj",
+      "package": "System.ComponentModel.Annotations 5.0.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3037",
+      "certificateSha256": "0e5f38f57dc1bcc806d8494f4f90fbcedd988b46760709cbeec6f4219aa6157d",
+      "logLine": 2987,
+      "reprintLine": 4372
+    },
+    {
+      "project": "SimpleTaskSystem.EntityFrameworkCore.csproj",
+      "package": "System.ComponentModel.Annotations 5.0.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 2999,
+      "reprintLine": 4240
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "Microsoft.CodeAnalysis.Razor 6.0.0",
+      "signatureType": "author primary signature",
+      "code": "NU3037",
+      "certificateSha256": "aa12da22a49bce7d5c1ae64cc1f3d892f150da76140f210abd2cbffca2c18a27",
+      "logLine": 3013,
+      "reprintLine": 4373
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "Microsoft.CodeAnalysis.Razor 6.0.0",
+      "signatureType": "author primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 3025,
+      "reprintLine": 4241
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "Microsoft.CodeAnalysis.Razor 6.0.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 3040,
+      "reprintLine": 4374
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "Microsoft.CodeAnalysis.Razor 6.0.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 3052,
+      "reprintLine": 4242
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Host.csproj",
+      "package": "Castle.Core.AsyncInterceptor 2.1.0",
+      "signatureType": "repository primary signature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 3068,
+      "reprintLine": 4375
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Host.csproj",
+      "package": "Castle.Core.AsyncInterceptor 2.1.0",
+      "signatureType": "repository primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 3080,
+      "reprintLine": 4243
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "Microsoft.SqlServer.Server 1.0.0",
+      "signatureType": "author primary signature",
+      "code": "NU3037",
+      "certificateSha256": "aa12da22a49bce7d5c1ae64cc1f3d892f150da76140f210abd2cbffca2c18a27",
+      "logLine": 3094,
+      "reprintLine": 4376
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "Microsoft.SqlServer.Server 1.0.0",
+      "signatureType": "author primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 3106,
+      "reprintLine": 4244
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "Microsoft.SqlServer.Server 1.0.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 3121,
+      "reprintLine": 4377
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "Microsoft.SqlServer.Server 1.0.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 3133,
+      "reprintLine": 4245
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "Microsoft.CodeAnalysis.Common 4.0.0",
+      "signatureType": "author primary signature",
+      "code": "NU3037",
+      "certificateSha256": "aa12da22a49bce7d5c1ae64cc1f3d892f150da76140f210abd2cbffca2c18a27",
+      "logLine": 3147,
+      "reprintLine": 4378
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "Microsoft.CodeAnalysis.Common 4.0.0",
+      "signatureType": "author primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 3159,
+      "reprintLine": 4246
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "Microsoft.CodeAnalysis.Common 4.0.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 3174,
+      "reprintLine": 4379
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "Microsoft.CodeAnalysis.Common 4.0.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 3186,
+      "reprintLine": 4247
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "Castle.Core 4.4.0",
+      "signatureType": "repository primary signature",
+      "code": "NU3037",
+      "certificateSha256": "0e5f38f57dc1bcc806d8494f4f90fbcedd988b46760709cbeec6f4219aa6157d",
+      "logLine": 3202,
+      "reprintLine": 4380
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "Castle.Core 4.4.0",
+      "signatureType": "repository primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 3214,
+      "reprintLine": 4248
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "Microsoft.Extensions.Options 2.0.0",
+      "signatureType": "repository primary signature",
+      "code": "NU3037",
+      "certificateSha256": "0e5f38f57dc1bcc806d8494f4f90fbcedd988b46760709cbeec6f4219aa6157d",
+      "logLine": 3230,
+      "reprintLine": 4381
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "Microsoft.Extensions.Options 2.0.0",
+      "signatureType": "repository primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 3242,
+      "reprintLine": 4249
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "Castle.Core 4.2.1",
+      "signatureType": "repository primary signature",
+      "code": "NU3037",
+      "certificateSha256": "0e5f38f57dc1bcc806d8494f4f90fbcedd988b46760709cbeec6f4219aa6157d",
+      "logLine": 3258,
+      "reprintLine": 4382
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "Castle.Core 4.2.1",
+      "signatureType": "repository primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 3270,
+      "reprintLine": 4250
+    },
+    {
+      "project": "SimpleTaskSystem.EntityFrameworkCore.csproj",
+      "package": "Castle.Core 5.1.0",
+      "signatureType": "repository primary signature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 3286,
+      "reprintLine": 4383
+    },
+    {
+      "project": "SimpleTaskSystem.EntityFrameworkCore.csproj",
+      "package": "Castle.Core 5.1.0",
+      "signatureType": "repository primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 3298,
+      "reprintLine": 4251
+    },
+    {
+      "project": "SimpleTaskSystem.EntityFrameworkCore.csproj",
+      "package": "Nito.AsyncEx.Tasks 5.1.2",
+      "signatureType": "repository primary signature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 3314,
+      "reprintLine": 4384
+    },
+    {
+      "project": "SimpleTaskSystem.EntityFrameworkCore.csproj",
+      "package": "Nito.AsyncEx.Tasks 5.1.2",
+      "signatureType": "repository primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 3326,
+      "reprintLine": 4252
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Host.csproj",
+      "package": "Microsoft.OpenApi 1.2.3",
+      "signatureType": "author primary signature",
+      "code": "NU3037",
+      "certificateSha256": "3f9001ea83c560d712c24cf213c3d312cb3bff51ee89435d3430bd06b5d0eece",
+      "logLine": 3340,
+      "reprintLine": 4385
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Host.csproj",
+      "package": "Microsoft.OpenApi 1.2.3",
+      "signatureType": "author primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 3352,
+      "reprintLine": 4253
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Host.csproj",
+      "package": "Microsoft.OpenApi 1.2.3",
+      "signatureType": "repository countersignature",
+      "code": "NU3037",
+      "certificateSha256": "0e5f38f57dc1bcc806d8494f4f90fbcedd988b46760709cbeec6f4219aa6157d",
+      "logLine": 3367,
+      "reprintLine": 4386
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Host.csproj",
+      "package": "Microsoft.OpenApi 1.2.3",
+      "signatureType": "repository countersignature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 3379,
+      "reprintLine": 4254
+    },
+    {
+      "project": "SimpleTaskSystem.EntityFrameworkCore.csproj",
+      "package": "Castle.Core.AsyncInterceptor 2.1.0",
+      "signatureType": "repository primary signature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 3395,
+      "reprintLine": 4387
+    },
+    {
+      "project": "SimpleTaskSystem.EntityFrameworkCore.csproj",
+      "package": "Castle.Core.AsyncInterceptor 2.1.0",
+      "signatureType": "repository primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 3407,
+      "reprintLine": 4255
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Host.csproj",
+      "package": "Microsoft.AspNetCore.Razor.Language 6.0.0",
+      "signatureType": "author primary signature",
+      "code": "NU3037",
+      "certificateSha256": "aa12da22a49bce7d5c1ae64cc1f3d892f150da76140f210abd2cbffca2c18a27",
+      "logLine": 3421,
+      "reprintLine": 4388
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Host.csproj",
+      "package": "Microsoft.AspNetCore.Razor.Language 6.0.0",
+      "signatureType": "author primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 3433,
+      "reprintLine": 4256
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Host.csproj",
+      "package": "Microsoft.AspNetCore.Razor.Language 6.0.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 3448,
+      "reprintLine": 4389
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Host.csproj",
+      "package": "Microsoft.AspNetCore.Razor.Language 6.0.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 3460,
+      "reprintLine": 4257
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Host.csproj",
+      "package": "Nito.Collections.Deque 1.1.1",
+      "signatureType": "repository primary signature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 3476,
+      "reprintLine": 4390
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Host.csproj",
+      "package": "Nito.Collections.Deque 1.1.1",
+      "signatureType": "repository primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 3488,
+      "reprintLine": 4258
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "Microsoft.Extensions.Logging.Abstractions 2.0.0",
+      "signatureType": "repository primary signature",
+      "code": "NU3037",
+      "certificateSha256": "0e5f38f57dc1bcc806d8494f4f90fbcedd988b46760709cbeec6f4219aa6157d",
+      "logLine": 3504,
+      "reprintLine": 4391
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "Microsoft.Extensions.Logging.Abstractions 2.0.0",
+      "signatureType": "repository primary signature",
+      "code": "NU3028",
+      "certificateSha256": "cf7ac17ad047ecd5fdc36822031b12d4ef078b6f2b4c5e6ba41f8ff2cf4bad67",
+      "logLine": 3516,
+      "reprintLine": 4259
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Host.csproj",
+      "package": "Microsoft.AspNetCore.Mvc.Razor.Extensions 6.0.0",
+      "signatureType": "author primary signature",
+      "code": "NU3037",
+      "certificateSha256": "aa12da22a49bce7d5c1ae64cc1f3d892f150da76140f210abd2cbffca2c18a27",
+      "logLine": 3530,
+      "reprintLine": 4392
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Host.csproj",
+      "package": "Microsoft.AspNetCore.Mvc.Razor.Extensions 6.0.0",
+      "signatureType": "author primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 3542,
+      "reprintLine": 4260
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Host.csproj",
+      "package": "Microsoft.AspNetCore.Mvc.Razor.Extensions 6.0.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 3557,
+      "reprintLine": 4393
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Host.csproj",
+      "package": "Microsoft.AspNetCore.Mvc.Razor.Extensions 6.0.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 3569,
+      "reprintLine": 4261
+    },
+    {
+      "project": "SimpleTaskSystem.EntityFrameworkCore.csproj",
+      "package": "Nito.Collections.Deque 1.1.1",
+      "signatureType": "repository primary signature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 3585,
+      "reprintLine": 4394
+    },
+    {
+      "project": "SimpleTaskSystem.EntityFrameworkCore.csproj",
+      "package": "Nito.Collections.Deque 1.1.1",
+      "signatureType": "repository primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 3597,
+      "reprintLine": 4262
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Host.csproj",
+      "package": "Microsoft.CodeAnalysis.Razor 6.0.0",
+      "signatureType": "author primary signature",
+      "code": "NU3037",
+      "certificateSha256": "aa12da22a49bce7d5c1ae64cc1f3d892f150da76140f210abd2cbffca2c18a27",
+      "logLine": 3611,
+      "reprintLine": 4395
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Host.csproj",
+      "package": "Microsoft.CodeAnalysis.Razor 6.0.0",
+      "signatureType": "author primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 3623,
+      "reprintLine": 4263
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Host.csproj",
+      "package": "Microsoft.CodeAnalysis.Razor 6.0.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 3638,
+      "reprintLine": 4396
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Host.csproj",
+      "package": "Microsoft.CodeAnalysis.Razor 6.0.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 3650,
+      "reprintLine": 4264
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Host.csproj",
+      "package": "Castle.Core 4.4.0",
+      "signatureType": "repository primary signature",
+      "code": "NU3037",
+      "certificateSha256": "0e5f38f57dc1bcc806d8494f4f90fbcedd988b46760709cbeec6f4219aa6157d",
+      "logLine": 3666,
+      "reprintLine": 4397
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Host.csproj",
+      "package": "Castle.Core 4.4.0",
+      "signatureType": "repository primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 3678,
+      "reprintLine": 4265
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Host.csproj",
+      "package": "Microsoft.SqlServer.Server 1.0.0",
+      "signatureType": "author primary signature",
+      "code": "NU3037",
+      "certificateSha256": "aa12da22a49bce7d5c1ae64cc1f3d892f150da76140f210abd2cbffca2c18a27",
+      "logLine": 3692,
+      "reprintLine": 4398
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Host.csproj",
+      "package": "Microsoft.SqlServer.Server 1.0.0",
+      "signatureType": "author primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 3704,
+      "reprintLine": 4266
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Host.csproj",
+      "package": "Microsoft.SqlServer.Server 1.0.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 3719,
+      "reprintLine": 4399
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Host.csproj",
+      "package": "Microsoft.SqlServer.Server 1.0.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 3731,
+      "reprintLine": 4267
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Host.csproj",
+      "package": "Castle.Core 4.2.1",
+      "signatureType": "repository primary signature",
+      "code": "NU3037",
+      "certificateSha256": "0e5f38f57dc1bcc806d8494f4f90fbcedd988b46760709cbeec6f4219aa6157d",
+      "logLine": 3747,
+      "reprintLine": 4400
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Host.csproj",
+      "package": "Castle.Core 4.2.1",
+      "signatureType": "repository primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 3759,
+      "reprintLine": 4268
+    },
+    {
+      "project": "SimpleTaskSystem.EntityFrameworkCore.csproj",
+      "package": "System.Diagnostics.EventLog 6.0.0",
+      "signatureType": "author primary signature",
+      "code": "NU3037",
+      "certificateSha256": "aa12da22a49bce7d5c1ae64cc1f3d892f150da76140f210abd2cbffca2c18a27",
+      "logLine": 3773,
+      "reprintLine": 4401
+    },
+    {
+      "project": "SimpleTaskSystem.EntityFrameworkCore.csproj",
+      "package": "System.Diagnostics.EventLog 6.0.0",
+      "signatureType": "author primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 3785,
+      "reprintLine": 4269
+    },
+    {
+      "project": "SimpleTaskSystem.EntityFrameworkCore.csproj",
+      "package": "System.Diagnostics.EventLog 6.0.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 3800,
+      "reprintLine": 4402
+    },
+    {
+      "project": "SimpleTaskSystem.EntityFrameworkCore.csproj",
+      "package": "System.Diagnostics.EventLog 6.0.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 3812,
+      "reprintLine": 4270
+    },
+    {
+      "project": "SimpleTaskSystem.EntityFrameworkCore.csproj",
+      "package": "Castle.Core 4.4.0",
+      "signatureType": "repository primary signature",
+      "code": "NU3037",
+      "certificateSha256": "0e5f38f57dc1bcc806d8494f4f90fbcedd988b46760709cbeec6f4219aa6157d",
+      "logLine": 3828,
+      "reprintLine": 4403
+    },
+    {
+      "project": "SimpleTaskSystem.EntityFrameworkCore.csproj",
+      "package": "Castle.Core 4.4.0",
+      "signatureType": "repository primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 3840,
+      "reprintLine": 4271
+    },
+    {
+      "project": "SimpleTaskSystem.EntityFrameworkCore.csproj",
+      "package": "Microsoft.SqlServer.Server 1.0.0",
+      "signatureType": "author primary signature",
+      "code": "NU3037",
+      "certificateSha256": "aa12da22a49bce7d5c1ae64cc1f3d892f150da76140f210abd2cbffca2c18a27",
+      "logLine": 3854,
+      "reprintLine": 4404
+    },
+    {
+      "project": "SimpleTaskSystem.EntityFrameworkCore.csproj",
+      "package": "Microsoft.SqlServer.Server 1.0.0",
+      "signatureType": "author primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 3866,
+      "reprintLine": 4272
+    },
+    {
+      "project": "SimpleTaskSystem.EntityFrameworkCore.csproj",
+      "package": "Microsoft.SqlServer.Server 1.0.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 3881,
+      "reprintLine": 4405
+    },
+    {
+      "project": "SimpleTaskSystem.EntityFrameworkCore.csproj",
+      "package": "Microsoft.SqlServer.Server 1.0.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 3893,
+      "reprintLine": 4273
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "Castle.Windsor 4.1.0",
+      "signatureType": "repository primary signature",
+      "code": "NU3037",
+      "certificateSha256": "0e5f38f57dc1bcc806d8494f4f90fbcedd988b46760709cbeec6f4219aa6157d",
+      "logLine": 3909,
+      "reprintLine": 4406
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "Castle.Windsor 4.1.0",
+      "signatureType": "repository primary signature",
+      "code": "NU3028",
+      "certificateSha256": "cf7ac17ad047ecd5fdc36822031b12d4ef078b6f2b4c5e6ba41f8ff2cf4bad67",
+      "logLine": 3921,
+      "reprintLine": 4274
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "Microsoft.Extensions.DependencyInjection.Abstractions 2.0.0",
+      "signatureType": "repository primary signature",
+      "code": "NU3037",
+      "certificateSha256": "0e5f38f57dc1bcc806d8494f4f90fbcedd988b46760709cbeec6f4219aa6157d",
+      "logLine": 3937,
+      "reprintLine": 4407
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "Microsoft.Extensions.DependencyInjection.Abstractions 2.0.0",
+      "signatureType": "repository primary signature",
+      "code": "NU3028",
+      "certificateSha256": "cf7ac17ad047ecd5fdc36822031b12d4ef078b6f2b4c5e6ba41f8ff2cf4bad67",
+      "logLine": 3949,
+      "reprintLine": 4275
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "System.Security.Cryptography.ProtectedData 4.5.0",
+      "signatureType": "author primary signature",
+      "code": "NU3037",
+      "certificateSha256": "3f9001ea83c560d712c24cf213c3d312cb3bff51ee89435d3430bd06b5d0eece",
+      "logLine": 3963,
+      "reprintLine": 4408
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "System.Security.Cryptography.ProtectedData 4.5.0",
+      "signatureType": "author primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 3975,
+      "reprintLine": 4276
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "System.Security.Cryptography.ProtectedData 4.5.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3037",
+      "certificateSha256": "0e5f38f57dc1bcc806d8494f4f90fbcedd988b46760709cbeec6f4219aa6157d",
+      "logLine": 3990,
+      "reprintLine": 4409
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Core.csproj",
+      "package": "System.Security.Cryptography.ProtectedData 4.5.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3028",
+      "certificateSha256": "cf7ac17ad047ecd5fdc36822031b12d4ef078b6f2b4c5e6ba41f8ff2cf4bad67",
+      "logLine": 4002,
+      "reprintLine": 4277
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Host.csproj",
+      "package": "System.Security.Cryptography.ProtectedData 4.5.0",
+      "signatureType": "author primary signature",
+      "code": "NU3037",
+      "certificateSha256": "3f9001ea83c560d712c24cf213c3d312cb3bff51ee89435d3430bd06b5d0eece",
+      "logLine": 4016,
+      "reprintLine": 4410
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Host.csproj",
+      "package": "System.Security.Cryptography.ProtectedData 4.5.0",
+      "signatureType": "author primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 4028,
+      "reprintLine": 4278
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Host.csproj",
+      "package": "System.Security.Cryptography.ProtectedData 4.5.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3037",
+      "certificateSha256": "0e5f38f57dc1bcc806d8494f4f90fbcedd988b46760709cbeec6f4219aa6157d",
+      "logLine": 4043,
+      "reprintLine": 4411
+    },
+    {
+      "project": "SimpleTaskSystem.Web.Host.csproj",
+      "package": "System.Security.Cryptography.ProtectedData 4.5.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3028",
+      "certificateSha256": "cf7ac17ad047ecd5fdc36822031b12d4ef078b6f2b4c5e6ba41f8ff2cf4bad67",
+      "logLine": 4055,
+      "reprintLine": 4279
+    },
+    {
+      "project": "SimpleTaskSystem.EntityFrameworkCore.csproj",
+      "package": "System.Security.Cryptography.ProtectedData 4.5.0",
+      "signatureType": "author primary signature",
+      "code": "NU3037",
+      "certificateSha256": "3f9001ea83c560d712c24cf213c3d312cb3bff51ee89435d3430bd06b5d0eece",
+      "logLine": 4069,
+      "reprintLine": 4412
+    },
+    {
+      "project": "SimpleTaskSystem.EntityFrameworkCore.csproj",
+      "package": "System.Security.Cryptography.ProtectedData 4.5.0",
+      "signatureType": "author primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 4081,
+      "reprintLine": 4280
+    },
+    {
+      "project": "SimpleTaskSystem.EntityFrameworkCore.csproj",
+      "package": "System.Security.Cryptography.ProtectedData 4.5.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3037",
+      "certificateSha256": "0e5f38f57dc1bcc806d8494f4f90fbcedd988b46760709cbeec6f4219aa6157d",
+      "logLine": 4096,
+      "reprintLine": 4413
+    },
+    {
+      "project": "SimpleTaskSystem.EntityFrameworkCore.csproj",
+      "package": "System.Security.Cryptography.ProtectedData 4.5.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3028",
+      "certificateSha256": "cf7ac17ad047ecd5fdc36822031b12d4ef078b6f2b4c5e6ba41f8ff2cf4bad67",
+      "logLine": 4108,
+      "reprintLine": 4281
+    }
+  ],
+  "projectConfiguration": {
+    "R5Sample": true,
+    "ObserveTaskAudit": false,
+    "runtime": "osx-arm64"
+  }
+}

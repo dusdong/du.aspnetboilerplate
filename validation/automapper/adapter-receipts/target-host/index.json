@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "versions": {
+    "10.5.4": {
+      "kernel": "10.5.4",
+      "host": "macos-arm64",
+      "kernelSource": {
+        "path": "r5-adapter-strict-20261206/B/10.5.4/expected.json",
+        "sha256": "df8db9bbaa482382b1a13933c587d4a934d77a8f0e923ff644b1c38f2c9335f3"
+      },
+      "applicationOnlyPackages": 21,
+      "applicationOnlyDiagnostics": 66,
+      "entries": {
+        "consumer": {
+          "sha256": "0c980a7d89f0829747e2108a4671c10598e7b594e71b66d68b07442af4fa6dd9",
+          "project": "Consumer.csproj",
+          "sourceCommit": "03b934b9876041d6ba1632913461c5f93fce4fd3",
+          "run": "r5-sample-observed-host-20261206/adapter-target/consumer-official",
+          "sourceSha256": {
+            "restoreLog": "85bea8c5c78ebbe5d843757374f44908dfc66d96b4bfa605908aba885cd89e01",
+            "details": "b21b172381fd07da3e507c0bb5bbdc887f7e45dc5152936864d6cb752371e7e0",
+            "command": "79a0f7ba748e1db500722a63f10a6de6bee171ec0804d91d71c2ddfd18671e4b"
+          },
+          "failureSummaryLine": 589,
+          "perProjectPerCode": {
+            "Consumer.csproj": 14
+          },
+          "packages": 11,
+          "deduplicatedPerCode": 14
+        },
+        "host": {
+          "sha256": "fe76d7787fc8a6d67105175fc5014b2b2483372072a83545ca2b2f4f97f968e3",
+          "project": "SimpleTaskSystem.Web.Host.csproj",
+          "sourceCommit": "ca9eb2e994be69e8c059b85204e5412cf28227be",
+          "run": "r5-sample-observed-host-20261206/adapter-target/host-official",
+          "sourceSha256": {
+            "restoreLog": "ceb0f2214a45a694eeba432f30842063febb5b5fa0f2cb06341f29f1db7d8cce",
+            "details": "1e70163075e4cf7c825f46144147fbfb58fb663aaeee07b7107f650d3742c7da",
+            "command": "6921904692fe6c48d0b2eb9fdbce169ee22312419d4a19626c2471463aa1eaf3"
+          },
+          "failureSummaryLine": 4150,
+          "perProjectPerCode": {
+            "SimpleTaskSystem.Application.csproj": 14,
+            "SimpleTaskSystem.Core.csproj": 14,
+            "SimpleTaskSystem.EntityFrameworkCore.csproj": 20,
+            "SimpleTaskSystem.Web.Core.csproj": 43,
+            "SimpleTaskSystem.Web.Host.csproj": 37
+          },
+          "packages": 32,
+          "deduplicatedPerCode": 47
+        }
+      }
+    },
+    "10.5.2": {
+      "kernel": "10.5.1",
+      "host": "macos-arm64-interceptiondemo-r5-history",
+      "kernelSource": {
+        "path": "r5-adapter-strict-20261206/B/10.5.2/expected.json",
+        "sha256": "aadc410e2896a44ef78860cd7ea05362fdfd643baa5486bee63bc7745d3d4fcd"
+      },
+      "applicationOnlyPackages": 0,
+      "applicationOnlyDiagnostics": 0,
+      "entries": {
+        "consumer": {
+          "sha256": "b0d8634729e3f5fe37d2ae1e0f6b0335a837699e653b289839e3cbc0a2c8a7ed",
+          "project": "Consumer.csproj",
+          "sourceCommit": "03b934b9876041d6ba1632913461c5f93fce4fd3",
+          "run": "r5-adapter-chain-followthrough-20261206/history/target/official/consumer",
+          "sourceSha256": {
+            "restoreLog": "d86558f291d74c04645d191ad08d0c3e8681b21f2234a88ba09b215773b6b647",
+            "details": "0d5c410408bd86ecdd96b4188381e72776e45e458b4642316cb0c01912b54003",
+            "command": "0a56267fb80da052e92b33529ccd602be82f4c76e88f857f3e765714682ed80b"
+          },
+          "failureSummaryLine": 571,
+          "perProjectPerCode": {
+            "Consumer.csproj": 14
+          },
+          "packages": 11,
+          "deduplicatedPerCode": 14
+        },
+        "sample": {
+          "sha256": "94ee6f49f46c322015e7d7d710e665cc6d8367d0b485d147f1dbbd1f4d6c0040",
+          "project": "InterceptionProbe.csproj",
+          "sourceCommit": "3cf1c6be8ae88ec2afa657d8d629b0aede7f1a7f",
+          "run": "r5-adapter-chain-followthrough-20261206/history/target/official/sample",
+          "sourceSha256": {
+            "restoreLog": "87790d27cfa68853e0d38a8b83e60dd5e9a2616151779e9efa7125cca7be7489",
+            "details": "9482002e7cee8b7a8696bd7e7c889a05c55ffcea8b9f0c040a066d530dcdf7f3",
+            "command": "6227f704b16da587b8f557bf66e64f7a16790df23d55604ac75b6b0ea239168c"
+          },
+          "failureSummaryLine": 1409,
+          "perProjectPerCode": {
+            "InterceptionDemo.Application.csproj": 14,
+            "InterceptionDemo.Core.csproj": 14,
+            "InterceptionProbe.csproj": 14
+          },
+          "packages": 11,
+          "deduplicatedPerCode": 14
+        }
+      }
+    }
+  }
+}

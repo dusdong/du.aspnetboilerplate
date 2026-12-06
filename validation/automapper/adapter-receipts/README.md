@@ -1,5 +1,18 @@
 # R5 适配器离线回执输入
 
+本目录提供首次维护机回执，以及两版各两个指定 macOS 宿主入口的回执。普通克隆可在仓库根目录用 Python 标准库离线运行两种模式。[分版结果与独立复核](../../../docs/maintenance/r5-adapter-target-replay.md)
+
+```bash
+python3 -I -B eng/replay_r5_adapter_receipts.py
+python3 -I -B eng/replay_r5_adapter_receipts.py --target-host
+```
+
+`--target-host` 使用 [目标宿主索引](target-host/index.json)，按适配器、配套内核和入口读取四份摘录。报告列出冻结源码、实际宿主、原件摘要、失败残图、原始和重印计数、去重后的签名角色与差集。四轮原还原均退出 `1`，后续逐件验签、Release、实载及业务均未运行。四份回执核对通过时，离线命令退出 `0`。缺件、材料摘要不符和未知参数会返回非零。
+
+## 首次维护机回执
+
+无参数使用首次维护机材料，回执中的“目标宿主待指定”是该轮采集状态。
+
 [index.json](index.json) 按适配器版本登记两类交接文件及其 SHA-256，文件路径相对于本目录。脱敏诊断是 [维护记录中已登记的 JSON](../../../docs/maintenance/r5-adapter-strict-restore.md#回执身份) 的逐字节副本。轮次输入从原始还原回执、配置、命令记录和还原图提取，供复核程序逐版重算判定。
 
 | 适配器及固定内核 | 维护机严格还原 | 历史业务 |

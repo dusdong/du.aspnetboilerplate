@@ -1,0 +1,325 @@
+{
+  "adapter": "10.5.4",
+  "kernel": "10.5.4",
+  "entry": "consumer",
+  "run": "r5-sample-observed-host-20261206/adapter-target/consumer-official",
+  "sourceCommit": "03b934b9876041d6ba1632913461c5f93fce4fd3",
+  "project": "Consumer.csproj",
+  "host": "macos-arm64",
+  "platform": {
+    "os": "macOS 27.2.1 (26B131)",
+    "arch": "arm64",
+    "tfm": "net10.0"
+  },
+  "sdk": "10.0.404",
+  "source": "https://api.nuget.org/v3/index.json",
+  "signatureVerification": true,
+  "startUtc": "2026-12-06T08:57:10.206896+00:00",
+  "endUtc": "2026-12-06T08:57:34.534712+00:00",
+  "restoreExit": 1,
+  "stages": {
+    "verify": null,
+    "build": null,
+    "load": null,
+    "business": null
+  },
+  "sources": {
+    "restoreLog": {
+      "path": "r5-sample-observed-host-20261206/adapter-target/consumer-official/restore.log",
+      "sha256": "85bea8c5c78ebbe5d843757374f44908dfc66d96b4bfa605908aba885cd89e01"
+    },
+    "details": {
+      "path": "r5-sample-observed-host-20261206/adapter-target/consumer-official/details.json",
+      "sha256": "b21b172381fd07da3e507c0bb5bbdc887f7e45dc5152936864d6cb752371e7e0"
+    },
+    "command": {
+      "path": "r5-sample-observed-host-20261206/adapter-target/consumer-official/restore.command.json",
+      "sha256": "79a0f7ba748e1db500722a63f10a6de6bee171ec0804d91d71c2ddfd18671e4b"
+    }
+  },
+  "residualGraphs": {
+    "Consumer": {
+      "direct": {
+        "Du.Abp.AutoMapper": {
+          "target": "Package",
+          "version": "[10.5.4, 10.5.4]"
+        }
+      },
+      "logs": {
+        "NU3028": 14,
+        "NU3037": 14
+      },
+      "nugetCache": {
+        "path": "source/obj/project.nuget.cache",
+        "sha256": "cf9c8908ea0aeeeb0a493696e4ea65f72b45eb5e313978572191e5de6b00b304",
+        "success": false
+      },
+      "path": "source/obj/project.assets.json",
+      "sha256": "55eea18e89049d52e5c8d4186d1c424a7bd11e3a99abf04d37bed01fcad11afa",
+      "targets": {
+        "net10.0": {
+          "maintenancePackageAssets": {},
+          "packageCount": 1,
+          "packages": [
+            "Castle.LoggingFacility/6.0.0"
+          ],
+          "projects": []
+        }
+      }
+    }
+  },
+  "diagnostics": [
+    {
+      "project": "Consumer.csproj",
+      "package": "Castle.Core.AsyncInterceptor 2.1.0",
+      "signatureType": "repository primary signature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 200,
+      "reprintLine": 611
+    },
+    {
+      "project": "Consumer.csproj",
+      "package": "Castle.Core.AsyncInterceptor 2.1.0",
+      "signatureType": "repository primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 212,
+      "reprintLine": 593
+    },
+    {
+      "project": "Consumer.csproj",
+      "package": "Nito.AsyncEx.Coordination 5.1.2",
+      "signatureType": "repository primary signature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 228,
+      "reprintLine": 612
+    },
+    {
+      "project": "Consumer.csproj",
+      "package": "Nito.AsyncEx.Coordination 5.1.2",
+      "signatureType": "repository primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 240,
+      "reprintLine": 594
+    },
+    {
+      "project": "Consumer.csproj",
+      "package": "Microsoft.Extensions.DependencyModel 6.0.0",
+      "signatureType": "author primary signature",
+      "code": "NU3037",
+      "certificateSha256": "aa12da22a49bce7d5c1ae64cc1f3d892f150da76140f210abd2cbffca2c18a27",
+      "logLine": 254,
+      "reprintLine": 613
+    },
+    {
+      "project": "Consumer.csproj",
+      "package": "Microsoft.Extensions.DependencyModel 6.0.0",
+      "signatureType": "author primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 266,
+      "reprintLine": 595
+    },
+    {
+      "project": "Consumer.csproj",
+      "package": "Microsoft.Extensions.DependencyModel 6.0.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 281,
+      "reprintLine": 614
+    },
+    {
+      "project": "Consumer.csproj",
+      "package": "Microsoft.Extensions.DependencyModel 6.0.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 293,
+      "reprintLine": 596
+    },
+    {
+      "project": "Consumer.csproj",
+      "package": "Nito.Collections.Deque 1.1.1",
+      "signatureType": "repository primary signature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 309,
+      "reprintLine": 615
+    },
+    {
+      "project": "Consumer.csproj",
+      "package": "Nito.Collections.Deque 1.1.1",
+      "signatureType": "repository primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 321,
+      "reprintLine": 597
+    },
+    {
+      "project": "Consumer.csproj",
+      "package": "Nito.AsyncEx.Tasks 5.1.2",
+      "signatureType": "repository primary signature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 337,
+      "reprintLine": 616
+    },
+    {
+      "project": "Consumer.csproj",
+      "package": "Nito.AsyncEx.Tasks 5.1.2",
+      "signatureType": "repository primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 349,
+      "reprintLine": 598
+    },
+    {
+      "project": "Consumer.csproj",
+      "package": "Castle.Core 5.1.0",
+      "signatureType": "repository primary signature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 365,
+      "reprintLine": 617
+    },
+    {
+      "project": "Consumer.csproj",
+      "package": "Castle.Core 5.1.0",
+      "signatureType": "repository primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 377,
+      "reprintLine": 599
+    },
+    {
+      "project": "Consumer.csproj",
+      "package": "Nito.AsyncEx.Context 5.1.2",
+      "signatureType": "repository primary signature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 393,
+      "reprintLine": 618
+    },
+    {
+      "project": "Consumer.csproj",
+      "package": "Nito.AsyncEx.Context 5.1.2",
+      "signatureType": "repository primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 405,
+      "reprintLine": 600
+    },
+    {
+      "project": "Consumer.csproj",
+      "package": "System.ComponentModel.Annotations 5.0.0",
+      "signatureType": "author primary signature",
+      "code": "NU3037",
+      "certificateSha256": "3f9001ea83c560d712c24cf213c3d312cb3bff51ee89435d3430bd06b5d0eece",
+      "logLine": 419,
+      "reprintLine": 619
+    },
+    {
+      "project": "Consumer.csproj",
+      "package": "System.ComponentModel.Annotations 5.0.0",
+      "signatureType": "author primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 431,
+      "reprintLine": 601
+    },
+    {
+      "project": "Consumer.csproj",
+      "package": "System.ComponentModel.Annotations 5.0.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3037",
+      "certificateSha256": "0e5f38f57dc1bcc806d8494f4f90fbcedd988b46760709cbeec6f4219aa6157d",
+      "logLine": 446,
+      "reprintLine": 620
+    },
+    {
+      "project": "Consumer.csproj",
+      "package": "System.ComponentModel.Annotations 5.0.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 458,
+      "reprintLine": 602
+    },
+    {
+      "project": "Consumer.csproj",
+      "package": "Castle.Core 4.4.0",
+      "signatureType": "repository primary signature",
+      "code": "NU3037",
+      "certificateSha256": "0e5f38f57dc1bcc806d8494f4f90fbcedd988b46760709cbeec6f4219aa6157d",
+      "logLine": 474,
+      "reprintLine": 621
+    },
+    {
+      "project": "Consumer.csproj",
+      "package": "Castle.Core 4.4.0",
+      "signatureType": "repository primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 486,
+      "reprintLine": 603
+    },
+    {
+      "project": "Consumer.csproj",
+      "package": "System.Diagnostics.EventLog 6.0.0",
+      "signatureType": "author primary signature",
+      "code": "NU3037",
+      "certificateSha256": "aa12da22a49bce7d5c1ae64cc1f3d892f150da76140f210abd2cbffca2c18a27",
+      "logLine": 500,
+      "reprintLine": 622
+    },
+    {
+      "project": "Consumer.csproj",
+      "package": "System.Diagnostics.EventLog 6.0.0",
+      "signatureType": "author primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 512,
+      "reprintLine": 604
+    },
+    {
+      "project": "Consumer.csproj",
+      "package": "System.Diagnostics.EventLog 6.0.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 527,
+      "reprintLine": 623
+    },
+    {
+      "project": "Consumer.csproj",
+      "package": "System.Diagnostics.EventLog 6.0.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 539,
+      "reprintLine": 605
+    },
+    {
+      "project": "Consumer.csproj",
+      "package": "Nito.Disposables 2.2.1",
+      "signatureType": "repository primary signature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 555,
+      "reprintLine": 624
+    },
+    {
+      "project": "Consumer.csproj",
+      "package": "Nito.Disposables 2.2.1",
+      "signatureType": "repository primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 567,
+      "reprintLine": 606
+    }
+  ]
+}

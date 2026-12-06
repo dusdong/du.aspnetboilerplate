@@ -368,7 +368,7 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 
 12 月 6 日的四批维护成果已随主仓 `03b934b9` 交付，三项 CI 通过。离线重放自动回归验收归档 4/4 已随 `7ab557108c6cfebba1c1c1b1229ccb8c672fcb00` 推送，该提交实际唯一触发的维护工具 Python 回归通过。两版适配器随后在 Windows 11 ARM64 参考机完成公开源严格冷还原、四包验签、Release 构建和最小映射探针，参考验收 4/4 的十个路径已随主仓 `b44dd6a7` 推送，实际触发的维护工具 Python 回归通过。Barn Ubuntu ARM64 两版同样通过完整参考验收，已逐版对照同版 Windows，Linux 4/4 归档的 11 个路径已随主仓 `0f8cb80b` 推送，维护工具 CI 首轮 CONF-01 49/49、全套 422/422。[Linux 交付与 CI](r5-adapter-linux-reference.md#归档交付)
 
-适配器目标宿主专项 **4/4** 已本地归档。指定 macOS ARM64 上，`10.5.4` 单根和常规 SimpleTaskSystem.Web.Host，及 `10.5.2` 单根和真实 InterceptionProbe，均在包签名阶段原生退出 1。Release、实载和同轮业务未到。时间戳诊断已复核至 G2／G3 共用中间证书和本机 Apple Valid 规则，专项 4/4 已同步稳定规范并本地归档。两版包侧仍暂不能判定。现场迁移 **1/5**。[目标宿主正式回执](r5-adapter-strict-restore.md) · [链诊断与复验条件](r5-adapter-target-follow-through.md) · [Windows 参考机回执](r5-adapter-windows-reference.md#参考机分版结果) · [Linux 分版对照与复跑](r5-adapter-linux-reference.md#同版-windows-对照)
+适配器目标宿主专项 **4/4** 已归档并随主仓 `2b118be6` 交付。指定 macOS ARM64 上，`10.5.4` 单根和常规 SimpleTaskSystem.Web.Host，及 `10.5.2` 单根和真实 InterceptionProbe，均在包签名阶段原生退出 1。Release、实载和同轮业务未到。时间戳诊断已复核至 G2／G3 共用中间证书和本机 Apple Valid 规则，专项 4/4 已同步稳定规范，与目标宿主专项同批交付，维护工具 CI 首轮通过。两版包侧仍暂不能判定。现场迁移 **1/5**。[目标宿主正式回执](r5-adapter-strict-restore.md) · [链诊断与复验条件](r5-adapter-target-follow-through.md) · [Windows 参考机回执](r5-adapter-windows-reference.md#参考机分版结果) · [Linux 分版对照与复跑](r5-adapter-linux-reference.md#同版-windows-对照)
 
 2026-12-06 的审查已完成 **6/6**，稳定规范已同步，任务已本地归档。已按公开说明复跑独立引擎的三段消费，并汇总上游、包公告、运行环境及两路采用反馈。直接引擎、Collection 及六个固定应用入口按已验配置无需补丁，两版适配器均完成目标宿主失败取证，包侧仍暂不能判定。公开反馈未新增 #4604 联动需求。部署方继续推进 .NET 9 迁移与 CVE-2026-56158 单项复查。现场迁移仍为 1/5，AUTH-02、跨实例恢复 D 与冻结 ERROR-01 沿各自条件接续。[十个入口及承接方](r5-public-patch-review.md#十个入口的维护包判定) · [分来源下轮检查点](r5-post-release-review-2026-12-06.md#逐来源覆盖与下轮检查点) · [独立事项的启动条件](r5-post-release-review-2026-12-06.md#有触发条件的工作) · [本轮归档任务](../../openspec/changes/archive/2026-12-06-review-r5-standalone-mapper-public-baseline/tasks.md)
 
@@ -377,8 +377,9 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 | 工作 | 启动条件与承接方 | 验收或交接点 |
 | --- | --- | --- |
 | 样例审计观察版 Host | **4/4** 已完成，同一观察版 Host 的实载、任务与审计原件已对齐。 | 样例复核已覆盖正常重放、错文和错配进程。引用结论时带上当前 Samples 提交、两个构建选项和运行环境。[验收与对账](r5-sample-observed-host.md) · [归档任务](../../openspec/changes/archive/2026-12-06-verify-r5-sample-observed-host/tasks.md) |
-| 适配器采用方宿主 | **4/4**。两版目标宿主的严格失败回执与分版决定均已收件，本地归档。 | 两版包侧均暂不能判定。有可验证的宿主、SDK、签名或依赖变化时，按版本与入口复验。[分版决定](r5-adapter-strict-restore.md#指定目标的分版维护决定) |
-| 实际应用迁移 | 部署方可与适配器收件同时登记应用提交或发布物、两代 Host/Migrator、隔离库、可恢复备份、同租户业务键的脱敏位置。 | 五类资料齐备后从 1.2 验证源端恢复和读回，再接目标迁移。当前 1/5。[现场任务](../../openspec/changes/verify-r5-site-runtime-migration/tasks.md) |
+| 适配器采用方宿主 | **4/4**。两版目标宿主的严格失败回执与分版决定已归档并交付。 | 两版包侧均暂不能判定。有可验证的宿主、SDK、签名或依赖变化时，按版本与入口复验。[分版决定](r5-adapter-strict-restore.md#指定目标的分版维护决定) |
+| 指定宿主回执的离线交接 | OpenSpec 已完成 **4/4**，稳定规范已同步并本地归档。四份材料与命令已接入，普通克隆断网、搬移及九个反例均通过本地独立复核。 | 两种模式的报告搬移前后逐字节一致，无参数报告与旧基线一致。正式维护工具本地 CONF-01 49/49、全套 430/430。[四入口读数与任务](r5-adapter-target-replay.md) |
+| 实际应用迁移 | 部署方可同时登记应用提交或发布物、两代 Host/Migrator、隔离库、可恢复备份、同租户业务键的脱敏位置。 | 五类资料齐备后从 1.2 验证源端恢复和读回，再接目标迁移。当前 1/5。[现场任务](../../openspec/changes/verify-r5-site-runtime-migration/tasks.md) |
 | 下一维护窗口或新事件 | 维护者从 12 月 6 日各来源各自的检查点续查上游、公告、Issues 与仓库级评论。 | 逐入口给出影响、承接方及新检查点。CVE-2026-56158 单独跟踪官方组件、版本与平台范围。[分来源检查点](r5-post-release-review-2026-12-06.md#逐来源覆盖与下轮检查点) |
 
 AUTH-02 任一侧交齐可信采集、脱敏原件和独立摘要，可先验该侧。#4604 下游联动在收到实际配置、根包与业务影响或已证实的依赖差异后评估。跨实例恢复 D 在有具体采用需求或准备发布指南时立项。冻结 ERROR-01 保留旧模板已有失败记录。[其他事项的启动条件](r5-post-release-review-2026-12-06.md#有触发条件的工作)

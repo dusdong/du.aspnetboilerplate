@@ -1,0 +1,944 @@
+{
+  "adapter": "10.5.2",
+  "kernel": "10.5.1",
+  "entry": "sample",
+  "run": "r5-adapter-chain-followthrough-20261206/history/target/official/sample",
+  "sourceCommit": "3cf1c6be8ae88ec2afa657d8d629b0aede7f1a7f",
+  "project": "InterceptionProbe.csproj",
+  "projectPath": "InterceptionDemo/aspnet-core/validation/InterceptionProbe/InterceptionProbe.csproj",
+  "host": "macos-arm64-interceptiondemo-r5-history",
+  "platform": {
+    "os": "macOS 27.2.1 (26B131)",
+    "arch": "arm64",
+    "tfm": "net10.0"
+  },
+  "sdk": "10.0.404",
+  "source": "https://api.nuget.org/v3/index.json",
+  "signatureVerification": true,
+  "startUtc": "2026-12-06T10:07:55.367820+00:00",
+  "endUtc": "2026-12-06T10:08:11.060144+00:00",
+  "restoreExit": 1,
+  "stages": {
+    "verify": null,
+    "build": null,
+    "load": null,
+    "business": null
+  },
+  "businessProbe": {
+    "name": "InterceptionProbe",
+    "scenarios": [
+      "INT-01-target",
+      "INT-01-plain",
+      "INT-02-sync-return",
+      "INT-03-task-target-first",
+      "INT-03-task-action-first",
+      "INT-04-generic-target-first",
+      "INT-04-generic-action-first",
+      "INT-05-sync-fault",
+      "INT-05-task-fault",
+      "INT-05-generic-fault"
+    ]
+  },
+  "sources": {
+    "restoreLog": {
+      "path": "r5-adapter-chain-followthrough-20261206/history/target/official/sample/restore.log",
+      "sha256": "87790d27cfa68853e0d38a8b83e60dd5e9a2616151779e9efa7125cca7be7489"
+    },
+    "details": {
+      "path": "r5-adapter-chain-followthrough-20261206/history/target/official/sample/details.json",
+      "sha256": "9482002e7cee8b7a8696bd7e7c889a05c55ffcea8b9f0c040a066d530dcdf7f3"
+    },
+    "command": {
+      "path": "r5-adapter-chain-followthrough-20261206/history/target/official/sample/restore.command.json",
+      "sha256": "6227f704b16da587b8f557bf66e64f7a16790df23d55604ac75b6b0ea239168c"
+    }
+  },
+  "residualGraphs": {
+    "InterceptionDemo.Application": {
+      "directDependencies": {},
+      "nugetCache": {
+        "path": "artifacts/obj/InterceptionDemo.Application/project.nuget.cache",
+        "sha256": "67ff74b87894348f671617ab8598977ef68634a235129a5f783549b86ab2879e",
+        "success": false
+      },
+      "path": "artifacts/obj/InterceptionDemo.Application/project.assets.json",
+      "sha256": "3509c91c6ee4db8ad3281cc032ed6289ea6a0e2d3f18903a9a810dfb4374f2b9",
+      "source": "https://api.nuget.org/v3/index.json",
+      "targets": {
+        "net10.0": {
+          "maintainedAssets": {},
+          "packages": [
+            "JetBrains.Annotations/2026.2.0",
+            "Microsoft.EntityFrameworkCore/10.0.15",
+            "Newtonsoft.Json/13.0.4",
+            "TimeZoneConverter/7.2.0"
+          ],
+          "projects": [
+            "InterceptionDemo.Core/1.0.0"
+          ]
+        },
+        "net10.0/osx-arm64": {
+          "maintainedAssets": {},
+          "packages": [
+            "JetBrains.Annotations/2026.2.0",
+            "Microsoft.EntityFrameworkCore/10.0.15",
+            "Newtonsoft.Json/13.0.4",
+            "TimeZoneConverter/7.2.0"
+          ],
+          "projects": [
+            "InterceptionDemo.Core/1.0.0"
+          ]
+        }
+      }
+    },
+    "InterceptionDemo.Core": {
+      "directDependencies": {
+        "Castle.Windsor.MsDependencyInjection": {
+          "target": "Package",
+          "version": "[4.1.0, )"
+        },
+        "Du.Abp.AutoMapper": {
+          "target": "Package",
+          "version": "[10.5.2, 10.5.2]"
+        },
+        "Du.Abp.ZeroCore.EntityFrameworkCore": {
+          "target": "Package",
+          "version": "[10.5.1, 10.5.1]"
+        }
+      },
+      "nugetCache": {
+        "path": "artifacts/obj/InterceptionDemo.Core/project.nuget.cache",
+        "sha256": "0ceb3eede25e9627a2c364a165d0802ae7ce6a72efaea9b8d8bba6a8f9b2dbcf",
+        "success": false
+      },
+      "path": "artifacts/obj/InterceptionDemo.Core/project.assets.json",
+      "sha256": "afff0764ab032706648869449f57fa15adb1668dd85ed368ead54cf641f2e980",
+      "source": "https://api.nuget.org/v3/index.json",
+      "targets": {
+        "net10.0": {
+          "maintainedAssets": {},
+          "packages": [
+            "JetBrains.Annotations/2026.2.0",
+            "Microsoft.EntityFrameworkCore/10.0.15",
+            "Newtonsoft.Json/13.0.4",
+            "TimeZoneConverter/7.2.0"
+          ],
+          "projects": []
+        },
+        "net10.0/osx-arm64": {
+          "maintainedAssets": {},
+          "packages": [
+            "JetBrains.Annotations/2026.2.0",
+            "Microsoft.EntityFrameworkCore/10.0.15",
+            "Newtonsoft.Json/13.0.4",
+            "TimeZoneConverter/7.2.0"
+          ],
+          "projects": []
+        }
+      }
+    },
+    "InterceptionProbe": {
+      "directDependencies": {},
+      "nugetCache": {
+        "path": "artifacts/obj/InterceptionProbe/project.nuget.cache",
+        "sha256": "c3438859c00cef7d5cbfa6cb7ef74e0ab81c24462a7bbf3f2caf1eb3cc905281",
+        "success": false
+      },
+      "path": "artifacts/obj/InterceptionProbe/project.assets.json",
+      "sha256": "dd2a7287f2b09f482fd8e7e0840b56ae47dcf5ab1e8585c07f19bfa54263eb23",
+      "source": "https://api.nuget.org/v3/index.json",
+      "targets": {
+        "net10.0": {
+          "maintainedAssets": {},
+          "packages": [
+            "JetBrains.Annotations/2026.2.0",
+            "Microsoft.EntityFrameworkCore/10.0.15",
+            "Newtonsoft.Json/13.0.4",
+            "TimeZoneConverter/7.2.0"
+          ],
+          "projects": [
+            "InterceptionDemo.Application/1.0.0",
+            "InterceptionDemo.Core/1.0.0"
+          ]
+        },
+        "net10.0/osx-arm64": {
+          "maintainedAssets": {},
+          "packages": [
+            "JetBrains.Annotations/2026.2.0",
+            "Microsoft.EntityFrameworkCore/10.0.15",
+            "Newtonsoft.Json/13.0.4",
+            "TimeZoneConverter/7.2.0"
+          ],
+          "projects": [
+            "InterceptionDemo.Application/1.0.0",
+            "InterceptionDemo.Core/1.0.0"
+          ]
+        }
+      }
+    }
+  },
+  "diagnostics": [
+    {
+      "project": "InterceptionProbe.csproj",
+      "package": "Nito.AsyncEx.Coordination 5.1.2",
+      "signatureType": "repository primary signature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 237,
+      "reprintLine": 1459
+    },
+    {
+      "project": "InterceptionProbe.csproj",
+      "package": "Nito.AsyncEx.Coordination 5.1.2",
+      "signatureType": "repository primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 249,
+      "reprintLine": 1413
+    },
+    {
+      "project": "InterceptionProbe.csproj",
+      "package": "Castle.Core 5.1.0",
+      "signatureType": "repository primary signature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 265,
+      "reprintLine": 1460
+    },
+    {
+      "project": "InterceptionProbe.csproj",
+      "package": "Castle.Core 5.1.0",
+      "signatureType": "repository primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 278,
+      "reprintLine": 1414
+    },
+    {
+      "project": "InterceptionDemo.Core.csproj",
+      "package": "Castle.Core.AsyncInterceptor 2.1.0",
+      "signatureType": "repository primary signature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 295,
+      "reprintLine": 1461
+    },
+    {
+      "project": "InterceptionDemo.Core.csproj",
+      "package": "Castle.Core.AsyncInterceptor 2.1.0",
+      "signatureType": "repository primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 307,
+      "reprintLine": 1415
+    },
+    {
+      "project": "InterceptionDemo.Core.csproj",
+      "package": "Nito.Disposables 2.2.1",
+      "signatureType": "repository primary signature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 324,
+      "reprintLine": 1462
+    },
+    {
+      "project": "InterceptionDemo.Core.csproj",
+      "package": "Nito.Disposables 2.2.1",
+      "signatureType": "repository primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 336,
+      "reprintLine": 1416
+    },
+    {
+      "project": "InterceptionDemo.Core.csproj",
+      "package": "Castle.Core 4.4.0",
+      "signatureType": "repository primary signature",
+      "code": "NU3037",
+      "certificateSha256": "0e5f38f57dc1bcc806d8494f4f90fbcedd988b46760709cbeec6f4219aa6157d",
+      "logLine": 353,
+      "reprintLine": 1463
+    },
+    {
+      "project": "InterceptionDemo.Core.csproj",
+      "package": "Castle.Core 4.4.0",
+      "signatureType": "repository primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 365,
+      "reprintLine": 1417
+    },
+    {
+      "project": "InterceptionDemo.Application.csproj",
+      "package": "Castle.Core.AsyncInterceptor 2.1.0",
+      "signatureType": "repository primary signature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 384,
+      "reprintLine": 1464
+    },
+    {
+      "project": "InterceptionDemo.Application.csproj",
+      "package": "Castle.Core.AsyncInterceptor 2.1.0",
+      "signatureType": "repository primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 396,
+      "reprintLine": 1418
+    },
+    {
+      "project": "InterceptionDemo.Core.csproj",
+      "package": "System.Diagnostics.EventLog 6.0.0",
+      "signatureType": "author primary signature",
+      "code": "NU3037",
+      "certificateSha256": "aa12da22a49bce7d5c1ae64cc1f3d892f150da76140f210abd2cbffca2c18a27",
+      "logLine": 410,
+      "reprintLine": 1465
+    },
+    {
+      "project": "InterceptionDemo.Core.csproj",
+      "package": "System.Diagnostics.EventLog 6.0.0",
+      "signatureType": "author primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 422,
+      "reprintLine": 1419
+    },
+    {
+      "project": "InterceptionDemo.Core.csproj",
+      "package": "System.Diagnostics.EventLog 6.0.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 437,
+      "reprintLine": 1466
+    },
+    {
+      "project": "InterceptionDemo.Core.csproj",
+      "package": "System.Diagnostics.EventLog 6.0.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 449,
+      "reprintLine": 1420
+    },
+    {
+      "project": "InterceptionDemo.Application.csproj",
+      "package": "Nito.Disposables 2.2.1",
+      "signatureType": "repository primary signature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 465,
+      "reprintLine": 1467
+    },
+    {
+      "project": "InterceptionDemo.Application.csproj",
+      "package": "Nito.Disposables 2.2.1",
+      "signatureType": "repository primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 477,
+      "reprintLine": 1421
+    },
+    {
+      "project": "InterceptionDemo.Core.csproj",
+      "package": "Nito.Collections.Deque 1.1.1",
+      "signatureType": "repository primary signature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 493,
+      "reprintLine": 1468
+    },
+    {
+      "project": "InterceptionDemo.Core.csproj",
+      "package": "Nito.Collections.Deque 1.1.1",
+      "signatureType": "repository primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 505,
+      "reprintLine": 1422
+    },
+    {
+      "project": "InterceptionDemo.Application.csproj",
+      "package": "Castle.Core 4.4.0",
+      "signatureType": "repository primary signature",
+      "code": "NU3037",
+      "certificateSha256": "0e5f38f57dc1bcc806d8494f4f90fbcedd988b46760709cbeec6f4219aa6157d",
+      "logLine": 521,
+      "reprintLine": 1469
+    },
+    {
+      "project": "InterceptionDemo.Application.csproj",
+      "package": "Castle.Core 4.4.0",
+      "signatureType": "repository primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 533,
+      "reprintLine": 1423
+    },
+    {
+      "project": "InterceptionProbe.csproj",
+      "package": "Castle.Core.AsyncInterceptor 2.1.0",
+      "signatureType": "repository primary signature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 549,
+      "reprintLine": 1470
+    },
+    {
+      "project": "InterceptionProbe.csproj",
+      "package": "Castle.Core.AsyncInterceptor 2.1.0",
+      "signatureType": "repository primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 561,
+      "reprintLine": 1424
+    },
+    {
+      "project": "InterceptionDemo.Application.csproj",
+      "package": "Nito.AsyncEx.Context 5.1.2",
+      "signatureType": "repository primary signature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 577,
+      "reprintLine": 1471
+    },
+    {
+      "project": "InterceptionDemo.Application.csproj",
+      "package": "Nito.AsyncEx.Context 5.1.2",
+      "signatureType": "repository primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 589,
+      "reprintLine": 1425
+    },
+    {
+      "project": "InterceptionDemo.Application.csproj",
+      "package": "System.Diagnostics.EventLog 6.0.0",
+      "signatureType": "author primary signature",
+      "code": "NU3037",
+      "certificateSha256": "aa12da22a49bce7d5c1ae64cc1f3d892f150da76140f210abd2cbffca2c18a27",
+      "logLine": 603,
+      "reprintLine": 1472
+    },
+    {
+      "project": "InterceptionDemo.Application.csproj",
+      "package": "System.Diagnostics.EventLog 6.0.0",
+      "signatureType": "author primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 615,
+      "reprintLine": 1426
+    },
+    {
+      "project": "InterceptionDemo.Application.csproj",
+      "package": "System.Diagnostics.EventLog 6.0.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 630,
+      "reprintLine": 1473
+    },
+    {
+      "project": "InterceptionDemo.Application.csproj",
+      "package": "System.Diagnostics.EventLog 6.0.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 642,
+      "reprintLine": 1427
+    },
+    {
+      "project": "InterceptionDemo.Core.csproj",
+      "package": "Castle.Core 5.1.0",
+      "signatureType": "repository primary signature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 658,
+      "reprintLine": 1474
+    },
+    {
+      "project": "InterceptionDemo.Core.csproj",
+      "package": "Castle.Core 5.1.0",
+      "signatureType": "repository primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 670,
+      "reprintLine": 1428
+    },
+    {
+      "project": "InterceptionDemo.Core.csproj",
+      "package": "Nito.AsyncEx.Context 5.1.2",
+      "signatureType": "repository primary signature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 686,
+      "reprintLine": 1475
+    },
+    {
+      "project": "InterceptionDemo.Core.csproj",
+      "package": "Nito.AsyncEx.Context 5.1.2",
+      "signatureType": "repository primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 698,
+      "reprintLine": 1429
+    },
+    {
+      "project": "InterceptionDemo.Application.csproj",
+      "package": "Nito.Collections.Deque 1.1.1",
+      "signatureType": "repository primary signature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 714,
+      "reprintLine": 1476
+    },
+    {
+      "project": "InterceptionDemo.Application.csproj",
+      "package": "Nito.Collections.Deque 1.1.1",
+      "signatureType": "repository primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 726,
+      "reprintLine": 1430
+    },
+    {
+      "project": "InterceptionProbe.csproj",
+      "package": "Nito.AsyncEx.Tasks 5.1.2",
+      "signatureType": "repository primary signature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 742,
+      "reprintLine": 1477
+    },
+    {
+      "project": "InterceptionProbe.csproj",
+      "package": "Nito.AsyncEx.Tasks 5.1.2",
+      "signatureType": "repository primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 754,
+      "reprintLine": 1431
+    },
+    {
+      "project": "InterceptionProbe.csproj",
+      "package": "Nito.Disposables 2.2.1",
+      "signatureType": "repository primary signature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 770,
+      "reprintLine": 1478
+    },
+    {
+      "project": "InterceptionProbe.csproj",
+      "package": "Nito.Disposables 2.2.1",
+      "signatureType": "repository primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 782,
+      "reprintLine": 1432
+    },
+    {
+      "project": "InterceptionDemo.Core.csproj",
+      "package": "Nito.AsyncEx.Coordination 5.1.2",
+      "signatureType": "repository primary signature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 798,
+      "reprintLine": 1479
+    },
+    {
+      "project": "InterceptionDemo.Core.csproj",
+      "package": "Nito.AsyncEx.Coordination 5.1.2",
+      "signatureType": "repository primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 810,
+      "reprintLine": 1433
+    },
+    {
+      "project": "InterceptionDemo.Application.csproj",
+      "package": "Castle.Core 5.1.0",
+      "signatureType": "repository primary signature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 826,
+      "reprintLine": 1480
+    },
+    {
+      "project": "InterceptionDemo.Application.csproj",
+      "package": "Castle.Core 5.1.0",
+      "signatureType": "repository primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 838,
+      "reprintLine": 1434
+    },
+    {
+      "project": "InterceptionProbe.csproj",
+      "package": "System.ComponentModel.Annotations 5.0.0",
+      "signatureType": "author primary signature",
+      "code": "NU3037",
+      "certificateSha256": "3f9001ea83c560d712c24cf213c3d312cb3bff51ee89435d3430bd06b5d0eece",
+      "logLine": 852,
+      "reprintLine": 1481
+    },
+    {
+      "project": "InterceptionProbe.csproj",
+      "package": "System.ComponentModel.Annotations 5.0.0",
+      "signatureType": "author primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 864,
+      "reprintLine": 1435
+    },
+    {
+      "project": "InterceptionProbe.csproj",
+      "package": "System.ComponentModel.Annotations 5.0.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3037",
+      "certificateSha256": "0e5f38f57dc1bcc806d8494f4f90fbcedd988b46760709cbeec6f4219aa6157d",
+      "logLine": 879,
+      "reprintLine": 1482
+    },
+    {
+      "project": "InterceptionProbe.csproj",
+      "package": "System.ComponentModel.Annotations 5.0.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 891,
+      "reprintLine": 1436
+    },
+    {
+      "project": "InterceptionProbe.csproj",
+      "package": "Microsoft.Extensions.DependencyModel 6.0.0",
+      "signatureType": "author primary signature",
+      "code": "NU3037",
+      "certificateSha256": "aa12da22a49bce7d5c1ae64cc1f3d892f150da76140f210abd2cbffca2c18a27",
+      "logLine": 905,
+      "reprintLine": 1483
+    },
+    {
+      "project": "InterceptionProbe.csproj",
+      "package": "Microsoft.Extensions.DependencyModel 6.0.0",
+      "signatureType": "author primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 917,
+      "reprintLine": 1437
+    },
+    {
+      "project": "InterceptionProbe.csproj",
+      "package": "Microsoft.Extensions.DependencyModel 6.0.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 932,
+      "reprintLine": 1484
+    },
+    {
+      "project": "InterceptionProbe.csproj",
+      "package": "Microsoft.Extensions.DependencyModel 6.0.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 944,
+      "reprintLine": 1438
+    },
+    {
+      "project": "InterceptionProbe.csproj",
+      "package": "Castle.Core 4.4.0",
+      "signatureType": "repository primary signature",
+      "code": "NU3037",
+      "certificateSha256": "0e5f38f57dc1bcc806d8494f4f90fbcedd988b46760709cbeec6f4219aa6157d",
+      "logLine": 960,
+      "reprintLine": 1485
+    },
+    {
+      "project": "InterceptionProbe.csproj",
+      "package": "Castle.Core 4.4.0",
+      "signatureType": "repository primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 972,
+      "reprintLine": 1439
+    },
+    {
+      "project": "InterceptionDemo.Core.csproj",
+      "package": "Nito.AsyncEx.Tasks 5.1.2",
+      "signatureType": "repository primary signature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 988,
+      "reprintLine": 1486
+    },
+    {
+      "project": "InterceptionDemo.Core.csproj",
+      "package": "Nito.AsyncEx.Tasks 5.1.2",
+      "signatureType": "repository primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 1000,
+      "reprintLine": 1440
+    },
+    {
+      "project": "InterceptionProbe.csproj",
+      "package": "System.Diagnostics.EventLog 6.0.0",
+      "signatureType": "author primary signature",
+      "code": "NU3037",
+      "certificateSha256": "aa12da22a49bce7d5c1ae64cc1f3d892f150da76140f210abd2cbffca2c18a27",
+      "logLine": 1014,
+      "reprintLine": 1487
+    },
+    {
+      "project": "InterceptionProbe.csproj",
+      "package": "System.Diagnostics.EventLog 6.0.0",
+      "signatureType": "author primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 1026,
+      "reprintLine": 1441
+    },
+    {
+      "project": "InterceptionProbe.csproj",
+      "package": "System.Diagnostics.EventLog 6.0.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 1041,
+      "reprintLine": 1488
+    },
+    {
+      "project": "InterceptionProbe.csproj",
+      "package": "System.Diagnostics.EventLog 6.0.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 1053,
+      "reprintLine": 1442
+    },
+    {
+      "project": "InterceptionDemo.Application.csproj",
+      "package": "Nito.AsyncEx.Coordination 5.1.2",
+      "signatureType": "repository primary signature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 1069,
+      "reprintLine": 1489
+    },
+    {
+      "project": "InterceptionDemo.Application.csproj",
+      "package": "Nito.AsyncEx.Coordination 5.1.2",
+      "signatureType": "repository primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 1081,
+      "reprintLine": 1443
+    },
+    {
+      "project": "InterceptionDemo.Application.csproj",
+      "package": "Nito.AsyncEx.Tasks 5.1.2",
+      "signatureType": "repository primary signature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 1097,
+      "reprintLine": 1490
+    },
+    {
+      "project": "InterceptionDemo.Application.csproj",
+      "package": "Nito.AsyncEx.Tasks 5.1.2",
+      "signatureType": "repository primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 1109,
+      "reprintLine": 1444
+    },
+    {
+      "project": "InterceptionProbe.csproj",
+      "package": "Nito.AsyncEx.Context 5.1.2",
+      "signatureType": "repository primary signature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 1125,
+      "reprintLine": 1491
+    },
+    {
+      "project": "InterceptionProbe.csproj",
+      "package": "Nito.AsyncEx.Context 5.1.2",
+      "signatureType": "repository primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 1137,
+      "reprintLine": 1445
+    },
+    {
+      "project": "InterceptionDemo.Core.csproj",
+      "package": "Microsoft.Extensions.DependencyModel 6.0.0",
+      "signatureType": "author primary signature",
+      "code": "NU3037",
+      "certificateSha256": "aa12da22a49bce7d5c1ae64cc1f3d892f150da76140f210abd2cbffca2c18a27",
+      "logLine": 1151,
+      "reprintLine": 1492
+    },
+    {
+      "project": "InterceptionDemo.Core.csproj",
+      "package": "Microsoft.Extensions.DependencyModel 6.0.0",
+      "signatureType": "author primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 1163,
+      "reprintLine": 1446
+    },
+    {
+      "project": "InterceptionDemo.Core.csproj",
+      "package": "Microsoft.Extensions.DependencyModel 6.0.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 1178,
+      "reprintLine": 1493
+    },
+    {
+      "project": "InterceptionDemo.Core.csproj",
+      "package": "Microsoft.Extensions.DependencyModel 6.0.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 1190,
+      "reprintLine": 1447
+    },
+    {
+      "project": "InterceptionDemo.Core.csproj",
+      "package": "System.ComponentModel.Annotations 5.0.0",
+      "signatureType": "author primary signature",
+      "code": "NU3037",
+      "certificateSha256": "3f9001ea83c560d712c24cf213c3d312cb3bff51ee89435d3430bd06b5d0eece",
+      "logLine": 1204,
+      "reprintLine": 1494
+    },
+    {
+      "project": "InterceptionDemo.Core.csproj",
+      "package": "System.ComponentModel.Annotations 5.0.0",
+      "signatureType": "author primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 1216,
+      "reprintLine": 1448
+    },
+    {
+      "project": "InterceptionDemo.Core.csproj",
+      "package": "System.ComponentModel.Annotations 5.0.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3037",
+      "certificateSha256": "0e5f38f57dc1bcc806d8494f4f90fbcedd988b46760709cbeec6f4219aa6157d",
+      "logLine": 1231,
+      "reprintLine": 1495
+    },
+    {
+      "project": "InterceptionDemo.Core.csproj",
+      "package": "System.ComponentModel.Annotations 5.0.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 1243,
+      "reprintLine": 1449
+    },
+    {
+      "project": "InterceptionProbe.csproj",
+      "package": "Nito.Collections.Deque 1.1.1",
+      "signatureType": "repository primary signature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 1259,
+      "reprintLine": 1496
+    },
+    {
+      "project": "InterceptionProbe.csproj",
+      "package": "Nito.Collections.Deque 1.1.1",
+      "signatureType": "repository primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 1271,
+      "reprintLine": 1450
+    },
+    {
+      "project": "InterceptionDemo.Application.csproj",
+      "package": "Microsoft.Extensions.DependencyModel 6.0.0",
+      "signatureType": "author primary signature",
+      "code": "NU3037",
+      "certificateSha256": "aa12da22a49bce7d5c1ae64cc1f3d892f150da76140f210abd2cbffca2c18a27",
+      "logLine": 1285,
+      "reprintLine": 1497
+    },
+    {
+      "project": "InterceptionDemo.Application.csproj",
+      "package": "Microsoft.Extensions.DependencyModel 6.0.0",
+      "signatureType": "author primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 1297,
+      "reprintLine": 1451
+    },
+    {
+      "project": "InterceptionDemo.Application.csproj",
+      "package": "Microsoft.Extensions.DependencyModel 6.0.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3037",
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4",
+      "logLine": 1312,
+      "reprintLine": 1498
+    },
+    {
+      "project": "InterceptionDemo.Application.csproj",
+      "package": "Microsoft.Extensions.DependencyModel 6.0.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 1324,
+      "reprintLine": 1452
+    },
+    {
+      "project": "InterceptionDemo.Application.csproj",
+      "package": "System.ComponentModel.Annotations 5.0.0",
+      "signatureType": "author primary signature",
+      "code": "NU3037",
+      "certificateSha256": "3f9001ea83c560d712c24cf213c3d312cb3bff51ee89435d3430bd06b5d0eece",
+      "logLine": 1338,
+      "reprintLine": 1499
+    },
+    {
+      "project": "InterceptionDemo.Application.csproj",
+      "package": "System.ComponentModel.Annotations 5.0.0",
+      "signatureType": "author primary signature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 1350,
+      "reprintLine": 1453
+    },
+    {
+      "project": "InterceptionDemo.Application.csproj",
+      "package": "System.ComponentModel.Annotations 5.0.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3037",
+      "certificateSha256": "0e5f38f57dc1bcc806d8494f4f90fbcedd988b46760709cbeec6f4219aa6157d",
+      "logLine": 1365,
+      "reprintLine": 1500
+    },
+    {
+      "project": "InterceptionDemo.Application.csproj",
+      "package": "System.ComponentModel.Annotations 5.0.0",
+      "signatureType": "repository countersignature",
+      "code": "NU3028",
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8",
+      "logLine": 1377,
+      "reprintLine": 1454
+    }
+  ],
+  "properties": {
+    "RuntimeIdentifier": "osx-arm64",
+    "R5Sample": true,
+    "Configuration": "Release",
+    "SelfContained": false
+  }
+}
