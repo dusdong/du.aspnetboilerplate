@@ -1,6 +1,6 @@
 # R5 适配器维护机回执交接与后续安排
 
-截至 2026-12-06，十入口复审已完成并本地归档。维护机两版原严格还原均因签名验证退出 `1`。离线交接变更 **4/4**，逐版输入、时间戳归因和断网重放已完成，稳定规范已同步，变更已本地归档。离线交接时目标宿主严验专项为 **1/4**。之后指定的 `10.5.4` macOS ARM64 目标严格还原退出 1，专项进度 **2/4**，`10.5.2` 待指定。[原专项任务](../../openspec/changes/verify-r5-adapter-strict-restore/tasks.md) · [离线交接任务](../../openspec/changes/archive/2026-12-06-prepare-r5-adapter-receipt-replay/tasks.md)
+截至 2026-12-06，十入口复审已完成并本地归档。维护机两版原严格还原均因签名验证退出 `1`。离线交接变更 **4/4**，逐版输入、时间戳归因和断网重放已完成，稳定规范已同步，变更已本地归档。离线交接时目标宿主严验专项为 **1/4**。后续两版指定 macOS ARM64 严格还原均退出 1，专项 **4/4** 并本地归档。两版包侧均暂不能判定。[专项归档](../../openspec/changes/archive/2026-12-06-verify-r5-adapter-strict-restore/tasks.md) · [离线交接任务](../../openspec/changes/archive/2026-12-06-prepare-r5-adapter-receipt-replay/tasks.md)
 
 ## 各批候选范围
 
@@ -33,10 +33,10 @@ python3 -I -B eng/replay_r5_adapter_receipts.py
 
 ## 时间戳判断与平台对照
 
-两版维护机原日志各核对 28 条明细和对应重印，区分了包签名证书与时间戳响应证书。维护机日志记录 `ExplicitDistrust` 与 `Deny`，具体链节点和策略仍待证。两份代表包在 Windows ARM64 和 Barn Linux ARM64 上分别以相同归档字节实测验签，两边均退出 `0`。签后归档与两份历史业务轮的缓存匹配，维护机失败轮仍缺这两份归档的独立摘要。[时间戳证据与最小补证](../../validation/automapper/adapter-receipts/timestamp-evidence.md)
+两版维护机原日志各核对 28 条明细和对应重印，区分了包签名证书与时间戳响应证书。维护机日志记录 `ExplicitDistrust` 与 `Deny`，该轮尚未取得具体链节点和策略。两份代表包在 Windows ARM64 和 Barn Linux ARM64 上分别以相同归档字节实测验签，两边均退出 `0`。签后归档与两份历史业务轮的缓存匹配，维护机失败轮仍缺这两份归档的独立摘要。[时间戳证据与最小补证](../../validation/automapper/adapter-receipts/timestamp-evidence.md)
 
 ## 真正需要采用方决定的事项
 
-采用方只需先给出一版的 **适配器版本、目标用途、负责人、脱敏宿主标识或资料路径**。宿主负责人随后补记实际 SDK／运行时与生效信任设置，使用该版冻结输入、独立空缓存及 nuget.org 运行原专项 2.1 或 2.2。成功后再按同轮图、四件维护包、实载与业务判断；失败时提供原始诊断并列明尚缺的归因证据。另一版可独立到件。两版包侧决定在目标证据改变判断前均为“暂不能判定”。[分版验收](r5-adapter-strict-restore.md#如何判定本版回执)
+两版指定目标已收件。宿主、SDK、签名或应用依赖有可验证变化时，按本版冻结输入和独立新空缓存复验。后续处置与实际业务覆盖见分版决定；代表时间戳归因见后续复核。[分版决定](r5-adapter-strict-restore.md#指定目标的分版维护决定) · [时间戳复核](r5-adapter-target-follow-through.md)
 
 实际应用迁移继续按 1/5 接续，五类现场输入齐备后启动源端基线。AUTH-02 按任一侧可信到件推进，跨实例恢复 D 和下游联动沿既有条件。新的维护窗口从 12 月 6 日逐来源位置续查。[条件事项](r5-post-release-review-2026-12-06.md#有触发条件的工作) · [来源检查点](r5-post-release-review-2026-12-06.md#逐来源覆盖与下轮检查点)

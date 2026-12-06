@@ -22,4 +22,4 @@
 
 ## Impact
 
-主仓新增维护证据和验证入口。对象为 `Du.Abp.AutoMapper 10.5.4 / 10.5.2`，分别关联 `Du.Abp 10.5.4 / 10.5.1`。两版仍解析 Collection `11.0.1` 和引擎 `14.0.1`。本变更使用已留证据，目标宿主和包侧维护决定由[原专项](../../verify-r5-adapter-strict-restore/tasks.md)承接。[回执身份](../../../../docs/maintenance/r5-adapter-strict-restore.md#回执身份)
+主仓新增维护证据和验证入口。对象为 `Du.Abp.AutoMapper 10.5.4 / 10.5.2`，分别关联 `Du.Abp 10.5.4 / 10.5.1`。两版仍解析 Collection `11.0.1` 和引擎 `14.0.1`。本变更使用已留证据，目标宿主和包侧维护决定由[原专项](../2026-12-06-verify-r5-adapter-strict-restore/tasks.md)承接。[回执身份](../../../../docs/maintenance/r5-adapter-strict-restore.md#回执身份)

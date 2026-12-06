@@ -194,5 +194,5 @@ $report.mapping | ConvertTo-Json -Depth 5
 | 负责人 | 启动条件和交付结果 |
 | --- | --- |
 | Git 交付负责人 | 上一轮回执回归归档已随 `7ab557108c6cfebba1c1c1b1229ccb8c672fcb00` 推送。该 SHA 仅触发维护工具 Python 回归，CONF-01 49/49、FULL 422/422 均通过。本轮 Windows 参考验收已本地归档，Git 交付待办理。[上轮归档台账](../../openspec/changes/archive/2026-12-06-cover-r5-adapter-receipt-replay/tasks.md) · [GitHub Actions 47617795763](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47617795763) |
-| 采用方和宿主负责人 | 任一版提供版本、用途、负责人及脱敏宿主标识或资料路径，即可从原专项 2.1 或 2.2 开始；参考机试验与现场验收可以同时进行。[按版本收件](r5-adapter-follow-up.md#采用方到件后按版本执行) |
+| 采用方和宿主负责人 | 当时可按版本、用途、负责人及脱敏宿主资料独立启动 2.1 或 2.2。参考机试验与目标验收可并行。[后续复验条件](r5-adapter-follow-up.md#可验证输入变化后按版本执行) |
 | 部署与维护负责人 | 实际应用、两代 Host/Migrator、隔离库、可恢复备份及同租户业务键到齐，启动迁移 1.2。AUTH-02 按单侧可信到件办理。下次维护窗口或实质事件从各来源独立检查点续查；下游发包、跨实例恢复 D 和冻结 ERROR-01 沿既有条件排期。[现场准备](r5-site-runtime-migration.md#实际采用方的准备记录) · [条件事项](r5-post-release-review-2026-12-06.md#有触发条件的工作) · [来源检查点](r5-post-release-review-2026-12-06.md#逐来源覆盖与下轮检查点) |

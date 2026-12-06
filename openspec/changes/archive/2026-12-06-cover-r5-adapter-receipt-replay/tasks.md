@@ -30,4 +30,4 @@
 
 ## 归档
 
-- 2026-12-06，四项任务完成，已将一条需求及其三个场景同步至 `maintenance-baseline`，变更在本地工作树归档。托管验收对应推送末端的实现提交，归档回填和规范同步是在该次托管验收之后完成的本地工作树变更。[稳定规范](../../../specs/maintenance-baseline/spec.md#requirement-维护工具-python-全套持续核对两版适配器离线回执) · [维护安排](../../../../docs/maintenance/r5-adapter-follow-up.md) · [目标宿主严验任务](../../verify-r5-adapter-strict-restore/tasks.md)
+- 2026-12-06，四项任务完成，已将一条需求及其三个场景同步至 `maintenance-baseline`，变更在本地工作树归档。托管验收对应推送末端的实现提交，归档回填和规范同步是在该次托管验收之后完成的本地工作树变更。[稳定规范](../../../specs/maintenance-baseline/spec.md#requirement-维护工具-python-全套持续核对两版适配器离线回执) · [维护安排](../../../../docs/maintenance/r5-adapter-follow-up.md) · [目标宿主严验任务](../2026-12-06-verify-r5-adapter-strict-restore/tasks.md)

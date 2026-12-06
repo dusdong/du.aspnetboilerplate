@@ -14,4 +14,4 @@
 
 ## Workflow follow-up
 
-- 四项已完成。本增量规范于 2026-12-06 同步至[稳定规范](../../../specs/maintenance-release-review/spec.md#requirement-普通克隆可离线核对适配器的维护机失败回执)并本地归档。本批结果交给[适配器目标宿主复验](../../verify-r5-adapter-strict-restore/tasks.md)作历史对照。
+- 四项已完成。本增量规范于 2026-12-06 同步至[稳定规范](../../../specs/maintenance-release-review/spec.md#requirement-普通克隆可离线核对适配器的维护机失败回执)并本地归档。本批结果交给[适配器目标宿主复验](../2026-12-06-verify-r5-adapter-strict-restore/tasks.md)作历史对照。

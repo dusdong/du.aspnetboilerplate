@@ -22,4 +22,4 @@
 
 ## Impact
 
-范围覆盖经典框架的两个公开适配器，分别配套 `Du.Abp 10.5.4` 和 `10.5.1`，共同依赖 `Du.AutoMapper.Collection 11.0.1` 与 `Du.AutoMapper 14.0.1`。已发布的独立引擎 `14.0.2`、固定应用、现场迁移及原复审 Git 交付继续按各自记录跟踪。[逐入口决定](../../../docs/maintenance/r5-public-patch-review.md#十个入口的维护包判定) · [历史还原记录](../../../docs/maintenance/r5-mapper-4604-release-scope.md#两版适配器的严格还原)
+范围覆盖经典框架的两个公开适配器，分别配套 `Du.Abp 10.5.4` 和 `10.5.1`，共同依赖 `Du.AutoMapper.Collection 11.0.1` 与 `Du.AutoMapper 14.0.1`。已发布的独立引擎 `14.0.2`、固定应用、现场迁移及原复审 Git 交付继续按各自记录跟踪。[逐入口决定](../../../../docs/maintenance/r5-public-patch-review.md#十个入口的维护包判定) · [历史还原记录](../../../../docs/maintenance/r5-mapper-4604-release-scope.md#两版适配器的严格还原)

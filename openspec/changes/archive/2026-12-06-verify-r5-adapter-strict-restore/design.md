@@ -2,7 +2,7 @@
 
 ## Context
 
-旧严格还原以 `net10.0` 消费者、SDK `10.0.404` 及 nuget.org 为输入。两个独立还原各报告 14 条 `NU3028` 和 14 条 `NU3037`，涉及相同的 11 个第三方包版本。两份 30 包图来自另外的业务运行。两版旧业务消费者的探针和模块源码均可从公开仓逐字节重建。历史版严格还原轮只留还原项目与配置，业务源码取同版另一次运行的原件比对。[历史日志与签后摘要](../../../docs/maintenance/r5-mapper-4604-release-scope.md#两版适配器的严格还原) · [探针](../../../validation/automapper-minimal/Program.cs) · [模块](../../../validation/automapper/ProbeModule.cs)
+旧严格还原以 `net10.0` 消费者、SDK `10.0.404` 及 nuget.org 为输入。两个独立还原各报告 14 条 `NU3028` 和 14 条 `NU3037`，涉及相同的 11 个第三方包版本。两份 30 包图来自另外的业务运行。两版旧业务消费者的探针和模块源码均可从公开仓逐字节重建。历史版严格还原轮只留还原项目与配置，业务源码取同版另一次运行的原件比对。[历史日志与签后摘要](../../../../docs/maintenance/r5-mapper-4604-release-scope.md#两版适配器的严格还原) · [探针](../../../../validation/automapper-minimal/Program.cs) · [模块](../../../../validation/automapper/ProbeModule.cs)
 
 ## Goals / Non-Goals
 

@@ -7,7 +7,7 @@
 ## What Changes
 
 - 在同一 Windows 参考机上分别运行当前版和历史版的公开单根包消费者。记录每版严格冷还原的实际结果，以及随后完成的构建、程序集加载与业务验证。
-- 交付可从普通主仓克隆复跑的 Windows 操作说明及分版结果。参考机和采用方目标宿主分别登记。[现场专项](../../verify-r5-adapter-strict-restore/tasks.md)
+- 交付可从普通主仓克隆复跑的 Windows 操作说明及分版结果。参考机和采用方目标宿主分别登记。[现场专项](../2026-12-06-verify-r5-adapter-strict-restore/tasks.md)
 
 ## Capabilities
 

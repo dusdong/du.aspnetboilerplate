@@ -1,10 +1,10 @@
 # R5 两版经典 ABP 适配器的严格还原复验
 
-12 月 6 日发行后复审的十个入口中，八个无需补丁，两版适配器暂不能判定。原复审以 6/6 本地归档。本专项进度 **2/4**。当前版已取得指定 macOS ARM64 目标的严格还原失败回执，单根消费者与常规 Host 均退出 `1`，包侧仍为**暂不能判定**。历史版 `10.5.2` 的目标宿主待指定。[十个入口的原决定](r5-public-patch-review.md#十个入口的维护包判定) · [专项任务](../../openspec/changes/verify-r5-adapter-strict-restore/tasks.md)
+12 月 6 日发行后复审的十个入口中，八个无需补丁，两版适配器暂不能判定。原复审以 6/6 本地归档。本专项 **4/4**，按失败路径完成取证与分版复核，已同步稳定规范并本地归档。两版各自的单根消费者和指定 macOS ARM64 样例入口均在严格还原退出 `1`，两版包侧均为**暂不能判定**。[十个入口的原决定](r5-public-patch-review.md#十个入口的维护包判定) · [专项任务](../../openspec/changes/archive/2026-12-06-verify-r5-adapter-strict-restore/tasks.md)
 
 ## 固定输入与可并行的范围
 
-同字节对照已在 macOS 把拒绝定位到中间证书，具体阻止规则的来源仍待核实。Windows 11 ARM64 参考机已完成两版整套严格消费，均通过冷还原、四包逐件验签、Release 构建及最小映射。当前版的指定目标结果见下文，历史版仍待采用方明确宿主。[macOS 节点证据](r5-adapter-follow-up.md#b--macos-同字节验签结果) · [Windows 参考机分版实测](r5-adapter-windows-reference.md#参考机分版结果)
+macOS 代表件对照已将 G2、G3 拒绝定位到同一中间证书，本机 Apple Valid 规则有只读查询和公开源码对照。Windows 11 ARM64 参考机已完成两版整套严格消费，均通过冷还原、四包逐件验签、Release 构建及最小映射。两个指定样例的结果见下文。[当前版代表件与规则](r5-adapter-target-follow-through.md)[macOS 节点证据](r5-adapter-follow-up.md#b--macos-同字节验签结果) · [Windows 参考机分版实测](r5-adapter-windows-reference.md#参考机分版结果)
 
 Barn Ubuntu ARM64 同样通过两版完整参考验收。各版均有 Linux 实际信任来源、同版 Windows 的包图和资产对照，以及可从普通克隆复跑的命令。[Linux 参考机分版结果](r5-adapter-linux-reference.md#linux-分版结果)
 
@@ -28,13 +28,41 @@ Barn Ubuntu ARM64 同样通过两版完整参考验收。各版均有 Linux 实�
 | 单根消费者，08:57:10.206896–08:57:34.534712 | 退出 `1`。11 个第三方包版本，共 14 条 `NU3028`、14 条 `NU3037`。按包、版本、签名类型、诊断和证书指纹与旧严格轮比较，28 项全部匹配。 | 34 件包请求全部 HTTP OK，缓存仅留 1 件。失败残图仅留 `Castle.LoggingFacility 6.0.0`。 |
 | 常规 `SimpleTaskSystem.Web.Host`，08:57:10.468504–08:57:45.785807 | 退出 `1`。五项目共报 128 条 `NU3028`、128 条 `NU3037`，跨项目去重后各 47 条，涉及 32 个第三方包版本。包含单根的 28 项诊断，另有 66 项。 | 155 件包请求全部 HTTP OK，缓存留 6 件。五个项目的 NuGet 缓存元数据均为 `success=false`。Host 的 `net10.0` 和 `net10.0/osx-arm64` 各只残留 2 件包，其余四个项目各目标残留 3 件。 |
 
-两条路径均请求 `Du.Abp.AutoMapper 10.5.4`、`Du.Abp 10.5.4`、`Du.AutoMapper.Collection 11.0.1`、`Du.AutoMapper 14.0.1`，这四件均获 HTTP OK，结束时均未留下缓存归档，也未进入失败残图。两轮因此没有同轮四包逐件验签、Release 构建或四 DLL 实载。常规 Host、隔离数据库和 `GetTasks` 业务验收均未启动。观察版有独立回执；常规 Host 的结论来自本轮。[观察版专项](r5-sample-observed-host.md)
+两条路径均请求 `Du.Abp.AutoMapper 10.5.4`、`Du.Abp 10.5.4`、`Du.AutoMapper.Collection 11.0.1`、`Du.AutoMapper 14.0.1`，这四件均获 HTTP OK，结束时均未留下缓存归档，也未进入失败残图。常规 Host 求解时还请求 `Du.Abp 10.5.1`，该请求的 HTTP OK 同样只证明下载，失败残图中没有该内核。两轮因此没有同轮四包逐件验签、Release 构建或四 DLL 实载。常规 Host、隔离数据库和 `GetTasks` 业务验收均未启动。观察版有独立回执；常规 Host 的结论来自本轮。[观察版专项](r5-sample-observed-host.md)
 
 `NU3028` 均报时间戳链 `ExplicitDistrust`（`Deny`），对应签名报 `NU3037`。单根使用 `Symantec SHA256 TimeStamping Signer - G3`，指纹见下文；常规 Host 另有四种包与签名组合涉及 `Symantec SHA256 TimeStamping Signer - G2`，SHA-256 为 `cf7ac17ad047ecd5fdc36822031b12d4ef078b6f2b4c5e6ba41f8ff2cf4bad67`。失败残图里的包和下载时涉及的全部包均可在原件核对。[NU3028](https://learn.microsoft.com/en-us/nuget/reference/errors-and-warnings/nu3028) · [NU3037](https://learn.microsoft.com/en-us/nuget/reference/errors-and-warnings/nu3037)
 
-**维护决定仍为暂不能判定。** 建议由 SimpleTaskSystem 样例维护者承接，个人待认领。最小补证是在指定宿主与正常 TLS、在线吊销和信任下，核对实发包字节与 G3、G2 对应的链级拒绝归属，明确可采取的 SDK、宿主或签名上游处置，再以新工作目录和独立空缓存复跑。常规 Host 成功后，使用同轮图验证签后包、Release 实载及隔离库 `GetTasks` 映射。现有诊断尚未归因到必须修改的维护包依赖边。引擎 `14.0.2` 的 #4604 修复仍属于独立消费图。
+按 2.1 失败路径收件。代表件链诊断与范围见[当前版时间戳复核](r5-adapter-target-follow-through.md)。包侧决定和复跑入口见下文。
 
 原件保存在维护机 Git 目录 `r5-sample-observed-host-20261206/adapter-target`。两条路径各有固定输入、宿主与信任信息、空目录、原生命令和退出码、原始日志、逐项目及去重后的逐包诊断、完整失败残图、下载和缓存清单。单根、常规 Host 的原始日志 SHA-256 分别为 `85bea8c5c78ebbe5d843757374f44908dfc66d96b4bfa605908aba885cd89e01`、`ceb0f2214a45a694eeba432f30842063febb5b5fa0f2cb06341f29f1db7d8cce`。
+
+## 2026-12-06 历史版指定目标回执
+
+指定目标为 `macos-arm64-interceptiondemo-r5-history`，在 macOS 27.2.1（26B131）、ARM64、SDK `10.0.404`（`2ab2854867`）和 .NET／ASP.NET Core `10.0.15` 上验证公开历史闭包与默认计时拦截器。Samples 维护者承接，个人待认领。单根固定 `Du.Abp.AutoMapper [10.5.2]` 和 `net10.0`。真实 `InterceptionProbe.csproj` 由 Samples 独立克隆 `3cf1c6be8ae88ec2afa657d8d629b0aede7f1a7f` 的 Git 归档启动，以 `R5Sample=true`、`Configuration=Release`、`SelfContained=false`、`osx-arm64` 经 Application 引入 Core。Core 声明 `Du.Abp.AutoMapper [10.5.2]`、`Du.Abp.ZeroCore.EntityFrameworkCore [10.5.1]` 和 `Castle.Windsor.MsDependencyInjection 4.1.0`。主仓当前 Samples gitlink 为 `ca9eb2e994be69e8c059b85204e5412cf28227be`。[历史样例固定源码](https://github.com/dusdong/aspnetboilerplate-samples/tree/3cf1c6be8ae88ec2afa657d8d629b0aede7f1a7f/InterceptionDemo/aspnet-core)
+
+两轮各从六个互不共享的空目录出发，启用自动验签和在线吊销、使用同 SDK 的两束证书、默认信任与 TLS、唯一官方源 nuget.org。默认直连预检因 HTTP 302 截停，正式进程通过专用环回 TCP 透传保留原域和正常 TLS。四个官方端点预检均为 HTTP 200、零重定向，透传进程已回收。
+
+| 原生入口与 UTC | 严格还原及逐包诊断 | 下载、缓存与失败残图 |
+| --- | --- | --- |
+| 单根 `Consumer.csproj`，10:07:55.082003–10:08:05.394364 | 退出 1。11 个第三方包版本，每码 14 条。 | 34 件 HTTP OK，缓存 1 件。唯一 `net10.0` 残图仅有 `Newtonsoft.Json 13.0.4`。 |
+| 真实 `InterceptionProbe.csproj`，10:07:55.367820–10:08:11.060144 | 退出 1。Probe、Application、Core 各每码 14 条，原始每码 42 条，去重后每码 14 条，仍为相同的 11 个包版本。 | 54 件 HTTP OK，包含单根 34 件及新增 20 件。缓存 5 件，三个项目的 `net10.0` 与 `net10.0/osx-arm64` 残图均为同样 4 件。 |
+
+样例残图四件为 `JetBrains.Annotations 2026.2.0`、`Microsoft.EntityFrameworkCore 10.0.15`、`Newtonsoft.Json 13.0.4` 和 `TimeZoneConverter 7.2.0`。另外留在缓存的 `Castle.Core 5.1.1` 未进入任何残图。两轮所有 `project.nuget.cache` 皆为 `success=false`。四件预期维护包（适配器 `10.5.2`、内核 `10.5.1`、Collection `11.0.1`、引擎 `14.0.1`）均 HTTP OK，均无缓存留存或残图选入。
+
+两份原始日志按包版本、角色、诊断与相应证书指纹和同版维护机原回执核对，均匹配全部 28 项。14 条 `NU3028` 都是 G3 时间戳链 `ExplicitDistrust`，14 条 `NU3037` 都是对应签名有效期届满。历史版两轮的报错包和签名角色见下文维护机对照表。本轮单根残图留的是 `Newtonsoft.Json`，历史版维护机对照残图则留 `Microsoft.Extensions.DependencyInjection.Abstractions 10.0.15`。3.1 复核同时确认两轮都没有成功图、四个维护包逐件验签、Release 构建、DLL 实载、单根映射和样例十例运行。此前十例 PASS 证据仍按历史输入和当时运行条件使用。[样例十例的历史回执](../validation/samples.md#探针计数与退出状态复核)
+
+两轮按 2.2 失败路径收件。单根和样例原始日志的 SHA-256 分别为 `d86558f291d74c04645d191ad08d0c3e8681b21f2234a88ba09b215773b6b647`、`87790d27cfa68853e0d38a8b83e60dd5e9a2616151779e9efa7125cca7be7489`。宿主输入、原生命令、空缓存、残图、交接及原件清单位于维护机 Git 目录 `r5-adapter-chain-followthrough-20261206/history/target`。该目录 `SHA256SUMS` 的 SHA-256 为 `d48aa544eb399927dff966249b199a66f896c09468a587303ac8c4a1bd4d3e77`。
+
+## 指定目标的分版维护决定
+
+| 版本与配套内核 | 任务收件、严格结果和业务范围 | 包侧决定及承接 |
+| --- | --- | --- |
+| `10.5.4`／`10.5.4` | 2.1 已收件。单根与常规 SimpleTaskSystem.Web.Host 均在签名阶段退出 1。未到同轮四包验签、构建、实载、映射及常规 Host 隔离库 `GetTasks`。观察版 Host 的成功实载和业务有独立条件。 | **暂不能判定**。SimpleTaskSystem 样例维护者承接，个人待认领。宿主和 SDK 验签维护者可从同宿主 G2／G3 规则与实物复核。处置可验证后，分别复跑单根和常规 Host，再验同轮四包、Release、DLL 和隔离库业务。 |
+| `10.5.2`／`10.5.1` | 2.2 已收件。单根与真实 InterceptionProbe 均在签名阶段退出 1。未到同轮四包验签、构建、实载、单根映射及样例拦截十例。 | **暂不能判定**。Samples 维护者承接，个人待认领。宿主和 SDK 验签维护者用本版 G3 失败回执核对处置。处置可验证后，以本版原样例和单根各用新空缓存复跑，再验同轮四包、Release、DLL、单根映射和十个场景标识。 |
+
+同一严格条件下，复跑需要已核实的宿主或 SDK 更新、新签名链实物，或有明确依赖边和业务依据的新闭包。目前代表件支持定位中间证书和本机规则，两版均缺证据定位到必须修改的维护包依赖边。若只收到现有失败条件的重复回执，维持暂不能判定。两版仍精确使用引擎 `14.0.1`，#4604 的 `14.0.2` 修复属于独立引擎消费组合。实际采用方迁移仍为 **1/5**。[时间戳复核与条件](r5-adapter-target-follow-through.md#apple-valid-规则与复跑条件) · [迁移验收](r5-site-runtime-migration.md)
+
+3.1 已逐版核对两个目标入口及两个单根输入，对失败残图与最终图的边界复核通过。两版各自的错用内核、错用宿主和引用历史非严格业务结果，均在离线判据中被拒绝。目标宿主的原生失败回执亦不能进入通过分支。参考机严格通过继续按各自宿主使用。[离线判据](#回执身份) · [稳定规范](../../openspec/specs/maintenance-release-review/spec.md#requirement-适配器严格还原的待判定项可按版本和宿主独立收口)
 
 ## 2026-12-06 维护机对照及分版决定
 
@@ -60,7 +88,7 @@ Barn Ubuntu ARM64 同样通过两版完整参考验收。各版均有 Linux 实�
 | `System.ComponentModel.Annotations 5.0.0` | 作者主签名、仓库副署 | 选 `5.0.0` |
 | `System.Diagnostics.EventLog 6.0.0` | 作者主签名、仓库副署 | 选 `9.0.18` |
 
-本轮三项低版本仅在下载和验签尝试中出现。旧图可将 `Castle.Core 4.4.0/5.1.0` 的约束分别追至 AsyncInterceptor 和 Windsor，将 `System.Diagnostics.EventLog 6.0.0` 追至 `Castle.Core 5.2.1`。目前可定位时间戳证书和诊断，触发 `Deny` 的具体信任链节点或策略，以及是否必须修改维护包的依赖边，仍待取证。
+本轮三项低版本仅在下载和验签尝试中出现。旧图可将 `Castle.Core 4.4.0/5.1.0` 的约束分别追至 AsyncInterceptor 和 Windsor，将 `System.Diagnostics.EventLog 6.0.0` 追至 `Castle.Core 5.2.1`。该轮已定位时间戳证书和诊断，具体节点和策略当时待取证。后续代表包已单独定位链节点及本机规则。[后续链诊断](r5-adapter-target-follow-through.md)
 
 每版最小补证为目标用途和负责人、脱敏宿主标识、OS／架构及实际 SDK／运行时、有效签名和时间戳信任来源、正常吊销与告警设置，以及独立空缓存访问 nuget.org 的回执。若宿主负责人需要隔离平台差异，可另用支持签名验证的 Windows 或 Linux SDK，在保持包字节相同的情况下对照。已定目标仍失败时，先由宿主负责人复核链和 SDK 差异，再将可定位的受影响签名与版本交对应的包或签名维护者。能定位适配器或内核必须调整的精确依赖边时，再由框架维护者提出本版补丁范围。
 
@@ -73,7 +101,7 @@ Barn Ubuntu ARM64 同样通过两版完整参考验收。各版均有 Linux 实�
 | `10.5.4/maintenance-host-01` | `bbebd1f8797b7ef913d7af69f18de5104fafda41760a5ac7e2f43de8bcc5031e` | `c61b40cf8e35486bb7be4b051223d2a02332df48ae3455a1a28c0139593fb63b` | `c98b654f5f2284a90d501b609796a978a5c0f167ea5c32135bb001db0f6a3f14` |
 | `10.5.2/maintenance-20261206T030431Z` | `6991184fd22af7fb59dd48ed269750c2a2a0aee9676bf6206ae3fbd4f1bf5aa0` | `b032fbfa2bc0bcb91a5861d190bf841ab5effaeb036a732a9a6f54e6ce8f6c71` | `896e298446b441024e180157836ff26e08558fff042506da9d8a078ea886a13f` |
 
-离线复核对两版分别注入错内核和错宿主，并以实际历史业务回执的签名开关检验旧结果能否充当严格通过。以上三类每版均被拒绝，真实维护机失败回执也均不能进入通过分支。模拟项仅用于检验回执绑定。当前版指定目标回执已满足 2.1 的失败取证条件，双侧复核 3.1 等待历史版 2.2 回执。
+离线复核对两版分别注入错内核和错宿主，并以实际历史业务回执的签名开关检验旧结果能否充当严格通过。以上三类每版均被拒绝，真实维护机失败回执也均不能进入通过分支。模拟项仅用于检验回执绑定。这是维护机回执的离线对照。两版指定目标随后分别从其原始日志和失败残图独立复核。
 
 ## 从普通克隆准备本版消费者
 

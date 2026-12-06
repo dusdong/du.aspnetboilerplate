@@ -2,6 +2,8 @@
 
 本轮审查已完成 **6/6**，稳定规范已同步，任务已本地归档。独立引擎 `Du.AutoMapper 14.0.2` 的 #4604 修复与旧闭包回退已按公开说明复跑。完整框架继续以 `v10.5.4` 为公开基线。十个入口中八个按已验配置无需补丁，两版适配器的严格还原仍有缺口。12 月 6 日建案时进度为 **0/6**。[本轮逐入口决定](r5-public-patch-review.md#2026-12-06-独立引擎发行后首轮决定) · [维护总计划](du-abp-maintenance-plan.md#发行后的首轮维护窗口) · [已交付发行](r5-public-release.md#归档交付与同提交-ci) · [本轮归档任务](../../openspec/changes/archive/2026-12-06-review-r5-standalone-mapper-public-baseline/tasks.md)
 
+后续两版适配器的指定 macOS ARM64 严格还原都已按失败路径收件，专项 4/4 本地归档。包侧仍各为暂不能判定。[分版决定](r5-adapter-strict-restore.md#指定目标的分版维护决定)
+
 ## 消费者和证据起点
 
 | 核对对象 | 可沿用的事实 | 本轮要回答的问题 |

@@ -20,4 +20,4 @@
 
 ## Workflow follow-up
 
-- 两版实际取证并完成复核后同步增量、归档。Windows 参考验收已随主仓 `b44dd6a7` 独立交付。采用方任一版本的目标资料到齐即可启动[原专项](../../verify-r5-adapter-strict-restore/tasks.md)。
+- 两版实际取证并完成复核后同步增量、归档。Windows 参考验收已随主仓 `b44dd6a7` 独立交付。采用方任一版本的目标资料到齐即可启动[原专项](../2026-12-06-verify-r5-adapter-strict-restore/tasks.md)。

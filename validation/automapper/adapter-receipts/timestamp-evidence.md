@@ -1,6 +1,6 @@
 # R5 适配器回执的时间戳证据
 
-2026-12-06，macOS ARM64 维护机的两版还原均退出 1。每版有 11 个第三方包版本、14 种包与签名类型组合。每个组合各报一条时间戳链警告 NU3028 和一条签名有效期错误 NU3037。两个代表包在同一天的 UTM Windows ARM64 和 Barn Linux ARM64 上使用相同归档及 SDK 10.0.404 独立验签，结果见下文。两次完整目标宿主严格还原仍待各版本采用方指定，原专项维持 **1/4**。[回执身份](../../../docs/maintenance/r5-adapter-strict-restore.md#回执身份) · [原专项任务](../../../openspec/changes/verify-r5-adapter-strict-restore/tasks.md)
+2026-12-06，macOS ARM64 维护机的两版还原均退出 1。每版有 11 个第三方包版本、14 种包与签名类型组合。每个组合各报一条时间戳链警告 NU3028 和一条签名有效期错误 NU3037。两个代表包在同一天的 UTM Windows ARM64 和 Barn Linux ARM64 上使用相同归档及 SDK 10.0.404 独立验签，结果见下文。当时两次完整目标宿主严格还原待指定，原专项为 **1/4**。[回执身份](../../../docs/maintenance/r5-adapter-strict-restore.md#回执身份) · [原专项任务](../../../openspec/changes/archive/2026-12-06-verify-r5-adapter-strict-restore/tasks.md)
 
 ## 维护机原日志
 
@@ -69,6 +69,6 @@
 
 - 若要定位原维护机的 `Deny`，需要该轮同一签名的只读链策略诊断。提交验证器实际构建的链、每个链节点的 SHA-256 和状态、报拒绝的节点及生效策略的名称或 OID 与来源，同时保留签名时间、验证时间、SDK commit、bundle 摘要和正常吊销设置。若宿主无法导出拒绝对应的节点或策略，保留已观察到的链状态和缺项。
 - 若要求与 12 月 6 日失败轮作签后归档逐字节等同性判断，需要当轮代表包的原始签后归档或当轮计算的归档 SHA-256。现有历史缓存、公开源和内容哈希能够作为已记录的对照输入。
-- 各采用方确认版本和目标宿主后，按原专项执行同版严格冷还原，留存同轮完整依赖图、包与 DLL 身份、构建、实载和业务探针。两版包侧判断仍为暂不能判定。[原专项任务](../../../openspec/changes/verify-r5-adapter-strict-restore/tasks.md)
+- 当时安排在指定版本与目标宿主后执行同版严格冷还原，再按结果留存各阶段证据。两版包侧判断为暂不能判定。[后续分版回执](../../../openspec/changes/archive/2026-12-06-verify-r5-adapter-strict-restore/tasks.md)
 
 普通克隆可核查[回执索引](index.json)与[10.5.4 脱敏诊断](diagnostics-10.5.4.sanitized.json)、[10.5.2 脱敏诊断](diagnostics-10.5.2.sanitized.json)。本机复核的逐项原行号、两客体原始输出与退场读回登记在 Git 目录下 `r5-adapter-replay-20261206/B/handoff.md`。
