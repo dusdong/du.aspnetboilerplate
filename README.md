@@ -35,7 +35,7 @@ git submodule update --init --recursive
 
 ## 当前阶段
 
-12 月 6 日发行后复审已补齐离线回执的本地 Python 回归，四个新增用例通过。macOS 对两个代表包的同字节验签均退出 1。三批冻结成果待授权交付，两版经典 ABP 映射适配器待采用方逐版指定目标宿主。[实测结果与到件条件](docs/maintenance/r5-adapter-follow-up.md)
+12 月 6 日的四批维护成果已一次推送至 `main`。适配器离线回执的四个新增 Python 用例在本地及托管 CI 均通过，回归变更已在本地归档。macOS 对两个代表包的同字节验签均退出 1，两版经典 ABP 映射适配器仍待采用方逐版指定目标宿主。[实测结果与到件条件](docs/maintenance/r5-adapter-follow-up.md)
 
 Webhook `v10.5.4` 的公开发行 22/22 项及 Samples 采用 10/10 项已归档。InterceptionDemo 和 MultipleDbContextEfCoreDemo 的验收取自已接入主仓的 Samples `84181428`。[发行和运行实测](docs/maintenance/r5-public-release.md#webhook-1054-公开发行与运行验收) · [订阅运行验收](docs/maintenance/r5-public-install.md#订阅运行验收) · [Samples 交付与复跑](docs/validation/samples.md#r5-webhook-1054-样例采用) · [发行归档](openspec/changes/archive/2026-12-03-publish-r5-webhook-outbound-release/tasks.md) · [样例归档](openspec/changes/archive/2026-12-03-adopt-r5-webhook-packages-in-samples/tasks.md)
 

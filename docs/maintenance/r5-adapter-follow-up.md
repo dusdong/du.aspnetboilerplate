@@ -6,12 +6,14 @@
 
 | 工作与负责人 | 当前状态 | 后续条件与凭据 |
 | --- | --- | --- |
-| A · 维护工具工程师，接入 Python 全套 | 本地定向 4/4、CONF-01 49/49、全套 422/422，均退出 0。缺件、改件和换版各被正式命令拒绝。 | 含实现的提交获准进入 `main` 后，收对应检出 SHA 和托管作业回执。[回归任务与实测记录](../../openspec/changes/cover-r5-adapter-receipt-replay/tasks.md) |
+| A · 维护工具工程师，接入 Python 全套 | 本地定向 4/4。GitHub Actions 在推送末端实际执行四个新增用例，均通过。两处的 CONF-01 均为 49/49、FULL 均为 422/422，退出 0。 | 回归变更 4/4，稳定规范已同步，验收回填和归档留在本地工作树。[归档与本地、托管实测](../../openspec/changes/archive/2026-12-06-cover-r5-adapter-receipt-replay/tasks.md) |
 | B · macOS 宿主负责人，补同字节对照 | 两个代表包的 macOS 验签均退出 1。独立链诊断定位到 `Symantec SHA256 TimeStamping CA` 中间证书。 | 下文列出逐包退出码、链状态、已确定的策略和待补来源。[同字节对照输入](../../validation/automapper/adapter-receipts/timestamp-evidence.md#utm-windows-和-barn-linux-的同字节对照) |
-| C · 交付负责人，交付三批已冻结成果 | 三批候选已冻结，等待 Git 交付授权。 | 从 `main@f2b01620` 按授权范围分别交付，回读各次提交的路径和 blob。推送后核对目标分支 SHA 和实际触发的 CI。[交付依据](r5-adapter-receipt-handoff.md#各批候选范围) |
+| C · 交付负责人，交付四批成果 | 四批独立提交经一次快进推送交付 GitHub `main`，末端为 `03b934b9876041d6ba1632913461c5f93fce4fd3`。 | 已回读远端末端及实际触发的三个作业，均成功。[GitHub 提交比较](https://github.com/dusdong/du.aspnetboilerplate/compare/f2b016207aa3fe8238bbdae72909de39fce4e919...03b934b9876041d6ba1632913461c5f93fce4fd3) |
 | D · 采用方与宿主负责人，逐版执行目标严验 | 两版均待采用方指定目标宿主，原专项 1/4。 | 任一版到齐适配器版本、用途、负责人和脱敏宿主标识或资料路径后，即可独立启动该版。[分版执行条件](#采用方到件后按版本执行) |
 
-C 的顺序为十入口复审 **17 项**、适配器专项 **8 项**、离线交接 **16 项**，共 **40 个不同路径**。第一批的稳定规范取 `A/archive-files` 快照，第二批按 `planning[].currentSha256` 核对。第三批以第一批稳定规范为前像应用 `archive/delivery.patch`，逐文件核对 `delivery-manifest.json`。如中途停下，先从已创建的提交树确认完成到哪一批，再接下一批。A 的测试与本页属于后续交付。
+交付顺序为十入口复审（`6abd7d0`，17 路径）、适配器专项（`73c860a`，8 路径）、离线交接（`3b1feec`，16 路径）和维护工具回归（`03b934b`，8 路径），共 48 个不同路径。前三批按原冻结资料逐路径核对，第四批包含新增回归测试和本页的实施记录。[前三批候选和核对依据](r5-adapter-receipt-handoff.md#各批候选范围)
+
+2026-12-06 05:37:55 UTC，GitHub `main` 回读为上述末端，和本地分支无提交差异。三个作业均以该 SHA 为验收输入。[维护工具 Python 回归](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47613766448/job/145969130357) · [R0 基线复验](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47613766449/job/145969130306) · [R5 匿名回归](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47613766410/job/145969130281)
 
 ## B · macOS 同字节验签结果
 
