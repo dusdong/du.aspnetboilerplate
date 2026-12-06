@@ -6,7 +6,7 @@
 
 | 任务 | 入口 |
 | --- | --- |
-| 查阅 R5 最新维护决定、六入口范围和下轮检查点 | [签后映射事件](maintenance/r5-public-patch-review.md#2026-12-05-签后映射事件复审) · [逐来源检查点](maintenance/r5-public-patch-review.md#签后映射事件各来源的下轮检查点) · [早间窗口归档证据](maintenance/r5-maintenance-window-2026-12-05.md) |
+| 查阅 R5 最新维护决定、各入口范围和下轮检查点 | [十个入口补丁决定（6/6 已本地归档）](maintenance/r5-public-patch-review.md#2026-12-06-独立引擎发行后首轮决定) · [逐来源检查点](maintenance/r5-post-release-review-2026-12-06.md#逐来源覆盖与下轮检查点) · [12 月 5 日签后映射事件](maintenance/r5-public-patch-review.md#2026-12-05-签后映射事件复审) · [早间窗口归档证据](maintenance/r5-maintenance-window-2026-12-05.md) |
 | 准备存量 R5 应用的 .NET 9 现场迁移或选择下一批维护工作 | [双入口现场记录](maintenance/r5-site-runtime-migration.md) · [批次安排与启动条件](maintenance/du-abp-maintenance-plan.md#可批量下达的-r5-工作) |
 | 查看 AutoMapper #4604 候选验收、下游验签及发行选择 | [候选与回退验收](maintenance/r5-mapper-4604-patch-plan.md) · [发行范围评估](maintenance/r5-mapper-4604-release-scope.md) |
 | 查看独立引擎 `14.0.2` 的安装、回退和公开验收 | [发行说明](maintenance/r5-mapper-4604-release-notes.md) · [校验附件](maintenance/r5-mapper-4604-release-checksums.json) · [公开 Release 回执](maintenance/r5-mapper-4604-public-handoff.md#公开-release-回执) · [冻结实物与离线复验](maintenance/r5-mapper-4604-standalone-release-plan.md#稳定包待发清单与复验) |

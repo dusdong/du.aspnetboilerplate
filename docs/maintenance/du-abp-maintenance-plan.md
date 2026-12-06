@@ -359,19 +359,14 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 | AutoMapper #4604 签后验证 | 原实测 4/4，两次独立冷还原复现同一配置异常，两例均无目标值。复审追加的退出码与回执判定、上级构建属性隔离、普通克隆复验均已完成。离线比较的轮次归属与回归已通过，9/9 已本地归档。[事件决定](r5-public-patch-review.md#2026-12-05-签后映射事件复审) · [实包结论与独立评估范围](r5-public-patch-review.md#automapper-4604-签后实包复核) · [公开复跑归档](../../openspec/changes/archive/2026-12-05-verify-r5-mapper-nullable-runtime-mapping/tasks.md) |
 | AutoMapper #4604 修复候选 | 独立引擎 `14.0.2-local.1` 已通过冷还原及回退。公开 Collection 和两版适配器仍精确依赖 `14.0.1`。稳定双包和两仓 Git 已分别交付给发行任务，签后复验结果见独立引擎发行记录。[补丁与验收计划](r5-mapper-4604-patch-plan.md) · [候选归档任务](../../openspec/changes/archive/2026-12-05-fix-r5-mapper-nullable-runtime-mapping/tasks.md) |
 | AutoMapper #4604 发行范围评估 | 4/4 已完成并本地归档，评估需求已同步稳定规范。四个消费入口和两版适配器的严格还原原件已核对，维护者已选首批仅发直接引擎 `14.0.2`。联动范围按实际采用入口和精确反向依赖决定，签后消费按所选范围验收。[发行范围与交付顺序](r5-mapper-4604-release-scope.md#供维护者选择的发行路径) · [评估归档](../../openspec/changes/archive/2026-12-05-assess-r5-mapper-patch-release-scope/tasks.md) |
-| AutoMapper #4604 独立引擎公开发行 | 正式发行 **8/8**。主仓 `dbde3ccc` 记录引擎 `c83883c9`。nuget.org 签后主包、官方 PDB、公开三段消费及回退均已核对。已匿名读回附注标签、Release 正文及两件冻结归档和校验附件。稳定规范已同步，发行任务已本地归档，归档批次等待 Git 交付。[公开 Release](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.5.5) · [公开发行回执](r5-mapper-4604-public-handoff.md#公开-release-回执) · [公开发行任务](../../openspec/changes/archive/2026-12-06-publish-r5-standalone-mapper-release/tasks.md) |
+| AutoMapper #4604 独立引擎公开发行 | 正式发行 **8/8**。主仓 `dbde3ccc` 记录引擎 `c83883c9`。nuget.org 签后主包、官方 PDB、公开三段消费及回退均已核对。已匿名读回附注标签、Release 正文及两件冻结归档和校验附件。稳定规范已同步，发行任务已本地归档，归档已随主仓 `f2b01620` 交付。[归档交付与 CI](r5-public-release.md#归档交付与同提交-ci) · [公开 Release](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.5.5) · [公开发行回执](r5-mapper-4604-public-handoff.md#公开-release-回执) · [公开发行任务](../../openspec/changes/archive/2026-12-06-publish-r5-standalone-mapper-release/tasks.md) |
 | 协调提交 CI 与历史补测 | 首轮两项通过，R0 的 `Abp.Tests` 唯一失败是缓存计数预期 2、实测 3。原作业复跑 1,313 项通过、0 失败、2 项历史未执行。同提交复跑通过，首轮原因未定。Webhook 正式冻结件的 66 个成员核验通过，历史八项在协调提交断网复跑 8/8。[R0 两轮证据](r0-coordinator-ci-2026-12-05.md) · [R0 复核任务](../../openspec/changes/archive/2026-12-05-review-r0-coordinator-ci-rerun/tasks.md) |
 | 独立引擎发行材料与归档 | R0 已本地归档，独立 NuGet 策略已回读为 `Active`，仅允许本批工作流推送 `Du.AutoMapper` 新版本。公开说明和校验附件底稿的材料准备 **4/4** 已同步规范并本地归档。[分批安排与验收条件](r5-mapper-4604-publication-readiness.md) · [材料准备任务](../../openspec/changes/archive/2026-12-06-prepare-r5-mapper-release-evidence/tasks.md) |
 | 当前 Samples 的审计观察器 Host | 需要将支持范围扩至 `ca9eb2e9` 的观察器配置时，补齐 `R5Sample=true`、`ObserveTaskAudit=true` 的 Host 构建、实载及审计读回。原六入口决定继续按历史输入引用。[构建选项与缺项](r5-maintenance-window-2026-12-05.md#包公告与运行环境) |
 
-**下一个维护窗口。** 签后 #4604 实包事件已按下表完成接续审查。上游、包公告、Microsoft 服务和外部反馈与适用基线相比无相关变化。下一窗口或新事件从 [本轮逐来源检查点](r5-public-patch-review.md#签后映射事件各来源的下轮检查点) 起查，CVE-2026-56158 保留独立参考。前三包分别出具来源回执，汇总者登记新批次决定。
+##### 发行后的首轮维护窗口
 
-| 工作包 | 验收输出 |
-| --- | --- |
-| 上游源码与发行 | 三仓六分支的起止 SHA、发行实质差异、标签对象与解引用提交、仓库公告，附 UTC、分页末端和待核实事项。 |
-| 包与运行环境 | 按完整 NuGet 索引及所列各页重算新增、修订、消失，核对 GitHub 新增、修订及撤回。按六入口实际身份、上游原名、运行时和工具判断。Microsoft 产品范围仍缺时保留单项最后完整位置。 |
-| 消费者反馈 | 主仓全部状态 Issues 与整仓 Issue 评论分别续查到末页。分别登记 UTC、数量、旧议题上的新评论和可行动反馈；各留自己的下轮起点。 |
-| 合并决定 | 待三组提供结果或明确缺口，逐入口给出需补丁、无需补丁或暂不能判定。复算一项来源差异和两路反馈，核对签后输入、缺证影响、责任和下一轮起点。 |
+2026-12-06 的审查已完成 **6/6**，稳定规范已同步，任务已本地归档。已按公开说明复跑独立引擎的三段消费，并汇总上游、包公告、运行环境及两路采用反馈。直接引擎、Collection 及六个固定应用入口按已验配置无需补丁，两版适配器待补目标宿主的严格还原。公开反馈未新增 #4604 联动需求。部署方继续推进 .NET 9 迁移与 CVE-2026-56158 单项复查。现场迁移仍为 1/5，AUTH-02、跨实例恢复 D 与冻结 ERROR-01 沿各自条件接续。[十个入口及承接方](r5-public-patch-review.md#十个入口的维护包判定) · [分来源下轮检查点](r5-post-release-review-2026-12-06.md#逐来源覆盖与下轮检查点) · [独立事项的启动条件](r5-post-release-review-2026-12-06.md#有触发条件的工作) · [本轮归档任务](../../openspec/changes/archive/2026-12-06-review-r5-standalone-mapper-public-baseline/tasks.md)
 
 ##### 本地总命令的漏跑与重复替代
 
@@ -398,7 +393,7 @@ A 的历史恢复命令已在独立克隆按指南原文复跑。`772bbd4` 固�
 
 | 独立事项 | 启动条件 | 验收动作 |
 | --- | --- | --- |
-| R5 公告及消费者反馈 | 到维护窗口或出现新事件 | 上游三仓六分支、包与运行时公告、Issues 与评论分别从各自的完整检查点续查，合并维护决定并登记下轮起点。[逐来源检查点](r5-public-patch-review.md#签后映射事件各来源的下轮检查点) |
+| R5 公告及消费者反馈 | 到维护窗口或出现新事件 | 上游三仓六分支、包与运行时公告、Issues 与评论分别从各自的完整检查点续查，合并维护决定并登记下轮起点。[逐来源检查点](r5-post-release-review-2026-12-06.md#逐来源覆盖与下轮检查点) |
 | AUTH-02，2/4 | 任一侧提供可定位的采集运行、完整脱敏原件和独立摘要 | 先用 `replay --side` 核验到件侧的 `false` 和 Observable 报错，逐组登记。四组均可判定后完成兼容范围登记。[现有任务](../../openspec/changes/validate-r5-angular19-auth-refresh/tasks.md) |
 | D · 跨实例 SQL Server 2022 恢复 | 准备发布跨实例恢复指南，或有具体采用需求 | 独立立项，将备份导出源卷，停源后在独立目标卷校验和恢复。由原版 Host 新会话与独立 SQL 核对账号、任务和 ID，登记资源回收。[现场验收范围](#simpletasksystem-第三批恢复原件与托管验收) |
 

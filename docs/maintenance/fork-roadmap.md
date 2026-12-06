@@ -8,7 +8,7 @@ Webhook 出站防护（#7221）已随 `v10.5.4` 公开发行，两个维护样�
 
 固定 `module-zero-core-template` 于 12 月 5 日使用签后 `v10.5.4` 完成 .NET 9 到 .NET 10 的 SQL Server 隔离演练。两代 Host 在同库读回同一租户业务键，升级前与升级后恢复点均在独立库验证。维护方已整理准备清单，实际采用方的应用、两代入口、隔离库、备份和业务输入待提供。[模板演练与现场记录](r5-site-runtime-migration.md#固定模板隔离演练)
 
-签后 `Du.AutoMapper 14.0.1` 在两次独立消费中确认 #4604 配置失败。直接引擎 `14.0.2` 已公开发行，正式发行 **8/8** 已同步规范并本地归档，归档批次等待 Git 交付。仅从 nuget.org 的三段消费通过，同一 Mapper 返回两个目的实例，旧引擎用可启动配置读回更新后的订单。下游公开闭包仍选中 `14.0.1`，固定模板和样例六入口沿用既有业务配置。[发行说明](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.5.5) · [公开回执](r5-mapper-4604-public-handoff.md#公开-release-回执) · [下一次逐来源检查点](r5-public-patch-review.md#签后映射事件各来源的下轮检查点)
+签后 `Du.AutoMapper 14.0.1` 在两次独立消费中确认 #4604 配置失败。直接引擎 `14.0.2` 已公开发行，正式发行 **8/8** 已同步规范并本地归档，归档已随主仓 `f2b01620` 交付。仅从 nuget.org 的三段消费通过，同一 Mapper 返回两个目的实例，旧引擎用可启动配置读回更新后的订单。下游公开闭包仍选中 `14.0.1`，固定模板和样例六入口沿用既有业务配置。[归档交付与 CI](r5-public-release.md#归档交付与同提交-ci) · [发行说明](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.5.5) · [公开回执](r5-mapper-4604-public-handoff.md#公开-release-回执) · [下一次逐来源检查点](r5-post-release-review-2026-12-06.md#逐来源覆盖与下轮检查点)
 
 SimpleTaskSystem 随主仓 `dc6e32c` 接入公开 R5。在 macOS ARM64 和 SQL Server 2022 上，同一冻结 Angular 19 在 .NET 10 后端读回原版任务并创建新任务，随后从升级前备份恢复独立库，经 .NET 8 后端读回原任务。恢复点后的写入保留在升级库，回切时需另行对账。主仓 `9fd75f6` 已接入独立复跑验证过的修订指南。[样例迁移与恢复验收](../validation/samples.md#simpletasksystem-r5-公开包采用) · [公开指南复跑](../validation/samples.md#simpletasksystem-公开指南独立复跑)
 
@@ -391,7 +391,7 @@ R4 的交接基线是已公开的 `v10.5.1`。macOS ARM64、SQL Server Developer
 
 2026-11-27，收尾提交 `75ca30d` 已交付至 GitHub `main`。该提交下五项任务全部归档，稳定规范新增三个场景，活动变更为零。Python 回归 56/56，稳定规范 15/15，归档检查 22/22。归档后的 CLI 探针读到五份规划制品。同库业务结论来自此前 22/22 阶段的正式实跑。GitHub Actions 为此提交通过了 R0 基线复验。[收尾提交](https://github.com/dusdong/du.aspnetboilerplate/commit/75ca30d93ebe3855c03d85f5020d202f4e1371f9) · [R0 运行](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/45947407474) · [同库实跑与清理边界](r5-automapper-template.md#公开-r4r5-同库回退实测)
 
-**公告与反馈按签后映射事件的来源表续查。** 上游沿三仓六分支终点接续，包公告、Microsoft 服务公告、主仓 Issues 和评论各沿其检查点接续。待核实或暂缓的兼容事项按当轮登记的条件复查。[分来源检查点](r5-public-patch-review.md#签后映射事件各来源的下轮检查点) · [事件与六入口决定](r5-public-patch-review.md#2026-12-05-签后映射事件复审) · [12 月 1 日 18:16 历史复核](r5-public-patch-review.md#1816-增量复核)
+**公告与反馈从 12 月 6 日发行后复核的来源表续查。** 上游沿三仓六分支终点接续，包公告、Microsoft 服务公告、主仓 Issues 和评论各沿其检查点接续。待核实或暂缓的兼容事项按当轮登记的条件复查。[分来源检查点](r5-post-release-review-2026-12-06.md#逐来源覆盖与下轮检查点) · [事件与六入口决定](r5-public-patch-review.md#2026-12-05-签后映射事件复审) · [12 月 1 日 18:16 历史复核](r5-public-patch-review.md#1816-增量复核)
 
 CVE-2026-56158 的部署适用性沿 `2026-11-30T23:05:28Z` 的独立服务参考续查。取得现代 .NET 的官方组件、版本和 RID 范围后，再对照样例与模板各入口实际加载的资产。若指向独立包，再按包图判断维护包责任。Windows .NET Framework 的文档更正单独保留。[12 月 3 日部署范围记录](r5-public-patch-review.md#运行环境与部署待核实项)
 

@@ -1,8 +1,8 @@
 # R5 AutoMapper #4604 发行范围评估
 
-**建议优先准备独立引擎发行。** 本地 `Du.AutoMapper [14.0.2-local.1]` 已在独立消费者验证修复及旧闭包回退，正式待发产物最少为一份主包和一份符号包。公开 Collection 和两版经典 ABP 适配器仍精确锁定 `14.0.1`，目前没有已确认需要联动的实际采用方。固定模板和 SimpleTaskSystem 的六个历史入口继续按各自已验的业务配置判断。公开审查基线为 `v10.5.4`，发行范围和稳定版号由维护者决定。[候选实包与回退](r5-mapper-4604-patch-plan.md#2026-12-05-本地候选验收) · [六入口决定与后续条件](r5-public-patch-review.md#承接方与补丁验收) · [评估归档](../../openspec/changes/archive/2026-12-05-assess-r5-mapper-patch-release-scope/tasks.md)
+**2026-12-05 发行前评估。** 当时建议优先准备独立引擎发行。本地 `Du.AutoMapper [14.0.2-local.1]` 已在独立消费者验证修复及旧闭包回退，正式待发产物最少为一份主包和一份符号包。公开 Collection 和两版经典 ABP 适配器仍精确锁定 `14.0.1`，评估时没有已确认需要联动的实际采用方。固定模板和 SimpleTaskSystem 的六个历史入口继续按各自已验的业务配置判断。公开审查基线为 `v10.5.4`，当时的发行范围和稳定版号待维护者决定。[候选实包与回退](r5-mapper-4604-patch-plan.md#2026-12-05-本地候选验收) · [六入口决定与后续条件](r5-public-patch-review.md#承接方与补丁验收) · [评估归档](../../openspec/changes/archive/2026-12-05-assess-r5-mapper-patch-release-scope/tasks.md)
 
-2026-12-05，维护者按本评估选择仅覆盖直接引用引擎的消费者，`Du.AutoMapper 14.0.2` 已完成本地待发验收。[实际稳定归档与适用范围](r5-mapper-4604-standalone-release-plan.md)
+2026-12-05，维护者按本评估选择仅覆盖直接引用引擎的消费者，`Du.AutoMapper 14.0.2` 完成本地待发验收。12 月 6 日该版本已公开，归档随主仓 `f2b01620` 交付。[签后安装与回退](r5-mapper-4604-release-notes.md) · [实际稳定归档与适用范围](r5-mapper-4604-standalone-release-plan.md)
 
 ## 各入口能取得什么
 

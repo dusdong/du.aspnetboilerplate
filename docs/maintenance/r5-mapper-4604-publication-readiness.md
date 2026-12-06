@@ -1,6 +1,6 @@
 # Du.AutoMapper 14.0.2 发行前工作安排
 
-D 批 `Du.AutoMapper 14.0.2` 已公开，首批覆盖直接引用引擎的应用。发行材料准备 **4/4**、正式发行 **8/8** 已同步规范并本地归档。R0 已本地归档。本页保留发行准备的时点回执及归档后的待交付范围。[公开 Release](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.5.5) · [发行交接](r5-mapper-4604-public-handoff.md#公开-release-回执) · [各入口的公开依赖](r5-mapper-4604-release-scope.md#各入口能取得什么)
+D 批 `Du.AutoMapper 14.0.2` 已公开，首批覆盖直接引用引擎的应用。发行材料准备 **4/4**、正式发行 **8/8** 已同步规范并本地归档。R0 已本地归档。本页保留发行准备时点的回执与提交前清单。48 个路径已随归档提交交付。[归档交付与 CI](r5-public-release.md#归档交付与同提交-ci) · [公开 Release](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.5.5) · [发行交接](r5-mapper-4604-public-handoff.md#公开-release-回执) · [各入口的公开依赖](r5-mapper-4604-release-scope.md#各入口能取得什么)
 
 ## 三批验收结果
 
@@ -45,7 +45,7 @@ D 批 `Du.AutoMapper 14.0.2` 已公开，首批覆盖直接引用引擎的应用
 
 ### 归档后的待交付范围
 
-2026-12-06，以同一协调提交为基线，本地主仓待交付 **48 个路径**，包括 12 个修改、10 个删除、26 个新增。材料准备与正式发行各同步一条需求及三个场景，再依次归档。逐文件状态与内容摘要见本地 `.git/r5-4604-standalone/publication-preparation/final-archive/git-delivery.json`。生产 gitlink 与协调提交一致，归档批次等待 Git 交付。[材料准备归档](../../openspec/changes/archive/2026-12-06-prepare-r5-mapper-release-evidence/tasks.md) · [正式发行归档](../../openspec/changes/archive/2026-12-06-publish-r5-standalone-mapper-release/tasks.md) · [公开发行稳定规范](../../openspec/specs/public-package-release/spec.md)
+2026-12-06，以同一协调提交为基线，提交前清单登记 **48 个路径**，包括 12 个修改、10 个删除、26 个新增。材料准备与正式发行各同步一条需求及三个场景，再依次归档。逐文件状态与内容摘要见本地 `.git/r5-4604-standalone/publication-preparation/final-archive/git-delivery.json`。随后主仓以相同的生产 gitlink 交付该清单，见[归档交付与 CI](r5-public-release.md#归档交付与同提交-ci)。[材料准备归档](../../openspec/changes/archive/2026-12-06-prepare-r5-mapper-release-evidence/tasks.md) · [正式发行归档](../../openspec/changes/archive/2026-12-06-publish-r5-standalone-mapper-release/tasks.md) · [公开发行稳定规范](../../openspec/specs/public-package-release/spec.md)
 
 正式发行说明和校验附件使用公开 Release 的原件字节。归档只更新工作树发行说明底稿的任务链接，校验附件底稿字节沿用发行准备时的原件。发行前试填快照及其原始摘要保存在 `.git/r5-4604-standalone/publication-preparation/C/`。
 

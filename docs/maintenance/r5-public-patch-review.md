@@ -1,6 +1,6 @@
 # R5 公开补丁后的首轮维护审查
 
-**最新决定（2026-12-05）**　签后独立消费已证实 `Du.AutoMapper 14.0.1` 的 #4604 配置缺陷。本地引擎候选 7/7、含双轮回执来源核对的公开复跑工具 9/9 均已本地归档。独立引擎 `14.0.2` 已按直接消费范围完成本地待发验收。公开发行和签后复验待办。固定模板和样例六入口沿用此前已验的业务配置。CVE-2026-56158 的现场适用性待官方产品范围。[事件复审决定与六入口范围](#2026-12-05-签后映射事件复审) · [稳定版待发验收](r5-mapper-4604-standalone-release-plan.md#稳定包待发清单与复验) · [发行范围评估](r5-mapper-4604-release-scope.md) · [公开复跑归档](../../openspec/changes/archive/2026-12-05-verify-r5-mapper-nullable-runtime-mapping/tasks.md) · [下轮逐来源检查点](#签后映射事件各来源的下轮检查点) · [早间窗口及归档](#2026-12-05-公开维护窗口决定)
+**发行后状态（2026-12-06，审查 6/6 已本地归档）**　直接引用 `Du.AutoMapper 14.0.2` 的入口无需再发补丁，完整框架继续以 `v10.5.4` 为公开基线。本轮十个入口中，八个按已验配置无需补丁，两版适配器因严格还原缺口暂不能判定。主仓公开反馈没有新增联动需求。.NET 9 的两个固定部署入口仍需迁移，CVE-2026-56158 的现代 .NET 范围待补证。[本轮逐入口决定](#2026-12-06-独立引擎发行后首轮决定) · [本轮来源及下轮检查点](r5-post-release-review-2026-12-06.md#逐来源覆盖与下轮检查点) · [上一轮签后事件](#2026-12-05-签后映射事件复审)
 
 2026-11-27，公开 `v10.5.2` 的四个入口均选用三份新映射包，十份沿用包与 R4 签后实物逐字节一致。与 `v10.5.1` 相比，每个入口有三个解析版本、四条精确版本约束和三个所选 DLL 的摘要变化。**本轮维护包无需补丁。** 存量 .NET 9 部署仍需迁移到受支持的 .NET 10 组合，CVE-2026-56158 的精确组件和版本范围待核实。[R5 发行验收](r5-public-release.md) · [上轮审查及续查位置](r5-runtime-migration-review.md)
 
@@ -727,3 +727,36 @@ B、C 共用封存于 `2026-12-03T11:37:02Z` 的 `c/snapshot.json`，SHA-256 `ee
 | CVE-2026-56158 单项 | `03:36:27–03:37:18Z`。现代 .NET 的 `8.0.29`、`9.0.18`、`10.0.10` 发行列此编号。MSRC 与 CNA 单条接口仍为 404，MSRC 产品表 0 条，阳性对照 6 条。7／11／12 月 CVRF、NVD、GitHub 精确公告均无目标；可读的 Windows .NET Framework 更正范围限该产品。缺现代 .NET 组件、受影响和修复版本、OS／RID、发行形态，现场适用性待核实。本轮独立引擎缺陷已有实包证据。[MSRC](https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-56158) · [CNA 记录](https://www.cve.org/CVERecord?id=CVE-2026-56158) · [Framework 更正](https://github.com/dotnet/docs/pull/55445) | 保留最后完整单项参考 `2026-11-30T23:05:28Z`。部署负责人按 MSRC 产品表、Microsoft 服务记录、CNA 补查完整范围。能落到实际应用包、上游名或维护源码时，由维护包负责人复查对应入口。 |
 
 复核 D1、D2、D3 的本机原件、页头及摘要分别位于 `.git/r5-window-1205-session/{D1,D2,D3}/`，本轮独立回算及交接位于 `D4/`。普通克隆可按固定公开来源重查并登记新查询时间，按现行模板、样例及独立消费者入口复建。[上轮原件入口](r5-maintenance-window-2026-12-05.md) · [固定消费者重建](#复核原件与重建入口)
+
+## 2026-12-06 独立引擎发行后首轮决定
+
+本轮复核了直接引擎的新公开图、三条锁定旧引擎的下游图、六个固定应用入口及其项目子图。十二份最终图（含直接消费的基线、升级和回退）按实际包 ID 的有效公告命中均为 0。原名 `AutoMapper 14.0.0` 仍命中三个已回补公告。三仓六分支无新增提交，公开采用方的全部状态议题和整仓会话评论均查至末页，没有新增可行动反馈。本轮没有确认需要发行的新维护包。[本轮归档任务](../../openspec/changes/archive/2026-12-06-review-r5-standalone-mapper-public-baseline/tasks.md) · [维护审查稳定规范](../../openspec/specs/maintenance-release-review/spec.md#requirement-独立组件公开后按实际消费入口分别作出维护决定) · [六分支、公告和反馈覆盖](r5-post-release-review-2026-12-06.md#逐来源覆盖与下轮检查点) · [独立抽查及原件摘要](r5-post-release-review-2026-12-06.md#独立抽查与公开复跑)
+
+独立发行 `v10.5.5` 的标签对象为 `7316d833c3d8664068316ae15dd3c30430131336`，目标为 `dbde3ccc2438bc69be512fc902fd2c501db20feb`。该目标与发行归档主仓提交 `f2b016207aa3fe8238bbdae72909de39fce4e919` 的 AutoMapper gitlink 均为生产提交 `c83883c944a898cbaca4a86f1da5a9312dbadddf`。匿名读回的 Release 为 `470744021`，GitHub Latest 仍为完整框架 `v10.5.4`（`467126422`，解引用 `777277030de32d2de02d9d71642cc1b8c957fc31`）。[独立引擎发行](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.5.5) · [完整框架发行](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.5.4) · [归档交付](r5-public-release.md#归档交付与同提交-ci)
+
+### 十个入口的维护包判定
+
+应用中的直接 NuGet 根包见下表。六个固定应用入口均经项目引用到 Core，再到 `Du.Abp.AutoMapper [10.5.4]`，继而选择 `Du.AutoMapper.Collection [11.0.1]` 及 `Du.AutoMapper [14.0.1]`，内核为 `Du.Abp [10.5.4]`。旧引擎选中成员均为 `lib/net8.0/AutoMapper.dll`，SHA-256 `1d752c32c70cff281afc3bee951abdf763b0910ba74be6a4772854149fe75bd0`。三条下游和六个固定应用沿用原还原、产物及进程证据。直接消费为本轮重新执行。[历史六入口](#2026-12-05-签后映射事件复审) · [公开包约束与下游验收条件](r5-mapper-4604-release-scope.md#各下游入口的最少变更)
+
+| 入口 | 判定 | 公开根包、实载、影响及重审条件 |
+| --- | --- | --- |
+| 直接引擎 | **无需补丁** | `Du.AutoMapper [14.0.2]`，四包，两个新进程仅在 `Default` 各实载一份新引擎。#4604 的同一 Mapper 两例得 `1`、`null`。完整旧闭包可用可启动配置读回订单 `4604 / 2 / dispatch-confirmed`。继续使用 `14.0.2`。若引擎、成员配置或宿主有变化，由 AutoMapper 维护者按实际组合复验。 |
+| Collection | **无需补丁** | `Du.AutoMapper.Collection [11.0.1]` 精确依赖 `Du.AutoMapper [14.0.1]`。五包严格还原，两件维护 DLL 唯一实载。原按键业务保留集合与键 10、移除 20、加入 30。旧引擎的 #4604 缺陷仍在。本轮无具体采用反馈；收到实际触发配置和业务影响后由 Collection 维护者评估联动并复验按键更新、投影和回退。 |
+| 当前适配器 | **暂不能判定** | `Du.Abp.AutoMapper [10.5.4]` 锁定内核 `10.5.4`、Collection `11.0.1`、引擎 `14.0.1`。30 包的旧业务回执中四件维护 DLL 唯一实载，Castle、`IObjectMapper`、静态映射及按键更新通过。旧引擎仍有 #4604，当前无具体采用需求。该闭包的严格还原曾失败，先由对应适配器维护者在目标宿主补严验。若证实需改依赖或收到可复核的 #4604 使用需求，再评估内核和派生包联动。 |
+| 历史适配器 | **暂不能判定** | `Du.Abp.AutoMapper [10.5.2]` 锁定内核 `10.5.1`、Collection `11.0.1`、引擎 `14.0.1`。30 包的历史业务回执中四件维护 DLL 唯一实载。旧引擎仍有 #4604，这一版的严格还原亦曾失败。对应版本维护者需在目标宿主补严验，并按实际历史版本采用需求判断更新路径和回退。 |
+| 模板 `net9.0` Web.Host | **无需补丁** | 直接根包 `Du.Abp.Castle.Log4Net 10.5.4`、`Microsoft.EntityFrameworkCore.Design 9.0.5`。116 包，4 个历史进程均实载旧引擎，未执行 #4604 配置。两套共享框架实载 `9.0.10`，匹配 36 项服务范围。部署方迁往 .NET 10 LTS，模板方按影响复验 Host、同租户业务及工具。 |
+| 模板 `net9.0` Migrator | **无需补丁** | 直接根包 `Du.Abp.Castle.Log4Net 10.5.4`。81 包，旧引擎见于图与 Release 输出，2 个历史进程未观察到加载。两套实载 `9.0.10`，匹配 36 项服务范围。随部署迁移，迁移入口变更时复验同库迁移及读回。 |
+| 模板 `net10.0` Web.Host | **无需补丁** | 直接根包 `Du.Abp.Castle.Log4Net 10.5.4`、`Microsoft.EntityFrameworkCore.Design 10.0.15`。94 包，6 个历史进程均实载旧引擎，未执行 #4604 配置。两套 `10.0.15` 服务范围命中 0。包图、映射注册或宿主变化时由模板维护者复验 Host。 |
+| 模板 `net10.0` Migrator | **无需补丁** | 直接根包 `Du.Abp.Castle.Log4Net 10.5.4`。66 包，旧引擎见于图与 Release 输出，3 个历史进程未观察到加载。两套 `10.0.15` 服务范围命中 0。迁移入口、工具或闭包变化时由模板维护者复验实载和同库迁移。 |
+| SimpleTaskSystem `net10.0` Web.Host | **无需补丁** | `R5Sample=true` 下直接根包 `Du.Abp.Castle.Log4Net 10.5.4`、`Microsoft.EntityFrameworkCore.Design 10.0.15`。94 包，3 个历史进程均实载旧引擎，未执行 #4604 配置。两套 `10.0.15` 服务范围命中 0。条件启用 `ObserveTaskAudit=true` 的 Host 由样例维护者另核构建、实载及审计读回。 |
+| SimpleTaskSystem `net10.0` Migrator | **无需补丁** | `R5Sample=true` 下直接根包 `Du.Abp.Castle.Log4Net 10.5.4`。66 包，旧引擎见于图与 Release 输出，2 个历史进程未观察到加载。两套 `10.0.15` 服务范围命中 0。样例维护者在迁移入口、数据库 Provider、工具或闭包变化时复验。 |
+
+两版适配器以空缓存、仅 nuget.org、启用自动验签的历史还原分别退出 1，各 14 条 `NU3028` 和 14 条 `NU3037`，涉及宿主时间戳链 `ExplicitDistrust` 及签名有效期诊断。求解期间下载过 Castle.Core `4.4.0/5.1.0`、System.Diagnostics.EventLog `6.0.0`，两版最终运行图对应解析 `5.2.1`、`9.0.18`。历史业务还原批次仅在该还原进程停用自动验签，各维护主包另逐件验签均退出 0。该例外只适用于已记录的两份历史业务回执。确认是否需要包侧变更须取得目标宿主严格还原结果及失败依赖根因。[两版严验回执摘要](r5-post-release-review-2026-12-06.md#消费证据与可复跑输入)
+
+已验三条下游及固定应用的业务结果不能覆盖派生项目新增的映射注册。已知条件是在旧引擎用返回 `int` 的 `MapFrom`、`MapAtRuntime()` 和 `int?` 目标成员时，`MapperConfiguration` 抛 `System.ArgumentException`。收到采用反馈时应取得实际根包、约束、版本、实载、TFM、成员配置及可复核的业务影响。按具体入口由 AutoMapper、Collection 或对应适配器维护者承接，验证严格还原、启动、原地更新、按键集合、关系型投影及旧闭包回退。上游公告、实载或组件范围变化亦可重启对应行的判断。[反馈查询与触发条件](r5-post-release-review-2026-12-06.md#有触发条件的工作)
+
+### 构建、部署与范围待核实项
+
+- 模板 `.NET 9` 的三个项目子图解析 `System.Text.Json 6.0.0`，经 Castle.Windsor、Microsoft.Extensions.DependencyModel 引入，落入 `GHSA-8g4q-xg66-9fp4` 的 `[6.0.0, 6.0.9]`。两个最终入口均解析 `9.0.5`，历史进程未观察到载入 `6.0.0`。由模板维护者在工具链或构建执行形态改变时复核实际资产。两个 `.NET 10` Host 图含 EF Core Design `10.0.15` 及其输出，历史进程未观察到加载。对应 Migrator 最终图无 Design／Tools，EF Core 项目子图保留私有 Design／Tools `10.0.15`。Roslyn、SDK 及共享运行时各按实际路径判断。[STJ 公告](https://github.com/advisories/GHSA-8g4q-xg66-9fp4) · [工具与子图历史证据](r5-maintenance-window-2026-12-05.md#包公告与运行环境)
+- `.NET 9` 于 2026-11-10 退出支持，最终 `9.0.23`。模板两个 `.NET 9` 的实载 `9.0.10` 各匹配 36 个部署服务范围，部署负责人按受支持 `.NET 10` 组合与实际 Provider 验两代 Host／Migrator、备份恢复和同租户业务。已验的两套 `.NET 10` 共享框架为 `10.0.15`，代表环境为 macOS ARM64、`osx-arm64` 和框架依赖型进程。Windows、Linux、其他 RID、自包含或容器按其实际资产复核。[微软支持策略](https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core) · [迁移与现场输入](r5-site-runtime-migration.md)
+- **CVE-2026-56158 单项仍待补证。** 现代 .NET 的 `8.0.29`、`9.0.18`、`10.0.10` 发行索引列出此编号，缺官方的具体组件、受影响与修复版本、OS／RID 和发行形态。Windows .NET Framework 的更正仅覆盖该文档。部署方沿单项检查点补官方范围并匹配对应宿主和产物。若范围落在维护包或其上游源码，再交组件维护者重审。[单项缺口及原件](r5-post-release-review-2026-12-06.md#逐来源覆盖与下轮检查点)

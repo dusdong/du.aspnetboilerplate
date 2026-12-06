@@ -185,4 +185,10 @@ Samples `84181428` 已完成独立公开源复跑，拦截原版和维护入口�
 
 ## AutoMapper #4604 独立引擎公开发行
 
-`Du.AutoMapper 14.0.2` 已通过 nuget.org 签后验签、官方 PDB 核对和仅使用 nuget.org 的三段消费与旧闭包回退。主仓标签 `v10.5.5` 指向协调提交 `dbde3ccc`，公开 Release 的正文及三件附件已匿名核验。发行材料准备 4/4、正式发行 8/8 已同步规范并本地归档，归档批次等待 Git 交付。[公开 Release 回执](r5-mapper-4604-public-handoff.md#公开-release-回执) · [稳定归档待发交接](r5-mapper-4604-standalone-release-plan.md#稳定包待发清单与复验) · [公开发行任务](../../openspec/changes/archive/2026-12-06-publish-r5-standalone-mapper-release/tasks.md)
+`Du.AutoMapper 14.0.2` 已通过 nuget.org 签后验签、官方 PDB 核对和仅使用 nuget.org 的三段消费与旧闭包回退。主仓标签 `v10.5.5` 指向协调提交 `dbde3ccc`，公开 Release 的正文及三件附件已匿名核验。发行材料准备 4/4、正式发行 8/8 已同步规范并本地归档，归档已随主仓 `f2b01620` 交付。[公开 Release 回执](r5-mapper-4604-public-handoff.md#公开-release-回执) · [稳定归档待发交接](r5-mapper-4604-standalone-release-plan.md#稳定包待发清单与复验) · [公开发行任务](../../openspec/changes/archive/2026-12-06-publish-r5-standalone-mapper-release/tasks.md)
+
+### 归档交付与同提交 CI
+
+2026-12-06 01:08 UTC，主仓 `main` 从标签 `v10.5.5` 解引用的协调提交 `dbde3ccc2438bc69be512fc902fd2c501db20feb` 快进至归档提交 `f2b016207aa3fe8238bbdae72909de39fce4e919`。该提交交付 48 个路径（26 个新增、12 个修改、10 个删除），AutoMapper gitlink 为生产提交 `c83883c944a898cbaca4a86f1da5a9312dbadddf`。完整框架的 GitHub Latest 保留为 `v10.5.4`。[归档提交](https://github.com/dusdong/du.aspnetboilerplate/commit/f2b016207aa3fe8238bbdae72909de39fce4e919) · [独立引擎发行](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.5.5)
+
+归档提交的两项推送 CI 均首轮通过。维护工具 Python 全套 418/418，包含 CONF-01 的 49 项。R5 匿名回归 54/54。R0 的同提交复跑属于较早的协调提交 `dbde3ccc`。[维护工具 CI](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47591524928) · [R5 匿名回归 CI](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47591524871) · [协调提交的 R0 回执](r0-coordinator-ci-2026-12-05.md#同提交托管复跑)
