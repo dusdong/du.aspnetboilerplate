@@ -6,6 +6,8 @@
 
 后续同字节对照已在 macOS 把拒绝定位到中间证书，具体阻止规则的来源仍待核实。Windows 11 ARM64 参考机已完成两版整套严格消费，均通过冷还原、四包逐件验签、Release 构建及最小映射。采用方目标宿主仍待指定，到件后按本专项分版执行。[macOS 节点证据](r5-adapter-follow-up.md#b--macos-同字节验签结果) · [Windows 参考机分版实测](r5-adapter-windows-reference.md#参考机分版结果)
 
+Barn Ubuntu ARM64 同样通过两版完整参考验收。各版均有 Linux 实际信任来源、同版 Windows 的包图和资产对照，以及可从普通克隆复跑的命令。[Linux 参考机分版结果](r5-adapter-linux-reference.md#linux-分版结果)
+
 | 还原项目的唯一直接包引用 | 应解析的内核 | 已有证据 |
 | --- | --- | --- |
 | `Du.Abp.AutoMapper [10.5.4]` | `Du.Abp 10.5.4` | 当前版严格日志 SHA-256 为 `81d3954095ae476eb414b62a9b72124632c846db42579dcf5a0664d7d3382e91`。 |
