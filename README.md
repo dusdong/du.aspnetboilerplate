@@ -35,6 +35,8 @@ git submodule update --init --recursive
 
 ## 当前阶段
 
+12 月 6 日发行后复审已补齐离线回执的本地 Python 回归，四个新增用例通过。macOS 对两个代表包的同字节验签均退出 1。三批冻结成果待授权交付，两版经典 ABP 映射适配器待采用方逐版指定目标宿主。[实测结果与到件条件](docs/maintenance/r5-adapter-follow-up.md)
+
 Webhook `v10.5.4` 的公开发行 22/22 项及 Samples 采用 10/10 项已归档。InterceptionDemo 和 MultipleDbContextEfCoreDemo 的验收取自已接入主仓的 Samples `84181428`。[发行和运行实测](docs/maintenance/r5-public-release.md#webhook-1054-公开发行与运行验收) · [订阅运行验收](docs/maintenance/r5-public-install.md#订阅运行验收) · [Samples 交付与复跑](docs/validation/samples.md#r5-webhook-1054-样例采用) · [发行归档](openspec/changes/archive/2026-12-03-publish-r5-webhook-outbound-release/tasks.md) · [样例归档](openspec/changes/archive/2026-12-03-adopt-r5-webhook-packages-in-samples/tasks.md)
 
 12 月 3 日审查确认，公开 `v10.5.4` 在固定模板 `2e953687` 的 `net9.0` 和 `net10.0` Web.Host、Migrator 四入口无需追加维护包补丁。#4688 的签后引擎执行计划有差异，所验四格的正常业务结果一致。CVE-2026-56158 的部署适用性仍待官方组件、版本和 RID 范围，沿 `2026-11-30T23:05:28Z` 的独立服务参考续查。[审查记录](docs/maintenance/r5-public-patch-review.md#2026-12-03-公开-webhook-保护版审查) · [运行环境与现场行动](docs/maintenance/r5-public-patch-review.md#运行环境适用性与现场行动)
