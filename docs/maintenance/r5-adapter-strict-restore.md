@@ -4,6 +4,8 @@
 
 ## 固定输入与可并行的范围
 
+后续同字节对照已在 macOS 把拒绝定位到中间证书，具体阻止规则的来源仍待核实。Windows 11 ARM64 参考机已完成两版整套严格消费，均通过冷还原、四包逐件验签、Release 构建及最小映射。采用方目标宿主仍待指定，到件后按本专项分版执行。[macOS 节点证据](r5-adapter-follow-up.md#b--macos-同字节验签结果) · [Windows 参考机分版实测](r5-adapter-windows-reference.md#参考机分版结果)
+
 | 还原项目的唯一直接包引用 | 应解析的内核 | 已有证据 |
 | --- | --- | --- |
 | `Du.Abp.AutoMapper [10.5.4]` | `Du.Abp 10.5.4` | 当前版严格日志 SHA-256 为 `81d3954095ae476eb414b62a9b72124632c846db42579dcf5a0664d7d3382e91`。 |
@@ -80,6 +82,6 @@ dotnet restore Consumer.csproj --configfile NuGet.Config --no-http-cache --force
 
 | 工作 | 可下达的时点与交付边界 |
 | --- | --- |
-| 首轮复审的 Git 交付准备 | 可立即核对主仓基点 `f2b016207aa3fe8238bbdae72909de39fce4e919` 下的归档批次。原清单在主仓 Git 目录 `r5-postrelease-20261206/archive/worktree-after.json`，SHA-256 为 `fefe6cf9d241da688cd4f5962a6ab6d2843597accb254b98b832ea8dac99fdd5`，列出 **17 个路径（11 修改、6 新增）**。按逐项摘要交付，单列本次新增规划。提交、推送按实际授权执行，推送后按实际 SHA 回读匹配的 CI。[已完成的复审](r5-post-release-review-2026-12-06.md) |
+| 首轮复审的 Git 交付 | 基点 `f2b01620` 下的 **17 个路径（11 修改、6 新增）** 已由 `6abd7d09` 交付，随后三批一同推送至 `03b934b9`。原清单在主仓 Git 目录 `r5-postrelease-20261206/archive/worktree-after.json`，SHA-256 为 `fefe6cf9d241da688cd4f5962a6ab6d2843597accb254b98b832ea8dac99fdd5`。随后的自动回归验收归档已推送 `7ab557108c6cfebba1c1c1b1229ccb8c672fcb00`，该提交唯一触发的维护工具 Python 回归通过。Windows 参考验收单独完成本地归档。[四批交付记录](r5-adapter-follow-up.md#工作进度与启动条件) · [上一归档 CI 47617795763](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47617795763) · [Windows 参考机归档](r5-adapter-windows-reference.md) |
 | 下游联动 | 收到可复核的 #4604 配置、实际根包及业务影响，或本次证实需调整包依赖时，评估对应下游。Collection 及适配器按自己的精确依赖、宿主和业务决定范围。[下游变更与回退条件](r5-mapper-4604-release-scope.md#各下游入口的最少变更) |
 | 部署和后续维护 | 现场迁移保持 1/5，五类现场资料齐备后从 1.2 接续。AUTH-02 任一侧可信原件到齐即可先复核；跨实例恢复 D 与冻结 ERROR-01 沿原条件。新维护窗口或新事件从 12 月 6 日各来源检查点接续，CVE-2026-56158 保留独立官方范围检查点。[现场迁移](r5-site-runtime-migration.md) · [条件任务](r5-post-release-review-2026-12-06.md#有触发条件的工作) · [逐来源检查点](r5-post-release-review-2026-12-06.md#逐来源覆盖与下轮检查点) |

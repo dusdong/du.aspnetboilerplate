@@ -366,6 +366,8 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 
 ##### 发行后的首轮维护窗口
 
+12 月 6 日的四批维护成果已随主仓 `03b934b9` 交付，三项 CI 通过。离线重放自动回归验收归档 4/4 已随 `7ab557108c6cfebba1c1c1b1229ccb8c672fcb00` 推送，该提交实际唯一触发的维护工具 Python 回归通过。两版适配器随后在 Windows 11 ARM64 参考机通过公开源严格冷还原、四包验签、Release 构建和最小映射探针，本轮参考验收 4/4 已本地归档。两版采用方目标宿主均待指定，原专项 1/4，现场迁移 1/5。[四批交付](r5-adapter-follow-up.md#工作进度与启动条件) · [上一归档 CI 47617795763](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47617795763) · [Windows 参考机回执](r5-adapter-windows-reference.md#参考机分版结果)
+
 2026-12-06 的审查已完成 **6/6**，稳定规范已同步，任务已本地归档。已按公开说明复跑独立引擎的三段消费，并汇总上游、包公告、运行环境及两路采用反馈。直接引擎、Collection 及六个固定应用入口按已验配置无需补丁，两版适配器待补目标宿主的严格还原。公开反馈未新增 #4604 联动需求。部署方继续推进 .NET 9 迁移与 CVE-2026-56158 单项复查。现场迁移仍为 1/5，AUTH-02、跨实例恢复 D 与冻结 ERROR-01 沿各自条件接续。[十个入口及承接方](r5-public-patch-review.md#十个入口的维护包判定) · [分来源下轮检查点](r5-post-release-review-2026-12-06.md#逐来源覆盖与下轮检查点) · [独立事项的启动条件](r5-post-release-review-2026-12-06.md#有触发条件的工作) · [本轮归档任务](../../openspec/changes/archive/2026-12-06-review-r5-standalone-mapper-public-baseline/tasks.md)
 
 ##### 本地总命令的漏跑与重复替代
