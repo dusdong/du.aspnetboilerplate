@@ -1,0 +1,16 @@
+{
+  "fixture.new": [
+    {
+      "url": "https://advisories.example.invalid/new",
+      "severity": 2,
+      "versions": "[4.0.0, 4.1.0)"
+    }
+  ],
+  "fixture.multirange": [
+    {
+      "url": "https://advisories.example.invalid/multi",
+      "severity": 3,
+      "versions": "[1.0.0, 2.0.0)"
+    }
+  ]
+}

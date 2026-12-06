@@ -1,0 +1,31 @@
+{
+  "round": "before",
+  "collectedUtc": "2026-01-01T02:00:00Z",
+  "index": {
+    "url": "https://apiprod-mscdn.azureedge.net/v3/vulnerabilities/index.json",
+    "fetchedUrl": "https://apiprod-mscdn.azureedge.net/v3/vulnerabilities/index.json",
+    "status": 200,
+    "path": "index.json",
+    "sha256": "26b3a03b7ed2a3cf8bda4941baa03d1eeb276018cecbd92cc26c3a684c460ca8"
+  },
+  "pages": [
+    {
+      "name": "base",
+      "url": "https://api.nuget.org/v3-vulnerabilities/2026.01.01.01.00.00/vulnerability.base.json",
+      "updated": "2026-01-01T01:00:00.1234567Z",
+      "fetchedUrl": "https://api.nuget.org/v3-vulnerabilities/2026.01.01.01.00.00/vulnerability.base.json",
+      "status": 200,
+      "path": "base.json",
+      "sha256": "ee0e8835f449cd0b81e37f8401a400788293523d71e48652346bb7243a33dd25"
+    },
+    {
+      "name": "update",
+      "url": "https://api.nuget.org/v3-vulnerabilities/2026.01.01.01.00.00/vulnerability.update.json",
+      "updated": "2026-01-01T01:00:00.1234567Z",
+      "fetchedUrl": "https://api.nuget.org/v3-vulnerabilities/2026.01.01.01.00.00/vulnerability.update.json",
+      "status": 200,
+      "path": "update.json",
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+    }
+  ]
+}
