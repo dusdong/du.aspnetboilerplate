@@ -1,0 +1,31 @@
+{
+  "round": "consumer-graph-fixture",
+  "collectedUtc": "2026-01-02T02:00:00Z",
+  "index": {
+    "url": "https://api.nuget.org/v3/vulnerabilities/index.json",
+    "fetchedUrl": "https://api.nuget.org/v3/vulnerabilities/index.json",
+    "status": 200,
+    "path": "index.json",
+    "sha256": "b8191b49858a247980940ed182e8251700afdd1cf1352f7a54dfb052f22e6a5c"
+  },
+  "pages": [
+    {
+      "name": "base",
+      "updated": "2026-01-02T01:00:00Z",
+      "url": "https://api.nuget.org/v3-vulnerabilities/2026.01.02.01.00.00/vulnerability.base.json",
+      "fetchedUrl": "https://api.nuget.org/v3-vulnerabilities/2026.01.02.01.00.00/vulnerability.base.json",
+      "status": 200,
+      "path": "base.json",
+      "sha256": "c64424e9fec6a1181e2fe1e0256dc5cd0a83966eddc4beaf11fd24d7e43d962d"
+    },
+    {
+      "name": "update",
+      "updated": "2026-01-02T01:00:00Z",
+      "url": "https://api.nuget.org/v3-vulnerabilities/2026.01.02.01.00.00/vulnerability.update.json",
+      "fetchedUrl": "https://api.nuget.org/v3-vulnerabilities/2026.01.02.01.00.00/vulnerability.update.json",
+      "status": 200,
+      "path": "update.json",
+      "sha256": "c4c6e53a8af5744ccc6474a0627f5d9e8ef5a8f006b83749eb8358e259ef5cd4"
+    }
+  ]
+}

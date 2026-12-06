@@ -1,6 +1,6 @@
 # 两轮 NuGet 公告差异的离线复算
 
-使用 `eng/compare_r5_nuget_snapshots.py` 比较两轮已采集的 NuGet 公告。普通克隆只需 Python 标准库及保管人移交的两套材料，比较过程只读本地文件。2026-12-06 专项 **4/4 已本地归档**，两条离线场景已同步到维护审查规范。[归档任务](../../openspec/changes/archive/2026-12-06-review-r5-nuget-snapshot-diff/tasks.md) · [稳定规范](../../openspec/specs/maintenance-release-review/spec.md#requirement-后续审查可从上一轮查询截止点接续) · [12 月 5 日验收](r5-maintenance-window-2026-12-05.md)
+使用 `eng/compare_r5_nuget_snapshots.py` 比较两轮已采集的 NuGet 公告。普通克隆只需 Python 标准库及保管人移交的两套材料，比较过程只读本地文件。2026-12-06 专项 **4/4 已归档并交付**，两条离线场景已同步到维护审查规范。命令、样本与 13 个回归用例随主仓 `5c3dc13f` 进入 `main`。[交付提交](https://github.com/dusdong/du.aspnetboilerplate/commit/5c3dc13fafb0eafa5f202c8995caa1829defb42c) · [归档任务](../../openspec/changes/archive/2026-12-06-review-r5-nuget-snapshot-diff/tasks.md) · [稳定规范](../../openspec/specs/maintenance-release-review/spec.md#requirement-后续审查可从上一轮查询截止点接续)
 
 ## 运行命令
 
@@ -65,10 +65,12 @@ python3 -E -S -B eng/tests/run_verify_maintenance_python_tests.py
 
 系统禁网并禁止读取两处 Git 目录时，人工样本两次比较均退出 `0`。每轮均为 2 包、3 条去重记录，新增／修订／消失分别为 `1/1/1` 和 `0/0/0`。第三页独有新增、多区间修订和消失的明细全部与样本说明一致。缺页、改件、错轮、内容过旧和倒序五项反例均退出 `1`，标准输出为空，标准错误各自定位相应问题。定向测试 13/13 通过。
 
-同一普通克隆按 CI 命令执行本地维护回归，CONF-01 49/49、全套 443/443，失败、错误、跳过和加载错误均为零。全套实际执行该变更新增的 13 项，各通过一次。归档前严格 OpenSpec 全仓 19/19、既有归档 119/119。归档后严格复核稳定规范 15/15、全仓 18/18、归档 120/120。NuGet 专项验收与归档证据均来自本地，`35df12bf` 的托管作业覆盖该提交中的适配器归档交付。[维护回归入口](../../.github/workflows/verify-maintenance-python.yml)
+同一普通克隆按 CI 命令执行本地维护回归，CONF-01 49/49、全套 443/443，失败、错误、跳过和加载错误均为零。全套实际执行该变更新增的 13 项，各通过一次。归档前严格 OpenSpec 全仓 19/19、既有归档 119/119。归档后严格复核稳定规范 15/15、全仓 18/18、归档 120/120。[维护回归入口](../../.github/workflows/verify-maintenance-python.yml)
+
+随后推送的 `5c3dc13f` 含 25 个路径，唯一父提交为 `35df12bf`。三个推送作业首轮通过。维护工具日志第 252–264 行记录新增 13 例各执行一次，CONF-01 49/49、全套 443/443。R0 的 12 阶段全部通过，.NET 测试 1,313 通过、2 项历史跳过。R5 匿名回归 54/54。前述两组历史原件的断网复算取自本地独立验收。[维护工具 CI](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47660323837/job/146116133596) · [R0 基线](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47660323825/job/146116133633) · [R5 匿名回归](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47660324137/job/146116134489)
 
 ## 结果怎样用于维护窗口
 
 每次采集后保留本轮索引列出的全部页、原请求回执与独立登记的正文 SHA-256，再用上一完整轮和本轮制作两份可搬移的清单。比较时按页内容相加去重，保留同一公告的所有版本区间。缺件、来源错配或内容过旧时，登记对应页和补查条件，沿用该来源最后一次完整检查点。比对中的「消失」记录的是 NuGet 来源变化，公告撤回由发布方记录核实。[NuGet 页格式与合并规则](https://learn.microsoft.com/en-us/nuget/api/vulnerability-info)
 
-下一维护窗口到期或出现新事件时，再由审查负责人用当轮实际消费图核对包 ID、上游原名和版本，结合其他来源形成逐入口决定。12 月 6 日 NuGet 源下轮重叠起点为 `2026-12-06T01:29:58Z`。其他来源各用自己的检查点。[各来源的接续位置](r5-post-release-review-2026-12-06.md#逐来源覆盖与下轮检查点)
+下一维护窗口到期或出现新事件时，再由审查负责人用当轮完整快照和实际消费图核对包 ID、上游原名和版本，结合其他来源形成逐入口决定。12 月 6 日 NuGet 源下轮重叠起点为 `2026-12-06T01:29:58Z`。其他来源各用自己的检查点。[消费图复算命令](r5-nuget-consumer-graph-review.md#运行命令) · [各来源的接续位置](r5-post-release-review-2026-12-06.md#逐来源覆盖与下轮检查点)

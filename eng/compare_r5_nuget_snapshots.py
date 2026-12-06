@@ -40,12 +40,14 @@ def unique_object(pairs):
     return result
 
 
-def read_json(path, expected_digest=None):
+def read_json(path, expected_digest=None, expected_bytes=None):
     try:
         content = path.read_bytes()
         digest = sha256(content).hexdigest()
         if expected_digest is not None:
             require(digest == expected_digest, f"SHA-256 不符，预期 {expected_digest}，实际 {digest}")
+        if expected_bytes is not None:
+            require(len(content) == expected_bytes, f"字节数不符，预期 {expected_bytes}，实际 {len(content)}")
         return json.loads(content, object_pairs_hook=unique_object), digest
     except FileNotFoundError as error:
         raise ValueError(f"缺少文件 {path}") from error

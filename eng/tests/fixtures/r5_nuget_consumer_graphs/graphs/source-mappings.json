@@ -1,0 +1,12 @@
+{
+  "fixture": true,
+  "mappings": [
+    {
+      "id": "Du.Fixture.Mapper",
+      "version": "2.0.0",
+      "upstreamId": "Fixture.Mapper",
+      "upstreamVersion": "1.0.0",
+      "commit": "9a63af42b710e28dc9cb6194ef138706cad524e0"
+    }
+  ]
+}

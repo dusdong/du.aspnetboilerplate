@@ -27,6 +27,15 @@ jobs:
         with:
           python-version: '3.12'
 
+      - name: 准备 NuGet 区间回归所需的 .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        env:
+          DOTNET_INSTALL_DIR: ${{ runner.temp }}/r5-nuget-versioning-dotnet
+        with:
+          dotnet-version: '10.0.404'
+          architecture: arm64
+          skip-lts-prepass: true
+
       - name: 执行 CONF-01 定向与主仓 Python 全套
         env:
           PUSH_BEFORE: ${{ github.event.before }}

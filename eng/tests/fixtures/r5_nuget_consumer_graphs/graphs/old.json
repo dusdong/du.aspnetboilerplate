@@ -1,0 +1,77 @@
+{
+  "graphs": [
+    {
+      "entry": "consumer",
+      "stage": null,
+      "kind": "final",
+      "project": "Fixture.Consumer",
+      "tfm": "net10.0",
+      "rid": null,
+      "target": "net10.0",
+      "path": "old/project.assets.json",
+      "bytes": 4106,
+      "sha256": "f726762303f30e467a69a9d8e37be86dd09dc506a6817c51e676743d052f92b4"
+    },
+    {
+      "entry": "host",
+      "stage": null,
+      "kind": "final",
+      "project": "Fixture.Host",
+      "tfm": "net10.0",
+      "rid": null,
+      "target": "net10.0",
+      "path": "host/project.assets.json",
+      "bytes": 3259,
+      "sha256": "c4317a43d1a1e999ffda6b899f1a6c4625dd52bbf50a428534583cbde0580889"
+    },
+    {
+      "entry": "host",
+      "stage": null,
+      "kind": "subgraph",
+      "project": "Fixture.Core",
+      "tfm": "net10.0",
+      "rid": null,
+      "target": "net10.0",
+      "path": "core/project.assets.json",
+      "bytes": 2526,
+      "sha256": "3da055ee1cedf82ece176f760d34ea1ce293845c63b85033b01c212999e4a854"
+    },
+    {
+      "entry": "job",
+      "stage": null,
+      "kind": "final",
+      "project": "Fixture.Job",
+      "tfm": "net10.0",
+      "rid": null,
+      "target": "net10.0",
+      "path": "job/project.assets.json",
+      "bytes": 3253,
+      "sha256": "139e36f93813016823459518dcaa5464064035d40429a382d97426500ed7e19c"
+    },
+    {
+      "entry": "job",
+      "stage": null,
+      "kind": "subgraph",
+      "project": "Fixture.Core",
+      "tfm": "net10.0",
+      "rid": null,
+      "target": "net10.0",
+      "path": "core/project.assets.json",
+      "bytes": 2526,
+      "sha256": "3da055ee1cedf82ece176f760d34ea1ce293845c63b85033b01c212999e4a854"
+    }
+  ],
+  "mappings": [
+    {
+      "id": "Du.Fixture.Mapper",
+      "version": "2.0.0",
+      "upstreamId": "Fixture.Mapper",
+      "upstreamVersion": "1.0.0",
+      "commit": "9a63af42b710e28dc9cb6194ef138706cad524e0",
+      "source": {
+        "path": "source-mappings.json",
+        "sha256": "5d6a56ccf9e00f4196996b48a996e4d81d1d5c2989ca5a84dd3096a5ea41eff3"
+      }
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "fixture.multirange": [
+    {
+      "url": "https://advisories.example.invalid/multi",
+      "versions": "[1.0.0, 2.0.0)",
+      "severity": 3
+    },
+    {
+      "url": "https://advisories.example.invalid/open-lower",
+      "versions": "(3.0.0, 4.0.0]",
+      "severity": 0
+    },
+    {
+      "url": "https://advisories.example.invalid/closed-upper",
+      "versions": "(2.0.0, 3.0.0]",
+      "severity": 1
+    }
+  ],
+  "du.fixture.mapper": [
+    {
+      "url": "https://advisories.example.invalid/mapper-package",
+      "versions": "[2.0.0]",
+      "severity": 1
+    }
+  ],
+  "fixture.mapper": [
+    {
+      "url": "https://advisories.example.invalid/mapper-upstream",
+      "versions": "[1.0.0]",
+      "severity": 3
+    }
+  ],
+  "fixture.shared": [
+    {
+      "url": "https://advisories.example.invalid/shared",
+      "versions": "(, 6.0.0]",
+      "severity": 2
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "FIXTURE.MULTIRANGE": [
+    {
+      "url": "https://advisories.example.invalid/multi",
+      "versions": "[3.0.0, 3.5.0)",
+      "severity": 2
+    },
+    {
+      "url": "https://advisories.example.invalid/closed-upper",
+      "versions": "(2.0.0, 3.0.0]",
+      "severity": 1
+    }
+  ]
+}
