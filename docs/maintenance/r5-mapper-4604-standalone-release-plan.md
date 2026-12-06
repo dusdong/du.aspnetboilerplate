@@ -4,6 +4,8 @@
 
 ## 批次与依赖
 
+12 月 6 日发行后复审已完成。直接引擎的公开验收通过，当前和历史适配器仍精确依赖旧引擎 `14.0.1`。适配器专项完成双版公开输入准备（1/4），两版维护机严格还原均因第三方签名链诊断退出 `1`，包侧各自暂不能判定。采用方可独立指定本版目标宿主，由该环境负责人接续复验。[两版适配器的回执与分工](r5-adapter-strict-restore.md#2026-12-06-维护机对照及分版决定) · [十个入口的原决定](r5-public-patch-review.md#十个入口的维护包判定)
+
 | 批次 | 何时可做 | 负责人交付与验收 |
 | --- | --- | --- |
 | A · 评估归档与 Git 清单 | 本地完成 | 主仓已将 4/4 评估的一项需求、三个场景同步至 `maintenance-release-review`，归档并核对双向链接。以评估轮和本轮初态为基线的逐仓清单见主仓 Git 目录下 `r5-4604-standalone/A/handoff.md`，Git 交付前按当时工作树复跑。[评估归档](../../openspec/changes/archive/2026-12-05-assess-r5-mapper-patch-release-scope/tasks.md) · [稳定规范](../../openspec/specs/maintenance-release-review/spec.md#requirement-映射补丁的发行建议可追溯到各消费路径) |
