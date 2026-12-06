@@ -1,6 +1,10 @@
 # 两版适配器的 Linux 参考机验收
 
-2026 年 12 月 6 日，Barn Ubuntu 24.04.5 LTS ARM64 和 Windows 11 ARM64 参考机上的两版公开适配器均通过严格冷还原、四包逐件验签、Release 构建和最小业务探针。采用方专项仍为 **1/4**，两个版本的目标宿主均待指定，包侧决定均为暂不能判定。[Windows 分版结果](r5-adapter-windows-reference.md#参考机分版结果) · [Linux 归档任务](../../openspec/changes/archive/2026-12-06-verify-r5-adapter-linux-reference/tasks.md) · [采用方专项](r5-adapter-strict-restore.md)
+2026 年 12 月 6 日，Barn Ubuntu 24.04.5 LTS ARM64 和 Windows 11 ARM64 参考机上的两版公开适配器均通过严格冷还原、四包逐件验签、Release 构建和最小业务探针。采用方随后指定了 `10.5.4` 的 macOS ARM64 常规样例 Host，目标严格还原退出 1。适配器专项目前 **2/4**，`10.5.2` 待指定宿主，两版包侧决定均为暂不能判定。[Windows 分版结果](r5-adapter-windows-reference.md#参考机分版结果) · [Linux 归档任务](../../openspec/changes/archive/2026-12-06-verify-r5-adapter-linux-reference/tasks.md) · [采用方专项](r5-adapter-strict-restore.md)
+
+## 归档交付
+
+Linux 专项 4/4 的 11 个路径（5 个修改、6 个新增）已随主仓 `0f8cb80b` 交付。12 月 6 日的推送仅触发维护工具 Python 回归，首轮实际检出该提交，CONF-01 49/49、全套 422/422，退出 0。下一个能改变适配器包侧决定的输入是采用方指定的目标宿主。[主仓提交](https://github.com/dusdong/du.aspnetboilerplate/commit/0f8cb80b51e75df1fc39d61ec15426035dabc4be) · [同提交作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47627746197/job/146012990290) · [分版收件与判定](r5-adapter-strict-restore.md#如何判定本版回执)
 
 ## Linux 分版结果
 

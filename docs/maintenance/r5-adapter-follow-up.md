@@ -9,8 +9,8 @@
 | A · 维护工具工程师，接入 Python 全套 | 本地定向 4/4。GitHub Actions 在推送末端实际执行四个新增用例，均通过。两处的 CONF-01 均为 49/49、FULL 均为 422/422，退出 0。 | 回归变更 4/4，归档已随主仓 `7ab55710` 推送；该提交的维护工具 Python 回归通过。[归档与本地、托管实测](../../openspec/changes/archive/2026-12-06-cover-r5-adapter-receipt-replay/tasks.md) · [归档提交的 CI](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47617795763/job/145981799262) |
 | B · macOS 宿主负责人，补同字节对照 | 两个代表包的 macOS 验签均退出 1。独立链诊断定位到 `Symantec SHA256 TimeStamping CA` 中间证书。 | 下文列出逐包退出码、链状态、已确定的策略和待补来源。[同字节对照输入](../../validation/automapper/adapter-receipts/timestamp-evidence.md#utm-windows-和-barn-linux-的同字节对照) |
 | C · 交付负责人，交付四批成果 | 四批独立提交经一次快进推送交付 GitHub `main`，末端为 `03b934b9876041d6ba1632913461c5f93fce4fd3`。 | 已回读远端末端及实际触发的三个作业，均成功。[GitHub 提交比较](https://github.com/dusdong/du.aspnetboilerplate/compare/f2b016207aa3fe8238bbdae72909de39fce4e919...03b934b9876041d6ba1632913461c5f93fce4fd3) |
-| D · 采用方与宿主负责人，逐版执行目标严验 | 两版均待采用方指定目标宿主，原专项 1/4。 | 任一版到齐适配器版本、用途、负责人和脱敏宿主标识或资料路径后，即可独立启动该版。[分版执行条件](#采用方到件后按版本执行) |
-| 参考机 · 分版严格消费 | Windows 11 ARM64 和 Barn Ubuntu ARM64 均通过两版冷还原、四包验签、Release 构建和最小映射。Linux 4/4 已本地归档。 | Windows 参考验收已随 `b44dd6a7` 交付；Linux 留待单独办理 Git 交付。采用方仍按上行逐版收件。[Windows 归档](../../openspec/changes/archive/2026-12-06-verify-r5-adapter-windows-reference/tasks.md) · [Linux 分版对照与复跑](r5-adapter-linux-reference.md) |
+| D · 采用方与宿主负责人，逐版执行目标严验 | 专项 **2/4**。当前版 `10.5.4` 已在指定 macOS ARM64 常规样例 Host 与同机单根记录严格还原失败，均退出 1。版本 `10.5.2` 待指定目标宿主。 | 请按历史版收件字段补齐资料并执行 2.2。两版回执齐全后复判包侧。[当前版回执](r5-adapter-strict-restore.md)[分版执行条件](#采用方到件后按版本执行) |
+| 参考机 · 分版严格消费 | Windows 11 ARM64 和 Barn Ubuntu ARM64 均通过两版冷还原、四包验签、Release 构建和最小映射。两份参考验收各 4/4。 | Windows 归档随 `b44dd6a7` 交付，Linux 归档随 `0f8cb80b` 交付，两次推送均已回读同提交 CI。采用方仍按上行逐版收件。[Windows 归档](../../openspec/changes/archive/2026-12-06-verify-r5-adapter-windows-reference/tasks.md) · [Linux 交付与 CI](r5-adapter-linux-reference.md#归档交付) |
 
 交付顺序为十入口复审（`6abd7d0`，17 路径）、适配器专项（`73c860a`，8 路径）、离线交接（`3b1feec`，16 路径）和维护工具回归（`03b934b`，8 路径），共 48 个不同路径。前三批按原冻结资料逐路径核对，第四批包含新增回归测试和本页的实施记录。[前三批候选和核对依据](r5-adapter-receipt-handoff.md#各批候选范围)
 
@@ -35,18 +35,18 @@
 
 原生评估使用 Basic X.509（`1.2.840.113635.100.1.2`）及 Revocation（`1.2.840.113635.100.1.21`）策略。对三个证书查询用户、管理员及系统域信任设置，均返回 `-25300`（无匹配记录）。可归因到 macOS 原生链评估阻止该中间证书。公开接口未给出具体规则记录、资产版本或配置下发来源。[.NET 10.0.15 对原生链状态的映射](https://github.com/dotnet/runtime/blob/v10.0.15/src/native/libs/System.Security.Cryptography.Native.Apple/pal_x509chain.c) · [NuGet 的 macOS 平台支持说明](https://learn.microsoft.com/en-us/dotnet/core/tools/nuget-signed-package-verification)
 
-完整命令、退出码、原始日志和诊断源码留在维护机 Git 目录 `r5-adapter-coverage-20261206/B/handoff.md`。Windows 和 Barn 的两件同字节验签此前均退出 `0`。12 月 6 日原失败轮仍缺这两件归档的当轮摘要。此对照仅覆盖两个代表包，目标宿主的两版严格还原及包侧判断仍按原专项办理，进度 **1/4**。
+完整命令、退出码、原始日志和诊断源码留在维护机 Git 目录 `r5-adapter-coverage-20261206/B/handoff.md`。Windows 和 Barn 的两件同字节验签此前均退出 `0`。12 月 6 日原失败轮仍缺这两件归档的当轮摘要。这次对照只覆盖两个代表包。当时目标宿主专项为 **1/4**，后续目标宿主回执在 D 项登记。
 
 ## 采用方到件后按版本执行
 
-采用方可先为任一版本提供 **适配器版本、用途、负责人、脱敏宿主标识或资料路径**。宿主负责人使用本版冻结输入、独立空缓存、唯一源 nuget.org 和启用验签的配置执行严格还原。两版可以由不同负责人在不同时间交付。[收集字段与操作步骤](r5-adapter-strict-restore.md) · [现有任务](../../openspec/changes/verify-r5-adapter-strict-restore/tasks.md)
+历史版采用方待提供 **适配器版本、用途、负责人、脱敏宿主标识或资料路径**。宿主负责人使用本版冻结输入、独立空缓存、唯一源 nuget.org 和启用验签的配置执行严格还原。两版可以由不同负责人在不同时间交付。[收集字段与操作步骤](r5-adapter-strict-restore.md) · [现有任务](../../openspec/changes/verify-r5-adapter-strict-restore/tasks.md)
 
 | 到件版本 | 启动任务 | 绑定的内核 |
 | --- | --- | --- |
-| `10.5.4` | 2.1 | `Du.Abp 10.5.4` |
+| `10.5.4` | 2.1 已取得指定宿主与独立单根的严格还原失败回执 | `Du.Abp 10.5.4` |
 | `10.5.2` | 2.2 | `Du.Abp 10.5.1` |
 
-严格还原成功后，用该轮最终图核对四个维护包，接续 Release 构建、实载 DLL 和业务探针。失败时保留原退出码、阶段、逐包诊断及该轮实际留下的包或摘要。每到一版就回填该版判断和承接方。原专项目前 **1/4**。
+严格还原成功后，用该轮最终图核对四个维护包，接续 Release 构建、实载 DLL 和业务探针。失败时保留原退出码、阶段、逐包诊断及该轮实际留下的包或摘要。每版按实际证据回填判断和承接方。专项目前 **2/4**，两版包侧均暂不能判定。
 
 ## 其他启动条件
 

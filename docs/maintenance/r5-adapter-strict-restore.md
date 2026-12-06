@@ -1,10 +1,10 @@
 # R5 两版经典 ABP 适配器的严格还原复验
 
-12 月 6 日发行后复审的十个入口中，八个无需补丁，两版适配器暂不能判定。原复审以 6/6 本地归档。本专项已完成普通克隆的双版输入准备，进度 **1/4**。同日的 macOS ARM64 维护机对照中，两版严格还原均退出 `1`，各自的包侧决定仍为**暂不能判定**。两版目标宿主均待指定。[十个入口的原决定](r5-public-patch-review.md#十个入口的维护包判定) · [专项任务](../../openspec/changes/verify-r5-adapter-strict-restore/tasks.md)
+12 月 6 日发行后复审的十个入口中，八个无需补丁，两版适配器暂不能判定。原复审以 6/6 本地归档。本专项进度 **2/4**。当前版已取得指定 macOS ARM64 目标的严格还原失败回执，单根消费者与常规 Host 均退出 `1`，包侧仍为**暂不能判定**。历史版 `10.5.2` 的目标宿主待指定。[十个入口的原决定](r5-public-patch-review.md#十个入口的维护包判定) · [专项任务](../../openspec/changes/verify-r5-adapter-strict-restore/tasks.md)
 
 ## 固定输入与可并行的范围
 
-后续同字节对照已在 macOS 把拒绝定位到中间证书，具体阻止规则的来源仍待核实。Windows 11 ARM64 参考机已完成两版整套严格消费，均通过冷还原、四包逐件验签、Release 构建及最小映射。采用方目标宿主仍待指定，到件后按本专项分版执行。[macOS 节点证据](r5-adapter-follow-up.md#b--macos-同字节验签结果) · [Windows 参考机分版实测](r5-adapter-windows-reference.md#参考机分版结果)
+同字节对照已在 macOS 把拒绝定位到中间证书，具体阻止规则的来源仍待核实。Windows 11 ARM64 参考机已完成两版整套严格消费，均通过冷还原、四包逐件验签、Release 构建及最小映射。当前版的指定目标结果见下文，历史版仍待采用方明确宿主。[macOS 节点证据](r5-adapter-follow-up.md#b--macos-同字节验签结果) · [Windows 参考机分版实测](r5-adapter-windows-reference.md#参考机分版结果)
 
 Barn Ubuntu ARM64 同样通过两版完整参考验收。各版均有 Linux 实际信任来源、同版 Windows 的包图和资产对照，以及可从普通克隆复跑的命令。[Linux 参考机分版结果](r5-adapter-linux-reference.md#linux-分版结果)
 
@@ -16,6 +16,25 @@ Barn Ubuntu ARM64 同样通过两版完整参考验收。各版均有 Linux 实�
 两行共同解析 `Du.AutoMapper.Collection 11.0.1`、`Du.AutoMapper 14.0.1`。直接引擎 `14.0.2` 已公开修复 #4604，升级至它属于另一种消费图。旧严格还原在 macOS ARM64、SDK `10.0.404`、目标 `net10.0` 下分别退出 1。四件维护主包的逐件验签与历史业务实载已有记录。[逐包签后摘要、DLL 摘要与原始诊断](r5-mapper-4604-release-scope.md#两版适配器的严格还原)
 
 两版可共用一台明确选定的目标机，也可在不同宿主执行。先登记每版实际要支持的宿主用途、OS／架构、SDK、运行时、包源和生效的信任配置。仅记录公开证书或 SDK 信任材料的来源与可取得的指纹。目标尚未指定时，可以在现有维护机复跑公开的维护基线，注明宿主与原基线的差异；待目标确认后再决定这份回执的适用范围。此专项可以先于实际应用迁移实施。
+
+## 2026-12-06 当前版指定目标回执
+
+指定目标为 `SimpleTaskSystem.Web.Host`，用途是在 macOS ARM64 上用公开包严格还原，再启动常规 Host，用隔离 SQL Server 2022 库通过 `GetTasks` 验证已知任务到 `TaskDto` 的映射。Host 源码取 Samples 固定提交 `ca9eb2e994be69e8c059b85204e5412cf28227be`，以 `R5Sample=true`、`ObserveTaskAudit=false` 和 `osx-arm64` 还原实际五项目引用链。另按原规约，从主仓公开提交 `03b934b9876041d6ba1632913461c5f93fce4fd3` 重建单根包消费者，唯一根包为 `Du.Abp.AutoMapper [10.5.4]`，五份输入摘要与原基线一致。[Host 固定源码](https://github.com/dusdong/aspnetboilerplate-samples/tree/ca9eb2e994be69e8c059b85204e5412cf28227be/SimpleTaskSystem/aspnet-core) · [单根输入重建](#从普通克隆准备本版消费者)
+
+本机为 macOS 27.2.1（26B131）、Darwin 27.2.0 ARM64、SDK `10.0.404`（`2ab2854867`），已安装 .NET 和 ASP.NET Core 运行时 `10.0.15`，两项目入口均为 `net10.0`。两次分别从六个全空目录开始，显式启用 `DOTNET_NUGET_SIGNATURE_VERIFICATION=true` 与在线吊销，保留默认签名接受及告警规则，清除回退包目录。默认网络路径把 NuGet.org 索引和包地址重定向至 `nuget.azure.cn`，预检截停该路径。随后使用进程专属的环回 TCP 透传连接 NuGet.org 官方 HTTPS 入口，保留原域名、正常 TLS 验证和宿主信任。索引、仓库签名元数据和包地址均返回 HTTP 200、零重定向，正式日志与残图只登记 `https://api.nuget.org/v3/index.json`。少量索引请求瞬断经 NuGet 自身重试恢复。包签名和时间戳均使用下文登记的 SDK `trustedroots` 两份证书包，摘要相同。[Microsoft 平台支持与信任来源](https://learn.microsoft.com/en-us/dotnet/core/tools/nuget-signed-package-verification)
+
+| 入口与原生命令 UTC | 严格还原及诊断 | 下载及失败残图 |
+| --- | --- | --- |
+| 单根消费者，08:57:10.206896–08:57:34.534712 | 退出 `1`。11 个第三方包版本，共 14 条 `NU3028`、14 条 `NU3037`。按包、版本、签名类型、诊断和证书指纹与旧严格轮比较，28 项全部匹配。 | 34 件包请求全部 HTTP OK，缓存仅留 1 件。失败残图仅留 `Castle.LoggingFacility 6.0.0`。 |
+| 常规 `SimpleTaskSystem.Web.Host`，08:57:10.468504–08:57:45.785807 | 退出 `1`。五项目共报 128 条 `NU3028`、128 条 `NU3037`，跨项目去重后各 47 条，涉及 32 个第三方包版本。包含单根的 28 项诊断，另有 66 项。 | 155 件包请求全部 HTTP OK，缓存留 6 件。五个项目的 NuGet 缓存元数据均为 `success=false`。Host 的 `net10.0` 和 `net10.0/osx-arm64` 各只残留 2 件包，其余四个项目各目标残留 3 件。 |
+
+两条路径均请求 `Du.Abp.AutoMapper 10.5.4`、`Du.Abp 10.5.4`、`Du.AutoMapper.Collection 11.0.1`、`Du.AutoMapper 14.0.1`，这四件均获 HTTP OK，结束时均未留下缓存归档，也未进入失败残图。两轮因此没有同轮四包逐件验签、Release 构建或四 DLL 实载。常规 Host、隔离数据库和 `GetTasks` 业务验收均未启动。观察版有独立回执；常规 Host 的结论来自本轮。[观察版专项](r5-sample-observed-host.md)
+
+`NU3028` 均报时间戳链 `ExplicitDistrust`（`Deny`），对应签名报 `NU3037`。单根使用 `Symantec SHA256 TimeStamping Signer - G3`，指纹见下文；常规 Host 另有四种包与签名组合涉及 `Symantec SHA256 TimeStamping Signer - G2`，SHA-256 为 `cf7ac17ad047ecd5fdc36822031b12d4ef078b6f2b4c5e6ba41f8ff2cf4bad67`。失败残图里的包和下载时涉及的全部包均可在原件核对。[NU3028](https://learn.microsoft.com/en-us/nuget/reference/errors-and-warnings/nu3028) · [NU3037](https://learn.microsoft.com/en-us/nuget/reference/errors-and-warnings/nu3037)
+
+**维护决定仍为暂不能判定。** 建议由 SimpleTaskSystem 样例维护者承接，个人待认领。最小补证是在指定宿主与正常 TLS、在线吊销和信任下，核对实发包字节与 G3、G2 对应的链级拒绝归属，明确可采取的 SDK、宿主或签名上游处置，再以新工作目录和独立空缓存复跑。常规 Host 成功后，使用同轮图验证签后包、Release 实载及隔离库 `GetTasks` 映射。现有诊断尚未归因到必须修改的维护包依赖边。引擎 `14.0.2` 的 #4604 修复仍属于独立消费图。
+
+原件保存在维护机 Git 目录 `r5-sample-observed-host-20261206/adapter-target`。两条路径各有固定输入、宿主与信任信息、空目录、原生命令和退出码、原始日志、逐项目及去重后的逐包诊断、完整失败残图、下载和缓存清单。单根、常规 Host 的原始日志 SHA-256 分别为 `85bea8c5c78ebbe5d843757374f44908dfc66d96b4bfa605908aba885cd89e01`、`ceb0f2214a45a694eeba432f30842063febb5b5fa0f2cb06341f29f1db7d8cce`。
 
 ## 2026-12-06 维护机对照及分版决定
 
@@ -54,7 +73,7 @@ Barn Ubuntu ARM64 同样通过两版完整参考验收。各版均有 Linux 实�
 | `10.5.4/maintenance-host-01` | `bbebd1f8797b7ef913d7af69f18de5104fafda41760a5ac7e2f43de8bcc5031e` | `c61b40cf8e35486bb7be4b051223d2a02332df48ae3455a1a28c0139593fb63b` | `c98b654f5f2284a90d501b609796a978a5c0f167ea5c32135bb001db0f6a3f14` |
 | `10.5.2/maintenance-20261206T030431Z` | `6991184fd22af7fb59dd48ed269750c2a2a0aee9676bf6206ae3fbd4f1bf5aa0` | `b032fbfa2bc0bcb91a5861d190bf841ab5effaeb036a732a9a6f54e6ce8f6c71` | `896e298446b441024e180157836ff26e08558fff042506da9d8a078ea886a13f` |
 
-离线复核对两版分别注入错内核和错宿主，并以实际历史业务回执的签名开关检验旧结果能否充当严格通过。以上三类每版均被拒绝，真实维护机失败回执也均不能进入通过分支。模拟项仅用于检验回执绑定。尚待两份指定目标回执满足 2.1、2.2 后完成 3.1。
+离线复核对两版分别注入错内核和错宿主，并以实际历史业务回执的签名开关检验旧结果能否充当严格通过。以上三类每版均被拒绝，真实维护机失败回执也均不能进入通过分支。模拟项仅用于检验回执绑定。当前版指定目标回执已满足 2.1 的失败取证条件，双侧复核 3.1 等待历史版 2.2 回执。
 
 ## 从普通克隆准备本版消费者
 
@@ -84,6 +103,6 @@ dotnet restore Consumer.csproj --configfile NuGet.Config --no-http-cache --force
 
 | 工作 | 可下达的时点与交付边界 |
 | --- | --- |
-| 首轮复审的 Git 交付 | 基点 `f2b01620` 下的 **17 个路径（11 修改、6 新增）** 已由 `6abd7d09` 交付，随后三批一同推送至 `03b934b9`。原清单在主仓 Git 目录 `r5-postrelease-20261206/archive/worktree-after.json`，SHA-256 为 `fefe6cf9d241da688cd4f5962a6ab6d2843597accb254b98b832ea8dac99fdd5`。随后的自动回归验收归档已推送 `7ab557108c6cfebba1c1c1b1229ccb8c672fcb00`，该提交唯一触发的维护工具 Python 回归通过。Windows 参考验收单独完成本地归档。[四批交付记录](r5-adapter-follow-up.md#工作进度与启动条件) · [上一归档 CI 47617795763](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47617795763) · [Windows 参考机归档](r5-adapter-windows-reference.md) |
+| 首轮复审的 Git 交付 | 基点 `f2b01620` 下的 **17 个路径（11 修改、6 新增）** 已由 `6abd7d09` 交付，随后三批一同推送至 `03b934b9`。原清单在主仓 Git 目录 `r5-postrelease-20261206/archive/worktree-after.json`，SHA-256 为 `fefe6cf9d241da688cd4f5962a6ab6d2843597accb254b98b832ea8dac99fdd5`。随后的自动回归验收归档已推送 `7ab557108c6cfebba1c1c1b1229ccb8c672fcb00`，该提交唯一触发的维护工具 Python 回归通过。Windows 和 Linux 参考验收随后分别随 `b44dd6a7`、`0f8cb80b` 交付。[四批交付记录](r5-adapter-follow-up.md#工作进度与启动条件) · [上一归档 CI 47617795763](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47617795763) · [Windows 参考机归档](r5-adapter-windows-reference.md) · [Linux 归档交付与 CI](r5-adapter-linux-reference.md#归档交付) |
 | 下游联动 | 收到可复核的 #4604 配置、实际根包及业务影响，或本次证实需调整包依赖时，评估对应下游。Collection 及适配器按自己的精确依赖、宿主和业务决定范围。[下游变更与回退条件](r5-mapper-4604-release-scope.md#各下游入口的最少变更) |
 | 部署和后续维护 | 现场迁移保持 1/5，五类现场资料齐备后从 1.2 接续。AUTH-02 任一侧可信原件到齐即可先复核；跨实例恢复 D 与冻结 ERROR-01 沿原条件。新维护窗口或新事件从 12 月 6 日各来源检查点接续，CVE-2026-56158 保留独立官方范围检查点。[现场迁移](r5-site-runtime-migration.md) · [条件任务](r5-post-release-review-2026-12-06.md#有触发条件的工作) · [逐来源检查点](r5-post-release-review-2026-12-06.md#逐来源覆盖与下轮检查点) |

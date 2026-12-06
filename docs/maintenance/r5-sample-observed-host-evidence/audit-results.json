@@ -1,0 +1,32 @@
+[
+  {
+    "marker": "r5auditd78d1350ecd3-4096",
+    "taskId": 3,
+    "auditId": 3,
+    "ServiceName": "SimpleTaskSystem.Tasks.TaskAppService",
+    "MethodName": "CreateTask",
+    "TenantId": null,
+    "UserId": 1,
+    "inputUnits": 4096,
+    "storedUnits": 4096,
+    "dataLength": 8192,
+    "descriptionUnits": 4049,
+    "chineseOffsetUnits": 49,
+    "storage": "全文"
+  },
+  {
+    "marker": "r5auditd78d1350ecd3-4097",
+    "taskId": 4,
+    "auditId": 4,
+    "ServiceName": "SimpleTaskSystem.Tasks.TaskAppService",
+    "MethodName": "CreateTask",
+    "TenantId": null,
+    "UserId": 1,
+    "inputUnits": 4097,
+    "storedUnits": 4096,
+    "dataLength": 8192,
+    "descriptionUnits": 4050,
+    "chineseOffsetUnits": 49,
+    "storage": "前 4093 单元加 ..."
+  }
+]

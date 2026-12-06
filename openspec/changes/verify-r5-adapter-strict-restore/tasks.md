@@ -8,16 +8,16 @@
 
 ## 2. 两个版本的目标宿主复验
 
-- [ ] 2.1 对 `Du.Abp.AutoMapper [10.5.4]` 以独立空缓存、启用验签完成目标宿主严格还原取证，内核约束为 `Du.Abp [10.5.4]`。按计划的成功或失败路径交付原始日志、输入与宿主身份、退出码、逐包结果和本版判断。缺少目标机时先交可用对照与缺项，保持本项待办。
+- [x] 2.1 对 `Du.Abp.AutoMapper [10.5.4]` 以独立空缓存、启用验签完成目标宿主严格还原取证，内核约束为 `Du.Abp [10.5.4]`。指定 macOS ARM64 目标上的单根包消费者和常规 `SimpleTaskSystem.Web.Host` 均在公开源的包签名阶段退出 `1`。已按失败路径交付两轮原始日志、输入和宿主身份、退出码、逐包结果和暂不能判定的包侧决定。Release、实载和常规 Host 的 `GetTasks` 业务未执行。[指定目标失败回执](../../../docs/maintenance/r5-adapter-strict-restore.md#2026-12-06-当前版指定目标回执)
 - [ ] 2.2 对 `Du.Abp.AutoMapper [10.5.2]` 在其目标宿主独立取证，保留 `Du.Abp [10.5.1]`。按同一准则校验本版输入与回执，成功时核对本版完整图和业务，失败时逐项对照其历史日志、定位最小差异。另一版结果独立登记。
 
-2026-12-06，维护机两版对照均在下载后验签阶段退出 `1`，各复现同版历史严格诊断。维护机回执按版本登记，两个目标宿主均待指定。Windows 11 ARM64 参考机的双版严格还原及业务实测已本地归档。[Windows 参考机分版回执](../../../docs/maintenance/r5-adapter-windows-reference.md#参考机分版结果) · [分版实测与承接](../../../docs/maintenance/r5-adapter-strict-restore.md#2026-12-06-维护机对照及分版决定)
+2026-12-06，维护机两版对照均在下载后验签阶段退出 `1`，各复现同版历史严格诊断。随后完成当前版指定目标失败取证。历史版 `10.5.2` 仍待指定目标宿主。Windows 11 ARM64 和 Barn Ubuntu ARM64 参考机的双版严格还原及业务实测已分别归档。[Windows 参考机分版回执](../../../docs/maintenance/r5-adapter-windows-reference.md#参考机分版结果) · [Linux 参考机分版回执](../../../docs/maintenance/r5-adapter-linux-reference.md#linux-分版结果) · [分版实测与承接](../../../docs/maintenance/r5-adapter-strict-restore.md#2026-12-06-维护机对照及分版决定)
 
 ## 3. 分版维护决定
 
 - [ ] 3.1 随每一版到件，在适配器复验页登记目标宿主、实际严格结果、业务覆盖、补丁决定、承接方及重审条件。按两份独立回执复核错用内核、错用宿主或引用历史非严格结果均无法支持“本版严验通过”。汇总时对照 12 月 6 日原决定，更新维护入口并执行本变更及全仓严格校验、链接和 Git 差异检查。
 
-已登记维护机分版决定并完成回执离线负例检查。3.1 仍等待两份指定目标回执及相应的分版复核。[回执身份与离线检查范围](../../../docs/maintenance/r5-adapter-strict-restore.md#回执身份) · [维护工具回归与托管验收归档](../archive/2026-12-06-cover-r5-adapter-receipt-replay/tasks.md)
+已登记维护机分版决定、当前版指定目标回执，并完成回执离线负例检查。3.1 待历史版指定目标回执及两版汇总复核。[回执身份与离线检查范围](../../../docs/maintenance/r5-adapter-strict-restore.md#回执身份) · [维护工具回归与托管验收归档](../archive/2026-12-06-cover-r5-adapter-receipt-replay/tasks.md)
 
 ## Workflow follow-up
 

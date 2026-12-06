@@ -594,6 +594,8 @@ python3 -B "$tool/audit_replay.py" "$b" --sql "$b/wrong-text.json"
 
 接入推送按相同 gitlink 通过既有双库十九例和双租户原件重放，维护回归通过 49/49、415/415。下列 A、B 现场与离线回执来自本次本地验收。[既有双库检查](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47277596074/job/144855037195) · [维护回归](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47277596115/job/144855037250)
 
+**审计观察版同轮实载。** Samples `ca9eb2e9` 在 macOS ARM64、SQL Server 2022 上以 `R5Sample=true` 和 `ObserveTaskAudit=true` 联合核对 Host 实载、两笔任务和 SQL 全文。正式结果及同轮身份、正常 SQL 回放、等长错文与另一进程反例均已独立复核。[专项验收、完整对账和复跑](../maintenance/r5-sample-observed-host.md)
+
 **A · 两笔创建后的业务查询。** 使用上节的 14 份原件及其 SHA-256 清单。基线版在响应正文保持不变时接受四种错误查询，也接受提前的查询，五次报告均与正式报告相同。修正版按 HTTP 记录位置关联两笔已成功的正式创建，核对观察版 Host、本轮升级库、方法、完整路径、筛选和状态，再用该响应中的任务对照独立 SQL。普通克隆在 macOS 禁网环境运行标准库回归，七例合计 0.293 秒。[逐例命令、耗时及完整诊断](simpletasksystem-audit-query/replay.json) · [归档 HTTP](simpletasksystem-upgraded-audit/http.json) · [归档报告](simpletasksystem-upgraded-audit/report.json)
 
 | 输入 | 退出码 | 核验结果 |

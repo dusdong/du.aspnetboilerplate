@@ -1,6 +1,6 @@
 # 两版适配器的 Windows 参考机验收
 
-2026 年 12 月 6 日，两版公开适配器均在 UTM Windows 11 专业版 26H2（`26300.9974`）ARM64 参考机完成严格冷还原和最小映射验证。采用方目标宿主仍待指定，两版包侧决定均为暂不能判定。关系型投影和 #4604 应用配置另有入口。[三平台代表包对照](r5-adapter-follow-up.md#b--macos-同字节验签结果) · [采用方专项](r5-adapter-strict-restore.md) · [归档任务](../../openspec/changes/archive/2026-12-06-verify-r5-adapter-windows-reference/tasks.md)
+2026 年 12 月 6 日，两版公开适配器均在 UTM Windows 11 专业版 26H2（`26300.9974`）ARM64 参考机完成严格冷还原和最小映射验证。随后指定的 `10.5.4` macOS ARM64 目标严格还原退出 1，`10.5.2` 待指定宿主。两版包侧决定均为暂不能判定。关系型投影和 #4604 应用配置另有入口。[三平台代表包对照](r5-adapter-follow-up.md#b--macos-同字节验签结果) · [采用方专项](r5-adapter-strict-restore.md) · [归档任务](../../openspec/changes/archive/2026-12-06-verify-r5-adapter-windows-reference/tasks.md)
 
 ## 参考机分版结果
 
