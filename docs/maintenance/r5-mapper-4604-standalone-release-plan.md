@@ -1,6 +1,6 @@
 # R5 AutoMapper #4604 独立引擎发行计划
 
-**`Du.AutoMapper 14.0.2` 已本地待发。** 维护者选定首批仅覆盖直接引用引擎的消费者。公开 Collection `11.0.1` 及两版适配器 `10.5.4`、`10.5.2` 均精确依赖 `14.0.1`，独立发行后这些入口仍会还原旧版。签后公开发行及消费由 E 批执行。[四个入口的包图](r5-mapper-4604-release-scope.md#各入口能取得什么) · [安装与回退](#直接消费者安装与回退)
+**`Du.AutoMapper 14.0.2` 已公开，正式发行 8/8。** 首批覆盖直接引用引擎的消费者。公开 Collection `11.0.1` 及两版适配器 `10.5.4`、`10.5.2` 均精确依赖 `14.0.1`。[公开 Release](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.5.5) · [四个入口的包图](r5-mapper-4604-release-scope.md#各入口能取得什么) · [安装与回退](#直接消费者安装与回退)
 
 ## 批次与依赖
 
@@ -8,15 +8,15 @@
 | --- | --- | --- |
 | A · 评估归档与 Git 清单 | 本地完成 | 主仓已将 4/4 评估的一项需求、三个场景同步至 `maintenance-release-review`，归档并核对双向链接。以评估轮和本轮初态为基线的逐仓清单见主仓 Git 目录下 `r5-4604-standalone/A/handoff.md`，Git 交付前按当时工作树复跑。[评估归档](../../openspec/changes/archive/2026-12-05-assess-r5-mapper-patch-release-scope/tasks.md) · [稳定规范](../../openspec/specs/maintenance-release-review/spec.md#requirement-映射补丁的发行建议可追溯到各消费路径) |
 | B · 本地制包与消费演练 | 本地通过，制备 1.1–1.2 | 普通克隆制备了 `14.0.2-local.2` 主包及符号包，历史 `--r5` 仍生成 `14.0.1`，两次 ApiCompat 均为零项差异。冻结候选与新制候选分别通过三段冷还原。同一 Mapper 得到目的实例和值 `1`、`null`，回退读回原订单。错版、错摘要和真实换载旧 DLL 均被拒绝。原项目直接构建及公开双轮回执也已复验。[普通克隆复跑](../../eng/r5-mapper-nullable-runtime/README.standalone.md) · [制备任务](../../openspec/changes/archive/2026-12-05-prepare-r5-standalone-mapper-release/tasks.md) |
-| C · 发行流程离线演练 | 离线通过，发行 2/8 | 冻结候选的实际主包和符号包通过 9 项离线检查，历史六件批次通过 23 项回归。模拟远端已受理但本地无回执、主包或符号索引延迟时，各件只受理一次，续查期间重复上传为零。真实 OIDC、上传和公开读回在 E 批执行。[离线复跑与回执](r5-mapper-4604-release-rehearsal.md) · [发行任务](../../openspec/changes/publish-r5-standalone-mapper-release/tasks.md) |
-| D · 正式制包与待发验收 | 本地待发，制备 6/6 已归档 | 从干净的 AutoMapper 生产提交制备主包、符号包并冻结。独立重建的 DLL/PDB 字节相同，普通 Release 和制包 Release 对签后 `14.0.1` 的双向 ApiCompat 均为 0 项。正式主包通过三阶段严格冷还原，已从独立目录回读归档和证据。[待发实物及复验](#稳定包待发清单与复验) · [制备任务 2.1–3.2](../../openspec/changes/archive/2026-12-05-prepare-r5-standalone-mapper-release/tasks.md) · [候选验收稳定规范](../../openspec/specs/release-candidate-verification/spec.md#requirement-独立映射引擎的待发归档可由直接消费者验证) |
-| E · 公开发行与签后回读 | C 批离线演练通过，D 批本地制备已归档。正式工作流和公开源命令已由主仓从新目录复跑，入口准备 5/5。外部发行待 Git 交付和对应授权 | 主包签后核验通过，再放行符号包并从公开源独立验收业务。公开 PDB 和消费回退均通过后发布说明及附件。[公开发行交接](r5-mapper-4604-public-handoff.md) · [发行任务 2.1–3.2](../../openspec/changes/publish-r5-standalone-mapper-release/tasks.md) |
+| C · 发行流程离线演练 | 离线通过，当时发行 2/8 | 冻结候选的实际主包和符号包通过 9 项离线检查，历史六件批次通过 23 项回归。模拟远端已受理但本地无回执、主包或符号索引延迟时，各件只受理一次，续查期间重复上传为零。真实 OIDC、上传和公开读回在 E 批执行。[离线复跑与回执](r5-mapper-4604-release-rehearsal.md) · [发行任务](../../openspec/changes/archive/2026-12-06-publish-r5-standalone-mapper-release/tasks.md) |
+| D · 正式制包与待发验收 | 发行前冻结，制备 6/6 已归档 | 从干净的 AutoMapper 生产提交制备主包、符号包并冻结。独立重建的 DLL/PDB 字节相同，普通 Release 和制包 Release 对签后 `14.0.1` 的双向 ApiCompat 均为 0 项。正式主包通过三阶段严格冷还原，已从独立目录回读归档和证据。[待发实物及复验](#稳定包待发清单与复验) · [制备任务 2.1–3.2](../../openspec/changes/archive/2026-12-05-prepare-r5-standalone-mapper-release/tasks.md) · [候选验收稳定规范](../../openspec/specs/release-candidate-verification/spec.md#requirement-独立映射引擎的待发归档可由直接消费者验证) |
+| E · 公开发行与签后回读 | 正式发行 8/8 已本地归档。两仓协调提交已交付，R0 同提交复跑通过，首轮原因未定。 | 主包签后验签及成员对账、官方 PDB 核对、公开三段消费和 GitHub Release 匿名读回均通过。[公开 Release 回执](r5-mapper-4604-public-handoff.md#公开-release-回执) · [协调提交复核](r0-coordinator-ci-2026-12-05.md) · [正式发行归档](../../openspec/changes/archive/2026-12-06-publish-r5-standalone-mapper-release/tasks.md) · [归档后的待交付范围](r5-mapper-4604-publication-readiness.md#归档后的待交付范围) |
 
-2026-12-05，主仓 Git 目录下的 `r5-4604-standalone/{A,B,C,D}/handoff.md` 分别登记各批输入修订、命令、退出码和原始证据。取得相应 Git 交付授权后，先交付 AutoMapper 生产提交并从 `.gitmodules` 指定的远端验证可取得，再交付含对应 gitlink 的主仓协调提交，用 `git ls-tree <协调提交> AutoMapper` 核对并登记实际 CI。[主子仓交付约定](../../AGENTS.md#主仓与子仓)
+2026-12-05，主仓 Git 目录下的 `r5-4604-standalone/{A,B,C,D}/handoff.md` 分别登记各批原始证据。生产提交 `c83883c9` 和主仓协调提交 `dbde3ccc` 的推送、远端检出、gitlink 与三项 CI 回执登记在同目录的 `git-delivery/handoff.md`。[两仓交付结果](r5-mapper-4604-public-handoff.md#两仓交付与公开发行的顺序)
 
 ## 稳定包待发清单与复验
 
-2026-12-05 07:13 UTC 核查 NuGet `Du.AutoMapper 14.0.2`。V3 索引及注册记录经 CDN 重定向回读，索引列出 `14.0.0`、`14.0.1`，新版本注册和归档均未找到。独立 V2 版本查询为 HTTP 404，对照 `14.0.1` 为 HTTP 200。拟用主仓标签 `v10.5.5` 在本地与 GitHub 引用查询均未找到。主仓 GitHub `main` 与本地 `112db068704c4b2747cab4e3d46719f68e314270` 一致，该提交及索引的 AutoMapper gitlink 仍是旧版 `54f6277af80783e5d07e896f75df0dcc0c4b4502`。发行标签的目标待协调提交交付后确定。[NuGet V3](https://api.nuget.org/v3-flatcontainer/du.automapper/index.json) · [NuGet 14.0.1 对照](https://www.nuget.org/packages/Du.AutoMapper/14.0.1) · [GitHub 标签引用](https://api.github.com/repos/dusdong/du.aspnetboilerplate/git/ref/tags/v10.5.5)
+2026-12-05 07:13 UTC 核查 NuGet `Du.AutoMapper 14.0.2`。V3 索引及注册记录经 CDN 重定向回读，索引列出 `14.0.0`、`14.0.1`，新版本注册和归档均未找到。独立 V2 版本查询为 HTTP 404，对照 `14.0.1` 为 HTTP 200。拟用主仓标签 `v10.5.5` 在本地与 GitHub 引用查询均未找到。主仓 GitHub `main` 与本地 `112db068704c4b2747cab4e3d46719f68e314270` 一致，该提交及索引的 AutoMapper gitlink 仍是旧版 `54f6277af80783e5d07e896f75df0dcc0c4b4502`。这是制包时的预检结果。协调提交后来已交付，正式标签和工作流目标已复核。[正式标签与草稿回执](r5-mapper-4604-public-handoff.md#附注标签与双包草稿回执) · [NuGet V3](https://api.nuget.org/v3-flatcontainer/du.automapper/index.json) · [NuGet 14.0.1 对照](https://www.nuget.org/packages/Du.AutoMapper/14.0.1) · [GitHub 标签引用](https://api.github.com/repos/dusdong/du.aspnetboilerplate/git/ref/tags/v10.5.5)
 
 生产提交为 `c83883c944a898cbaca4a86f1da5a9312dbadddf`，树为 `4a2272b0066b30acd445efd52936854db54bd27b`。本次实际环境为 macOS 27.2.1 ARM64、SDK `10.0.404`。引擎为 `net8.0`，单元测试为 `net9.0`，独立消费者为 `net10.0` 且实载运行时 `10.0.15`。交付目录为主仓 Git 目录下 `r5-4604-standalone/D/delivery`，独立清单 SHA-256 为 `bd0d9de80a5bee328cd56e82c0ca8a62bd3c8d57bfcd1cf977a1418d66ca203c`，另存于相邻的 `manifest.sha256` 及交接回执。
 
@@ -71,7 +71,7 @@ PY
 )
 ```
 
-从同一生产提交重建，须使用普通克隆且 `origin` 为 `https://github.com/dusdong/AutoMapper.git`。在远端交付前可从持有该提交的本地 AutoMapper 仓库克隆，再将克隆的 `origin` 指向维护仓库以生成匹配的 Source Link。`REFERENCE_NUPKG` 为固定 AutoMapper 13.0.0 主包的绝对路径，SHA-256 为 `8ac567aa1ef2ecb44d02583432754e1a57cb64ac2bea3ef01966d25c27c7d621`。进入所检出的子仓根目录执行 `sh src/AutoMapper/ApiCompat/pack-r3-engine.sh --r5-stable 14.0.2 "$REFERENCE_NUPKG" "$BUILD_ROOT/stable"`，其中 `BUILD_ROOT` 是工作树外的新目录。普通 Release、重建和 ApiCompat 入口见[子仓制包说明](../../AutoMapper/src/AutoMapper/ApiCompat/README.r5.md#独立引擎稳定版制备)。独立重建实物用于核对 DLL/PDB，发行方沿用交接清单指定的归档字节。
+从同一生产提交重建，须使用普通克隆且 `origin` 为 `https://github.com/dusdong/AutoMapper.git`。从该维护仓库检出 `c83883c944a898cbaca4a86f1da5a9312dbadddf`，核对工作树干净后再执行重建。`REFERENCE_NUPKG` 为固定 AutoMapper 13.0.0 主包的绝对路径，SHA-256 为 `8ac567aa1ef2ecb44d02583432754e1a57cb64ac2bea3ef01966d25c27c7d621`。进入所检出的子仓根目录执行 `sh src/AutoMapper/ApiCompat/pack-r3-engine.sh --r5-stable 14.0.2 "$REFERENCE_NUPKG" "$BUILD_ROOT/stable"`，其中 `BUILD_ROOT` 是工作树外的新目录。普通 Release、重建和 ApiCompat 入口见[子仓制包说明](../../AutoMapper/src/AutoMapper/ApiCompat/README.r5.md#独立引擎稳定版制备)。独立重建实物用于核对 DLL/PDB，发行方沿用交接清单指定的归档字节。
 
 ## 直接消费者安装与回退
 
@@ -110,7 +110,7 @@ dotnet restore "$DU_MAPPER_PROJECT" --configfile "$DU_MAPPER_NUGET_CONFIG" --for
 dotnet build "$DU_MAPPER_PROJECT" -c Release --no-restore
 ```
 
-公开发布并完成签后核验后，从项目的 nuget.org 源还原同一精确引用。采用方项目若还有专用源，保留原有来源和包映射。升级前核对实际依赖图是否直接采用新引擎。验证使用 #4604 的同一 Mapper 对 `"1"`、`null` 各得到目的实例及值 `1`、`null`，并检查既有对象更新和业务持久化。
+采用已公开的签后包时，从项目的 nuget.org 源还原同一精确引用。[公开安装与签后校验](r5-mapper-4604-release-notes.md#直接引用者升级) 采用方项目若还有专用源，保留原有来源和包映射。升级前核对实际依赖图是否直接采用新引擎。验证使用 #4604 的同一 Mapper 对 `"1"`、`null` 各得到目的实例及值 `1`、`null`，并检查既有对象更新和业务持久化。
 
 回退时先停止新版进程。恢复升级前的可启动映射配置、`Du.AutoMapper [14.0.1]` 精确引用、源与锁文件，移除本次专用本地源。重新执行上述还原和构建命令，让 `mktemp` 创建新的缓存，并让 `DU_MAPPER_NUGET_CONFIG` 指向恢复的配置。有锁文件时在还原命令加 `--locked-mode`。代表性旧闭包为 `Du.AutoMapper [14.0.1]` 加 `Microsoft.Extensions.Options`、`Microsoft.Extensions.DependencyInjection.Abstractions`、`Microsoft.Extensions.Primitives` 各 `8.0.0`，均来自 nuget.org。随后启动新进程，使用同一数据源读回升级期间更新的既有业务记录。代表性订单回执为 `4604 / 2 / dispatch-confirmed`。旧版重新启用 #4604 时两例均在构造 `MapperConfiguration` 抛出 `System.ArgumentException`，业务回退应使用先前已能启动的配置。
 

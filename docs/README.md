@@ -9,8 +9,8 @@
 | 查阅 R5 最新维护决定、六入口范围和下轮检查点 | [签后映射事件](maintenance/r5-public-patch-review.md#2026-12-05-签后映射事件复审) · [逐来源检查点](maintenance/r5-public-patch-review.md#签后映射事件各来源的下轮检查点) · [早间窗口归档证据](maintenance/r5-maintenance-window-2026-12-05.md) |
 | 准备存量 R5 应用的 .NET 9 现场迁移或选择下一批维护工作 | [双入口现场记录](maintenance/r5-site-runtime-migration.md) · [批次安排与启动条件](maintenance/du-abp-maintenance-plan.md#可批量下达的-r5-工作) |
 | 查看 AutoMapper #4604 候选验收、下游验签及发行选择 | [候选与回退验收](maintenance/r5-mapper-4604-patch-plan.md) · [发行范围评估](maintenance/r5-mapper-4604-release-scope.md) |
-| 复验独立引擎 `14.0.2` 本地待发实物，查看安装、回退与公开发行条件 | [稳定包待发清单](maintenance/r5-mapper-4604-standalone-release-plan.md#稳定包待发清单与复验) · [安装与回退](maintenance/r5-mapper-4604-standalone-release-plan.md#直接消费者安装与回退) · [离线发行演练](maintenance/r5-mapper-4604-release-rehearsal.md) · [正式工作流与公开源消费回执](maintenance/r5-mapper-4604-public-handoff.md#主仓独立复跑回执) |
-| 接手 `Du.AutoMapper 14.0.2` 的正式工作流、公开源消费者及两仓交付 | [上传前的三个工作包](maintenance/r5-mapper-4604-public-handoff.md#上传前的三个工作包) · [两仓交付与公开发行的顺序](maintenance/r5-mapper-4604-public-handoff.md#两仓交付与公开发行的顺序) |
+| 查看独立引擎 `14.0.2` 的安装、回退和公开验收 | [发行说明](maintenance/r5-mapper-4604-release-notes.md) · [校验附件](maintenance/r5-mapper-4604-release-checksums.json) · [公开 Release 回执](maintenance/r5-mapper-4604-public-handoff.md#公开-release-回执) · [冻结实物与离线复验](maintenance/r5-mapper-4604-standalone-release-plan.md#稳定包待发清单与复验) |
+| 查看 `Du.AutoMapper 14.0.2` 协调提交的 CI 和 R0 复跑结果 | [协调提交 CI 与复跑证据](maintenance/r0-coordinator-ci-2026-12-05.md) · [两仓交付与公开发行的顺序](maintenance/r5-mapper-4604-public-handoff.md#两仓交付与公开发行的顺序) |
 | 安装 R5 映射补丁，在新 SQL Server 测试库运行 `net10.0` 模板 | [R5 新库安装指南](maintenance/r5-public-install.md) · [发行说明](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.5.2) · [校验清单](https://github.com/dusdong/du.aspnetboilerplate/releases/download/v10.5.2/R5-PACKAGE-CHECKSUMS.json) |
 | 安装 R5 应用视图保护单包，在新 SQL Server 测试库运行 `net10.0` 模板 | [新库安装指南](maintenance/r5-public-install.md#应用视图保护单包安装) · [发行说明](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.5.3) · [校验清单](https://github.com/dusdong/du.aspnetboilerplate/releases/download/v10.5.3/R5-APP-VIEW-PACKAGE-CHECKSUMS.json) |
 | 核验 Webhook 稳定候选、安装升级、恢复演练或交接待发包 | [R5 Webhook 10.5.4 本地待发指南](maintenance/r5-webhook-stable-handoff.md) |
@@ -161,7 +161,11 @@ git submodule status
 
 2026-12-05 早间，签后 `v10.5.4` 的六入口维护窗口已在本地完成复审、规范同步与归档，维护包均无需补丁。两个历史 .NET 9 入口的部署继续迁往 .NET 10 LTS，CVE-2026-56158 沿独立参考续查。[早间窗口决定](maintenance/r5-public-patch-review.md#2026-12-05-公开维护窗口决定) · [归档任务](../openspec/changes/archive/2026-12-05-review-r5-public-maintenance-window/tasks.md)
 
-同日，独立消费确认签后 `Du.AutoMapper 14.0.1` 的 #4604 配置偏差。首批 `14.0.2` 固定为直接引擎，正式主包已通过三段冷还原和回退，状态为本地待发。制备 6/6 已归档，一项需求和三个场景已同步至候选验收稳定规范。固定模板和样例六入口沿用已验业务配置。[事件决定与验收范围](maintenance/r5-public-patch-review.md#2026-12-05-签后映射事件复审) · [稳定包验收](maintenance/r5-mapper-4604-standalone-release-plan.md#稳定包待发清单与复验) · [评估归档](../openspec/changes/archive/2026-12-05-assess-r5-mapper-patch-release-scope/tasks.md) · [制备归档](../openspec/changes/archive/2026-12-05-prepare-r5-standalone-mapper-release/tasks.md) · [候选验收稳定规范](../openspec/specs/release-candidate-verification/spec.md#requirement-独立映射引擎的待发归档可由直接消费者验证)
+同日，独立消费确认签后 `Du.AutoMapper 14.0.1` 的 #4604 配置偏差。首批 `14.0.2` 固定为直接引擎，正式主包在制备阶段以冻结实物通过三段冷还原和回退。制备 6/6 已归档，一项需求和三个场景已同步至候选验收稳定规范。固定模板和样例六入口沿用已验业务配置。[事件决定与验收范围](maintenance/r5-public-patch-review.md#2026-12-05-签后映射事件复审) · [稳定包验收](maintenance/r5-mapper-4604-standalone-release-plan.md#稳定包待发清单与复验) · [评估归档](../openspec/changes/archive/2026-12-05-assess-r5-mapper-patch-release-scope/tasks.md) · [制备归档](../openspec/changes/archive/2026-12-05-prepare-r5-standalone-mapper-release/tasks.md) · [候选验收稳定规范](../openspec/specs/release-candidate-verification/spec.md#requirement-独立映射引擎的待发归档可由直接消费者验证)
+
+独立引擎 `14.0.2` 正式发行 **8/8**，已同步规范并本地归档。签后主包和官方 PDB 已核对，普通克隆仅用 nuget.org 完成 `14.0.1 → 14.0.2 → 14.0.1`，GitHub Release 已匿名读回标签、正文和三件附件。[GitHub Release](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.5.5) · [公开发行回执](maintenance/r5-mapper-4604-public-handoff.md#公开-release-回执) · [公开发行任务](../openspec/changes/archive/2026-12-06-publish-r5-standalone-mapper-release/tasks.md)
+
+R0 同提交复核已本地归档，发行材料准备 4/4 已同步规范并本地归档。发行前的只读核对、独立工作流的 NuGet 发布策略和材料底稿保留各自的时点记录。[发行前工作安排](maintenance/r5-mapper-4604-publication-readiness.md) · [固定复跑入口](../eng/r5-mapper-nullable-runtime/README.standalone.md#仅用-nugetorg-验收公开签后包)
 
 - 新能力、重大行为变化或跨子模块架构调整，先核对 `openspec/specs/` 和 `openspec/changes/`。可用 `openspec-cn list --specs` 和 `openspec-cn list` 查看。
 - 用 `openspec-cn new change <name>` 创建变更，在 `openspec/changes/<name>/` 中完成提案、增量规范、设计和任务清单。

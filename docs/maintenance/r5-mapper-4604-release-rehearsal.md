@@ -7,7 +7,7 @@
 | `Du.AutoMapper.14.0.2-local.1.nupkg` | `6036418ac0603f7c7620c732f973f8b6584ac05907238fe0f33b0cd703c9d63a` |
 | `Du.AutoMapper.14.0.2-local.1.snupkg` | `d6e1b5033a93bbe0e76eef6071ac93136349edf69f7893e0ddadecf710c64dab` |
 
-演练以实际主仓基点 `112db068704c4b2747cab4e3d46719f68e314270` 和提交中记录的 AutoMapper 基点 `54f6277af80783e5d07e896f75df0dcc0c4b4502` 模拟协调和生产提交。候选实物还包含演练输入所列补丁，生产提交待正式制备时确认。`.github/workflows/publish-r5-standalone-mapper.yml`、`main`、`nuget-r5`、附注标签 `r5-mapper-4604-local-rehearsal`、草稿 `7100` 及对应登录、附件、单件运行 ID 均用于本地协议替身。真实发行使用另行核定的工作流、Git 交付、授权和正式冻结输入。[发行与签后验收任务](../../openspec/changes/publish-r5-standalone-mapper-release/tasks.md)
+演练以实际主仓基点 `112db068704c4b2747cab4e3d46719f68e314270` 和提交中记录的 AutoMapper 基点 `54f6277af80783e5d07e896f75df0dcc0c4b4502` 模拟协调和生产提交。候选实物还包含演练输入所列补丁，生产提交待正式制备时确认。`.github/workflows/publish-r5-standalone-mapper.yml`、`main`、`nuget-r5`、附注标签 `r5-mapper-4604-local-rehearsal`、草稿 `7100` 及对应登录、附件、单件运行 ID 均用于本地协议替身。真实发行使用另行核定的工作流、Git 交付、授权和正式冻结输入。[发行与签后验收任务](../../openspec/changes/archive/2026-12-06-publish-r5-standalone-mapper-release/tasks.md)
 
 ## 离线复跑
 

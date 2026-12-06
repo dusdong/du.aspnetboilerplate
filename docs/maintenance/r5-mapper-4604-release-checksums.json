@@ -1,0 +1,479 @@
+{
+  "packageId": "Du.AutoMapper",
+  "version": "14.0.2",
+  "support": "direct-package-reference",
+  "release": {
+    "tag": "v10.5.5",
+    "tagObject": "7316d833c3d8664068316ae15dd3c30430131336",
+    "tagCommit": "dbde3ccc2438bc69be512fc902fd2c501db20feb",
+    "tagRefUrl": "https://api.github.com/repos/dusdong/du.aspnetboilerplate/git/ref/tags/v10.5.5",
+    "tagObjectUrl": "https://api.github.com/repos/dusdong/du.aspnetboilerplate/git/tags/7316d833c3d8664068316ae15dd3c30430131336",
+    "releaseId": 470744021,
+    "name": "Du.AutoMapper 14.0.2",
+    "releaseUrl": "https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.5.5",
+    "apiUrl": "https://api.github.com/repos/dusdong/du.aspnetboilerplate/releases/470744021",
+    "checksumAsset": {
+      "name": "r5-mapper-4604-release-checksums.json",
+      "url": "https://github.com/dusdong/du.aspnetboilerplate/releases/download/v10.5.5/r5-mapper-4604-release-checksums.json"
+    }
+  },
+  "source": {
+    "repository": "https://github.com/dusdong/AutoMapper.git",
+    "commit": "c83883c944a898cbaca4a86f1da5a9312dbadddf",
+    "tree": "4a2272b0066b30acd445efd52936854db54bd27b",
+    "gitlinkPath": "AutoMapper",
+    "coordinatorCommit": "dbde3ccc2438bc69be512fc902fd2c501db20feb",
+    "workflowUrl": "https://github.com/dusdong/du.aspnetboilerplate/blob/dbde3ccc2438bc69be512fc902fd2c501db20feb/.github/workflows/publish-r5-standalone-mapper.yml"
+  },
+  "githubFrozenAssets": {
+    "Du.AutoMapper.14.0.2.nupkg": {
+      "assetId": 838693111,
+      "downloadUrl": "https://github.com/dusdong/du.aspnetboilerplate/releases/download/v10.5.5/Du.AutoMapper.14.0.2.nupkg",
+      "length": 136524,
+      "sha256": "d75e3c806f988eb82928bd73bf0cfccadf837b752147d7e9dd23643a2becabb9"
+    },
+    "Du.AutoMapper.14.0.2.snupkg": {
+      "assetId": 838693236,
+      "downloadUrl": "https://github.com/dusdong/du.aspnetboilerplate/releases/download/v10.5.5/Du.AutoMapper.14.0.2.snupkg",
+      "length": 148606,
+      "sha256": "619be59de3c8f5ebade7ed6baee4e1358f9a5b438ae51b8c85b109676f6e8de9"
+    }
+  },
+  "historicalControl": {
+    "packageId": "Du.AutoMapper",
+    "version": "14.0.1",
+    "publicUrl": "https://www.nuget.org/api/v2/package/Du.AutoMapper/14.0.1",
+    "downloadLength": 149011,
+    "downloadSha256": "e93025f85ccbf1c68738fd2a14a741ec62b482ea8f9a825b019b7b13d1345bd4"
+  },
+  "nuget": {
+    "login": {
+      "runId": 47582680709,
+      "attempt": 1,
+      "jobId": 145870555872,
+      "url": "https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47582680709/job/145870555872"
+    },
+    "signedMain": {
+      "downloadUrl": "https://www.nuget.org/api/v2/package/Du.AutoMapper/14.0.2",
+      "versionPage": "https://www.nuget.org/packages/Du.AutoMapper/14.0.2",
+      "length": 149609,
+      "sha256": "1eed2eb884ebbb4885874ff48511b86b5e729c1be17257c2dfcb87e90d63a180",
+      "verifiedAtUtc": "2026-12-06T00:06:04.616978+00:00",
+      "upload": {
+        "runId": 47585001454,
+        "attempt": 1,
+        "jobId": 145877859300,
+        "url": "https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47585001454/job/145877859300",
+        "pushHttpStatus": 201,
+        "acceptedAtUtc": "2026-12-05T23:56:08Z"
+      },
+      "repositorySignature": {
+        "repository": "https://api.nuget.org/v3/index.json",
+        "certificateSha256": "1f4b311d9acc115c8dc8018b5a49e00fce6da8e2855f9f014ca6f34570bc482d",
+        "timestampCertificateSha256": "2da09da7f4131f9fe72db6c5e6e9c9656755af043f1ea742cc0d2120e141ebfc",
+        "timestampUtc": "2026-12-05T23:56:36+00:00",
+        "owners": [
+          "dusdong"
+        ]
+      },
+      "frozenMembersVerified": {
+        "Du.AutoMapper.nuspec": {
+          "length": 875,
+          "sha256": "45e886e5f1296fbd2c263c1c9edc6b8fdb67a3b0a5eb92aed973715762c03263"
+        },
+        "LICENSE.txt": {
+          "length": 1088,
+          "sha256": "dff9366748df4c70e36fe6fd289f5f87010e74d1d16c06ff11f97ea2c72c75f1"
+        },
+        "README.md": {
+          "length": 1818,
+          "sha256": "8b9ad0084140eb9ab6c04ad012a340a168e6fcb7dfae260568b2fbc1e052c6b9"
+        },
+        "[Content_Types].xml": {
+          "length": 706,
+          "sha256": "41b2504c35f2786ca8ed03f27764ec98a4e4b9aa14de9c936eeb046dd93fbbc9"
+        },
+        "_rels/.rels": {
+          "length": 476,
+          "sha256": "42ce0d133c5ac2bb207a1e3cd66d61e6d2671d0edebed12ed879edf10a17c57c"
+        },
+        "icon.png": {
+          "length": 1672,
+          "sha256": "2b944f93c38f1f12f88d55bc9b2e8568ff0e97acdb80739ac39175fcf8b5a479"
+        },
+        "lib/net8.0/AutoMapper.dll": {
+          "length": 284672,
+          "sha256": "94381b4a7792a98b619e2c8d0ff8cc5d1cbcba931d7bf6393d45d0c6b7e55b68"
+        },
+        "lib/net8.0/AutoMapper.xml": {
+          "length": 109772,
+          "sha256": "21b3e2fdfc7c4ea854c177d33e0fabdc3f8ec2711bdcfc63f85aa87cf46a74ac"
+        },
+        "package/services/metadata/core-properties/nuget.psmdcp": {
+          "length": 635,
+          "sha256": "823b324634fc71eeb80fe5c04fe4a4b4627fbf4512a6872b90e91606cf576a58"
+        }
+      },
+      "addedRepositorySignature": {
+        "name": ".signature.p7s",
+        "sha256": "9294419abcf1bb16f7e54ac91d58bee0162688ca326e057f5f3f2bd48a1de2e6",
+        "length": 12981
+      }
+    },
+    "symbols": {
+      "upload": {
+        "runId": 47586645955,
+        "attempt": 1,
+        "jobId": 145883125359,
+        "url": "https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47586645955/job/145883125359",
+        "pushHttpStatus": 201,
+        "acceptedAtUtc": "2026-12-06T00:14:26.3608247Z"
+      },
+      "signedDll": "lib/net8.0/AutoMapper.dll",
+      "signedDllSha256": "94381b4a7792a98b619e2c8d0ff8cc5d1cbcba931d7bf6393d45d0c6b7e55b68",
+      "codeView": {
+        "name": "AutoMapper.pdb",
+        "guid": "CB5D2B07C3D842CD91359E72B0A2E25F",
+        "stamp": 3731786340,
+        "age": 1,
+        "checksum": "SHA256:072B5DCBD8C3CDC251359E72B0A2E25F648A6E5E4876C62888F90933427514B6"
+      },
+      "portablePdb": {
+        "member": "lib/net8.0/AutoMapper.pdb",
+        "downloadUrl": "https://symbols.nuget.org/download/symbols/automapper.pdb/cb5d2b07c3d842cd91359e72b0a2e25fFFFFFFFF/automapper.pdb",
+        "requestHeaders": {
+          "SymbolChecksum": "SHA256:072B5DCBD8C3CDC251359E72B0A2E25F648A6E5E4876C62888F90933427514B6",
+          "SymbolChecksumValidationSupported": "1"
+        },
+        "verifiedAtUtc": "2026-12-06T00:20:05.008Z",
+        "length": 202080,
+        "sha256": "fff1f3b8265ee1553034ff40aab19d5269d29cc004d66069c5fb25f0716ce603"
+      }
+    }
+  },
+  "publicConsumption": {
+    "environment": {
+      "host": "macOS ARM64",
+      "sdk": "10.0.404",
+      "runtime": "10.0.15",
+      "target": "net10.0",
+      "signatureVerification": true
+    },
+    "source": "https://api.nuget.org/v3/index.json",
+    "independentEmptyCachesPerStage": true,
+    "reproduce": {
+      "scriptUrl": "https://github.com/dusdong/du.aspnetboilerplate/blob/dbde3ccc2438bc69be512fc902fd2c501db20feb/eng/r5-mapper-nullable-runtime/verify_standalone.py",
+      "argv": [
+        "python3",
+        "-B",
+        "eng/r5-mapper-nullable-runtime/verify_standalone.py",
+        "--public",
+        "--version",
+        "14.0.2",
+        "--signed-package-sha256",
+        "1eed2eb884ebbb4885874ff48511b86b5e729c1be17257c2dfcb87e90d63a180",
+        "--output",
+        "<new-output-directory>"
+      ],
+      "expectedExitCode": 0,
+      "reportFile": "report.json",
+      "reportStage": "签后稳定版三段验收"
+    },
+    "recordedUtc": {
+      "started": "2026-12-06T00:13:14.426Z",
+      "completed": "2026-12-06T00:13:34.836Z"
+    },
+    "stages": {
+      "baseline": {
+        "version": "14.0.1",
+        "source": "https://api.nuget.org/v3/index.json",
+        "asset": "lib/net8.0/AutoMapper.dll",
+        "dllSha256": "1d752c32c70cff281afc3bee951abdf763b0910ba74be6a4772854149fe75bd0",
+        "packageGraph": {
+          "Du.AutoMapper/14.0.1": {
+            "source": "https://api.nuget.org/v3/index.json",
+            "archiveSha256": "e93025f85ccbf1c68738fd2a14a741ec62b482ea8f9a825b019b7b13d1345bd4",
+            "contentSha512": "Ae3a3tgmE+zYg1WkEJxd7Wt4MMPYq/yui/Fgff+Wwgn157Pr7k1t9Z9U8DZI+S7QIZYR2Z8rNqn2viYhRI7Yig==",
+            "dependencies": {
+              "Microsoft.Extensions.Options": "8.0.0"
+            }
+          },
+          "Microsoft.Extensions.Options/8.0.0": {
+            "source": "https://api.nuget.org/v3/index.json",
+            "archiveSha256": "9f69b82527a040a51394eb0a2d95141c728cabddba789d30f4df46f88dc5a05c",
+            "contentSha512": "JOVOfqpnqlVLUzINQ2fox8evY2SKLYJ3BV8QDe/Jyp21u1T7r45x/R/5QdteURMR5r01GxeJSBBUOCOyaNXA3g==",
+            "dependencies": {
+              "Microsoft.Extensions.DependencyInjection.Abstractions": "8.0.0",
+              "Microsoft.Extensions.Primitives": "8.0.0"
+            }
+          },
+          "Microsoft.Extensions.DependencyInjection.Abstractions/8.0.0": {
+            "source": "https://api.nuget.org/v3/index.json",
+            "archiveSha256": "ef92b31065a36d110b7332690a226e6fe96d35430c6f3e40ff529053ee5d80ff",
+            "contentSha512": "cjWrLkJXK0rs4zofsK4bSdg+jhDLTaxrkXu4gS6Y7MAlCvRyNNgwY/lJi5RDlQOnSZweHqoyvgvbdvQsRIW+hg==",
+            "dependencies": {}
+          },
+          "Microsoft.Extensions.Primitives/8.0.0": {
+            "source": "https://api.nuget.org/v3/index.json",
+            "archiveSha256": "154f2a8f70d1f1b0dd73573e59e199c7f3c265eaaa9ddc1e64cf5ea5ca578d2a",
+            "contentSha512": "bXJEZrW9ny8vjMF1JV253WeLhpEVzFo1lyaZu1vQ4ZxWUlVvknZ/+ftFgVheLubb4eZPSwwxBeqS1JkCOjxd8g==",
+            "dependencies": {}
+          }
+        },
+        "exitCodes": {
+          "verify": 0,
+          "sdk": 0,
+          "restore": 0,
+          "build-map": 0,
+          "build-order": 0,
+          "order": 0,
+          "map": 1
+        },
+        "signature": {
+          "serviceIndex": "https://api.nuget.org/v3/index.json",
+          "certificateSha256": "1f4b311d9acc115c8dc8018b5a49e00fce6da8e2855f9f014ca6f34570bc482d"
+        },
+        "cases": [
+          {
+            "Input": "1",
+            "Value": null,
+            "HasResult": false,
+            "Stage": "MapperConfiguration",
+            "ExceptionType": "System.ArgumentException"
+          },
+          {
+            "Input": null,
+            "Value": null,
+            "HasResult": false,
+            "Stage": "MapperConfiguration",
+            "ExceptionType": "System.ArgumentException"
+          }
+        ],
+        "order": {
+          "Before": {
+            "Id": 4604,
+            "Quantity": 0,
+            "Status": "dispatch-confirmed"
+          },
+          "Result": {
+            "Id": 4604,
+            "Quantity": 1,
+            "Status": "dispatch-confirmed"
+          },
+          "DataSha256": "226c5e15f7c5800875a18aad02c2783c384aad26264001bd2eb2a2106f6acb55",
+          "SameDestination": true
+        },
+        "loadedAssemblies": {
+          "map": {
+            "Context": "Default",
+            "FullName": "AutoMapper, Version=14.0.0.0, Culture=neutral, PublicKeyToken=be96cd2c38ef1005",
+            "ModuleVersionId": "7d2c06ed-166c-410e-9f1d-382f6a68c612",
+            "Sha256": "1d752c32c70cff281afc3bee951abdf763b0910ba74be6a4772854149fe75bd0"
+          },
+          "order": {
+            "Context": "Default",
+            "FullName": "AutoMapper, Version=14.0.0.0, Culture=neutral, PublicKeyToken=be96cd2c38ef1005",
+            "ModuleVersionId": "7d2c06ed-166c-410e-9f1d-382f6a68c612",
+            "Sha256": "1d752c32c70cff281afc3bee951abdf763b0910ba74be6a4772854149fe75bd0"
+          }
+        }
+      },
+      "candidate": {
+        "version": "14.0.2",
+        "source": "https://api.nuget.org/v3/index.json",
+        "asset": "lib/net8.0/AutoMapper.dll",
+        "dllSha256": "94381b4a7792a98b619e2c8d0ff8cc5d1cbcba931d7bf6393d45d0c6b7e55b68",
+        "packageGraph": {
+          "Du.AutoMapper/14.0.2": {
+            "source": "https://api.nuget.org/v3/index.json",
+            "archiveSha256": "1eed2eb884ebbb4885874ff48511b86b5e729c1be17257c2dfcb87e90d63a180",
+            "contentSha512": "hlA5c3iB8JcM+29Tbkw3jMgsN5EMCCk3Dx89Q7DEcoZqS9MwqboiB9wLW4k2SHXpxgw6QHTPVNAP54zZzw07kA==",
+            "dependencies": {
+              "Microsoft.Extensions.Options": "8.0.0"
+            }
+          },
+          "Microsoft.Extensions.Options/8.0.0": {
+            "source": "https://api.nuget.org/v3/index.json",
+            "archiveSha256": "9f69b82527a040a51394eb0a2d95141c728cabddba789d30f4df46f88dc5a05c",
+            "contentSha512": "JOVOfqpnqlVLUzINQ2fox8evY2SKLYJ3BV8QDe/Jyp21u1T7r45x/R/5QdteURMR5r01GxeJSBBUOCOyaNXA3g==",
+            "dependencies": {
+              "Microsoft.Extensions.DependencyInjection.Abstractions": "8.0.0",
+              "Microsoft.Extensions.Primitives": "8.0.0"
+            }
+          },
+          "Microsoft.Extensions.DependencyInjection.Abstractions/8.0.0": {
+            "source": "https://api.nuget.org/v3/index.json",
+            "archiveSha256": "ef92b31065a36d110b7332690a226e6fe96d35430c6f3e40ff529053ee5d80ff",
+            "contentSha512": "cjWrLkJXK0rs4zofsK4bSdg+jhDLTaxrkXu4gS6Y7MAlCvRyNNgwY/lJi5RDlQOnSZweHqoyvgvbdvQsRIW+hg==",
+            "dependencies": {}
+          },
+          "Microsoft.Extensions.Primitives/8.0.0": {
+            "source": "https://api.nuget.org/v3/index.json",
+            "archiveSha256": "154f2a8f70d1f1b0dd73573e59e199c7f3c265eaaa9ddc1e64cf5ea5ca578d2a",
+            "contentSha512": "bXJEZrW9ny8vjMF1JV253WeLhpEVzFo1lyaZu1vQ4ZxWUlVvknZ/+ftFgVheLubb4eZPSwwxBeqS1JkCOjxd8g==",
+            "dependencies": {}
+          }
+        },
+        "exitCodes": {
+          "verify": 0,
+          "sdk": 0,
+          "restore": 0,
+          "build-map": 0,
+          "build-order": 0,
+          "order": 0,
+          "map": 0
+        },
+        "signature": {
+          "serviceIndex": "https://api.nuget.org/v3/index.json",
+          "certificateSha256": "1f4b311d9acc115c8dc8018b5a49e00fce6da8e2855f9f014ca6f34570bc482d"
+        },
+        "cases": [
+          {
+            "Input": "1",
+            "Value": 1,
+            "HasResult": true,
+            "Stage": "ReadDestination",
+            "ExceptionType": null
+          },
+          {
+            "Input": null,
+            "Value": null,
+            "HasResult": true,
+            "Stage": "ReadDestination",
+            "ExceptionType": null
+          }
+        ],
+        "order": {
+          "Before": {
+            "Id": 4604,
+            "Quantity": 1,
+            "Status": "dispatch-confirmed"
+          },
+          "Result": {
+            "Id": 4604,
+            "Quantity": 2,
+            "Status": "dispatch-confirmed"
+          },
+          "DataSha256": "24d7438368cfbc59ee2b61bee3366d8e59549f1854f4e4d5dcf9f547241a3116",
+          "SameDestination": true
+        },
+        "loadedAssemblies": {
+          "map": {
+            "Context": "Default",
+            "FullName": "AutoMapper, Version=14.0.0.0, Culture=neutral, PublicKeyToken=be96cd2c38ef1005",
+            "ModuleVersionId": "7e7a1722-2134-464e-b17a-be1e6170d4a5",
+            "Sha256": "94381b4a7792a98b619e2c8d0ff8cc5d1cbcba931d7bf6393d45d0c6b7e55b68"
+          },
+          "order": {
+            "Context": "Default",
+            "FullName": "AutoMapper, Version=14.0.0.0, Culture=neutral, PublicKeyToken=be96cd2c38ef1005",
+            "ModuleVersionId": "7e7a1722-2134-464e-b17a-be1e6170d4a5",
+            "Sha256": "94381b4a7792a98b619e2c8d0ff8cc5d1cbcba931d7bf6393d45d0c6b7e55b68"
+          }
+        }
+      },
+      "rollback": {
+        "version": "14.0.1",
+        "source": "https://api.nuget.org/v3/index.json",
+        "asset": "lib/net8.0/AutoMapper.dll",
+        "dllSha256": "1d752c32c70cff281afc3bee951abdf763b0910ba74be6a4772854149fe75bd0",
+        "packageGraph": {
+          "Du.AutoMapper/14.0.1": {
+            "source": "https://api.nuget.org/v3/index.json",
+            "archiveSha256": "e93025f85ccbf1c68738fd2a14a741ec62b482ea8f9a825b019b7b13d1345bd4",
+            "contentSha512": "Ae3a3tgmE+zYg1WkEJxd7Wt4MMPYq/yui/Fgff+Wwgn157Pr7k1t9Z9U8DZI+S7QIZYR2Z8rNqn2viYhRI7Yig==",
+            "dependencies": {
+              "Microsoft.Extensions.Options": "8.0.0"
+            }
+          },
+          "Microsoft.Extensions.Options/8.0.0": {
+            "source": "https://api.nuget.org/v3/index.json",
+            "archiveSha256": "9f69b82527a040a51394eb0a2d95141c728cabddba789d30f4df46f88dc5a05c",
+            "contentSha512": "JOVOfqpnqlVLUzINQ2fox8evY2SKLYJ3BV8QDe/Jyp21u1T7r45x/R/5QdteURMR5r01GxeJSBBUOCOyaNXA3g==",
+            "dependencies": {
+              "Microsoft.Extensions.DependencyInjection.Abstractions": "8.0.0",
+              "Microsoft.Extensions.Primitives": "8.0.0"
+            }
+          },
+          "Microsoft.Extensions.DependencyInjection.Abstractions/8.0.0": {
+            "source": "https://api.nuget.org/v3/index.json",
+            "archiveSha256": "ef92b31065a36d110b7332690a226e6fe96d35430c6f3e40ff529053ee5d80ff",
+            "contentSha512": "cjWrLkJXK0rs4zofsK4bSdg+jhDLTaxrkXu4gS6Y7MAlCvRyNNgwY/lJi5RDlQOnSZweHqoyvgvbdvQsRIW+hg==",
+            "dependencies": {}
+          },
+          "Microsoft.Extensions.Primitives/8.0.0": {
+            "source": "https://api.nuget.org/v3/index.json",
+            "archiveSha256": "154f2a8f70d1f1b0dd73573e59e199c7f3c265eaaa9ddc1e64cf5ea5ca578d2a",
+            "contentSha512": "bXJEZrW9ny8vjMF1JV253WeLhpEVzFo1lyaZu1vQ4ZxWUlVvknZ/+ftFgVheLubb4eZPSwwxBeqS1JkCOjxd8g==",
+            "dependencies": {}
+          }
+        },
+        "exitCodes": {
+          "verify": 0,
+          "sdk": 0,
+          "restore": 0,
+          "build-map": 0,
+          "build-order": 0,
+          "order": 0,
+          "map": 1
+        },
+        "signature": {
+          "serviceIndex": "https://api.nuget.org/v3/index.json",
+          "certificateSha256": "1f4b311d9acc115c8dc8018b5a49e00fce6da8e2855f9f014ca6f34570bc482d"
+        },
+        "cases": [
+          {
+            "Input": "1",
+            "Value": null,
+            "HasResult": false,
+            "Stage": "MapperConfiguration",
+            "ExceptionType": "System.ArgumentException"
+          },
+          {
+            "Input": null,
+            "Value": null,
+            "HasResult": false,
+            "Stage": "MapperConfiguration",
+            "ExceptionType": "System.ArgumentException"
+          }
+        ],
+        "order": {
+          "Before": {
+            "Id": 4604,
+            "Quantity": 2,
+            "Status": "dispatch-confirmed"
+          },
+          "Result": {
+            "Id": 4604,
+            "Quantity": 2,
+            "Status": "dispatch-confirmed"
+          },
+          "DataSha256": "24d7438368cfbc59ee2b61bee3366d8e59549f1854f4e4d5dcf9f547241a3116",
+          "SameDestination": true
+        },
+        "loadedAssemblies": {
+          "map": {
+            "Context": "Default",
+            "FullName": "AutoMapper, Version=14.0.0.0, Culture=neutral, PublicKeyToken=be96cd2c38ef1005",
+            "ModuleVersionId": "7d2c06ed-166c-410e-9f1d-382f6a68c612",
+            "Sha256": "1d752c32c70cff281afc3bee951abdf763b0910ba74be6a4772854149fe75bd0"
+          },
+          "order": {
+            "Context": "Default",
+            "FullName": "AutoMapper, Version=14.0.0.0, Culture=neutral, PublicKeyToken=be96cd2c38ef1005",
+            "ModuleVersionId": "7d2c06ed-166c-410e-9f1d-382f6a68c612",
+            "Sha256": "1d752c32c70cff281afc3bee951abdf763b0910ba74be6a4772854149fe75bd0"
+          }
+        }
+      }
+    },
+    "referenceIdentityProbe": {
+      "sameMapper": true,
+      "distinctDestinations": true,
+      "values": [
+        1,
+        null
+      ]
+    }
+  }
+}

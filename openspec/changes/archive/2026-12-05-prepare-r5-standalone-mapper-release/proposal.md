@@ -25,4 +25,4 @@ AutoMapper 子仓负责生产源码、Release、ApiCompat、主包与符号包�
 
 ## 归档结果
 
-2026-12-05 本地制备 6/6。稳定版 `Du.AutoMapper 14.0.2` 的主包和符号包处于本地待发。独立引擎验收的一项需求与三个场景已同步。[制备任务](tasks.md) · [稳定规范](../../../../openspec/specs/release-candidate-verification/spec.md#requirement-独立映射引擎的待发归档可由直接消费者验证) · [冻结清单与回退](../../../../docs/maintenance/r5-mapper-4604-standalone-release-plan.md#稳定包待发清单与复验) · [公开发行任务](../../publish-r5-standalone-mapper-release/tasks.md)
+2026-12-05 本地制备 6/6。稳定版 `Du.AutoMapper 14.0.2` 的主包和符号包处于本地待发。独立引擎验收的一项需求与三个场景已同步。[制备任务](tasks.md) · [稳定规范](../../../../openspec/specs/release-candidate-verification/spec.md#requirement-独立映射引擎的待发归档可由直接消费者验证) · [冻结清单与回退](../../../../docs/maintenance/r5-mapper-4604-standalone-release-plan.md#稳定包待发清单与复验) · [公开发行任务](../2026-12-06-publish-r5-standalone-mapper-release/tasks.md)

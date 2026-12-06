@@ -8,7 +8,7 @@ Webhook 出站防护（#7221）已随 `v10.5.4` 公开发行，两个维护样�
 
 固定 `module-zero-core-template` 于 12 月 5 日使用签后 `v10.5.4` 完成 .NET 9 到 .NET 10 的 SQL Server 隔离演练。两代 Host 在同库读回同一租户业务键，升级前与升级后恢复点均在独立库验证。维护方已整理准备清单，实际采用方的应用、两代入口、隔离库、备份和业务输入待提供。[模板演练与现场记录](r5-site-runtime-migration.md#固定模板隔离演练)
 
-签后 `Du.AutoMapper 14.0.1` 在两次独立消费中确认 #4604 配置失败，本轮判定需独立引擎补丁。直接引擎 `14.0.2` 的稳定归档已本地待发，三阶段消费和可启动旧配置回退已验。下游公开组合仍选中 `14.0.1`。Git 交付、公开发行和签后复验待办。六入口各自沿用已验的业务路径。[稳定包验收与适用范围](r5-mapper-4604-standalone-release-plan.md) · [本轮决定](r5-public-patch-review.md#2026-12-05-签后映射事件复审) · [下一次逐来源检查点](r5-public-patch-review.md#签后映射事件各来源的下轮检查点)
+签后 `Du.AutoMapper 14.0.1` 在两次独立消费中确认 #4604 配置失败。直接引擎 `14.0.2` 已公开发行，正式发行 **8/8** 已同步规范并本地归档，归档批次等待 Git 交付。仅从 nuget.org 的三段消费通过，同一 Mapper 返回两个目的实例，旧引擎用可启动配置读回更新后的订单。下游公开闭包仍选中 `14.0.1`，固定模板和样例六入口沿用既有业务配置。[发行说明](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.5.5) · [公开回执](r5-mapper-4604-public-handoff.md#公开-release-回执) · [下一次逐来源检查点](r5-public-patch-review.md#签后映射事件各来源的下轮检查点)
 
 SimpleTaskSystem 随主仓 `dc6e32c` 接入公开 R5。在 macOS ARM64 和 SQL Server 2022 上，同一冻结 Angular 19 在 .NET 10 后端读回原版任务并创建新任务，随后从升级前备份恢复独立库，经 .NET 8 后端读回原任务。恢复点后的写入保留在升级库，回切时需另行对账。主仓 `9fd75f6` 已接入独立复跑验证过的修订指南。[样例迁移与恢复验收](../validation/samples.md#simpletasksystem-r5-公开包采用) · [公开指南复跑](../validation/samples.md#simpletasksystem-公开指南独立复跑)
 

@@ -4,7 +4,9 @@
 
 ## 公开发行
 
-**当前公开版 `v10.5.4`** 修复 Webhook 默认发送路径（#7221），沿用旧 AngularJS 应用视图保护（#7223）。nuget.org 提供八个新维护包和五个沿用包。全新安装使用 `net10.0`，存量应用可参照已实测的 `net9.0 → net10.0` 同库接续和受保护回退。[发行说明](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.5.4) · [固定新库安装指南](https://github.com/dusdong/du.aspnetboilerplate/blob/cfb78d3f6dda8b209ad1f86193cfabb06c227a0f/docs/maintenance/r5-public-install.md#webhook-出站保护安装) · [公开包与符号校验清单](https://github.com/dusdong/du.aspnetboilerplate/releases/download/v10.5.4/R5-WEBHOOK-PACKAGE-CHECKSUMS.json)
+**独立引擎 `v10.5.5`** 发布 `Du.AutoMapper 14.0.2`，修复直接引用时的 #4604 可空成员运行时映射。公开源已验证 `14.0.1 → 14.0.2 → 14.0.1`，Collection 和两版经典 ABP 适配器仍使用各自精确依赖的 `14.0.1`。[NuGet 包](https://www.nuget.org/packages/Du.AutoMapper/14.0.2) · [发行说明](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.5.5) · [校验附件](https://github.com/dusdong/du.aspnetboilerplate/releases/download/v10.5.5/r5-mapper-4604-release-checksums.json)
+
+**当前框架包组 `v10.5.4`** 修复 Webhook 默认发送路径（#7221），沿用旧 AngularJS 应用视图保护（#7223）。nuget.org 提供八个新维护包和五个沿用包。全新安装使用 `net10.0`，存量应用可参照已实测的 `net9.0 → net10.0` 同库接续和受保护回退。[发行说明](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.5.4) · [固定新库安装指南](https://github.com/dusdong/du.aspnetboilerplate/blob/cfb78d3f6dda8b209ad1f86193cfabb06c227a0f/docs/maintenance/r5-public-install.md#webhook-出站保护安装) · [公开包与符号校验清单](https://github.com/dusdong/du.aspnetboilerplate/releases/download/v10.5.4/R5-WEBHOOK-PACKAGE-CHECKSUMS.json)
 
 前一公开版 `v10.5.3` 通过 `Du.Abp.AspNetCore 10.5.2` 回补 #7223，默认关闭旧 AngularJS 应用视图加载，显式启用时限制在配置目录内。其余十二个维护包沿用映射补丁组合。公开源实测覆盖 `net10.0` 新装、`net9.0 → net10.0` 同库接续及独立消费者新装。[NuGet 包](https://www.nuget.org/packages/Du.Abp.AspNetCore/10.5.2) · [发行说明](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.5.3) · [新库安装指南](docs/maintenance/r5-public-install.md#应用视图保护单包安装) · [包与符号校验清单](https://github.com/dusdong/du.aspnetboilerplate/releases/download/v10.5.3/R5-APP-VIEW-PACKAGE-CHECKSUMS.json)
 

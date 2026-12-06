@@ -16,13 +16,13 @@ python3 -B eng/r5-mapper-nullable-runtime/verify_standalone.py \
 
 入口退出 `0` 时，`report.json` 的 `stage` 为「公开旧版基线」。两例在构造 #4604 配置时观察到 `System.ArgumentException`，探针退出 `1`。另一进程使用正常旧配置，原地写入订单 `4604 / 1 / dispatch-confirmed`。
 
-待稳定版能从 nuget.org 匿名下载后，从独立的发行验签与逐成员对账回执取得签后归档 SHA-256，并设为 `SIGNED_MAPPER_SHA256`。发布方用签前 SHA-256 `d75e3c806f988eb82928bd73bf0cfccadf837b752147d7e9dd23643a2becabb9` 核对 D 批上传原件，公开消费者使用仓库加签后的整件摘要。
+公开稳定版 `14.0.2` 的签后 SHA-256 已核对。下列命令使用 nuget.org 仓库加签后的整件摘要。[正式说明](../../docs/maintenance/r5-mapper-4604-release-notes.md#独立复跑公开包) · [校验附件](../../docs/maintenance/r5-mapper-4604-release-checksums.json)
 
 ```sh
 mapper_evidence="$(mktemp -d "${TMPDIR:-/tmp}/du-mapper-public.XXXXXX")"
 python3 -B eng/r5-mapper-nullable-runtime/verify_standalone.py \
   --public --version 14.0.2 \
-  --signed-package-sha256 "${SIGNED_MAPPER_SHA256:?请填入独立验签回执中的稳定版签后摘要}" \
+  --signed-package-sha256 1eed2eb884ebbb4885874ff48511b86b5e729c1be17257c2dfcb87e90d63a180 \
   --output "$mapper_evidence/upgrade"
 ```
 
@@ -32,7 +32,7 @@ python3 -B eng/r5-mapper-nullable-runtime/verify_standalone.py \
 
 主仓普通克隆可用候选主包、本地 NuGet 源、精确版号及独立取得的主包 SHA-256 演练直接引用。需要 Python 3、.NET SDK `10.0.404`、`Microsoft.NETCore.App 10.0.15`、系统证书信任与 nuget.org 访问。已在 macOS ARM64 验证。[子仓制包步骤](../../AutoMapper/src/AutoMapper/ApiCompat/README.r5.md#独立引擎预发行演练)
 
-`14.0.2` 稳定版已使用冻结主包通过同一入口，状态为本地待发。复验稳定版时从独立交接校验清单后传入 `--version 14.0.2`、该批主包、专用源及清单中的摘要。[稳定包复验命令](../../docs/maintenance/r5-mapper-4604-standalone-release-plan.md#稳定包待发清单与复验) · [直接消费者安装和回退](../../docs/maintenance/r5-mapper-4604-standalone-release-plan.md#直接消费者安装与回退)
+`14.0.2` 稳定版也在发行前用冻结主包通过同一入口。复验冻结实物时先核对独立交接的校验清单，再传入 `--version 14.0.2`、该批主包、专用源及清单中的摘要。[稳定包复验命令](../../docs/maintenance/r5-mapper-4604-standalone-release-plan.md#稳定包待发清单与复验) · [直接消费者安装和回退](../../docs/maintenance/r5-mapper-4604-standalone-release-plan.md#直接消费者安装与回退)
 
 下面以冻结的 `14.0.2-local.1` 为例。将 `CANDIDATE_SOURCE` 指向含候选实物的本地源目录。该批主包 SHA-256 来自已验证的候选清单，清单独立摘要为 `23780212b9478d1fa2aca1400c7943e19476d4d1f2832159cc92e36b7b079eee`。改用其他预发行批次时，显式传入该批精确版本、主包、源和独立交接的摘要。
 

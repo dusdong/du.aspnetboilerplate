@@ -2,7 +2,7 @@
 
 ## Context
 
-历史映射工作流和批次选择器固定到 `v10.5.2`。C 批的独立引擎工作流名来自测试输入。D 批已冻结 `14.0.2` 实物，主仓消费者目前要求 `--source` 指向本地目录，升级段依此建立包源映射。已通过的公开旧版、本地候选及回退断言可以复用。[历史工作流](../../../.github/workflows/publish-r5-mapping.yml) · [C 批输入](../../../docs/maintenance/r5-mapper-4604-release-rehearsal.md) · [直接消费者](../../../eng/r5-mapper-nullable-runtime/verify_standalone.py)
+历史映射工作流和批次选择器固定到 `v10.5.2`。C 批的独立引擎工作流名来自测试输入。D 批已冻结 `14.0.2` 实物，主仓消费者目前要求 `--source` 指向本地目录，升级段依此建立包源映射。已通过的公开旧版、本地候选及回退断言可以复用。[历史工作流](../../../../.github/workflows/publish-r5-mapping.yml) · [C 批输入](../../../../docs/maintenance/r5-mapper-4604-release-rehearsal.md) · [直接消费者](../../../../eng/r5-mapper-nullable-runtime/verify_standalone.py)
 
 ## Goals / Non-Goals
 
@@ -16,4 +16,4 @@
 
 ## Risks / Trade-offs
 
-本地重建的 DLL 和 PDB 可以与冻结版本一致，而 ZIP 归档字节仍可能不同，上传入口须比较实际归档摘要。远端已受理而本地回执缺失时，续查原运行与公开读回状态。只有取得「未送出」证据才可再次放行。旧版运行与模拟批次分别保留自己的证据类型。[冻结交接](../../../docs/maintenance/r5-mapper-4604-standalone-release-plan.md#稳定包待发清单与复验)
+本地重建的 DLL 和 PDB 可以与冻结版本一致，而 ZIP 归档字节仍可能不同，上传入口须比较实际归档摘要。远端已受理而本地回执缺失时，续查原运行与公开读回状态。只有取得「未送出」证据才可再次放行。旧版运行与模拟批次分别保留自己的证据类型。[冻结交接](../../../../docs/maintenance/r5-mapper-4604-standalone-release-plan.md#稳定包待发清单与复验)

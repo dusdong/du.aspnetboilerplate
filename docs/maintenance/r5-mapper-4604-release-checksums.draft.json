@@ -1,0 +1,117 @@
+{
+  "status": "local-ready",
+  "packageId": "Du.AutoMapper",
+  "version": "14.0.2",
+  "support": "direct-package-reference",
+  "source": {
+    "repository": "https://github.com/dusdong/AutoMapper.git",
+    "commit": "c83883c944a898cbaca4a86f1da5a9312dbadddf",
+    "tree": "4a2272b0066b30acd445efd52936854db54bd27b",
+    "coordinator": "dbde3ccc2438bc69be512fc902fd2c501db20feb",
+    "gitlinkPath": "AutoMapper",
+    "proposedTag": "v10.5.5"
+  },
+  "frozen": {
+    "evidenceRoot": ".git/r5-4604-standalone/D/delivery",
+    "batchManifest": {
+      "path": "manifest.json",
+      "length": 9490,
+      "sha256": "bd0d9de80a5bee328cd56e82c0ca8a62bd3c8d57bfcd1cf977a1418d66ca203c"
+    },
+    "derivedReleaseManifest": {
+      "path": "standalone-mapper-release.json",
+      "source": "从 D 批通过 eng/r5_public_release.py --standalone-mapper 的 manifest 子命令生成",
+      "sha256": "b2190f30643cd44853985b549426bd3713d661dd582eb265167bff023dd44293"
+    },
+    "uploadMain": {
+      "path": "feed/Du.AutoMapper.14.0.2.nupkg",
+      "length": 136524,
+      "sha256": "d75e3c806f988eb82928bd73bf0cfccadf837b752147d7e9dd23643a2becabb9"
+    },
+    "uploadSymbols": {
+      "path": "symbols/Du.AutoMapper.14.0.2.snupkg",
+      "length": 148606,
+      "sha256": "619be59de3c8f5ebade7ed6baee4e1358f9a5b438ae51b8c85b109676f6e8de9"
+    },
+    "net8.0": {
+      "dll": "lib/net8.0/AutoMapper.dll",
+      "dllSha256": "94381b4a7792a98b619e2c8d0ff8cc5d1cbcba931d7bf6393d45d0c6b7e55b68",
+      "pdb": "lib/net8.0/AutoMapper.pdb",
+      "pdbSha256": "fff1f3b8265ee1553034ff40aab19d5269d29cc004d66069c5fb25f0716ce603",
+      "debugEvidence": "evidence/inspection-summary.json",
+      "debug": {
+        "name": "AutoMapper.pdb",
+        "guid": "CB5D2B07C3D842CD91359E72B0A2E25F",
+        "stamp": 3731786340,
+        "age": 1,
+        "checksum": "SHA256:072B5DCBD8C3CDC251359E72B0A2E25F648A6E5E4876C62888F90933427514B6"
+      }
+    },
+    "localConsumption": {
+      "stage": "本地演练",
+      "evidence": "evidence/consumer-report.json"
+    }
+  },
+  "historicalControl": {
+    "packageId": "Du.AutoMapper",
+    "version": "14.0.1",
+    "publicUrl": "https://www.nuget.org/api/v2/package/Du.AutoMapper/14.0.1",
+    "downloadLength": 149011,
+    "downloadSha256": "e93025f85ccbf1c68738fd2a14a741ec62b482ea8f9a825b019b7b13d1345bd4",
+    "evidence": "docs/maintenance/r5-webhook-public-evidence/package-evidence.json"
+  },
+  "public": {
+    "main": {
+      "task": "2.3",
+      "version": "14.0.2",
+      "object": "nuget.org 匿名下载的仓库签后主包",
+      "expectedSource": "https://api.nuget.org/v3/index.json",
+      "expectedEvidence": "$PROGRESS/verified-downloads.json 的 packages[Du.AutoMapper]、$PROGRESS/progress.json 主包 verified 记录与原始受理回执、$PROGRESS/main/Du.AutoMapper/<序号>/ 下的签后归档、signature.log、members.json",
+      "downloadUrl": null,
+      "downloadLength": null,
+      "downloadSha256": null,
+      "uploadReceipt": null,
+      "verifiedDownloadsEvidence": null,
+      "repositorySignature": null,
+      "frozenMemberComparison": null
+    },
+    "symbols": {
+      "task": "2.4",
+      "version": "14.0.2",
+      "object": "同版符号归档的受理记录，以及由签后 DLL 定位的 net8.0 Portable PDB",
+      "expectedSource": "https://symbols.nuget.org/download/symbols",
+      "expectedEvidence": "$PROGRESS/progress.json 符号 verified 记录、符号归档原始受理回执、$PROGRESS/symbols/Du.AutoMapper/net8.0/AutoMapper.dll/<序号>/ 下的 AutoMapper.dll、AutoMapper.pdb、codeview.log、pdb.log",
+      "uploadReceipt": null,
+      "signedMainSha256": null,
+      "debug": null,
+      "pdbUrl": null,
+      "pdbSha256": null,
+      "readbackEvidence": null
+    },
+    "consumption": {
+      "task": "3.1",
+      "version": "14.0.2",
+      "object": "签后稳定版三段验收，14.0.1 → 14.0.2 → 14.0.1",
+      "expectedSource": "在记录的同一主仓提交的普通克隆运行 eng/r5-mapper-nullable-runtime/verify_standalone.py --public，三段仅用 nuget.org 独立空缓存严验签",
+      "expectedEvidence": "验收的 Git 提交和 gitlink 记录、<输出目录>/report.json 及每段 project.assets.json、packages.json、receipt.json、还原和进程输出",
+      "coordinatorCommit": null,
+      "productionGitlink": null,
+      "signedMainSha256": null,
+      "environment": null,
+      "reportEvidence": null,
+      "reportSha256": null,
+      "runtimeObservations": null
+    },
+    "release": {
+      "task": "3.2",
+      "object": "核定附注标签与同一公开 Release 的正文和校验附件",
+      "expectedSource": "https://github.com/dusdong/du.aspnetboilerplate/releases",
+      "expectedEvidence": "待公开后匿名读回附注标签对象及解引用提交、Release 正文和实际校验附件字节，回读记录随正式发行交接单独保留",
+      "tagObject": null,
+      "tagCommit": null,
+      "releaseId": null,
+      "releaseUrl": null,
+      "readbackEvidence": null
+    }
+  }
+}
