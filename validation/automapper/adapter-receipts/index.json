@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "versions": {
+    "10.5.4": {
+      "kernel": "10.5.4",
+      "diagnostics": {
+        "path": "diagnostics-10.5.4.sanitized.json",
+        "sha256": "c98b654f5f2284a90d501b609796a978a5c0f167ea5c32135bb001db0f6a3f14"
+      },
+      "inputs": {
+        "path": "inputs-10.5.4.json",
+        "sha256": "48f3f75656366300635c0c2f9a649a196dfed12d7cd57af28ed508ea3b27e5db"
+      }
+    },
+    "10.5.2": {
+      "kernel": "10.5.1",
+      "diagnostics": {
+        "path": "diagnostics-10.5.2.sanitized.json",
+        "sha256": "896e298446b441024e180157836ff26e08558fff042506da9d8a078ea886a13f"
+      },
+      "inputs": {
+        "path": "inputs-10.5.2.json",
+        "sha256": "63ffd5dfbe95620845351824275415506b404bf21a40e84b9eda9805b8673f78"
+      }
+    }
+  }
+}

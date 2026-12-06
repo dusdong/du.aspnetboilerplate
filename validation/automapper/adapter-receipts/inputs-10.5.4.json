@@ -1,0 +1,509 @@
+{
+  "version": "10.5.4",
+  "kernel": "10.5.4",
+  "maintainedPackages": [
+    "Du.Abp.AutoMapper/10.5.4",
+    "Du.Abp/10.5.4",
+    "Du.AutoMapper.Collection/11.0.1",
+    "Du.AutoMapper/14.0.1"
+  ],
+  "expectedInputSource": {
+    "path": "r5-adapter-strict-20261206/B/10.5.4/expected.json",
+    "sha256": "df8db9bbaa482382b1a13933c587d4a934d77a8f0e923ff644b1c38f2c9335f3"
+  },
+  "priorStrictRestoreLog": {
+    "path": "r5-4604-local-candidate/C/qualified/adapter-current/restore.out",
+    "sha256": "81d3954095ae476eb414b62a9b72124632c846db42579dcf5a0664d7d3382e91"
+  },
+  "observed": {
+    "run": "10.5.4/maintenance-host-01",
+    "host": "macos-arm64-maintenance",
+    "role": "maintenance-comparison",
+    "targetHost": null,
+    "strict": true,
+    "restore": 1,
+    "build": null,
+    "map": null,
+    "restoreStage": "package-signature-verification",
+    "cacheSuccess": false,
+    "restoreStartUtc": "2026-12-06T03:04:21.612632+00:00",
+    "restoreEndUtc": "2026-12-06T03:04:34.024429+00:00",
+    "originalLogSha256": "bbebd1f8797b7ef913d7af69f18de5104fafda41760a5ac7e2f43de8bcc5031e",
+    "assetsSha256": "c61b40cf8e35486bb7be4b051223d2a02332df48ae3455a1a28c0139593fb63b",
+    "platform": {
+      "os": "macOS 27.2.1 (26B131)",
+      "arch": "arm64",
+      "sdk": "10.0.404",
+      "tfm": "net10.0"
+    },
+    "config": {
+      "rootPackage": "Du.Abp.AutoMapper",
+      "rootVersionConstraint": "[10.5.4]",
+      "sources": [
+        "https://api.nuget.org/v3/index.json"
+      ],
+      "fallbackPackageFoldersCleared": true,
+      "signatureValidationMode": "accept",
+      "DOTNET_NUGET_SIGNATURE_VERIFICATION": "true",
+      "initialEmptyCaches": [
+        "DOTNET_CLI_HOME",
+        "NUGET_HTTP_CACHE_PATH",
+        "NUGET_PACKAGES",
+        "NUGET_PLUGINS_CACHE_PATH",
+        "NUGET_SCRATCH",
+        "TMPDIR"
+      ],
+      "consumerInputs": {
+        "Consumer.csproj": {
+          "path": "r5-adapter-strict-20261206/C/10.5.4/maintenance-host-01/consumer/Consumer.csproj",
+          "sha256": "e7ea6afa05db74e6e676a69433d62c3ddc51ac7a00634c4ac52128dc31ea2350"
+        },
+        "NuGet.Config": {
+          "path": "r5-adapter-strict-20261206/C/10.5.4/maintenance-host-01/consumer/NuGet.Config",
+          "sha256": "8e15dc51d7cb8145c214d2a9e0800d4a02979f3d0fca2bf10e860814387c116b"
+        },
+        "ProbeModule.cs": {
+          "path": "r5-adapter-strict-20261206/C/10.5.4/maintenance-host-01/consumer/ProbeModule.cs",
+          "sha256": "d01ec5750d53c8a6cbd24a43e49976b0b6cabc1ab992598399e1695d54849ccd"
+        },
+        "Program.cs": {
+          "path": "r5-adapter-strict-20261206/C/10.5.4/maintenance-host-01/consumer/Program.cs",
+          "sha256": "d61b0de3e16b035fb97d3e9c232c5d02a2970f33ab40bc9d02226596b4566c8e"
+        },
+        "global.json": {
+          "path": "r5-adapter-strict-20261206/C/10.5.4/maintenance-host-01/consumer/global.json",
+          "sha256": "1611fd8a78391a91ae11893b73f5eb4ab1ba64787a6d492d025a2ca5767de380"
+        }
+      },
+      "inheritedOverridesAbsent": [
+        "NUGET_CERT_REVOCATION_MODE",
+        "NoWarn",
+        "TreatWarningsAsErrors",
+        "WarningsAsErrors"
+      ],
+      "sdkTrustBundleSha256": {
+        "codesignctl.pem": "77f5a5ab1d70964e0efabe14840decbd87a909990c48f55be2dda42702a17018",
+        "timestampctl.pem": "42188f73a3ddf2c10a24827def3a2ee004a4672851103c5a8fb3571e7e41760e"
+      }
+    },
+    "restoreArgv": [
+      "dotnet",
+      "restore",
+      "Consumer.csproj",
+      "--configfile",
+      "NuGet.Config",
+      "--no-http-cache",
+      "--force",
+      "--disable-build-servers",
+      "--verbosity",
+      "normal"
+    ],
+    "sources": {
+      "preflight": {
+        "path": "r5-adapter-strict-20261206/C/10.5.4/maintenance-host-01/preflight.json",
+        "sha256": "788b2104886f4b0e9eb49f5eb187fc624eeddef7cf0018c378a9706844d269d3"
+      },
+      "receipt": {
+        "path": "r5-adapter-strict-20261206/C/10.5.4/maintenance-host-01/restore-receipt.json",
+        "sha256": "59c558699c1734fbce7ef0a9d428d0622a5ed63fa5cb4362fd226277c2caf5e3"
+      },
+      "restoreLog": {
+        "path": "r5-adapter-strict-20261206/C/10.5.4/maintenance-host-01/restore.log",
+        "sha256": "bbebd1f8797b7ef913d7af69f18de5104fafda41760a5ac7e2f43de8bcc5031e"
+      },
+      "assets": {
+        "path": "r5-adapter-strict-20261206/C/10.5.4/maintenance-host-01/consumer/obj/project.assets.json",
+        "sha256": "c61b40cf8e35486bb7be4b051223d2a02332df48ae3455a1a28c0139593fb63b"
+      },
+      "restoreCache": {
+        "path": "r5-adapter-strict-20261206/C/10.5.4/maintenance-host-01/consumer/obj/project.nuget.cache",
+        "sha256": "af125fa55f7ae1db6d40ea61a669b7e0bf09b13851ba4b313fbced2f16d4d489"
+      },
+      "diagnosticExtraction": {
+        "path": "r5-adapter-strict-20261206/C/10.5.4/maintenance-host-01/diagnostics.json",
+        "sha256": "ed04361afbec61180f4b2b9e68bbc7712fe4e3e84784748a068cdebb455e870c"
+      },
+      "terminalState": {
+        "path": "r5-adapter-strict-20261206/C/10.5.4/maintenance-host-01/resources-final.json",
+        "sha256": "d3b4ca5421ea79e08b9b0e9f0bb05bc6f665042d631a663e55c890d1eeb8a5f0"
+      }
+    },
+    "graph": {
+      "Castle.Core/5.2.1": {
+        "dependencies": {
+          "System.Diagnostics.EventLog": "6.0.0"
+        }
+      },
+      "Du.Abp.AutoMapper/10.5.4": {
+        "dependencies": {
+          "Du.Abp": "[10.5.4]",
+          "Du.AutoMapper": "[14.0.1]",
+          "Du.AutoMapper.Collection": "[11.0.1]"
+        }
+      },
+      "Du.Abp/10.5.4": {
+        "dependencies": {
+          "Castle.Core": "5.2.1",
+          "Castle.Core.AsyncInterceptor": "2.1.0",
+          "Castle.LoggingFacility": "6.0.0",
+          "JetBrains.Annotations": "2026.2.0",
+          "Microsoft.Extensions.Caching.Memory": "10.0.15",
+          "Microsoft.Extensions.Options": "10.0.15",
+          "Newtonsoft.Json": "13.0.4",
+          "Nito.AsyncEx.Context": "5.1.2",
+          "Nito.AsyncEx.Coordination": "5.1.2",
+          "System.ComponentModel.Annotations": "5.0.0",
+          "System.Configuration.ConfigurationManager": "9.0.18",
+          "System.Linq.Dynamic.Core": "1.7.3",
+          "System.Runtime.Serialization.Formatters": "9.0.18",
+          "System.Xml.XPath.XmlDocument": "4.7.0",
+          "TimeZoneConverter": "7.2.0"
+        }
+      },
+      "Du.AutoMapper.Collection/11.0.1": {
+        "dependencies": {
+          "Du.AutoMapper": "[14.0.1]"
+        }
+      },
+      "Du.AutoMapper/14.0.1": {
+        "dependencies": {
+          "Microsoft.Extensions.Options": "8.0.0"
+        }
+      },
+      "JetBrains.Annotations/2026.2.0": {
+        "dependencies": {}
+      },
+      "Microsoft.Extensions.Caching.Abstractions/10.0.15": {
+        "dependencies": {
+          "Microsoft.Extensions.Primitives": "10.0.15"
+        }
+      },
+      "Microsoft.Extensions.Options/10.0.15": {
+        "dependencies": {
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "10.0.15",
+          "Microsoft.Extensions.Primitives": "10.0.15"
+        }
+      },
+      "System.Configuration.ConfigurationManager/9.0.18": {
+        "dependencies": {
+          "System.Diagnostics.EventLog": "9.0.18",
+          "System.Security.Cryptography.ProtectedData": "9.0.18"
+        }
+      },
+      "System.Diagnostics.EventLog/9.0.18": {
+        "dependencies": {}
+      },
+      "System.Linq.Dynamic.Core/1.7.3": {
+        "dependencies": {}
+      },
+      "System.Runtime.Serialization.Formatters/9.0.18": {
+        "dependencies": {}
+      },
+      "System.Security.Cryptography.ProtectedData/9.0.18": {
+        "dependencies": {}
+      },
+      "System.Xml.XPath.XmlDocument/4.7.0": {
+        "dependencies": {}
+      }
+    }
+  },
+  "historical": {
+    "run": "r5-4604-local-candidate/C/final/adapter-current",
+    "host": "macos-arm64-maintenance",
+    "role": "historical-business",
+    "strict": false,
+    "restore": 0,
+    "build": 0,
+    "map": 0,
+    "restoreStartUtc": "2026-12-05T05:22:50.476718+00:00",
+    "restoreEndUtc": "2026-12-05T05:22:57.953026+00:00",
+    "originalLogSha256": "c6e3080af0006881e3c287705fd50cfa9f66dcf9b7b885a90bcd4201b0931a6e",
+    "assetsSha256": "4934caeeed6770b50e98b6722fd93c6bd67a020d59ff5f68f06f799bfa509893",
+    "platform": {
+      "arch": "arm64",
+      "rid": "osx-arm64",
+      "sdk": "10.0.404",
+      "tfm": "net10.0",
+      "runtime": ".NET 10.0.15"
+    },
+    "config": {
+      "rootPackage": "Du.Abp.AutoMapper",
+      "rootVersionConstraint": "[10.5.4]",
+      "sources": [
+        "https://api.nuget.org/v3/index.json"
+      ],
+      "fallbackPackageFoldersCleared": true,
+      "signatureValidationMode": "accept",
+      "DOTNET_NUGET_SIGNATURE_VERIFICATION": "false",
+      "initialEmptyCaches": [
+        "DOTNET_CLI_HOME",
+        "NUGET_HTTP_CACHE_PATH",
+        "NUGET_PACKAGES",
+        "NUGET_PLUGINS_CACHE_PATH",
+        "NUGET_SCRATCH",
+        "TMPDIR"
+      ],
+      "consumerInputs": {
+        "Consumer.csproj": {
+          "path": "r5-4604-local-candidate/C/final/adapter-current/consumer/Consumer.csproj",
+          "sha256": "e7ea6afa05db74e6e676a69433d62c3ddc51ac7a00634c4ac52128dc31ea2350"
+        },
+        "NuGet.Config": {
+          "path": "r5-4604-local-candidate/C/final/adapter-current/consumer/NuGet.Config",
+          "sha256": "12af1830f03367e237dd5e5b28929f106afe5d4fe2908043608c3525bdf1bc8e"
+        },
+        "global.json": {
+          "path": "r5-4604-local-candidate/C/final/adapter-current/consumer/global.json",
+          "sha256": "1611fd8a78391a91ae11893b73f5eb4ab1ba64787a6d492d025a2ca5767de380"
+        }
+      }
+    },
+    "sources": {
+      "assets": {
+        "path": "r5-4604-local-candidate/C/final/adapter-current/project.assets.json",
+        "sha256": "4934caeeed6770b50e98b6722fd93c6bd67a020d59ff5f68f06f799bfa509893"
+      },
+      "cachePreflight": {
+        "path": "r5-4604-local-candidate/C/final/adapter-current/empty-caches.json",
+        "sha256": "16df1a4c3c16ccd663356ff5bc3cb9f13cdd5122f7dec72769679fa020560471"
+      },
+      "receipt": {
+        "path": "r5-4604-local-candidate/C/final/adapter-current/receipt.json",
+        "sha256": "519c1839c35ccd932ab0d8d243b24ede0e3edb58ceb86a2abda744cfbfe30d74"
+      },
+      "probe": {
+        "path": "r5-4604-local-candidate/C/final/adapter-current/adapter.json",
+        "sha256": "3340803bd879fb98c606060aece8ca6c910ad7bd334585ce818a1671412b83a2"
+      },
+      "sdk": {
+        "path": "r5-4604-local-candidate/C/final/adapter-current/sdk.out",
+        "sha256": "c479e77cb703fe4dac97ec3e3ebbeb4968c95c716d53abad60b516b6866ca49d"
+      }
+    },
+    "stages": {
+      "restore": {
+        "exit": 0,
+        "startUtc": "2026-12-05T05:22:50.476718+00:00",
+        "endUtc": "2026-12-05T05:22:57.953026+00:00",
+        "exitSource": {
+          "path": "r5-4604-local-candidate/C/final/adapter-current/restore.exit",
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+        },
+        "timeSource": {
+          "path": "r5-4604-local-candidate/C/final/adapter-current/restore.time",
+          "sha256": "9cb7553f5d50f55cdc7cb82548b91ea67c9c1bae7326e698142a90fb9f807dd7"
+        },
+        "commandSource": {
+          "path": "r5-4604-local-candidate/C/final/adapter-current/restore.command",
+          "sha256": "9eca1e3f40c0bb2668e237e532f86464e74ad4718b08cd85613b2187b6391164"
+        },
+        "stdout": {
+          "path": "r5-4604-local-candidate/C/final/adapter-current/restore.out",
+          "sha256": "c6e3080af0006881e3c287705fd50cfa9f66dcf9b7b885a90bcd4201b0931a6e"
+        },
+        "stderr": {
+          "path": "r5-4604-local-candidate/C/final/adapter-current/restore.err",
+          "sha256": "fb88ebb5de7da3d207061626fe14f333ea749bc3ca3fc784d4c5ebae9c7b655a"
+        }
+      },
+      "build": {
+        "exit": 0,
+        "startUtc": "2026-12-05T05:22:59.353740+00:00",
+        "endUtc": "2026-12-05T05:23:00.466244+00:00",
+        "exitSource": {
+          "path": "r5-4604-local-candidate/C/final/adapter-current/build.exit",
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+        },
+        "timeSource": {
+          "path": "r5-4604-local-candidate/C/final/adapter-current/build.time",
+          "sha256": "07084366cb57f5a0212930173b8a77f211b5ec6d31b45a7c191d0b41ac4eedbf"
+        },
+        "commandSource": {
+          "path": "r5-4604-local-candidate/C/final/adapter-current/build.command",
+          "sha256": "5a17d92018b7adaf2248c510fcf997b6fb0612aa11608b0e8922a124065a601b"
+        },
+        "stdout": {
+          "path": "r5-4604-local-candidate/C/final/adapter-current/build.out",
+          "sha256": "58f816b02b95a450dbf3c779855dc513b06d76cbe723e5a551bd393accbf4be4"
+        },
+        "stderr": {
+          "path": "r5-4604-local-candidate/C/final/adapter-current/build.err",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "map": {
+        "exit": 0,
+        "startUtc": "2026-12-05T05:23:00.466483+00:00",
+        "endUtc": "2026-12-05T05:23:00.813552+00:00",
+        "exitSource": {
+          "path": "r5-4604-local-candidate/C/final/adapter-current/map.exit",
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+        },
+        "timeSource": {
+          "path": "r5-4604-local-candidate/C/final/adapter-current/map.time",
+          "sha256": "1c4d4f3621eeb914211c6d0c36a2d9ee66465b9c16cd747b70ab3a9b3300d046"
+        },
+        "commandSource": {
+          "path": "r5-4604-local-candidate/C/final/adapter-current/map.command",
+          "sha256": "ec442cfdd06dc1bdf185ed002adf1d2bb469ab183342d6f702087fe4fac6ee84"
+        },
+        "stdout": {
+          "path": "r5-4604-local-candidate/C/final/adapter-current/map.out",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stderr": {
+          "path": "r5-4604-local-candidate/C/final/adapter-current/map.err",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      }
+    },
+    "graph": {
+      "Castle.Core.AsyncInterceptor/2.1.0": {
+        "dependencies": {
+          "Castle.Core": "4.4.0"
+        }
+      },
+      "Castle.Core/5.2.1": {
+        "dependencies": {
+          "System.Diagnostics.EventLog": "6.0.0"
+        }
+      },
+      "Castle.LoggingFacility/6.0.0": {
+        "dependencies": {
+          "Castle.Windsor": "[6.0.0]"
+        }
+      },
+      "Castle.Windsor/6.0.0": {
+        "dependencies": {
+          "Castle.Core": "[5.1.0, 6.0.0)",
+          "Microsoft.Extensions.DependencyModel": "6.0.0"
+        }
+      },
+      "Du.Abp.AutoMapper/10.5.4": {
+        "dependencies": {
+          "Du.Abp": "[10.5.4]",
+          "Du.AutoMapper": "[14.0.1]",
+          "Du.AutoMapper.Collection": "[11.0.1]"
+        }
+      },
+      "Du.Abp/10.5.4": {
+        "dependencies": {
+          "Castle.Core": "5.2.1",
+          "Castle.Core.AsyncInterceptor": "2.1.0",
+          "Castle.LoggingFacility": "6.0.0",
+          "JetBrains.Annotations": "2026.2.0",
+          "Microsoft.Extensions.Caching.Memory": "10.0.15",
+          "Microsoft.Extensions.Options": "10.0.15",
+          "Newtonsoft.Json": "13.0.4",
+          "Nito.AsyncEx.Context": "5.1.2",
+          "Nito.AsyncEx.Coordination": "5.1.2",
+          "System.ComponentModel.Annotations": "5.0.0",
+          "System.Configuration.ConfigurationManager": "9.0.18",
+          "System.Linq.Dynamic.Core": "1.7.3",
+          "System.Runtime.Serialization.Formatters": "9.0.18",
+          "System.Xml.XPath.XmlDocument": "4.7.0",
+          "TimeZoneConverter": "7.2.0"
+        }
+      },
+      "Du.AutoMapper.Collection/11.0.1": {
+        "dependencies": {
+          "Du.AutoMapper": "[14.0.1]"
+        }
+      },
+      "Du.AutoMapper/14.0.1": {
+        "dependencies": {
+          "Microsoft.Extensions.Options": "8.0.0"
+        }
+      },
+      "JetBrains.Annotations/2026.2.0": {
+        "dependencies": {}
+      },
+      "Microsoft.Extensions.Caching.Abstractions/10.0.15": {
+        "dependencies": {
+          "Microsoft.Extensions.Primitives": "10.0.15"
+        }
+      },
+      "Microsoft.Extensions.Caching.Memory/10.0.15": {
+        "dependencies": {
+          "Microsoft.Extensions.Caching.Abstractions": "10.0.15",
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "10.0.15",
+          "Microsoft.Extensions.Logging.Abstractions": "10.0.15",
+          "Microsoft.Extensions.Options": "10.0.15",
+          "Microsoft.Extensions.Primitives": "10.0.15"
+        }
+      },
+      "Microsoft.Extensions.DependencyInjection.Abstractions/10.0.15": {
+        "dependencies": {}
+      },
+      "Microsoft.Extensions.DependencyModel/6.0.0": {
+        "dependencies": {}
+      },
+      "Microsoft.Extensions.Logging.Abstractions/10.0.15": {
+        "dependencies": {
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "10.0.15"
+        }
+      },
+      "Microsoft.Extensions.Options/10.0.15": {
+        "dependencies": {
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "10.0.15",
+          "Microsoft.Extensions.Primitives": "10.0.15"
+        }
+      },
+      "Microsoft.Extensions.Primitives/10.0.15": {
+        "dependencies": {}
+      },
+      "Newtonsoft.Json/13.0.4": {
+        "dependencies": {}
+      },
+      "Nito.AsyncEx.Context/5.1.2": {
+        "dependencies": {
+          "Nito.AsyncEx.Tasks": "5.1.2"
+        }
+      },
+      "Nito.AsyncEx.Coordination/5.1.2": {
+        "dependencies": {
+          "Nito.AsyncEx.Tasks": "5.1.2",
+          "Nito.Collections.Deque": "1.1.1"
+        }
+      },
+      "Nito.AsyncEx.Tasks/5.1.2": {
+        "dependencies": {
+          "Nito.Disposables": "2.2.1"
+        }
+      },
+      "Nito.Collections.Deque/1.1.1": {
+        "dependencies": {}
+      },
+      "Nito.Disposables/2.2.1": {
+        "dependencies": {}
+      },
+      "System.ComponentModel.Annotations/5.0.0": {
+        "dependencies": {}
+      },
+      "System.Configuration.ConfigurationManager/9.0.18": {
+        "dependencies": {
+          "System.Diagnostics.EventLog": "9.0.18",
+          "System.Security.Cryptography.ProtectedData": "9.0.18"
+        }
+      },
+      "System.Diagnostics.EventLog/9.0.18": {
+        "dependencies": {}
+      },
+      "System.Linq.Dynamic.Core/1.7.3": {
+        "dependencies": {}
+      },
+      "System.Runtime.Serialization.Formatters/9.0.18": {
+        "dependencies": {}
+      },
+      "System.Security.Cryptography.ProtectedData/9.0.18": {
+        "dependencies": {}
+      },
+      "System.Xml.XPath.XmlDocument/4.7.0": {
+        "dependencies": {}
+      },
+      "TimeZoneConverter/7.2.0": {
+        "dependencies": {}
+      }
+    }
+  }
+}

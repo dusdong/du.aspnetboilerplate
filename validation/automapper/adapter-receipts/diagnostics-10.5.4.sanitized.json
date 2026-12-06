@@ -1,0 +1,285 @@
+{
+  "run": "10.5.4/maintenance-host-01",
+  "host": "macos-arm64-maintenance",
+  "targetHost": null,
+  "platform": {
+    "os": "macOS 27.2.1 (26B131)",
+    "arch": "arm64",
+    "sdk": "10.0.404",
+    "tfm": "net10.0"
+  },
+  "restoreStartUtc": "2026-12-06T03:04:21.612632+00:00",
+  "restoreEndUtc": "2026-12-06T03:04:34.024429+00:00",
+  "restoreExit": 1,
+  "originalLogSha256": "bbebd1f8797b7ef913d7af69f18de5104fafda41760a5ac7e2f43de8bcc5031e",
+  "failedAssetsSha256": "c61b40cf8e35486bb7be4b051223d2a02332df48ae3455a1a28c0139593fb63b",
+  "failedAssetsPackageCount": 14,
+  "expectedMaintainedPackages": [
+    "Du.Abp.AutoMapper/10.5.4",
+    "Du.Abp/10.5.4",
+    "Du.AutoMapper.Collection/11.0.1",
+    "Du.AutoMapper/14.0.1"
+  ],
+  "maintainedPackagesInFailedAssets": [
+    "Du.Abp.AutoMapper/10.5.4",
+    "Du.Abp/10.5.4",
+    "Du.AutoMapper.Collection/11.0.1",
+    "Du.AutoMapper/14.0.1"
+  ],
+  "historicalBusinessAssetsSha256": "4934caeeed6770b50e98b6722fd93c6bd67a020d59ff5f68f06f799bfa509893",
+  "historicalBusinessPackageCount": 30,
+  "diagnostics": [
+    {
+      "package": "Castle.Core 5.1.0",
+      "code": "error NU3037",
+      "signatureType": "repository primary signature",
+      "source": "https://api.nuget.org/v3/index.json",
+      "message": "The repository primary signature validity period has expired.",
+      "logLine": 194,
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4"
+    },
+    {
+      "package": "Castle.Core 5.1.0",
+      "code": "warning NU3028",
+      "signatureType": "repository primary signature",
+      "source": "https://api.nuget.org/v3/index.json",
+      "message": "The repository primary signature's timestamp found a chain building issue: ExplicitDistrust: The trust setting for this policy was set to Deny.",
+      "logLine": 206,
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8"
+    },
+    {
+      "package": "Nito.Collections.Deque 1.1.1",
+      "code": "error NU3037",
+      "signatureType": "repository primary signature",
+      "source": "https://api.nuget.org/v3/index.json",
+      "message": "The repository primary signature validity period has expired.",
+      "logLine": 222,
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4"
+    },
+    {
+      "package": "Nito.Collections.Deque 1.1.1",
+      "code": "warning NU3028",
+      "signatureType": "repository primary signature",
+      "source": "https://api.nuget.org/v3/index.json",
+      "message": "The repository primary signature's timestamp found a chain building issue: ExplicitDistrust: The trust setting for this policy was set to Deny.",
+      "logLine": 234,
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8"
+    },
+    {
+      "package": "Nito.Disposables 2.2.1",
+      "code": "error NU3037",
+      "signatureType": "repository primary signature",
+      "source": "https://api.nuget.org/v3/index.json",
+      "message": "The repository primary signature validity period has expired.",
+      "logLine": 250,
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4"
+    },
+    {
+      "package": "Nito.Disposables 2.2.1",
+      "code": "warning NU3028",
+      "signatureType": "repository primary signature",
+      "source": "https://api.nuget.org/v3/index.json",
+      "message": "The repository primary signature's timestamp found a chain building issue: ExplicitDistrust: The trust setting for this policy was set to Deny.",
+      "logLine": 262,
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8"
+    },
+    {
+      "package": "Nito.AsyncEx.Coordination 5.1.2",
+      "code": "error NU3037",
+      "signatureType": "repository primary signature",
+      "source": "https://api.nuget.org/v3/index.json",
+      "message": "The repository primary signature validity period has expired.",
+      "logLine": 278,
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4"
+    },
+    {
+      "package": "Nito.AsyncEx.Coordination 5.1.2",
+      "code": "warning NU3028",
+      "signatureType": "repository primary signature",
+      "source": "https://api.nuget.org/v3/index.json",
+      "message": "The repository primary signature's timestamp found a chain building issue: ExplicitDistrust: The trust setting for this policy was set to Deny.",
+      "logLine": 290,
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8"
+    },
+    {
+      "package": "Castle.Core 4.4.0",
+      "code": "error NU3037",
+      "signatureType": "repository primary signature",
+      "source": "https://api.nuget.org/v3/index.json",
+      "message": "The repository primary signature validity period has expired.",
+      "logLine": 306,
+      "certificateSha256": "0e5f38f57dc1bcc806d8494f4f90fbcedd988b46760709cbeec6f4219aa6157d"
+    },
+    {
+      "package": "Castle.Core 4.4.0",
+      "code": "warning NU3028",
+      "signatureType": "repository primary signature",
+      "source": "https://api.nuget.org/v3/index.json",
+      "message": "The repository primary signature's timestamp found a chain building issue: ExplicitDistrust: The trust setting for this policy was set to Deny.",
+      "logLine": 318,
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8"
+    },
+    {
+      "package": "Castle.Core.AsyncInterceptor 2.1.0",
+      "code": "error NU3037",
+      "signatureType": "repository primary signature",
+      "source": "https://api.nuget.org/v3/index.json",
+      "message": "The repository primary signature validity period has expired.",
+      "logLine": 334,
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4"
+    },
+    {
+      "package": "Castle.Core.AsyncInterceptor 2.1.0",
+      "code": "warning NU3028",
+      "signatureType": "repository primary signature",
+      "source": "https://api.nuget.org/v3/index.json",
+      "message": "The repository primary signature's timestamp found a chain building issue: ExplicitDistrust: The trust setting for this policy was set to Deny.",
+      "logLine": 346,
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8"
+    },
+    {
+      "package": "System.ComponentModel.Annotations 5.0.0",
+      "code": "error NU3037",
+      "signatureType": "author primary signature",
+      "source": "https://api.nuget.org/v3/index.json",
+      "message": "The author primary signature validity period has expired.",
+      "logLine": 360,
+      "certificateSha256": "3f9001ea83c560d712c24cf213c3d312cb3bff51ee89435d3430bd06b5d0eece"
+    },
+    {
+      "package": "System.ComponentModel.Annotations 5.0.0",
+      "code": "warning NU3028",
+      "signatureType": "author primary signature",
+      "source": "https://api.nuget.org/v3/index.json",
+      "message": "The author primary signature's timestamp found a chain building issue: ExplicitDistrust: The trust setting for this policy was set to Deny.",
+      "logLine": 372,
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8"
+    },
+    {
+      "package": "System.ComponentModel.Annotations 5.0.0",
+      "code": "error NU3037",
+      "signatureType": "repository countersignature",
+      "source": "https://api.nuget.org/v3/index.json",
+      "message": "The repository countersignature validity period has expired.",
+      "logLine": 387,
+      "certificateSha256": "0e5f38f57dc1bcc806d8494f4f90fbcedd988b46760709cbeec6f4219aa6157d"
+    },
+    {
+      "package": "System.ComponentModel.Annotations 5.0.0",
+      "code": "warning NU3028",
+      "signatureType": "repository countersignature",
+      "source": "https://api.nuget.org/v3/index.json",
+      "message": "The repository countersignature's timestamp found a chain building issue: ExplicitDistrust: The trust setting for this policy was set to Deny.",
+      "logLine": 399,
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8"
+    },
+    {
+      "package": "Nito.AsyncEx.Context 5.1.2",
+      "code": "error NU3037",
+      "signatureType": "repository primary signature",
+      "source": "https://api.nuget.org/v3/index.json",
+      "message": "The repository primary signature validity period has expired.",
+      "logLine": 415,
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4"
+    },
+    {
+      "package": "Nito.AsyncEx.Context 5.1.2",
+      "code": "warning NU3028",
+      "signatureType": "repository primary signature",
+      "source": "https://api.nuget.org/v3/index.json",
+      "message": "The repository primary signature's timestamp found a chain building issue: ExplicitDistrust: The trust setting for this policy was set to Deny.",
+      "logLine": 427,
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8"
+    },
+    {
+      "package": "System.Diagnostics.EventLog 6.0.0",
+      "code": "error NU3037",
+      "signatureType": "author primary signature",
+      "source": "https://api.nuget.org/v3/index.json",
+      "message": "The author primary signature validity period has expired.",
+      "logLine": 441,
+      "certificateSha256": "aa12da22a49bce7d5c1ae64cc1f3d892f150da76140f210abd2cbffca2c18a27"
+    },
+    {
+      "package": "System.Diagnostics.EventLog 6.0.0",
+      "code": "warning NU3028",
+      "signatureType": "author primary signature",
+      "source": "https://api.nuget.org/v3/index.json",
+      "message": "The author primary signature's timestamp found a chain building issue: ExplicitDistrust: The trust setting for this policy was set to Deny.",
+      "logLine": 453,
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8"
+    },
+    {
+      "package": "System.Diagnostics.EventLog 6.0.0",
+      "code": "error NU3037",
+      "signatureType": "repository countersignature",
+      "source": "https://api.nuget.org/v3/index.json",
+      "message": "The repository countersignature validity period has expired.",
+      "logLine": 468,
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4"
+    },
+    {
+      "package": "System.Diagnostics.EventLog 6.0.0",
+      "code": "warning NU3028",
+      "signatureType": "repository countersignature",
+      "source": "https://api.nuget.org/v3/index.json",
+      "message": "The repository countersignature's timestamp found a chain building issue: ExplicitDistrust: The trust setting for this policy was set to Deny.",
+      "logLine": 480,
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8"
+    },
+    {
+      "package": "Nito.AsyncEx.Tasks 5.1.2",
+      "code": "error NU3037",
+      "signatureType": "repository primary signature",
+      "source": "https://api.nuget.org/v3/index.json",
+      "message": "The repository primary signature validity period has expired.",
+      "logLine": 496,
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4"
+    },
+    {
+      "package": "Nito.AsyncEx.Tasks 5.1.2",
+      "code": "warning NU3028",
+      "signatureType": "repository primary signature",
+      "source": "https://api.nuget.org/v3/index.json",
+      "message": "The repository primary signature's timestamp found a chain building issue: ExplicitDistrust: The trust setting for this policy was set to Deny.",
+      "logLine": 508,
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8"
+    },
+    {
+      "package": "Microsoft.Extensions.DependencyModel 6.0.0",
+      "code": "error NU3037",
+      "signatureType": "author primary signature",
+      "source": "https://api.nuget.org/v3/index.json",
+      "message": "The author primary signature validity period has expired.",
+      "logLine": 522,
+      "certificateSha256": "aa12da22a49bce7d5c1ae64cc1f3d892f150da76140f210abd2cbffca2c18a27"
+    },
+    {
+      "package": "Microsoft.Extensions.DependencyModel 6.0.0",
+      "code": "warning NU3028",
+      "signatureType": "author primary signature",
+      "source": "https://api.nuget.org/v3/index.json",
+      "message": "The author primary signature's timestamp found a chain building issue: ExplicitDistrust: The trust setting for this policy was set to Deny.",
+      "logLine": 534,
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8"
+    },
+    {
+      "package": "Microsoft.Extensions.DependencyModel 6.0.0",
+      "code": "error NU3037",
+      "signatureType": "repository countersignature",
+      "source": "https://api.nuget.org/v3/index.json",
+      "message": "The repository countersignature validity period has expired.",
+      "logLine": 549,
+      "certificateSha256": "5a2901d6ada3d18260b9c6dfe2133c95d74b9eef6ae0e5dc334c8454d1477df4"
+    },
+    {
+      "package": "Microsoft.Extensions.DependencyModel 6.0.0",
+      "code": "warning NU3028",
+      "signatureType": "repository countersignature",
+      "source": "https://api.nuget.org/v3/index.json",
+      "message": "The repository countersignature's timestamp found a chain building issue: ExplicitDistrust: The trust setting for this policy was set to Deny.",
+      "logLine": 561,
+      "certificateSha256": "c474ce76007d02394e0da5e4de7c14c680f9e282013cfef653ef5db71fdf61f8"
+    }
+  ]
+}

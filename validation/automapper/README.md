@@ -1,5 +1,19 @@
 # 公开 R4 与 R5 映射消费者
 
+本页的 SQLite 探针覆盖公开映射业务。查阅 `Du.Abp.AutoMapper 10.5.4 / 10.5.2` 的严格还原问题时，使用单根包输入和对应版本的回执。维护机两轮都停在包签名验证阶段；本页的业务结果有自己的包图和运行条件。[适配器复验记录](../../docs/maintenance/r5-adapter-strict-restore.md) · [离线回执交接与目标宿主安排](../../docs/maintenance/r5-adapter-receipt-handoff.md)
+
+## 离线复核适配器回执
+
+在主仓根目录执行，需要 Python 3 标准库。整套材料搬移后可在新目录运行同一条命令。
+
+```sh
+python3 -I -B eng/replay_r5_adapter_receipts.py
+```
+
+命令校验索引与各版材料的 SHA-256，从包图和逐条诊断重算结果，再执行每版五项判据。退出 `0` 表示离线核验完成。两版原严格还原均退出 `1`，构建和映射业务未运行，目标宿主待指定。缺件、改件或版本互换时命令退出 `1` 并定位文件。[分版输入与来源](adapter-receipts/README.md) · [时间戳证据](adapter-receipts/timestamp-evidence.md)
+
+## 运行 SQLite 映射探针
+
 在 macOS ARM64 上准备 Git、Python 3、.NET SDK `10.0.404` 和 .NET 运行时 `10.0.15`。在包含本入口的主仓检出根目录执行。固定模板的五份编译源码和应用模块原件从 Git 对象 `2e9536872673a7ff1986a19e798c51684d16afe5` 提取。
 
 ```sh
