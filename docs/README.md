@@ -6,8 +6,9 @@
 
 | 任务 | 入口 |
 | --- | --- |
-| 查阅 R5 最新维护决定、各入口范围和下轮检查点 | [十个入口补丁决定（6/6 已本地归档）](maintenance/r5-public-patch-review.md#2026-12-06-独立引擎发行后首轮决定) · [逐来源检查点](maintenance/r5-post-release-review-2026-12-06.md#逐来源覆盖与下轮检查点) · [12 月 5 日签后映射事件](maintenance/r5-public-patch-review.md#2026-12-05-签后映射事件复审) · [早间窗口归档证据](maintenance/r5-maintenance-window-2026-12-05.md) |
-| 准备存量 R5 应用的 .NET 9 现场迁移或选择下一批维护工作 | [双入口现场记录](maintenance/r5-site-runtime-migration.md) · [批次安排与启动条件](maintenance/du-abp-maintenance-plan.md#可批量下达的-r5-工作) |
+| 回顾 R0–R5，判断哪些结论可用于实际部署 | [阶段回顾与四条实现路径](maintenance/r0-r5-retrospective-2026-12-07.md) · [问题优先级与验收条件](maintenance/r0-r5-review-findings-2026-12-07.md) |
+| 查阅 R5 工具交付、各入口维护决定和下轮检查点 | [12 月 7 日交付与维护复审](maintenance/r5-maintenance-review-2026-12-07.md) · [12 月 6 日十入口补丁决定](maintenance/r5-public-patch-review.md#2026-12-06-独立引擎发行后首轮决定) · [逐来源检查点](maintenance/r5-post-release-review-2026-12-06.md#逐来源覆盖与下轮检查点) |
+| 准备存量 R5 应用的 .NET 9 现场迁移或选择下一批维护工作 | [批次安排与启动条件](maintenance/du-abp-maintenance-plan.md#下一轮-r5-工作计划) · [现场资料与双入口验收](maintenance/r5-site-runtime-migration.md) |
 | 离线比较两轮 NuGet 公告，或复算完整快照在消费图中的命中 | [快照比较命令](maintenance/r5-nuget-snapshot-diff.md) · [消费图复算命令](maintenance/r5-nuget-consumer-graph-review.md#运行命令) · [离线材料与十入口结果](maintenance/r5-nuget-consumer-graph-review.md#原件独立摘要与历史结果) · [消费图任务归档](../openspec/changes/archive/2026-12-07-match-r5-nuget-advisories-to-consumer-graphs/tasks.md) |
 | 复跑两版 R5 适配器公开包的参考机严格消费 | [Linux 分版回执与复跑](maintenance/r5-adapter-linux-reference.md) · [Windows 分版回执与复跑](maintenance/r5-adapter-windows-reference.md) · [采用方现场验收](maintenance/r5-adapter-strict-restore.md) |
 | 复核适配器四个目标入口的离线回执及同提交验收 | [本地命令与四入口结果](maintenance/r5-adapter-target-replay.md#复跑命令与本地结果) · [远端克隆与同提交 CI 验收](maintenance/r5-adapter-target-replay-delivery.md) |

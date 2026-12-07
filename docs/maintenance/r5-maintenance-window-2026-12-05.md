@@ -128,6 +128,6 @@ AUTH-02 在任一侧交付可信采集运行、完整脱敏原件和独立摘要
 | 来源与消费输入 | 四包 SHA-256 清单分别校验 313、1,840、17、8 项，全部吻合。复算使用了 30 份历史输入，其中包括六份还原图和二十份进程回执。实载结论限于原 macOS ARM64 环境和构建选项。 |
 | OpenSpec 与文档 | 六项任务全部完成。原交付的定向严格校验通过，全仓严格校验 18/18；当时变更 Markdown 中的 735 处本地链接及锚点均可解析。逐文件计数与命令退出码见验收机 `p4/delivery-checks.json`。 |
 
-本轮六项任务已在本地归档，稳定规范已合入公告索引更换基础页的场景。归档时复验了全仓规范、归档任务及文档双向链接。Git 交付待办理。[稳定规范](../../openspec/specs/maintenance-release-review/spec.md#scenario-同一公开版本的公告源更换基础页) · [归档提案](../../openspec/changes/archive/2026-12-05-review-r5-public-maintenance-window/proposal.md) · [归档设计](../../openspec/changes/archive/2026-12-05-review-r5-public-maintenance-window/design.md) · [归档任务](../../openspec/changes/archive/2026-12-05-review-r5-public-maintenance-window/tasks.md)
+本轮六项任务已在本地归档，稳定规范已合入公告索引更换基础页的场景。归档时复验了全仓规范、归档任务及文档双向链接。主仓随后在 `dbde3ccc` 收入本页和该轮归档。[交付提交](https://github.com/dusdong/du.aspnetboilerplate/commit/dbde3ccc2438bc69be512fc902fd2c501db20feb) · [稳定规范](../../openspec/specs/maintenance-release-review/spec.md#scenario-同一公开版本的公告源更换基础页) · [归档提案](../../openspec/changes/archive/2026-12-05-review-r5-public-maintenance-window/proposal.md) · [归档设计](../../openspec/changes/archive/2026-12-05-review-r5-public-maintenance-window/design.md) · [归档任务](../../openspec/changes/archive/2026-12-05-review-r5-public-maintenance-window/tasks.md)
 
 保有本批及 12 月 3 日原件的验收机可从主仓根目录执行 `python3 -B .git/r5-window-1205-session/p4/check-sources.py`，复算公告差异、逐入口匹配和两路反馈。普通克隆可按固定源码、公开包和原构建选项重建消费图，并为新结果单独登记输入与摘要。[普通克隆重建入口](r5-public-patch-review.md#复核原件与重建入口)

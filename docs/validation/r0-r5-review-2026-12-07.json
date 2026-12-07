@@ -1,0 +1,353 @@
+{
+  "reviewDate": "2026-12-07",
+  "mainCommit": "473deac0eb86992de5c435d417c306a53a283f4d",
+  "firstCommit": "ab30b672dcc5046fd2a43ba6c555ba3169cb6956",
+  "reachableCommits": 195,
+  "efCore": {
+    "frameworkCommit": "4ee958b9747dbff17030aa470a15750d5b513d2c",
+    "sdk": "10.0.404",
+    "filter": "FullyQualifiedName~CompiledQueryFilter",
+    "results": {
+      "total": 13,
+      "executed": 13,
+      "passed": 13,
+      "failed": 0,
+      "notExecuted": 0
+    },
+    "trxSha256": "6e31b6360829a49bdfa92eb70e00db5d16e5fb5db4b862c298ad8f47d3bac1b2"
+  },
+  "historicalR1Archive": {
+    "file": "r1-query-filter-evidence-2026-11-24.tar.gz",
+    "bytes": 54214878,
+    "sha256": "6767747250be85056152c493559f1938be3d9976a1b45b39fbd4d0d841d2950a",
+    "trxMembers": 12
+  },
+  "webhook": {
+    "tag": "v10.5.4",
+    "toolDependenciesCommit": "777277030de32d2de02d9d71642cc1b8c957fc31",
+    "manifestSha256": "c681ada0785365c4efd445bfccb71e06316771241f0ceb508c2e6d6648683e68",
+    "wholeRunExitCodes": [
+      1,
+      1
+    ],
+    "successfulPackageReceipts": {
+      "Du.Abp": {
+        "version": "10.5.4",
+        "sha256": "e6792caa12a283b3e9d6bc595e852b4b6ebe65f2dd4e83b8bec696e3746bff19",
+        "successfulRuns": [
+          "run2"
+        ],
+        "pdbTargets": [
+          "net10.0",
+          "net9.0"
+        ]
+      },
+      "Du.Abp.AspNetCore": {
+        "version": "10.5.4",
+        "sha256": "730d5c527af77726501bbe80fd0dbfa5c896253695b6e3c26103c485e6bd540e",
+        "successfulRuns": [
+          "run1",
+          "run2"
+        ],
+        "pdbTargets": [
+          "net10.0",
+          "net9.0"
+        ]
+      },
+      "Du.Abp.AspNetCore.SignalR": {
+        "version": "10.5.4",
+        "sha256": "f5a24e164074352cc3ea2694a3e5f9454f2cfad621d7a35f7697332a5e908856",
+        "successfulRuns": [
+          "run1"
+        ],
+        "pdbTargets": [
+          "net9.0"
+        ],
+        "derivedFromSha256": "37cc883ba582f327dc9e8b0c1038a5ce72b847da99ca9fcdc546be16dbcf3ac5"
+      },
+      "Du.Abp.AutoMapper": {
+        "version": "10.5.4",
+        "sha256": "d237423ed70cf28feeecba68a48b4130f7dbe16b61ee9fe00ac8c59d4746e661",
+        "successfulRuns": [
+          "run1",
+          "run2"
+        ],
+        "pdbTargets": [
+          "net9.0"
+        ],
+        "derivedFromSha256": "0dff890160a7d7acfdea7a45fb642fdb8f753185810abd28f5c53599b33a660a"
+      },
+      "Du.Abp.Castle.Log4Net": {
+        "version": "10.5.4",
+        "sha256": "c8292e26443682c0a7c59ac72bb3df05c9834b863b48f980b2114306ed99158f",
+        "successfulRuns": [
+          "run1",
+          "run2"
+        ],
+        "pdbTargets": [
+          "net9.0"
+        ],
+        "derivedFromSha256": "c39cc82003dad710176a3a11d550e6f7243787b6e4486ca04f0507952e24b114"
+      },
+      "Du.Abp.EntityFramework.Common": {
+        "version": "10.5.1",
+        "sha256": "14c3269f6151cc795290beb8d94b0e781d47c9621f5850049ca5f78b6db748c6",
+        "successfulRuns": [
+          "run1",
+          "run2"
+        ],
+        "pdbTargets": []
+      },
+      "Du.Abp.EntityFrameworkCore": {
+        "version": "10.5.1",
+        "sha256": "4c5d0d45bd2b32d364463942e077013f6cdc54c078d075edfda947fb5ea493d8",
+        "successfulRuns": [
+          "run1",
+          "run2"
+        ],
+        "pdbTargets": []
+      },
+      "Du.Abp.Web.Common": {
+        "version": "10.5.1",
+        "sha256": "355b22c605d4cc425a3971286e210885d46a2f581e6f9b64d6cd0e49c915f587",
+        "successfulRuns": [
+          "run1",
+          "run2"
+        ],
+        "pdbTargets": []
+      },
+      "Du.Abp.Zero.Common": {
+        "version": "10.5.4",
+        "sha256": "d5b06bd8ca7c15add4054678db6bc882da02c32f5eafe8161e5d5fccbefb7a69",
+        "successfulRuns": [
+          "run2"
+        ],
+        "pdbTargets": [
+          "net9.0"
+        ],
+        "derivedFromSha256": "33b2293af780bcaa2184c7fd7e6d49efd0f614be74ce82fbe5f69ba6d2ba3d8e"
+      },
+      "Du.Abp.ZeroCore": {
+        "version": "10.5.4",
+        "sha256": "dbbd5a7f8702d100cb4bef572c8a861b6b93ad00c17eaa5e02554e1bfb331b67",
+        "successfulRuns": [
+          "run1",
+          "run2"
+        ],
+        "pdbTargets": [
+          "net9.0"
+        ],
+        "derivedFromSha256": "9d6813a02d146f7e8606b706fb5ee27904a29ea8f983accccab149e194257742"
+      },
+      "Du.Abp.ZeroCore.EntityFrameworkCore": {
+        "version": "10.5.4",
+        "sha256": "6d058d8c6105f04d5b3f277c21bc093099a96bf7d949d7c691e64751988d3bb6",
+        "successfulRuns": [
+          "run1",
+          "run2"
+        ],
+        "pdbTargets": [
+          "net9.0"
+        ],
+        "derivedFromSha256": "f7cd57d79039cd4f07368bbde08afd7efa7be1adc1e1a042628790c71e4c7285"
+      },
+      "Du.AutoMapper": {
+        "version": "14.0.1",
+        "sha256": "e93025f85ccbf1c68738fd2a14a741ec62b482ea8f9a825b019b7b13d1345bd4",
+        "successfulRuns": [
+          "run1",
+          "run2"
+        ],
+        "pdbTargets": []
+      },
+      "Du.AutoMapper.Collection": {
+        "version": "11.0.1",
+        "sha256": "1a18668579da5051d6df46d7c7b00afd3186ab50a41df3bd5a91a64db2532004",
+        "successfulRuns": [
+          "run1",
+          "run2"
+        ],
+        "pdbTargets": []
+      }
+    },
+    "networkErrors": {
+      "run1": [
+        "Du.Abp 核验失败：URLError: <urlopen error _ssl.c:1064: The handshake operation timed out>",
+        "Du.Abp.Zero.Common 核验失败：RemoteDisconnected: Remote end closed connection without response"
+      ],
+      "run2": [
+        "Du.Abp.AspNetCore.SignalR 核验失败：URLError: <urlopen error _ssl.c:1064: The handshake operation timed out>"
+      ]
+    },
+    "verifiedDistinct": {
+      "packages": 13,
+      "derivedOriginals": 6,
+      "pdb": 10
+    }
+  },
+  "mapper": {
+    "tag": "v10.5.5",
+    "coordinatorCommit": "dbde3ccc2438bc69be512fc902fd2c501db20feb",
+    "candidate": {
+      "version": "14.0.2",
+      "source": "https://api.nuget.org/v3/index.json",
+      "archiveSha256": "1eed2eb884ebbb4885874ff48511b86b5e729c1be17257c2dfcb87e90d63a180"
+    },
+    "sourceReportSha256": "32fbdcfb89bee40874c26d6b402b7ecd7fc36f2693a96d591cb26fed4ee54b8e",
+    "phases": {
+      "baseline": {
+        "version": "14.0.1",
+        "mapProcessExit": 1,
+        "runtime": ".NET 10.0.15",
+        "assembly": "AutoMapper, Version=14.0.0.0, Culture=neutral, PublicKeyToken=be96cd2c38ef1005",
+        "assetSha256": "1d752c32c70cff281afc3bee951abdf763b0910ba74be6a4772854149fe75bd0",
+        "mappingResults": [
+          {
+            "Input": "1",
+            "Value": null,
+            "HasResult": false,
+            "Stage": "MapperConfiguration"
+          },
+          {
+            "Input": null,
+            "Value": null,
+            "HasResult": false,
+            "Stage": "MapperConfiguration"
+          }
+        ],
+        "order": {
+          "Id": 4604,
+          "Quantity": 1,
+          "Status": "dispatch-confirmed"
+        },
+        "orderDataSha256": "226c5e15f7c5800875a18aad02c2783c384aad26264001bd2eb2a2106f6acb55"
+      },
+      "upgrade": {
+        "version": "14.0.2",
+        "mapProcessExit": 0,
+        "runtime": ".NET 10.0.15",
+        "assembly": "AutoMapper, Version=14.0.0.0, Culture=neutral, PublicKeyToken=be96cd2c38ef1005",
+        "assetSha256": "94381b4a7792a98b619e2c8d0ff8cc5d1cbcba931d7bf6393d45d0c6b7e55b68",
+        "mappingResults": [
+          {
+            "Input": "1",
+            "Value": 1,
+            "HasResult": true,
+            "Stage": "ReadDestination"
+          },
+          {
+            "Input": null,
+            "Value": null,
+            "HasResult": true,
+            "Stage": "ReadDestination"
+          }
+        ],
+        "order": {
+          "Id": 4604,
+          "Quantity": 2,
+          "Status": "dispatch-confirmed"
+        },
+        "orderDataSha256": "24d7438368cfbc59ee2b61bee3366d8e59549f1854f4e4d5dcf9f547241a3116"
+      },
+      "rollback": {
+        "version": "14.0.1",
+        "mapProcessExit": 1,
+        "runtime": ".NET 10.0.15",
+        "assembly": "AutoMapper, Version=14.0.0.0, Culture=neutral, PublicKeyToken=be96cd2c38ef1005",
+        "assetSha256": "1d752c32c70cff281afc3bee951abdf763b0910ba74be6a4772854149fe75bd0",
+        "mappingResults": [
+          {
+            "Input": "1",
+            "Value": null,
+            "HasResult": false,
+            "Stage": "MapperConfiguration"
+          },
+          {
+            "Input": null,
+            "Value": null,
+            "HasResult": false,
+            "Stage": "MapperConfiguration"
+          }
+        ],
+        "order": {
+          "Id": 4604,
+          "Quantity": 2,
+          "Status": "dispatch-confirmed"
+        },
+        "orderDataSha256": "24d7438368cfbc59ee2b61bee3366d8e59549f1854f4e4d5dcf9f547241a3116"
+      }
+    }
+  },
+  "restoreReplay": {
+    "manifestSha256": "4da2e6d83ac0befd876a00a043502943473917a619bc8af15184fba875e3b3ef",
+    "precedingBatchFiles": 18,
+    "verifiedFiles": 21,
+    "pending": [
+      2,
+      1,
+      0,
+      0
+    ],
+    "writes": [
+      {
+        "stage": "update",
+        "method": "PUT",
+        "status": 200
+      },
+      {
+        "stage": "create",
+        "method": "POST",
+        "status": 200
+      }
+    ],
+    "resumeAttempts": 0,
+    "sourceFrozen": true,
+    "counterexamples": 10,
+    "rejected": 10
+  },
+  "adapterReplay": {
+    "reportSha256": "09f8a5d295d37267afce7f7a1cfef11b3109211a4d3b47a2e647c82476dacf0a",
+    "exit": 0
+  },
+  "consumerGraphs": {
+    "sdk": "10.0.404",
+    "python": "3.12.14",
+    "originalChecksumsVerified": 69,
+    "original": {
+      "reportSha256": "a0ffd85356033f5867d14f07691edaea937fc409f6b27239bb1569734e4d1150",
+      "reportBytes": 951435,
+      "exit": 0,
+      "complete": true,
+      "graphReferences": 30,
+      "declaredTotal": 1799,
+      "actualTotal": 1799,
+      "mismatchedCounts": 0,
+      "firstGraph": {
+        "entry": "direct-engine",
+        "stage": "baseline",
+        "declared": 4,
+        "actual": 4,
+        "graphVerified": true,
+        "complete": true
+      }
+    },
+    "modified": {
+      "reportSha256": "167f0e5b9f8b7bf41044637838c43c9fafbc368cd876fcaebcf68adab50c18fe",
+      "reportBytes": 951436,
+      "exit": 0,
+      "complete": true,
+      "graphReferences": 30,
+      "declaredTotal": 1894,
+      "actualTotal": 1799,
+      "mismatchedCounts": 1,
+      "firstGraph": {
+        "entry": "direct-engine",
+        "stage": "baseline",
+        "declared": 99,
+        "actual": 4,
+        "graphVerified": true,
+        "complete": true
+      }
+    }
+  }
+}

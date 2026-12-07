@@ -7,11 +7,11 @@
 > 证据范围：前两次对话中对固定源码、文档、OpenSpec、基线工具和工作流定义的只读审查。测试数字引用仓库已提交记录，本次文档整理未重新执行构建、测试、发包或修改远程仓库。\
 > 配套文档：[Du ASP.NET Boilerplate 文档组织与治理规范](du-abp-documentation-governance.md)。
 
-当前排期见[下一轮 R5 工作计划](#下一轮-r5-工作计划)。
+截至 2026-12-07，R0–R4 已完成，项目处于 R5 持续维护。完整框架公开基线为 `v10.5.4`，`v10.5.5` 单独发行映射引擎 `Du.AutoMapper 14.0.2`。[从立项到 R5 的阶段回顾](r0-r5-retrospective-2026-12-07.md) · [下一轮 R5 工作计划](#下一轮-r5-工作计划) · [12 月 7 日交付与复审记录](r5-maintenance-review-2026-12-07.md)
 
 ## 1. 建议结论
 
-继续将主仓定位为**经典 ASP.NET Boilerplate 维护发行版的协调仓**。保留六个子模块、现有文档分组和 OpenSpec，以已完成的 R0 为对照，推进 R1 核心维护和 R2 独立包交付。
+2026-11-24 的路线将主仓定位为**经典 ASP.NET Boilerplate 维护发行版的协调仓**，保留六个子模块、现有文档分组和 OpenSpec，以当时已完成的 R0 为对照，先推进 R1 核心维护和 R2 独立包交付。
 
 2026-11-24 审查时确定的首个里程碑如下。
 
@@ -102,11 +102,7 @@ R0 已完成其明确范围。上述待办属于后续阶段，不能用原版�
 
 ### 4.2 补两个根入口
 
-新增根 `README.md`：说明项目定位、克隆与子模块初始化、当前阶段和文档入口。
-
-新增根 `AGENTS.md`：说明永久约束、修改归属、读取规范、验证方法与文档更新规则。现有 `.agents/skills/` 提供工作流能力，根 AGENTS 提供本项目的具体操作规则。
-
-当前快照没有这两个根入口，也没有主仓 `.github/workflows/`。[R1]
+2026-11-24 的 R0 快照尚缺根 `README.md`、`AGENTS.md` 和主仓工作流。到 `473deac0`，根 README 已给出项目定位和子模块初始化命令，根 AGENTS 已说明兼容约束、组件归属及验证入口，主仓工作流承担跨仓复验。[R0 文件树][R1] · [项目首页](../../README.md) · [项目协作约定](../../AGENTS.md) · [主仓工作流](../../.github/workflows/)
 
 ### 4.3 后续按需增加执行目录
 
@@ -342,9 +338,23 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 
 #### 下一轮 R5 工作计划
 
+下一项可由维护方独立完成的工具修正是核对消费图清单登记的包数与实际解析明细。修复前用逐图 `packages` 长度统计覆盖面。实际采用方资料到达后，优先建立现场源端基线。[复现与验收条件](r0-r5-review-findings-2026-12-07.md#消费图报告会接受错误的包数)
+
+维护窗口到期或出现新事件时，从 12 月 6 日各来源的检查点续查。上游、公告与部署、采用方反馈三项可并行。公告新增、修订或撤回时，对照所有受影响的既有入口，包括依赖未变的入口。消费图新增或变化时，用当轮完整公告匹配新图中的实际包名和有依据的上游原名。结合回补、签后包和实载证据逐入口记录决定，来源缺页时保留其最后完整位置。部署方对 `CVE-2026-56158` 单独跟踪官方组件、版本和平台范围。[分来源检查点](r5-post-release-review-2026-12-06.md#逐来源覆盖与下轮检查点) · [执行入口](r5-nuget-consumer-graph-review.md#下一维护窗口的分工)
+
+**实际采用方迁移是优先现场验收项，进度 1/5。** 维护方已完成准备清单。取得应用提交或发布物、两代 Web.Host 与 Migrator 的资料、已确认的隔离库、可恢复备份及同租户业务键后，从任务 1.2 开始，将升级前备份恢复到隔离库并记录源端基线。随后用目标 Migrator 升级同一隔离库，由目标 Host 在新会话读回同一业务键，与独立 SQL 对账，并说明选择各恢复点时哪些写入会保留。固定模板和 SimpleTaskSystem 的演练供现场对照。[现场输入与实测范围](r5-site-runtime-migration.md) · [现场任务](../../openspec/changes/verify-r5-site-runtime-migration/tasks.md)
+
+| 条件事项 | 何时接续 |
+| --- | --- |
+| 两版适配器与 #4604 下游 | 指定 macOS 的严格还原均在签名阶段失败，两版是否需要改包仍待判定。宿主、SDK、签名实物或依赖边发生可验证变化时，只复验受影响的版本和入口。采用方提供 #4604 的实际配置、根包路径和业务影响，或维护者决定扩大支持范围时，再评估对应下游的联动发行。[分版决定](r5-adapter-strict-restore.md#指定目标的分版维护决定) · [下游发行范围](r5-mapper-4604-release-scope.md#各下游入口的最少变更) |
+| Angular 19 | AUTH-02 为 2/4，任一侧取得可信采集运行、脱敏原件和独立摘要，即可先核验该侧。冻结 ERROR-01 的 4/5 保留原模板的失败结果，修复模板已在公开锁和封存双包两侧通过验收。[AUTH-02 任务](../../openspec/changes/validate-r5-angular19-auth-refresh/tasks.md) · [ERROR-01 修复验收](r5-angular19-user-dialog-lifecycle.md#error-01-模板修复候选) |
+| 恢复与架构演进 | 跨实例 SQL Server 恢复 D 在有实际采用需求或准备发布指南时单独立项。R6 的 Mapperly、日志或拦截器调整按具体收益、兼容边界和迁移成本独立评估。[恢复 D 的验收范围](#四份文档交付与普通克隆六项复跑) · [R6 路线](fork-roadmap.md#r6将架构演进作为可选择的能力) |
+
+以下按批次保留当时的输入、验收和交付经过。
+
 ##### 12 月 5 日公开维护窗口
 
-**本地复审与归档完成，6/6 项通过。Git 交付待办理。** 签后 `v10.5.4` 在固定模板四入口和 SimpleTaskSystem 两入口均无需补丁。NuGet 唯一新增的 `ajaxpro.2` 在六入口的实际解析名和上游原名均未命中。[本地交付验收](r5-maintenance-window-2026-12-05.md#本地交付验收) · [六入口决定](r5-public-patch-review.md#2026-12-05-公开维护窗口决定)
+**本地复审与归档完成，6/6 项通过。** 该轮审查记录和归档任务已收入主仓 `dbde3ccc`。签后 `v10.5.4` 在固定模板四入口和 SimpleTaskSystem 两入口均无需补丁。NuGet 唯一新增的 `ajaxpro.2` 在六入口的实际解析名和上游原名均未命中。[本地交付验收](r5-maintenance-window-2026-12-05.md#本地交付验收) · [六入口决定](r5-public-patch-review.md#2026-12-05-公开维护窗口决定)
 
 - **主仓归档。** “同一公开版本的公告源更换基础页”场景已同步至稳定规范，本轮变更已归档。全仓及归档严格校验、维护文档与归档制品的双向链接核对均通过。[稳定规范](../../openspec/specs/maintenance-release-review/spec.md#scenario-同一公开版本的公告源更换基础页) · [归档任务](../../openspec/changes/archive/2026-12-05-review-r5-public-maintenance-window/tasks.md)
 - **部署行动。** 两个历史 .NET 9 入口迁往 .NET 10 LTS 时，分别记录 Web.Host、Migrator 实载的 .NET 与 ASP.NET Core 版本。在隔离库核对 Migrator 的迁移记录，再由 Host 读回同租户业务数据。`CVE-2026-56158` 由部署负责人续查官方组件、版本及平台范围；范围关联实际应用包或维护源码时，由包维护者重审对应入口。[运行时迁移记录](r5-runtime-migration-review.md) · [单项产品范围](r5-maintenance-window-2026-12-05.md#cve-2026-56158-产品范围)
@@ -354,7 +364,7 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 
 | 工作 | 启动条件与交付 |
 | --- | --- |
-| 12 月 5 日审查归档 | 本地已同步规范并归档，6/6 项完成。双向链接、Git 差异和子模块指针均已核对。提交、推送及相应 CI 回执随 Git 交付登记。[本地验收](r5-maintenance-window-2026-12-05.md#本地交付验收) |
+| 12 月 5 日审查归档 | 本地已同步规范并归档，6/6 项完成。双向链接、Git 差异和子模块指针均已核对。主仓 `dbde3ccc` 已收录该批材料。[交付提交](https://github.com/dusdong/du.aspnetboilerplate/commit/dbde3ccc2438bc69be512fc902fd2c501db20feb) · [本地验收](r5-maintenance-window-2026-12-05.md#本地交付验收) |
 | .NET 9 现场迁移准备 | 固定模板以公开 `v10.5.4` 通过 .NET 9 到 .NET 10 双入口、同库读回和独立恢复点演练。维护方已整理准备清单，实际采用方进度为 1/5。收到其应用、两代两入口资料、专用隔离目标、可恢复备份及业务键后接续 1.2。[模板演练与现场记录](r5-site-runtime-migration.md) · [迁移任务](../../openspec/changes/verify-r5-site-runtime-migration/tasks.md) |
 | AutoMapper #4604 签后验证 | 原实测 4/4，两次独立冷还原复现同一配置异常，两例均无目标值。复审追加的退出码与回执判定、上级构建属性隔离、普通克隆复验均已完成。离线比较的轮次归属与回归已通过，9/9 已本地归档。[事件决定](r5-public-patch-review.md#2026-12-05-签后映射事件复审) · [实包结论与独立评估范围](r5-public-patch-review.md#automapper-4604-签后实包复核) · [公开复跑归档](../../openspec/changes/archive/2026-12-05-verify-r5-mapper-nullable-runtime-mapping/tasks.md) |
 | AutoMapper #4604 修复候选 | 独立引擎 `14.0.2-local.1` 已通过冷还原及回退。公开 Collection 和两版适配器仍精确依赖 `14.0.1`。稳定双包和两仓 Git 已分别交付给发行任务，签后复验结果见独立引擎发行记录。[补丁与验收计划](r5-mapper-4604-patch-plan.md) · [候选归档任务](../../openspec/changes/archive/2026-12-05-fix-r5-mapper-nullable-runtime-mapping/tasks.md) |
@@ -381,11 +391,7 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 | 指定宿主回执的离线交接 | 第一批 17 个路径已随 `e76a0177` 交付。普通克隆从该提交断网复跑两种模式，两份报告均与候选逐字节一致。 | 同提交托管的新增八例各通过一次，CONF-01 49/49、全套 430/430，R5 匿名回归和 R0 基线复验通过。交付验收 **5/5**。[第一批交付与同提交验收](r5-adapter-target-replay-delivery.md) |
 | 第二批归档交付 | `35df12bf` 唯一父提交为 `e76a0177`，冻结的 6 个新增及 2 个修改已快进交付，远端分支和实际树已回读。 | 同次推送的唯一托管作业实际检出 `35df12bf`，CONF-01 49/49、全套 430/430，八项回执回归各通过一次。[第二批提交](https://github.com/dusdong/du.aspnetboilerplate/commit/35df12bf4c7e491071644cad5af693d51c453420) · [第二批托管作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47655897498/job/146102091290) |
 | 两轮 NuGet 公告差异复算 | **4/4 已归档并交付**。三轮原件已核对。12 月 3 日到 5 日仅新增一条 `ajaxpro.2` 公告，5 日到 6 日三类差异均为零。 | 主仓 `5c3dc13f` 交付 25 个路径，三个 CI 作业首轮通过，托管新增 13 例各执行一次，全套 443/443。[材料、命令及同提交验收](r5-nuget-snapshot-diff.md#仓内人工样本与回归) · [归档任务](../../openspec/changes/archive/2026-12-06-review-r5-nuget-snapshot-diff/tasks.md) |
-| 按入口复算完整 NuGet 公告的命中 | **4/4 已同步规范并本地归档**。12 月 7 日用断网普通克隆独立复算 12 月 6 日快照，十个入口的 12 份最终图、18 个子图引用逐包对齐。Git 交付待按授权办理。 | 最终图的实际包名均为零命中，三个模板子图各命中一条 `System.Text.Json` 公告，30 个引用各命中三条上游 `AutoMapper` 公告。下一维护窗口按当轮完整快照和有变化的消费图复核，结合已有实载与运行范围决定处置。[历史复算、材料与命令](r5-nuget-consumer-graph-review.md) · [归档任务](../../openspec/changes/archive/2026-12-07-match-r5-nuget-advisories-to-consumer-graphs/tasks.md) |
-| 实际应用迁移 | 部署方可同时登记应用提交或发布物、两代 Host/Migrator、隔离库、可恢复备份、同租户业务键的脱敏位置。 | 五类资料齐备后从 1.2 验证源端恢复和读回，再接目标迁移。当前 1/5。[现场任务](../../openspec/changes/verify-r5-site-runtime-migration/tasks.md) |
-| 下一维护窗口或新事件 | 维护者从 12 月 6 日各来源各自的检查点续查上游、公告、Issues 与仓库级评论。 | 逐入口给出影响、承接方及新检查点。CVE-2026-56158 单独跟踪官方组件、版本与平台范围。[分来源检查点](r5-post-release-review-2026-12-06.md#逐来源覆盖与下轮检查点) |
-
-AUTH-02 任一侧交齐可信采集、脱敏原件和独立摘要，可先验该侧。#4604 下游联动在收到实际配置、根包与业务影响或已证实的依赖差异后评估。跨实例恢复 D 在有具体采用需求或准备发布指南时立项。冻结 ERROR-01 保留旧模板已有失败记录。[其他事项的启动条件](r5-post-release-review-2026-12-06.md#有触发条件的工作)
+| 按入口复算完整 NuGet 公告的命中 | **4/4 已归档并随主仓 `473deac0` 交付**。12 月 6 日快照的十个入口、12 份最终图和 18 个子图引用已按原件复算。 | 同提交三个托管作业首轮通过，维护工具全套 448/448。用交付代码复算的历史报告与归档逐字节一致。[复算材料与命令](r5-nuget-consumer-graph-review.md) · [交付提交与 CI](r5-maintenance-review-2026-12-07.md#交付提交与-ci) |
 
 ##### 本地总命令的漏跑与重复替代
 
@@ -792,13 +798,12 @@ Samples `d291e7af` 增加 DB-05 的两库各自提交和异常回滚对照，公
 | 主仓 CI | 选定提交、身份规则、候选包闭包、跨仓消费组合 |
 | 发行流程 | 最终输入、产物摘要、验证结果与发布记录 |
 
-根仓已有文件树没有工作流，但子仓存在 CI 定义，不能据此宣称全项目没有 CI。[R1] [R17]
+2026-11-24 的 R0 快照中，CI 定义位于组件子仓。2026-12-07 的协调提交 `473deac0` 已有 10 个主仓工作流，该次推送触发的三项作业均在首次尝试通过。[R0 文件树][R1] · [主仓工作流](../../.github/workflows/) · [三项作业的验收范围](r5-maintenance-review-2026-12-07.md#交付提交与-ci)
 
 ### 9.2 已核实的工作流调整点
 
-- ABP 工作流使用 Windows 和 .NET 9 RC SDK；PR 路径过滤未覆盖 common.props、global.json 等构建输入。R1 应同步更新 SDK 策略和触发范围。[R17]
-- 当前 AutoMapper 工作流包含 .NET 10/11、上游 Azure 签名和 Feedz 发布配置；Collection 工作流包含上游 MyGet 发布配置。自己的维护线应明确包名、目标源和发布职责。[R20] [R21]
-- 上述结论来自工作流文件，未核实这些任务是否启用或成功运行。
+- 2026-11-24 的 ABP Windows 工作流使用 .NET 9 RC，PR 路径过滤遗漏了 `common.props`、`global.json` 等输入。完整框架发行固定的 `4ee958b9` 已列入 `**/*.props`、`**/*.targets` 和 `global.json`，并安装 SDK `10.0.404`、`9.0.321`。[历史工作流][R17] · [框架工作流](https://github.com/dusdong/aspnetboilerplate/blob/4ee958b9747dbff17030aa470a15750d5b513d2c/.github/workflows/build-and-test.yml)
+- 同次 R0 审查看到 AutoMapper 工作流包含 .NET 10/11、上游 Azure 签名与 Feedz 配置，Collection 包含 MyGet 配置。当时仅核对了文件定义。维护线此后选择的发布源、包身份与签后实物见发行记录。[引擎历史配置][R20] · [Collection 历史配置][R21] · [公开发行记录](r5-public-release.md)
 - 复用组件 CI 结果必须绑定主仓实际选择的 SHA，默认分支绿色标记不能代替。
 - 三平台支持以对应原生执行结果为准。
 
@@ -849,7 +854,7 @@ Samples `d291e7af` 增加 DB-05 的两库各自提交和异常回滚对照，公
 - [ ] 接入根仓 CI，绑定实际组件 SHA。
 - [ ] 通过后续 R1/R2 变更交付真实五包消费者。
 
-以上复选框表示拟议工作，不表示本次文档整理已经执行。
+以上复选框保留 2026-11-24 的拟议顺序。R0–R5 实际交付范围见[阶段回顾](r0-r5-retrospective-2026-12-07.md)，正在等待输入的工作见[下一轮 R5 工作计划](#下一轮-r5-工作计划)。
 
 ## 12. 参考来源
 

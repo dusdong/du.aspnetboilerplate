@@ -1,6 +1,6 @@
 # 按消费入口复核 NuGet 公告
 
-使用仓内命令，将一轮完整 NuGet 公告与消费图中的实际包及维护包的上游身份匹配。即使两轮公告没有变化，同一轮快照也能检查后来更换过的依赖。2026-12-07 独立复核已在断网普通克隆中复算 12 月 6 日的十个入口，12 个最终图和 18 个项目子图引用全部对账。OpenSpec 四项任务完成，三个场景已同步到稳定规范，变更已本地归档。[快照格式与比较命令](r5-nuget-snapshot-diff.md#运行命令) · [稳定规范](../../openspec/specs/maintenance-release-review/spec.md#requirement-上游修复及公告须按实际适用性判定) · [归档任务](../../openspec/changes/archive/2026-12-07-match-r5-nuget-advisories-to-consumer-graphs/tasks.md)
+主仓 `473deac0` 已交付消费图匹配器。它把一轮完整 NuGet 公告与每个入口实际解析的包名、版本及维护包的上游身份匹配。2026-12-07 对 12 月 6 日快照的独立复算覆盖十个入口，12 份最终图和 18 个项目子图引用全部对账。OpenSpec 四项任务已归档，三个场景已同步到稳定规范。[交付提交与 CI](r5-maintenance-review-2026-12-07.md#交付提交与-ci) · [快照比较命令](r5-nuget-snapshot-diff.md#运行命令) · [稳定规范](../../openspec/specs/maintenance-release-review/spec.md#requirement-上游修复及公告须按实际适用性判定) · [归档任务](../../openspec/changes/archive/2026-12-07-match-r5-nuget-advisories-to-consumer-graphs/tasks.md)
 
 ## 原件、独立摘要与历史结果
 
@@ -50,6 +50,8 @@ python3 -I -B eng/match_r5_nuget_consumer_graphs.py \
 
 消费图清单顶层为 `graphs` 和 `mappings` 两个数组。每张图登记 `entry`、`stage`（无阶段用 `null`）、`kind`（`final` 或 `subgraph`）、`project`（`project.restore.projectName`）、`tfm`、`rid`（无 RID 用 `null`）、`target`（实际 TFM 或 TFM/RID 目标键）、`path`、`bytes` 和 `sha256`。支持 SDK 的 3、4 版 PackageReference assets。所选 TFM 的根包和根项目引用与选定目标的依赖边共同确定每个包的一条最短路径，悬空依赖和根不可达节点会报告错误。复用同一物理图时各入口仍分别登记。
 
+统计包引用覆盖面时，按每个图的 `packages` 数组长度计数。若输入另附 `packageCount`，`473deac0` 会把该值带入报告，需与解析长度逐图核对。12 月 6 日原件的 30 组计数均一致。登记值错误时的最小复现及验收条件见[阶段审查问题清单](r0-r5-review-findings-2026-12-07.md#消费图报告会接受错误的包数)。
+
 每条上游映射含 `id`、`version`、`upstreamId`、`upstreamVersion`、`commit`，以及 `source.path`、`source.sha256`。映射出处是包含 `mappings` 数组的 JSON，需有唯一一条五字段一致的记录。按实际包 ID 与解析版本查找映射，每个 `Du.*` 包须有可对账的出处。交接人同时保留出处文件引用的原始证据。
 
 标准输出的 JSON 含 `snapshot` 的轮次、索引及全页摘要，`graphManifest` 的摘要，以及 `graphs` 中逐引用的 `packages`、`matches`、实际与上游命中数、完整性及错误。每个命中带匹配身份、实际包版本、引入路径、公告 URL、区间和严重度。完整时退出 `0`，无命中的完整图命中数为 `0`。错误也写入标准错误，退出 `1`。对应身份待核实时用 `null` 记录未知命中数，可保留已有依据的明细。上游出处缺失时，实际包的结果仍可完整。快照区间由 SDK 在整份快照上验证，包括消费图当前未引用的包。
@@ -70,7 +72,7 @@ python3 -E -S -B eng/tests/run_verify_maintenance_python_tests.py
 
 同条件下，样本两项正例、四项反例、匹配定向 5/5、原比较器定向 13/13 通过。原比较命令用两份清单复用同一组原页，新增、修订、消失均为零。维护 Python 全套 CONF-01 49/49、全套 448/448，使用克隆自身 Git 目录和本机回环，实施工作树读取及外部网络均被拒绝。原始输出、逐图对照 `per-graph.md`、逐包和逐公告明细、命令及退出值保存在同批验收机 Git 目录的 `r5-consumer-graph-review-20261207/D/`，可向材料保管人索取。[维护审查规范](../../openspec/specs/maintenance-release-review/spec.md#requirement-上游修复及公告须按实际适用性判定)
 
-本地归档后，严格校验覆盖 18 项全仓对象、15 项稳定规范及 121 项归档，全部通过。Git 交付及托管 CI 待按授权办理。
+本地归档后，严格校验覆盖 18 项全仓对象、15 项稳定规范及 121 项归档，全部通过。主仓 `473deac0` 交付后，维护工具、R5 匿名回归和 R0 固定历史基线复验三个托管作业首轮通过。用该提交和同批历史原件运行匹配器，输出摘要与上文的候选验收一致。[同提交作业与历史复算](r5-maintenance-review-2026-12-07.md#交付提交与-ci)
 
 ## 下一维护窗口的分工
 
@@ -79,7 +81,7 @@ python3 -E -S -B eng/tests/run_verify_maintenance_python_tests.py
 | 承接人 | 起点与交付 |
 | --- | --- |
 | 上游维护者 | 从三仓六分支的完整 SHA 续查提交、发行、标签、仓库公告及相关议题。记录各路实际终点和变更。 |
-| 公告与部署维护者 | NuGet 从 `2026-12-06T01:29:58Z` 接续，先复算来源差异，对新增或变化的消费图匹配当轮完整集合。GitHub NuGet、Microsoft 服务以及 `CVE-2026-56158` 用各自起点和适用范围。 |
+| 公告与部署维护者 | NuGet 从 `2026-12-06T01:29:58Z` 接续，比较两轮完整有效集合。公告新增、修订、撤回或从快照中消失时，按实际包名和上游原名重查所有受影响的既有入口，即使依赖图相同。入口新增或依赖图变化时，用当轮完整集合匹配新图，即使公告没有变化。GitHub NuGet、Microsoft 服务和 `CVE-2026-56158` 分别从各自的检查点续查。[公告变化](../../openspec/specs/maintenance-release-review/spec.md#scenario-公告发生修订或来源覆盖不足) · [消费图变化](../../openspec/specs/maintenance-release-review/spec.md#scenario-公告未变但一个入口的解析版本变化) |
 | 反馈维护者 | 主仓全部状态 Issues 与仓库级评论各从 `2026-12-06T01:40:13Z` 独立查至末页，分别记录旧议题新评论及下一重叠起点。 |
 
 窗口负责人合并当轮证据，逐入口登记决定、承接方和补查条件。来源缺页保留该来源的最后完整位置。实际采用方迁移、AUTH-02、冻结 ERROR-01、跨实例恢复 D 及适配器分版复验各沿原任务办理。[分来源检查点](r5-post-release-review-2026-12-06.md#逐来源覆盖与下轮检查点) · [独立事项的启动条件](r5-post-release-review-2026-12-06.md#有触发条件的工作)
