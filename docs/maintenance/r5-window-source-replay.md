@@ -74,3 +74,5 @@ python3 -I -B eng/replay_r5_window_samples.py \
 ### 普通克隆验收记录
 
 两包在 Darwin arm64、Python 3.12.14、SDK `10.0.404` 的普通克隆使用外置原件断网复核。读取验收原工作树和建立 TCP 连接均被拒绝。第一包重现六分支 `identical` 与两路 HTTP 200 空末页。第二包的四次复算和 `cmp` 均退出 `0`，48 个解析包和 76 条依赖边通过检查，四条公告与本次匹配及历史分析一致。原始报告、单点反例诊断与命令退出码随该次验收记录由维护者保管。原件对应的整体维护决定与逐来源接续点见窗口回执。[原窗口回执](r5-manual-window-2026-12-07.md#独立复核与交接)
+
+交付提交及同提交的三项托管结果见[归档回执](../../openspec/changes/archive/2026-12-07-verify-r5-window-source-replay/tasks.md#git-交付与托管验证)。

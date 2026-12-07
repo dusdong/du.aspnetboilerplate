@@ -24,3 +24,11 @@
 两包与 NuGet 比较器、匹配器的定向回归 **43/43**，维护 Python 全套 **479/479**，CONF-01 **49/49**，均无失败、错误或跳过。这些数字来自归档前的验收候选。采集窗口及各来源的接续点见原窗口回执，原件、独立验收命令与原始输出由维护者保管。需要复跑时，按指南逐项向对应保管人取得同批材料。[复跑及取件指南](../../../../docs/maintenance/r5-window-source-replay.md#准备材料) · [人工窗口回执](../../../../docs/maintenance/r5-manual-window-2026-12-07.md#独立复核与交接)
 
 两条新增要求及五个场景已同步至维护审查规范，本变更已本地归档。[来源原件复核规范](../../../specs/maintenance-release-review/spec.md#requirement-普通克隆可离线复核指定人工窗口已抽查的来源原件) · [指定子图对账规范](../../../specs/maintenance-release-review/spec.md#requirement-普通克隆可离线对账指定现场子图的公告原件)
+
+### Git 交付与托管验证
+
+交付提交 `21927b759a4573291e273a705b12d8d7acd5a1ba` 已推送至 GitHub `main`，提交树记录的 Samples gitlink 为 `19de4d9f0c2caaeb69af31a52fe3633d37750c15`。该提交触发的三项 `push` 作业均在首次运行通过，作业检出与交付提交一致。[GitHub 交付提交](https://github.com/dusdong/du.aspnetboilerplate/commit/21927b759a4573291e273a705b12d8d7acd5a1ba)
+
+- 维护工具 Python 回归，CONF-01 49/49、全套 479/479，两组均为 0 失败、0 错误、0 跳过。[维护工具作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47786393688/job/146517562885)
+- R5 匿名回归，BOOT-01、TENANT-01、LANG-01 合计 54/54，0 失败、0 错误、0 跳过。[R5 匿名回归作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47786393844/job/146517562887)
+- R0 固定基线复验，12 个阶段通过。三份 TRX 合计 1,313 项通过、0 失败、2 项历史跳过。[R0 基线复验作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47786393745/job/146517562966) · [R0 报告与 TRX 附件](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47786393745/artifacts/16044674104)
