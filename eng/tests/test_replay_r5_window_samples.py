@@ -1,16 +1,19 @@
 from hashlib import sha256
 import json
+import os
 from pathlib import Path
 import shutil
 import sys
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import replay_r5_window_samples as replay
 
 SNAPSHOT_FIXTURE = Path(__file__).resolve().parent / "fixtures/r5_nuget_snapshots/before"
+GRAPH_FIXTURE = Path(__file__).resolve().parent / "fixtures/r5_nuget_consumer_graphs"
 
 
 class AdvisoryWindow:
@@ -67,7 +70,84 @@ class WindowSamplesTests(unittest.TestCase):
             old = replay.replay_outputs(args, {}, site_index, None)[1]
             self.assertEqual((old["output"], old["status"], old["stage"]), ("nuget-old.json", "unverified", "input"))
             self.assertEqual((old["reference"], old["custodian"]), (replay.HISTORICAL, replay.HISTORY_CUSTODIAN))
+            self.assertIn("缺少原件", old["diagnostic"])
             self.assertIsNone(old["commandExit"])
+            self.assertIsNone(old["cmpExit"])
+
+    def test_history_manifest_identity_and_archived_output_fail_at_distinct_steps(self):
+        for case in ("original", "history-lf", "archived-output", "history-lf-archived-unreadable"):
+            with self.subTest(case=case), TemporaryDirectory() as directory:
+                root = Path(directory)
+                args = SimpleNamespace(window_materials=root / "window", samples_materials=root / "samples",
+                                       history_materials=root / "history", output=root / "out")
+                args.output.mkdir()
+                previous = args.samples_materials / replay.PREVIOUS
+                shutil.copytree(SNAPSHOT_FIXTURE, previous.parent)
+                inputs = {
+                    "diff": (args.window_materials / replay.CURRENT, previous.read_bytes()),
+                    "old": (args.history_materials / replay.HISTORICAL, b'{"graphs": [], "mappings": []}'),
+                    "field9": (args.samples_materials / replay.FIELD9, b'{"graphs": ["net9.0"]}'),
+                    "field10": (args.samples_materials / replay.FIELD10, b'{"graphs": ["net10.0"]}'),
+                }
+
+                def record(ref, data):
+                    return {"path": ref, "sha256": sha256(data).hexdigest(), "bytes": len(data)}
+
+                replay_files = {replay.PREVIOUS: record(replay.PREVIOUS, previous.read_bytes())}
+                replay_evidence = {}
+                for name, (source, data) in inputs.items():
+                    source.parent.mkdir(parents=True, exist_ok=True)
+                    source.write_bytes(data)
+                    if name in ("field9", "field10"):
+                        ref = source.relative_to(args.samples_materials).as_posix()
+                        replay_files[ref] = record(ref, data)
+                    ref = f"packages/nuget-{name}.json"
+                    (args.window_materials / ref).write_bytes(data)
+                    replay_evidence[ref] = record(ref, data)
+
+                # 独立测试进程逐字节回显输入，窗口入口仍走真实的复算与 cmp 流程。
+                for script in ("compare_r5_nuget_snapshots.py", "match_r5_nuget_consumer_graphs.py"):
+                    (root / script).write_text(
+                        "from pathlib import Path\nimport sys\n"
+                        "sys.stdout.buffer.write(Path(sys.argv[-1]).read_bytes())\n", encoding="utf-8")
+
+                manifest, original = inputs["old"]
+                if case.startswith("history-lf"):
+                    manifest.write_bytes(original + b"\n")
+                    self.assertEqual(json.loads(manifest.read_bytes()), json.loads(original))
+                archived = args.window_materials / "packages/nuget-old.json"
+                if case == "archived-output":
+                    archived.write_bytes(inputs["field9"][1])
+                elif case == "history-lf-archived-unreadable":
+                    archived.unlink()
+                    archived.mkdir()
+
+                with patch.object(replay, "ENG", root), patch.object(replay, "HISTORICAL_SHA256", sha256(original).hexdigest()):
+                    rows = replay.replay_outputs(args, {"replayEvidence": replay_evidence},
+                                                 {"replayFiles": replay_files}, None)
+                self.assertEqual([row["output"] for row in rows], [
+                    "nuget-diff.json", "nuget-old.json", "nuget-field9.json", "nuget-field10.json"])
+                diff, old, field9, field10 = rows
+                for row in (diff, field9, field10):
+                    self.assertEqual((row["status"], row["commandExit"], row["cmpExit"]), ("verified", 0, 0))
+                if case == "original":
+                    self.assertEqual((old["status"], old["commandExit"], old["cmpExit"]), ("verified", 0, 0))
+                    self.assertEqual((args.output / old["output"]).read_bytes(), original)
+                elif case == "archived-output":
+                    self.assertEqual((old["status"], old["stage"], old["commandExit"], old["cmpExit"]),
+                                     ("unverified", "comparison", 0, 1))
+                    self.assertEqual(old["reference"], "packages/nuget-old.json")
+                    self.assertEqual(old["custodian"], replay.WINDOW_CUSTODIAN)
+                    self.assertIn("SHA-256 不符", old["diagnostic"])
+                    self.assertEqual((args.output / old["output"]).read_bytes(), original)
+                else:
+                    self.assertEqual((old["status"], old["stage"], old["commandExit"], old["cmpExit"]),
+                                     ("unverified", "input", None, None))
+                    self.assertEqual(old["reference"], replay.HISTORICAL)
+                    self.assertEqual(old["custodian"], replay.HISTORY_CUSTODIAN)
+                    self.assertIn("SHA-256 不符", old["diagnostic"])
+                    self.assertNotIn("cmpCommand", old)
+                    self.assertFalse((args.output / old["output"]).exists())
 
     def test_match_failure_names_missing_mapping_file_and_custodian(self):
         with TemporaryDirectory() as directory:
@@ -86,6 +166,104 @@ class WindowSamplesTests(unittest.TestCase):
             self.assertEqual(row["custodian"], replay.SAMPLES_CUSTODIAN)
             self.assertEqual(row["commandExit"], 1)
             self.assertIsNone(row["cmpExit"])
+
+    def test_match_reports_missing_dotnet_and_keeps_other_sdk_failures(self):
+        manifest = GRAPH_FIXTURE / "graphs/old.json"
+        reference = manifest.relative_to(GRAPH_FIXTURE).as_posix()
+        command = [sys.executable, "-I", "-B", str(replay.ENG / "match_r5_nuget_consumer_graphs.py"),
+                   "--snapshot", str(GRAPH_FIXTURE / "snapshot/manifest.json"), "--graphs", str(manifest)]
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            bin_path = root / "bin"
+            bin_path.mkdir()
+            (bin_path / "cmp").symlink_to(shutil.which("cmp"))
+            with patch.dict(os.environ, PATH=str(bin_path)):
+                missing = replay.run_output("old", command, root, {}, root,
+                                            (GRAPH_FIXTURE, reference, replay.HISTORY_CUSTODIAN))
+                self.assertEqual((missing["status"], missing["stage"], missing["tool"], missing["custodian"]),
+                                 ("unverified", "replay", "dotnet", replay.REPLAY_OPERATOR))
+                self.assertEqual((missing["reference"], missing["commandExit"], missing["cmpExit"]),
+                                 (reference, 1, None))
+                self.assertIn("dotnet --list-sdks", missing["diagnostic"])
+                partial = json.loads((root / missing["output"]).read_bytes())
+                self.assertTrue(partial["graphs"][0]["graphVerified"])
+                self.assertIsNone(partial["graphs"][0]["actualMatchCount"])
+
+                (root / missing["output"]).unlink()
+                dotnet = bin_path / "dotnet"
+                dotnet.write_text("#!/bin/sh\nexit 23\n", encoding="utf-8")
+                dotnet.chmod(0o755)
+                broken = replay.run_output("old", command, root, {}, root,
+                                           (GRAPH_FIXTURE, reference, replay.HISTORY_CUSTODIAN))
+            self.assertEqual((broken["status"], broken["stage"], broken["custodian"]),
+                             ("unverified", "replay", replay.HISTORY_CUSTODIAN))
+            self.assertEqual((broken["reference"], broken["commandExit"], broken["cmpExit"]),
+                             (reference, 1, None))
+            self.assertNotIn("tool", broken)
+            self.assertIn("退出 23", broken["diagnostic"])
+
+    def test_missing_cmp_preserves_recomputed_bytes_and_material_failure(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            bin_path = root / "bin"
+            bin_path.mkdir()
+            (bin_path / "dotnet").symlink_to(shutil.which("dotnet"))
+            (root / "packages").mkdir()
+            output = root / "out"
+            output.mkdir()
+            content = b"recomputed"
+            command = [sys.executable, "-I", "-B", "-c", "print('recomputed', end='')"]
+            records = {}
+            for name in ("diff", "old", "field9", "field10"):
+                ref = f"packages/nuget-{name}.json"
+                (root / ref).write_bytes(content if name != "old" else b"substitute")
+                records[ref] = {"path": ref, "bytes": len(content), "sha256": sha256(content).hexdigest()}
+            with patch.dict(os.environ, PATH=str(bin_path)):
+                rows = [replay.run_output(name, command, root, {"replayEvidence": records}, output,
+                                          (root, replay.HISTORICAL, replay.HISTORY_CUSTODIAN))
+                        for name in ("diff", "old", "field9", "field10")]
+            for row in rows:
+                self.assertEqual((row["status"], row["stage"], row["commandExit"], row["cmpExit"]),
+                                 ("unverified", "comparison", 0, None))
+                self.assertEqual(row["reference"], f"packages/{row['output']}")
+                self.assertEqual((row["bytes"], row["sha256"]), (len(content), sha256(content).hexdigest()))
+                self.assertEqual((output / row["output"]).read_bytes(), content)
+            for row in (rows[0], *rows[2:]):
+                self.assertEqual((row["tool"], row["custodian"]), ("cmp", replay.REPLAY_OPERATOR))
+                self.assertIn("字节对照待核实", row["diagnostic"])
+            self.assertNotIn("tool", rows[1])
+            self.assertEqual(rows[1]["custodian"], replay.WINDOW_CUSTODIAN)
+            self.assertIn("SHA-256 不符", rows[1]["diagnostic"])
+
+    def test_core_without_dotnet_keeps_independent_evidence_and_marks_ranges_pending(self):
+        ghsa = "GHSA-8g4q-xg66-9fp4"
+        interval = "[6.0.0, 6.0.9]"
+        snapshot = SimpleNamespace(identity={"round": "fixture"},
+                                   advisories={("system.text.json", replay.PUBLIC_URL + ghsa): {(interval, 2)}})
+        graph = {"source": "core.json", "packageCount": 48, "dependencyEdgeCount": 76}
+        args = SimpleNamespace(site_materials=Path("site"), samples_materials=Path("samples"))
+        index = {"sourceNet9": {"graphs": [{**replay.CORE, "originalPath": graph["source"]}]}}
+        with (patch.dict(os.environ, PATH="/nonexistent"),
+              patch.object(replay, "inspect_graph", return_value=(graph, [])),
+              patch.object(replay, "inspect_mapping", side_effect=ValueError("缺少映射出处"))):
+            core = replay.replay_core(args, AdvisoryWindow(ghsa), index, None, snapshot, None)
+        self.assertEqual((core["status"], core["stage"], core["tool"], core["custodian"]),
+                         ("unverified", "versioning", "dotnet", replay.REPLAY_OPERATOR))
+        self.assertIn("依赖要求与 GitHub／NuGet 公告的版本区间待核实", core["diagnostic"])
+        self.assertEqual(core["graph"], {**graph, "status": "unverified"})
+        self.assertEqual(core["snapshot"], snapshot.identity)
+        self.assertEqual(core["mapping"]["custodian"], replay.SAMPLES_CUSTODIAN)
+        actual, *upstream = core["advisories"]
+        self.assertEqual((actual["status"], actual["stage"], actual["tool"]), ("unverified", "versioning", "dotnet"))
+        self.assertEqual(actual["githubRanges"], [(">= 6.0.0, <= 6.0.9", interval)])
+        self.assertEqual(actual["nugetRanges"], [(interval, 2)])
+        self.assertNotIn("verifiedMatches", core)
+        self.assertEqual(len(upstream), 3)
+        for row in upstream:
+            self.assertEqual((row["status"], row["reference"]), ("unverified", "graphs/evidence/upstream-mappings.json"))
+            self.assertNotIn("tool", row)
+        self.assertEqual(core["history"]["status"], "unverified")
+        self.assertIsNone(core["history"]["recomputedField9Matches"])
 
     def test_history_is_unverified_when_all_four_advisories_are_unverified(self):
         rows = [{"status": "unverified", "ghsa": ghsa} for ghsa in replay.ADVISORIES]

@@ -351,7 +351,16 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 | 离线复核 1/2 | 普通克隆可从外置保管材料核对三仓六分支的 ref、提交对象与固定 Compare，以及主仓 Issues、仓库级评论的原请求、末页和接续点。材料齐备的分支和路由可独立移交。[第一包复跑](r5-window-source-replay.md#普通克隆断网运行) |
 | 离线复核 2/2 | 普通克隆可复算窗口四份 NuGet 输出，对账现场 .NET 9 Web.Host Core 子图的 48 个包、实际名 1 条和上游名 3 条。原件不齐时按报告补件，保留可独立验证的结果。[第二包复跑](r5-window-source-replay.md#现场-core-子图与四份-nuget-输出) |
 
-两包的离线原件复核已验收 9/9 并本地归档。后续取件按复跑指南联系对应材料保管人。[归档验收与取件方式](../../openspec/changes/archive/2026-12-07-verify-r5-window-source-replay/tasks.md#实施验收与原件交接)
+两包离线原件复核已验收 9/9，工具和归档随主仓 `21927b7` 交付，托管回执随 `a6d8d50` 登记。后续取件按复跑指南联系对应材料保管人。[原件交接](../../openspec/changes/archive/2026-12-07-verify-r5-window-source-replay/tasks.md#实施验收与原件交接) · [交付与托管结果](../../openspec/changes/archive/2026-12-07-verify-r5-window-source-replay/tasks.md#git-交付与托管验证)
+
+**窗口复核诊断两包均已通过独立复审，9 项任务已归档，四个场景已同步到稳定规范。** 接手者可根据报告区分历史 A 批清单、窗口留存输出和本机工具，分别补件或恢复执行环境。[基线观察与修复验收](r0-r5-review-findings-2026-12-07.md#窗口原件复核的两项诊断问题) · [OpenSpec 归档](../../openspec/changes/archive/2026-12-07-fix-r5-window-replay-diagnostics/tasks.md)
+
+| 工作包 | 可独立验收的交付 |
+| --- | --- |
+| 1 · 历史清单身份 | 历史组运行前核对 A 批公开摘要。仅尾部多一个 LF 时，指出历史输入与 A 批保管人。真正失配的留存输出继续指向窗口保管人。其他输出与 Core 可继续核对。[第一包](../../openspec/changes/archive/2026-12-07-fix-r5-window-replay-diagnostics/tasks.md#1-第一包--历史清单身份及留存输出归责) |
+| 2 · 本机工具诊断 | 缺 `dotnet` 时三组匹配及 Core 区间待核实，快照差异可独立通过。缺 `cmp` 时保留四组复算及 Core 历史对账。报告给出受阻环节及复核执行者。[报告读法与恢复步骤](r5-window-source-replay.md#本机工具缺失) · [第二包](../../openspec/changes/archive/2026-12-07-fix-r5-window-replay-diagnostics/tasks.md#2-第二包--本机工具诊断及整体验收) |
+
+本轮普通克隆完成九种真实材料与工具对照，定向回归 47/47，维护 Python 全套 483/483。上轮交付的全套为 479/479。历史人工窗口及下表里的其他事项继续按各自条件接续。[本轮验收任务](../../openspec/changes/archive/2026-12-07-fix-r5-window-replay-diagnostics/tasks.md#2-第二包--本机工具诊断及整体验收) · [历史回归回执](../../openspec/changes/archive/2026-12-07-verify-r5-window-source-replay/tasks.md#实施验收与原件交接)
 
 **B 的后续维护按触发条件独立启动。** 既有窗口到期或收到明确整窗指令时，复核上游、包公告与部署、采用方反馈三组。具名事件按涉及来源和入口局部复核。只推进实际查完的来源。已有证据在来源、时点和适用范围一致时按原摘要复用。缺证来源保留原检查点。[接续规范](../../openspec/specs/maintenance-release-review/spec.md#requirement-维护窗口按各来源的完整覆盖独立接续)
 

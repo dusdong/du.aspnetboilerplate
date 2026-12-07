@@ -7,6 +7,7 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
 
@@ -21,11 +22,14 @@ SITE_INDEX = INDEX.with_name("r5-nuget-samples-evidence-2026-12-07.json")
 SAMPLES_CUSTODIAN = "12 月 7 日现场 Samples 公告审查材料保管人"
 SITE_CUSTODIAN = "12 月 7 日现场 Samples 构建原件保管人"
 HISTORY_CUSTODIAN = "12 月 6 日历史消费图 A 批材料保管人"
+REPLAY_OPERATOR = "本次复核执行者"
 CURRENT = "packages/snapshot/manifest.json"
 PREVIOUS = "snapshot/manifest.json"
 FIELD9 = "graphs/manifest.json"
 FIELD10 = "graphs/net10-manifest.json"
 HISTORICAL = "materials/graphs/manifest.json"
+# 独立摘要见 docs/maintenance/r5-nuget-consumer-graph-review.md 的 A 批原件摘要表。
+HISTORICAL_SHA256 = "eecca266492044734baa06a1866ac5bbce307faae26d1274194b3014097976c7"
 ANALYSIS = "packages/analysis.json"
 CORE = {"entry": "site-net9.0-Web.Host", "stage": "round-1", "kind": "subgraph",
         "project": "SimpleTaskSystem.Core", "tfm": "net9.0", "rid": None, "target": "net9.0"}
@@ -46,6 +50,10 @@ PUBLIC_URL = "https://github.com/advisories/"
 def failed(error, reference, custodian):
     return {"status": "unverified", "reference": getattr(error, "reference", reference),
             "diagnostic": str(error), "custodian": custodian}
+
+
+def tool_failure(tool, stage, reference, diagnostic):
+    return {**failed(diagnostic, reference, REPLAY_OPERATOR), "stage": stage, "tool": tool}
 
 
 def indexed_bytes(root, reference, record):
@@ -98,26 +106,39 @@ def run_output(name, command, window, index, output, input_identity, input_error
         with path.open("xb") as result:
             completed = subprocess.run(command, stdout=result, stderr=subprocess.PIPE, text=True)
     except OSError as error:
-        return {**row, **failed(error, path.name, "本次复核执行者"), "stage": "replay"}
+        return {**row, **failed(error, path.name, REPLAY_OPERATOR), "stage": "replay"}
     row["commandExit"] = completed.returncode
     if completed.returncode != 0:
         diagnostic = completed.stderr.strip() or "复算命令失败，请检查该组输入及 SDK"
         if name == "diff":
             return {**row, "status": "unverified", "stage": "replay", "reference": input_ref,
                     "custodian": input_custodian, "diagnostic": diagnostic}
+        # 匹配器先核验材料。只有它单独报告缺工具且本进程也找不到时，才归责给执行者。
+        if ("\n" not in diagnostic and diagnostic.endswith("（PATH 中找不到 dotnet，需要 .NET SDK 10.0.404）")
+                and shutil.which("dotnet") is None):
+            return {**row, **tool_failure(
+                "dotnet", "replay", input_ref,
+                f"{diagnostic}；匹配待完成。请将 dotnet 加入本次复核的 PATH，并用 dotnet --list-sdks 核对 SDK")}
         return {**row, **graph_input_failure(input_root, input_ref, input_custodian, diagnostic)}
 
     try:
         archived = window / reference
         comparison = ["cmp", "-s", str(path), str(archived)]
         row["cmpCommand"] = comparison
-        compared = subprocess.run(comparison, capture_output=True)
-        row["cmpExit"] = compared.returncode
+        try:
+            row["cmpExit"] = subprocess.run(comparison, capture_output=True).returncode
+        except FileNotFoundError as error:
+            if error.filename != "cmp" or shutil.which("cmp") is not None:
+                raise
         actual = path.read_bytes()
         row.update(bytes=len(actual), sha256=sha256(actual).hexdigest())
         registered = index["replayEvidence"][reference]
         indexed_bytes(window, reference, registered)
-        require(compared.returncode == 0, reference, "新复算与留存输出的 cmp 字节对照不符")
+        if row["cmpExit"] is None:
+            return {**row, **tool_failure(
+                "cmp", "comparison", reference,
+                "本次复核的 PATH 中找不到 cmp，复算输出与留存输出的字节对照待核实。请提供 cmp 后重跑")}
+        require(row["cmpExit"] == 0, reference, "新复算与留存输出的 cmp 字节对照不符")
         require((row["bytes"], row["sha256"]) == (registered["bytes"], registered["sha256"]),
                 reference, "复算输出字节数或 SHA-256 与索引不符")
         row["status"] = "verified"
@@ -150,7 +171,7 @@ def replay_outputs(args, window_index, site_index, current_error):
                 if name == "diff":
                     _, error = inspect_snapshot(root, ref, site_index["replayFiles"][ref], custodian)
                 elif name == "old":
-                    read_bytes(root / ref, ref)
+                    read_bytes(root / ref, ref, HISTORICAL_SHA256)
                 else:
                     indexed_bytes(root, ref, site_index["replayFiles"][ref])
             except ValueError as failure:
@@ -234,7 +255,7 @@ def inspect_advisory(window, ghsa, name):
     return receipt, ranges
 
 
-def source_rows(window, snapshot, graph, edges, mapping, mapping_error):
+def source_rows(window, snapshot, graph, edges, mapping, mapping_error, *, versioning_error=None):
     rows = []
     requests = defaultdict(set)
     for edge in edges:
@@ -263,6 +284,12 @@ def source_rows(window, snapshot, graph, edges, mapping, mapping_error):
             requests[row["version"]].update(interval for interval, _ in nuget)
         except (ValueError, KeyError, TypeError) as error:
             row.update(failed(error, ghsa, WINDOW_CUSTODIAN))
+
+    if versioning_error:
+        for row in rows:
+            if row.get("status") != "unverified":
+                row.update(versioning_error, reference=row["github"]["pages"][0]["body"])
+        return rows
 
     bad_ranges, bad_versions, matches = nuget_matches(set().union(*requests.values()), requests)
     for edge in edges:
@@ -344,8 +371,19 @@ def replay_core(args, window, site_index, field9, snapshot, snapshot_error):
         if snapshot_error:
             return {**report, **snapshot_error}
         report["snapshot"] = snapshot.identity
-        where, custodian = CURRENT, WINDOW_CUSTODIAN
-        report["advisories"] = source_rows(window, snapshot, report["graph"], edges, mapping, mapping_error)
+        versioning_error = None
+        if shutil.which("dotnet") is None:
+            versioning_error = tool_failure(
+                "dotnet", "versioning", report["graph"]["source"],
+                "本次复核的 PATH 中找不到 dotnet，Core 依赖要求与 GitHub／NuGet 公告的版本区间待核实。"
+                "请将 dotnet 加入 PATH，并用 dotnet --list-sdks 核对 .NET SDK 10.0.404")
+        report["advisories"] = source_rows(window, snapshot, report["graph"], edges, mapping, mapping_error,
+                                           versioning_error=versioning_error)
+        if versioning_error:
+            report["graph"]["status"] = "unverified"
+            report["history"] = {"status": "unverified", "historicalMatches": [], "recomputedField9Matches": None,
+                                 "diagnostic": "缺少 dotnet，公告版本区间待核实。请核实后再与历史分析和本次 Field9 对账"}
+            return {**report, **versioning_error}
         report["graph"]["status"] = "verified"
         report["verifiedMatches"] = {
             role: sum(row["status"] == "verified" and row["identity"] == role for row in report["advisories"])

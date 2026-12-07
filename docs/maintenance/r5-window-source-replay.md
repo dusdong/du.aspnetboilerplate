@@ -39,7 +39,7 @@ python3 -I -B eng/replay_r5_window_sources.py \
 | --- | --- |
 | `--window-materials` | 12 月 7 日维护窗口材料保管人移交 `r5-manual-window-20261207/`。保留原 `SHA256SUMS`、`packages/snapshot/` 的完整快照、四份 `packages/nuget-*.json` 和 `packages/analysis.json`。各 `global-advisory-<GHSA>` 须有索引所列聚合件、回执和已接受的原页体、页头。[窗口证据索引](r5-manual-window-2026-12-07-evidence.json) |
 | `--samples-materials` | 12 月 7 日现场 Samples 公告审查材料保管人移交 `implementation-B/`，保留 `snapshot/` 前轮完整快照、`graphs/` 的两份清单、两代图件和 `graphs/evidence/upstream-mappings.json`。[现场证据索引](r5-nuget-samples-evidence-2026-12-07.json) · [现场材料移交](r5-nuget-consumer-graph-review.md#本轮材料与离线复算) |
-| `--history-materials` | 12 月 6 日历史消费图 A 批材料保管人移交同批目录，保留 `materials/graphs/manifest.json`、其引用的原图和映射出处，以及原 `SHA256SUMS` 和 `expected/`。[历史原件及独立摘要](r5-nuget-consumer-graph-review.md#原件独立摘要与历史结果) |
+| `--history-materials` | 12 月 6 日历史消费图 A 批材料保管人移交 `r5-consumer-graph-review-20261207/A/`，保留 `materials/graphs/manifest.json`、其引用的原图和映射出处，以及原 `SHA256SUMS` 和 `expected/`。[历史原件及独立摘要](r5-nuget-consumer-graph-review.md#原件独立摘要与历史结果) |
 | `--site-materials` | 12 月 7 日现场 Samples 构建原件保管人移交含 `p1/` 的目录。只需现场索引 `sourceNet9.graphs` 指定 `site-net9.0-Web.Host / round-1 / SimpleTaskSystem.Core / net9.0 / rid=null` 的 `originalPath` 文件，83,619 字节，SHA-256 为 `749e7fc9a0622e397e888454f34144709c42dd2b3f424f40de64d4383fa3e76c`。[现场原图来源](r5-nuget-consumer-graph-review.md#新增-net-9-消费图) |
 
 三套完整材料先按原回执执行原清单校验。部分移交时保留各原清单，按保管人给出的摘要校验已到件，继续复核可用范围。目录可放在克隆外，路径沿各自原件布局。四份窗口对照均使用窗口索引 `replayEvidence` 中的身份，历史原快照和现场专项另有留存输出。[原命令和清单校验](r5-manual-window-2026-12-07.md#独立复核与交接)
@@ -57,6 +57,8 @@ python3 -I -B eng/replay_r5_window_samples.py \
 
 入口按窗口原命令调用比较器和匹配器，分别核对 `nuget-diff.json`、`nuget-old.json`、`nuget-field9.json`、`nuget-field10.json` 的 `cmp`、字节数和 SHA-256。报告记录每组命令与退出码。四组数据齐备时，四次复算及四次 `cmp` 均应退出 `0`。
 
+历史组在启动 `old` 匹配前，按 A 批独立摘要表核对 `$history_materials/materials/graphs/manifest.json` 的 SHA-256。可用 `shasum -a 256 "$history_materials/materials/graphs/manifest.json"` 对照公开摘要。即使 JSON 解析结果相同，末尾新增一个换行也会改变文件摘要。这个检查在窗口留存件不可读时仍可执行。[A 批独立摘要](r5-nuget-consumer-graph-review.md#原件独立摘要与历史结果)
+
 `core.graph` 登记实算 48 个包、76 条根要求及解析依赖边，并列出两条命中路径的逐边要求和解析版本。公告逐条核对原请求、GitHub 对象、未撤回状态、完整 NuGet 快照区间和命中版本，再与本次现场匹配和历史分析对账。上游原名条目带映射原件摘要及源码提交。
 
 | 公告 | 历史图内实际包 / 匹配版本 | 适用区间 |
@@ -65,11 +67,67 @@ python3 -I -B eng/replay_r5_window_samples.py \
 | `GHSA-6vhm-j9h7-f9gh`、`GHSA-gpwp-5797-mjff` | `Du.AutoMapper 14.0.1` / `AutoMapper 14.0.0` | `(, 15.1.4)` |
 | `GHSA-rvv3-g6hj-g44x` | `Du.AutoMapper 14.0.1` / `AutoMapper 14.0.0` | `(, 15.1.1)` |
 
-返回 `0` 表示四份输出和指定原图的四条公告均通过。返回 `1` 时，保留所有 `verified` 条目，按 `reference` 和 `custodian` 向对应保管人补件。输出行的 `stage=input` 表示复算输入缺失或失配，`stage=replay` 表示复算命令失败，`stage=comparison` 表示留存输出对照失败。退出码为 `null` 的步骤尚未执行。窗口快照缺页时，四组输出指向同一快照页及窗口材料保管人。单个图组缺件时可保留其他输出，留存输出失配则按窗口保管渠道补取相应对照文件。
+返回 `0` 表示四份输出和指定原图的四条公告均通过。返回 `1` 时，保留所有 `verified` 条目。原件问题按 `reference` 和 `custodian` 向对应保管人补件。输出行的 `stage=input` 表示复算输入缺失或失配，`stage=replay` 表示复算命令失败，`stage=comparison` 表示留存输出对照待核实。退出码为 `null` 的步骤尚未执行。窗口快照缺页时，四组输出指向同一快照页及窗口材料保管人。单个图组缺件时可保留其他输出。
 
-缺引擎映射出处时，三项上游名保留为待核实，证据齐备的实际名仍可对账。四条公告均待核实时，`core.history.status` 为 `unverified`，补件条件逐条列在 `core.advisories`。有已核事项时，历史对账按 `historicalMatches` 列出已核公告。退出 `2` 表示用法或输出目录不符。当前维护判断和各来源水位按原窗口回执接续。[原窗口结论与接续点](r5-manual-window-2026-12-07.md#来源与接续)
+- `old` 报告 `stage=input`、`reference=materials/graphs/manifest.json` 和摘要不符时，向历史 A 批保管人从 `r5-consumer-graph-review-20261207/A/` 补取原清单。该行的 `commandExit` 和 `cmpExit` 均为 `null`。
+- `old` 报告 `stage=comparison`、`reference=packages/nuget-old.json` 和摘要不符时，向窗口保管人从 `r5-manual-window-20261207/` 补取留存对照件。复算成功时 `commandExit=0`，`cmpExit` 记录字节对照的实际退出码。
+
+缺引擎映射出处时，三项上游名保留为待核实，证据齐备的实际名仍可对账。四条公告均待核实时，`core.history.status` 为 `unverified`，原因见 `core.advisories` 和 `core.history.diagnostic`。有已核事项时，历史对账按 `historicalMatches` 列出已核公告。退出 `2` 表示用法或输出目录不符。当前维护判断和各来源水位按原窗口回执接续。[原窗口结论与接续点](r5-manual-window-2026-12-07.md#来源与接续)
 
 定向回归使用 `python3 -I -B eng/tests/test_replay_r5_window_samples.py -v`，测试使用临时夹具。真实材料的普通克隆验收按上述公开命令执行。[定向回归](../../eng/tests/test_replay_r5_window_samples.py)
+
+### 本机工具缺失
+
+报告带 `tool` 和 `custodian=本次复核执行者` 时，恢复复核进程 `PATH` 上的对应命令。用 `command -v dotnet` 与 `dotnet --list-sdks` 确认能调用 `dotnet` 且列出 `10.0.404`，用 `command -v cmp` 确认能找到 `cmp`。恢复后用同批原件和新建空输出目录重新运行上述公开命令。
+
+| 本机情况 | 输出行 | Core |
+| --- | --- | --- |
+| 仅缺 `dotnet` | `old`、`field9`、`field10` 为 `stage=replay`、`tool=dotnet`。匹配器实际退出 `1`，`cmpExit=null`。`diff` 独立通过，两码均为 `0`。 | `stage=versioning`，依赖要求和两源公告的版本区间待核实。保留已查的图、映射、快照及公告原件信息，命中数待核实。 |
+| 仅缺 `cmp` | 四行均为 `stage=comparison`、`tool=cmp`、`commandExit=0`、`cmpExit=null`。可查新复算文件及其摘要，逐字节对照待核实。 | 可独立核对实际名 1 项、上游名 3 项及历史分析。`recomputedField9Matches=null` 表示本次 Field9 对账待核实。 |
+
+已配置四个材料变量时，可在普通克隆根目录断网执行以下局部对照。每次只隐藏一个命令，报告及复算文件留在打印的临时目录。若 Python 3.12 的命令名不同，先将 `R5_REPLAY_PYTHON` 设为其可执行文件的绝对路径。
+
+```sh
+(
+  python=${R5_REPLAY_PYTHON:-$(command -v python3.12)}
+  scratch=$(mktemp -d "${TMPDIR:-/tmp}/r5-window-replay.XXXXXX") || exit
+  "$python" -I -B - "$scratch" <<'PY' || exit
+import os
+from pathlib import Path
+import shutil
+import sys
+
+scratch = Path(sys.argv[1])
+for hidden, retained in (("dotnet", "cmp"), ("cmp", "dotnet")):
+    assert shutil.which(hidden) and shutil.which(retained)
+    target = scratch / f"no-{hidden}"
+    target.mkdir()
+    for directory in map(Path, os.get_exec_path()):
+        if not directory.is_dir():
+            continue
+        for source in directory.absolute().iterdir():
+            link = target / source.name
+            if (source.name != hidden and os.access(source, os.X_OK) and source.is_file()
+                    and not link.is_symlink()):
+                link.symlink_to(source)
+    assert shutil.which(hidden, path=str(target)) is None
+    assert shutil.which(retained, path=str(target))
+PY
+  for tool in dotnet cmp; do
+    output="$scratch/output-no-$tool"
+    mkdir "$output" || exit
+    status=0
+    PATH="$scratch/no-$tool" "$python" -I -B eng/replay_r5_window_samples.py \
+      --window-materials "$window_materials" \
+      --samples-materials "$samples_materials" \
+      --history-materials "$history_materials" \
+      --site-materials "$site_materials" \
+      --output "$output" > "$output.samples-replay.json" || status=$?
+    printf 'exit=%s %s\n' "$status" "$output.samples-replay.json"
+    [ "$status" -eq 1 ] || exit 1
+  done
+)
+```
 
 ### 普通克隆验收记录
 

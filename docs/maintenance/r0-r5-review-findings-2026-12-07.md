@@ -53,3 +53,28 @@ with TemporaryDirectory() as temp:
 ```
 
 修复候选复算了 12 月 6 日的 30 个图引用及 1,799 个包引用，正例报告与历史输出逐字节一致。同样把历史副本的登记值从 `4` 改为 `99`，候选退出 `1`，只将 `direct-engine / baseline` 标为不完整并报告两项数值，其余 29 个图的结果逐项相同。真实部署、两版适配器及前端证据沿现有任务接续。R6 的 Mapperly、日志或拦截器调整，待有具名消费场景、可量化收益和迁移预算时再按独立变更评估。[维护路线](fork-roadmap.md) · [下一维护窗口](du-abp-maintenance-plan.md#下一轮-r5-工作计划)
+
+## 窗口原件复核的两项诊断问题
+
+主仓 `a6d8d50` 的本机工作树在 macOS ARM64、Python 3.12 和 .NET SDK `10.0.404` 下使用真实保管材料，断网运行公开 CLI。原件和工具齐备时退出 `0`，四次复算和逐字节比较均为 `0/0`，Core 的实算 48 个包、76 条边、1 项实际名和 3 项上游名命中均通过。这是本机基线观察。普通克隆的历史验收已随 `21927b7` 交付。原人工窗口的 14 个入口仍为 12 个无需维护包补丁、2 个暂不能判定、0 个确认需补丁，按该回执的来源位置接续。[原件复跑及取件](r5-window-source-replay.md#现场-core-子图与四份-nuget-输出) · [历史决定和位置](r5-manual-window-2026-12-07.md#来源与接续) · [交付回执](../../openspec/changes/archive/2026-12-07-verify-r5-window-source-replay/tasks.md#git-交付与托管验证)
+
+以下两组对照记录主仓 `a6d8d50` 的基线行为。
+
+### 历史图清单的失配指向留存输出
+
+只在外置历史 A 批副本的 `materials/graphs/manifest.json` 末尾追加一个 LF。原件为 34,098 字节，SHA-256 为 `eecca266492044734baa06a1866ac5bbce307faae26d1274194b3014097976c7`。副本解析出的 JSON 相同，SHA-256 变为 `0a65987b949af9045710768d730efb6e64307117da705d6278f70758258efd06`。基线入口只先验读该文件，匹配器把读到的清单摘要写入报告，`old` 因此在后续字节对照失败。[历史原件公开摘要](r5-nuget-consumer-graph-review.md#原件独立摘要与历史结果) · [复核入口](../../eng/replay_r5_window_samples.py) · [图匹配器](../../eng/match_r5_nuget_consumer_graphs.py)
+
+总体退出 `1`，`old` 报 `stage=comparison`、`commandExit=0`、`cmpExit=1`，引用 `packages/nuget-old.json` 及窗口保管人。其余三组和 Core `1+3` 通过。接手者会向窗口保管人补取完好的留存件，实际需要补取的是历史 A 批清单。 另用原 A 批清单，并仅在窗口副本替换 `packages/nuget-old.json`，基线报告同样指向窗口保管人，明确报 `SHA-256 不符`。此时应补取该窗口留存件。复现时复制 A 批的 `materials/graphs/`，仅对副本清单执行 `printf '\n' >> "$copy/materials/graphs/manifest.json"`，把 `--history-materials` 指向副本根后重跑，其他参数使用同一套原件。[复现步骤和第一包的对照](../../openspec/changes/archive/2026-12-07-fix-r5-window-replay-diagnostics/design.md#复现与独立验收)
+
+### 本机缺工具时报告要求向保管人补件
+
+另用原件，分别将 `dotnet` 和 `cmp` 从单次复核进程的 `PATH` 中移出。为每次调用保留另一个工具、Python 及其他可用命令，用同一公开 CLI 和新的空输出目录复跑。两次都退出 `1`，基线报告把本机环境问题归到材料保管人。[隔离 PATH 的复现步骤](../../openspec/changes/archive/2026-12-07-fix-r5-window-replay-diagnostics/design.md#复现与独立验收)
+
+| 本机对照 | 基线行为及影响 |
+| --- | --- |
+| 仅缺 `dotnet` | `diff` 通过，`commandExit=0`、`cmpExit=0`。三组匹配的 Python 子进程各退出 `1`，未运行 `cmp`，分别指向历史或现场 Samples 图清单与保管人。Core 的区间核验待核实，报告指向窗口快照及保管人。应由接手者恢复本机的 SDK 命令。 |
+| 仅缺 `cmp` | 四组复算均退出 `0`，四个 `cmpExit` 均为 `null`，四组留存输出均待比对。报告却把四项都指向窗口保管人。Core 可独立通过 `1+3`。应由接手者提供 `cmp` 后重跑字节对照。 |
+
+### 本轮修复验收
+
+两包均通过普通克隆断网独立复核。仅在历史清单末尾加 LF 时，历史匹配和字节比较均未启动，报告指向 A 批清单及保管人。仅替换窗口留存输出时，历史匹配成功，字节比较退出 `1`，报告指向窗口留存件及保管人。仅缺 `dotnet` 或 `cmp` 时，报告指向本次复核执行者。前者仍可完成快照差异，后者仍可复算四份输出并独立核对 Core 的四条公告。[本轮 OpenSpec 归档](../../openspec/changes/archive/2026-12-07-fix-r5-window-replay-diagnostics/tasks.md) · [现场报告及恢复步骤](r5-window-source-replay.md#本机工具缺失)
