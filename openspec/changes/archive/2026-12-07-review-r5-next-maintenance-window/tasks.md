@@ -58,4 +58,10 @@ python3 -I -B eng/match_r5_nuget_consumer_graphs.py \
 
 - 单项或部分完成的回合可独立移交，仅勾选已完整验收的任务。未运行、部分运行及未覆盖整窗的任务保持未完成。下次从各来源最近已核实的完整位置续查，缺证来源保留其最近完整记录及重查条件。收到同步、归档或 Git 交付授权时，核对实际规范与归档链接、候选与提交身份以及对应 CI 回执。补丁实施和发行沿单独授权。
 
-- 12 月 7 日人工整窗的七项任务均已独立复核。新增要求及五个场景已同步稳定规范，本变更已本地归档。主仓 Git 交付和同提交 CI 待按实际提交回读。[稳定规范](../../../specs/maintenance-release-review/spec.md#requirement-维护窗口按各来源的完整覆盖独立接续) · [窗口接续点](../../../../docs/maintenance/r5-manual-window-2026-12-07.md#来源与接续) · [独立复核与证据移交](../../../../docs/maintenance/r5-manual-window-2026-12-07.md#独立复核与交接)
+- 12 月 7 日人工整窗的七项任务均已独立复核。新增要求及五个场景已同步稳定规范，本变更已本地归档。[稳定规范](../../../specs/maintenance-release-review/spec.md#requirement-维护窗口按各来源的完整覆盖独立接续) · [窗口接续点](../../../../docs/maintenance/r5-manual-window-2026-12-07.md#来源与接续) · [独立复核与证据移交](../../../../docs/maintenance/r5-manual-window-2026-12-07.md#独立复核与交接)
+
+### Git 交付与托管验证
+
+归档提交 `8951d0c136d09c473bc487304db43eff0a3812e8` 已推送至 GitHub `main`。该提交树的 Samples gitlink 为 `19de4d9f0c2caaeb69af31a52fe3633d37750c15`。[GitHub 归档提交](https://github.com/dusdong/du.aspnetboilerplate/commit/8951d0c136d09c473bc487304db43eff0a3812e8)
+
+该提交唯一触发的托管作业为维护工具 Python 回归，首次运行成功。推送事件的 `after` 与作业的 `checkout_sha` 均为 `8951d0c136d09c473bc487304db43eff0a3812e8`。CONF-01 通过 49/49，维护全套通过 456/456，两组的失败、错误和跳过均为 0。[同提交维护作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47766273633/job/146452057797)
