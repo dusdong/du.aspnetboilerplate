@@ -342,7 +342,7 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 
 维护窗口到期或出现新事件时，从 12 月 6 日各来源的检查点续查。上游、公告与部署、采用方反馈三项可并行。公告新增、修订或撤回时，对照所有受影响的既有入口，包括依赖未变的入口。消费图新增或变化时，用当轮完整公告匹配新图中的实际包名和有依据的上游原名。结合回补、签后包和实载证据逐入口记录决定，来源缺页时保留其最后完整位置。部署方对 `CVE-2026-56158` 单独跟踪官方组件、版本和平台范围。[分来源检查点](r5-post-release-review-2026-12-06.md#逐来源覆盖与下轮检查点) · [执行入口](r5-nuget-consumer-graph-review.md#下一维护窗口的分工)
 
-**实际采用方迁移是优先现场验收项，进度 1/5。** 维护方已完成准备清单。取得应用提交或发布物、两代 Web.Host 与 Migrator 的资料、已确认的隔离库、可恢复备份及同租户业务键后，从任务 1.2 开始，将升级前备份恢复到隔离库并记录源端基线。随后用目标 Migrator 升级同一隔离库，由目标 Host 在新会话读回同一业务键，与独立 SQL 对账，并说明选择各恢复点时哪些写入会保留。固定模板和 SimpleTaskSystem 的演练供现场对照。[现场输入与实测范围](r5-site-runtime-migration.md) · [现场任务](../../openspec/changes/verify-r5-site-runtime-migration/tasks.md)
+**Samples 自维护隔离迁移已于 2026-12-07 完成 5/5。** 已用公开 R5 两代两入口在同一候选库核对实载、29 条迁移、同租户原业务、目标新增业务及两份独立恢复点。其他采用方仍按自己的应用、两代入口、隔离库、备份和业务键复验。[Samples 现场回执](r5-site-runtime-migration.md) · [复跑入口](r5-site-runtime-replay.md)
 
 | 条件事项 | 何时接续 |
 | --- | --- |
@@ -365,22 +365,22 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 | 工作 | 启动条件与交付 |
 | --- | --- |
 | 12 月 5 日审查归档 | 本地已同步规范并归档，6/6 项完成。双向链接、Git 差异和子模块指针均已核对。主仓 `dbde3ccc` 已收录该批材料。[交付提交](https://github.com/dusdong/du.aspnetboilerplate/commit/dbde3ccc2438bc69be512fc902fd2c501db20feb) · [本地验收](r5-maintenance-window-2026-12-05.md#本地交付验收) |
-| .NET 9 现场迁移准备 | 固定模板以公开 `v10.5.4` 通过 .NET 9 到 .NET 10 双入口、同库读回和独立恢复点演练。维护方已整理准备清单，实际采用方进度为 1/5。收到其应用、两代两入口资料、专用隔离目标、可恢复备份及业务键后接续 1.2。[模板演练与现场记录](r5-site-runtime-migration.md) · [迁移任务](../../openspec/changes/verify-r5-site-runtime-migration/tasks.md) |
+| .NET 9 现场迁移 | 12 月 5 日固定模板已通过隔离演练，12 月 7 日 Samples 自维护实例完成现场验收 5/5 并归档。两轮各按各自发布物、业务和恢复边界核对。[Samples 现场回执](r5-site-runtime-migration.md) · [归档迁移任务](../../openspec/changes/archive/2026-12-07-verify-r5-site-runtime-migration/tasks.md) |
 | AutoMapper #4604 签后验证 | 原实测 4/4，两次独立冷还原复现同一配置异常，两例均无目标值。复审追加的退出码与回执判定、上级构建属性隔离、普通克隆复验均已完成。离线比较的轮次归属与回归已通过，9/9 已本地归档。[事件决定](r5-public-patch-review.md#2026-12-05-签后映射事件复审) · [实包结论与独立评估范围](r5-public-patch-review.md#automapper-4604-签后实包复核) · [公开复跑归档](../../openspec/changes/archive/2026-12-05-verify-r5-mapper-nullable-runtime-mapping/tasks.md) |
 | AutoMapper #4604 修复候选 | 独立引擎 `14.0.2-local.1` 已通过冷还原及回退。公开 Collection 和两版适配器仍精确依赖 `14.0.1`。稳定双包和两仓 Git 已分别交付给发行任务，签后复验结果见独立引擎发行记录。[补丁与验收计划](r5-mapper-4604-patch-plan.md) · [候选归档任务](../../openspec/changes/archive/2026-12-05-fix-r5-mapper-nullable-runtime-mapping/tasks.md) |
 | AutoMapper #4604 发行范围评估 | 4/4 已完成并本地归档，评估需求已同步稳定规范。四个消费入口和两版适配器的严格还原原件已核对，维护者已选首批仅发直接引擎 `14.0.2`。联动范围按实际采用入口和精确反向依赖决定，签后消费按所选范围验收。[发行范围与交付顺序](r5-mapper-4604-release-scope.md#供维护者选择的发行路径) · [评估归档](../../openspec/changes/archive/2026-12-05-assess-r5-mapper-patch-release-scope/tasks.md) |
 | AutoMapper #4604 独立引擎公开发行 | 正式发行 **8/8**。主仓 `dbde3ccc` 记录引擎 `c83883c9`。nuget.org 签后主包、官方 PDB、公开三段消费及回退均已核对。已匿名读回附注标签、Release 正文及两件冻结归档和校验附件。稳定规范已同步，发行任务已本地归档，归档已随主仓 `f2b01620` 交付。[归档交付与 CI](r5-public-release.md#归档交付与同提交-ci) · [公开 Release](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.5.5) · [公开发行回执](r5-mapper-4604-public-handoff.md#公开-release-回执) · [公开发行任务](../../openspec/changes/archive/2026-12-06-publish-r5-standalone-mapper-release/tasks.md) |
 | 协调提交 CI 与历史补测 | 首轮两项通过，R0 的 `Abp.Tests` 唯一失败是缓存计数预期 2、实测 3。原作业复跑 1,313 项通过、0 失败、2 项历史未执行。同提交复跑通过，首轮原因未定。Webhook 正式冻结件的 66 个成员核验通过，历史八项在协调提交断网复跑 8/8。[R0 两轮证据](r0-coordinator-ci-2026-12-05.md) · [R0 复核任务](../../openspec/changes/archive/2026-12-05-review-r0-coordinator-ci-rerun/tasks.md) |
 | 独立引擎发行材料与归档 | R0 已本地归档，独立 NuGet 策略已回读为 `Active`，仅允许本批工作流推送 `Du.AutoMapper` 新版本。公开说明和校验附件底稿的材料准备 **4/4** 已同步规范并本地归档。[分批安排与验收条件](r5-mapper-4604-publication-readiness.md) · [材料准备任务](../../openspec/changes/archive/2026-12-06-prepare-r5-mapper-release-evidence/tasks.md) |
-| 当前 Samples 的审计观察器 Host | Samples `ca9eb2e9` 的 `R5Sample=true`、`ObserveTaskAudit=true` 已验收 **4/4**，稳定规范已同步并本地归档。同轮 219 条实载、两笔 HTTP 查询与 SQL 审计均可复核，等长错文及不同 PID 回执独立重放均退出 1。原六入口按历史输入引用。[正式验收与复跑](r5-sample-observed-host.md) |
+| 观察器 Host 的历史 Samples 基线 | Samples `ca9eb2e9` 的 `R5Sample=true`、`ObserveTaskAudit=true` 已验收 **4/4**，稳定规范已同步并本地归档。同轮 219 条实载、两笔 HTTP 查询与 SQL 审计均可复核，等长错文及不同 PID 回执独立重放均退出 1。原六入口按历史输入引用。[正式验收与复跑](r5-sample-observed-host.md) |
 
 ##### 发行后的首轮维护窗口
 
 12 月 6 日的四批维护成果已随主仓 `03b934b9` 交付，三项 CI 通过。离线重放自动回归验收归档 4/4 已随 `7ab557108c6cfebba1c1c1b1229ccb8c672fcb00` 推送，该提交实际唯一触发的维护工具 Python 回归通过。两版适配器随后在 Windows 11 ARM64 参考机完成公开源严格冷还原、四包验签、Release 构建和最小映射探针，参考验收 4/4 的十个路径已随主仓 `b44dd6a7` 推送，实际触发的维护工具 Python 回归通过。Barn Ubuntu ARM64 两版同样通过完整参考验收，已逐版对照同版 Windows，Linux 4/4 归档的 11 个路径已随主仓 `0f8cb80b` 推送，维护工具 CI 首轮 CONF-01 49/49、全套 422/422。[Linux 交付与 CI](r5-adapter-linux-reference.md#归档交付)
 
-适配器目标宿主专项 **4/4** 已归档并随主仓 `2b118be6` 交付。指定 macOS ARM64 上，`10.5.4` 单根和常规 SimpleTaskSystem.Web.Host，及 `10.5.2` 单根和真实 InterceptionProbe，均在包签名阶段原生退出 1。Release、实载和同轮业务未到。时间戳诊断已复核至 G2／G3 共用中间证书和本机 Apple Valid 规则，专项 4/4 已同步稳定规范，与目标宿主专项同批交付，维护工具 CI 首轮通过。两版包侧仍暂不能判定。现场迁移 **1/5**。[目标宿主正式回执](r5-adapter-strict-restore.md) · [链诊断与复验条件](r5-adapter-target-follow-through.md) · [Windows 参考机回执](r5-adapter-windows-reference.md#参考机分版结果) · [Linux 分版对照与复跑](r5-adapter-linux-reference.md#同版-windows-对照)
+适配器目标宿主专项 **4/4** 已归档并随主仓 `2b118be6` 交付。指定 macOS ARM64 上，`10.5.4` 单根和常规 SimpleTaskSystem.Web.Host，及 `10.5.2` 单根和真实 InterceptionProbe，均在包签名阶段原生退出 1。Release、实载和同轮业务未到。时间戳诊断已复核至 G2／G3 共用中间证书和本机 Apple Valid 规则，专项 4/4 已同步稳定规范，与目标宿主专项同批交付，维护工具 CI 首轮通过。两版包侧仍暂不能判定。该专项收口时，现场迁移仅完成准备清单。12 月 7 日 Samples 结果见[Samples 现场回执](r5-site-runtime-migration.md)。[目标宿主正式回执](r5-adapter-strict-restore.md) · [链诊断与复验条件](r5-adapter-target-follow-through.md) · [Windows 参考机回执](r5-adapter-windows-reference.md#参考机分版结果) · [Linux 分版对照与复跑](r5-adapter-linux-reference.md#同版-windows-对照)
 
-2026-12-06 的审查已完成 **6/6**，稳定规范已同步，任务已本地归档。已按公开说明复跑独立引擎的三段消费，并汇总上游、包公告、运行环境及两路采用反馈。直接引擎、Collection 及六个固定应用入口按已验配置无需补丁，两版适配器均完成目标宿主失败取证，包侧仍暂不能判定。公开反馈未新增 #4604 联动需求。部署方继续推进 .NET 9 迁移与 CVE-2026-56158 单项复查。现场迁移仍为 1/5，AUTH-02、跨实例恢复 D 与冻结 ERROR-01 沿各自条件接续。[十个入口及承接方](r5-public-patch-review.md#十个入口的维护包判定) · [分来源下轮检查点](r5-post-release-review-2026-12-06.md#逐来源覆盖与下轮检查点) · [独立事项的启动条件](r5-post-release-review-2026-12-06.md#有触发条件的工作) · [本轮归档任务](../../openspec/changes/archive/2026-12-06-review-r5-standalone-mapper-public-baseline/tasks.md)
+2026-12-06 的审查已完成 **6/6**，稳定规范已同步，任务已本地归档。已按公开说明复跑独立引擎的三段消费，并汇总上游、包公告、运行环境及两路采用反馈。直接引擎、Collection 及六个固定应用入口按已验配置无需补丁，两版适配器均完成目标宿主失败取证，包侧仍暂不能判定。公开反馈未新增 #4604 联动需求。部署方继续推进 .NET 9 迁移与 CVE-2026-56158 单项复查。当时现场迁移为 1/5，AUTH-02、跨实例恢复 D 与冻结 ERROR-01 沿各自条件接续。[十个入口及承接方](r5-public-patch-review.md#十个入口的维护包判定) · [分来源下轮检查点](r5-post-release-review-2026-12-06.md#逐来源覆盖与下轮检查点) · [独立事项的启动条件](r5-post-release-review-2026-12-06.md#有触发条件的工作) · [本轮归档任务](../../openspec/changes/archive/2026-12-06-review-r5-standalone-mapper-public-baseline/tasks.md)
 
 ##### Linux 参考验收交付后的安排
 

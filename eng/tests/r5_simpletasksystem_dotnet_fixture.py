@@ -63,8 +63,10 @@ def main():
     except (OSError, ValueError, KeyError) as error:
         print(error, file=sys.stderr)
     finally:
+        sample_overrides = sorted(key for key in os.environ if key.casefold() in {"r5sample", "r5samplenet9"})
         with Path(os.environ["R5_DOTNET_CALLS"]).open("a", encoding="utf-8") as log:
-            log.write(json.dumps({"entry": entry, "args": args, "exit": status}) + "\n")
+            log.write(json.dumps({"entry": entry, "args": args, "exit": status,
+                                  "sampleModeOverrides": sample_overrides}) + "\n")
     return status
 
 

@@ -1,6 +1,6 @@
 # R5 存量部署从 .NET 9 迁至 .NET 10 的现场记录
 
-**维护方已于 2026-12-05 整理现场准备清单，实际采用方输入待提供，迁移进度为 1/5。** 下表列出所需材料及提供方。收到可核对的实际应用、两代两入口资料、隔离库、备份及同租户业务键后，从任务 1.2 建立源端基线。固定模板隔离演练的结果另列于本页。[六入口决定](r5-public-patch-review.md#2026-12-05-公开维护窗口决定) · [现场验收任务](../../openspec/changes/verify-r5-site-runtime-migration/tasks.md)
+**Samples 自维护部署已于 2026-12-07 完成 .NET 9 到 .NET 10 同库接续、业务读回和前后两份恢复点验证，验收 5/5，OpenSpec 已归档。** 本轮覆盖 SimpleTaskSystem、公开 R5 `v10.5.4` 签后包及所登记的隔离环境。12 月 5 日的固定模板演练另列于本页。其他采用方按自己的发布物、宿主、SQL Server、备份和业务键复验。[归档验收任务](../../openspec/changes/archive/2026-12-07-verify-r5-site-runtime-migration/tasks.md) · [普通克隆复跑](r5-site-runtime-replay.md)
 
 ## 实际采用方的准备记录
 
@@ -8,23 +8,67 @@
 
 | 对象 | 部署方填写的值和证据 | 当前可用信息 |
 | --- | --- | --- |
-| 应用与宿主 | 源码提交或发布物标识、两入口构建参数、SDK、部署方式、OS/RID 与采集时间。登记目标两套共享框架的计划版本及官方支持依据 | 应用维护者提供部署标识和构建输入，部署负责人确认宿主、目标补丁与实际 RID。微软于 2026-11-10 结束 .NET 9 支持，2026-12-05 查询 .NET 10 LTS 最新服务补丁为 `10.0.15`。[微软支持策略](https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core) |
-| 公开包 | 分别列出两代两入口还原图、所选维护包、EF Core 和 SQL Server Provider 版本，标明与签后组合的差异 | 已有 `v10.5.4` [签后包清单](r5-webhook-public-evidence/README.md)，实际采用方两代两入口包图待应用维护者提供 |
-| 数据与恢复 | 脱敏实例与隔离库标识、升级前备份时间及摘要、实际恢复读回位置；记录升级后写入和对应恢复点 | 待数据库维护者提供可恢复备份及独占 SQL Server 隔离目标，并在该目标读回确认 |
-| 业务基线 | 客户端版本、租户、授权查询、业务键及预期记录。以脱敏标识关联查询、Host 进程和数据库读数 | 待采用方指定客户端版本、租户权限及可对账的业务键 |
+| 应用与宿主 | 源码或发布物标识、构建参数、SDK、部署方式、OS/RID 与两套共享框架 | Samples 自维护部署使用 macOS 27.2.1 ARM64、SDK `10.0.404` 和框架依赖部署。源端实载 `9.0.10`，目标实载 `10.0.15`。微软于 2026-11-10 结束 .NET 9 支持，2026-12-07 按微软支持策略核对 .NET 10 LTS 最新服务补丁为 `10.0.15`。[微软支持策略](https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core) |
+| 公开包 | 两代两入口还原图、所选维护包、EF Core 和 SQL Server Provider | 四入口从各自空缓存构建并对照 `v10.5.4` 签后组合。源端 EF Core 和 SQL Server Provider 为 `9.0.18`，目标端为 `10.0.15`。[签后包清单](r5-webhook-public-evidence/README.md) |
+| 数据与恢复 | 脱敏实例与隔离库标识、备份时间及摘要、实际恢复读回位置 | 本机环回专用 SQL Server Developer `16.0.4236.2`。源部署备份已在候选库恢复，升级前恢复点已在同实例另一个独立库读回。 |
+| 业务基线 | 客户端版本、租户、授权查询、业务键及预期记录 | 冻结 Python `3.14.7` HTTP 客户端请求，`Default` 租户 ID `1` 的管理员 ID `2` 获 `Pages.Users`，唯一返回用户 ID `3`。 |
 
-当前能交付准备记录。采用方补齐上述输入后，从源端基线开始验收。仓内保留脱敏结论和证据索引，连接凭据及备份由部署方保管。
+仓内保留脱敏结论和证据索引，连接凭据及备份由部署方保管。
 
 ## 实际采用方的演练回执
 
 | 阶段 | 现场应能核对的结果 | 本次状态 |
 | --- | --- | --- |
-| 源端基线 | 升级前备份在隔离环境恢复可读。记录源端两入口实际加载的 `Microsoft.NETCore.App`、`Microsoft.AspNetCore.App`，以及隔离库的迁移历史、同租户查询和业务键 | 待实测 |
-| 目标 Migrator | 目标进程连接同一隔离库。登记两套实载共享框架、EF Core 与 Provider，核对迁移前后 ID 和预期差异 | 待实测 |
-| 目标 Web.Host | 新会话在同一租户按同一业务键读回，各自关联请求、实际进程、两套实载共享框架及独立 SQL 行 | 待实测 |
-| 恢复与结论 | 升级后恢复点可在独立库读回。对照两个恢复点说明各自可保留的写入；逐项登记通过、偏差或待补证据 | 待实测 |
+| 源端基线 | 升级前备份在隔离环境恢复可读。记录源端两入口实际加载的 `Microsoft.NETCore.App`、`Microsoft.AspNetCore.App`，以及隔离库的迁移历史、同租户查询和业务键 | 通过，见 [Samples 源端回执](#samples-自维护部署源端回执) |
+| 目标 Migrator | 目标进程连接同一隔离库。登记两套实载共享框架、EF Core 与 Provider，核对迁移前后 ID 和预期差异 | 通过，候选库身份、迁移、结构和业务基线一致。 |
+| 目标 Web.Host | 新会话在同一租户按同一业务键读回，各自关联请求、实际进程、两套实载共享框架及独立 SQL 行 | 通过，原用户 ID `3`、新增用户 ID `4` 均和独立 SQL 对账。 |
+| 恢复与结论 | 升级后恢复点可在独立库读回。对照两个恢复点说明各自可保留的写入；逐项登记通过、偏差或待补证据 | 通过，两份介质在独立库恢复并用相应 Host 读回。分别登记了复验登录与审计。 |
 
 包引用、同库接续和受保护回退使用对应的 R5 指引。R4 模板的历史报告提供读数与取证方法示例，实际部署的支持范围按本次回执登记。[R5 存量接续与回退](r5-public-install.md#存量接续和受保护回退) · [双入口历史读数](r5-runtime-migration-review.md#公开发行和历史证据)
+
+## Samples 自维护部署源端回执
+
+2026-12-07 01:29:44–01:30:09 UTC，部署标识 `du-r5-samples-356e565075`。Samples 以提交 `ca9eb2e994be69e8c059b85204e5412cf28227be` 加本轮源端构建改动为输入，固定源码快照 SHA-256 为 `0950f0af4fc3eb48fc2cc01ce07bb5675f38e4e8071539682f3778c54d731d00`。以 `R5Sample=true` 和 `R5SampleNet9=true` 生成源端。
+
+| 候选库上的源端入口 | PID / 退出码 | 实载 .NET / ASP.NET Core | 实载 EF Core / Provider / SqlClient | 入口 DLL SHA-256 |
+| --- | --- | --- | --- | --- |
+| Migrator | 36906 / 0 | `9.0.10` / `9.0.10` | `9.0.18` / `9.0.18` / `5.1.6` | `fb207f9ae119a2e9c112c3847c9fc7835e2331d95cc5bf69e6e3eb3edbeefbd3` |
+| Web.Host | 37009 / 0 | `9.0.10` / `9.0.10` | `9.0.18` / `9.0.18` / `5.1.6` | `d47e479b69620f27c344544578a48d19ead929d1c77b6088118d4cbaeb2accca` |
+
+- 源部署通过 `POST /api/services/app/User/Create` 在 `Default` 租户创建合成用户 ID `3`，业务键 `r5site356e565075`。候选 Host 使用独立 Bearer 会话确认租户 ID `1`、管理员 ID `2` 和 `Pages.Users`。同一客户端以业务键、`SkipCount=0`、`MaxResultCount=10` 调用 `GET /api/services/app/User/GetAll`，HTTP 200 唯一返回用户 ID `3`，与独立 SQL 一致。
+- Migrator 有三条迁移命令连接回执，Host 的同一请求有计数和取数两条命令连接回执。实际 SQL 均指向候选库 ID `6`、GUID `EB1B19CE-1ECC-487B-97FC-58956E27B586`。候选库保留 29 条 `9.0.18` 迁移记录，包括 `20261203100303_R5SqlServerModelAlignment`。候选库在运行源端 Migrator 前后的迁移历史及业务记录一致。
+- 源部署备份和升级前恢复点均使用 `COPY_ONLY, CHECKSUM` 并实际验证及恢复。源部署备份 SHA-256 为 `59da243d11f40052e0e904c932310387d0b8690daf692c1549d74698b3bb5bbc`，恢复到候选库后保留成功登录行 `1`。升级前恢复点 SHA-256 为 `04dff8acc655f542fb4301d4f55048ff7d5c922ccb7301dfefbb380b2f5eeb3b`，在独立库 ID `7` 恢复并读回相同的 29 条迁移、同一用户及成功登录行 `1、2`。本轮源端进程已退出，候选库保留供目标端接续。
+
+复跑时先按 Samples 的 R5 公开包入口构建双方各自的 Web.Host 和 Migrator。用独占 SQL Server 实例，在恢复前后分别登记数据库 ID、GUID、备份集和实际介质摘要。将 HTTP 请求标识关联到 Host PID、同一 EF 命令的实际连接和独立 SQL 的业务记录。
+
+## Samples 目标接续与恢复回执
+
+2026-12-07 01:36:48–01:39:02 UTC，目标两入口沿用源端的 `v10.5.4` 签后包组，以 `R5Sample=true` 构建 `net10.0`。四入口从相互隔离的空缓存通过仅配置 nuget.org 的还原、Release 构建和框架依赖发布。官方源地址在验证机经区域重定向到 Azure 中国镜像，13 个不同维护包逐件重新验签。四份包图、版本、依赖边、所选资产及摘要可离线核对。[脱敏回执](r5-site-runtime-evidence/receipt.json) · [签后消费清单](r5-webhook-public-evidence/verified-downloads.json)
+
+| 目标入口 | PID / 退出码 | 实载 .NET / ASP.NET Core | 实载 EF Core / Provider / SqlClient | 入口 DLL SHA-256 |
+| --- | --- | --- | --- | --- |
+| Migrator | 50194 / 0 | `10.0.15` / `10.0.15` | `10.0.15` / `10.0.15` / `6.1.7` | `9f4a898c1f184651800a295b0deb8c7c691c1a21231f8a3de970e55ad5fda894` |
+| Web.Host | 52326 / 0 | `10.0.15` / `10.0.15` | `10.0.15` / `10.0.15` / `6.1.7` | `e6f83f7e615bdd767bf70960112d4d65941abc6e8aea8b9e785b5c5f50d6dcec` |
+
+目标 Migrator 的三条实际迁移 SQL 命令均指向候选库 ID `6` 和同一 GUID。前后 29 条迁移 ID 和原有 `9.0.18` 历史记录逐条一致，345 列、37 键、159 索引、27 外键及业务基线一致。目标 Host 的授权请求以计数和取数两条实际连接关联到该库，HTTP 200 和独立 SQL 均唯一读回源用户 `3`。同一会话通过 User 服务新增键 `r5upgrade356e565075`、用户 ID `4`，随后用同租户查询和独立 SQL 读回。目标操作新增用户、对应账户、登录行 `3` 及审计行 `9–13`。
+
+| 恢复点 | 介质身份及实际恢复 | 复验前保留 | 复验自身写入 |
+| --- | --- | --- | --- |
+| 升级前 | 备份集 `E931E3F1-2AE7-43B2-B9EC-C6DCE4FD2B46`，SHA-256 `04dff8acc655f542fb4301d4f55048ff7d5c922ccb7301dfefbb380b2f5eeb3b`。原恢复控制库 ID `7` 保留，同介质另恢复到复验库 ID `9`。 | 用户与账户 `3`、登录行 `1、2`、审计行 `1–8`。.NET 9 Host 读回初始用户，按新增键查询返回零条。 | 库 `9` 登录行 `3`，UTC 时间 `01:38:56.0846820`，审计 `9–12`。 |
+| 升级后 | 备份集 `C5070DE0-8FE5-42A8-BC69-13DA1A665EB5`，SHA-256 `4f24e9184dcc7f88fb107db9d314f77b27a70719341d1876d98340be6c03db36`，从留存字节恢复到新库 ID `8`。 | 用户与账户 `3、4`、登录行 `1、2、3`、审计行 `1–13`。.NET 10 Host 按各自键读回两个用户。 | 库 `8` 登录行 `4`，UTC 时间 `01:38:50.3305570`，审计 `14–17`。 |
+
+两份介质均使用 `COPY_ONLY, CHECKSUM`，恢复时核对留存字节和备份集，并独立 SQL 读回完整的 29 条记录。候选目标登录行 `3` 的 UTC 时间为 `01:38:19.8283310`，与升级前复验库中同 ID 的登录各有库身份和时间。完整介质和凭据由验证机保管。生产切流、跨实例恢复、其他 RID 或应用负载需对应验证。
+
+## 普通克隆核对
+
+优先使用已发布的 Samples 提交 `19de4d9f0c2caaeb69af31a52fe3633d37750c15`。现场构建身份仍为基点 `ca9eb2e994be69e8c059b85204e5412cf28227be` 与验收补丁。两条路径已核对相同的 252 份构建输入文件。[发布的 Samples 提交](https://github.com/dusdong/aspnetboilerplate-samples/commit/19de4d9f0c2caaeb69af31a52fe3633d37750c15) · [构建输入补丁](r5-site-runtime-evidence/samples-build-input.patch) · [复跑源码、部署与恢复](r5-site-runtime-replay.md)
+
+```bash
+(cd docs/maintenance/r5-site-runtime-evidence && shasum -a 256 -c SHA256SUMS)
+python3 -E -S -B docs/maintenance/r5-site-runtime-evidence/verify.py
+```
+
+首轮离线 EF 检查改用已有 Design 引用的 Web.Host 后通过。固定构建脚本补上了新模式的环境隔离。首次源端认证因随机口令超过 API 长度限制返回 HTTP 400，缩短随机口令后复验通过。各项偏差均登记在脱敏回执，诊断原件保留在验证机。
 
 ## 固定模板隔离演练
 

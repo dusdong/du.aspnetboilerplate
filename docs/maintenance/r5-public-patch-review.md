@@ -688,7 +688,7 @@ B、C 共用封存于 `2026-12-03T11:37:02Z` 的 `c/snapshot.json`，SHA-256 `ee
 | SimpleTaskSystem `net10.0` Web.Host | 无需补丁 | 94／13。三个历史进程实载引擎。两套 `10.0.15` 对 265 个服务范围命中 0。 |
 | SimpleTaskSystem `net10.0` Migrator | 无需补丁 | 66／10。两个历史进程未观察到加载引擎。两套 `10.0.15` 对 267 个服务范围命中 0。 |
 
-当前固定模板 `91dffff6` 与历史输入的后端树一致。当前 Samples `ca9eb2e9` 启用 `R5Sample=true` 与 `ObserveTaskAudit=true` 时，另验 Host 构建、实载与审计读回。固定模板另有一次 `03:09:25–03:10:16Z` 的 SQL Server 2022 隔离演练。两代四入口的包 ID、版本、依赖边、选中资产及包摘要与本轮引用的原图一致，同库 Migrator 接续和两代 Host 同租户读回通过，独立恢复验证了升级前后的写入边界。维护方已整理现场清单，实际采用方进度为 1/5，待其应用提交、两代两入口、部署环境、专用隔离库、可恢复备份及业务键。生产切流、应用包回切及跨实例恢复均待各自验收。[模板演练与现场输入](r5-site-runtime-migration.md)
+当前固定模板 `91dffff6` 与历史输入的后端树一致。当前 Samples `ca9eb2e9` 启用 `R5Sample=true` 与 `ObserveTaskAudit=true` 时，另验 Host 构建、实载与审计读回。固定模板另有一次 `03:09:25–03:10:16Z` 的 SQL Server 2022 隔离演练。两代四入口的包 ID、版本、依赖边、选中资产及包摘要与本轮引用的原图一致，同库 Migrator 接续和两代 Host 同租户读回通过，独立恢复验证了升级前后的写入边界。截至本次 12 月 5 日审查，采用方迁移仅完成准备清单。12 月 7 日的 Samples 自维护部署另有完整的现场回执。生产切流、应用包回切及跨实例恢复均待各自验收。[模板演练](r5-site-runtime-migration.md#固定模板隔离演练) · [Samples 现场回执](r5-site-runtime-migration.md)
 
 ### 承接方与补丁验收
 

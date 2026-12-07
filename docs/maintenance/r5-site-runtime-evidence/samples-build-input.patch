@@ -1,0 +1,159 @@
+diff --git a/SimpleTaskSystem/aspnet-core/src/SimpleTaskSystem.Application/SimpleTaskSystem.Application.csproj b/SimpleTaskSystem/aspnet-core/src/SimpleTaskSystem.Application/SimpleTaskSystem.Application.csproj
+index bf615357..483c65ae 100644
+--- a/SimpleTaskSystem/aspnet-core/src/SimpleTaskSystem.Application/SimpleTaskSystem.Application.csproj
++++ b/SimpleTaskSystem/aspnet-core/src/SimpleTaskSystem.Application/SimpleTaskSystem.Application.csproj
+@@ -1,8 +1,6 @@
+ <Project Sdk="Microsoft.NET.Sdk">
+   <PropertyGroup>
+     <VersionPrefix>1.0.0.0</VersionPrefix>
+-    <TargetFramework Condition="'$(R5Sample)' != 'true'">net8.0</TargetFramework>
+-    <TargetFramework Condition="'$(R5Sample)' == 'true'">net10.0</TargetFramework>
+     <AssetTargetFallback>$(AssetTargetFallback);portable-net45+win8+wp8+wpa81;</AssetTargetFallback>
+     <AssemblyName>SimpleTaskSystem.Application</AssemblyName>
+     <PackageId>SimpleTaskSystem.Application</PackageId>
+diff --git a/SimpleTaskSystem/aspnet-core/src/SimpleTaskSystem.Core/SimpleTaskSystem.Core.csproj b/SimpleTaskSystem/aspnet-core/src/SimpleTaskSystem.Core/SimpleTaskSystem.Core.csproj
+index 0500f99c..4f0089c9 100644
+--- a/SimpleTaskSystem/aspnet-core/src/SimpleTaskSystem.Core/SimpleTaskSystem.Core.csproj
++++ b/SimpleTaskSystem/aspnet-core/src/SimpleTaskSystem.Core/SimpleTaskSystem.Core.csproj
+@@ -1,8 +1,6 @@
+ <Project Sdk="Microsoft.NET.Sdk">
+   <PropertyGroup>
+     <VersionPrefix>1.0.0.0</VersionPrefix>
+-    <TargetFramework Condition="'$(R5Sample)' != 'true'">net8.0</TargetFramework>
+-    <TargetFramework Condition="'$(R5Sample)' == 'true'">net10.0</TargetFramework>
+     <AssetTargetFallback>$(AssetTargetFallback);portable-net45+win8+wp8+wpa81;</AssetTargetFallback>
+     <AssemblyName>SimpleTaskSystem.Core</AssemblyName>
+     <PackageId>SimpleTaskSystem.Core</PackageId>
+diff --git a/SimpleTaskSystem/aspnet-core/src/SimpleTaskSystem.EntityFrameworkCore/Migrations/20261203100303_R5SqlServerModelAlignment.Designer.cs b/SimpleTaskSystem/aspnet-core/src/SimpleTaskSystem.EntityFrameworkCore/Migrations/20261203100303_R5SqlServerModelAlignment.Designer.cs
+index ed4293b9..cbc5573c 100644
+--- a/SimpleTaskSystem/aspnet-core/src/SimpleTaskSystem.EntityFrameworkCore/Migrations/20261203100303_R5SqlServerModelAlignment.Designer.cs
++++ b/SimpleTaskSystem/aspnet-core/src/SimpleTaskSystem.EntityFrameworkCore/Migrations/20261203100303_R5SqlServerModelAlignment.Designer.cs
+@@ -20,7 +20,11 @@ namespace SimpleTaskSystem.Migrations
+         {
+ #pragma warning disable 612, 618
+             modelBuilder
++#if NET9_0
++                .HasAnnotation("ProductVersion", "9.0.18")
++#else
+                 .HasAnnotation("ProductVersion", "10.0.15")
++#endif
+                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
+
+             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
+diff --git a/SimpleTaskSystem/aspnet-core/src/SimpleTaskSystem.EntityFrameworkCore/Migrations/SimpleTaskSystemDbContextModelSnapshot.cs b/SimpleTaskSystem/aspnet-core/src/SimpleTaskSystem.EntityFrameworkCore/Migrations/SimpleTaskSystemDbContextModelSnapshot.cs
+index 9e2ea94f..8c652fa1 100644
+--- a/SimpleTaskSystem/aspnet-core/src/SimpleTaskSystem.EntityFrameworkCore/Migrations/SimpleTaskSystemDbContextModelSnapshot.cs
++++ b/SimpleTaskSystem/aspnet-core/src/SimpleTaskSystem.EntityFrameworkCore/Migrations/SimpleTaskSystemDbContextModelSnapshot.cs
+@@ -19,6 +19,8 @@ namespace SimpleTaskSystem.Migrations
+             modelBuilder
+ #if NET10_0_OR_GREATER
+                 .HasAnnotation("ProductVersion", "10.0.15")
++#elif NET9_0
++                .HasAnnotation("ProductVersion", "9.0.18")
+ #else
+                 .HasAnnotation("ProductVersion", "8.0.1")
+ #endif
+@@ -160,7 +162,7 @@ namespace SimpleTaskSystem.Migrations
+                         .HasColumnType("nvarchar(256)");
+
+                     b.Property<string>("Parameters")
+-#if NET10_0_OR_GREATER
++#if NET9_0_OR_GREATER
+                         .HasMaxLength(4096)
+                         .HasColumnType("nvarchar(max)");
+ #else
+@@ -428,7 +430,7 @@ namespace SimpleTaskSystem.Migrations
+                     b.Property<DateTime>("CreationTime")
+                         .HasColumnType("datetime2");
+
+-#if NET10_0_OR_GREATER
++#if NET9_0_OR_GREATER
+                     b.Property<string>("FailReason")
+                         .HasMaxLength(1024)
+                         .HasColumnType("nvarchar(1024)");
+diff --git a/SimpleTaskSystem/aspnet-core/src/SimpleTaskSystem.EntityFrameworkCore/SimpleTaskSystem.EntityFrameworkCore.csproj b/SimpleTaskSystem/aspnet-core/src/SimpleTaskSystem.EntityFrameworkCore/SimpleTaskSystem.EntityFrameworkCore.csproj
+index 6054a614..3a00d7a2 100644
+--- a/SimpleTaskSystem/aspnet-core/src/SimpleTaskSystem.EntityFrameworkCore/SimpleTaskSystem.EntityFrameworkCore.csproj
++++ b/SimpleTaskSystem/aspnet-core/src/SimpleTaskSystem.EntityFrameworkCore/SimpleTaskSystem.EntityFrameworkCore.csproj
+@@ -1,9 +1,5 @@
+ <Project Sdk="Microsoft.NET.Sdk">
+   <PropertyGroup>
+-    <TargetFramework Condition="'$(R5Sample)' != 'true'">net8.0</TargetFramework>
+-    <TargetFramework Condition="'$(R5Sample)' == 'true'">net10.0</TargetFramework>
+-    <EfCoreVersion Condition="'$(R5Sample)' != 'true'">8.0.0</EfCoreVersion>
+-    <EfCoreVersion Condition="'$(R5Sample)' == 'true'">[10.0.15]</EfCoreVersion>
+     <AssetTargetFallback>$(AssetTargetFallback);portable-net45+win8+wp8+wpa81;</AssetTargetFallback>
+     <RootNamespace>SimpleTaskSystem</RootNamespace>
+     <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
+diff --git a/SimpleTaskSystem/aspnet-core/src/SimpleTaskSystem.Migrator/SimpleTaskSystem.Migrator.csproj b/SimpleTaskSystem/aspnet-core/src/SimpleTaskSystem.Migrator/SimpleTaskSystem.Migrator.csproj
+index cb7ad94b..293b261d 100644
+--- a/SimpleTaskSystem/aspnet-core/src/SimpleTaskSystem.Migrator/SimpleTaskSystem.Migrator.csproj
++++ b/SimpleTaskSystem/aspnet-core/src/SimpleTaskSystem.Migrator/SimpleTaskSystem.Migrator.csproj
+@@ -1,7 +1,5 @@
+ <Project Sdk="Microsoft.NET.Sdk">
+   <PropertyGroup>
+-    <TargetFramework Condition="'$(R5Sample)' != 'true'">net8.0</TargetFramework>
+-    <TargetFramework Condition="'$(R5Sample)' == 'true'">net10.0</TargetFramework>
+     <AssetTargetFallback>$(AssetTargetFallback);portable-net45+win8+wp8+wpa81;</AssetTargetFallback>
+     <AssemblyName>SimpleTaskSystem.Migrator</AssemblyName>
+     <OutputType>Exe</OutputType>
+diff --git a/SimpleTaskSystem/aspnet-core/src/SimpleTaskSystem.Web.Core/SimpleTaskSystem.Web.Core.csproj b/SimpleTaskSystem/aspnet-core/src/SimpleTaskSystem.Web.Core/SimpleTaskSystem.Web.Core.csproj
+index fc141910..58045a9e 100644
+--- a/SimpleTaskSystem/aspnet-core/src/SimpleTaskSystem.Web.Core/SimpleTaskSystem.Web.Core.csproj
++++ b/SimpleTaskSystem/aspnet-core/src/SimpleTaskSystem.Web.Core/SimpleTaskSystem.Web.Core.csproj
+@@ -1,8 +1,6 @@
+ <Project Sdk="Microsoft.NET.Sdk">
+   <PropertyGroup>
+     <VersionPrefix>1.0.0.0</VersionPrefix>
+-    <TargetFramework Condition="'$(R5Sample)' != 'true'">net8.0</TargetFramework>
+-    <TargetFramework Condition="'$(R5Sample)' == 'true'">net10.0</TargetFramework>
+     <AssetTargetFallback>$(AssetTargetFallback);portable-net45+win8+wp8+wpa81;</AssetTargetFallback>
+     <AssemblyName>SimpleTaskSystem.Web.Core</AssemblyName>
+     <PackageId>SimpleTaskSystem.Web.Core</PackageId>
+@@ -24,8 +22,7 @@
+     <ProjectReference Include="..\SimpleTaskSystem.EntityFrameworkCore\SimpleTaskSystem.EntityFrameworkCore.csproj" />
+   </ItemGroup>
+   <ItemGroup>
+-    <PackageReference Condition="'$(R5Sample)' != 'true'" Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="8.0.0" />
+-    <PackageReference Condition="'$(R5Sample)' == 'true'" Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="[10.0.15]" />
++    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="$(JwtBearerVersion)" />
+     <PackageReference Include="Swashbuckle.AspNetCore" Version="6.5.0" />
+     <PackageReference Condition="'$(R5Sample)' != 'true'" Include="Abp.AspNetCore" Version="9.1.0" />
+     <PackageReference Condition="'$(R5Sample)' == 'true'" Include="Du.Abp.AspNetCore" Version="[10.5.4]" />
+diff --git a/SimpleTaskSystem/aspnet-core/src/SimpleTaskSystem.Web.Host/SimpleTaskSystem.Web.Host.csproj b/SimpleTaskSystem/aspnet-core/src/SimpleTaskSystem.Web.Host/SimpleTaskSystem.Web.Host.csproj
+index 0ec68075..38fcb097 100644
+--- a/SimpleTaskSystem/aspnet-core/src/SimpleTaskSystem.Web.Host/SimpleTaskSystem.Web.Host.csproj
++++ b/SimpleTaskSystem/aspnet-core/src/SimpleTaskSystem.Web.Host/SimpleTaskSystem.Web.Host.csproj
+@@ -1,9 +1,5 @@
+ <Project Sdk="Microsoft.NET.Sdk.Web">
+   <PropertyGroup>
+-    <TargetFramework Condition="'$(R5Sample)' != 'true'">net8.0</TargetFramework>
+-    <TargetFramework Condition="'$(R5Sample)' == 'true'">net10.0</TargetFramework>
+-    <EfCoreVersion Condition="'$(R5Sample)' != 'true'">8.0.0</EfCoreVersion>
+-    <EfCoreVersion Condition="'$(R5Sample)' == 'true'">[10.0.15]</EfCoreVersion>
+     <AssetTargetFallback>$(AssetTargetFallback);portable-net45+win8+wp8+wpa81;</AssetTargetFallback>
+     <PreserveCompilationContext>true</PreserveCompilationContext>
+     <AssemblyName>SimpleTaskSystem.Web.Host</AssemblyName>
+diff --git a/SimpleTaskSystem/aspnet-core/src/Directory.Build.props b/SimpleTaskSystem/aspnet-core/src/Directory.Build.props
+new file mode 100644
+index 00000000..e1c84c82
+--- /dev/null
++++ b/SimpleTaskSystem/aspnet-core/src/Directory.Build.props
+@@ -0,0 +1,17 @@
++<Project>
++  <PropertyGroup>
++    <TargetFramework>net8.0</TargetFramework>
++    <EfCoreVersion>8.0.0</EfCoreVersion>
++    <JwtBearerVersion>8.0.0</JwtBearerVersion>
++  </PropertyGroup>
++  <PropertyGroup Condition="'$(R5Sample)' == 'true'">
++    <TargetFramework>net10.0</TargetFramework>
++    <EfCoreVersion>[10.0.15]</EfCoreVersion>
++    <JwtBearerVersion>[10.0.15]</JwtBearerVersion>
++  </PropertyGroup>
++  <PropertyGroup Condition="'$(R5Sample)' == 'true' and '$(R5SampleNet9)' == 'true'">
++    <TargetFramework>net9.0</TargetFramework>
++    <EfCoreVersion>[9.0.18]</EfCoreVersion>
++    <JwtBearerVersion>[9.0.10]</JwtBearerVersion>
++  </PropertyGroup>
++</Project>

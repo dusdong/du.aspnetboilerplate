@@ -1,0 +1,4749 @@
+{
+  "backups": {
+    "after-upgrade": {
+      "backupFinish": "2026-12-07T01:38:34",
+      "backupSetId": "C5070DE0-8FE5-42A8-BC69-13DA1A665EB5",
+      "backupStart": "2026-12-07T01:38:34",
+      "checksums": true,
+      "copyOnly": true,
+      "database": "r5sts_356e565075_candidate",
+      "sha256": "4f24e9184dcc7f88fb107db9d314f77b27a70719341d1876d98340be6c03db36",
+      "size": 8114176,
+      "type": "D",
+      "verifyOnly": "The backup set on file 1 is valid."
+    },
+    "before-upgrade": {
+      "backupFinish": "2026-12-07T01:30:05",
+      "backupSetId": "E931E3F1-2AE7-43B2-B9EC-C6DCE4FD2B46",
+      "backupStart": "2026-12-07T01:30:05",
+      "checksums": true,
+      "copyOnly": true,
+      "database": "r5sts_356e565075_candidate",
+      "sha256": "04dff8acc655f542fb4301d4f55048ff7d5c922ccb7301dfefbb380b2f5eeb3b",
+      "size": 8048640,
+      "type": "D",
+      "verifyOnly": "The backup set on file 1 is valid."
+    },
+    "deployment-baseline": {
+      "backupFinish": "2026-12-07T01:29:53",
+      "backupSetId": "FC32818B-4E84-47AD-99B9-602323C509CE",
+      "backupStart": "2026-12-07T01:29:53",
+      "checksums": true,
+      "copyOnly": true,
+      "database": "r5sts_356e565075_seed",
+      "sha256": "59da243d11f40052e0e904c932310387d0b8690daf692c1549d74698b3bb5bbc",
+      "size": 7917568,
+      "type": "D",
+      "verifyOnly": "The backup set on file 1 is valid."
+    }
+  },
+  "builds": {
+    "net10.0-Migrator": {
+      "assetsSha256": "e869dede34eb24cd9754e8cf67b736e57911f2411af88d16a6321c17802deede",
+      "commandExits": {
+        "build": 0,
+        "publish": 0,
+        "restore": 0
+      },
+      "depsSha256": "627b07837e41d6624df603046d8e2bde5751e1f9636b0778f84c269d0c52902c",
+      "dllSha256": "9f4a898c1f184651800a295b0deb8c7c691c1a21231f8a3de970e55ad5fda894",
+      "maintenancePackages": 10,
+      "packages": 66,
+      "publishManifestSha256": "9968e69a3cd981fd10b8bebab28ea0cb3372f3477e63bfde14289900bcfe999c",
+      "publishedProviderFiles": {
+        "Microsoft.Data.SqlClient.dll": "5e40c6a8b1ae4d0a925a8088d9b9c60f56da70818cf0d5209cce7525b7a392f8",
+        "Microsoft.EntityFrameworkCore.SqlServer.dll": "8dd75241b543b3f60c90fa4c4709b2a0d89a3caed9a917d1cb7fc7880d517744",
+        "Microsoft.EntityFrameworkCore.dll": "43d486891d48045957bcd538bc6ed9519510ba3ada75df8ad618c003ac2f15b3",
+        "runtimes/unix/lib/net9.0/Microsoft.Data.SqlClient.dll": "456036d24e04f605be8a969034a7bba670e76d93fd0ca949aa540b6d7c9932c3",
+        "runtimes/win/lib/net9.0/Microsoft.Data.SqlClient.dll": "2169a8917c3cb43dd7b3e951ed51fdf0a5bf3a2b7ac42dab16e7c1c60dd3c40d"
+      },
+      "resolvedPackages": {
+        "Azure.Core/1.50.0": {
+          "Microsoft.Bcl.AsyncInterfaces": "8.0.0",
+          "System.ClientModel": "1.8.0",
+          "System.Memory.Data": "8.0.1"
+        },
+        "Azure.Identity/1.17.1": {
+          "Azure.Core": "1.50.0",
+          "Microsoft.Identity.Client": "4.78.0",
+          "Microsoft.Identity.Client.Extensions.Msal": "4.78.0"
+        },
+        "Castle.Core.AsyncInterceptor/2.1.0": {
+          "Castle.Core": "4.4.0"
+        },
+        "Castle.Core/5.2.1": {
+          "System.Diagnostics.EventLog": "6.0.0"
+        },
+        "Castle.LoggingFacility/6.0.0": {
+          "Castle.Windsor": "[6.0.0]"
+        },
+        "Castle.Windsor.MsDependencyInjection/4.1.0": {
+          "Castle.Core": "5.1.1",
+          "Castle.Windsor": "6.0.0",
+          "Microsoft.Extensions.DependencyInjection": "7.0.0",
+          "Microsoft.Extensions.Options": "7.0.0"
+        },
+        "Castle.Windsor/6.0.0": {
+          "Castle.Core": "[5.1.0, 6.0.0)",
+          "Microsoft.Extensions.DependencyModel": "6.0.0"
+        },
+        "Du.Abp.AutoMapper/10.5.4": {
+          "Du.Abp": "[10.5.4]",
+          "Du.AutoMapper": "[14.0.1]",
+          "Du.AutoMapper.Collection": "[11.0.1]"
+        },
+        "Du.Abp.Castle.Log4Net/10.5.4": {
+          "Du.Abp": "[10.5.4]",
+          "log4net": "3.3.2"
+        },
+        "Du.Abp.EntityFramework.Common/10.5.1": {
+          "Du.Abp": "10.5.1"
+        },
+        "Du.Abp.EntityFrameworkCore/10.5.1": {
+          "Du.Abp.EntityFramework.Common": "10.5.1",
+          "Microsoft.EntityFrameworkCore": "10.0.15",
+          "Microsoft.EntityFrameworkCore.Relational": "10.0.15"
+        },
+        "Du.Abp.Zero.Common/10.5.4": {
+          "Du.Abp": "[10.5.4]"
+        },
+        "Du.Abp.ZeroCore.EntityFrameworkCore/10.5.4": {
+          "Du.Abp.EntityFrameworkCore": "[10.5.1]",
+          "Du.Abp.ZeroCore": "[10.5.4]"
+        },
+        "Du.Abp.ZeroCore/10.5.4": {
+          "Du.Abp.Zero.Common": "[10.5.4]"
+        },
+        "Du.Abp/10.5.4": {
+          "Castle.Core": "5.2.1",
+          "Castle.Core.AsyncInterceptor": "2.1.0",
+          "Castle.LoggingFacility": "6.0.0",
+          "JetBrains.Annotations": "2026.2.0",
+          "Microsoft.Extensions.Caching.Memory": "10.0.15",
+          "Microsoft.Extensions.Options": "10.0.15",
+          "Newtonsoft.Json": "13.0.4",
+          "Nito.AsyncEx.Context": "5.1.2",
+          "Nito.AsyncEx.Coordination": "5.1.2",
+          "System.ComponentModel.Annotations": "5.0.0",
+          "System.Configuration.ConfigurationManager": "9.0.18",
+          "System.Linq.Dynamic.Core": "1.7.3",
+          "System.Runtime.Serialization.Formatters": "9.0.18",
+          "System.Xml.XPath.XmlDocument": "4.7.0",
+          "TimeZoneConverter": "7.2.0"
+        },
+        "Du.AutoMapper.Collection/11.0.1": {
+          "Du.AutoMapper": "[14.0.1]"
+        },
+        "Du.AutoMapper/14.0.1": {
+          "Microsoft.Extensions.Options": "8.0.0"
+        },
+        "JetBrains.Annotations/2026.2.0": {},
+        "Microsoft.Bcl.AsyncInterfaces/8.0.0": {},
+        "Microsoft.Data.SqlClient.SNI.runtime/6.0.3": {},
+        "Microsoft.Data.SqlClient/6.1.7": {
+          "Azure.Core": "1.50.0",
+          "Azure.Identity": "1.17.1",
+          "Microsoft.Data.SqlClient.SNI.runtime": "6.0.3",
+          "Microsoft.Extensions.Caching.Memory": "9.0.11",
+          "Microsoft.Identity.Client": "4.84.2",
+          "Microsoft.Identity.Client.Broker": "4.84.2",
+          "Microsoft.IdentityModel.JsonWebTokens": "7.7.1",
+          "Microsoft.IdentityModel.Protocols.OpenIdConnect": "7.7.1",
+          "Microsoft.SqlServer.Server": "1.0.0",
+          "System.Configuration.ConfigurationManager": "9.0.11",
+          "System.IdentityModel.Tokens.Jwt": "7.7.1",
+          "System.Security.Cryptography.Pkcs": "9.0.11"
+        },
+        "Microsoft.EntityFrameworkCore.Abstractions/10.0.15": {},
+        "Microsoft.EntityFrameworkCore.Analyzers/10.0.15": {},
+        "Microsoft.EntityFrameworkCore.Relational/10.0.15": {
+          "Microsoft.EntityFrameworkCore": "10.0.15",
+          "Microsoft.Extensions.Caching.Memory": "10.0.15",
+          "Microsoft.Extensions.Configuration.Abstractions": "10.0.15",
+          "Microsoft.Extensions.Logging": "10.0.15"
+        },
+        "Microsoft.EntityFrameworkCore.SqlServer/10.0.15": {
+          "Microsoft.Data.SqlClient": "6.1.7",
+          "Microsoft.EntityFrameworkCore.Relational": "10.0.15",
+          "Microsoft.Extensions.Caching.Memory": "10.0.15",
+          "Microsoft.Extensions.Configuration.Abstractions": "10.0.15",
+          "Microsoft.Extensions.Logging": "10.0.15",
+          "System.Security.Cryptography.Pkcs": "10.0.13"
+        },
+        "Microsoft.EntityFrameworkCore/10.0.15": {
+          "Microsoft.EntityFrameworkCore.Abstractions": "10.0.15",
+          "Microsoft.EntityFrameworkCore.Analyzers": "10.0.15",
+          "Microsoft.Extensions.Caching.Memory": "10.0.15",
+          "Microsoft.Extensions.Logging": "10.0.15"
+        },
+        "Microsoft.Extensions.Caching.Abstractions/10.0.15": {
+          "Microsoft.Extensions.Primitives": "10.0.15"
+        },
+        "Microsoft.Extensions.Caching.Memory/10.0.15": {
+          "Microsoft.Extensions.Caching.Abstractions": "10.0.15",
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "10.0.15",
+          "Microsoft.Extensions.Logging.Abstractions": "10.0.15",
+          "Microsoft.Extensions.Options": "10.0.15",
+          "Microsoft.Extensions.Primitives": "10.0.15"
+        },
+        "Microsoft.Extensions.Configuration.Abstractions/10.0.15": {
+          "Microsoft.Extensions.Primitives": "10.0.15"
+        },
+        "Microsoft.Extensions.DependencyInjection.Abstractions/10.0.15": {},
+        "Microsoft.Extensions.DependencyInjection/10.0.15": {
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "10.0.15"
+        },
+        "Microsoft.Extensions.DependencyModel/6.0.0": {},
+        "Microsoft.Extensions.Logging.Abstractions/10.0.15": {
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "10.0.15"
+        },
+        "Microsoft.Extensions.Logging/10.0.15": {
+          "Microsoft.Extensions.DependencyInjection": "10.0.15",
+          "Microsoft.Extensions.Logging.Abstractions": "10.0.15",
+          "Microsoft.Extensions.Options": "10.0.15"
+        },
+        "Microsoft.Extensions.Options/10.0.15": {
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "10.0.15",
+          "Microsoft.Extensions.Primitives": "10.0.15"
+        },
+        "Microsoft.Extensions.Primitives/10.0.15": {},
+        "Microsoft.Identity.Client.Broker/4.84.2": {
+          "Microsoft.Identity.Client": "4.84.2",
+          "Microsoft.Identity.Client.NativeInterop": "0.20.6"
+        },
+        "Microsoft.Identity.Client.Extensions.Msal/4.78.0": {
+          "Microsoft.Identity.Client": "4.78.0",
+          "System.Security.Cryptography.ProtectedData": "4.5.0"
+        },
+        "Microsoft.Identity.Client.NativeInterop/0.20.6": {},
+        "Microsoft.Identity.Client/4.84.2": {
+          "Microsoft.IdentityModel.Abstractions": "8.14.0"
+        },
+        "Microsoft.IdentityModel.Abstractions/8.14.0": {},
+        "Microsoft.IdentityModel.JsonWebTokens/7.7.1": {
+          "Microsoft.IdentityModel.Tokens": "7.7.1"
+        },
+        "Microsoft.IdentityModel.Logging/7.7.1": {
+          "Microsoft.IdentityModel.Abstractions": "7.7.1"
+        },
+        "Microsoft.IdentityModel.Protocols.OpenIdConnect/7.7.1": {
+          "Microsoft.IdentityModel.Protocols": "7.7.1",
+          "System.IdentityModel.Tokens.Jwt": "7.7.1"
+        },
+        "Microsoft.IdentityModel.Protocols/7.7.1": {
+          "Microsoft.IdentityModel.Tokens": "7.7.1"
+        },
+        "Microsoft.IdentityModel.Tokens/7.7.1": {
+          "Microsoft.IdentityModel.Logging": "7.7.1"
+        },
+        "Microsoft.SqlServer.Server/1.0.0": {},
+        "Newtonsoft.Json/13.0.4": {},
+        "Nito.AsyncEx.Context/5.1.2": {
+          "Nito.AsyncEx.Tasks": "5.1.2"
+        },
+        "Nito.AsyncEx.Coordination/5.1.2": {
+          "Nito.AsyncEx.Tasks": "5.1.2",
+          "Nito.Collections.Deque": "1.1.1"
+        },
+        "Nito.AsyncEx.Tasks/5.1.2": {
+          "Nito.Disposables": "2.2.1"
+        },
+        "Nito.Collections.Deque/1.1.1": {},
+        "Nito.Disposables/2.2.1": {},
+        "System.ClientModel/1.8.0": {
+          "Microsoft.Extensions.Logging.Abstractions": "8.0.3",
+          "System.Memory.Data": "8.0.1"
+        },
+        "System.ComponentModel.Annotations/5.0.0": {},
+        "System.Configuration.ConfigurationManager/9.0.18": {
+          "System.Diagnostics.EventLog": "9.0.18",
+          "System.Security.Cryptography.ProtectedData": "9.0.18"
+        },
+        "System.Diagnostics.EventLog/9.0.18": {},
+        "System.IdentityModel.Tokens.Jwt/7.7.1": {
+          "Microsoft.IdentityModel.JsonWebTokens": "7.7.1",
+          "Microsoft.IdentityModel.Tokens": "7.7.1"
+        },
+        "System.Linq.Dynamic.Core/1.7.3": {},
+        "System.Memory.Data/8.0.1": {},
+        "System.Runtime.Serialization.Formatters/9.0.18": {},
+        "System.Security.Cryptography.Pkcs/10.0.13": {},
+        "System.Security.Cryptography.ProtectedData/9.0.18": {},
+        "System.Xml.XPath.XmlDocument/4.7.0": {},
+        "TimeZoneConverter/7.2.0": {},
+        "log4net/3.3.2": {
+          "System.Configuration.ConfigurationManager": "4.5.0"
+        }
+      },
+      "runtimeConfigSha256": "bdbb6b43e509fbbab6c78b7004c4debf1e9791a648a08f730ff5997f71ef7099",
+      "runtimeFrameworks": [
+        {
+          "name": "Microsoft.NETCore.App",
+          "version": "10.0.0"
+        },
+        {
+          "name": "Microsoft.AspNetCore.App",
+          "version": "10.0.0"
+        }
+      ],
+      "selected": {
+        "Du.Abp.AutoMapper/10.5.4": {
+          "archiveSha256": "d237423ed70cf28feeecba68a48b4130f7dbe16b61ee9fe00ac8c59d4746e661",
+          "compile": [
+            "lib/net9.0/Abp.AutoMapper.dll"
+          ],
+          "dependencies": {
+            "Du.Abp": "[10.5.4]",
+            "Du.AutoMapper": "[14.0.1]",
+            "Du.AutoMapper.Collection": "[11.0.1]"
+          },
+          "introducedBy": [
+            "SimpleTaskSystem.Core/1.0.0"
+          ],
+          "runtime": {
+            "lib/net9.0/Abp.AutoMapper.dll": "82bb376e405ba42dbbe2bd7caab4590691a0374bb4e0772797cbf3e24cb95137"
+          }
+        },
+        "Du.Abp.Castle.Log4Net/10.5.4": {
+          "archiveSha256": "c8292e26443682c0a7c59ac72bb3df05c9834b863b48f980b2114306ed99158f",
+          "compile": [
+            "lib/net9.0/Abp.Castle.Log4Net.dll"
+          ],
+          "dependencies": {
+            "Du.Abp": "[10.5.4]",
+            "log4net": "3.3.2"
+          },
+          "introducedBy": [],
+          "runtime": {
+            "lib/net9.0/Abp.Castle.Log4Net.dll": "e45715f76b0bf1f16c52974c0ad1b99a9335dc030285527f1f8db4c7b9bb9f3b"
+          }
+        },
+        "Du.Abp.EntityFramework.Common/10.5.1": {
+          "archiveSha256": "14c3269f6151cc795290beb8d94b0e781d47c9621f5850049ca5f78b6db748c6",
+          "compile": [
+            "lib/net10.0/Abp.EntityFramework.Common.dll"
+          ],
+          "dependencies": {
+            "Du.Abp": "10.5.1"
+          },
+          "introducedBy": [
+            "Du.Abp.EntityFrameworkCore/10.5.1"
+          ],
+          "runtime": {
+            "lib/net10.0/Abp.EntityFramework.Common.dll": "05d102580d604dc3adc5b8f6ca5d89465d9cb38e8a3639838cbc82f5196a79e8"
+          }
+        },
+        "Du.Abp.EntityFrameworkCore/10.5.1": {
+          "archiveSha256": "4c5d0d45bd2b32d364463942e077013f6cdc54c078d075edfda947fb5ea493d8",
+          "compile": [
+            "lib/net10.0/Abp.EntityFrameworkCore.dll"
+          ],
+          "dependencies": {
+            "Du.Abp.EntityFramework.Common": "10.5.1",
+            "Microsoft.EntityFrameworkCore": "10.0.15",
+            "Microsoft.EntityFrameworkCore.Relational": "10.0.15"
+          },
+          "introducedBy": [
+            "Du.Abp.ZeroCore.EntityFrameworkCore/10.5.4"
+          ],
+          "runtime": {
+            "lib/net10.0/Abp.EntityFrameworkCore.dll": "30ac025205e10c2127be5cb9c48f9de0d7a7dc136a8854ff3019e3b2bc987e8e"
+          }
+        },
+        "Du.Abp.Zero.Common/10.5.4": {
+          "archiveSha256": "d5b06bd8ca7c15add4054678db6bc882da02c32f5eafe8161e5d5fccbefb7a69",
+          "compile": [
+            "lib/net9.0/Abp.Zero.Common.dll"
+          ],
+          "dependencies": {
+            "Du.Abp": "[10.5.4]"
+          },
+          "introducedBy": [
+            "Du.Abp.ZeroCore/10.5.4"
+          ],
+          "runtime": {
+            "lib/net9.0/Abp.Zero.Common.dll": "68d0c8fb1a0eed7dbd1a35654725c1c6ee310f4315d7123451ebb76ee416be7d"
+          }
+        },
+        "Du.Abp.ZeroCore.EntityFrameworkCore/10.5.4": {
+          "archiveSha256": "6d058d8c6105f04d5b3f277c21bc093099a96bf7d949d7c691e64751988d3bb6",
+          "compile": [
+            "lib/net9.0/Abp.ZeroCore.EntityFrameworkCore.dll"
+          ],
+          "dependencies": {
+            "Du.Abp.EntityFrameworkCore": "[10.5.1]",
+            "Du.Abp.ZeroCore": "[10.5.4]"
+          },
+          "introducedBy": [
+            "SimpleTaskSystem.Core/1.0.0"
+          ],
+          "runtime": {
+            "lib/net9.0/Abp.ZeroCore.EntityFrameworkCore.dll": "785e5ba89a523783b05df48d76ce7dd47cab2453a8c23ef016e1f558f4f36c35"
+          }
+        },
+        "Du.Abp.ZeroCore/10.5.4": {
+          "archiveSha256": "dbbd5a7f8702d100cb4bef572c8a861b6b93ad00c17eaa5e02554e1bfb331b67",
+          "compile": [
+            "lib/net9.0/Abp.ZeroCore.dll"
+          ],
+          "dependencies": {
+            "Du.Abp.Zero.Common": "[10.5.4]"
+          },
+          "introducedBy": [
+            "Du.Abp.ZeroCore.EntityFrameworkCore/10.5.4"
+          ],
+          "runtime": {
+            "lib/net9.0/Abp.ZeroCore.dll": "3d566e1141c213caf43e5e059fcb82c3c2edc33eefb876102a4e9e17b6271cc2"
+          }
+        },
+        "Du.Abp/10.5.4": {
+          "archiveSha256": "e6792caa12a283b3e9d6bc595e852b4b6ebe65f2dd4e83b8bec696e3746bff19",
+          "compile": [
+            "lib/net10.0/Abp.dll"
+          ],
+          "dependencies": {
+            "Castle.Core": "5.2.1",
+            "Castle.Core.AsyncInterceptor": "2.1.0",
+            "Castle.LoggingFacility": "6.0.0",
+            "JetBrains.Annotations": "2026.2.0",
+            "Microsoft.Extensions.Caching.Memory": "10.0.15",
+            "Microsoft.Extensions.Options": "10.0.15",
+            "Newtonsoft.Json": "13.0.4",
+            "Nito.AsyncEx.Context": "5.1.2",
+            "Nito.AsyncEx.Coordination": "5.1.2",
+            "System.ComponentModel.Annotations": "5.0.0",
+            "System.Configuration.ConfigurationManager": "9.0.18",
+            "System.Linq.Dynamic.Core": "1.7.3",
+            "System.Runtime.Serialization.Formatters": "9.0.18",
+            "System.Xml.XPath.XmlDocument": "4.7.0",
+            "TimeZoneConverter": "7.2.0"
+          },
+          "introducedBy": [
+            "Du.Abp.AutoMapper/10.5.4",
+            "Du.Abp.Castle.Log4Net/10.5.4",
+            "Du.Abp.EntityFramework.Common/10.5.1",
+            "Du.Abp.Zero.Common/10.5.4"
+          ],
+          "runtime": {
+            "lib/net10.0/Abp.dll": "0a022e3afeb761df0009356d29ed9c45cccb341eca5fe916f503ea999c47f02a"
+          }
+        },
+        "Du.AutoMapper.Collection/11.0.1": {
+          "archiveSha256": "1a18668579da5051d6df46d7c7b00afd3186ab50a41df3bd5a91a64db2532004",
+          "compile": [
+            "lib/net8.0/AutoMapper.Collection.dll"
+          ],
+          "dependencies": {
+            "Du.AutoMapper": "[14.0.1]"
+          },
+          "introducedBy": [
+            "Du.Abp.AutoMapper/10.5.4"
+          ],
+          "runtime": {
+            "lib/net8.0/AutoMapper.Collection.dll": "0d942343005bb358f381fb9d09543a04d66affd7a90029cb4a8ef33ad457ca2e"
+          }
+        },
+        "Du.AutoMapper/14.0.1": {
+          "archiveSha256": "e93025f85ccbf1c68738fd2a14a741ec62b482ea8f9a825b019b7b13d1345bd4",
+          "compile": [
+            "lib/net8.0/AutoMapper.dll"
+          ],
+          "dependencies": {
+            "Microsoft.Extensions.Options": "8.0.0"
+          },
+          "introducedBy": [
+            "Du.Abp.AutoMapper/10.5.4",
+            "Du.AutoMapper.Collection/11.0.1"
+          ],
+          "runtime": {
+            "lib/net8.0/AutoMapper.dll": "1d752c32c70cff281afc3bee951abdf763b0910ba74be6a4772854149fe75bd0"
+          }
+        },
+        "Microsoft.Data.SqlClient/6.1.7": {
+          "archiveSha256": "fb285ea5d1f882c38b071dbf0d5c397116b41dac1cf9fd34d162240102c079fb",
+          "compile": [
+            "ref/net9.0/Microsoft.Data.SqlClient.dll"
+          ],
+          "dependencies": {
+            "Azure.Core": "1.50.0",
+            "Azure.Identity": "1.17.1",
+            "Microsoft.Data.SqlClient.SNI.runtime": "6.0.3",
+            "Microsoft.Extensions.Caching.Memory": "9.0.11",
+            "Microsoft.Identity.Client": "4.84.2",
+            "Microsoft.Identity.Client.Broker": "4.84.2",
+            "Microsoft.IdentityModel.JsonWebTokens": "7.7.1",
+            "Microsoft.IdentityModel.Protocols.OpenIdConnect": "7.7.1",
+            "Microsoft.SqlServer.Server": "1.0.0",
+            "System.Configuration.ConfigurationManager": "9.0.11",
+            "System.IdentityModel.Tokens.Jwt": "7.7.1",
+            "System.Security.Cryptography.Pkcs": "9.0.11"
+          },
+          "introducedBy": [
+            "Microsoft.EntityFrameworkCore.SqlServer/10.0.15"
+          ],
+          "runtime": {
+            "lib/net9.0/Microsoft.Data.SqlClient.dll": "5e40c6a8b1ae4d0a925a8088d9b9c60f56da70818cf0d5209cce7525b7a392f8"
+          }
+        },
+        "Microsoft.EntityFrameworkCore.Relational/10.0.15": {
+          "archiveSha256": "04f267c9fa04ffc95769abdfdc963c0dea061a9d47e87d84a8a96f1f0301e421",
+          "compile": [
+            "lib/net10.0/Microsoft.EntityFrameworkCore.Relational.dll"
+          ],
+          "dependencies": {
+            "Microsoft.EntityFrameworkCore": "10.0.15",
+            "Microsoft.Extensions.Caching.Memory": "10.0.15",
+            "Microsoft.Extensions.Configuration.Abstractions": "10.0.15",
+            "Microsoft.Extensions.Logging": "10.0.15"
+          },
+          "introducedBy": [
+            "Du.Abp.EntityFrameworkCore/10.5.1",
+            "Microsoft.EntityFrameworkCore.SqlServer/10.0.15"
+          ],
+          "runtime": {
+            "lib/net10.0/Microsoft.EntityFrameworkCore.Relational.dll": "fcec4758f845b3cf38c5187694d8741d65417da0631a5aa0bc3888151694f869"
+          }
+        },
+        "Microsoft.EntityFrameworkCore.SqlServer/10.0.15": {
+          "archiveSha256": "f1b7d944984104eb95c78e6c64dffd5196f5e28a3c14534287c1a42c7fae16c3",
+          "compile": [
+            "lib/net10.0/Microsoft.EntityFrameworkCore.SqlServer.dll"
+          ],
+          "dependencies": {
+            "Microsoft.Data.SqlClient": "6.1.7",
+            "Microsoft.EntityFrameworkCore.Relational": "10.0.15",
+            "Microsoft.Extensions.Caching.Memory": "10.0.15",
+            "Microsoft.Extensions.Configuration.Abstractions": "10.0.15",
+            "Microsoft.Extensions.Logging": "10.0.15",
+            "System.Security.Cryptography.Pkcs": "10.0.13"
+          },
+          "introducedBy": [
+            "SimpleTaskSystem.EntityFrameworkCore/1.0.0"
+          ],
+          "runtime": {
+            "lib/net10.0/Microsoft.EntityFrameworkCore.SqlServer.dll": "8dd75241b543b3f60c90fa4c4709b2a0d89a3caed9a917d1cb7fc7880d517744"
+          }
+        },
+        "Microsoft.EntityFrameworkCore/10.0.15": {
+          "archiveSha256": "b8290df4495eca015bcfed8a5c8fe0518df0484ceceac4c1e8a83962811ef8ae",
+          "compile": [
+            "lib/net10.0/Microsoft.EntityFrameworkCore.dll"
+          ],
+          "dependencies": {
+            "Microsoft.EntityFrameworkCore.Abstractions": "10.0.15",
+            "Microsoft.EntityFrameworkCore.Analyzers": "10.0.15",
+            "Microsoft.Extensions.Caching.Memory": "10.0.15",
+            "Microsoft.Extensions.Logging": "10.0.15"
+          },
+          "introducedBy": [
+            "Du.Abp.EntityFrameworkCore/10.5.1",
+            "Microsoft.EntityFrameworkCore.Relational/10.0.15"
+          ],
+          "runtime": {
+            "lib/net10.0/Microsoft.EntityFrameworkCore.dll": "43d486891d48045957bcd538bc6ed9519510ba3ada75df8ad618c003ac2f15b3"
+          }
+        }
+      }
+    },
+    "net10.0-Web.Host": {
+      "assetsSha256": "71fed22ce8f0e83e49fdde6591d73fc50fc143904f614c872f7211d868e105dc",
+      "commandExits": {
+        "build": 0,
+        "publish": 0,
+        "restore": 0
+      },
+      "depsSha256": "304097b0c35e2ce32b2d40f97892b34119f105c8f62cd4fa47d24b7f05714927",
+      "dllSha256": "e6f83f7e615bdd767bf70960112d4d65941abc6e8aea8b9e785b5c5f50d6dcec",
+      "maintenancePackages": 13,
+      "packages": 94,
+      "publishManifestSha256": "0d9dd510f9160cb701acd75decc2d06912972f526d5cf98a0920608853aa09cc",
+      "publishedProviderFiles": {
+        "Microsoft.Data.SqlClient.dll": "5e40c6a8b1ae4d0a925a8088d9b9c60f56da70818cf0d5209cce7525b7a392f8",
+        "Microsoft.EntityFrameworkCore.SqlServer.dll": "8dd75241b543b3f60c90fa4c4709b2a0d89a3caed9a917d1cb7fc7880d517744",
+        "Microsoft.EntityFrameworkCore.dll": "43d486891d48045957bcd538bc6ed9519510ba3ada75df8ad618c003ac2f15b3",
+        "refs/Microsoft.Data.SqlClient.dll": "dc75916e83bf52cc087e6bbe8fa0a87c50f8783e11d689aad3deefb381f9cc40",
+        "runtimes/unix/lib/net9.0/Microsoft.Data.SqlClient.dll": "456036d24e04f605be8a969034a7bba670e76d93fd0ca949aa540b6d7c9932c3",
+        "runtimes/win/lib/net9.0/Microsoft.Data.SqlClient.dll": "2169a8917c3cb43dd7b3e951ed51fdf0a5bf3a2b7ac42dab16e7c1c60dd3c40d"
+      },
+      "resolvedPackages": {
+        "Azure.Core/1.50.0": {
+          "Microsoft.Bcl.AsyncInterfaces": "8.0.0",
+          "System.ClientModel": "1.8.0",
+          "System.Memory.Data": "8.0.1"
+        },
+        "Azure.Identity/1.17.1": {
+          "Azure.Core": "1.50.0",
+          "Microsoft.Identity.Client": "4.78.0",
+          "Microsoft.Identity.Client.Extensions.Msal": "4.78.0"
+        },
+        "Castle.Core.AsyncInterceptor/2.1.0": {
+          "Castle.Core": "4.4.0"
+        },
+        "Castle.Core/5.2.1": {},
+        "Castle.LoggingFacility.MsLogging/3.1.0": {
+          "Castle.Core": "4.2.1",
+          "Castle.LoggingFacility": "4.1.0"
+        },
+        "Castle.LoggingFacility/6.0.0": {
+          "Castle.Windsor": "[6.0.0]"
+        },
+        "Castle.Windsor.MsDependencyInjection/4.1.0": {
+          "Castle.Core": "5.1.1",
+          "Castle.Windsor": "6.0.0"
+        },
+        "Castle.Windsor/6.0.0": {
+          "Castle.Core": "[5.1.0, 6.0.0)",
+          "Microsoft.Extensions.DependencyModel": "6.0.0"
+        },
+        "Du.Abp.AspNetCore.SignalR/10.5.4": {
+          "Du.Abp": "[10.5.4]"
+        },
+        "Du.Abp.AspNetCore/10.5.4": {
+          "Castle.LoggingFacility.MsLogging": "3.1.0",
+          "Castle.Windsor.MsDependencyInjection": "4.1.0",
+          "Du.Abp": "[10.5.4]",
+          "Du.Abp.Web.Common": "10.5.1",
+          "Microsoft.AspNetCore.Mvc.NewtonsoftJson": "10.0.15",
+          "Microsoft.AspNetCore.Mvc.Razor.RuntimeCompilation": "10.0.15"
+        },
+        "Du.Abp.AutoMapper/10.5.4": {
+          "Du.Abp": "[10.5.4]",
+          "Du.AutoMapper": "[14.0.1]",
+          "Du.AutoMapper.Collection": "[11.0.1]"
+        },
+        "Du.Abp.Castle.Log4Net/10.5.4": {
+          "Du.Abp": "[10.5.4]",
+          "log4net": "3.3.2"
+        },
+        "Du.Abp.EntityFramework.Common/10.5.1": {
+          "Du.Abp": "10.5.1"
+        },
+        "Du.Abp.EntityFrameworkCore/10.5.1": {
+          "Du.Abp.EntityFramework.Common": "10.5.1",
+          "Microsoft.EntityFrameworkCore": "10.0.15",
+          "Microsoft.EntityFrameworkCore.Relational": "10.0.15"
+        },
+        "Du.Abp.Web.Common/10.5.1": {
+          "Du.Abp": "10.5.1",
+          "NUglify": "1.22.0"
+        },
+        "Du.Abp.Zero.Common/10.5.4": {
+          "Du.Abp": "[10.5.4]"
+        },
+        "Du.Abp.ZeroCore.EntityFrameworkCore/10.5.4": {
+          "Du.Abp.EntityFrameworkCore": "[10.5.1]",
+          "Du.Abp.ZeroCore": "[10.5.4]"
+        },
+        "Du.Abp.ZeroCore/10.5.4": {
+          "Du.Abp.Zero.Common": "[10.5.4]"
+        },
+        "Du.Abp/10.5.4": {
+          "Castle.Core": "5.2.1",
+          "Castle.Core.AsyncInterceptor": "2.1.0",
+          "Castle.LoggingFacility": "6.0.0",
+          "JetBrains.Annotations": "2026.2.0",
+          "Newtonsoft.Json": "13.0.4",
+          "Nito.AsyncEx.Context": "5.1.2",
+          "Nito.AsyncEx.Coordination": "5.1.2",
+          "System.ComponentModel.Annotations": "5.0.0",
+          "System.Configuration.ConfigurationManager": "9.0.18",
+          "System.Linq.Dynamic.Core": "1.7.3",
+          "System.Runtime.Serialization.Formatters": "9.0.18",
+          "System.Xml.XPath.XmlDocument": "4.7.0",
+          "TimeZoneConverter": "7.2.0"
+        },
+        "Du.AutoMapper.Collection/11.0.1": {
+          "Du.AutoMapper": "[14.0.1]"
+        },
+        "Du.AutoMapper/14.0.1": {},
+        "Humanizer.Core/2.14.1": {},
+        "JetBrains.Annotations/2026.2.0": {},
+        "Microsoft.AspNetCore.Authentication.JwtBearer/10.0.15": {
+          "Microsoft.IdentityModel.Protocols.OpenIdConnect": "8.19.2"
+        },
+        "Microsoft.AspNetCore.JsonPatch/10.0.15": {
+          "Newtonsoft.Json": "13.0.3"
+        },
+        "Microsoft.AspNetCore.Mvc.NewtonsoftJson/10.0.15": {
+          "Microsoft.AspNetCore.JsonPatch": "10.0.15",
+          "Newtonsoft.Json": "13.0.3",
+          "Newtonsoft.Json.Bson": "1.0.2"
+        },
+        "Microsoft.AspNetCore.Mvc.Razor.Extensions/6.0.0": {
+          "Microsoft.AspNetCore.Razor.Language": "6.0.0",
+          "Microsoft.CodeAnalysis.Razor": "6.0.0"
+        },
+        "Microsoft.AspNetCore.Mvc.Razor.RuntimeCompilation/10.0.15": {
+          "Microsoft.AspNetCore.Mvc.Razor.Extensions": "6.0.0",
+          "Microsoft.CodeAnalysis.Razor": "6.0.0",
+          "Microsoft.Extensions.DependencyModel": "10.0.15"
+        },
+        "Microsoft.AspNetCore.Razor.Language/6.0.0": {},
+        "Microsoft.Bcl.AsyncInterfaces/8.0.0": {},
+        "Microsoft.Bcl.Cryptography/10.0.2": {},
+        "Microsoft.Build.Framework/18.0.2": {},
+        "Microsoft.CodeAnalysis.Analyzers/3.11.0": {},
+        "Microsoft.CodeAnalysis.CSharp.Workspaces/5.0.0": {
+          "Humanizer.Core": "2.14.1",
+          "Microsoft.CodeAnalysis.Analyzers": "3.11.0",
+          "Microsoft.CodeAnalysis.CSharp": "[5.0.0]",
+          "Microsoft.CodeAnalysis.Common": "[5.0.0]",
+          "Microsoft.CodeAnalysis.Workspaces.Common": "[5.0.0]",
+          "System.Composition": "9.0.0"
+        },
+        "Microsoft.CodeAnalysis.CSharp/5.0.0": {
+          "Microsoft.CodeAnalysis.Analyzers": "3.11.0",
+          "Microsoft.CodeAnalysis.Common": "[5.0.0]"
+        },
+        "Microsoft.CodeAnalysis.Common/5.0.0": {
+          "Microsoft.CodeAnalysis.Analyzers": "3.11.0"
+        },
+        "Microsoft.CodeAnalysis.Razor/6.0.0": {
+          "Microsoft.AspNetCore.Razor.Language": "6.0.0",
+          "Microsoft.CodeAnalysis.CSharp": "4.0.0",
+          "Microsoft.CodeAnalysis.Common": "4.0.0"
+        },
+        "Microsoft.CodeAnalysis.Workspaces.Common/5.0.0": {
+          "Humanizer.Core": "2.14.1",
+          "Microsoft.CodeAnalysis.Analyzers": "3.11.0",
+          "Microsoft.CodeAnalysis.Common": "[5.0.0]",
+          "System.Composition": "9.0.0"
+        },
+        "Microsoft.CodeAnalysis.Workspaces.MSBuild/5.0.0": {
+          "Humanizer.Core": "2.14.1",
+          "Microsoft.Build.Framework": "17.11.31",
+          "Microsoft.CodeAnalysis.Analyzers": "3.11.0",
+          "Microsoft.CodeAnalysis.Workspaces.Common": "[5.0.0]",
+          "Microsoft.VisualStudio.SolutionPersistence": "1.0.52",
+          "Newtonsoft.Json": "13.0.3",
+          "System.Composition": "9.0.0"
+        },
+        "Microsoft.Data.SqlClient.SNI.runtime/6.0.3": {},
+        "Microsoft.Data.SqlClient/6.1.7": {
+          "Azure.Core": "1.50.0",
+          "Azure.Identity": "1.17.1",
+          "Microsoft.Data.SqlClient.SNI.runtime": "6.0.3",
+          "Microsoft.Identity.Client": "4.84.2",
+          "Microsoft.Identity.Client.Broker": "4.84.2",
+          "Microsoft.IdentityModel.JsonWebTokens": "7.7.1",
+          "Microsoft.IdentityModel.Protocols.OpenIdConnect": "7.7.1",
+          "Microsoft.SqlServer.Server": "1.0.0",
+          "System.Configuration.ConfigurationManager": "9.0.11",
+          "System.IdentityModel.Tokens.Jwt": "7.7.1",
+          "System.Security.Cryptography.Pkcs": "9.0.11"
+        },
+        "Microsoft.EntityFrameworkCore.Abstractions/10.0.15": {},
+        "Microsoft.EntityFrameworkCore.Analyzers/10.0.15": {},
+        "Microsoft.EntityFrameworkCore.Design/10.0.15": {
+          "Humanizer.Core": "2.14.1",
+          "Microsoft.Build.Framework": "18.0.2",
+          "Microsoft.CodeAnalysis.CSharp": "5.0.0",
+          "Microsoft.CodeAnalysis.CSharp.Workspaces": "5.0.0",
+          "Microsoft.CodeAnalysis.Workspaces.MSBuild": "5.0.0",
+          "Microsoft.EntityFrameworkCore.Relational": "10.0.15",
+          "Microsoft.Extensions.DependencyModel": "10.0.15",
+          "Mono.TextTemplating": "3.0.0",
+          "Newtonsoft.Json": "13.0.4"
+        },
+        "Microsoft.EntityFrameworkCore.Relational/10.0.15": {
+          "Microsoft.EntityFrameworkCore": "10.0.15"
+        },
+        "Microsoft.EntityFrameworkCore.SqlServer/10.0.15": {
+          "Microsoft.Data.SqlClient": "6.1.7",
+          "Microsoft.EntityFrameworkCore.Relational": "10.0.15",
+          "System.Security.Cryptography.Pkcs": "10.0.13"
+        },
+        "Microsoft.EntityFrameworkCore/10.0.15": {
+          "Microsoft.EntityFrameworkCore.Abstractions": "10.0.15",
+          "Microsoft.EntityFrameworkCore.Analyzers": "10.0.15"
+        },
+        "Microsoft.Extensions.ApiDescription.Server/6.0.5": {},
+        "Microsoft.Extensions.DependencyModel/10.0.15": {},
+        "Microsoft.Identity.Client.Broker/4.84.2": {
+          "Microsoft.Identity.Client": "4.84.2",
+          "Microsoft.Identity.Client.NativeInterop": "0.20.6"
+        },
+        "Microsoft.Identity.Client.Extensions.Msal/4.78.0": {
+          "Microsoft.Identity.Client": "4.78.0",
+          "System.Security.Cryptography.ProtectedData": "4.5.0"
+        },
+        "Microsoft.Identity.Client.NativeInterop/0.20.6": {},
+        "Microsoft.Identity.Client/4.84.2": {
+          "Microsoft.IdentityModel.Abstractions": "8.14.0"
+        },
+        "Microsoft.IdentityModel.Abstractions/8.19.2": {},
+        "Microsoft.IdentityModel.JsonWebTokens/8.19.2": {
+          "Microsoft.IdentityModel.Tokens": "8.19.2"
+        },
+        "Microsoft.IdentityModel.Logging/8.19.2": {
+          "Microsoft.IdentityModel.Abstractions": "8.19.2"
+        },
+        "Microsoft.IdentityModel.Protocols.OpenIdConnect/8.19.2": {
+          "Microsoft.IdentityModel.Protocols": "8.19.2",
+          "System.IdentityModel.Tokens.Jwt": "8.19.2"
+        },
+        "Microsoft.IdentityModel.Protocols/8.19.2": {
+          "Microsoft.IdentityModel.Tokens": "8.19.2"
+        },
+        "Microsoft.IdentityModel.Tokens/8.19.2": {
+          "Microsoft.Bcl.Cryptography": "10.0.2",
+          "Microsoft.IdentityModel.Logging": "8.19.2"
+        },
+        "Microsoft.OpenApi/1.2.3": {},
+        "Microsoft.SqlServer.Server/1.0.0": {},
+        "Microsoft.VisualStudio.SolutionPersistence/1.0.52": {},
+        "Mono.TextTemplating/3.0.0": {
+          "System.CodeDom": "6.0.0"
+        },
+        "NUglify/1.22.0": {},
+        "Newtonsoft.Json.Bson/1.0.2": {
+          "Newtonsoft.Json": "12.0.1"
+        },
+        "Newtonsoft.Json/13.0.4": {},
+        "Nito.AsyncEx.Context/5.1.2": {
+          "Nito.AsyncEx.Tasks": "5.1.2"
+        },
+        "Nito.AsyncEx.Coordination/5.1.2": {
+          "Nito.AsyncEx.Tasks": "5.1.2",
+          "Nito.Collections.Deque": "1.1.1"
+        },
+        "Nito.AsyncEx.Tasks/5.1.2": {
+          "Nito.Disposables": "2.2.1"
+        },
+        "Nito.Collections.Deque/1.1.1": {},
+        "Nito.Disposables/2.2.1": {},
+        "Swashbuckle.AspNetCore.Swagger/6.5.0": {
+          "Microsoft.OpenApi": "1.2.3"
+        },
+        "Swashbuckle.AspNetCore.SwaggerGen/6.5.0": {
+          "Swashbuckle.AspNetCore.Swagger": "6.5.0"
+        },
+        "Swashbuckle.AspNetCore.SwaggerUI/6.5.0": {},
+        "Swashbuckle.AspNetCore/6.5.0": {
+          "Microsoft.Extensions.ApiDescription.Server": "6.0.5",
+          "Swashbuckle.AspNetCore.Swagger": "6.5.0",
+          "Swashbuckle.AspNetCore.SwaggerGen": "6.5.0",
+          "Swashbuckle.AspNetCore.SwaggerUI": "6.5.0"
+        },
+        "System.ClientModel/1.8.0": {
+          "System.Memory.Data": "8.0.1"
+        },
+        "System.CodeDom/6.0.0": {},
+        "System.ComponentModel.Annotations/5.0.0": {},
+        "System.Composition.AttributedModel/9.0.0": {},
+        "System.Composition.Convention/9.0.0": {
+          "System.Composition.AttributedModel": "9.0.0"
+        },
+        "System.Composition.Hosting/9.0.0": {
+          "System.Composition.Runtime": "9.0.0"
+        },
+        "System.Composition.Runtime/9.0.0": {},
+        "System.Composition.TypedParts/9.0.0": {
+          "System.Composition.AttributedModel": "9.0.0",
+          "System.Composition.Hosting": "9.0.0",
+          "System.Composition.Runtime": "9.0.0"
+        },
+        "System.Composition/9.0.0": {
+          "System.Composition.AttributedModel": "9.0.0",
+          "System.Composition.Convention": "9.0.0",
+          "System.Composition.Hosting": "9.0.0",
+          "System.Composition.Runtime": "9.0.0",
+          "System.Composition.TypedParts": "9.0.0"
+        },
+        "System.Configuration.ConfigurationManager/9.0.18": {
+          "System.Security.Cryptography.ProtectedData": "9.0.18"
+        },
+        "System.IdentityModel.Tokens.Jwt/8.19.2": {
+          "Microsoft.IdentityModel.JsonWebTokens": "8.19.2",
+          "Microsoft.IdentityModel.Tokens": "8.19.2"
+        },
+        "System.Linq.Dynamic.Core/1.7.3": {},
+        "System.Memory.Data/8.0.1": {},
+        "System.Runtime.Serialization.Formatters/9.0.18": {},
+        "System.Security.Cryptography.Pkcs/10.0.13": {},
+        "System.Security.Cryptography.ProtectedData/9.0.18": {},
+        "System.Xml.XPath.XmlDocument/4.7.0": {},
+        "TimeZoneConverter/7.2.0": {},
+        "log4net/3.3.2": {
+          "System.Configuration.ConfigurationManager": "4.5.0"
+        }
+      },
+      "runtimeConfigSha256": "eff38a9750f7cca2407b1d639a963d56ffea92088e6da971bbbfa74e3dcd7224",
+      "runtimeFrameworks": [
+        {
+          "name": "Microsoft.NETCore.App",
+          "version": "10.0.0"
+        },
+        {
+          "name": "Microsoft.AspNetCore.App",
+          "version": "10.0.0"
+        }
+      ],
+      "selected": {
+        "Du.Abp.AspNetCore.SignalR/10.5.4": {
+          "archiveSha256": "f5a24e164074352cc3ea2694a3e5f9454f2cfad621d7a35f7697332a5e908856",
+          "compile": [
+            "lib/net9.0/Abp.AspNetCore.SignalR.dll"
+          ],
+          "dependencies": {
+            "Du.Abp": "[10.5.4]"
+          },
+          "introducedBy": [
+            "SimpleTaskSystem.Web.Core/1.0.0"
+          ],
+          "runtime": {
+            "lib/net9.0/Abp.AspNetCore.SignalR.dll": "150176e872fe421dd97c053fa4c397c34309e6610be8e8d376e756fdf52af5f8"
+          }
+        },
+        "Du.Abp.AspNetCore/10.5.4": {
+          "archiveSha256": "730d5c527af77726501bbe80fd0dbfa5c896253695b6e3c26103c485e6bd540e",
+          "compile": [
+            "lib/net10.0/Abp.AspNetCore.dll"
+          ],
+          "dependencies": {
+            "Castle.LoggingFacility.MsLogging": "3.1.0",
+            "Castle.Windsor.MsDependencyInjection": "4.1.0",
+            "Du.Abp": "[10.5.4]",
+            "Du.Abp.Web.Common": "10.5.1",
+            "Microsoft.AspNetCore.Mvc.NewtonsoftJson": "10.0.15",
+            "Microsoft.AspNetCore.Mvc.Razor.RuntimeCompilation": "10.0.15"
+          },
+          "introducedBy": [
+            "SimpleTaskSystem.Web.Core/1.0.0"
+          ],
+          "runtime": {
+            "lib/net10.0/Abp.AspNetCore.dll": "caa2cdbb2d77492fd395251481ad45ad0775b6dc5a8aa56c82c42c1f6d2bcbfb"
+          }
+        },
+        "Du.Abp.AutoMapper/10.5.4": {
+          "archiveSha256": "d237423ed70cf28feeecba68a48b4130f7dbe16b61ee9fe00ac8c59d4746e661",
+          "compile": [
+            "lib/net9.0/Abp.AutoMapper.dll"
+          ],
+          "dependencies": {
+            "Du.Abp": "[10.5.4]",
+            "Du.AutoMapper": "[14.0.1]",
+            "Du.AutoMapper.Collection": "[11.0.1]"
+          },
+          "introducedBy": [
+            "SimpleTaskSystem.Core/1.0.0"
+          ],
+          "runtime": {
+            "lib/net9.0/Abp.AutoMapper.dll": "82bb376e405ba42dbbe2bd7caab4590691a0374bb4e0772797cbf3e24cb95137"
+          }
+        },
+        "Du.Abp.Castle.Log4Net/10.5.4": {
+          "archiveSha256": "c8292e26443682c0a7c59ac72bb3df05c9834b863b48f980b2114306ed99158f",
+          "compile": [
+            "lib/net9.0/Abp.Castle.Log4Net.dll"
+          ],
+          "dependencies": {
+            "Du.Abp": "[10.5.4]",
+            "log4net": "3.3.2"
+          },
+          "introducedBy": [],
+          "runtime": {
+            "lib/net9.0/Abp.Castle.Log4Net.dll": "e45715f76b0bf1f16c52974c0ad1b99a9335dc030285527f1f8db4c7b9bb9f3b"
+          }
+        },
+        "Du.Abp.EntityFramework.Common/10.5.1": {
+          "archiveSha256": "14c3269f6151cc795290beb8d94b0e781d47c9621f5850049ca5f78b6db748c6",
+          "compile": [
+            "lib/net10.0/Abp.EntityFramework.Common.dll"
+          ],
+          "dependencies": {
+            "Du.Abp": "10.5.1"
+          },
+          "introducedBy": [
+            "Du.Abp.EntityFrameworkCore/10.5.1"
+          ],
+          "runtime": {
+            "lib/net10.0/Abp.EntityFramework.Common.dll": "05d102580d604dc3adc5b8f6ca5d89465d9cb38e8a3639838cbc82f5196a79e8"
+          }
+        },
+        "Du.Abp.EntityFrameworkCore/10.5.1": {
+          "archiveSha256": "4c5d0d45bd2b32d364463942e077013f6cdc54c078d075edfda947fb5ea493d8",
+          "compile": [
+            "lib/net10.0/Abp.EntityFrameworkCore.dll"
+          ],
+          "dependencies": {
+            "Du.Abp.EntityFramework.Common": "10.5.1",
+            "Microsoft.EntityFrameworkCore": "10.0.15",
+            "Microsoft.EntityFrameworkCore.Relational": "10.0.15"
+          },
+          "introducedBy": [
+            "Du.Abp.ZeroCore.EntityFrameworkCore/10.5.4"
+          ],
+          "runtime": {
+            "lib/net10.0/Abp.EntityFrameworkCore.dll": "30ac025205e10c2127be5cb9c48f9de0d7a7dc136a8854ff3019e3b2bc987e8e"
+          }
+        },
+        "Du.Abp.Web.Common/10.5.1": {
+          "archiveSha256": "355b22c605d4cc425a3971286e210885d46a2f581e6f9b64d6cd0e49c915f587",
+          "compile": [
+            "lib/net10.0/Abp.Web.Common.dll"
+          ],
+          "dependencies": {
+            "Du.Abp": "10.5.1",
+            "NUglify": "1.22.0"
+          },
+          "introducedBy": [
+            "Du.Abp.AspNetCore/10.5.4"
+          ],
+          "runtime": {
+            "lib/net10.0/Abp.Web.Common.dll": "65f7441d334cf41d9b099b08ced789ff1b099cab5669b74adc414588d3f35f28"
+          }
+        },
+        "Du.Abp.Zero.Common/10.5.4": {
+          "archiveSha256": "d5b06bd8ca7c15add4054678db6bc882da02c32f5eafe8161e5d5fccbefb7a69",
+          "compile": [
+            "lib/net9.0/Abp.Zero.Common.dll"
+          ],
+          "dependencies": {
+            "Du.Abp": "[10.5.4]"
+          },
+          "introducedBy": [
+            "Du.Abp.ZeroCore/10.5.4"
+          ],
+          "runtime": {
+            "lib/net9.0/Abp.Zero.Common.dll": "68d0c8fb1a0eed7dbd1a35654725c1c6ee310f4315d7123451ebb76ee416be7d"
+          }
+        },
+        "Du.Abp.ZeroCore.EntityFrameworkCore/10.5.4": {
+          "archiveSha256": "6d058d8c6105f04d5b3f277c21bc093099a96bf7d949d7c691e64751988d3bb6",
+          "compile": [
+            "lib/net9.0/Abp.ZeroCore.EntityFrameworkCore.dll"
+          ],
+          "dependencies": {
+            "Du.Abp.EntityFrameworkCore": "[10.5.1]",
+            "Du.Abp.ZeroCore": "[10.5.4]"
+          },
+          "introducedBy": [
+            "SimpleTaskSystem.Core/1.0.0"
+          ],
+          "runtime": {
+            "lib/net9.0/Abp.ZeroCore.EntityFrameworkCore.dll": "785e5ba89a523783b05df48d76ce7dd47cab2453a8c23ef016e1f558f4f36c35"
+          }
+        },
+        "Du.Abp.ZeroCore/10.5.4": {
+          "archiveSha256": "dbbd5a7f8702d100cb4bef572c8a861b6b93ad00c17eaa5e02554e1bfb331b67",
+          "compile": [
+            "lib/net9.0/Abp.ZeroCore.dll"
+          ],
+          "dependencies": {
+            "Du.Abp.Zero.Common": "[10.5.4]"
+          },
+          "introducedBy": [
+            "Du.Abp.ZeroCore.EntityFrameworkCore/10.5.4",
+            "SimpleTaskSystem.Web.Core/1.0.0"
+          ],
+          "runtime": {
+            "lib/net9.0/Abp.ZeroCore.dll": "3d566e1141c213caf43e5e059fcb82c3c2edc33eefb876102a4e9e17b6271cc2"
+          }
+        },
+        "Du.Abp/10.5.4": {
+          "archiveSha256": "e6792caa12a283b3e9d6bc595e852b4b6ebe65f2dd4e83b8bec696e3746bff19",
+          "compile": [
+            "lib/net10.0/Abp.dll"
+          ],
+          "dependencies": {
+            "Castle.Core": "5.2.1",
+            "Castle.Core.AsyncInterceptor": "2.1.0",
+            "Castle.LoggingFacility": "6.0.0",
+            "JetBrains.Annotations": "2026.2.0",
+            "Newtonsoft.Json": "13.0.4",
+            "Nito.AsyncEx.Context": "5.1.2",
+            "Nito.AsyncEx.Coordination": "5.1.2",
+            "System.ComponentModel.Annotations": "5.0.0",
+            "System.Configuration.ConfigurationManager": "9.0.18",
+            "System.Linq.Dynamic.Core": "1.7.3",
+            "System.Runtime.Serialization.Formatters": "9.0.18",
+            "System.Xml.XPath.XmlDocument": "4.7.0",
+            "TimeZoneConverter": "7.2.0"
+          },
+          "introducedBy": [
+            "Du.Abp.AspNetCore.SignalR/10.5.4",
+            "Du.Abp.AspNetCore/10.5.4",
+            "Du.Abp.AutoMapper/10.5.4",
+            "Du.Abp.Castle.Log4Net/10.5.4",
+            "Du.Abp.EntityFramework.Common/10.5.1",
+            "Du.Abp.Web.Common/10.5.1",
+            "Du.Abp.Zero.Common/10.5.4"
+          ],
+          "runtime": {
+            "lib/net10.0/Abp.dll": "0a022e3afeb761df0009356d29ed9c45cccb341eca5fe916f503ea999c47f02a"
+          }
+        },
+        "Du.AutoMapper.Collection/11.0.1": {
+          "archiveSha256": "1a18668579da5051d6df46d7c7b00afd3186ab50a41df3bd5a91a64db2532004",
+          "compile": [
+            "lib/net8.0/AutoMapper.Collection.dll"
+          ],
+          "dependencies": {
+            "Du.AutoMapper": "[14.0.1]"
+          },
+          "introducedBy": [
+            "Du.Abp.AutoMapper/10.5.4"
+          ],
+          "runtime": {
+            "lib/net8.0/AutoMapper.Collection.dll": "0d942343005bb358f381fb9d09543a04d66affd7a90029cb4a8ef33ad457ca2e"
+          }
+        },
+        "Du.AutoMapper/14.0.1": {
+          "archiveSha256": "e93025f85ccbf1c68738fd2a14a741ec62b482ea8f9a825b019b7b13d1345bd4",
+          "compile": [
+            "lib/net8.0/AutoMapper.dll"
+          ],
+          "dependencies": {},
+          "introducedBy": [
+            "Du.Abp.AutoMapper/10.5.4",
+            "Du.AutoMapper.Collection/11.0.1"
+          ],
+          "runtime": {
+            "lib/net8.0/AutoMapper.dll": "1d752c32c70cff281afc3bee951abdf763b0910ba74be6a4772854149fe75bd0"
+          }
+        },
+        "Microsoft.AspNetCore.Authentication.JwtBearer/10.0.15": {
+          "archiveSha256": "2f6924b5dbef4d00cda6e4c7d2d4b8660a4c9ee4b76339fdab81ecc1c023bb79",
+          "compile": [
+            "lib/net10.0/Microsoft.AspNetCore.Authentication.JwtBearer.dll"
+          ],
+          "dependencies": {
+            "Microsoft.IdentityModel.Protocols.OpenIdConnect": "8.19.2"
+          },
+          "introducedBy": [
+            "SimpleTaskSystem.Web.Core/1.0.0"
+          ],
+          "runtime": {
+            "lib/net10.0/Microsoft.AspNetCore.Authentication.JwtBearer.dll": "72e92fee361e22a2955d133084062dd816f1282473c7fc11d1d76f905883318f"
+          }
+        },
+        "Microsoft.Data.SqlClient/6.1.7": {
+          "archiveSha256": "fb285ea5d1f882c38b071dbf0d5c397116b41dac1cf9fd34d162240102c079fb",
+          "compile": [
+            "ref/net9.0/Microsoft.Data.SqlClient.dll"
+          ],
+          "dependencies": {
+            "Azure.Core": "1.50.0",
+            "Azure.Identity": "1.17.1",
+            "Microsoft.Data.SqlClient.SNI.runtime": "6.0.3",
+            "Microsoft.Identity.Client": "4.84.2",
+            "Microsoft.Identity.Client.Broker": "4.84.2",
+            "Microsoft.IdentityModel.JsonWebTokens": "7.7.1",
+            "Microsoft.IdentityModel.Protocols.OpenIdConnect": "7.7.1",
+            "Microsoft.SqlServer.Server": "1.0.0",
+            "System.Configuration.ConfigurationManager": "9.0.11",
+            "System.IdentityModel.Tokens.Jwt": "7.7.1",
+            "System.Security.Cryptography.Pkcs": "9.0.11"
+          },
+          "introducedBy": [
+            "Microsoft.EntityFrameworkCore.SqlServer/10.0.15"
+          ],
+          "runtime": {
+            "lib/net9.0/Microsoft.Data.SqlClient.dll": "5e40c6a8b1ae4d0a925a8088d9b9c60f56da70818cf0d5209cce7525b7a392f8"
+          }
+        },
+        "Microsoft.EntityFrameworkCore.Relational/10.0.15": {
+          "archiveSha256": "04f267c9fa04ffc95769abdfdc963c0dea061a9d47e87d84a8a96f1f0301e421",
+          "compile": [
+            "lib/net10.0/Microsoft.EntityFrameworkCore.Relational.dll"
+          ],
+          "dependencies": {
+            "Microsoft.EntityFrameworkCore": "10.0.15"
+          },
+          "introducedBy": [
+            "Du.Abp.EntityFrameworkCore/10.5.1",
+            "Microsoft.EntityFrameworkCore.Design/10.0.15",
+            "Microsoft.EntityFrameworkCore.SqlServer/10.0.15"
+          ],
+          "runtime": {
+            "lib/net10.0/Microsoft.EntityFrameworkCore.Relational.dll": "fcec4758f845b3cf38c5187694d8741d65417da0631a5aa0bc3888151694f869"
+          }
+        },
+        "Microsoft.EntityFrameworkCore.SqlServer/10.0.15": {
+          "archiveSha256": "f1b7d944984104eb95c78e6c64dffd5196f5e28a3c14534287c1a42c7fae16c3",
+          "compile": [
+            "lib/net10.0/Microsoft.EntityFrameworkCore.SqlServer.dll"
+          ],
+          "dependencies": {
+            "Microsoft.Data.SqlClient": "6.1.7",
+            "Microsoft.EntityFrameworkCore.Relational": "10.0.15",
+            "System.Security.Cryptography.Pkcs": "10.0.13"
+          },
+          "introducedBy": [
+            "SimpleTaskSystem.EntityFrameworkCore/1.0.0"
+          ],
+          "runtime": {
+            "lib/net10.0/Microsoft.EntityFrameworkCore.SqlServer.dll": "8dd75241b543b3f60c90fa4c4709b2a0d89a3caed9a917d1cb7fc7880d517744"
+          }
+        },
+        "Microsoft.EntityFrameworkCore/10.0.15": {
+          "archiveSha256": "b8290df4495eca015bcfed8a5c8fe0518df0484ceceac4c1e8a83962811ef8ae",
+          "compile": [
+            "lib/net10.0/Microsoft.EntityFrameworkCore.dll"
+          ],
+          "dependencies": {
+            "Microsoft.EntityFrameworkCore.Abstractions": "10.0.15",
+            "Microsoft.EntityFrameworkCore.Analyzers": "10.0.15"
+          },
+          "introducedBy": [
+            "Du.Abp.EntityFrameworkCore/10.5.1",
+            "Microsoft.EntityFrameworkCore.Relational/10.0.15"
+          ],
+          "runtime": {
+            "lib/net10.0/Microsoft.EntityFrameworkCore.dll": "43d486891d48045957bcd538bc6ed9519510ba3ada75df8ad618c003ac2f15b3"
+          }
+        }
+      }
+    },
+    "net9.0-Migrator": {
+      "assetsSha256": "ae42240a7bcf0e20b5ab62d51258bc8e0289415ecf54bbcba38394daea26892d",
+      "commandExits": {
+        "build": 0,
+        "publish": 0,
+        "restore": 0
+      },
+      "depsSha256": "28978ca191e20d995349c3c5d578de35885e231fbbf082bed76f8427f9f36eda",
+      "dllSha256": "fb207f9ae119a2e9c112c3847c9fc7835e2331d95cc5bf69e6e3eb3edbeefbd3",
+      "maintenancePackages": 10,
+      "packages": 81,
+      "publishManifestSha256": "c73dbfbb37d333c7da3cd903f0471e882934bfccd4a413a5c15988b2f6f518aa",
+      "publishedProviderFiles": {
+        "Microsoft.Data.SqlClient.dll": "61c03f4831f69aa72e51493fab6056d4448f1abf189cecf426026170464ec74e",
+        "Microsoft.EntityFrameworkCore.SqlServer.dll": "a2af4aa4e05ef014fa1f2540417a83797c7dd221f031e2dfcd9f7ccc74874485",
+        "Microsoft.EntityFrameworkCore.dll": "2ce8a4b983938823023125560818452904bae135017fd360f949b256cff9e7d0",
+        "runtimes/unix/lib/net6.0/Microsoft.Data.SqlClient.dll": "22721854b6b91e848b994de842cfeecb3017827ec7c0867dd0633f7ec515a8c8",
+        "runtimes/win/lib/net6.0/Microsoft.Data.SqlClient.dll": "ab7d52d448349fcf579733cd93e2502650063f5acda204ebe24b422056841b08"
+      },
+      "resolvedPackages": {
+        "Azure.Core/1.38.0": {
+          "Microsoft.Bcl.AsyncInterfaces": "1.1.1",
+          "System.ClientModel": "1.0.0",
+          "System.Diagnostics.DiagnosticSource": "6.0.1",
+          "System.Memory.Data": "1.0.2",
+          "System.Numerics.Vectors": "4.5.0",
+          "System.Text.Encodings.Web": "4.7.2",
+          "System.Text.Json": "4.7.2",
+          "System.Threading.Tasks.Extensions": "4.5.4"
+        },
+        "Azure.Identity/1.11.4": {
+          "Azure.Core": "1.38.0",
+          "Microsoft.Identity.Client": "4.61.3",
+          "Microsoft.Identity.Client.Extensions.Msal": "4.61.3",
+          "System.Memory": "4.5.4",
+          "System.Security.Cryptography.ProtectedData": "4.7.0",
+          "System.Text.Json": "4.7.2",
+          "System.Threading.Tasks.Extensions": "4.5.4"
+        },
+        "Castle.Core.AsyncInterceptor/2.1.0": {
+          "Castle.Core": "4.4.0"
+        },
+        "Castle.Core/5.2.1": {
+          "System.Diagnostics.EventLog": "6.0.0"
+        },
+        "Castle.LoggingFacility/6.0.0": {
+          "Castle.Windsor": "[6.0.0]"
+        },
+        "Castle.Windsor.MsDependencyInjection/4.1.0": {
+          "Castle.Core": "5.1.1",
+          "Castle.Windsor": "6.0.0",
+          "Microsoft.Extensions.DependencyInjection": "7.0.0",
+          "Microsoft.Extensions.Options": "7.0.0"
+        },
+        "Castle.Windsor/6.0.0": {
+          "Castle.Core": "[5.1.0, 6.0.0)",
+          "Microsoft.Extensions.DependencyModel": "6.0.0"
+        },
+        "Du.Abp.AutoMapper/10.5.4": {
+          "Du.Abp": "[10.5.4]",
+          "Du.AutoMapper": "[14.0.1]",
+          "Du.AutoMapper.Collection": "[11.0.1]"
+        },
+        "Du.Abp.Castle.Log4Net/10.5.4": {
+          "Du.Abp": "[10.5.4]",
+          "log4net": "3.3.2"
+        },
+        "Du.Abp.EntityFramework.Common/10.5.1": {
+          "Du.Abp": "10.5.1"
+        },
+        "Du.Abp.EntityFrameworkCore/10.5.1": {
+          "Du.Abp.EntityFramework.Common": "10.5.1",
+          "Microsoft.EntityFrameworkCore": "9.0.18",
+          "Microsoft.EntityFrameworkCore.Relational": "9.0.18"
+        },
+        "Du.Abp.Zero.Common/10.5.4": {
+          "Du.Abp": "[10.5.4]"
+        },
+        "Du.Abp.ZeroCore.EntityFrameworkCore/10.5.4": {
+          "Du.Abp.EntityFrameworkCore": "[10.5.1]",
+          "Du.Abp.ZeroCore": "[10.5.4]"
+        },
+        "Du.Abp.ZeroCore/10.5.4": {
+          "Du.Abp.Zero.Common": "[10.5.4]"
+        },
+        "Du.Abp/10.5.4": {
+          "Castle.Core": "5.2.1",
+          "Castle.Core.AsyncInterceptor": "2.1.0",
+          "Castle.LoggingFacility": "6.0.0",
+          "JetBrains.Annotations": "2026.2.0",
+          "Microsoft.Extensions.Caching.Memory": "9.0.18",
+          "Microsoft.Extensions.Options": "9.0.18",
+          "Newtonsoft.Json": "13.0.4",
+          "Nito.AsyncEx.Context": "5.1.2",
+          "Nito.AsyncEx.Coordination": "5.1.2",
+          "System.Configuration.ConfigurationManager": "9.0.18",
+          "System.Linq.Dynamic.Core": "1.7.3",
+          "System.Runtime.Serialization.Formatters": "9.0.18",
+          "System.Xml.XPath.XmlDocument": "4.7.0",
+          "TimeZoneConverter": "7.2.0"
+        },
+        "Du.AutoMapper.Collection/11.0.1": {
+          "Du.AutoMapper": "[14.0.1]"
+        },
+        "Du.AutoMapper/14.0.1": {
+          "Microsoft.Extensions.Options": "8.0.0"
+        },
+        "JetBrains.Annotations/2026.2.0": {},
+        "Microsoft.Bcl.AsyncInterfaces/1.1.1": {},
+        "Microsoft.CSharp/4.5.0": {},
+        "Microsoft.Data.SqlClient.SNI.runtime/5.1.1": {},
+        "Microsoft.Data.SqlClient/5.1.6": {
+          "Azure.Identity": "1.11.4",
+          "Microsoft.Data.SqlClient.SNI.runtime": "5.1.1",
+          "Microsoft.Identity.Client": "4.61.3",
+          "Microsoft.IdentityModel.JsonWebTokens": "6.35.0",
+          "Microsoft.IdentityModel.Protocols.OpenIdConnect": "6.35.0",
+          "Microsoft.SqlServer.Server": "1.0.0",
+          "System.Configuration.ConfigurationManager": "6.0.1",
+          "System.Diagnostics.DiagnosticSource": "6.0.1",
+          "System.Runtime.Caching": "6.0.0",
+          "System.Security.Cryptography.Cng": "5.0.0",
+          "System.Security.Principal.Windows": "5.0.0",
+          "System.Text.Encoding.CodePages": "6.0.0",
+          "System.Text.Encodings.Web": "6.0.0"
+        },
+        "Microsoft.EntityFrameworkCore.Abstractions/9.0.18": {},
+        "Microsoft.EntityFrameworkCore.Analyzers/9.0.18": {},
+        "Microsoft.EntityFrameworkCore.Relational/9.0.18": {
+          "Microsoft.EntityFrameworkCore": "9.0.18",
+          "Microsoft.Extensions.Caching.Memory": "9.0.18",
+          "Microsoft.Extensions.Configuration.Abstractions": "9.0.18",
+          "Microsoft.Extensions.Logging": "9.0.18"
+        },
+        "Microsoft.EntityFrameworkCore.SqlServer/9.0.18": {
+          "Microsoft.Data.SqlClient": "5.1.6",
+          "Microsoft.EntityFrameworkCore.Relational": "9.0.18",
+          "Microsoft.Extensions.Caching.Memory": "9.0.18",
+          "Microsoft.Extensions.Configuration.Abstractions": "9.0.18",
+          "Microsoft.Extensions.Logging": "9.0.18",
+          "System.Formats.Asn1": "9.0.18",
+          "System.Text.Json": "9.0.18"
+        },
+        "Microsoft.EntityFrameworkCore/9.0.18": {
+          "Microsoft.EntityFrameworkCore.Abstractions": "9.0.18",
+          "Microsoft.EntityFrameworkCore.Analyzers": "9.0.18",
+          "Microsoft.Extensions.Caching.Memory": "9.0.18",
+          "Microsoft.Extensions.Logging": "9.0.18"
+        },
+        "Microsoft.Extensions.Caching.Abstractions/9.0.18": {
+          "Microsoft.Extensions.Primitives": "9.0.18"
+        },
+        "Microsoft.Extensions.Caching.Memory/9.0.18": {
+          "Microsoft.Extensions.Caching.Abstractions": "9.0.18",
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "9.0.18",
+          "Microsoft.Extensions.Logging.Abstractions": "9.0.18",
+          "Microsoft.Extensions.Options": "9.0.18",
+          "Microsoft.Extensions.Primitives": "9.0.18"
+        },
+        "Microsoft.Extensions.Configuration.Abstractions/9.0.18": {
+          "Microsoft.Extensions.Primitives": "9.0.18"
+        },
+        "Microsoft.Extensions.DependencyInjection.Abstractions/9.0.18": {},
+        "Microsoft.Extensions.DependencyInjection/9.0.18": {
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "9.0.18"
+        },
+        "Microsoft.Extensions.DependencyModel/6.0.0": {
+          "System.Buffers": "4.5.1",
+          "System.Memory": "4.5.4",
+          "System.Runtime.CompilerServices.Unsafe": "6.0.0",
+          "System.Text.Encodings.Web": "6.0.0",
+          "System.Text.Json": "6.0.0"
+        },
+        "Microsoft.Extensions.Logging.Abstractions/9.0.18": {
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "9.0.18"
+        },
+        "Microsoft.Extensions.Logging/9.0.18": {
+          "Microsoft.Extensions.DependencyInjection": "9.0.18",
+          "Microsoft.Extensions.Logging.Abstractions": "9.0.18",
+          "Microsoft.Extensions.Options": "9.0.18"
+        },
+        "Microsoft.Extensions.Options/9.0.18": {
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "9.0.18",
+          "Microsoft.Extensions.Primitives": "9.0.18"
+        },
+        "Microsoft.Extensions.Primitives/9.0.18": {},
+        "Microsoft.Identity.Client.Extensions.Msal/4.61.3": {
+          "Microsoft.Identity.Client": "4.61.3",
+          "System.Security.Cryptography.ProtectedData": "4.5.0"
+        },
+        "Microsoft.Identity.Client/4.61.3": {
+          "Microsoft.IdentityModel.Abstractions": "6.35.0",
+          "System.Diagnostics.DiagnosticSource": "6.0.1"
+        },
+        "Microsoft.IdentityModel.Abstractions/6.35.0": {},
+        "Microsoft.IdentityModel.JsonWebTokens/6.35.0": {
+          "Microsoft.IdentityModel.Tokens": "6.35.0",
+          "System.Text.Encoding": "4.3.0",
+          "System.Text.Encodings.Web": "4.7.2",
+          "System.Text.Json": "4.7.2"
+        },
+        "Microsoft.IdentityModel.Logging/6.35.0": {
+          "Microsoft.IdentityModel.Abstractions": "6.35.0"
+        },
+        "Microsoft.IdentityModel.Protocols.OpenIdConnect/6.35.0": {
+          "Microsoft.IdentityModel.Protocols": "6.35.0",
+          "System.IdentityModel.Tokens.Jwt": "6.35.0"
+        },
+        "Microsoft.IdentityModel.Protocols/6.35.0": {
+          "Microsoft.IdentityModel.Logging": "6.35.0",
+          "Microsoft.IdentityModel.Tokens": "6.35.0"
+        },
+        "Microsoft.IdentityModel.Tokens/6.35.0": {
+          "Microsoft.CSharp": "4.5.0",
+          "Microsoft.IdentityModel.Logging": "6.35.0",
+          "System.Security.Cryptography.Cng": "4.5.0"
+        },
+        "Microsoft.NETCore.Platforms/1.1.0": {},
+        "Microsoft.NETCore.Targets/1.1.0": {},
+        "Microsoft.SqlServer.Server/1.0.0": {},
+        "Newtonsoft.Json/13.0.4": {},
+        "Nito.AsyncEx.Context/5.1.2": {
+          "Nito.AsyncEx.Tasks": "5.1.2"
+        },
+        "Nito.AsyncEx.Coordination/5.1.2": {
+          "Nito.AsyncEx.Tasks": "5.1.2",
+          "Nito.Collections.Deque": "1.1.1"
+        },
+        "Nito.AsyncEx.Tasks/5.1.2": {
+          "Nito.Disposables": "2.2.1"
+        },
+        "Nito.Collections.Deque/1.1.1": {},
+        "Nito.Disposables/2.2.1": {
+          "System.Collections.Immutable": "1.7.1"
+        },
+        "System.Buffers/4.5.1": {},
+        "System.ClientModel/1.0.0": {
+          "System.Memory.Data": "1.0.2",
+          "System.Text.Json": "4.7.2"
+        },
+        "System.Collections.Immutable/1.7.1": {},
+        "System.Configuration.ConfigurationManager/9.0.18": {
+          "System.Diagnostics.EventLog": "9.0.18",
+          "System.Security.Cryptography.ProtectedData": "9.0.18"
+        },
+        "System.Diagnostics.DiagnosticSource/6.0.1": {
+          "System.Runtime.CompilerServices.Unsafe": "6.0.0"
+        },
+        "System.Diagnostics.EventLog/9.0.18": {},
+        "System.Formats.Asn1/9.0.18": {},
+        "System.IdentityModel.Tokens.Jwt/6.35.0": {
+          "Microsoft.IdentityModel.JsonWebTokens": "6.35.0",
+          "Microsoft.IdentityModel.Tokens": "6.35.0"
+        },
+        "System.Linq.Dynamic.Core/1.7.3": {},
+        "System.Memory.Data/1.0.2": {
+          "System.Text.Encodings.Web": "4.7.2",
+          "System.Text.Json": "4.6.0"
+        },
+        "System.Memory/4.5.4": {},
+        "System.Numerics.Vectors/4.5.0": {},
+        "System.Runtime.Caching/6.0.0": {
+          "System.Configuration.ConfigurationManager": "6.0.0"
+        },
+        "System.Runtime.CompilerServices.Unsafe/6.0.0": {},
+        "System.Runtime.Serialization.Formatters/9.0.18": {},
+        "System.Runtime/4.3.0": {
+          "Microsoft.NETCore.Platforms": "1.1.0",
+          "Microsoft.NETCore.Targets": "1.1.0"
+        },
+        "System.Security.Cryptography.Cng/5.0.0": {
+          "System.Formats.Asn1": "5.0.0"
+        },
+        "System.Security.Cryptography.ProtectedData/9.0.18": {},
+        "System.Security.Principal.Windows/5.0.0": {},
+        "System.Text.Encoding.CodePages/6.0.0": {
+          "System.Runtime.CompilerServices.Unsafe": "6.0.0"
+        },
+        "System.Text.Encoding/4.3.0": {
+          "Microsoft.NETCore.Platforms": "1.1.0",
+          "Microsoft.NETCore.Targets": "1.1.0",
+          "System.Runtime": "4.3.0"
+        },
+        "System.Text.Encodings.Web/6.0.0": {
+          "System.Runtime.CompilerServices.Unsafe": "6.0.0"
+        },
+        "System.Text.Json/9.0.18": {},
+        "System.Threading.Tasks.Extensions/4.5.4": {},
+        "System.Xml.XPath.XmlDocument/4.7.0": {},
+        "TimeZoneConverter/7.2.0": {},
+        "log4net/3.3.2": {
+          "System.Configuration.ConfigurationManager": "4.5.0"
+        }
+      },
+      "runtimeConfigSha256": "689dd57d49f1b0a5f9f8419073d96a0321ef5316b9bc371d5ed47fdcd20e8671",
+      "runtimeFrameworks": [
+        {
+          "name": "Microsoft.NETCore.App",
+          "version": "9.0.0"
+        },
+        {
+          "name": "Microsoft.AspNetCore.App",
+          "version": "9.0.0"
+        }
+      ],
+      "selected": {
+        "Du.Abp.AutoMapper/10.5.4": {
+          "archiveSha256": "d237423ed70cf28feeecba68a48b4130f7dbe16b61ee9fe00ac8c59d4746e661",
+          "compile": [
+            "lib/net9.0/Abp.AutoMapper.dll"
+          ],
+          "dependencies": {
+            "Du.Abp": "[10.5.4]",
+            "Du.AutoMapper": "[14.0.1]",
+            "Du.AutoMapper.Collection": "[11.0.1]"
+          },
+          "introducedBy": [
+            "SimpleTaskSystem.Core/1.0.0"
+          ],
+          "runtime": {
+            "lib/net9.0/Abp.AutoMapper.dll": "82bb376e405ba42dbbe2bd7caab4590691a0374bb4e0772797cbf3e24cb95137"
+          }
+        },
+        "Du.Abp.Castle.Log4Net/10.5.4": {
+          "archiveSha256": "c8292e26443682c0a7c59ac72bb3df05c9834b863b48f980b2114306ed99158f",
+          "compile": [
+            "lib/net9.0/Abp.Castle.Log4Net.dll"
+          ],
+          "dependencies": {
+            "Du.Abp": "[10.5.4]",
+            "log4net": "3.3.2"
+          },
+          "introducedBy": [],
+          "runtime": {
+            "lib/net9.0/Abp.Castle.Log4Net.dll": "e45715f76b0bf1f16c52974c0ad1b99a9335dc030285527f1f8db4c7b9bb9f3b"
+          }
+        },
+        "Du.Abp.EntityFramework.Common/10.5.1": {
+          "archiveSha256": "14c3269f6151cc795290beb8d94b0e781d47c9621f5850049ca5f78b6db748c6",
+          "compile": [
+            "lib/net9.0/Abp.EntityFramework.Common.dll"
+          ],
+          "dependencies": {
+            "Du.Abp": "10.5.1"
+          },
+          "introducedBy": [
+            "Du.Abp.EntityFrameworkCore/10.5.1"
+          ],
+          "runtime": {
+            "lib/net9.0/Abp.EntityFramework.Common.dll": "d1051357ff09fced83fe01ebe123f9daf55c49a53d84cdfca126998bc763e01f"
+          }
+        },
+        "Du.Abp.EntityFrameworkCore/10.5.1": {
+          "archiveSha256": "4c5d0d45bd2b32d364463942e077013f6cdc54c078d075edfda947fb5ea493d8",
+          "compile": [
+            "lib/net9.0/Abp.EntityFrameworkCore.dll"
+          ],
+          "dependencies": {
+            "Du.Abp.EntityFramework.Common": "10.5.1",
+            "Microsoft.EntityFrameworkCore": "9.0.18",
+            "Microsoft.EntityFrameworkCore.Relational": "9.0.18"
+          },
+          "introducedBy": [
+            "Du.Abp.ZeroCore.EntityFrameworkCore/10.5.4"
+          ],
+          "runtime": {
+            "lib/net9.0/Abp.EntityFrameworkCore.dll": "7c6d1568b19573d9bbcda90f66245cfff0e71795abdecbf3d868a0a48fcc7dcd"
+          }
+        },
+        "Du.Abp.Zero.Common/10.5.4": {
+          "archiveSha256": "d5b06bd8ca7c15add4054678db6bc882da02c32f5eafe8161e5d5fccbefb7a69",
+          "compile": [
+            "lib/net9.0/Abp.Zero.Common.dll"
+          ],
+          "dependencies": {
+            "Du.Abp": "[10.5.4]"
+          },
+          "introducedBy": [
+            "Du.Abp.ZeroCore/10.5.4"
+          ],
+          "runtime": {
+            "lib/net9.0/Abp.Zero.Common.dll": "68d0c8fb1a0eed7dbd1a35654725c1c6ee310f4315d7123451ebb76ee416be7d"
+          }
+        },
+        "Du.Abp.ZeroCore.EntityFrameworkCore/10.5.4": {
+          "archiveSha256": "6d058d8c6105f04d5b3f277c21bc093099a96bf7d949d7c691e64751988d3bb6",
+          "compile": [
+            "lib/net9.0/Abp.ZeroCore.EntityFrameworkCore.dll"
+          ],
+          "dependencies": {
+            "Du.Abp.EntityFrameworkCore": "[10.5.1]",
+            "Du.Abp.ZeroCore": "[10.5.4]"
+          },
+          "introducedBy": [
+            "SimpleTaskSystem.Core/1.0.0"
+          ],
+          "runtime": {
+            "lib/net9.0/Abp.ZeroCore.EntityFrameworkCore.dll": "785e5ba89a523783b05df48d76ce7dd47cab2453a8c23ef016e1f558f4f36c35"
+          }
+        },
+        "Du.Abp.ZeroCore/10.5.4": {
+          "archiveSha256": "dbbd5a7f8702d100cb4bef572c8a861b6b93ad00c17eaa5e02554e1bfb331b67",
+          "compile": [
+            "lib/net9.0/Abp.ZeroCore.dll"
+          ],
+          "dependencies": {
+            "Du.Abp.Zero.Common": "[10.5.4]"
+          },
+          "introducedBy": [
+            "Du.Abp.ZeroCore.EntityFrameworkCore/10.5.4"
+          ],
+          "runtime": {
+            "lib/net9.0/Abp.ZeroCore.dll": "3d566e1141c213caf43e5e059fcb82c3c2edc33eefb876102a4e9e17b6271cc2"
+          }
+        },
+        "Du.Abp/10.5.4": {
+          "archiveSha256": "e6792caa12a283b3e9d6bc595e852b4b6ebe65f2dd4e83b8bec696e3746bff19",
+          "compile": [
+            "lib/net9.0/Abp.dll"
+          ],
+          "dependencies": {
+            "Castle.Core": "5.2.1",
+            "Castle.Core.AsyncInterceptor": "2.1.0",
+            "Castle.LoggingFacility": "6.0.0",
+            "JetBrains.Annotations": "2026.2.0",
+            "Microsoft.Extensions.Caching.Memory": "9.0.18",
+            "Microsoft.Extensions.Options": "9.0.18",
+            "Newtonsoft.Json": "13.0.4",
+            "Nito.AsyncEx.Context": "5.1.2",
+            "Nito.AsyncEx.Coordination": "5.1.2",
+            "System.Configuration.ConfigurationManager": "9.0.18",
+            "System.Linq.Dynamic.Core": "1.7.3",
+            "System.Runtime.Serialization.Formatters": "9.0.18",
+            "System.Xml.XPath.XmlDocument": "4.7.0",
+            "TimeZoneConverter": "7.2.0"
+          },
+          "introducedBy": [
+            "Du.Abp.AutoMapper/10.5.4",
+            "Du.Abp.Castle.Log4Net/10.5.4",
+            "Du.Abp.EntityFramework.Common/10.5.1",
+            "Du.Abp.Zero.Common/10.5.4"
+          ],
+          "runtime": {
+            "lib/net9.0/Abp.dll": "d99357f34bbe87a004de7614b52a50ee6cc6975509fede6c8db4e4e2c555e32f"
+          }
+        },
+        "Du.AutoMapper.Collection/11.0.1": {
+          "archiveSha256": "1a18668579da5051d6df46d7c7b00afd3186ab50a41df3bd5a91a64db2532004",
+          "compile": [
+            "lib/net8.0/AutoMapper.Collection.dll"
+          ],
+          "dependencies": {
+            "Du.AutoMapper": "[14.0.1]"
+          },
+          "introducedBy": [
+            "Du.Abp.AutoMapper/10.5.4"
+          ],
+          "runtime": {
+            "lib/net8.0/AutoMapper.Collection.dll": "0d942343005bb358f381fb9d09543a04d66affd7a90029cb4a8ef33ad457ca2e"
+          }
+        },
+        "Du.AutoMapper/14.0.1": {
+          "archiveSha256": "e93025f85ccbf1c68738fd2a14a741ec62b482ea8f9a825b019b7b13d1345bd4",
+          "compile": [
+            "lib/net8.0/AutoMapper.dll"
+          ],
+          "dependencies": {
+            "Microsoft.Extensions.Options": "8.0.0"
+          },
+          "introducedBy": [
+            "Du.Abp.AutoMapper/10.5.4",
+            "Du.AutoMapper.Collection/11.0.1"
+          ],
+          "runtime": {
+            "lib/net8.0/AutoMapper.dll": "1d752c32c70cff281afc3bee951abdf763b0910ba74be6a4772854149fe75bd0"
+          }
+        },
+        "Microsoft.Data.SqlClient/5.1.6": {
+          "archiveSha256": "58a8866e7c5bfc1d60f723cea58151b08a822e7e5e3b3558d3e2f5e5b84e1876",
+          "compile": [
+            "ref/net6.0/Microsoft.Data.SqlClient.dll"
+          ],
+          "dependencies": {
+            "Azure.Identity": "1.11.4",
+            "Microsoft.Data.SqlClient.SNI.runtime": "5.1.1",
+            "Microsoft.Identity.Client": "4.61.3",
+            "Microsoft.IdentityModel.JsonWebTokens": "6.35.0",
+            "Microsoft.IdentityModel.Protocols.OpenIdConnect": "6.35.0",
+            "Microsoft.SqlServer.Server": "1.0.0",
+            "System.Configuration.ConfigurationManager": "6.0.1",
+            "System.Diagnostics.DiagnosticSource": "6.0.1",
+            "System.Runtime.Caching": "6.0.0",
+            "System.Security.Cryptography.Cng": "5.0.0",
+            "System.Security.Principal.Windows": "5.0.0",
+            "System.Text.Encoding.CodePages": "6.0.0",
+            "System.Text.Encodings.Web": "6.0.0"
+          },
+          "introducedBy": [
+            "Microsoft.EntityFrameworkCore.SqlServer/9.0.18"
+          ],
+          "runtime": {
+            "lib/net6.0/Microsoft.Data.SqlClient.dll": "61c03f4831f69aa72e51493fab6056d4448f1abf189cecf426026170464ec74e"
+          }
+        },
+        "Microsoft.EntityFrameworkCore.Relational/9.0.18": {
+          "archiveSha256": "70b9b526be5e5c1b7ae0ef74fae3e2e32fc85ae3744e6da3a85eec79ff51b45a",
+          "compile": [
+            "lib/net8.0/Microsoft.EntityFrameworkCore.Relational.dll"
+          ],
+          "dependencies": {
+            "Microsoft.EntityFrameworkCore": "9.0.18",
+            "Microsoft.Extensions.Caching.Memory": "9.0.18",
+            "Microsoft.Extensions.Configuration.Abstractions": "9.0.18",
+            "Microsoft.Extensions.Logging": "9.0.18"
+          },
+          "introducedBy": [
+            "Du.Abp.EntityFrameworkCore/10.5.1",
+            "Microsoft.EntityFrameworkCore.SqlServer/9.0.18"
+          ],
+          "runtime": {
+            "lib/net8.0/Microsoft.EntityFrameworkCore.Relational.dll": "41c74493682ad7e761b90e38f59205d169f1cb157fe5bde79867b9d76e516a9b"
+          }
+        },
+        "Microsoft.EntityFrameworkCore.SqlServer/9.0.18": {
+          "archiveSha256": "aa55a115588d69339eca73b1f7fff2eeeccfae8d102a15a962467a2fb0dd6e25",
+          "compile": [
+            "lib/net8.0/Microsoft.EntityFrameworkCore.SqlServer.dll"
+          ],
+          "dependencies": {
+            "Microsoft.Data.SqlClient": "5.1.6",
+            "Microsoft.EntityFrameworkCore.Relational": "9.0.18",
+            "Microsoft.Extensions.Caching.Memory": "9.0.18",
+            "Microsoft.Extensions.Configuration.Abstractions": "9.0.18",
+            "Microsoft.Extensions.Logging": "9.0.18",
+            "System.Formats.Asn1": "9.0.18",
+            "System.Text.Json": "9.0.18"
+          },
+          "introducedBy": [
+            "SimpleTaskSystem.EntityFrameworkCore/1.0.0"
+          ],
+          "runtime": {
+            "lib/net8.0/Microsoft.EntityFrameworkCore.SqlServer.dll": "a2af4aa4e05ef014fa1f2540417a83797c7dd221f031e2dfcd9f7ccc74874485"
+          }
+        },
+        "Microsoft.EntityFrameworkCore/9.0.18": {
+          "archiveSha256": "089ad3764bf68429a5be21a86c9bc7726eb2c81cf1f59e9371a4801425b4c8d8",
+          "compile": [
+            "lib/net8.0/Microsoft.EntityFrameworkCore.dll"
+          ],
+          "dependencies": {
+            "Microsoft.EntityFrameworkCore.Abstractions": "9.0.18",
+            "Microsoft.EntityFrameworkCore.Analyzers": "9.0.18",
+            "Microsoft.Extensions.Caching.Memory": "9.0.18",
+            "Microsoft.Extensions.Logging": "9.0.18"
+          },
+          "introducedBy": [
+            "Du.Abp.EntityFrameworkCore/10.5.1",
+            "Microsoft.EntityFrameworkCore.Relational/9.0.18"
+          ],
+          "runtime": {
+            "lib/net8.0/Microsoft.EntityFrameworkCore.dll": "2ce8a4b983938823023125560818452904bae135017fd360f949b256cff9e7d0"
+          }
+        }
+      }
+    },
+    "net9.0-Web.Host": {
+      "assetsSha256": "e3818cafb6232d3130eca9def5f92016c02044470fbe0eb410f7320fc65a49de",
+      "commandExits": {
+        "build": 0,
+        "publish": 0,
+        "restore": 0
+      },
+      "depsSha256": "5c20dcb3fb7165e8700bd128ebcd49b3021df4facdde41e1accd5dfcc2576b8e",
+      "dllSha256": "d47e479b69620f27c344544578a48d19ead929d1c77b6088118d4cbaeb2accca",
+      "maintenancePackages": 13,
+      "packages": 116,
+      "publishManifestSha256": "86537a29a5eac470d77efc0856855489c154415de858d0666f97a0e4275a2848",
+      "publishedProviderFiles": {
+        "Microsoft.Data.SqlClient.dll": "61c03f4831f69aa72e51493fab6056d4448f1abf189cecf426026170464ec74e",
+        "Microsoft.EntityFrameworkCore.SqlServer.dll": "a2af4aa4e05ef014fa1f2540417a83797c7dd221f031e2dfcd9f7ccc74874485",
+        "Microsoft.EntityFrameworkCore.dll": "2ce8a4b983938823023125560818452904bae135017fd360f949b256cff9e7d0",
+        "refs/Microsoft.Data.SqlClient.dll": "03c629c09c08c7c8f3ce2b5ec460ce715e0c214af88be1cb77007a04e00c0b02",
+        "runtimes/unix/lib/net6.0/Microsoft.Data.SqlClient.dll": "22721854b6b91e848b994de842cfeecb3017827ec7c0867dd0633f7ec515a8c8",
+        "runtimes/win/lib/net6.0/Microsoft.Data.SqlClient.dll": "ab7d52d448349fcf579733cd93e2502650063f5acda204ebe24b422056841b08"
+      },
+      "resolvedPackages": {
+        "Azure.Core/1.38.0": {
+          "Microsoft.Bcl.AsyncInterfaces": "1.1.1",
+          "System.ClientModel": "1.0.0",
+          "System.Diagnostics.DiagnosticSource": "6.0.1",
+          "System.Memory.Data": "1.0.2",
+          "System.Numerics.Vectors": "4.5.0",
+          "System.Text.Encodings.Web": "4.7.2",
+          "System.Text.Json": "4.7.2",
+          "System.Threading.Tasks.Extensions": "4.5.4"
+        },
+        "Azure.Identity/1.11.4": {
+          "Azure.Core": "1.38.0",
+          "Microsoft.Identity.Client": "4.61.3",
+          "Microsoft.Identity.Client.Extensions.Msal": "4.61.3",
+          "System.Memory": "4.5.4",
+          "System.Security.Cryptography.ProtectedData": "4.7.0",
+          "System.Text.Json": "4.7.2",
+          "System.Threading.Tasks.Extensions": "4.5.4"
+        },
+        "Castle.Core.AsyncInterceptor/2.1.0": {
+          "Castle.Core": "4.4.0"
+        },
+        "Castle.Core/5.2.1": {
+          "System.Diagnostics.EventLog": "6.0.0"
+        },
+        "Castle.LoggingFacility.MsLogging/3.1.0": {
+          "Castle.Core": "4.2.1",
+          "Castle.LoggingFacility": "4.1.0",
+          "Microsoft.Extensions.Logging": "2.0.0"
+        },
+        "Castle.LoggingFacility/6.0.0": {
+          "Castle.Windsor": "[6.0.0]"
+        },
+        "Castle.Windsor.MsDependencyInjection/4.1.0": {
+          "Castle.Core": "5.1.1",
+          "Castle.Windsor": "6.0.0",
+          "Microsoft.Extensions.DependencyInjection": "7.0.0",
+          "Microsoft.Extensions.Options": "7.0.0"
+        },
+        "Castle.Windsor/6.0.0": {
+          "Castle.Core": "[5.1.0, 6.0.0)",
+          "Microsoft.Extensions.DependencyModel": "6.0.0"
+        },
+        "Du.Abp.AspNetCore.SignalR/10.5.4": {
+          "Du.Abp": "[10.5.4]"
+        },
+        "Du.Abp.AspNetCore/10.5.4": {
+          "Castle.LoggingFacility.MsLogging": "3.1.0",
+          "Castle.Windsor.MsDependencyInjection": "4.1.0",
+          "Du.Abp": "[10.5.4]",
+          "Du.Abp.Web.Common": "10.5.1",
+          "Microsoft.AspNetCore.Mvc.NewtonsoftJson": "9.0.18",
+          "Microsoft.AspNetCore.Mvc.Razor.RuntimeCompilation": "9.0.18"
+        },
+        "Du.Abp.AutoMapper/10.5.4": {
+          "Du.Abp": "[10.5.4]",
+          "Du.AutoMapper": "[14.0.1]",
+          "Du.AutoMapper.Collection": "[11.0.1]"
+        },
+        "Du.Abp.Castle.Log4Net/10.5.4": {
+          "Du.Abp": "[10.5.4]",
+          "log4net": "3.3.2"
+        },
+        "Du.Abp.EntityFramework.Common/10.5.1": {
+          "Du.Abp": "10.5.1"
+        },
+        "Du.Abp.EntityFrameworkCore/10.5.1": {
+          "Du.Abp.EntityFramework.Common": "10.5.1",
+          "Microsoft.EntityFrameworkCore": "9.0.18",
+          "Microsoft.EntityFrameworkCore.Relational": "9.0.18"
+        },
+        "Du.Abp.Web.Common/10.5.1": {
+          "Du.Abp": "10.5.1",
+          "NUglify": "1.22.0"
+        },
+        "Du.Abp.Zero.Common/10.5.4": {
+          "Du.Abp": "[10.5.4]"
+        },
+        "Du.Abp.ZeroCore.EntityFrameworkCore/10.5.4": {
+          "Du.Abp.EntityFrameworkCore": "[10.5.1]",
+          "Du.Abp.ZeroCore": "[10.5.4]"
+        },
+        "Du.Abp.ZeroCore/10.5.4": {
+          "Du.Abp.Zero.Common": "[10.5.4]"
+        },
+        "Du.Abp/10.5.4": {
+          "Castle.Core": "5.2.1",
+          "Castle.Core.AsyncInterceptor": "2.1.0",
+          "Castle.LoggingFacility": "6.0.0",
+          "JetBrains.Annotations": "2026.2.0",
+          "Microsoft.Extensions.Caching.Memory": "9.0.18",
+          "Microsoft.Extensions.Options": "9.0.18",
+          "Newtonsoft.Json": "13.0.4",
+          "Nito.AsyncEx.Context": "5.1.2",
+          "Nito.AsyncEx.Coordination": "5.1.2",
+          "System.Configuration.ConfigurationManager": "9.0.18",
+          "System.Linq.Dynamic.Core": "1.7.3",
+          "System.Runtime.Serialization.Formatters": "9.0.18",
+          "System.Xml.XPath.XmlDocument": "4.7.0",
+          "TimeZoneConverter": "7.2.0"
+        },
+        "Du.AutoMapper.Collection/11.0.1": {
+          "Du.AutoMapper": "[14.0.1]"
+        },
+        "Du.AutoMapper/14.0.1": {
+          "Microsoft.Extensions.Options": "8.0.0"
+        },
+        "Humanizer.Core/2.14.1": {},
+        "JetBrains.Annotations/2026.2.0": {},
+        "Microsoft.AspNetCore.Authentication.JwtBearer/9.0.10": {
+          "Microsoft.IdentityModel.Protocols.OpenIdConnect": "8.0.1"
+        },
+        "Microsoft.AspNetCore.JsonPatch/9.0.18": {
+          "Microsoft.CSharp": "4.7.0",
+          "Newtonsoft.Json": "13.0.3"
+        },
+        "Microsoft.AspNetCore.Mvc.NewtonsoftJson/9.0.18": {
+          "Microsoft.AspNetCore.JsonPatch": "9.0.18",
+          "Newtonsoft.Json": "13.0.3",
+          "Newtonsoft.Json.Bson": "1.0.2"
+        },
+        "Microsoft.AspNetCore.Mvc.Razor.Extensions/6.0.0": {
+          "Microsoft.AspNetCore.Razor.Language": "6.0.0",
+          "Microsoft.CodeAnalysis.Razor": "6.0.0"
+        },
+        "Microsoft.AspNetCore.Mvc.Razor.RuntimeCompilation/9.0.18": {
+          "Microsoft.AspNetCore.Mvc.Razor.Extensions": "6.0.0",
+          "Microsoft.CodeAnalysis.Razor": "6.0.0",
+          "Microsoft.Extensions.DependencyModel": "9.0.18"
+        },
+        "Microsoft.AspNetCore.Razor.Language/6.0.0": {},
+        "Microsoft.Bcl.AsyncInterfaces/7.0.0": {},
+        "Microsoft.Build.Framework/17.8.43": {},
+        "Microsoft.Build.Locator/1.7.8": {},
+        "Microsoft.CSharp/4.7.0": {},
+        "Microsoft.CodeAnalysis.Analyzers/3.3.4": {},
+        "Microsoft.CodeAnalysis.CSharp.Workspaces/4.8.0": {
+          "Humanizer.Core": "2.14.1",
+          "Microsoft.CodeAnalysis.CSharp": "[4.8.0]",
+          "Microsoft.CodeAnalysis.Common": "[4.8.0]",
+          "Microsoft.CodeAnalysis.Workspaces.Common": "[4.8.0]"
+        },
+        "Microsoft.CodeAnalysis.CSharp/4.8.0": {
+          "Microsoft.CodeAnalysis.Common": "[4.8.0]"
+        },
+        "Microsoft.CodeAnalysis.Common/4.8.0": {
+          "Microsoft.CodeAnalysis.Analyzers": "3.3.4",
+          "System.Collections.Immutable": "7.0.0",
+          "System.Reflection.Metadata": "7.0.0",
+          "System.Runtime.CompilerServices.Unsafe": "6.0.0"
+        },
+        "Microsoft.CodeAnalysis.Razor/6.0.0": {
+          "Microsoft.AspNetCore.Razor.Language": "6.0.0",
+          "Microsoft.CodeAnalysis.CSharp": "4.0.0",
+          "Microsoft.CodeAnalysis.Common": "4.0.0"
+        },
+        "Microsoft.CodeAnalysis.Workspaces.Common/4.8.0": {
+          "Humanizer.Core": "2.14.1",
+          "Microsoft.Bcl.AsyncInterfaces": "7.0.0",
+          "Microsoft.CodeAnalysis.Common": "[4.8.0]",
+          "System.Composition": "7.0.0",
+          "System.IO.Pipelines": "7.0.0",
+          "System.Threading.Channels": "7.0.0"
+        },
+        "Microsoft.CodeAnalysis.Workspaces.MSBuild/4.8.0": {
+          "Microsoft.Build.Framework": "16.10.0",
+          "Microsoft.CodeAnalysis.Common": "[4.8.0]",
+          "Microsoft.CodeAnalysis.Workspaces.Common": "[4.8.0]",
+          "System.Text.Json": "7.0.3"
+        },
+        "Microsoft.Data.SqlClient.SNI.runtime/5.1.1": {},
+        "Microsoft.Data.SqlClient/5.1.6": {
+          "Azure.Identity": "1.11.4",
+          "Microsoft.Data.SqlClient.SNI.runtime": "5.1.1",
+          "Microsoft.Identity.Client": "4.61.3",
+          "Microsoft.IdentityModel.JsonWebTokens": "6.35.0",
+          "Microsoft.IdentityModel.Protocols.OpenIdConnect": "6.35.0",
+          "Microsoft.SqlServer.Server": "1.0.0",
+          "System.Configuration.ConfigurationManager": "6.0.1",
+          "System.Diagnostics.DiagnosticSource": "6.0.1",
+          "System.Runtime.Caching": "6.0.0",
+          "System.Security.Cryptography.Cng": "5.0.0",
+          "System.Security.Principal.Windows": "5.0.0",
+          "System.Text.Encoding.CodePages": "6.0.0",
+          "System.Text.Encodings.Web": "6.0.0"
+        },
+        "Microsoft.EntityFrameworkCore.Abstractions/9.0.18": {},
+        "Microsoft.EntityFrameworkCore.Analyzers/9.0.18": {},
+        "Microsoft.EntityFrameworkCore.Design/9.0.18": {
+          "Humanizer.Core": "2.14.1",
+          "Microsoft.Build.Framework": "17.8.43",
+          "Microsoft.Build.Locator": "1.7.8",
+          "Microsoft.CodeAnalysis.CSharp": "4.8.0",
+          "Microsoft.CodeAnalysis.CSharp.Workspaces": "4.8.0",
+          "Microsoft.CodeAnalysis.Workspaces.MSBuild": "4.8.0",
+          "Microsoft.EntityFrameworkCore.Relational": "9.0.18",
+          "Microsoft.Extensions.Caching.Memory": "9.0.18",
+          "Microsoft.Extensions.Configuration.Abstractions": "9.0.18",
+          "Microsoft.Extensions.DependencyModel": "9.0.18",
+          "Microsoft.Extensions.Logging": "9.0.18",
+          "Mono.TextTemplating": "3.0.0",
+          "System.Text.Json": "9.0.18"
+        },
+        "Microsoft.EntityFrameworkCore.Relational/9.0.18": {
+          "Microsoft.EntityFrameworkCore": "9.0.18",
+          "Microsoft.Extensions.Caching.Memory": "9.0.18",
+          "Microsoft.Extensions.Configuration.Abstractions": "9.0.18",
+          "Microsoft.Extensions.Logging": "9.0.18"
+        },
+        "Microsoft.EntityFrameworkCore.SqlServer/9.0.18": {
+          "Microsoft.Data.SqlClient": "5.1.6",
+          "Microsoft.EntityFrameworkCore.Relational": "9.0.18",
+          "Microsoft.Extensions.Caching.Memory": "9.0.18",
+          "Microsoft.Extensions.Configuration.Abstractions": "9.0.18",
+          "Microsoft.Extensions.Logging": "9.0.18",
+          "System.Formats.Asn1": "9.0.18",
+          "System.Text.Json": "9.0.18"
+        },
+        "Microsoft.EntityFrameworkCore/9.0.18": {
+          "Microsoft.EntityFrameworkCore.Abstractions": "9.0.18",
+          "Microsoft.EntityFrameworkCore.Analyzers": "9.0.18",
+          "Microsoft.Extensions.Caching.Memory": "9.0.18",
+          "Microsoft.Extensions.Logging": "9.0.18"
+        },
+        "Microsoft.Extensions.ApiDescription.Server/6.0.5": {},
+        "Microsoft.Extensions.Caching.Abstractions/9.0.18": {
+          "Microsoft.Extensions.Primitives": "9.0.18"
+        },
+        "Microsoft.Extensions.Caching.Memory/9.0.18": {
+          "Microsoft.Extensions.Caching.Abstractions": "9.0.18",
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "9.0.18",
+          "Microsoft.Extensions.Logging.Abstractions": "9.0.18",
+          "Microsoft.Extensions.Options": "9.0.18",
+          "Microsoft.Extensions.Primitives": "9.0.18"
+        },
+        "Microsoft.Extensions.Configuration.Abstractions/9.0.18": {
+          "Microsoft.Extensions.Primitives": "9.0.18"
+        },
+        "Microsoft.Extensions.DependencyInjection.Abstractions/9.0.18": {},
+        "Microsoft.Extensions.DependencyInjection/9.0.18": {
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "9.0.18"
+        },
+        "Microsoft.Extensions.DependencyModel/9.0.18": {},
+        "Microsoft.Extensions.Logging.Abstractions/9.0.18": {
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "9.0.18"
+        },
+        "Microsoft.Extensions.Logging/9.0.18": {
+          "Microsoft.Extensions.DependencyInjection": "9.0.18",
+          "Microsoft.Extensions.Logging.Abstractions": "9.0.18",
+          "Microsoft.Extensions.Options": "9.0.18"
+        },
+        "Microsoft.Extensions.Options/9.0.18": {
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "9.0.18",
+          "Microsoft.Extensions.Primitives": "9.0.18"
+        },
+        "Microsoft.Extensions.Primitives/9.0.18": {},
+        "Microsoft.Identity.Client.Extensions.Msal/4.61.3": {
+          "Microsoft.Identity.Client": "4.61.3",
+          "System.Security.Cryptography.ProtectedData": "4.5.0"
+        },
+        "Microsoft.Identity.Client/4.61.3": {
+          "Microsoft.IdentityModel.Abstractions": "6.35.0",
+          "System.Diagnostics.DiagnosticSource": "6.0.1"
+        },
+        "Microsoft.IdentityModel.Abstractions/8.0.1": {},
+        "Microsoft.IdentityModel.JsonWebTokens/8.0.1": {
+          "Microsoft.IdentityModel.Tokens": "8.0.1"
+        },
+        "Microsoft.IdentityModel.Logging/8.0.1": {
+          "Microsoft.IdentityModel.Abstractions": "8.0.1"
+        },
+        "Microsoft.IdentityModel.Protocols.OpenIdConnect/8.0.1": {
+          "Microsoft.IdentityModel.Protocols": "8.0.1",
+          "System.IdentityModel.Tokens.Jwt": "8.0.1"
+        },
+        "Microsoft.IdentityModel.Protocols/8.0.1": {
+          "Microsoft.IdentityModel.Tokens": "8.0.1"
+        },
+        "Microsoft.IdentityModel.Tokens/8.0.1": {
+          "Microsoft.IdentityModel.Logging": "8.0.1"
+        },
+        "Microsoft.OpenApi/1.2.3": {},
+        "Microsoft.SqlServer.Server/1.0.0": {},
+        "Mono.TextTemplating/3.0.0": {
+          "System.CodeDom": "6.0.0"
+        },
+        "NUglify/1.22.0": {},
+        "Newtonsoft.Json.Bson/1.0.2": {
+          "Newtonsoft.Json": "12.0.1"
+        },
+        "Newtonsoft.Json/13.0.4": {},
+        "Nito.AsyncEx.Context/5.1.2": {
+          "Nito.AsyncEx.Tasks": "5.1.2"
+        },
+        "Nito.AsyncEx.Coordination/5.1.2": {
+          "Nito.AsyncEx.Tasks": "5.1.2",
+          "Nito.Collections.Deque": "1.1.1"
+        },
+        "Nito.AsyncEx.Tasks/5.1.2": {
+          "Nito.Disposables": "2.2.1"
+        },
+        "Nito.Collections.Deque/1.1.1": {},
+        "Nito.Disposables/2.2.1": {
+          "System.Collections.Immutable": "1.7.1"
+        },
+        "Swashbuckle.AspNetCore.Swagger/6.5.0": {
+          "Microsoft.OpenApi": "1.2.3"
+        },
+        "Swashbuckle.AspNetCore.SwaggerGen/6.5.0": {
+          "Swashbuckle.AspNetCore.Swagger": "6.5.0"
+        },
+        "Swashbuckle.AspNetCore.SwaggerUI/6.5.0": {},
+        "Swashbuckle.AspNetCore/6.5.0": {
+          "Microsoft.Extensions.ApiDescription.Server": "6.0.5",
+          "Swashbuckle.AspNetCore.Swagger": "6.5.0",
+          "Swashbuckle.AspNetCore.SwaggerGen": "6.5.0",
+          "Swashbuckle.AspNetCore.SwaggerUI": "6.5.0"
+        },
+        "System.ClientModel/1.0.0": {
+          "System.Memory.Data": "1.0.2",
+          "System.Text.Json": "4.7.2"
+        },
+        "System.CodeDom/6.0.0": {},
+        "System.Collections.Immutable/7.0.0": {},
+        "System.Composition.AttributedModel/7.0.0": {},
+        "System.Composition.Convention/7.0.0": {
+          "System.Composition.AttributedModel": "7.0.0"
+        },
+        "System.Composition.Hosting/7.0.0": {
+          "System.Composition.Runtime": "7.0.0"
+        },
+        "System.Composition.Runtime/7.0.0": {},
+        "System.Composition.TypedParts/7.0.0": {
+          "System.Composition.AttributedModel": "7.0.0",
+          "System.Composition.Hosting": "7.0.0",
+          "System.Composition.Runtime": "7.0.0"
+        },
+        "System.Composition/7.0.0": {
+          "System.Composition.AttributedModel": "7.0.0",
+          "System.Composition.Convention": "7.0.0",
+          "System.Composition.Hosting": "7.0.0",
+          "System.Composition.Runtime": "7.0.0",
+          "System.Composition.TypedParts": "7.0.0"
+        },
+        "System.Configuration.ConfigurationManager/9.0.18": {
+          "System.Diagnostics.EventLog": "9.0.18",
+          "System.Security.Cryptography.ProtectedData": "9.0.18"
+        },
+        "System.Diagnostics.DiagnosticSource/6.0.1": {
+          "System.Runtime.CompilerServices.Unsafe": "6.0.0"
+        },
+        "System.Diagnostics.EventLog/9.0.18": {},
+        "System.Formats.Asn1/9.0.18": {},
+        "System.IO.Pipelines/7.0.0": {},
+        "System.IdentityModel.Tokens.Jwt/8.0.1": {
+          "Microsoft.IdentityModel.JsonWebTokens": "8.0.1",
+          "Microsoft.IdentityModel.Tokens": "8.0.1"
+        },
+        "System.Linq.Dynamic.Core/1.7.3": {},
+        "System.Memory.Data/1.0.2": {
+          "System.Text.Encodings.Web": "4.7.2",
+          "System.Text.Json": "4.6.0"
+        },
+        "System.Memory/4.5.4": {},
+        "System.Numerics.Vectors/4.5.0": {},
+        "System.Reflection.Metadata/7.0.0": {
+          "System.Collections.Immutable": "7.0.0"
+        },
+        "System.Runtime.Caching/6.0.0": {
+          "System.Configuration.ConfigurationManager": "6.0.0"
+        },
+        "System.Runtime.CompilerServices.Unsafe/6.0.0": {},
+        "System.Runtime.Serialization.Formatters/9.0.18": {},
+        "System.Security.Cryptography.Cng/5.0.0": {
+          "System.Formats.Asn1": "5.0.0"
+        },
+        "System.Security.Cryptography.ProtectedData/9.0.18": {},
+        "System.Security.Principal.Windows/5.0.0": {},
+        "System.Text.Encoding.CodePages/6.0.0": {
+          "System.Runtime.CompilerServices.Unsafe": "6.0.0"
+        },
+        "System.Text.Encodings.Web/6.0.0": {
+          "System.Runtime.CompilerServices.Unsafe": "6.0.0"
+        },
+        "System.Text.Json/9.0.18": {},
+        "System.Threading.Channels/7.0.0": {},
+        "System.Threading.Tasks.Extensions/4.5.4": {},
+        "System.Xml.XPath.XmlDocument/4.7.0": {},
+        "TimeZoneConverter/7.2.0": {},
+        "log4net/3.3.2": {
+          "System.Configuration.ConfigurationManager": "4.5.0"
+        }
+      },
+      "runtimeConfigSha256": "8f05a7683ba3ab137cea80e6bb123b02d14f0def24bd862fde95609f7cbb67c0",
+      "runtimeFrameworks": [
+        {
+          "name": "Microsoft.NETCore.App",
+          "version": "9.0.0"
+        },
+        {
+          "name": "Microsoft.AspNetCore.App",
+          "version": "9.0.0"
+        }
+      ],
+      "selected": {
+        "Du.Abp.AspNetCore.SignalR/10.5.4": {
+          "archiveSha256": "f5a24e164074352cc3ea2694a3e5f9454f2cfad621d7a35f7697332a5e908856",
+          "compile": [
+            "lib/net9.0/Abp.AspNetCore.SignalR.dll"
+          ],
+          "dependencies": {
+            "Du.Abp": "[10.5.4]"
+          },
+          "introducedBy": [
+            "SimpleTaskSystem.Web.Core/1.0.0"
+          ],
+          "runtime": {
+            "lib/net9.0/Abp.AspNetCore.SignalR.dll": "150176e872fe421dd97c053fa4c397c34309e6610be8e8d376e756fdf52af5f8"
+          }
+        },
+        "Du.Abp.AspNetCore/10.5.4": {
+          "archiveSha256": "730d5c527af77726501bbe80fd0dbfa5c896253695b6e3c26103c485e6bd540e",
+          "compile": [
+            "lib/net9.0/Abp.AspNetCore.dll"
+          ],
+          "dependencies": {
+            "Castle.LoggingFacility.MsLogging": "3.1.0",
+            "Castle.Windsor.MsDependencyInjection": "4.1.0",
+            "Du.Abp": "[10.5.4]",
+            "Du.Abp.Web.Common": "10.5.1",
+            "Microsoft.AspNetCore.Mvc.NewtonsoftJson": "9.0.18",
+            "Microsoft.AspNetCore.Mvc.Razor.RuntimeCompilation": "9.0.18"
+          },
+          "introducedBy": [
+            "SimpleTaskSystem.Web.Core/1.0.0"
+          ],
+          "runtime": {
+            "lib/net9.0/Abp.AspNetCore.dll": "3cc13fcadb9f3559944838d0e4bbdb3bf0715ca973e1ab9801d52d61d6e1b0dc"
+          }
+        },
+        "Du.Abp.AutoMapper/10.5.4": {
+          "archiveSha256": "d237423ed70cf28feeecba68a48b4130f7dbe16b61ee9fe00ac8c59d4746e661",
+          "compile": [
+            "lib/net9.0/Abp.AutoMapper.dll"
+          ],
+          "dependencies": {
+            "Du.Abp": "[10.5.4]",
+            "Du.AutoMapper": "[14.0.1]",
+            "Du.AutoMapper.Collection": "[11.0.1]"
+          },
+          "introducedBy": [
+            "SimpleTaskSystem.Core/1.0.0"
+          ],
+          "runtime": {
+            "lib/net9.0/Abp.AutoMapper.dll": "82bb376e405ba42dbbe2bd7caab4590691a0374bb4e0772797cbf3e24cb95137"
+          }
+        },
+        "Du.Abp.Castle.Log4Net/10.5.4": {
+          "archiveSha256": "c8292e26443682c0a7c59ac72bb3df05c9834b863b48f980b2114306ed99158f",
+          "compile": [
+            "lib/net9.0/Abp.Castle.Log4Net.dll"
+          ],
+          "dependencies": {
+            "Du.Abp": "[10.5.4]",
+            "log4net": "3.3.2"
+          },
+          "introducedBy": [],
+          "runtime": {
+            "lib/net9.0/Abp.Castle.Log4Net.dll": "e45715f76b0bf1f16c52974c0ad1b99a9335dc030285527f1f8db4c7b9bb9f3b"
+          }
+        },
+        "Du.Abp.EntityFramework.Common/10.5.1": {
+          "archiveSha256": "14c3269f6151cc795290beb8d94b0e781d47c9621f5850049ca5f78b6db748c6",
+          "compile": [
+            "lib/net9.0/Abp.EntityFramework.Common.dll"
+          ],
+          "dependencies": {
+            "Du.Abp": "10.5.1"
+          },
+          "introducedBy": [
+            "Du.Abp.EntityFrameworkCore/10.5.1"
+          ],
+          "runtime": {
+            "lib/net9.0/Abp.EntityFramework.Common.dll": "d1051357ff09fced83fe01ebe123f9daf55c49a53d84cdfca126998bc763e01f"
+          }
+        },
+        "Du.Abp.EntityFrameworkCore/10.5.1": {
+          "archiveSha256": "4c5d0d45bd2b32d364463942e077013f6cdc54c078d075edfda947fb5ea493d8",
+          "compile": [
+            "lib/net9.0/Abp.EntityFrameworkCore.dll"
+          ],
+          "dependencies": {
+            "Du.Abp.EntityFramework.Common": "10.5.1",
+            "Microsoft.EntityFrameworkCore": "9.0.18",
+            "Microsoft.EntityFrameworkCore.Relational": "9.0.18"
+          },
+          "introducedBy": [
+            "Du.Abp.ZeroCore.EntityFrameworkCore/10.5.4"
+          ],
+          "runtime": {
+            "lib/net9.0/Abp.EntityFrameworkCore.dll": "7c6d1568b19573d9bbcda90f66245cfff0e71795abdecbf3d868a0a48fcc7dcd"
+          }
+        },
+        "Du.Abp.Web.Common/10.5.1": {
+          "archiveSha256": "355b22c605d4cc425a3971286e210885d46a2f581e6f9b64d6cd0e49c915f587",
+          "compile": [
+            "lib/net9.0/Abp.Web.Common.dll"
+          ],
+          "dependencies": {
+            "Du.Abp": "10.5.1",
+            "NUglify": "1.22.0"
+          },
+          "introducedBy": [
+            "Du.Abp.AspNetCore/10.5.4"
+          ],
+          "runtime": {
+            "lib/net9.0/Abp.Web.Common.dll": "c342b0f7241b2de1005c0e4066477335a5646982c5c3a3d04943d831011bf4b0"
+          }
+        },
+        "Du.Abp.Zero.Common/10.5.4": {
+          "archiveSha256": "d5b06bd8ca7c15add4054678db6bc882da02c32f5eafe8161e5d5fccbefb7a69",
+          "compile": [
+            "lib/net9.0/Abp.Zero.Common.dll"
+          ],
+          "dependencies": {
+            "Du.Abp": "[10.5.4]"
+          },
+          "introducedBy": [
+            "Du.Abp.ZeroCore/10.5.4"
+          ],
+          "runtime": {
+            "lib/net9.0/Abp.Zero.Common.dll": "68d0c8fb1a0eed7dbd1a35654725c1c6ee310f4315d7123451ebb76ee416be7d"
+          }
+        },
+        "Du.Abp.ZeroCore.EntityFrameworkCore/10.5.4": {
+          "archiveSha256": "6d058d8c6105f04d5b3f277c21bc093099a96bf7d949d7c691e64751988d3bb6",
+          "compile": [
+            "lib/net9.0/Abp.ZeroCore.EntityFrameworkCore.dll"
+          ],
+          "dependencies": {
+            "Du.Abp.EntityFrameworkCore": "[10.5.1]",
+            "Du.Abp.ZeroCore": "[10.5.4]"
+          },
+          "introducedBy": [
+            "SimpleTaskSystem.Core/1.0.0"
+          ],
+          "runtime": {
+            "lib/net9.0/Abp.ZeroCore.EntityFrameworkCore.dll": "785e5ba89a523783b05df48d76ce7dd47cab2453a8c23ef016e1f558f4f36c35"
+          }
+        },
+        "Du.Abp.ZeroCore/10.5.4": {
+          "archiveSha256": "dbbd5a7f8702d100cb4bef572c8a861b6b93ad00c17eaa5e02554e1bfb331b67",
+          "compile": [
+            "lib/net9.0/Abp.ZeroCore.dll"
+          ],
+          "dependencies": {
+            "Du.Abp.Zero.Common": "[10.5.4]"
+          },
+          "introducedBy": [
+            "Du.Abp.ZeroCore.EntityFrameworkCore/10.5.4",
+            "SimpleTaskSystem.Web.Core/1.0.0"
+          ],
+          "runtime": {
+            "lib/net9.0/Abp.ZeroCore.dll": "3d566e1141c213caf43e5e059fcb82c3c2edc33eefb876102a4e9e17b6271cc2"
+          }
+        },
+        "Du.Abp/10.5.4": {
+          "archiveSha256": "e6792caa12a283b3e9d6bc595e852b4b6ebe65f2dd4e83b8bec696e3746bff19",
+          "compile": [
+            "lib/net9.0/Abp.dll"
+          ],
+          "dependencies": {
+            "Castle.Core": "5.2.1",
+            "Castle.Core.AsyncInterceptor": "2.1.0",
+            "Castle.LoggingFacility": "6.0.0",
+            "JetBrains.Annotations": "2026.2.0",
+            "Microsoft.Extensions.Caching.Memory": "9.0.18",
+            "Microsoft.Extensions.Options": "9.0.18",
+            "Newtonsoft.Json": "13.0.4",
+            "Nito.AsyncEx.Context": "5.1.2",
+            "Nito.AsyncEx.Coordination": "5.1.2",
+            "System.Configuration.ConfigurationManager": "9.0.18",
+            "System.Linq.Dynamic.Core": "1.7.3",
+            "System.Runtime.Serialization.Formatters": "9.0.18",
+            "System.Xml.XPath.XmlDocument": "4.7.0",
+            "TimeZoneConverter": "7.2.0"
+          },
+          "introducedBy": [
+            "Du.Abp.AspNetCore.SignalR/10.5.4",
+            "Du.Abp.AspNetCore/10.5.4",
+            "Du.Abp.AutoMapper/10.5.4",
+            "Du.Abp.Castle.Log4Net/10.5.4",
+            "Du.Abp.EntityFramework.Common/10.5.1",
+            "Du.Abp.Web.Common/10.5.1",
+            "Du.Abp.Zero.Common/10.5.4"
+          ],
+          "runtime": {
+            "lib/net9.0/Abp.dll": "d99357f34bbe87a004de7614b52a50ee6cc6975509fede6c8db4e4e2c555e32f"
+          }
+        },
+        "Du.AutoMapper.Collection/11.0.1": {
+          "archiveSha256": "1a18668579da5051d6df46d7c7b00afd3186ab50a41df3bd5a91a64db2532004",
+          "compile": [
+            "lib/net8.0/AutoMapper.Collection.dll"
+          ],
+          "dependencies": {
+            "Du.AutoMapper": "[14.0.1]"
+          },
+          "introducedBy": [
+            "Du.Abp.AutoMapper/10.5.4"
+          ],
+          "runtime": {
+            "lib/net8.0/AutoMapper.Collection.dll": "0d942343005bb358f381fb9d09543a04d66affd7a90029cb4a8ef33ad457ca2e"
+          }
+        },
+        "Du.AutoMapper/14.0.1": {
+          "archiveSha256": "e93025f85ccbf1c68738fd2a14a741ec62b482ea8f9a825b019b7b13d1345bd4",
+          "compile": [
+            "lib/net8.0/AutoMapper.dll"
+          ],
+          "dependencies": {
+            "Microsoft.Extensions.Options": "8.0.0"
+          },
+          "introducedBy": [
+            "Du.Abp.AutoMapper/10.5.4",
+            "Du.AutoMapper.Collection/11.0.1"
+          ],
+          "runtime": {
+            "lib/net8.0/AutoMapper.dll": "1d752c32c70cff281afc3bee951abdf763b0910ba74be6a4772854149fe75bd0"
+          }
+        },
+        "Microsoft.AspNetCore.Authentication.JwtBearer/9.0.10": {
+          "archiveSha256": "ea5d65745c9a6a3decd3af156bdfdd075aff6f0cf6f32bd716b46aa9e0293b5a",
+          "compile": [
+            "lib/net9.0/Microsoft.AspNetCore.Authentication.JwtBearer.dll"
+          ],
+          "dependencies": {
+            "Microsoft.IdentityModel.Protocols.OpenIdConnect": "8.0.1"
+          },
+          "introducedBy": [
+            "SimpleTaskSystem.Web.Core/1.0.0"
+          ],
+          "runtime": {
+            "lib/net9.0/Microsoft.AspNetCore.Authentication.JwtBearer.dll": "859051138a8fa790c64ebe018d23f6851955826cc259f784d678df87ba783b68"
+          }
+        },
+        "Microsoft.Data.SqlClient/5.1.6": {
+          "archiveSha256": "58a8866e7c5bfc1d60f723cea58151b08a822e7e5e3b3558d3e2f5e5b84e1876",
+          "compile": [
+            "ref/net6.0/Microsoft.Data.SqlClient.dll"
+          ],
+          "dependencies": {
+            "Azure.Identity": "1.11.4",
+            "Microsoft.Data.SqlClient.SNI.runtime": "5.1.1",
+            "Microsoft.Identity.Client": "4.61.3",
+            "Microsoft.IdentityModel.JsonWebTokens": "6.35.0",
+            "Microsoft.IdentityModel.Protocols.OpenIdConnect": "6.35.0",
+            "Microsoft.SqlServer.Server": "1.0.0",
+            "System.Configuration.ConfigurationManager": "6.0.1",
+            "System.Diagnostics.DiagnosticSource": "6.0.1",
+            "System.Runtime.Caching": "6.0.0",
+            "System.Security.Cryptography.Cng": "5.0.0",
+            "System.Security.Principal.Windows": "5.0.0",
+            "System.Text.Encoding.CodePages": "6.0.0",
+            "System.Text.Encodings.Web": "6.0.0"
+          },
+          "introducedBy": [
+            "Microsoft.EntityFrameworkCore.SqlServer/9.0.18"
+          ],
+          "runtime": {
+            "lib/net6.0/Microsoft.Data.SqlClient.dll": "61c03f4831f69aa72e51493fab6056d4448f1abf189cecf426026170464ec74e"
+          }
+        },
+        "Microsoft.EntityFrameworkCore.Relational/9.0.18": {
+          "archiveSha256": "70b9b526be5e5c1b7ae0ef74fae3e2e32fc85ae3744e6da3a85eec79ff51b45a",
+          "compile": [
+            "lib/net8.0/Microsoft.EntityFrameworkCore.Relational.dll"
+          ],
+          "dependencies": {
+            "Microsoft.EntityFrameworkCore": "9.0.18",
+            "Microsoft.Extensions.Caching.Memory": "9.0.18",
+            "Microsoft.Extensions.Configuration.Abstractions": "9.0.18",
+            "Microsoft.Extensions.Logging": "9.0.18"
+          },
+          "introducedBy": [
+            "Du.Abp.EntityFrameworkCore/10.5.1",
+            "Microsoft.EntityFrameworkCore.Design/9.0.18",
+            "Microsoft.EntityFrameworkCore.SqlServer/9.0.18"
+          ],
+          "runtime": {
+            "lib/net8.0/Microsoft.EntityFrameworkCore.Relational.dll": "41c74493682ad7e761b90e38f59205d169f1cb157fe5bde79867b9d76e516a9b"
+          }
+        },
+        "Microsoft.EntityFrameworkCore.SqlServer/9.0.18": {
+          "archiveSha256": "aa55a115588d69339eca73b1f7fff2eeeccfae8d102a15a962467a2fb0dd6e25",
+          "compile": [
+            "lib/net8.0/Microsoft.EntityFrameworkCore.SqlServer.dll"
+          ],
+          "dependencies": {
+            "Microsoft.Data.SqlClient": "5.1.6",
+            "Microsoft.EntityFrameworkCore.Relational": "9.0.18",
+            "Microsoft.Extensions.Caching.Memory": "9.0.18",
+            "Microsoft.Extensions.Configuration.Abstractions": "9.0.18",
+            "Microsoft.Extensions.Logging": "9.0.18",
+            "System.Formats.Asn1": "9.0.18",
+            "System.Text.Json": "9.0.18"
+          },
+          "introducedBy": [
+            "SimpleTaskSystem.EntityFrameworkCore/1.0.0"
+          ],
+          "runtime": {
+            "lib/net8.0/Microsoft.EntityFrameworkCore.SqlServer.dll": "a2af4aa4e05ef014fa1f2540417a83797c7dd221f031e2dfcd9f7ccc74874485"
+          }
+        },
+        "Microsoft.EntityFrameworkCore/9.0.18": {
+          "archiveSha256": "089ad3764bf68429a5be21a86c9bc7726eb2c81cf1f59e9371a4801425b4c8d8",
+          "compile": [
+            "lib/net8.0/Microsoft.EntityFrameworkCore.dll"
+          ],
+          "dependencies": {
+            "Microsoft.EntityFrameworkCore.Abstractions": "9.0.18",
+            "Microsoft.EntityFrameworkCore.Analyzers": "9.0.18",
+            "Microsoft.Extensions.Caching.Memory": "9.0.18",
+            "Microsoft.Extensions.Logging": "9.0.18"
+          },
+          "introducedBy": [
+            "Du.Abp.EntityFrameworkCore/10.5.1",
+            "Microsoft.EntityFrameworkCore.Relational/9.0.18"
+          ],
+          "runtime": {
+            "lib/net8.0/Microsoft.EntityFrameworkCore.dll": "2ce8a4b983938823023125560818452904bae135017fd360f949b256cff9e7d0"
+          }
+        }
+      }
+    }
+  },
+  "client": {
+    "accountId": 2,
+    "bearer": true,
+    "implementationSha256": "4dc1e9a36c81d18394ec609d801776b6533862230f41a1ce083335c3c2a43982",
+    "keyword": "r5site356e565075",
+    "kind": "Python urllib loopback HTTP",
+    "method": "GET",
+    "pagination": {
+      "MaxResultCount": 10,
+      "SkipCount": 0
+    },
+    "path": "/api/services/app/User/GetAll",
+    "permission": "Pages.Users",
+    "requestMarker": "r3RollbackRequest",
+    "tenant": "Default",
+    "tenantId": 1,
+    "version": "3.14.7"
+  },
+  "deployment": "du-r5-samples-356e565075",
+  "evidenceKind": "observed-samples-self-managed-isolated-site",
+  "excluded": [
+    "生产切流",
+    "跨实例 SQL 恢复",
+    "发包",
+    "其他 OS/RID 或业务负载"
+  ],
+  "hostRid": "osx-arm64",
+  "http": [
+    {
+      "bearerSent": false,
+      "label": "seed-host",
+      "method": "POST",
+      "path": "/api/services/app/Account/IsTenantAvailable",
+      "query": "",
+      "result": {
+        "state": 1,
+        "tenantId": 1
+      },
+      "status": 200,
+      "tenantId": null,
+      "utc": "2026-12-07T01:29:50+00:00"
+    },
+    {
+      "bearerSent": false,
+      "label": "seed-host",
+      "method": "POST",
+      "path": "/api/TokenAuth/Authenticate",
+      "query": "",
+      "result": {
+        "userId": 2
+      },
+      "status": 200,
+      "tenantId": 1,
+      "utc": "2026-12-07T01:29:50+00:00"
+    },
+    {
+      "bearerSent": true,
+      "label": "seed-host",
+      "method": "GET",
+      "path": "/api/services/app/Session/GetCurrentLoginInformations",
+      "query": "",
+      "result": {
+        "tenantId": 1,
+        "userId": 2,
+        "userName": "admin"
+      },
+      "status": 200,
+      "tenantId": 1,
+      "utc": "2026-12-07T01:29:51+00:00"
+    },
+    {
+      "bearerSent": true,
+      "label": "seed-host",
+      "method": "GET",
+      "path": "/AbpUserConfiguration/GetAll",
+      "query": "",
+      "result": {
+        "Pages.Users": "true"
+      },
+      "status": 200,
+      "tenantId": 1,
+      "utc": "2026-12-07T01:29:51+00:00"
+    },
+    {
+      "bearerSent": true,
+      "label": "seed-host",
+      "method": "POST",
+      "path": "/api/services/app/User/Create",
+      "query": "",
+      "result": {
+        "id": 3,
+        "userName": "r5site356e565075"
+      },
+      "status": 200,
+      "tenantId": 1,
+      "utc": "2026-12-07T01:29:51+00:00"
+    },
+    {
+      "bearerSent": true,
+      "label": "seed-host",
+      "method": "GET",
+      "path": "/api/services/app/User/GetAll",
+      "query": "Keyword=r5site356e565075&SkipCount=0&MaxResultCount=10&r3RollbackRequest=r5sts-356e565075-seed",
+      "result": {
+        "items": [
+          {
+            "id": 3,
+            "userName": "r5site356e565075"
+          }
+        ],
+        "totalCount": 1
+      },
+      "status": 200,
+      "tenantId": 1,
+      "utc": "2026-12-07T01:29:51+00:00"
+    },
+    {
+      "bearerSent": false,
+      "label": "source-host",
+      "method": "POST",
+      "path": "/api/services/app/Account/IsTenantAvailable",
+      "query": "",
+      "result": {
+        "state": 1,
+        "tenantId": 1
+      },
+      "status": 200,
+      "tenantId": null,
+      "utc": "2026-12-07T01:30:02+00:00"
+    },
+    {
+      "bearerSent": false,
+      "label": "source-host",
+      "method": "POST",
+      "path": "/api/TokenAuth/Authenticate",
+      "query": "",
+      "result": {
+        "userId": 2
+      },
+      "status": 200,
+      "tenantId": 1,
+      "utc": "2026-12-07T01:30:02+00:00"
+    },
+    {
+      "bearerSent": true,
+      "label": "source-host",
+      "method": "GET",
+      "path": "/api/services/app/Session/GetCurrentLoginInformations",
+      "query": "",
+      "result": {
+        "tenantId": 1,
+        "userId": 2,
+        "userName": "admin"
+      },
+      "status": 200,
+      "tenantId": 1,
+      "utc": "2026-12-07T01:30:02+00:00"
+    },
+    {
+      "bearerSent": true,
+      "label": "source-host",
+      "method": "GET",
+      "path": "/AbpUserConfiguration/GetAll",
+      "query": "",
+      "result": {
+        "Pages.Users": "true"
+      },
+      "status": 200,
+      "tenantId": 1,
+      "utc": "2026-12-07T01:30:02+00:00"
+    },
+    {
+      "bearerSent": true,
+      "label": "source-host",
+      "method": "GET",
+      "path": "/api/services/app/User/GetAll",
+      "query": "Keyword=r5site356e565075&SkipCount=0&MaxResultCount=10&r3RollbackRequest=r5sts-356e565075-source",
+      "result": {
+        "items": [
+          {
+            "id": 3,
+            "userName": "r5site356e565075"
+          }
+        ],
+        "totalCount": 1
+      },
+      "status": 200,
+      "tenantId": 1,
+      "utc": "2026-12-07T01:30:03+00:00"
+    },
+    {
+      "bearerSent": false,
+      "label": "target-host",
+      "method": "POST",
+      "path": "/api/services/app/Account/IsTenantAvailable",
+      "query": "",
+      "result": {
+        "state": 1,
+        "tenantId": 1
+      },
+      "status": 200,
+      "tenantId": null,
+      "utc": "2026-12-07T01:38:19+00:00"
+    },
+    {
+      "bearerSent": false,
+      "label": "target-host",
+      "method": "POST",
+      "path": "/api/TokenAuth/Authenticate",
+      "query": "",
+      "result": {
+        "userId": 2
+      },
+      "status": 200,
+      "tenantId": 1,
+      "utc": "2026-12-07T01:38:19+00:00"
+    },
+    {
+      "bearerSent": true,
+      "label": "target-host",
+      "method": "GET",
+      "path": "/api/services/app/Session/GetCurrentLoginInformations",
+      "query": "",
+      "result": {
+        "tenantId": 1,
+        "userId": 2,
+        "userName": "admin"
+      },
+      "status": 200,
+      "tenantId": 1,
+      "utc": "2026-12-07T01:38:19+00:00"
+    },
+    {
+      "bearerSent": true,
+      "label": "target-host",
+      "method": "GET",
+      "path": "/AbpUserConfiguration/GetAll",
+      "query": "",
+      "result": {
+        "Pages.Users": "true"
+      },
+      "status": 200,
+      "tenantId": 1,
+      "utc": "2026-12-07T01:38:19+00:00"
+    },
+    {
+      "bearerSent": true,
+      "label": "target-host",
+      "method": "GET",
+      "path": "/api/services/app/User/GetAll",
+      "query": "Keyword=r5site356e565075&SkipCount=0&MaxResultCount=10&r3RollbackRequest=r5sts-356e565075-target",
+      "result": {
+        "items": [
+          {
+            "id": 3,
+            "userName": "r5site356e565075"
+          }
+        ],
+        "totalCount": 1
+      },
+      "status": 200,
+      "tenantId": 1,
+      "utc": "2026-12-07T01:38:20+00:00"
+    },
+    {
+      "bearerSent": true,
+      "label": "target-host",
+      "method": "POST",
+      "path": "/api/services/app/User/Create",
+      "query": "",
+      "result": {
+        "id": 4,
+        "userName": "r5upgrade356e565075"
+      },
+      "status": 200,
+      "tenantId": 1,
+      "utc": "2026-12-07T01:38:20+00:00"
+    },
+    {
+      "bearerSent": true,
+      "label": "target-host",
+      "method": "GET",
+      "path": "/api/services/app/User/GetAll",
+      "query": "Keyword=r5upgrade356e565075&SkipCount=0&MaxResultCount=10&r3RollbackRequest=r5sts-356e565075-target-new",
+      "result": {
+        "items": [
+          {
+            "id": 4,
+            "userName": "r5upgrade356e565075"
+          }
+        ],
+        "totalCount": 1
+      },
+      "status": 200,
+      "tenantId": 1,
+      "utc": "2026-12-07T01:38:20+00:00"
+    },
+    {
+      "bearerSent": false,
+      "label": "after-restored-host",
+      "method": "POST",
+      "path": "/api/services/app/Account/IsTenantAvailable",
+      "query": "",
+      "result": {
+        "state": 1,
+        "tenantId": 1
+      },
+      "status": 200,
+      "tenantId": null,
+      "utc": "2026-12-07T01:38:49+00:00"
+    },
+    {
+      "bearerSent": false,
+      "label": "after-restored-host",
+      "method": "POST",
+      "path": "/api/TokenAuth/Authenticate",
+      "query": "",
+      "result": {
+        "userId": 2
+      },
+      "status": 200,
+      "tenantId": 1,
+      "utc": "2026-12-07T01:38:50+00:00"
+    },
+    {
+      "bearerSent": true,
+      "label": "after-restored-host",
+      "method": "GET",
+      "path": "/api/services/app/Session/GetCurrentLoginInformations",
+      "query": "",
+      "result": {
+        "tenantId": 1,
+        "userId": 2,
+        "userName": "admin"
+      },
+      "status": 200,
+      "tenantId": 1,
+      "utc": "2026-12-07T01:38:50+00:00"
+    },
+    {
+      "bearerSent": true,
+      "label": "after-restored-host",
+      "method": "GET",
+      "path": "/AbpUserConfiguration/GetAll",
+      "query": "",
+      "result": {
+        "Pages.Users": "true"
+      },
+      "status": 200,
+      "tenantId": 1,
+      "utc": "2026-12-07T01:38:50+00:00"
+    },
+    {
+      "bearerSent": true,
+      "label": "after-restored-host",
+      "method": "GET",
+      "path": "/api/services/app/User/GetAll",
+      "query": "Keyword=r5site356e565075&SkipCount=0&MaxResultCount=10&r3RollbackRequest=r5sts-356e565075-after-restored-host",
+      "result": {
+        "items": [
+          {
+            "id": 3,
+            "userName": "r5site356e565075"
+          }
+        ],
+        "totalCount": 1
+      },
+      "status": 200,
+      "tenantId": 1,
+      "utc": "2026-12-07T01:38:50+00:00"
+    },
+    {
+      "bearerSent": true,
+      "label": "after-restored-host",
+      "method": "GET",
+      "path": "/api/services/app/User/GetAll",
+      "query": "Keyword=r5upgrade356e565075&SkipCount=0&MaxResultCount=10&r3RollbackRequest=r5sts-356e565075-after-restored-host-new",
+      "result": {
+        "items": [
+          {
+            "id": 4,
+            "userName": "r5upgrade356e565075"
+          }
+        ],
+        "totalCount": 1
+      },
+      "status": 200,
+      "tenantId": 1,
+      "utc": "2026-12-07T01:38:50+00:00"
+    },
+    {
+      "bearerSent": false,
+      "label": "before-restored-host",
+      "method": "POST",
+      "path": "/api/services/app/Account/IsTenantAvailable",
+      "query": "",
+      "result": {
+        "state": 1,
+        "tenantId": 1
+      },
+      "status": 200,
+      "tenantId": null,
+      "utc": "2026-12-07T01:38:55+00:00"
+    },
+    {
+      "bearerSent": false,
+      "label": "before-restored-host",
+      "method": "POST",
+      "path": "/api/TokenAuth/Authenticate",
+      "query": "",
+      "result": {
+        "userId": 2
+      },
+      "status": 200,
+      "tenantId": 1,
+      "utc": "2026-12-07T01:38:55+00:00"
+    },
+    {
+      "bearerSent": true,
+      "label": "before-restored-host",
+      "method": "GET",
+      "path": "/api/services/app/Session/GetCurrentLoginInformations",
+      "query": "",
+      "result": {
+        "tenantId": 1,
+        "userId": 2,
+        "userName": "admin"
+      },
+      "status": 200,
+      "tenantId": 1,
+      "utc": "2026-12-07T01:38:56+00:00"
+    },
+    {
+      "bearerSent": true,
+      "label": "before-restored-host",
+      "method": "GET",
+      "path": "/AbpUserConfiguration/GetAll",
+      "query": "",
+      "result": {
+        "Pages.Users": "true"
+      },
+      "status": 200,
+      "tenantId": 1,
+      "utc": "2026-12-07T01:38:56+00:00"
+    },
+    {
+      "bearerSent": true,
+      "label": "before-restored-host",
+      "method": "GET",
+      "path": "/api/services/app/User/GetAll",
+      "query": "Keyword=r5site356e565075&SkipCount=0&MaxResultCount=10&r3RollbackRequest=r5sts-356e565075-before-restored-host",
+      "result": {
+        "items": [
+          {
+            "id": 3,
+            "userName": "r5site356e565075"
+          }
+        ],
+        "totalCount": 1
+      },
+      "status": 200,
+      "tenantId": 1,
+      "utc": "2026-12-07T01:38:56+00:00"
+    },
+    {
+      "bearerSent": true,
+      "label": "before-restored-host",
+      "method": "GET",
+      "path": "/api/services/app/User/GetAll",
+      "query": "Keyword=r5upgrade356e565075&SkipCount=0&MaxResultCount=10&r3RollbackRequest=r5sts-356e565075-before-restored-host-new",
+      "result": {
+        "items": [],
+        "totalCount": 0
+      },
+      "status": 200,
+      "tenantId": 1,
+      "utc": "2026-12-07T01:38:56+00:00"
+    }
+  ],
+  "initialFailures": [
+    "P1 首次离线 EF 检查使用缺少 EF Design 引用的 Migrator，切换到 Web.Host 后离线检查通过。",
+    "P1 外置 TMPDIR 构建后清理失败，改用系统默认 TMPDIR 复跑退出 0。",
+    "P1 固定构建工具曾继承新的样例选择变量，增加隔离后定向回归与 MSBuild 检查通过。",
+    "P2 首次随机口令超出 API 的 32 字符上限，认证返回 400 且无登录行，改用较短的随机口令后通过。"
+  ],
+  "input": {
+    "archiveSha256": "0950f0af4fc3eb48fc2cc01ce07bb5675f38e4e8071539682f3778c54d731d00",
+    "createdAt": "2026-12-07T01:07:04+00:00",
+    "inputPatchSha256": "d4a9ef46ee8893579dab1e73d6731936cb4c8d0194a8fe6638789b082111f21f",
+    "machine": "arm64",
+    "mainCommit": "e11013dc7cca549011b1ca82ef9f238797bfcdf7",
+    "mainPinnedSamplesCommit": "ca9eb2e994be69e8c059b85204e5412cf28227be",
+    "os": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "samplesCommit": "ca9eb2e994be69e8c059b85204e5412cf28227be",
+    "samplesTree": "66052f1f11ed02642ff8927bd3b1a66f8a16acaa",
+    "sdk": "10.0.404",
+    "source": "https://api.nuget.org/v3/index.json",
+    "sourceFileCount": 252,
+    "sourceFileIndexSha256": "16758fdfec77e35067227f8828ed4e6047e77653348de0b71c192af04c852645",
+    "trackedDiffSha256": "5bab0d2d1c81498aecfa1286587ee87e9e442863b67991197dab6f327e722454"
+  },
+  "nugetRoute": {
+    "configuredSource": "https://api.nuget.org/v3/index.json",
+    "observedRegionalRedirect": "https://nuget.azure.cn/v3/index.json",
+    "verifiedMaintainedArchives": 13
+  },
+  "processes": {
+    "after-restored-host": {
+      "connectedDatabase": {
+        "database": "r5sts_356e565075_restore_post",
+        "databaseGuid": "9CFD2DA1-F046-4A41-8F5D-4BB0AF534965",
+        "databaseId": 8,
+        "familyGuid": "1AE75339-165D-4C4D-BE20-2AEFFD522C22",
+        "serverName": "8058ff49be42"
+      },
+      "connectionCount": 2,
+      "endedUtc": "2026-12-07T01:38:51+00:00",
+      "entrySha256": "e6f83f7e615bdd767bf70960112d4d65941abc6e8aea8b9e785b5c5f50d6dcec",
+      "exitCode": 0,
+      "loadedEvidenceSha256": "08464ede4f50d8e84a9d1204c965274faaa171a7e5e3a210d4d2d42b51635ec2",
+      "pid": 53182,
+      "provider": {
+        "Microsoft.Data.SqlClient/6.1.7": {
+          "name": "Microsoft.Data.SqlClient",
+          "publishPath": "runtimes/unix/lib/net9.0/Microsoft.Data.SqlClient.dll",
+          "sha256": "456036d24e04f605be8a969034a7bba670e76d93fd0ca949aa540b6d7c9932c3"
+        },
+        "Microsoft.EntityFrameworkCore.SqlServer/10.0.15": {
+          "name": "Microsoft.EntityFrameworkCore.SqlServer",
+          "publishPath": "Microsoft.EntityFrameworkCore.SqlServer.dll",
+          "sha256": "8dd75241b543b3f60c90fa4c4709b2a0d89a3caed9a917d1cb7fc7880d517744"
+        },
+        "Microsoft.EntityFrameworkCore/10.0.15": {
+          "name": "Microsoft.EntityFrameworkCore",
+          "publishPath": "Microsoft.EntityFrameworkCore.dll",
+          "sha256": "43d486891d48045957bcd538bc6ed9519510ba3ada75df8ad618c003ac2f15b3"
+        }
+      },
+      "publishManifestSha256": "0d9dd510f9160cb701acd75decc2d06912972f526d5cf98a0920608853aa09cc",
+      "role": "Web.Host",
+      "shared": {
+        "Microsoft.AspNetCore.App": {
+          "loaded": {
+            "name": "Microsoft.AspNetCore.Hosting",
+            "sha256": "a19e810f340d7fcded453adc89703ad8b0e3c6c2d260e2db3af6a23cc14bea2c"
+          },
+          "version": "10.0.15"
+        },
+        "Microsoft.NETCore.App": {
+          "loaded": {
+            "name": "System.Private.CoreLib",
+            "sha256": "9ee8e0e0201b33888aae404e7d6227c4a81e61a0542181beb67cadafcc25237c"
+          },
+          "version": "10.0.15"
+        }
+      },
+      "sourceEvidenceSha256": {
+        "after-restored-host-framework.log": "e347753a8e98600243fe2d690eedea0ccd7875e6da2307d702254fdc5c728b76",
+        "after-restored-host-sql-events.jsonl": "1e361086e40bb1c933e48f5686ad23adeb95b170cb91c68133e3bc6491865962"
+      },
+      "sql": [
+        {
+          "activityId": "00-4b6d261db7d288dd08b6296bdbd7a463-d74634fb35d7e629-00",
+          "keyword": "r5site356e565075",
+          "kind": "request",
+          "method": "GET",
+          "path": "/api/services/app/User/GetAll",
+          "pid": 53182,
+          "requestId": "r5sts-356e565075-after-restored-host"
+        },
+        {
+          "activityId": "00-4b6d261db7d288dd08b6296bdbd7a463-d74634fb35d7e629-00",
+          "clientConnectionId": "08fe8c8b-19bd-4a14-94ea-22e79acc69d8",
+          "commandId": "de8bcc35-4b21-4b9f-916b-d8460b63afa1",
+          "connectionId": "d4ca4280-5f09-4547-b2b2-c05497b79789",
+          "context": "SimpleTaskSystem.EntityFrameworkCore.SimpleTaskSystemDbContext",
+          "database": "r5sts_356e565075_restore_post",
+          "databaseGuid": "9CFD2DA1-F046-4A41-8F5D-4BB0AF534965",
+          "databaseId": 8,
+          "kind": "connection",
+          "pid": 53182,
+          "requestId": "r5sts-356e565075-after-restored-host",
+          "serverName": "8058ff49be42",
+          "sessionId": 55,
+          "step": "count"
+        },
+        {
+          "activityId": "00-4b6d261db7d288dd08b6296bdbd7a463-d74634fb35d7e629-00",
+          "commandId": "de8bcc35-4b21-4b9f-916b-d8460b63afa1",
+          "kind": "completed",
+          "pid": 53182,
+          "requestId": "r5sts-356e565075-after-restored-host",
+          "step": "count"
+        },
+        {
+          "activityId": "00-4b6d261db7d288dd08b6296bdbd7a463-d74634fb35d7e629-00",
+          "clientConnectionId": "08fe8c8b-19bd-4a14-94ea-22e79acc69d8",
+          "commandId": "9d4059c0-0012-42ec-a6d3-a45b8c45195a",
+          "connectionId": "d4ca4280-5f09-4547-b2b2-c05497b79789",
+          "context": "SimpleTaskSystem.EntityFrameworkCore.SimpleTaskSystemDbContext",
+          "database": "r5sts_356e565075_restore_post",
+          "databaseGuid": "9CFD2DA1-F046-4A41-8F5D-4BB0AF534965",
+          "databaseId": 8,
+          "kind": "connection",
+          "pid": 53182,
+          "requestId": "r5sts-356e565075-after-restored-host",
+          "serverName": "8058ff49be42",
+          "sessionId": 55,
+          "step": "list"
+        },
+        {
+          "activityId": "00-4b6d261db7d288dd08b6296bdbd7a463-d74634fb35d7e629-00",
+          "commandId": "9d4059c0-0012-42ec-a6d3-a45b8c45195a",
+          "kind": "completed",
+          "pid": 53182,
+          "requestId": "r5sts-356e565075-after-restored-host",
+          "step": "list"
+        },
+        {
+          "activityId": "00-4b6d261db7d288dd08b6296bdbd7a463-d74634fb35d7e629-00",
+          "kind": "response",
+          "pid": 53182,
+          "requestId": "r5sts-356e565075-after-restored-host",
+          "status": 200
+        }
+      ],
+      "startedUtc": "2026-12-07T01:38:47+00:00",
+      "tfm": "net10.0"
+    },
+    "before-restored-host": {
+      "connectedDatabase": {
+        "database": "r5sts_356e565075_restore_pre_probe",
+        "databaseGuid": "86828E3A-4AEE-4060-83C0-567D1824547E",
+        "databaseId": 9,
+        "familyGuid": "1AE75339-165D-4C4D-BE20-2AEFFD522C22",
+        "serverName": "8058ff49be42"
+      },
+      "connectionCount": 2,
+      "endedUtc": "2026-12-07T01:38:56+00:00",
+      "entrySha256": "d47e479b69620f27c344544578a48d19ead929d1c77b6088118d4cbaeb2accca",
+      "exitCode": 0,
+      "loadedEvidenceSha256": "89213b6129987a88756fceb77b54ecc225b3d7a507ce8a750edd948e0a5b6209",
+      "pid": 53333,
+      "provider": {
+        "Microsoft.Data.SqlClient/5.1.6": {
+          "name": "Microsoft.Data.SqlClient",
+          "publishPath": "runtimes/unix/lib/net6.0/Microsoft.Data.SqlClient.dll",
+          "sha256": "22721854b6b91e848b994de842cfeecb3017827ec7c0867dd0633f7ec515a8c8"
+        },
+        "Microsoft.EntityFrameworkCore.SqlServer/9.0.18": {
+          "name": "Microsoft.EntityFrameworkCore.SqlServer",
+          "publishPath": "Microsoft.EntityFrameworkCore.SqlServer.dll",
+          "sha256": "a2af4aa4e05ef014fa1f2540417a83797c7dd221f031e2dfcd9f7ccc74874485"
+        },
+        "Microsoft.EntityFrameworkCore/9.0.18": {
+          "name": "Microsoft.EntityFrameworkCore",
+          "publishPath": "Microsoft.EntityFrameworkCore.dll",
+          "sha256": "2ce8a4b983938823023125560818452904bae135017fd360f949b256cff9e7d0"
+        }
+      },
+      "publishManifestSha256": "86537a29a5eac470d77efc0856855489c154415de858d0666f97a0e4275a2848",
+      "role": "Web.Host",
+      "shared": {
+        "Microsoft.AspNetCore.App": {
+          "loaded": {
+            "name": "Microsoft.AspNetCore.Hosting",
+            "sha256": "cbb1051d6955cb6945d8a4955f69e6d06f251a712d99ed5d55bc3fa310bd636a"
+          },
+          "version": "9.0.10"
+        },
+        "Microsoft.NETCore.App": {
+          "loaded": {
+            "name": "System.Private.CoreLib",
+            "sha256": "7fd7bb674c80e3de6730f812028095744d69af9ff49d533075fa0a56237e5b6a"
+          },
+          "version": "9.0.10"
+        }
+      },
+      "sourceEvidenceSha256": {
+        "before-restored-host-framework.log": "8ccf3ffc2cc869226d9d489ee08684ee286c917548e60876b832b23b8a00fc78",
+        "before-restored-host-sql-events.jsonl": "fa2e78c589c08243a3d2c4ded7b0b1102752d1fb7b29a2ee489679353d508028"
+      },
+      "sql": [
+        {
+          "activityId": "00-e3cf683b254abc812b6e69323dd9dca0-c13516c04cf736e0-00",
+          "keyword": "r5site356e565075",
+          "kind": "request",
+          "method": "GET",
+          "path": "/api/services/app/User/GetAll",
+          "pid": 53333,
+          "requestId": "r5sts-356e565075-before-restored-host"
+        },
+        {
+          "activityId": "00-e3cf683b254abc812b6e69323dd9dca0-c13516c04cf736e0-00",
+          "clientConnectionId": "d84ec281-0be0-4961-8280-dcdb8e8c3b5b",
+          "commandId": "37a1e52c-b73a-42a0-99a9-78756c8b0faa",
+          "connectionId": "a70cccdb-36b1-491f-89cd-b09c2e5bc553",
+          "context": "SimpleTaskSystem.EntityFrameworkCore.SimpleTaskSystemDbContext",
+          "database": "r5sts_356e565075_restore_pre_probe",
+          "databaseGuid": "86828E3A-4AEE-4060-83C0-567D1824547E",
+          "databaseId": 9,
+          "kind": "connection",
+          "pid": 53333,
+          "requestId": "r5sts-356e565075-before-restored-host",
+          "serverName": "8058ff49be42",
+          "sessionId": 55,
+          "step": "count"
+        },
+        {
+          "activityId": "00-e3cf683b254abc812b6e69323dd9dca0-c13516c04cf736e0-00",
+          "commandId": "37a1e52c-b73a-42a0-99a9-78756c8b0faa",
+          "kind": "completed",
+          "pid": 53333,
+          "requestId": "r5sts-356e565075-before-restored-host",
+          "step": "count"
+        },
+        {
+          "activityId": "00-e3cf683b254abc812b6e69323dd9dca0-c13516c04cf736e0-00",
+          "clientConnectionId": "d84ec281-0be0-4961-8280-dcdb8e8c3b5b",
+          "commandId": "2e196b3e-c04a-4853-af2f-d90652dc52d2",
+          "connectionId": "a70cccdb-36b1-491f-89cd-b09c2e5bc553",
+          "context": "SimpleTaskSystem.EntityFrameworkCore.SimpleTaskSystemDbContext",
+          "database": "r5sts_356e565075_restore_pre_probe",
+          "databaseGuid": "86828E3A-4AEE-4060-83C0-567D1824547E",
+          "databaseId": 9,
+          "kind": "connection",
+          "pid": 53333,
+          "requestId": "r5sts-356e565075-before-restored-host",
+          "serverName": "8058ff49be42",
+          "sessionId": 55,
+          "step": "list"
+        },
+        {
+          "activityId": "00-e3cf683b254abc812b6e69323dd9dca0-c13516c04cf736e0-00",
+          "commandId": "2e196b3e-c04a-4853-af2f-d90652dc52d2",
+          "kind": "completed",
+          "pid": 53333,
+          "requestId": "r5sts-356e565075-before-restored-host",
+          "step": "list"
+        },
+        {
+          "activityId": "00-e3cf683b254abc812b6e69323dd9dca0-c13516c04cf736e0-00",
+          "kind": "response",
+          "pid": 53333,
+          "requestId": "r5sts-356e565075-before-restored-host",
+          "status": 200
+        }
+      ],
+      "startedUtc": "2026-12-07T01:38:53+00:00",
+      "tfm": "net9.0"
+    },
+    "source-host": {
+      "connectedDatabase": {
+        "database": "r5sts_356e565075_candidate",
+        "databaseGuid": "EB1B19CE-1ECC-487B-97FC-58956E27B586",
+        "databaseId": 6,
+        "familyGuid": "1AE75339-165D-4C4D-BE20-2AEFFD522C22",
+        "serverName": "8058ff49be42"
+      },
+      "connectionCount": 2,
+      "endedUtc": "2026-12-07T01:30:03+00:00",
+      "entrySha256": "d47e479b69620f27c344544578a48d19ead929d1c77b6088118d4cbaeb2accca",
+      "exitCode": 0,
+      "loadedEvidenceSha256": "256778ca37d40d6d4706d7dada8305a7495cd8898c47856e9f82352485b307b6",
+      "pid": 37009,
+      "provider": {
+        "Microsoft.Data.SqlClient/5.1.6": {
+          "name": "Microsoft.Data.SqlClient",
+          "publishPath": "runtimes/unix/lib/net6.0/Microsoft.Data.SqlClient.dll",
+          "sha256": "22721854b6b91e848b994de842cfeecb3017827ec7c0867dd0633f7ec515a8c8"
+        },
+        "Microsoft.EntityFrameworkCore.SqlServer/9.0.18": {
+          "name": "Microsoft.EntityFrameworkCore.SqlServer",
+          "publishPath": "Microsoft.EntityFrameworkCore.SqlServer.dll",
+          "sha256": "a2af4aa4e05ef014fa1f2540417a83797c7dd221f031e2dfcd9f7ccc74874485"
+        },
+        "Microsoft.EntityFrameworkCore/9.0.18": {
+          "name": "Microsoft.EntityFrameworkCore",
+          "publishPath": "Microsoft.EntityFrameworkCore.dll",
+          "sha256": "2ce8a4b983938823023125560818452904bae135017fd360f949b256cff9e7d0"
+        }
+      },
+      "publishManifestSha256": "86537a29a5eac470d77efc0856855489c154415de858d0666f97a0e4275a2848",
+      "role": "Web.Host",
+      "shared": {
+        "Microsoft.AspNetCore.App": {
+          "loaded": {
+            "name": "Microsoft.AspNetCore.Hosting",
+            "sha256": "cbb1051d6955cb6945d8a4955f69e6d06f251a712d99ed5d55bc3fa310bd636a"
+          },
+          "version": "9.0.10"
+        },
+        "Microsoft.NETCore.App": {
+          "loaded": {
+            "name": "System.Private.CoreLib",
+            "sha256": "7fd7bb674c80e3de6730f812028095744d69af9ff49d533075fa0a56237e5b6a"
+          },
+          "version": "9.0.10"
+        }
+      },
+      "sourceEvidenceSha256": {
+        "source-host-framework.log": "f92bef8a31608894cdb291323c4658774ea5b5815059f5bfe8702e8c7c44b1bc",
+        "source-host-sql-events.jsonl": "b70806d62e898978a7757b22f942cf6c4067251e81c8d4257eaebc0b7c330171"
+      },
+      "sql": [
+        {
+          "activityId": "00-ecf0e294f36bd8bd27daa23cab8a9159-be06a9067a146c0f-00",
+          "keyword": "r5site356e565075",
+          "kind": "request",
+          "method": "GET",
+          "path": "/api/services/app/User/GetAll",
+          "pid": 37009,
+          "requestId": "r5sts-356e565075-source"
+        },
+        {
+          "activityId": "00-ecf0e294f36bd8bd27daa23cab8a9159-be06a9067a146c0f-00",
+          "clientConnectionId": "47076e88-7038-4c9f-bc0d-8a67a8a7de58",
+          "commandId": "8621c089-3b85-4f7b-913c-0eca15b4416a",
+          "connectionId": "f0dfdfee-9371-4f5d-836f-5c00b96f05a6",
+          "context": "SimpleTaskSystem.EntityFrameworkCore.SimpleTaskSystemDbContext",
+          "database": "r5sts_356e565075_candidate",
+          "databaseGuid": "EB1B19CE-1ECC-487B-97FC-58956E27B586",
+          "databaseId": 6,
+          "kind": "connection",
+          "pid": 37009,
+          "requestId": "r5sts-356e565075-source",
+          "serverName": "8058ff49be42",
+          "sessionId": 95,
+          "step": "count"
+        },
+        {
+          "activityId": "00-ecf0e294f36bd8bd27daa23cab8a9159-be06a9067a146c0f-00",
+          "commandId": "8621c089-3b85-4f7b-913c-0eca15b4416a",
+          "kind": "completed",
+          "pid": 37009,
+          "requestId": "r5sts-356e565075-source",
+          "step": "count"
+        },
+        {
+          "activityId": "00-ecf0e294f36bd8bd27daa23cab8a9159-be06a9067a146c0f-00",
+          "clientConnectionId": "47076e88-7038-4c9f-bc0d-8a67a8a7de58",
+          "commandId": "748ee6f7-6b92-4b01-8945-37552bf3732b",
+          "connectionId": "f0dfdfee-9371-4f5d-836f-5c00b96f05a6",
+          "context": "SimpleTaskSystem.EntityFrameworkCore.SimpleTaskSystemDbContext",
+          "database": "r5sts_356e565075_candidate",
+          "databaseGuid": "EB1B19CE-1ECC-487B-97FC-58956E27B586",
+          "databaseId": 6,
+          "kind": "connection",
+          "pid": 37009,
+          "requestId": "r5sts-356e565075-source",
+          "serverName": "8058ff49be42",
+          "sessionId": 95,
+          "step": "list"
+        },
+        {
+          "activityId": "00-ecf0e294f36bd8bd27daa23cab8a9159-be06a9067a146c0f-00",
+          "commandId": "748ee6f7-6b92-4b01-8945-37552bf3732b",
+          "kind": "completed",
+          "pid": 37009,
+          "requestId": "r5sts-356e565075-source",
+          "step": "list"
+        },
+        {
+          "activityId": "00-ecf0e294f36bd8bd27daa23cab8a9159-be06a9067a146c0f-00",
+          "kind": "response",
+          "pid": 37009,
+          "requestId": "r5sts-356e565075-source",
+          "status": 200
+        }
+      ],
+      "startedUtc": "2026-12-07T01:30:00+00:00",
+      "tfm": "net9.0"
+    },
+    "source-migrator": {
+      "connectedDatabase": {
+        "database": "r5sts_356e565075_candidate",
+        "databaseGuid": "EB1B19CE-1ECC-487B-97FC-58956E27B586",
+        "databaseId": 6,
+        "familyGuid": "1AE75339-165D-4C4D-BE20-2AEFFD522C22",
+        "serverName": "8058ff49be42"
+      },
+      "connectionCount": 3,
+      "endedUtc": "2026-12-07T01:29:58+00:00",
+      "entrySha256": "fb207f9ae119a2e9c112c3847c9fc7835e2331d95cc5bf69e6e3eb3edbeefbd3",
+      "exitCode": 0,
+      "loadedEvidenceSha256": "123b00c52e807ccaac903b9e8f4740eb71bf550da800740740b5ce5efa084d2b",
+      "pid": 36906,
+      "provider": {
+        "Microsoft.Data.SqlClient/5.1.6": {
+          "name": "Microsoft.Data.SqlClient",
+          "publishPath": "runtimes/unix/lib/net6.0/Microsoft.Data.SqlClient.dll",
+          "sha256": "22721854b6b91e848b994de842cfeecb3017827ec7c0867dd0633f7ec515a8c8"
+        },
+        "Microsoft.EntityFrameworkCore.SqlServer/9.0.18": {
+          "name": "Microsoft.EntityFrameworkCore.SqlServer",
+          "publishPath": "Microsoft.EntityFrameworkCore.SqlServer.dll",
+          "sha256": "a2af4aa4e05ef014fa1f2540417a83797c7dd221f031e2dfcd9f7ccc74874485"
+        },
+        "Microsoft.EntityFrameworkCore/9.0.18": {
+          "name": "Microsoft.EntityFrameworkCore",
+          "publishPath": "Microsoft.EntityFrameworkCore.dll",
+          "sha256": "2ce8a4b983938823023125560818452904bae135017fd360f949b256cff9e7d0"
+        }
+      },
+      "publishManifestSha256": "c73dbfbb37d333c7da3cd903f0471e882934bfccd4a413a5c15988b2f6f518aa",
+      "role": "Migrator",
+      "shared": {
+        "Microsoft.AspNetCore.App": {
+          "loaded": {
+            "name": "Microsoft.AspNetCore.Identity",
+            "sha256": "2ce9bfd45501ccf8ae13d723fb112f2054ce4c5b21a3310cc725a16ce9d2a88e"
+          },
+          "version": "9.0.10"
+        },
+        "Microsoft.NETCore.App": {
+          "loaded": {
+            "name": "System.Private.CoreLib",
+            "sha256": "7fd7bb674c80e3de6730f812028095744d69af9ff49d533075fa0a56237e5b6a"
+          },
+          "version": "9.0.10"
+        }
+      },
+      "sourceEvidenceSha256": {
+        "source-migrator-framework.log": "cf749029ae7325d424540d5bbe1c663a20a8af4694ec194618179eb211b049a0",
+        "source-migrator-sql-events.jsonl": "b2ae5869167fa5dc50dfcb87832d784c1f25524566aa177536c1e378f1d5bacb"
+      },
+      "sql": [
+        {
+          "clientConnectionId": "7d71b4f2-32dc-4576-a7bb-aff40d5560ad",
+          "commandId": "e4ec6977-3315-4976-a1a0-547ba0daf78d",
+          "connectionId": "c6e92650-7c1a-4e07-a734-ffeb22f81c55",
+          "context": "SimpleTaskSystem.EntityFrameworkCore.SimpleTaskSystemDbContext",
+          "database": "r5sts_356e565075_candidate",
+          "databaseGuid": "EB1B19CE-1ECC-487B-97FC-58956E27B586",
+          "databaseId": 6,
+          "eventName": "Microsoft.EntityFrameworkCore.Database.Command.CommandExecuting",
+          "migrator": "Microsoft.EntityFrameworkCore.Migrations.Internal.Migrator.Migrate",
+          "pid": 36906,
+          "serverName": "8058ff49be42",
+          "sessionId": 95
+        },
+        {
+          "clientConnectionId": "7d71b4f2-32dc-4576-a7bb-aff40d5560ad",
+          "commandId": "2d0e5200-181d-466a-87b7-f061d9476307",
+          "connectionId": "c6e92650-7c1a-4e07-a734-ffeb22f81c55",
+          "context": "SimpleTaskSystem.EntityFrameworkCore.SimpleTaskSystemDbContext",
+          "database": "r5sts_356e565075_candidate",
+          "databaseGuid": "EB1B19CE-1ECC-487B-97FC-58956E27B586",
+          "databaseId": 6,
+          "eventName": "Microsoft.EntityFrameworkCore.Database.Command.CommandExecuting",
+          "migrator": "Microsoft.EntityFrameworkCore.Migrations.Internal.Migrator.MigrateImplementation",
+          "pid": 36906,
+          "serverName": "8058ff49be42",
+          "sessionId": 95
+        },
+        {
+          "clientConnectionId": "7d71b4f2-32dc-4576-a7bb-aff40d5560ad",
+          "commandId": "dafffa89-050e-4508-8846-8938e4d1d86b",
+          "connectionId": "c6e92650-7c1a-4e07-a734-ffeb22f81c55",
+          "context": "SimpleTaskSystem.EntityFrameworkCore.SimpleTaskSystemDbContext",
+          "database": "r5sts_356e565075_candidate",
+          "databaseGuid": "EB1B19CE-1ECC-487B-97FC-58956E27B586",
+          "databaseId": 6,
+          "eventName": "Microsoft.EntityFrameworkCore.Database.Command.CommandExecuting",
+          "migrator": "Microsoft.EntityFrameworkCore.Migrations.Internal.Migrator.MigrateImplementation",
+          "pid": 36906,
+          "serverName": "8058ff49be42",
+          "sessionId": 95
+        }
+      ],
+      "startedUtc": "2026-12-07T01:29:57+00:00",
+      "tfm": "net9.0"
+    },
+    "target-host": {
+      "connectedDatabase": {
+        "database": "r5sts_356e565075_candidate",
+        "databaseGuid": "EB1B19CE-1ECC-487B-97FC-58956E27B586",
+        "databaseId": 6,
+        "familyGuid": "1AE75339-165D-4C4D-BE20-2AEFFD522C22",
+        "serverName": "8058ff49be42"
+      },
+      "connectionCount": 2,
+      "endedUtc": "2026-12-07T01:38:20+00:00",
+      "entrySha256": "e6f83f7e615bdd767bf70960112d4d65941abc6e8aea8b9e785b5c5f50d6dcec",
+      "exitCode": 0,
+      "loadedEvidenceSha256": "b8557e70cb6c16d0d83719dc8df0bab5ee18a427cf4029836d0c1a9ca728eb1a",
+      "pid": 52326,
+      "provider": {
+        "Microsoft.Data.SqlClient/6.1.7": {
+          "name": "Microsoft.Data.SqlClient",
+          "publishPath": "runtimes/unix/lib/net9.0/Microsoft.Data.SqlClient.dll",
+          "sha256": "456036d24e04f605be8a969034a7bba670e76d93fd0ca949aa540b6d7c9932c3"
+        },
+        "Microsoft.EntityFrameworkCore.SqlServer/10.0.15": {
+          "name": "Microsoft.EntityFrameworkCore.SqlServer",
+          "publishPath": "Microsoft.EntityFrameworkCore.SqlServer.dll",
+          "sha256": "8dd75241b543b3f60c90fa4c4709b2a0d89a3caed9a917d1cb7fc7880d517744"
+        },
+        "Microsoft.EntityFrameworkCore/10.0.15": {
+          "name": "Microsoft.EntityFrameworkCore",
+          "publishPath": "Microsoft.EntityFrameworkCore.dll",
+          "sha256": "43d486891d48045957bcd538bc6ed9519510ba3ada75df8ad618c003ac2f15b3"
+        }
+      },
+      "publishManifestSha256": "0d9dd510f9160cb701acd75decc2d06912972f526d5cf98a0920608853aa09cc",
+      "role": "Web.Host",
+      "shared": {
+        "Microsoft.AspNetCore.App": {
+          "loaded": {
+            "name": "Microsoft.AspNetCore.Hosting",
+            "sha256": "a19e810f340d7fcded453adc89703ad8b0e3c6c2d260e2db3af6a23cc14bea2c"
+          },
+          "version": "10.0.15"
+        },
+        "Microsoft.NETCore.App": {
+          "loaded": {
+            "name": "System.Private.CoreLib",
+            "sha256": "9ee8e0e0201b33888aae404e7d6227c4a81e61a0542181beb67cadafcc25237c"
+          },
+          "version": "10.0.15"
+        }
+      },
+      "sourceEvidenceSha256": {
+        "target-host-framework.log": "e04d184708cb51862a50c1f24f7a033deee6b354ff83fcc4abbd55de78bd5fb6",
+        "target-host-sql-events.jsonl": "a87d8a2feabf84edc90cfc66078dc9faa3a4c57bd64cbdfa01cacde90653d299"
+      },
+      "sql": [
+        {
+          "activityId": "00-281a86bce023a91bfbce86b11aaf97b8-9537a70f1a3a00c7-00",
+          "keyword": "r5site356e565075",
+          "kind": "request",
+          "method": "GET",
+          "path": "/api/services/app/User/GetAll",
+          "pid": 52326,
+          "requestId": "r5sts-356e565075-target"
+        },
+        {
+          "activityId": "00-281a86bce023a91bfbce86b11aaf97b8-9537a70f1a3a00c7-00",
+          "clientConnectionId": "b8bcec8c-04f4-4dd0-b9fe-1fed71ef200c",
+          "commandId": "f818f0d8-8809-4bfb-b2bb-7416e4bc7736",
+          "connectionId": "591fd4a0-904a-4592-ac05-3aceff41af8d",
+          "context": "SimpleTaskSystem.EntityFrameworkCore.SimpleTaskSystemDbContext",
+          "database": "r5sts_356e565075_candidate",
+          "databaseGuid": "EB1B19CE-1ECC-487B-97FC-58956E27B586",
+          "databaseId": 6,
+          "kind": "connection",
+          "pid": 52326,
+          "requestId": "r5sts-356e565075-target",
+          "serverName": "8058ff49be42",
+          "sessionId": 67,
+          "step": "count"
+        },
+        {
+          "activityId": "00-281a86bce023a91bfbce86b11aaf97b8-9537a70f1a3a00c7-00",
+          "commandId": "f818f0d8-8809-4bfb-b2bb-7416e4bc7736",
+          "kind": "completed",
+          "pid": 52326,
+          "requestId": "r5sts-356e565075-target",
+          "step": "count"
+        },
+        {
+          "activityId": "00-281a86bce023a91bfbce86b11aaf97b8-9537a70f1a3a00c7-00",
+          "clientConnectionId": "b8bcec8c-04f4-4dd0-b9fe-1fed71ef200c",
+          "commandId": "bb84cec6-fe20-4495-84a1-b12919ad1b51",
+          "connectionId": "591fd4a0-904a-4592-ac05-3aceff41af8d",
+          "context": "SimpleTaskSystem.EntityFrameworkCore.SimpleTaskSystemDbContext",
+          "database": "r5sts_356e565075_candidate",
+          "databaseGuid": "EB1B19CE-1ECC-487B-97FC-58956E27B586",
+          "databaseId": 6,
+          "kind": "connection",
+          "pid": 52326,
+          "requestId": "r5sts-356e565075-target",
+          "serverName": "8058ff49be42",
+          "sessionId": 67,
+          "step": "list"
+        },
+        {
+          "activityId": "00-281a86bce023a91bfbce86b11aaf97b8-9537a70f1a3a00c7-00",
+          "commandId": "bb84cec6-fe20-4495-84a1-b12919ad1b51",
+          "kind": "completed",
+          "pid": 52326,
+          "requestId": "r5sts-356e565075-target",
+          "step": "list"
+        },
+        {
+          "activityId": "00-281a86bce023a91bfbce86b11aaf97b8-9537a70f1a3a00c7-00",
+          "kind": "response",
+          "pid": 52326,
+          "requestId": "r5sts-356e565075-target",
+          "status": 200
+        }
+      ],
+      "startedUtc": "2026-12-07T01:38:16+00:00",
+      "tfm": "net10.0"
+    },
+    "target-migrator": {
+      "connectedDatabase": {
+        "database": "r5sts_356e565075_candidate",
+        "databaseGuid": "EB1B19CE-1ECC-487B-97FC-58956E27B586",
+        "databaseId": 6,
+        "familyGuid": "1AE75339-165D-4C4D-BE20-2AEFFD522C22",
+        "serverName": "8058ff49be42"
+      },
+      "connectionCount": 3,
+      "endedUtc": "2026-12-07T01:36:54+00:00",
+      "entrySha256": "9f4a898c1f184651800a295b0deb8c7c691c1a21231f8a3de970e55ad5fda894",
+      "exitCode": 0,
+      "loadedEvidenceSha256": "4e7303014242b15241f6af0fc2568c436a960bbe103afa1bf876e0c2d5194666",
+      "pid": 50194,
+      "provider": {
+        "Microsoft.Data.SqlClient/6.1.7": {
+          "name": "Microsoft.Data.SqlClient",
+          "publishPath": "runtimes/unix/lib/net9.0/Microsoft.Data.SqlClient.dll",
+          "sha256": "456036d24e04f605be8a969034a7bba670e76d93fd0ca949aa540b6d7c9932c3"
+        },
+        "Microsoft.EntityFrameworkCore.SqlServer/10.0.15": {
+          "name": "Microsoft.EntityFrameworkCore.SqlServer",
+          "publishPath": "Microsoft.EntityFrameworkCore.SqlServer.dll",
+          "sha256": "8dd75241b543b3f60c90fa4c4709b2a0d89a3caed9a917d1cb7fc7880d517744"
+        },
+        "Microsoft.EntityFrameworkCore/10.0.15": {
+          "name": "Microsoft.EntityFrameworkCore",
+          "publishPath": "Microsoft.EntityFrameworkCore.dll",
+          "sha256": "43d486891d48045957bcd538bc6ed9519510ba3ada75df8ad618c003ac2f15b3"
+        }
+      },
+      "publishManifestSha256": "9968e69a3cd981fd10b8bebab28ea0cb3372f3477e63bfde14289900bcfe999c",
+      "role": "Migrator",
+      "shared": {
+        "Microsoft.AspNetCore.App": {
+          "loaded": {
+            "name": "Microsoft.AspNetCore.Identity",
+            "sha256": "28608e2a32c0a1cb68d599f21205b90793950e35ee09740b7ea80beb83fdc903"
+          },
+          "version": "10.0.15"
+        },
+        "Microsoft.NETCore.App": {
+          "loaded": {
+            "name": "System.Private.CoreLib",
+            "sha256": "9ee8e0e0201b33888aae404e7d6227c4a81e61a0542181beb67cadafcc25237c"
+          },
+          "version": "10.0.15"
+        }
+      },
+      "sourceEvidenceSha256": {
+        "target-migrator-framework.log": "3255a7de0d9ab0bb3ce8c466a25c0276bec0ce42c3e06258fa5649b2413315ca",
+        "target-migrator-sql-events.jsonl": "63361a292f3f0a84bd44db435d0cc187ad58a7bf2abbc578fdd25dd8f523669d"
+      },
+      "sql": [
+        {
+          "clientConnectionId": "2dbe3d0c-1c7d-4978-ab96-df599683b244",
+          "commandId": "c5e1d29f-366d-4ed7-ad28-e369ec58d374",
+          "connectionId": "d2f802aa-fde5-418e-b293-090e9593c13e",
+          "context": "SimpleTaskSystem.EntityFrameworkCore.SimpleTaskSystemDbContext",
+          "database": "r5sts_356e565075_candidate",
+          "databaseGuid": "EB1B19CE-1ECC-487B-97FC-58956E27B586",
+          "databaseId": 6,
+          "eventName": "Microsoft.EntityFrameworkCore.Database.Command.CommandExecuting",
+          "migrator": "Microsoft.EntityFrameworkCore.Migrations.Internal.Migrator.Migrate",
+          "pid": 50194,
+          "serverName": "8058ff49be42",
+          "sessionId": 67
+        },
+        {
+          "clientConnectionId": "2dbe3d0c-1c7d-4978-ab96-df599683b244",
+          "commandId": "4398f1a1-382b-4a4e-8963-04ccdaf1fc8d",
+          "connectionId": "d2f802aa-fde5-418e-b293-090e9593c13e",
+          "context": "SimpleTaskSystem.EntityFrameworkCore.SimpleTaskSystemDbContext",
+          "database": "r5sts_356e565075_candidate",
+          "databaseGuid": "EB1B19CE-1ECC-487B-97FC-58956E27B586",
+          "databaseId": 6,
+          "eventName": "Microsoft.EntityFrameworkCore.Database.Command.CommandExecuting",
+          "migrator": "Microsoft.EntityFrameworkCore.Migrations.Internal.Migrator.MigrateImplementation",
+          "pid": 50194,
+          "serverName": "8058ff49be42",
+          "sessionId": 67
+        },
+        {
+          "clientConnectionId": "2dbe3d0c-1c7d-4978-ab96-df599683b244",
+          "commandId": "8847e8b6-4330-4719-b72f-710f5f8509b6",
+          "connectionId": "d2f802aa-fde5-418e-b293-090e9593c13e",
+          "context": "SimpleTaskSystem.EntityFrameworkCore.SimpleTaskSystemDbContext",
+          "database": "r5sts_356e565075_candidate",
+          "databaseGuid": "EB1B19CE-1ECC-487B-97FC-58956E27B586",
+          "databaseId": 6,
+          "eventName": "Microsoft.EntityFrameworkCore.Database.Command.CommandExecuting",
+          "migrator": "Microsoft.EntityFrameworkCore.Migrations.Internal.Migrator.MigrateImplementation",
+          "pid": 50194,
+          "serverName": "8058ff49be42",
+          "sessionId": 67
+        }
+      ],
+      "startedUtc": "2026-12-07T01:36:52+00:00",
+      "tfm": "net10.0"
+    }
+  },
+  "publicPackageRelease": "v10.5.4",
+  "restores": {
+    "r5sts_356e565075_candidate": {
+      "backupSetId": "FC32818B-4E84-47AD-99B9-602323C509CE",
+      "identity": {
+        "database": "r5sts_356e565075_candidate",
+        "databaseGuid": "EB1B19CE-1ECC-487B-97FC-58956E27B586",
+        "databaseId": 6,
+        "familyGuid": "1AE75339-165D-4C4D-BE20-2AEFFD522C22",
+        "serverName": "8058ff49be42"
+      },
+      "sha256": "59da243d11f40052e0e904c932310387d0b8690daf692c1549d74698b3bb5bbc"
+    },
+    "r5sts_356e565075_restore_post": {
+      "backupSetId": "C5070DE0-8FE5-42A8-BC69-13DA1A665EB5",
+      "identity": {
+        "database": "r5sts_356e565075_restore_post",
+        "databaseGuid": "9CFD2DA1-F046-4A41-8F5D-4BB0AF534965",
+        "databaseId": 8,
+        "familyGuid": "1AE75339-165D-4C4D-BE20-2AEFFD522C22",
+        "serverName": "8058ff49be42"
+      },
+      "sha256": "4f24e9184dcc7f88fb107db9d314f77b27a70719341d1876d98340be6c03db36"
+    },
+    "r5sts_356e565075_restore_pre": {
+      "backupSetId": "E931E3F1-2AE7-43B2-B9EC-C6DCE4FD2B46",
+      "identity": {
+        "database": "r5sts_356e565075_restore_pre",
+        "databaseGuid": "2A10F585-8639-4B85-A1CC-5ACCF7904FA7",
+        "databaseId": 7,
+        "familyGuid": "1AE75339-165D-4C4D-BE20-2AEFFD522C22",
+        "serverName": "8058ff49be42"
+      },
+      "sha256": "04dff8acc655f542fb4301d4f55048ff7d5c922ccb7301dfefbb380b2f5eeb3b"
+    },
+    "r5sts_356e565075_restore_pre_probe": {
+      "backupSetId": "E931E3F1-2AE7-43B2-B9EC-C6DCE4FD2B46",
+      "identity": {
+        "database": "r5sts_356e565075_restore_pre_probe",
+        "databaseGuid": "86828E3A-4AEE-4060-83C0-567D1824547E",
+        "databaseId": 9,
+        "familyGuid": "1AE75339-165D-4C4D-BE20-2AEFFD522C22",
+        "serverName": "8058ff49be42"
+      },
+      "sha256": "04dff8acc655f542fb4301d4f55048ff7d5c922ccb7301dfefbb380b2f5eeb3b"
+    }
+  },
+  "schemaVersion": 1,
+  "sql": {
+    "catalogAfter": {
+      "counts": {
+        "columns": 345,
+        "foreignKeys": 27,
+        "indexes": 159,
+        "keys": 37
+      },
+      "sha256": "a715af666054f582ca31b39698afe16ee5b7cb28548632b9428045fdeb436417"
+    },
+    "catalogBefore": {
+      "counts": {
+        "columns": 345,
+        "foreignKeys": 27,
+        "indexes": 159,
+        "keys": 37
+      },
+      "sha256": "a715af666054f582ca31b39698afe16ee5b7cb28548632b9428045fdeb436417"
+    },
+    "retained": {
+      "candidate": {
+        "auditRows": [
+          {
+            "executionTime": "2026-12-07T01:28:54.4077090",
+            "id": 1,
+            "methodName": "IsTenantAvailable",
+            "serviceName": "SimpleTaskSystem.Authorization.Accounts.AccountAppService",
+            "tenantId": null,
+            "userId": null
+          },
+          {
+            "executionTime": "2026-12-07T01:29:50.6219810",
+            "id": 2,
+            "methodName": "IsTenantAvailable",
+            "serviceName": "SimpleTaskSystem.Authorization.Accounts.AccountAppService",
+            "tenantId": null,
+            "userId": null
+          },
+          {
+            "executionTime": "2026-12-07T01:29:51.0827160",
+            "id": 3,
+            "methodName": "GetAll",
+            "serviceName": "Abp.AspNetCore.Mvc.Controllers.AbpUserConfigurationController",
+            "tenantId": 1,
+            "userId": 2
+          },
+          {
+            "executionTime": "2026-12-07T01:29:51.4677600",
+            "id": 4,
+            "methodName": "CreateAsync",
+            "serviceName": "SimpleTaskSystem.Users.UserAppService",
+            "tenantId": 1,
+            "userId": 2
+          },
+          {
+            "executionTime": "2026-12-07T01:29:51.6331700",
+            "id": 5,
+            "methodName": "GetAllAsync",
+            "serviceName": "SimpleTaskSystem.Users.UserAppService",
+            "tenantId": 1,
+            "userId": 2
+          },
+          {
+            "executionTime": "2026-12-07T01:30:02.5058960",
+            "id": 6,
+            "methodName": "IsTenantAvailable",
+            "serviceName": "SimpleTaskSystem.Authorization.Accounts.AccountAppService",
+            "tenantId": null,
+            "userId": null
+          },
+          {
+            "executionTime": "2026-12-07T01:30:02.9354990",
+            "id": 7,
+            "methodName": "GetAll",
+            "serviceName": "Abp.AspNetCore.Mvc.Controllers.AbpUserConfigurationController",
+            "tenantId": 1,
+            "userId": 2
+          },
+          {
+            "executionTime": "2026-12-07T01:30:03.2538860",
+            "id": 8,
+            "methodName": "GetAllAsync",
+            "serviceName": "SimpleTaskSystem.Users.UserAppService",
+            "tenantId": 1,
+            "userId": 2
+          },
+          {
+            "executionTime": "2026-12-07T01:38:19.4927430",
+            "id": 9,
+            "methodName": "IsTenantAvailable",
+            "serviceName": "SimpleTaskSystem.Authorization.Accounts.AccountAppService",
+            "tenantId": null,
+            "userId": null
+          },
+          {
+            "executionTime": "2026-12-07T01:38:19.9370520",
+            "id": 10,
+            "methodName": "GetAll",
+            "serviceName": "Abp.AspNetCore.Mvc.Controllers.AbpUserConfigurationController",
+            "tenantId": 1,
+            "userId": 2
+          },
+          {
+            "executionTime": "2026-12-07T01:38:20.2838590",
+            "id": 11,
+            "methodName": "GetAllAsync",
+            "serviceName": "SimpleTaskSystem.Users.UserAppService",
+            "tenantId": 1,
+            "userId": 2
+          },
+          {
+            "executionTime": "2026-12-07T01:38:20.3902980",
+            "id": 12,
+            "methodName": "CreateAsync",
+            "serviceName": "SimpleTaskSystem.Users.UserAppService",
+            "tenantId": 1,
+            "userId": 2
+          },
+          {
+            "executionTime": "2026-12-07T01:38:20.5536580",
+            "id": 13,
+            "methodName": "GetAllAsync",
+            "serviceName": "SimpleTaskSystem.Users.UserAppService",
+            "tenantId": 1,
+            "userId": 2
+          }
+        ],
+        "identity": {
+          "database": "r5sts_356e565075_candidate",
+          "databaseGuid": "EB1B19CE-1ECC-487B-97FC-58956E27B586",
+          "databaseId": 6,
+          "familyGuid": "1AE75339-165D-4C4D-BE20-2AEFFD522C22",
+          "serverName": "8058ff49be42"
+        },
+        "loginRows": [
+          {
+            "creationTime": "2026-12-07T01:29:50.9724980",
+            "id": 1,
+            "result": 1
+          },
+          {
+            "creationTime": "2026-12-07T01:30:02.8347120",
+            "id": 2,
+            "result": 1
+          },
+          {
+            "creationTime": "2026-12-07T01:38:19.8283310",
+            "id": 3,
+            "result": 1
+          }
+        ],
+        "matches": [
+          {
+            "active": true,
+            "id": 3,
+            "name": "Samples R5",
+            "surname": "Migration",
+            "tenantId": 1,
+            "userName": "r5site356e565075"
+          }
+        ],
+        "targetUsers": [
+          {
+            "active": true,
+            "createdBy": 2,
+            "creationTime": "2026-12-07T01:38:20.3922620",
+            "id": 4,
+            "name": "Samples Target",
+            "surname": "AfterUpgrade",
+            "tenantId": 1,
+            "userName": "r5upgrade356e565075"
+          }
+        ]
+      },
+      "postRestore": {
+        "auditRows": [
+          {
+            "executionTime": "2026-12-07T01:28:54.4077090",
+            "id": 1,
+            "methodName": "IsTenantAvailable",
+            "serviceName": "SimpleTaskSystem.Authorization.Accounts.AccountAppService",
+            "tenantId": null,
+            "userId": null
+          },
+          {
+            "executionTime": "2026-12-07T01:29:50.6219810",
+            "id": 2,
+            "methodName": "IsTenantAvailable",
+            "serviceName": "SimpleTaskSystem.Authorization.Accounts.AccountAppService",
+            "tenantId": null,
+            "userId": null
+          },
+          {
+            "executionTime": "2026-12-07T01:29:51.0827160",
+            "id": 3,
+            "methodName": "GetAll",
+            "serviceName": "Abp.AspNetCore.Mvc.Controllers.AbpUserConfigurationController",
+            "tenantId": 1,
+            "userId": 2
+          },
+          {
+            "executionTime": "2026-12-07T01:29:51.4677600",
+            "id": 4,
+            "methodName": "CreateAsync",
+            "serviceName": "SimpleTaskSystem.Users.UserAppService",
+            "tenantId": 1,
+            "userId": 2
+          },
+          {
+            "executionTime": "2026-12-07T01:29:51.6331700",
+            "id": 5,
+            "methodName": "GetAllAsync",
+            "serviceName": "SimpleTaskSystem.Users.UserAppService",
+            "tenantId": 1,
+            "userId": 2
+          },
+          {
+            "executionTime": "2026-12-07T01:30:02.5058960",
+            "id": 6,
+            "methodName": "IsTenantAvailable",
+            "serviceName": "SimpleTaskSystem.Authorization.Accounts.AccountAppService",
+            "tenantId": null,
+            "userId": null
+          },
+          {
+            "executionTime": "2026-12-07T01:30:02.9354990",
+            "id": 7,
+            "methodName": "GetAll",
+            "serviceName": "Abp.AspNetCore.Mvc.Controllers.AbpUserConfigurationController",
+            "tenantId": 1,
+            "userId": 2
+          },
+          {
+            "executionTime": "2026-12-07T01:30:03.2538860",
+            "id": 8,
+            "methodName": "GetAllAsync",
+            "serviceName": "SimpleTaskSystem.Users.UserAppService",
+            "tenantId": 1,
+            "userId": 2
+          },
+          {
+            "executionTime": "2026-12-07T01:38:19.4927430",
+            "id": 9,
+            "methodName": "IsTenantAvailable",
+            "serviceName": "SimpleTaskSystem.Authorization.Accounts.AccountAppService",
+            "tenantId": null,
+            "userId": null
+          },
+          {
+            "executionTime": "2026-12-07T01:38:19.9370520",
+            "id": 10,
+            "methodName": "GetAll",
+            "serviceName": "Abp.AspNetCore.Mvc.Controllers.AbpUserConfigurationController",
+            "tenantId": 1,
+            "userId": 2
+          },
+          {
+            "executionTime": "2026-12-07T01:38:20.2838590",
+            "id": 11,
+            "methodName": "GetAllAsync",
+            "serviceName": "SimpleTaskSystem.Users.UserAppService",
+            "tenantId": 1,
+            "userId": 2
+          },
+          {
+            "executionTime": "2026-12-07T01:38:20.3902980",
+            "id": 12,
+            "methodName": "CreateAsync",
+            "serviceName": "SimpleTaskSystem.Users.UserAppService",
+            "tenantId": 1,
+            "userId": 2
+          },
+          {
+            "executionTime": "2026-12-07T01:38:20.5536580",
+            "id": 13,
+            "methodName": "GetAllAsync",
+            "serviceName": "SimpleTaskSystem.Users.UserAppService",
+            "tenantId": 1,
+            "userId": 2
+          }
+        ],
+        "identity": {
+          "database": "r5sts_356e565075_restore_post",
+          "databaseGuid": "9CFD2DA1-F046-4A41-8F5D-4BB0AF534965",
+          "databaseId": 8,
+          "familyGuid": "1AE75339-165D-4C4D-BE20-2AEFFD522C22",
+          "serverName": "8058ff49be42"
+        },
+        "loginRows": [
+          {
+            "creationTime": "2026-12-07T01:29:50.9724980",
+            "id": 1,
+            "result": 1
+          },
+          {
+            "creationTime": "2026-12-07T01:30:02.8347120",
+            "id": 2,
+            "result": 1
+          },
+          {
+            "creationTime": "2026-12-07T01:38:19.8283310",
+            "id": 3,
+            "result": 1
+          }
+        ],
+        "matches": [
+          {
+            "active": true,
+            "id": 3,
+            "name": "Samples R5",
+            "surname": "Migration",
+            "tenantId": 1,
+            "userName": "r5site356e565075"
+          }
+        ],
+        "targetUsers": [
+          {
+            "active": true,
+            "createdBy": 2,
+            "creationTime": "2026-12-07T01:38:20.3922620",
+            "id": 4,
+            "name": "Samples Target",
+            "surname": "AfterUpgrade",
+            "tenantId": 1,
+            "userName": "r5upgrade356e565075"
+          }
+        ]
+      },
+      "preControl": {
+        "auditRows": [
+          {
+            "executionTime": "2026-12-07T01:28:54.4077090",
+            "id": 1,
+            "methodName": "IsTenantAvailable",
+            "serviceName": "SimpleTaskSystem.Authorization.Accounts.AccountAppService",
+            "tenantId": null,
+            "userId": null
+          },
+          {
+            "executionTime": "2026-12-07T01:29:50.6219810",
+            "id": 2,
+            "methodName": "IsTenantAvailable",
+            "serviceName": "SimpleTaskSystem.Authorization.Accounts.AccountAppService",
+            "tenantId": null,
+            "userId": null
+          },
+          {
+            "executionTime": "2026-12-07T01:29:51.0827160",
+            "id": 3,
+            "methodName": "GetAll",
+            "serviceName": "Abp.AspNetCore.Mvc.Controllers.AbpUserConfigurationController",
+            "tenantId": 1,
+            "userId": 2
+          },
+          {
+            "executionTime": "2026-12-07T01:29:51.4677600",
+            "id": 4,
+            "methodName": "CreateAsync",
+            "serviceName": "SimpleTaskSystem.Users.UserAppService",
+            "tenantId": 1,
+            "userId": 2
+          },
+          {
+            "executionTime": "2026-12-07T01:29:51.6331700",
+            "id": 5,
+            "methodName": "GetAllAsync",
+            "serviceName": "SimpleTaskSystem.Users.UserAppService",
+            "tenantId": 1,
+            "userId": 2
+          },
+          {
+            "executionTime": "2026-12-07T01:30:02.5058960",
+            "id": 6,
+            "methodName": "IsTenantAvailable",
+            "serviceName": "SimpleTaskSystem.Authorization.Accounts.AccountAppService",
+            "tenantId": null,
+            "userId": null
+          },
+          {
+            "executionTime": "2026-12-07T01:30:02.9354990",
+            "id": 7,
+            "methodName": "GetAll",
+            "serviceName": "Abp.AspNetCore.Mvc.Controllers.AbpUserConfigurationController",
+            "tenantId": 1,
+            "userId": 2
+          },
+          {
+            "executionTime": "2026-12-07T01:30:03.2538860",
+            "id": 8,
+            "methodName": "GetAllAsync",
+            "serviceName": "SimpleTaskSystem.Users.UserAppService",
+            "tenantId": 1,
+            "userId": 2
+          }
+        ],
+        "identity": {
+          "database": "r5sts_356e565075_restore_pre",
+          "databaseGuid": "2A10F585-8639-4B85-A1CC-5ACCF7904FA7",
+          "databaseId": 7,
+          "familyGuid": "1AE75339-165D-4C4D-BE20-2AEFFD522C22",
+          "serverName": "8058ff49be42"
+        },
+        "loginRows": [
+          {
+            "creationTime": "2026-12-07T01:29:50.9724980",
+            "id": 1,
+            "result": 1
+          },
+          {
+            "creationTime": "2026-12-07T01:30:02.8347120",
+            "id": 2,
+            "result": 1
+          }
+        ],
+        "matches": [
+          {
+            "active": true,
+            "id": 3,
+            "name": "Samples R5",
+            "surname": "Migration",
+            "tenantId": 1,
+            "userName": "r5site356e565075"
+          }
+        ],
+        "targetUsers": []
+      },
+      "preProbe": {
+        "auditRows": [
+          {
+            "executionTime": "2026-12-07T01:28:54.4077090",
+            "id": 1,
+            "methodName": "IsTenantAvailable",
+            "serviceName": "SimpleTaskSystem.Authorization.Accounts.AccountAppService",
+            "tenantId": null,
+            "userId": null
+          },
+          {
+            "executionTime": "2026-12-07T01:29:50.6219810",
+            "id": 2,
+            "methodName": "IsTenantAvailable",
+            "serviceName": "SimpleTaskSystem.Authorization.Accounts.AccountAppService",
+            "tenantId": null,
+            "userId": null
+          },
+          {
+            "executionTime": "2026-12-07T01:29:51.0827160",
+            "id": 3,
+            "methodName": "GetAll",
+            "serviceName": "Abp.AspNetCore.Mvc.Controllers.AbpUserConfigurationController",
+            "tenantId": 1,
+            "userId": 2
+          },
+          {
+            "executionTime": "2026-12-07T01:29:51.4677600",
+            "id": 4,
+            "methodName": "CreateAsync",
+            "serviceName": "SimpleTaskSystem.Users.UserAppService",
+            "tenantId": 1,
+            "userId": 2
+          },
+          {
+            "executionTime": "2026-12-07T01:29:51.6331700",
+            "id": 5,
+            "methodName": "GetAllAsync",
+            "serviceName": "SimpleTaskSystem.Users.UserAppService",
+            "tenantId": 1,
+            "userId": 2
+          },
+          {
+            "executionTime": "2026-12-07T01:30:02.5058960",
+            "id": 6,
+            "methodName": "IsTenantAvailable",
+            "serviceName": "SimpleTaskSystem.Authorization.Accounts.AccountAppService",
+            "tenantId": null,
+            "userId": null
+          },
+          {
+            "executionTime": "2026-12-07T01:30:02.9354990",
+            "id": 7,
+            "methodName": "GetAll",
+            "serviceName": "Abp.AspNetCore.Mvc.Controllers.AbpUserConfigurationController",
+            "tenantId": 1,
+            "userId": 2
+          },
+          {
+            "executionTime": "2026-12-07T01:30:03.2538860",
+            "id": 8,
+            "methodName": "GetAllAsync",
+            "serviceName": "SimpleTaskSystem.Users.UserAppService",
+            "tenantId": 1,
+            "userId": 2
+          }
+        ],
+        "identity": {
+          "database": "r5sts_356e565075_restore_pre_probe",
+          "databaseGuid": "86828E3A-4AEE-4060-83C0-567D1824547E",
+          "databaseId": 9,
+          "familyGuid": "1AE75339-165D-4C4D-BE20-2AEFFD522C22",
+          "serverName": "8058ff49be42"
+        },
+        "loginRows": [
+          {
+            "creationTime": "2026-12-07T01:29:50.9724980",
+            "id": 1,
+            "result": 1
+          },
+          {
+            "creationTime": "2026-12-07T01:30:02.8347120",
+            "id": 2,
+            "result": 1
+          }
+        ],
+        "matches": [
+          {
+            "active": true,
+            "id": 3,
+            "name": "Samples R5",
+            "surname": "Migration",
+            "tenantId": 1,
+            "userName": "r5site356e565075"
+          }
+        ],
+        "targetUsers": []
+      }
+    },
+    "sourceBaseline": {
+      "account": {
+        "permission": "Pages.Users",
+        "roleId": 2,
+        "roleName": "Admin",
+        "userId": 2,
+        "userName": "admin"
+      },
+      "identity": {
+        "database": "r5sts_356e565075_candidate",
+        "databaseGuid": "EB1B19CE-1ECC-487B-97FC-58956E27B586",
+        "databaseId": 6,
+        "familyGuid": "1AE75339-165D-4C4D-BE20-2AEFFD522C22",
+        "serverName": "8058ff49be42"
+      },
+      "keyword": "r5site356e565075",
+      "loginRows": [
+        {
+          "creationTime": "2026-12-07T01:29:50.9724980",
+          "id": 1,
+          "result": 1
+        },
+        {
+          "creationTime": "2026-12-07T01:30:02.8347120",
+          "id": 2,
+          "result": 1
+        }
+      ],
+      "matches": [
+        {
+          "active": true,
+          "id": 3,
+          "name": "Samples R5",
+          "surname": "Migration",
+          "tenantId": 1,
+          "userName": "r5site356e565075"
+        }
+      ],
+      "migrations": [
+        {
+          "migrationId": "20170424115119_Initial_Migrations",
+          "productVersion": "9.0.18"
+        },
+        {
+          "migrationId": "20170608053244_Upgraded_To_Abp_2_1_0",
+          "productVersion": "9.0.18"
+        },
+        {
+          "migrationId": "20170621153937_Added_Description_And_IsActive_To_Role",
+          "productVersion": "9.0.18"
+        },
+        {
+          "migrationId": "20170703134115_Remove_IsActive_From_Role",
+          "productVersion": "9.0.18"
+        },
+        {
+          "migrationId": "20170804083601_Upgraded_To_Abp_v2.2.2",
+          "productVersion": "9.0.18"
+        },
+        {
+          "migrationId": "20180201051646_Upgraded_To_Abp_v3.4.0",
+          "productVersion": "9.0.18"
+        },
+        {
+          "migrationId": "20180320131229_Upgraded_To_Abp_v3_5_0",
+          "productVersion": "9.0.18"
+        },
+        {
+          "migrationId": "20180509121141_Upgraded_To_Abp_v3_6_1",
+          "productVersion": "9.0.18"
+        },
+        {
+          "migrationId": "20180726102703_Upgrade_ABP_3.8.0",
+          "productVersion": "9.0.18"
+        },
+        {
+          "migrationId": "20180731132139_Upgrade_ABP_3.8.1",
+          "productVersion": "9.0.18"
+        },
+        {
+          "migrationId": "20180927062608_Upgrade_ABP_3.8.3",
+          "productVersion": "9.0.18"
+        },
+        {
+          "migrationId": "20181013103914_Upgraded_To_Abp_v3_9_0",
+          "productVersion": "9.0.18"
+        },
+        {
+          "migrationId": "20190208051931_Upgrade_ABP_4_2_0",
+          "productVersion": "9.0.18"
+        },
+        {
+          "migrationId": "20190703062215_Upgraded_To_Abp_4_7_0",
+          "productVersion": "9.0.18"
+        },
+        {
+          "migrationId": "20190719143908_Upgraded_To_Abp_4_8_0",
+          "productVersion": "9.0.18"
+        },
+        {
+          "migrationId": "20191216011543_Upgraded_To_Abp_5_1_0",
+          "productVersion": "9.0.18"
+        },
+        {
+          "migrationId": "20200220110527_Upgraded_To_Abp_5_2_0",
+          "productVersion": "9.0.18"
+        },
+        {
+          "migrationId": "20200320114152_Upgraded_To_Abp_5_4_0",
+          "productVersion": "9.0.18"
+        },
+        {
+          "migrationId": "20200604091046_Upgraded_To_Abp_5_9",
+          "productVersion": "9.0.18"
+        },
+        {
+          "migrationId": "20200928141743_Upgraded_To_ABP_5_13_0",
+          "productVersion": "9.0.18"
+        },
+        {
+          "migrationId": "20201112121732_Upgraded_To_ABP_6_0",
+          "productVersion": "9.0.18"
+        },
+        {
+          "migrationId": "20201217144556_Upgrade_To_ABP_6_1_1",
+          "productVersion": "9.0.18"
+        },
+        {
+          "migrationId": "20210324090321_Upgrade_To_ABP_6_3",
+          "productVersion": "9.0.18"
+        },
+        {
+          "migrationId": "20210628103231_Upgrade_To_ABP_6_4_rc1",
+          "productVersion": "9.0.18"
+        },
+        {
+          "migrationId": "20220622074714_Upgrade_To_ABP_7.3",
+          "productVersion": "9.0.18"
+        },
+        {
+          "migrationId": "20221213132802_Upgraded_To_Abp_8_0",
+          "productVersion": "9.0.18"
+        },
+        {
+          "migrationId": "20240125104915_Upgraded_To_Abp_9_1",
+          "productVersion": "9.0.18"
+        },
+        {
+          "migrationId": "20240214111727_Added_Task_Entity",
+          "productVersion": "9.0.18"
+        },
+        {
+          "migrationId": "20261203100303_R5SqlServerModelAlignment",
+          "productVersion": "9.0.18"
+        }
+      ],
+      "tenant": {
+        "tenancyName": "Default",
+        "tenantId": 1
+      }
+    },
+    "targetMigrator": {
+      "afterMigrationHistorySha256": "bda3c55fee614b62cae3dfc10c1b5f9b2163ea49cc4332f9b6d46bb308ffa16f",
+      "afterSnapshotSha256": "7c8426f31d950610da6fa832fba6035d4f13557b9ed1ffdb9fdbf2e735f55f91",
+      "beforeMigrationHistorySha256": "bda3c55fee614b62cae3dfc10c1b5f9b2163ea49cc4332f9b6d46bb308ffa16f",
+      "beforeSnapshotSha256": "7c8426f31d950610da6fa832fba6035d4f13557b9ed1ffdb9fdbf2e735f55f91",
+      "history": [
+        {
+          "migrationId": "20170424115119_Initial_Migrations",
+          "productVersion": "9.0.18"
+        },
+        {
+          "migrationId": "20170608053244_Upgraded_To_Abp_2_1_0",
+          "productVersion": "9.0.18"
+        },
+        {
+          "migrationId": "20170621153937_Added_Description_And_IsActive_To_Role",
+          "productVersion": "9.0.18"
+        },
+        {
+          "migrationId": "20170703134115_Remove_IsActive_From_Role",
+          "productVersion": "9.0.18"
+        },
+        {
+          "migrationId": "20170804083601_Upgraded_To_Abp_v2.2.2",
+          "productVersion": "9.0.18"
+        },
+        {
+          "migrationId": "20180201051646_Upgraded_To_Abp_v3.4.0",
+          "productVersion": "9.0.18"
+        },
+        {
+          "migrationId": "20180320131229_Upgraded_To_Abp_v3_5_0",
+          "productVersion": "9.0.18"
+        },
+        {
+          "migrationId": "20180509121141_Upgraded_To_Abp_v3_6_1",
+          "productVersion": "9.0.18"
+        },
+        {
+          "migrationId": "20180726102703_Upgrade_ABP_3.8.0",
+          "productVersion": "9.0.18"
+        },
+        {
+          "migrationId": "20180731132139_Upgrade_ABP_3.8.1",
+          "productVersion": "9.0.18"
+        },
+        {
+          "migrationId": "20180927062608_Upgrade_ABP_3.8.3",
+          "productVersion": "9.0.18"
+        },
+        {
+          "migrationId": "20181013103914_Upgraded_To_Abp_v3_9_0",
+          "productVersion": "9.0.18"
+        },
+        {
+          "migrationId": "20190208051931_Upgrade_ABP_4_2_0",
+          "productVersion": "9.0.18"
+        },
+        {
+          "migrationId": "20190703062215_Upgraded_To_Abp_4_7_0",
+          "productVersion": "9.0.18"
+        },
+        {
+          "migrationId": "20190719143908_Upgraded_To_Abp_4_8_0",
+          "productVersion": "9.0.18"
+        },
+        {
+          "migrationId": "20191216011543_Upgraded_To_Abp_5_1_0",
+          "productVersion": "9.0.18"
+        },
+        {
+          "migrationId": "20200220110527_Upgraded_To_Abp_5_2_0",
+          "productVersion": "9.0.18"
+        },
+        {
+          "migrationId": "20200320114152_Upgraded_To_Abp_5_4_0",
+          "productVersion": "9.0.18"
+        },
+        {
+          "migrationId": "20200604091046_Upgraded_To_Abp_5_9",
+          "productVersion": "9.0.18"
+        },
+        {
+          "migrationId": "20200928141743_Upgraded_To_ABP_5_13_0",
+          "productVersion": "9.0.18"
+        },
+        {
+          "migrationId": "20201112121732_Upgraded_To_ABP_6_0",
+          "productVersion": "9.0.18"
+        },
+        {
+          "migrationId": "20201217144556_Upgrade_To_ABP_6_1_1",
+          "productVersion": "9.0.18"
+        },
+        {
+          "migrationId": "20210324090321_Upgrade_To_ABP_6_3",
+          "productVersion": "9.0.18"
+        },
+        {
+          "migrationId": "20210628103231_Upgrade_To_ABP_6_4_rc1",
+          "productVersion": "9.0.18"
+        },
+        {
+          "migrationId": "20220622074714_Upgrade_To_ABP_7.3",
+          "productVersion": "9.0.18"
+        },
+        {
+          "migrationId": "20221213132802_Upgraded_To_Abp_8_0",
+          "productVersion": "9.0.18"
+        },
+        {
+          "migrationId": "20240125104915_Upgraded_To_Abp_9_1",
+          "productVersion": "9.0.18"
+        },
+        {
+          "migrationId": "20240214111727_Added_Task_Entity",
+          "productVersion": "9.0.18"
+        },
+        {
+          "migrationId": "20261203100303_R5SqlServerModelAlignment",
+          "productVersion": "9.0.18"
+        }
+      ],
+      "identity": {
+        "database": "r5sts_356e565075_candidate",
+        "databaseGuid": "EB1B19CE-1ECC-487B-97FC-58956E27B586",
+        "databaseId": 6,
+        "familyGuid": "1AE75339-165D-4C4D-BE20-2AEFFD522C22",
+        "serverName": "8058ff49be42"
+      }
+    },
+    "targetWrites": {
+      "auditWrites": [
+        {
+          "executionTime": "2026-12-07T01:38:19.4927430",
+          "id": 9,
+          "methodName": "IsTenantAvailable",
+          "serviceName": "SimpleTaskSystem.Authorization.Accounts.AccountAppService",
+          "tenantId": null,
+          "userId": null
+        },
+        {
+          "executionTime": "2026-12-07T01:38:19.9370520",
+          "id": 10,
+          "methodName": "GetAll",
+          "serviceName": "Abp.AspNetCore.Mvc.Controllers.AbpUserConfigurationController",
+          "tenantId": 1,
+          "userId": 2
+        },
+        {
+          "executionTime": "2026-12-07T01:38:20.2838590",
+          "id": 11,
+          "methodName": "GetAllAsync",
+          "serviceName": "SimpleTaskSystem.Users.UserAppService",
+          "tenantId": 1,
+          "userId": 2
+        },
+        {
+          "executionTime": "2026-12-07T01:38:20.3902980",
+          "id": 12,
+          "methodName": "CreateAsync",
+          "serviceName": "SimpleTaskSystem.Users.UserAppService",
+          "tenantId": 1,
+          "userId": 2
+        },
+        {
+          "executionTime": "2026-12-07T01:38:20.5536580",
+          "id": 13,
+          "methodName": "GetAllAsync",
+          "serviceName": "SimpleTaskSystem.Users.UserAppService",
+          "tenantId": 1,
+          "userId": 2
+        }
+      ],
+      "tableDeltas": {
+        "dbo.AbpAuditLogs": 5,
+        "dbo.AbpUserAccounts": 1,
+        "dbo.AbpUserLoginAttempts": 1,
+        "dbo.AbpUsers": 1
+      },
+      "targetLogin": {
+        "creationTime": "2026-12-07T01:38:19.8283310",
+        "id": 3,
+        "result": 1
+      },
+      "targetUser": {
+        "active": true,
+        "createdBy": 2,
+        "creationTime": "2026-12-07T01:38:20.3922620",
+        "id": 4,
+        "name": "Samples Target",
+        "surname": "AfterUpgrade",
+        "tenantId": 1,
+        "userName": "r5upgrade356e565075"
+      }
+    },
+    "verificationWrites": {
+      "after": {
+        "verificationAudit": [
+          {
+            "executionTime": "2026-12-07T01:38:49.9872030",
+            "id": 14,
+            "methodName": "IsTenantAvailable",
+            "serviceName": "SimpleTaskSystem.Authorization.Accounts.AccountAppService",
+            "tenantId": null,
+            "userId": null
+          },
+          {
+            "executionTime": "2026-12-07T01:38:50.4461450",
+            "id": 15,
+            "methodName": "GetAll",
+            "serviceName": "Abp.AspNetCore.Mvc.Controllers.AbpUserConfigurationController",
+            "tenantId": 1,
+            "userId": 2
+          },
+          {
+            "executionTime": "2026-12-07T01:38:50.7758080",
+            "id": 16,
+            "methodName": "GetAllAsync",
+            "serviceName": "SimpleTaskSystem.Users.UserAppService",
+            "tenantId": 1,
+            "userId": 2
+          },
+          {
+            "executionTime": "2026-12-07T01:38:50.8689110",
+            "id": 17,
+            "methodName": "GetAllAsync",
+            "serviceName": "SimpleTaskSystem.Users.UserAppService",
+            "tenantId": 1,
+            "userId": 2
+          }
+        ],
+        "verificationLogin": {
+          "creationTime": "2026-12-07T01:38:50.3305570",
+          "id": 4,
+          "result": 1
+        },
+        "verificationTableDeltas": {
+          "dbo.AbpAuditLogs": 4,
+          "dbo.AbpUserLoginAttempts": 1
+        }
+      },
+      "before": {
+        "verificationAudit": [
+          {
+            "executionTime": "2026-12-07T01:38:55.7353650",
+            "id": 9,
+            "methodName": "IsTenantAvailable",
+            "serviceName": "SimpleTaskSystem.Authorization.Accounts.AccountAppService",
+            "tenantId": null,
+            "userId": null
+          },
+          {
+            "executionTime": "2026-12-07T01:38:56.1975740",
+            "id": 10,
+            "methodName": "GetAll",
+            "serviceName": "Abp.AspNetCore.Mvc.Controllers.AbpUserConfigurationController",
+            "tenantId": 1,
+            "userId": 2
+          },
+          {
+            "executionTime": "2026-12-07T01:38:56.5391760",
+            "id": 11,
+            "methodName": "GetAllAsync",
+            "serviceName": "SimpleTaskSystem.Users.UserAppService",
+            "tenantId": 1,
+            "userId": 2
+          },
+          {
+            "executionTime": "2026-12-07T01:38:56.6578040",
+            "id": 12,
+            "methodName": "GetAllAsync",
+            "serviceName": "SimpleTaskSystem.Users.UserAppService",
+            "tenantId": 1,
+            "userId": 2
+          }
+        ],
+        "verificationLogin": {
+          "creationTime": "2026-12-07T01:38:56.0846820",
+          "id": 3,
+          "result": 1
+        },
+        "verificationTableDeltas": {
+          "dbo.AbpAuditLogs": 4,
+          "dbo.AbpUserLoginAttempts": 1
+        }
+      }
+    }
+  },
+  "sqlServer": {
+    "edition": "Developer Edition (64-bit)",
+    "serverName": "8058ff49be42",
+    "version": "16.0.4236.2"
+  },
+  "windowUtc": [
+    "2026-12-07T01:29:44+00:00",
+    "2026-12-07T01:39:02+00:00"
+  ]
+}

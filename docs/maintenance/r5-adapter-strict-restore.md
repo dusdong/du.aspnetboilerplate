@@ -60,7 +60,7 @@ Barn Ubuntu ARM64 同样通过两版完整参考验收。各版均有 Linux 实�
 | `10.5.4`／`10.5.4` | 2.1 已收件。单根与常规 SimpleTaskSystem.Web.Host 均在签名阶段退出 1。未到同轮四包验签、构建、实载、映射及常规 Host 隔离库 `GetTasks`。观察版 Host 的成功实载和业务有独立条件。 | **暂不能判定**。SimpleTaskSystem 样例维护者承接，个人待认领。宿主和 SDK 验签维护者可从同宿主 G2／G3 规则与实物复核。处置可验证后，分别复跑单根和常规 Host，再验同轮四包、Release、DLL 和隔离库业务。 |
 | `10.5.2`／`10.5.1` | 2.2 已收件。单根与真实 InterceptionProbe 均在签名阶段退出 1。未到同轮四包验签、构建、实载、单根映射及样例拦截十例。 | **暂不能判定**。Samples 维护者承接，个人待认领。宿主和 SDK 验签维护者用本版 G3 失败回执核对处置。处置可验证后，以本版原样例和单根各用新空缓存复跑，再验同轮四包、Release、DLL、单根映射和十个场景标识。 |
 
-同一严格条件下，复跑需要已核实的宿主或 SDK 更新、新签名链实物，或有明确依赖边和业务依据的新闭包。目前代表件支持定位中间证书和本机规则，两版均缺证据定位到必须修改的维护包依赖边。若只收到现有失败条件的重复回执，维持暂不能判定。两版仍精确使用引擎 `14.0.1`，#4604 的 `14.0.2` 修复属于独立引擎消费组合。实际采用方迁移仍为 **1/5**。[时间戳复核与条件](r5-adapter-target-follow-through.md#apple-valid-规则与复跑条件) · [迁移验收](r5-site-runtime-migration.md)
+同一严格条件下，复跑需要已核实的宿主或 SDK 更新、新签名链实物，或有明确依赖边和业务依据的新闭包。目前代表件支持定位中间证书和本机规则，两版均缺证据定位到必须修改的维护包依赖边。若只收到现有失败条件的重复回执，维持暂不能判定。两版仍精确使用引擎 `14.0.1`，#4604 的 `14.0.2` 修复属于独立引擎消费组合。Samples 自维护隔离迁移已于 2026-12-07 验收 5/5。[时间戳复核与条件](r5-adapter-target-follow-through.md#apple-valid-规则与复跑条件) · [迁移验收](r5-site-runtime-migration.md)
 
 3.1 已逐版核对两个目标入口及两个单根输入，对失败残图与最终图的边界复核通过。两版各自的错用内核、错用宿主和引用历史非严格业务结果，均在离线判据中被拒绝。目标宿主的原生失败回执亦不能进入通过分支。参考机严格通过继续按各自宿主使用。[离线判据](#回执身份) · [稳定规范](../../openspec/specs/maintenance-release-review/spec.md#requirement-适配器严格还原的待判定项可按版本和宿主独立收口)
 
@@ -133,4 +133,4 @@ dotnet restore Consumer.csproj --configfile NuGet.Config --no-http-cache --force
 | --- | --- |
 | 首轮复审的 Git 交付 | 基点 `f2b01620` 下的 **17 个路径（11 修改、6 新增）** 已由 `6abd7d09` 交付，随后三批一同推送至 `03b934b9`。原清单在主仓 Git 目录 `r5-postrelease-20261206/archive/worktree-after.json`，SHA-256 为 `fefe6cf9d241da688cd4f5962a6ab6d2843597accb254b98b832ea8dac99fdd5`。随后的自动回归验收归档已推送 `7ab557108c6cfebba1c1c1b1229ccb8c672fcb00`，该提交唯一触发的维护工具 Python 回归通过。Windows 和 Linux 参考验收随后分别随 `b44dd6a7`、`0f8cb80b` 交付。[四批交付记录](r5-adapter-follow-up.md#工作进度与启动条件) · [上一归档 CI 47617795763](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47617795763) · [Windows 参考机归档](r5-adapter-windows-reference.md) · [Linux 归档交付与 CI](r5-adapter-linux-reference.md#归档交付) |
 | 下游联动 | 收到可复核的 #4604 配置、实际根包及业务影响，或本次证实需调整包依赖时，评估对应下游。Collection 及适配器按自己的精确依赖、宿主和业务决定范围。[下游变更与回退条件](r5-mapper-4604-release-scope.md#各下游入口的最少变更) |
-| 部署和后续维护 | 现场迁移保持 1/5，五类现场资料齐备后从 1.2 接续。AUTH-02 任一侧可信原件到齐即可先复核；跨实例恢复 D 与冻结 ERROR-01 沿原条件。新维护窗口或新事件从 12 月 6 日各来源检查点接续，CVE-2026-56158 保留独立官方范围检查点。[现场迁移](r5-site-runtime-migration.md) · [条件任务](r5-post-release-review-2026-12-06.md#有触发条件的工作) · [逐来源检查点](r5-post-release-review-2026-12-06.md#逐来源覆盖与下轮检查点) |
+| 部署和后续维护 | Samples 自维护隔离迁移已于 2026-12-07 验收 5/5。其他采用方仍按自己的应用、两代入口、隔离库、备份和业务键复验。AUTH-02 任一侧可信原件到齐即可先复核；跨实例恢复 D 与冻结 ERROR-01 沿原条件。新维护窗口或新事件从 12 月 6 日各来源检查点接续，CVE-2026-56158 保留独立官方范围检查点。[现场迁移](r5-site-runtime-migration.md) · [条件任务](r5-post-release-review-2026-12-06.md#有触发条件的工作) · [逐来源检查点](r5-post-release-review-2026-12-06.md#逐来源覆盖与下轮检查点) |

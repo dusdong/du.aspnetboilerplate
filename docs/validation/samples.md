@@ -461,12 +461,15 @@ python3 -E -S -B -m unittest discover -s eng/tests -p 'test_r5_simpletasksystem_
 python3 -E -S -B eng/tests/run_verify_maintenance_python_tests.py
 ```
 
-定向和全套输出应分别按下列两例名称核对 `ok`。
+定向和全套输出应分别按下列用例名称核对 `ok`。
 
 | 用例 | 被测构建进程的预期结果 |
 | --- | --- |
 | `test_uninitialized_samples_skips_both_entries` | 主仓有 Samples gitlink，共享输入报告子模块未初始化，两入口均未执行且无 `dotnet` 调用，退出 `1`。 |
+| `test_fixed_build_does_not_pass_sample_mode_environment_to_dotnet` | 固定入口排除外层环境中的样例选择属性，子进程分别求值默认 `net8.0` 和显式 R5 `net10.0`。 |
 | `test_host_build_failure_still_completes_migrator` | Web.Host 还原成功，Release 构建退出 `73`，产物检查未执行。Migrator 实际调用还原与 Release 构建，均退出 `0`，产物检查与入口结果通过。整个构建进程退出 `1`。 |
+
+Samples `19de4d9f` 新增用于现场复验的显式 R5 `net9.0` 源端。固定双入口工具和手动作业仍从本次主仓提交的 gitlink 导出，验证默认 `net8.0` 和 R5 `net10.0`。发布后在本地显式导出新子仓提交，分别使用现场已取得的包离线还原、构建两个 `net10.0` 入口，解析闭包分别为 94 和 66 个包，与现场对应还原图一致。两代 R5 业务、备份和恢复复验可使用固定提交或基点加补丁。[Samples 同库迁移记录](../maintenance/r5-site-runtime-migration.md) · [两代复跑](../maintenance/r5-site-runtime-replay.md)
 
 2026-12-03，在 macOS 27.2.1 ARM64、Python 3.12.14、Git 2.55.0 上，从 `80db5dd` 的未初始化子模块克隆叠加两份回归候选文件。定向 2/2、CONF-01 49/49、全套 407/407，失败、错误与跳过均为零，两条命令均退出 `0`。在另一克隆故意只执行 Web.Host 时，第二例因缺少 Migrator 的实际还原与构建调用而失败，定向和全套均退出 `1`。随后正式候选复跑通过。
 

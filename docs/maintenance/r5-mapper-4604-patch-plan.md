@@ -39,7 +39,7 @@ R4 原冻结批次 `4d25f237938d04aeb985c2057a6287ba0f18425b94d73e9c494e31368447
 
 本机交接文件为 `.git/r5-4604-local-candidate/C/handoff.md`，同目录包含独立消费者输入、复跑命令、完整包图、公开 nuspec 与运行回执。B 的清单由独立交接摘要 `23780212b9478d1fa2aca1400c7943e19476d4d1f2832159cc92e36b7b079eee` 核对。候选主包 SHA-256 为 `6036418ac0603f7c7620c732f973f8b6584ac05907238fe0f33b0cd703c9d63a`，符号包为 `d6e1b5033a93bbe0e76eef6071ac93136349edf69f7893e0ddadecf710c64dab`，包内、Release 和实载引擎 DLL 均为 `516efdfb87ca759d208fe7c1dee2ceec708dc4011e14f39cd53ea3ff0ae719dc`。
 
-直接引擎稳定版 `14.0.2` 的签后主包、公开 PDB、公开源三段消费与归档交付均已核对。实际采用方现场迁移仍为 1/5。[签后发行回执](r5-public-release.md#归档交付与同提交-ci) · [实际采用方进度](r5-site-runtime-migration.md#实际采用方的准备记录)
+直接引擎稳定版 `14.0.2` 的签后主包、公开 PDB、公开源三段消费与归档交付均已核对。Samples 自维护隔离迁移已于 2026-12-07 验收 5/5。[签后发行回执](r5-public-release.md#归档交付与同提交-ci) · [Samples 现场回执](r5-site-runtime-migration.md)
 
 ## 交付条件
 

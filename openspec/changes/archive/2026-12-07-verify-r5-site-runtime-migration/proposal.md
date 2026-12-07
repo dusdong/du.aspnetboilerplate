@@ -21,4 +21,4 @@
 
 ## Impact
 
-主仓维护现场记录和证据入口。参考消费者为免费模板，包以 `v10.5.4` 签后组合及现场实际解析图为准。经典框架、AutoMapper 与 AutoMapper.Collection 沿用公开包。范围限于选定部署的一次 SQL Server 隔离演练；部署名称、SDK、目标补丁和 OS/RID 在实施时登记。[现场输入与验收记录](../../../docs/maintenance/r5-site-runtime-migration.md)
+主仓维护现场记录和证据入口。免费模板作为 12 月 5 日历史对照，12 月 7 日选定的现场应用为 Samples 自维护的 SimpleTaskSystem。包以 `v10.5.4` 签后组合及现场实际解析图为准。经典框架、AutoMapper 与 AutoMapper.Collection 沿用公开包。范围限于所登记的 SQL Server 隔离演练，部署名称、SDK、目标补丁和 OS/RID 见现场记录。[现场输入与验收记录](../../../../docs/maintenance/r5-site-runtime-migration.md)

@@ -75,4 +75,4 @@ D 批 `Du.AutoMapper 14.0.2` 已公开，首批覆盖直接引用引擎的应用
 | 3.1 · 公开消费 | 已完成。普通克隆仅用 nuget.org，三段独立冷还原及验签通过。 | 同一 Mapper 的两个目的实例值为 `1`、`null`。完整旧闭包读回 `4604 / 2 / dispatch-confirmed`，并复现旧引擎的 #4604 配置构造异常。[公开消费回执](r5-mapper-4604-public-handoff.md#公开消费回执) |
 | 3.2 · 公开 Release | 已完成。两路签后回执与正式材料通过复核，按授权公开同一 Release。 | 已匿名核对标签对象和目标、正文、两件冻结归档及正式校验附件。[公开 Release 回执](r5-mapper-4604-public-handoff.md#公开-release-回执) |
 
-逐件等待、续查与重试的约束见托管操作指南。实际采用方迁移独立保持 1/5，现场资料齐备后从 1.2 建立源端基线。[逐件操作及续查](r5-mapper-4604-hosted-entrypoint.md) · [发行任务](../../openspec/changes/archive/2026-12-06-publish-r5-standalone-mapper-release/tasks.md) · [实际采用方准备记录](r5-site-runtime-migration.md#实际采用方的准备记录)
+逐件等待、续查与重试的约束见托管操作指南。发行前检查时，实际采用方迁移刚完成准备清单。12 月 7 日的 Samples 自维护验收另见现场回执。[逐件操作及续查](r5-mapper-4604-hosted-entrypoint.md) · [发行任务](../../openspec/changes/archive/2026-12-06-publish-r5-standalone-mapper-release/tasks.md) · [Samples 现场回执](r5-site-runtime-migration.md)

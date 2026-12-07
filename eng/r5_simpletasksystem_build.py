@@ -68,7 +68,7 @@ def sample_input():
 def isolated_env(root):
     # 避免从调用环境继承样例模式与影响包目录或输出目录的 MSBuild 属性。
     excluded = {
-        "r5sample", "targetframework", "targetframeworks", "nuget_fallback_packages",
+        "r5sample", "r5samplenet9", "targetframework", "targetframeworks", "nuget_fallback_packages",
         "restoreadditionalprojectsources", "restorefallbackfolders", "restoreadditionalprojectfallbackfolders",
         "baseintermediateoutputpath", "msbuildprojectextensionspath", "intermediateoutputpath",
         "baseoutputpath", "outputpath", "outdir", "useartifactsoutput", "artifactspath",

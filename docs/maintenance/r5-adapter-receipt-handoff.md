@@ -39,4 +39,4 @@ python3 -I -B eng/replay_r5_adapter_receipts.py
 
 两版指定目标已收件。宿主、SDK、签名或应用依赖有可验证变化时，按本版冻结输入和独立新空缓存复验。后续处置与实际业务覆盖见分版决定；代表时间戳归因见后续复核。[分版决定](r5-adapter-strict-restore.md#指定目标的分版维护决定) · [时间戳复核](r5-adapter-target-follow-through.md)
 
-实际应用迁移继续按 1/5 接续，五类现场输入齐备后启动源端基线。AUTH-02 按任一侧可信到件推进，跨实例恢复 D 和下游联动沿既有条件。新的维护窗口从 12 月 6 日逐来源位置续查。[条件事项](r5-post-release-review-2026-12-06.md#有触发条件的工作) · [来源检查点](r5-post-release-review-2026-12-06.md#逐来源覆盖与下轮检查点)
+Samples 自维护隔离迁移已于 2026-12-07 验收 5/5。其他采用方仍按自己的应用、两代入口、隔离库、备份和业务键复验。AUTH-02 按任一侧可信到件推进，跨实例恢复 D 和下游联动沿既有条件。新的维护窗口从 12 月 6 日逐来源位置续查。[Samples 现场回执](r5-site-runtime-migration.md) · [条件事项](r5-post-release-review-2026-12-06.md#有触发条件的工作) · [来源检查点](r5-post-release-review-2026-12-06.md#逐来源覆盖与下轮检查点)

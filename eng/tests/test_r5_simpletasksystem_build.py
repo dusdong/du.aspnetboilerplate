@@ -97,6 +97,20 @@ class SimpleTaskSystemBuildTests(unittest.TestCase):
             self.assertIn(f"[未执行] {entry} 总结果", lines, output)
         self.assertEqual(calls, [], output)
 
+    def test_fixed_build_does_not_pass_sample_mode_environment_to_dotnet(self):
+        self.git(self.root, "clone", "-q", "--local", str(self.samples), SAMPLES)
+        self.env.update({"R5Sample": "true", "r5SAMPLEnet9": "true"})
+        output, calls = self.run_build()
+
+        lines = output.splitlines()
+        for entry in (HOST, MIGRATOR):
+            self.assertIn(f"[通过] {entry} / 默认目标", lines, output)
+            self.assertIn(f"[通过] {entry} / R5 目标", lines, output)
+            entry_calls = [call for call in calls if call["entry"] == entry]
+            self.assertTrue(entry_calls, output)
+            for call in entry_calls:
+                self.assertEqual(call["sampleModeOverrides"], [], f"{entry} / {call['args'][0]}")
+
     def test_host_build_failure_still_completes_migrator(self):
         self.git(self.root, "clone", "-q", "--local", str(self.samples), SAMPLES)
         self.assertEqual(self.git(self.root / SAMPLES, "rev-parse", "HEAD"), self.sample_commit)

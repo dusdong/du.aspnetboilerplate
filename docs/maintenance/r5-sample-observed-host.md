@@ -113,4 +113,4 @@ grep -E 'Host 进程 PID 不符|实载回执摘要不符' "$WORK/wrong-process.l
 
 两轮各自创建环回绑定的容器、新卷、运行目录和独立库。成功采集已回收其容器、卷、两个 Host 及私有运行副本。若被强制中断，可用当轮 `environment.json` 中的容器 ID 和 `local.sts.observed=<run>` 标签查询，仅移除该轮容器与 `sts-<run>-data` 卷。缺少原始组件、Release 摘要不符或进程归属不符时，按失败记录该轮并补对应原件。以同一轮新构建和新回执复核，不能用旧轮的 PID 或 DLL 摘要作新轮证据。[采集与身份工具](../../eng/r5_sample_observed_host.py) · [资产对账工具](../../eng/r5_sample_observed_assets.py) · [样例构建](../../aspnetboilerplate-samples/SimpleTaskSystem/validation/build.sh)
 
-本结果仅覆盖该观察版样例配置。指定的适配器 `10.5.4` 严格还原使用未启用观察器的常规 R5 Host，另有其独立单根基线及原生失败回执。实际应用迁移继续按现场专项收件。[适配器专项](r5-adapter-strict-restore.md) · [采用方迁移](r5-site-runtime-migration.md)
+本结果仅覆盖该观察版样例配置。指定的适配器 `10.5.4` 严格还原使用常规 R5 Host，另有其独立单根基线及原生失败回执。12 月 7 日 Samples 自维护部署的双入口迁移与恢复结果见现场回执。[适配器专项](r5-adapter-strict-restore.md) · [Samples 现场回执](r5-site-runtime-migration.md)
