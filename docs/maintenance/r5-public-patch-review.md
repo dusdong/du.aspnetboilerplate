@@ -736,6 +736,8 @@ B、C 共用封存于 `2026-12-03T11:37:02Z` 的 `c/snapshot.json`，SHA-256 `ee
 
 ### 十个入口的维护包判定
 
+12 月 7 日人工维护窗口在下列历史十入口之外复配现场 Samples 两代四入口，7 项任务已归档。两版适配器的指定宿主判断仍沿原证据。[本轮逐入口决定](r5-manual-window-2026-12-07.md#入口决定与承接) · [各来源 UTC 接续点](r5-manual-window-2026-12-07.md#来源与接续) · [归档任务](../../openspec/changes/archive/2026-12-07-review-r5-next-maintenance-window/tasks.md#5-逐入口决定和独立复核)
+
 **12 月 6 日后续取证。** 原目标宿主专项 4/4 按失败路径完成并本地归档。指定 macOS ARM64／SDK `10.0.404` 上，`10.5.4` 单根与常规 SimpleTaskSystem.Web.Host、`10.5.2` 单根与真实 InterceptionProbe 均在签名阶段退出 1。两版包侧仍为**暂不能判定**。当前版代表 G2、G3 实物的拒绝落在同一 Symantec 中间证书。诊断专项 4/4 已同步稳定规范并本地归档。两版仍缺可验证处置或必须调整的维护包依赖边。观察版 Host 实载和业务、历史拦截业务按各自回执使用。下表保留首轮复审时点的依据。[分版决定与承接](r5-adapter-strict-restore.md#指定目标的分版维护决定) · [节点与规则复核](r5-adapter-target-follow-through.md) · [观察版回执](r5-sample-observed-host.md)
 
 应用中的直接 NuGet 根包见下表。六个固定应用入口均经项目引用到 Core，再到 `Du.Abp.AutoMapper [10.5.4]`，继而选择 `Du.AutoMapper.Collection [11.0.1]` 及 `Du.AutoMapper [14.0.1]`，内核为 `Du.Abp [10.5.4]`。旧引擎选中成员均为 `lib/net8.0/AutoMapper.dll`，SHA-256 `1d752c32c70cff281afc3bee951abdf763b0910ba74be6a4772854149fe75bd0`。三条下游和六个固定应用沿用原还原、产物及进程证据。直接消费为本轮重新执行。[历史六入口](#2026-12-05-签后映射事件复审) · [公开包约束与下游验收条件](r5-mapper-4604-release-scope.md#各下游入口的最少变更)
