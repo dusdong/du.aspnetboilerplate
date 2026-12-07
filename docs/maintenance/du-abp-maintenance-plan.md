@@ -342,6 +342,17 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 
 本节是下一轮 R5 工作的调度入口。下方历史批次提供已执行内容及原回执，活动变更中的任务表记录各自的实施验收。
 
+##### 现场 Samples 共享运行时公告复核
+
+两包已用 2026-12-07 历史原件在普通克隆中断网独立验收，9/9 项通过。2026-12-08 归档，两项要求和四个场景已同步至稳定规范。范围是 macOS ARM64／`osx-arm64` 框架依赖部署的现场 .NET 9 源端与 .NET 10 目标端，各一组 Web.Host 和 Migrator。维护窗口、新事件和其他组合沿后面的条件事项接续。[OpenSpec 两包归档](../../openspec/changes/archive/2026-12-08-replay-r5-samples-shared-runtime-advisories/tasks.md) · [稳定规范](../../openspec/specs/maintenance-release-review/spec.md#requirement-普通克隆可离线核对现场四入口的共享框架实载) · [实载复核](r5-window-source-replay.md#现场-samples-四入口的共享运行时身份) · [公告复算与对账](r5-window-source-replay.md#现场-samples-共享运行时公告复算与对账)
+
+| 工作包 | 交付和验收 |
+| --- | --- |
+| A · 四入口实载身份 | 四组探针和宿主跟踪与回执相符。两套共享框架在源端两进程均实载 9.0.10，在目标端两进程均实载 10.0.15。单独缺目标 Web.Host 探针时，其余三个入口仍可核实。 |
+| B · 共享框架产品公告 | 从九组件仓原页按实载逐入口复算 170 条产品区间。源端两入口各命中 36 条，目标端各命中 0 条，680 条均与留存分析对账相符。缺公告原页时完整合计待核；留存分析单独缺失或改动时保留复算结果。 |
+
+##### 已交付的窗口与离线复核
+
 **B · 12 月 7 日人工维护窗口已通过独立复核，7 项任务随 `8951d0c` 归档，交付与同提交 CI 回执随 `11bd0ff` 登记。** 当轮 14 个入口中，12 个无需维护包补丁，2 个暂不能判定，0 个确认需补丁。已抽核六分支、两路主仓反馈和现场 .NET 9 Core 子图。四份 NuGet 输出已在断网条件下复算并与留存结果逐字节一致。[人工窗口回执](r5-manual-window-2026-12-07.md#独立复核与交接) · [归档交付与托管验证](../../openspec/changes/archive/2026-12-07-review-r5-next-maintenance-window/tasks.md#git-交付与托管验证)
 
 | 批次 | 启动与交付 |
@@ -360,9 +371,11 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 | 1 · 历史清单身份 | 历史组运行前核对 A 批公开摘要。仅尾部多一个 LF 时，指出历史输入与 A 批保管人。真正失配的留存输出继续指向窗口保管人。其他输出与 Core 可继续核对。[第一包](../../openspec/changes/archive/2026-12-07-fix-r5-window-replay-diagnostics/tasks.md#1-第一包--历史清单身份及留存输出归责) |
 | 2 · 本机工具诊断 | 缺 `dotnet` 时三组匹配及 Core 区间待核实，快照差异可独立通过。缺 `cmp` 时保留四组复算及 Core 历史对账。报告给出受阻环节及复核执行者。[报告读法与恢复步骤](r5-window-source-replay.md#本机工具缺失) · [第二包](../../openspec/changes/archive/2026-12-07-fix-r5-window-replay-diagnostics/tasks.md#2-第二包--本机工具诊断及整体验收) |
 
-本轮普通克隆完成九种真实材料与工具对照，定向回归 47/47，维护 Python 全套 483/483。上轮交付的全套为 479/479。历史人工窗口及下表里的其他事项继续按各自条件接续。[本轮验收任务](../../openspec/changes/archive/2026-12-07-fix-r5-window-replay-diagnostics/tasks.md#2-第二包--本机工具诊断及整体验收) · [历史回归回执](../../openspec/changes/archive/2026-12-07-verify-r5-window-source-replay/tasks.md#实施验收与原件交接)
+窗口复核诊断已随主仓 `05d0f2b17784e8bd2a79145c5d844498656fc7d0` 交付。普通克隆完成九种真实材料与工具对照，定向回归 47/47。该提交在 `main` 推送后的 R0 基线复验、维护工具 Python 和 R5 匿名回归均通过，其中维护 Python 全套 483/483，R5 匿名回归 54/54。[验收任务](../../openspec/changes/archive/2026-12-07-fix-r5-window-replay-diagnostics/tasks.md#2-第二包--本机工具诊断及整体验收) · [R0 基线复验](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47820868292/job/146634714342) · [维护工具 Python 回归](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47820868444/job/146634714901) · [R5 匿名回归](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47820868076/job/146634714046)
 
-**B 的后续维护按触发条件独立启动。** 既有窗口到期或收到明确整窗指令时，复核上游、包公告与部署、采用方反馈三组。具名事件按涉及来源和入口局部复核。只推进实际查完的来源。已有证据在来源、时点和适用范围一致时按原摘要复用。缺证来源保留原检查点。[接续规范](../../openspec/specs/maintenance-release-review/spec.md#requirement-维护窗口按各来源的完整覆盖独立接续)
+首次离线原件复核交付时维护 Python 全套为 479/479。本轮共享运行时复核候选的四组定向回归为 53/53，维护 Python 全套为 504/504，归档前全仓 OpenSpec 严格校验为 18/18。[本轮验收](../../openspec/changes/archive/2026-12-08-replay-r5-samples-shared-runtime-advisories/tasks.md#本地独立验收) · [首次离线复核回执](../../openspec/changes/archive/2026-12-07-verify-r5-window-source-replay/tasks.md#实施验收与原件交接)
+
+**后续维护窗口与具名事件按触发条件接续。** 既有窗口到期或收到明确整窗指令时，复核上游、包公告与部署、采用方反馈三组。具名事件按涉及来源和入口局部复核。只推进实际查完的来源。已有证据在来源、时点和适用范围一致时按原摘要复用。缺证来源保留原检查点。[接续规范](../../openspec/specs/maintenance-release-review/spec.md#requirement-维护窗口按各来源的完整覆盖独立接续)
 
 | 来源 | 各自下次起点 |
 | --- | --- |
