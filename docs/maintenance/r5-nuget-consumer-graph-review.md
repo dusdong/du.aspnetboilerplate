@@ -50,7 +50,7 @@ python3 -I -B eng/match_r5_nuget_consumer_graphs.py \
 
 消费图清单顶层为 `graphs` 和 `mappings` 两个数组。每张图登记 `entry`、`stage`（无阶段用 `null`）、`kind`（`final` 或 `subgraph`）、`project`（`project.restore.projectName`）、`tfm`、`rid`（无 RID 用 `null`）、`target`（实际 TFM 或 TFM/RID 目标键）、`path`、`bytes` 和 `sha256`。支持 SDK 的 3、4 版 PackageReference assets。所选 TFM 的根包和根项目引用与选定目标的依赖边共同确定每个包的一条最短路径，悬空依赖和根不可达节点会报告错误。复用同一物理图时各入口仍分别登记。
 
-统计包引用覆盖面时，按每个图的 `packages` 数组长度计数。若输入另附 `packageCount`，`473deac0` 会把该值带入报告，需与解析长度逐图核对。12 月 6 日原件的 30 组计数均一致。登记值错误时的最小复现及验收条件见[阶段审查问题清单](r0-r5-review-findings-2026-12-07.md#消费图报告会接受错误的包数)。
+统计包引用覆盖面时，对已核验的图按 `packages` 数组长度计数。清单可省略 `packageCount`。若登记此字段，须为 JSON 非负整数，并与 assets 所选目标解析出的包数一致。实际无包的图可登记 `0`。字段无效或计数不符时，错误指出对应图、登记值及实算数，整批与该图均标为不完整并退出 `1`，其余图仍按各自的证据判定。[原问题与修复验收](r0-r5-review-findings-2026-12-07.md#消费图报告会接受错误的包数)
 
 每条上游映射含 `id`、`version`、`upstreamId`、`upstreamVersion`、`commit`，以及 `source.path`、`source.sha256`。映射出处是包含 `mappings` 数组的 JSON，需有唯一一条五字段一致的记录。按实际包 ID 与解析版本查找映射，每个 `Du.*` 包须有可对账的出处。交接人同时保留出处文件引用的原始证据。
 

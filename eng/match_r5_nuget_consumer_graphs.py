@@ -258,7 +258,14 @@ def load_graphs(path, report):
             positions.add(position)
             artifact, digest = local_identity(row)
             data, _ = read_json(path.parent / artifact, digest, row["bytes"])
-            graph["packages"] = package_paths(data, row)
+            packages = package_paths(data, row)
+            if "packageCount" in row:
+                declared_count = row["packageCount"]
+                resolved_count = len(packages)
+                counts = f"登记 {declared_count!r}，实算 {resolved_count}"
+                require(type(declared_count) is int and declared_count >= 0, f"packageCount 须为非负整数，{counts}")
+                require(declared_count == resolved_count, f"packageCount 不符，{counts}")
+            graph["packages"] = packages
             graph["graphVerified"] = True
         except ValueError as error:
             graph["errors"].append(f"{label}（{error}）")

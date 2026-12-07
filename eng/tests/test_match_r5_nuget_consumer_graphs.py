@@ -64,6 +64,7 @@ class NuGetConsumerGraphTests(unittest.TestCase):
                     graph = graphs[row["entry"], row["kind"]]
                     self.assertTrue(graph["complete"])
                     self.assertEqual(graph["errors"], [])
+                    self.assertNotIn("packageCount", graph)
                     for field in ("project", "tfm", "rid", "target", "stage", "path", "sha256", "bytes"):
                         self.assertEqual(graph[field], row[field])
 
@@ -104,6 +105,63 @@ class NuGetConsumerGraphTests(unittest.TestCase):
                     self.assertEqual((hit["url"], hit["range"], hit["severity"], hit["path"]),
                                      ("https://advisories.example.invalid/shared", "(, 6.0.0]", 2,
                                       core_package["path"]))
+
+    def test_explicit_package_count_accepts_selected_packages_and_zero(self):
+        self.find("consumer")["packageCount"] = 3
+        host = self.find("host")
+        path = self.graphs.parent / host["path"]
+        assets = json.loads(path.read_bytes())
+        nodes = assets["targets"][host["target"]]
+        del nodes["Fixture.Shared/9.0.0"]
+        del nodes["Fixture.Core/1.0.0"]["dependencies"]
+        del assets["project"]["frameworks"][host["tfm"]]["dependencies"]
+        content = self.write(path, assets)
+        host.update(bytes=len(content), sha256=sha256(content).hexdigest(), packageCount=0)
+        self.write(self.graphs, self.manifest)
+
+        _, graphs, _ = self.run_match()
+        consumer = graphs["consumer", "final"]
+        self.assertIs(consumer["graphVerified"], True)
+        self.assertEqual((consumer["packageCount"], len(consumer["packages"])), (3, 3))
+        final = graphs["host", "final"]
+        self.assertIs(final["complete"], True)
+        self.assertIs(final["graphVerified"], True)
+        self.assertEqual((final["packageCount"], final["packages"]), (0, []))
+        self.assertEqual((final["actualMatchCount"], final["upstreamMatchCount"]), (0, 0))
+
+    def test_mismatched_or_invalid_package_count_is_reported_by_graph(self):
+        _, original, _ = self.run_match()
+        target = "host", "subgraph"
+        host = self.find(*target)
+        host["stage"] = "baseline"
+        cases = (("mismatch", 99, "packageCount 不符"),
+                 ("zero-mismatch", 0, "packageCount 不符"),
+                 ("negative", -1, "packageCount 须为非负整数"),
+                 ("boolean", True, "packageCount 须为非负整数"),
+                 ("float", 1.0, "packageCount 须为非负整数"),
+                 ("text", "1", "packageCount 须为非负整数"),
+                 ("null", None, "packageCount 须为非负整数"))
+        for case, count, reason in cases:
+            with self.subTest(case=case):
+                host["packageCount"] = count
+                self.write(self.graphs, self.manifest)
+                report, graphs, stderr = self.run_match(exit_code=1)
+                self.assertIs(report["snapshotComplete"], True)
+                self.assertEqual(report["errors"], [])
+                graph = graphs.pop(target)
+                self.assertEqual(graphs, {key: row for key, row in original.items() if key != target})
+                self.assertIs(graph["complete"], False)
+                self.assertIs(graph["graphVerified"], False)
+                self.assertIsNone(graph["actualMatchCount"])
+                self.assertIsNone(graph["upstreamMatchCount"])
+                self.assertEqual(graph["matches"], [])
+                self.assertIs(type(graph["packageCount"]), type(count))
+                self.assertEqual(graph["packageCount"], count)
+                error, = graph["errors"]
+                for detail in ("entry='host'", "stage='baseline'", "kind='subgraph'", "target='net10.0'",
+                               reason, f"登记 {count!r}，实算 1"):
+                    self.assertIn(detail, error)
+                self.assertIn(error, stderr)
 
     def test_missing_corrupt_and_wrong_project_files_cannot_be_zero_hit(self):
         host = self.find("host")
@@ -170,7 +228,7 @@ class NuGetConsumerGraphTests(unittest.TestCase):
 
     def test_rid_target_uses_reachable_edges_and_preserves_stage(self):
         consumer = self.find("consumer")
-        consumer.update(rid="osx-arm64", target="net10.0/osx-arm64", stage="upgrade")
+        consumer.update(rid="osx-arm64", target="net10.0/osx-arm64", stage="upgrade", packageCount=3)
         path = self.graphs.parent / consumer["path"]
         original = json.loads(path.read_bytes())
         base_nodes = original["targets"]["net10.0"]
