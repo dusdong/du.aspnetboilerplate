@@ -74,14 +74,119 @@ python3 -E -S -B eng/tests/run_verify_maintenance_python_tests.py
 
 本地归档后，严格校验覆盖 18 项全仓对象、15 项稳定规范及 121 项归档，全部通过。主仓 `473deac0` 交付后，维护工具、R5 匿名回归和 R0 固定历史基线复验三个托管作业首轮通过。用该提交和同批历史原件运行匹配器，输出摘要与上文的候选验收一致。[同提交作业与历史复算](r5-maintenance-review-2026-12-07.md#交付提交与-ci)
 
+## 12 月 7 日现场 Samples 公告核对
+
+**本轮 NuGet 快照下，现场两代四个固定入口没有新增维护包补丁依据。** .NET 9 的两个最终图实际包名零命中，三个项目子图引用命中 `System.Text.Json 6.0.0`。两代入口均命中 AutoMapper 的三条上游公告，按本轮实载和签后同摘要 DLL 沿用既有回补。结论限于 SimpleTaskSystem 本轮归档的隔离还原、发布和进程。[逐图包 ID／版本、路径、区间、旧图复用、处置与证据](r5-nuget-samples-evidence-2026-12-07.json) · [现场回执](r5-site-runtime-migration.md#普通克隆核对)
+
+### 本轮完整快照
+
+本次从 `2026-12-06T01:29:58Z` 接续，于 `2026-12-07T03:07:23Z` 请求全球索引，至 `03:08:31Z` 获得索引列出的两页。两条直列 URL 均经 HTTP 302 跳转到 `nuget.azure.cn` 后返回 404，同轮从全球 CDN 的相同路径取得两页，HTTP 均为 200。索引与当天北京时间 07:50 抽查的解压后摘要相同。两页正文与 12 月 6 日各自逐字节相同，比较器确认 667 个包 ID、8,022 条有效记录，新增、修订、消失各 0。[当天抽查](r5-maintenance-review-2026-12-07.md#公开来源抽查与处置) · [全球索引](https://apiprod-mscdn.azureedge.net/v3/vulnerabilities/index.json)
+
+| 全球 CDN 正文 | UTC 内容水位 | 解压后字节数 | SHA-256 |
+| --- | --- | ---: | --- |
+| 索引 | 以列举页的最新时间为准 | 505 | `4c5774939f124f338ab1a22d631bb5fcad761b56c0ad811b89e24591a39bac75` |
+| 基础页 | `2026-12-03T23:44:28.7672802Z` | 843,012 | `32668daca7db933a1d566ebf21d4c131287f64886ffb22d75dd837620f1405eb` |
+| 更新页 | `2026-12-06T23:44:47.4625503Z` | 2 | `44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a` |
+
+下一次 NuGet 完整对照使用本轮采集起点 `2026-12-07T03:07:23Z` 及索引内容水位 `2026-12-06T23:44:47.4625503Z`。原始 HTTP 响应、压缩正文、逐请求 UTC、重定向、实际 URL、解压正文及独立摘要随材料保留。GitHub、Microsoft 服务、上游和采用方反馈沿各自原检查点接续。[来源与摘要索引](r5-nuget-samples-evidence-2026-12-07.json) · [分来源检查点](r5-post-release-review-2026-12-06.md#逐来源覆盖与下轮检查点)
+
+### 新增 .NET 9 消费图
+
+各入口原图来自 `r5-samples-site-20261207/p1/round-1/<TFM>-<入口>/SimpleTaskSystem/aspnet-core/src/<项目>/obj/project.assets.json`。以现场基点 `ca9eb2e9` 加归档补丁、SDK `10.0.404`、独立空缓存、公开源 `https://api.nuget.org/v3/index.json`、`R5Sample=true` 和 `R5SampleNet9=true` 获取。主仓发布指针 `19de4d9f` 与现场构建输入已有文件索引对照。两入口的最终图摘要与现场回执相同。各子图按所属入口的独立目录和构建日志登记。目标键为 `net9.0`，无目标 RID，现场宿主为 `osx-arm64`。[固定源码与构建](r5-site-runtime-replay.md#固定源码) · [原回执](r5-site-runtime-evidence/receipt.json)
+
+| 所属入口 | SimpleTaskSystem 项目 | 图 | 包引用 | 实际／上游命中 |
+| --- | --- | --- | ---: | ---: |
+| Web.Host | Web.Host | 最终 | 116 | 0／3 |
+| Web.Host | Application | 子图 | 48 | 1／3 |
+| Web.Host | Core | 子图 | 48 | 1／3 |
+| Web.Host | EntityFrameworkCore | 子图 | 100 | 0／3 |
+| Web.Host | Web.Core | 子图 | 97 | 0／3 |
+| Migrator | Migrator | 最终 | 81 | 0／3 |
+| Migrator | Core | 子图 | 48 | 1／3 |
+| Migrator | EntityFrameworkCore | 子图 | 100 | 0／3 |
+
+八图的 `graphVerified` 和 `complete` 均为真，共 638 个包引用、3 条实际匹配和 24 条上游匹配。13 个维护包版本按签后身份复用 12 月 6 日逐版本映射，五字段和出处文件摘要均通过核验，未出现新增映射需求。[逐包清单与映射出处](r5-nuget-samples-evidence-2026-12-07.json)
+
+- **实际匹配。** Web.Host 的 Application 和 Core、Migrator 的 Core 子图各经 `Castle.Windsor.MsDependencyInjection 4.1.0 → Castle.Windsor 6.0.0 → Microsoft.Extensions.DependencyModel 6.0.0` 解析 `System.Text.Json 6.0.0`。公告区间为 `[6.0.0, 6.0.9]`，NuGet 严重度值为 `2`。两个最终图均解析 `9.0.18`。Host 发布依赖将其列为 `compileOnly`，发布目录只有 `refs/System.Text.Json.dll`。Migrator 发布依赖和目录均没有单独的 System.Text.Json 工件。源 Migrator、源 Host、升级前恢复 Host 均实载 `Microsoft.NETCore.App/9.0.10/System.Text.Json.dll`，三次实载摘要一致。Samples 维护者在任一命中子项目新增独立消费或部署时，按该入口实际解析、运行资产、输入暴露和实载复查公告。[公告](https://github.com/advisories/GHSA-8g4q-xg66-9fp4) · [最终发布和进程证据索引](r5-nuget-samples-evidence-2026-12-07.json)
+- **上游匹配。** 八图均经 `Du.Abp.AutoMapper 10.5.4` 选择实际签后的 `Du.AutoMapper 14.0.1`，对应 `AutoMapper 14.0.0` 基点 `bf76a5819e1bad7af7db5382bf0f3a0178048a15`。三个区间均命中上游基点，严重度值均为 `2`。四入口的 `lib/net8.0/AutoMapper.dll` 均与签后原包及既有回补验收中的 DLL 同摘要 `1d752c32c70cff281afc3bee951abdf763b0910ba74be6a4772854149fe75bd0`。此次两个 Host 及其各自恢复读回均有同字节实载，两次 Migrator 有发布文件且各自进程采集未见实载。子图归属为还原选中资产。DLL、运行入口或映射用法变化时，AutoMapper 和 Samples 维护者按对应使用路径复验。[同摘要 DLL 回补证据](../../openspec/changes/archive/2026-11-26-prepare-r5-mapping-patch-release/consumption-validation.md#独立消费与引擎) · [运行观测索引](r5-nuget-samples-evidence-2026-12-07.json)
+
+| 上游公告 | 命中区间 | 既有回补判据 |
+| --- | --- | --- |
+| [GHSA-6vhm-j9h7-f9gh](https://github.com/advisories/GHSA-6vhm-j9h7-f9gh) | `(, 15.1.4)` | 同 DLL 的 `constructor-depth` 覆盖构造深度与受控异常恢复。 |
+| [GHSA-gpwp-5797-mjff](https://github.com/advisories/GHSA-gpwp-5797-mjff) | `(, 15.1.4)` | `runtime-dispatch` 和 `application-exception` 覆盖运行时分派、异常传播和恢复。栈保护有同 DLL IL 证据，实际 CLR 低栈触发仍未观测。 |
+| [GHSA-rvv3-g6hj-g44x](https://github.com/advisories/GHSA-rvv3-g6hj-g44x) | `(, 15.1.1)` | `reference-graph` 覆盖默认深度、引用保持和既有对象更新。 |
+
+### .NET 10 复用与历史检查
+
+现场 Web.Host／Migrator 最终图为 94／66 包。Web.Host 的 Application、Core、EntityFrameworkCore、Web.Core 子图分别为 43、43、83、87 包，Migrator 的 Core、EntityFrameworkCore 分别为 43、83 包。八图共 542 个包引用。现场与 12 月 6 日均为 `net10.0` 目标键、无目标 RID、`osx-arm64` 宿主、SDK `10.0.404`、`R5Sample=true`、同一配置包源。逐图核对各自原件字节数和摘要，并确认实际包键、依赖边、根包要求、项目引用、所选资产和各包归档 SHA-512 等值。现场输入与 12 月 6 日的 `2e7a9f6c` 各留原身份，观察版 Host 有独立证据。本轮以现场八图复配结果仍为 0 条实际与 24 条上游匹配，包路径及明细逐图和历史相同。签后 DLL 与本轮实载对照支持复用。[八图对照与资产摘要](r5-nuget-samples-evidence-2026-12-07.json) · [12 月 6 日原图](#原件独立摘要与历史结果)
+
+有效公告无变化，因此没有由新增、修订或消失触发的入口。另以本轮完整集合复算历史清单的全部 30 个图引用，逐图输出与历史对账，原模板子图的三条命中及适配器各自原处置仍适用对应证据。历史两份原清单复算为十个入口、12 个最终图、18 个项目子图引用、1,799 个包引用，输出 SHA-256 为 `a0ffd85356033f5867d14f07691edaea937fc409f6b27239bb1569734e4d1150`。[历史证据与限制](#原件独立摘要与历史结果)
+
+### 本轮材料与离线复算
+
+向材料保管人取得验收机 Git 目录下的 `r5-samples-review-next-20261207/implementation-B/`，以及上述 12 月 6 日完整原件目录。保持相对布局。前者的 `snapshot/` 保留全球索引、列举页和全部请求原件，`graphs/` 保留 16 份现场原图、映射出处和两份图清单。两轮完整比较、两代匹配、历史复算、独立摘要及逐图明细均可复算。原图及原始请求按已有保管渠道移交，普通克隆可直接查看脱敏索引。[来源、明细与摘要](r5-nuget-samples-evidence-2026-12-07.json)
+
+在主仓根目录的 `sh` 会话中执行。将 `bundle` 和 `prior` 分别设为本轮和 12 月 6 日移交目录的绝对路径，`out` 设为已创建的独立空目录，例如用 `out=$(mktemp -d)`。五份输出均写入该目录，并按仓内证据索引核对字节数和 SHA-256。[独立证据摘要](r5-nuget-samples-evidence-2026-12-07.json)
+
+```sh
+set -e
+(cd "$bundle" && shasum -a 256 -c SHA256SUMS)
+(cd "$prior" && shasum -a 256 -c SHA256SUMS)
+python3 -I -B eng/compare_r5_nuget_snapshots.py \
+  --before "$prior/materials/snapshot/manifest.json" \
+  --after "$bundle/snapshot/manifest.json" > "$out/snapshot-diff.json"
+python3 -I -B eng/match_r5_nuget_consumer_graphs.py \
+  --snapshot "$bundle/snapshot/manifest.json" \
+  --graphs "$bundle/graphs/manifest.json" > "$out/matches.json"
+python3 -I -B eng/match_r5_nuget_consumer_graphs.py \
+  --snapshot "$bundle/snapshot/manifest.json" \
+  --graphs "$bundle/graphs/net10-manifest.json" > "$out/net10-matches.json"
+python3 -I -B eng/match_r5_nuget_consumer_graphs.py \
+  --snapshot "$prior/materials/snapshot/manifest.json" \
+  --graphs "$prior/materials/graphs/manifest.json" > "$out/historical.json"
+python3 -I -B eng/match_r5_nuget_consumer_graphs.py \
+  --snapshot "$bundle/snapshot/manifest.json" \
+  --graphs "$prior/materials/graphs/manifest.json" > "$out/history-current-snapshot.json"
+
+python3 -I -B - "$out" <<'PY'
+from hashlib import sha256
+import json
+from pathlib import Path
+import sys
+
+output = Path(sys.argv[1])
+index = json.loads(Path("docs/maintenance/r5-nuget-samples-evidence-2026-12-07.json").read_bytes())
+current = index["replayFiles"]
+history = index["historical"]
+expected = [
+    current["snapshot-diff.json"],
+    current["matches.json"],
+    current["net10-matches.json"],
+    history["historicalOutput"],
+    history["currentSnapshotOutput"],
+]
+for record in expected:
+    path = output / record["path"]
+    data = path.read_bytes()
+    digest = sha256(data).hexdigest()
+    if (len(data), digest) != (record["bytes"], record["sha256"]):
+        raise SystemExit(f"{path.name}: 字节数或 SHA-256 与证据索引不符")
+    print(f"{path.name}: {len(data)} 字节，SHA-256 {digest} 通过")
+PY
+```
+
+历史快照与历史图生成 `historical.json`。本轮快照与同一历史图生成 `history-current-snapshot.json`。两份报告保留各自的快照身份，本轮的逐图匹配结果一致。
+
+在系统禁网的普通克隆中使用移出的两套原件，69 件历史材料与 73 件本轮材料的独立摘要均通过。重新比较、匹配两代现场图、复算原历史快照和以本轮快照复配历史图五条命令均退出 0，输出逐字节等于已登记结果。比较器定向 13/13、匹配器定向 7/7。首次匹配所需工具及回归命令见[运行命令](#运行命令)。[专项归档](../../openspec/changes/archive/2026-12-07-verify-r5-samples-receipt-and-advisories/tasks.md#2-samples-nuget-公告匹配) · [复算规范](../../openspec/specs/maintenance-release-review/spec.md#scenario-普通克隆离线复算两轮快照与现场图)
+
 ## 下一维护窗口的分工
 
-本专项使用历史材料，各在线来源仍沿最后一次完整查询的位置接续。下次窗口到期或收到具体新事件时，三组可并行领取下列工作。
+各在线来源沿最后一次完整查询的位置接续。下次窗口到期或收到具体新事件时，三组可并行领取下列工作。
 
 | 承接人 | 起点与交付 |
 | --- | --- |
 | 上游维护者 | 从三仓六分支的完整 SHA 续查提交、发行、标签、仓库公告及相关议题。记录各路实际终点和变更。 |
-| 公告与部署维护者 | NuGet 从 `2026-12-06T01:29:58Z` 接续，比较两轮完整有效集合。公告新增、修订、撤回或从快照中消失时，按实际包名和上游原名重查所有受影响的既有入口，即使依赖图相同。入口新增或依赖图变化时，用当轮完整集合匹配新图，即使公告没有变化。GitHub NuGet、Microsoft 服务和 `CVE-2026-56158` 分别从各自的检查点续查。[公告变化](../../openspec/specs/maintenance-release-review/spec.md#scenario-公告发生修订或来源覆盖不足) · [消费图变化](../../openspec/specs/maintenance-release-review/spec.md#scenario-公告未变但一个入口的解析版本变化) |
+| 公告与部署维护者 | NuGet 从完整快照 `2026-12-07T03:07:23Z` 接续，比较两轮完整有效集合。公告新增、修订、撤回或从快照中消失时，按实际包名和上游原名重查所有受影响的既有入口，即使依赖图相同。入口新增或依赖图变化时，用当轮完整集合匹配新图，即使公告没有变化。GitHub NuGet、Microsoft 服务和 `CVE-2026-56158` 分别从各自的检查点续查。[本轮检查点](#本轮完整快照) · [公告变化](../../openspec/specs/maintenance-release-review/spec.md#scenario-公告发生修订或来源覆盖不足) · [消费图变化](../../openspec/specs/maintenance-release-review/spec.md#scenario-公告未变但一个入口的解析版本变化) |
 | 反馈维护者 | 主仓全部状态 Issues 与仓库级评论各从 `2026-12-06T01:40:13Z` 独立查至末页，分别记录旧议题新评论及下一重叠起点。 |
 
 窗口负责人合并当轮证据，逐入口登记决定、承接方和补查条件。来源缺页保留该来源的最后完整位置。实际采用方迁移、AUTH-02、冻结 ERROR-01、跨实例恢复 D 及适配器分版复验各沿原任务办理。[分来源检查点](r5-post-release-review-2026-12-06.md#逐来源覆盖与下轮检查点) · [独立事项的启动条件](r5-post-release-review-2026-12-06.md#有触发条件的工作)

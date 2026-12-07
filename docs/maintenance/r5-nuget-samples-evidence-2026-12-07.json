@@ -1,0 +1,2809 @@
+{
+  "schemaVersion": 1,
+  "snapshot": {
+    "round": "2026-12-07-samples",
+    "collectedUtc": "2026-12-07T03:07:23Z",
+    "index": {
+      "url": "https://apiprod-mscdn.azureedge.net/v3/vulnerabilities/index.json",
+      "fetchedUrl": "https://apiprod-mscdn.azureedge.net/v3/vulnerabilities/index.json",
+      "status": 200,
+      "path": "index.json",
+      "bytes": 505,
+      "sha256": "4c5774939f124f338ab1a22d631bb5fcad761b56c0ad811b89e24591a39bac75",
+      "headers": "index.headers",
+      "startedUtc": "2026-12-07T03:07:23Z",
+      "endedUtc": "2026-12-07T03:07:25Z",
+      "redirects": [],
+      "responsePath": "index.body.gz",
+      "responseBytes": 259,
+      "responseSha256": "2d02b64b140783ce5b97f837c61ceb79449a353672f17685c7d695d1e372648e"
+    },
+    "pages": [
+      {
+        "url": "https://api.nuget.org/v3-vulnerabilities/2026.12.03.23.44.28/vulnerability.base.json",
+        "fetchedUrl": "https://apiprod-mscdn.azureedge.net/v3-vulnerabilities/2026.12.03.23.44.28/vulnerability.base.json",
+        "status": 200,
+        "startedUtc": "2026-12-07T03:08:30Z",
+        "endedUtc": "2026-12-07T03:08:31Z",
+        "exitCode": 0,
+        "headers": "base-cdn.headers",
+        "redirects": [],
+        "responsePath": "base-cdn.body",
+        "responseBytes": 42750,
+        "responseSha256": "b78dc556ff6498d97c0cc21a30e11b01da0fc8e78b60059652ead3d73e7e3d6a",
+        "path": "base-cdn.json",
+        "bytes": 843012,
+        "sha256": "32668daca7db933a1d566ebf21d4c131287f64886ffb22d75dd837620f1405eb",
+        "name": "base",
+        "updated": "2026-12-03T23:44:28.7672802Z"
+      },
+      {
+        "url": "https://api.nuget.org/v3-vulnerabilities/2026.12.03.23.44.28/2026.12.06.23.44.47/vulnerability.update.json",
+        "fetchedUrl": "https://apiprod-mscdn.azureedge.net/v3-vulnerabilities/2026.12.03.23.44.28/2026.12.06.23.44.47/vulnerability.update.json",
+        "status": 200,
+        "startedUtc": "2026-12-07T03:08:30Z",
+        "endedUtc": "2026-12-07T03:08:31Z",
+        "exitCode": 0,
+        "headers": "update-cdn.headers",
+        "redirects": [],
+        "responsePath": "update-cdn.body",
+        "responseBytes": 22,
+        "responseSha256": "ca1436826f77887edb26d32b6a5853d0c83578cab2d0892484d8d99f95e138f1",
+        "path": "update-cdn.json",
+        "bytes": 2,
+        "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "name": "update",
+        "updated": "2026-12-06T23:44:47.4625503Z"
+      }
+    ],
+    "lastCompleteCollectedUtc": "2026-12-06T01:29:58Z",
+    "latestPage": "update",
+    "coveredPackageIds": 667,
+    "effectiveRecords": 8022,
+    "comparison": {
+      "added": 0,
+      "revised": 0,
+      "removed": 0
+    },
+    "requestReceipt": {
+      "path": "snapshot/requests.json",
+      "bytes": 3753,
+      "sha256": "8b7700e47e42011c85b3fdbbb00997175167aff2798baf3db913fee727da9486"
+    },
+    "redirectedAttempts": {
+      "base-listed": {
+        "url": "https://api.nuget.org/v3-vulnerabilities/2026.12.03.23.44.28/vulnerability.base.json",
+        "fetchedUrl": "https://nuget.azure.cn/v3-vulnerabilities/2026.12.03.23.44.28/vulnerability.base.json",
+        "status": 404,
+        "startedUtc": "2026-12-07T03:08:30Z",
+        "endedUtc": "2026-12-07T03:08:31Z",
+        "exitCode": 0,
+        "headers": "base-listed.headers",
+        "redirects": [
+          {
+            "status": 302,
+            "location": "https://nuget.azure.cn/v3-vulnerabilities/2026.12.03.23.44.28/vulnerability.base.json"
+          }
+        ],
+        "responsePath": "base-listed.body",
+        "responseBytes": 215,
+        "responseSha256": "7dfeef91ef871fbc383fb3b9ad243ac5c28270eb1ca31fe4e29bd3a90a1e9d1c"
+      },
+      "update-listed": {
+        "url": "https://api.nuget.org/v3-vulnerabilities/2026.12.03.23.44.28/2026.12.06.23.44.47/vulnerability.update.json",
+        "fetchedUrl": "https://nuget.azure.cn/v3-vulnerabilities/2026.12.03.23.44.28/2026.12.06.23.44.47/vulnerability.update.json",
+        "status": 404,
+        "startedUtc": "2026-12-07T03:08:30Z",
+        "endedUtc": "2026-12-07T03:08:31Z",
+        "exitCode": 0,
+        "headers": "update-listed.headers",
+        "redirects": [
+          {
+            "status": 302,
+            "location": "https://nuget.azure.cn/v3-vulnerabilities/2026.12.03.23.44.28/2026.12.06.23.44.47/vulnerability.update.json"
+          }
+        ],
+        "responsePath": "update-listed.body",
+        "responseBytes": 215,
+        "responseSha256": "36fcdf7b53c0f3e9a3ba0ead165782ed2af40333e26e0e65ab76ffc787f4b3e3"
+      }
+    }
+  },
+  "replayFiles": {
+    "snapshot/manifest.json": {
+      "path": "snapshot/manifest.json",
+      "bytes": 2342,
+      "sha256": "ab6698d59d9db8ba9af8e75d1759dfaad110ff04b4755c46846159bf58f17ea0"
+    },
+    "snapshot-diff.json": {
+      "path": "snapshot-diff.json",
+      "bytes": 3414,
+      "sha256": "f5116238113d97e0ee3f279af086cc10e452ece21f7687218cedee0d712ddfe6"
+    },
+    "graphs/manifest.json": {
+      "path": "graphs/manifest.json",
+      "bytes": 11226,
+      "sha256": "987425a0b6a110dc4c1319911f7c4fc68beff2ed777c2f6a3aa30f4e23a199aa"
+    },
+    "graphs/net10-manifest.json": {
+      "path": "graphs/net10-manifest.json",
+      "bytes": 11007,
+      "sha256": "a62d1fab78bcb945ca6b085d9df213179961ba4c133e7621aa129c8d1658af02"
+    },
+    "matches.json": {
+      "path": "matches.json",
+      "bytes": 321348,
+      "sha256": "3cb62cce46d488397d00393c19c3609a36c5536769ad4a67072988f8f1b633d7"
+    },
+    "net10-matches.json": {
+      "path": "net10-matches.json",
+      "bytes": 276566,
+      "sha256": "935f0fde4ea6319c75befdac5a6189ceaf9be3064cdb36bc0a98b7b56af1d4f5"
+    },
+    "net10-reuse.json": {
+      "path": "net10-reuse.json",
+      "bytes": 24180,
+      "sha256": "9752ee8557be9f560ec715bb7dec2504db4a785150f6d1fd0344cc6910d8f99d"
+    },
+    "site-builds.json": {
+      "path": "site-builds.json",
+      "bytes": 9497,
+      "sha256": "e6770868eb07fc1bbf60197292334d2e72d5730321d1b9d5752dcbdb45df95db"
+    }
+  },
+  "historical": {
+    "entries": 10,
+    "finalGraphs": 12,
+    "subgraphReferences": 18,
+    "packageReferences": 1799,
+    "historicalOutput": {
+      "path": "historical.json",
+      "bytes": 951435,
+      "sha256": "a0ffd85356033f5867d14f07691edaea937fc409f6b27239bb1569734e4d1150"
+    },
+    "currentSnapshotOutput": {
+      "path": "history-current-snapshot.json",
+      "bytes": 951354,
+      "sha256": "8ee54ebcc349e5ab4a12170731322bf7864cc02437338eedca5ec7633c4b1132"
+    },
+    "graphResultsIdentical": true
+  },
+  "buildEvidence": {
+    "source": {
+      "path": "p1/input.json",
+      "bytes": 623,
+      "sha256": "cb0f44d58e6ad3e9779f2840042f54c61624038143ff946d2f4e5a3c111ded01"
+    },
+    "candidates": {
+      "path": "p1/candidates.json",
+      "bytes": 53619,
+      "sha256": "017bbe47b78ebdf778c8578565b10261201e81dc3bee9984f31813f1ef84f284"
+    },
+    "sampleInput": {
+      "samplesCommit": "ca9eb2e994be69e8c059b85204e5412cf28227be",
+      "samplesTree": "66052f1f11ed02642ff8927bd3b1a66f8a16acaa",
+      "archiveSha256": "0950f0af4fc3eb48fc2cc01ce07bb5675f38e4e8071539682f3778c54d731d00"
+    },
+    "builds": {
+      "net10.0-Migrator": {
+        "novelRestore": {
+          "path": "p1/round-1/net10.0-Migrator/logs/cold.json",
+          "bytes": 269,
+          "sha256": "d0dcd7b2491f39c39dad6c37fde2cafe04313306ed54cc8144832bc4e1f4a096"
+        },
+        "flags": [
+          "-p:R5Sample=true"
+        ],
+        "startedUtc": "2026-12-07T01:07:08+00:00",
+        "source": "https://api.nuget.org/v3/index.json",
+        "logs": [
+          {
+            "path": "p1/round-1/net10.0-Migrator/logs/restore.log",
+            "bytes": 1615,
+            "sha256": "fc777e390c8c3fd256689f3be4cffdd982550cbc5491b221e8ddf817c6ba4716"
+          },
+          {
+            "path": "p1/round-1/net10.0-Migrator/logs/build.log",
+            "bytes": 2267,
+            "sha256": "58895ddfb854b60022f4c0dca4419aea9ee8b5ef950b36f0236d161e2a308bf5"
+          },
+          {
+            "path": "p1/round-1/net10.0-Migrator/logs/publish.log",
+            "bytes": 679,
+            "sha256": "335cd927a15734f1701db0dab013bde507f349976b665a4bbb757aec5534a91d"
+          }
+        ],
+        "autoMapper": {
+          "resolvedPackage": "Du.AutoMapper/14.0.1",
+          "archive": {
+            "path": "p1/round-1/net10.0-Migrator/packages/du.automapper/14.0.1/du.automapper.14.0.1.nupkg",
+            "bytes": 149011,
+            "sha256": "e93025f85ccbf1c68738fd2a14a741ec62b482ea8f9a825b019b7b13d1345bd4"
+          },
+          "asset": "lib/net8.0/AutoMapper.dll",
+          "assetSha256": "1d752c32c70cff281afc3bee951abdf763b0910ba74be6a4772854149fe75bd0",
+          "publishDll": {
+            "path": "p1/round-1/net10.0-Migrator/publish/AutoMapper.dll",
+            "bytes": 284672,
+            "sha256": "1d752c32c70cff281afc3bee951abdf763b0910ba74be6a4772854149fe75bd0"
+          },
+          "observations": {
+            "target-migrator": {
+              "pid": 50194,
+              "loaded": false,
+              "source": {
+                "path": "p3/migration/target-migrator-loaded.json",
+                "bytes": 68284,
+                "sha256": "4e7303014242b15241f6af0fc2568c436a960bbe103afa1bf876e0c2d5194666"
+              }
+            }
+          }
+        }
+      },
+      "net10.0-Web.Host": {
+        "novelRestore": {
+          "path": "p1/round-1/net10.0-Web.Host/logs/cold.json",
+          "bytes": 269,
+          "sha256": "d0dcd7b2491f39c39dad6c37fde2cafe04313306ed54cc8144832bc4e1f4a096"
+        },
+        "flags": [
+          "-p:R5Sample=true"
+        ],
+        "startedUtc": "2026-12-07T01:07:08+00:00",
+        "source": "https://api.nuget.org/v3/index.json",
+        "logs": [
+          {
+            "path": "p1/round-1/net10.0-Web.Host/logs/restore.log",
+            "bytes": 2089,
+            "sha256": "0f98e78f1143c0588db00721338333636a142e9cfd6fb5afdf5e46d2828ea202"
+          },
+          {
+            "path": "p1/round-1/net10.0-Web.Host/logs/build.log",
+            "bytes": 366284,
+            "sha256": "62365090df763e898e2a3af1929037e48a9a3c36cb725225b711f6d849c96c2b"
+          },
+          {
+            "path": "p1/round-1/net10.0-Web.Host/logs/publish.log",
+            "bytes": 679,
+            "sha256": "fdb031735ca6ac29e1006493c29ed7f1ebdb6276a255d1075e6db15f7ecd6754"
+          }
+        ],
+        "autoMapper": {
+          "resolvedPackage": "Du.AutoMapper/14.0.1",
+          "archive": {
+            "path": "p1/round-1/net10.0-Web.Host/packages/du.automapper/14.0.1/du.automapper.14.0.1.nupkg",
+            "bytes": 149011,
+            "sha256": "e93025f85ccbf1c68738fd2a14a741ec62b482ea8f9a825b019b7b13d1345bd4"
+          },
+          "asset": "lib/net8.0/AutoMapper.dll",
+          "assetSha256": "1d752c32c70cff281afc3bee951abdf763b0910ba74be6a4772854149fe75bd0",
+          "publishDll": {
+            "path": "p1/round-1/net10.0-Web.Host/publish/AutoMapper.dll",
+            "bytes": 284672,
+            "sha256": "1d752c32c70cff281afc3bee951abdf763b0910ba74be6a4772854149fe75bd0"
+          },
+          "observations": {
+            "target-host": {
+              "pid": 52326,
+              "loaded": true,
+              "source": {
+                "path": "p3/target/target-host-loaded.json",
+                "bytes": 128106,
+                "sha256": "b8557e70cb6c16d0d83719dc8df0bab5ee18a427cf4029836d0c1a9ca728eb1a"
+              }
+            },
+            "after-restored-host": {
+              "pid": 53182,
+              "loaded": true,
+              "source": {
+                "path": "p3/recovery/after-restored-host-loaded.json",
+                "bytes": 128606,
+                "sha256": "08464ede4f50d8e84a9d1204c965274faaa171a7e5e3a210d4d2d42b51635ec2"
+              }
+            }
+          }
+        }
+      },
+      "net9.0-Migrator": {
+        "novelRestore": {
+          "path": "p1/round-1/net9.0-Migrator/logs/cold.json",
+          "bytes": 297,
+          "sha256": "4a914db81b03291cc93764d8469f5c0acefbe2550a6e96be2c82423cf98f60e4"
+        },
+        "flags": [
+          "-p:R5Sample=true",
+          "-p:R5SampleNet9=true"
+        ],
+        "startedUtc": "2026-12-07T01:07:08+00:00",
+        "source": "https://api.nuget.org/v3/index.json",
+        "logs": [
+          {
+            "path": "p1/round-1/net9.0-Migrator/logs/restore.log",
+            "bytes": 1631,
+            "sha256": "98cc1dcbbab7124d0d665f8280f7726370a9102a8b354c06967aacc51d3385ac"
+          },
+          {
+            "path": "p1/round-1/net9.0-Migrator/logs/build.log",
+            "bytes": 2277,
+            "sha256": "0e3a3a947184b22604c417c3bc7e8a5c8e4eb5e11623e9c7ca41f6751fcd25ce"
+          },
+          {
+            "path": "p1/round-1/net9.0-Migrator/logs/publish.log",
+            "bytes": 697,
+            "sha256": "9defc4fbf0ea13aaf2d374b479830872cdf80ec0fe82f504b264d9d5a4821810"
+          }
+        ],
+        "autoMapper": {
+          "resolvedPackage": "Du.AutoMapper/14.0.1",
+          "archive": {
+            "path": "p1/round-1/net9.0-Migrator/packages/du.automapper/14.0.1/du.automapper.14.0.1.nupkg",
+            "bytes": 149011,
+            "sha256": "e93025f85ccbf1c68738fd2a14a741ec62b482ea8f9a825b019b7b13d1345bd4"
+          },
+          "asset": "lib/net8.0/AutoMapper.dll",
+          "assetSha256": "1d752c32c70cff281afc3bee951abdf763b0910ba74be6a4772854149fe75bd0",
+          "publishDll": {
+            "path": "p1/round-1/net9.0-Migrator/publish/AutoMapper.dll",
+            "bytes": 284672,
+            "sha256": "1d752c32c70cff281afc3bee951abdf763b0910ba74be6a4772854149fe75bd0"
+          },
+          "observations": {
+            "source-migrator": {
+              "pid": 36906,
+              "loaded": false,
+              "source": {
+                "path": "p2/run-2/source-migrator-loaded.json",
+                "bytes": 67525,
+                "sha256": "123b00c52e807ccaac903b9e8f4740eb71bf550da800740740b5ce5efa084d2b"
+              }
+            }
+          }
+        }
+      },
+      "net9.0-Web.Host": {
+        "novelRestore": {
+          "path": "p1/round-1/net9.0-Web.Host/logs/cold.json",
+          "bytes": 297,
+          "sha256": "4a914db81b03291cc93764d8469f5c0acefbe2550a6e96be2c82423cf98f60e4"
+        },
+        "flags": [
+          "-p:R5Sample=true",
+          "-p:R5SampleNet9=true"
+        ],
+        "startedUtc": "2026-12-07T01:07:08+00:00",
+        "source": "https://api.nuget.org/v3/index.json",
+        "logs": [
+          {
+            "path": "p1/round-1/net9.0-Web.Host/logs/restore.log",
+            "bytes": 2103,
+            "sha256": "81352c3dc7595c6b869989be7602168ed211df02cf5c59ee08f019bb3b350b2e"
+          },
+          {
+            "path": "p1/round-1/net9.0-Web.Host/logs/build.log",
+            "bytes": 364946,
+            "sha256": "917b4716bc9ebd24e111fb548951bdf4449772aeb47eea8b523f2d4c9b0105b7"
+          },
+          {
+            "path": "p1/round-1/net9.0-Web.Host/logs/publish.log",
+            "bytes": 697,
+            "sha256": "a3800fd5f231d3358eb9cd826dc6bd54095c48b0b6bad53b9cf831ff7f24e94d"
+          }
+        ],
+        "autoMapper": {
+          "resolvedPackage": "Du.AutoMapper/14.0.1",
+          "archive": {
+            "path": "p1/round-1/net9.0-Web.Host/packages/du.automapper/14.0.1/du.automapper.14.0.1.nupkg",
+            "bytes": 149011,
+            "sha256": "e93025f85ccbf1c68738fd2a14a741ec62b482ea8f9a825b019b7b13d1345bd4"
+          },
+          "asset": "lib/net8.0/AutoMapper.dll",
+          "assetSha256": "1d752c32c70cff281afc3bee951abdf763b0910ba74be6a4772854149fe75bd0",
+          "publishDll": {
+            "path": "p1/round-1/net9.0-Web.Host/publish/AutoMapper.dll",
+            "bytes": 284672,
+            "sha256": "1d752c32c70cff281afc3bee951abdf763b0910ba74be6a4772854149fe75bd0"
+          },
+          "observations": {
+            "source-host": {
+              "pid": 37009,
+              "loaded": true,
+              "source": {
+                "path": "p2/run-2/source-host-loaded.json",
+                "bytes": 127741,
+                "sha256": "256778ca37d40d6d4706d7dada8305a7495cd8898c47856e9f82352485b307b6"
+              }
+            },
+            "before-restored-host": {
+              "pid": 53333,
+              "loaded": true,
+              "source": {
+                "path": "p3/recovery/before-restored-host-loaded.json",
+                "bytes": 128461,
+                "sha256": "89213b6129987a88756fceb77b54ecc225b3d7a507ce8a750edd948e0a5b6209"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "sourceNet9": {
+    "finalGraphs": 2,
+    "subgraphReferences": 6,
+    "packageReferences": 638,
+    "actualMatches": 3,
+    "upstreamMatches": 24,
+    "graphs": [
+      {
+        "entry": "site-net9.0-Migrator",
+        "kind": "final",
+        "stage": "round-1",
+        "project": "SimpleTaskSystem.Migrator",
+        "tfm": "net9.0",
+        "rid": null,
+        "target": "net9.0",
+        "path": "assets/net9.0-Migrator/SimpleTaskSystem.Migrator.project.assets.json",
+        "originalPath": "p1/round-1/net9.0-Migrator/SimpleTaskSystem/aspnet-core/src/SimpleTaskSystem.Migrator/obj/project.assets.json",
+        "bytes": 152558,
+        "sha256": "ae42240a7bcf0e20b5ab62d51258bc8e0289415ecf54bbcba38394daea26892d",
+        "packageCount": 81,
+        "graphVerified": true,
+        "complete": true,
+        "actualMatchCount": 0,
+        "upstreamMatchCount": 3,
+        "packageKeys": [
+          "Azure.Core/1.38.0",
+          "Azure.Identity/1.11.4",
+          "Castle.Core.AsyncInterceptor/2.1.0",
+          "Castle.Core/5.2.1",
+          "Castle.LoggingFacility/6.0.0",
+          "Castle.Windsor.MsDependencyInjection/4.1.0",
+          "Castle.Windsor/6.0.0",
+          "Du.Abp.AutoMapper/10.5.4",
+          "Du.Abp.Castle.Log4Net/10.5.4",
+          "Du.Abp.EntityFramework.Common/10.5.1",
+          "Du.Abp.EntityFrameworkCore/10.5.1",
+          "Du.Abp.Zero.Common/10.5.4",
+          "Du.Abp.ZeroCore.EntityFrameworkCore/10.5.4",
+          "Du.Abp.ZeroCore/10.5.4",
+          "Du.Abp/10.5.4",
+          "Du.AutoMapper.Collection/11.0.1",
+          "Du.AutoMapper/14.0.1",
+          "JetBrains.Annotations/2026.2.0",
+          "log4net/3.3.2",
+          "Microsoft.Bcl.AsyncInterfaces/1.1.1",
+          "Microsoft.CSharp/4.5.0",
+          "Microsoft.Data.SqlClient.SNI.runtime/5.1.1",
+          "Microsoft.Data.SqlClient/5.1.6",
+          "Microsoft.EntityFrameworkCore.Abstractions/9.0.18",
+          "Microsoft.EntityFrameworkCore.Analyzers/9.0.18",
+          "Microsoft.EntityFrameworkCore.Relational/9.0.18",
+          "Microsoft.EntityFrameworkCore.SqlServer/9.0.18",
+          "Microsoft.EntityFrameworkCore/9.0.18",
+          "Microsoft.Extensions.Caching.Abstractions/9.0.18",
+          "Microsoft.Extensions.Caching.Memory/9.0.18",
+          "Microsoft.Extensions.Configuration.Abstractions/9.0.18",
+          "Microsoft.Extensions.DependencyInjection.Abstractions/9.0.18",
+          "Microsoft.Extensions.DependencyInjection/9.0.18",
+          "Microsoft.Extensions.DependencyModel/6.0.0",
+          "Microsoft.Extensions.Logging.Abstractions/9.0.18",
+          "Microsoft.Extensions.Logging/9.0.18",
+          "Microsoft.Extensions.Options/9.0.18",
+          "Microsoft.Extensions.Primitives/9.0.18",
+          "Microsoft.Identity.Client.Extensions.Msal/4.61.3",
+          "Microsoft.Identity.Client/4.61.3",
+          "Microsoft.IdentityModel.Abstractions/6.35.0",
+          "Microsoft.IdentityModel.JsonWebTokens/6.35.0",
+          "Microsoft.IdentityModel.Logging/6.35.0",
+          "Microsoft.IdentityModel.Protocols.OpenIdConnect/6.35.0",
+          "Microsoft.IdentityModel.Protocols/6.35.0",
+          "Microsoft.IdentityModel.Tokens/6.35.0",
+          "Microsoft.NETCore.Platforms/1.1.0",
+          "Microsoft.NETCore.Targets/1.1.0",
+          "Microsoft.SqlServer.Server/1.0.0",
+          "Newtonsoft.Json/13.0.4",
+          "Nito.AsyncEx.Context/5.1.2",
+          "Nito.AsyncEx.Coordination/5.1.2",
+          "Nito.AsyncEx.Tasks/5.1.2",
+          "Nito.Collections.Deque/1.1.1",
+          "Nito.Disposables/2.2.1",
+          "System.Buffers/4.5.1",
+          "System.ClientModel/1.0.0",
+          "System.Collections.Immutable/1.7.1",
+          "System.Configuration.ConfigurationManager/9.0.18",
+          "System.Diagnostics.DiagnosticSource/6.0.1",
+          "System.Diagnostics.EventLog/9.0.18",
+          "System.Formats.Asn1/9.0.18",
+          "System.IdentityModel.Tokens.Jwt/6.35.0",
+          "System.Linq.Dynamic.Core/1.7.3",
+          "System.Memory.Data/1.0.2",
+          "System.Memory/4.5.4",
+          "System.Numerics.Vectors/4.5.0",
+          "System.Runtime.Caching/6.0.0",
+          "System.Runtime.CompilerServices.Unsafe/6.0.0",
+          "System.Runtime.Serialization.Formatters/9.0.18",
+          "System.Runtime/4.3.0",
+          "System.Security.Cryptography.Cng/5.0.0",
+          "System.Security.Cryptography.ProtectedData/9.0.18",
+          "System.Security.Principal.Windows/5.0.0",
+          "System.Text.Encoding.CodePages/6.0.0",
+          "System.Text.Encoding/4.3.0",
+          "System.Text.Encodings.Web/6.0.0",
+          "System.Text.Json/9.0.18",
+          "System.Threading.Tasks.Extensions/4.5.4",
+          "System.Xml.XPath.XmlDocument/4.7.0",
+          "TimeZoneConverter/7.2.0"
+        ],
+        "matches": [
+          {
+            "identity": "upstream",
+            "packageId": "AutoMapper",
+            "version": "14.0.0",
+            "actualId": "Du.AutoMapper",
+            "actualVersion": "14.0.1",
+            "path": [
+              "SimpleTaskSystem.Migrator",
+              "SimpleTaskSystem.Core/1.0.0",
+              "Du.Abp.AutoMapper/10.5.4",
+              "Du.AutoMapper/14.0.1"
+            ],
+            "url": "https://github.com/advisories/GHSA-6vhm-j9h7-f9gh",
+            "range": "(, 15.1.4)",
+            "severity": 2,
+            "upstream": {
+              "id": "Du.AutoMapper",
+              "version": "14.0.1",
+              "upstreamId": "AutoMapper",
+              "upstreamVersion": "14.0.0",
+              "commit": "bf76a5819e1bad7af7db5382bf0f3a0178048a15",
+              "source": {
+                "path": "evidence/upstream-mappings.json",
+                "sha256": "f768b81c406f0e04c6af9db60c2a79d4df52ab2157d97d16986e5c94bb0f75b1"
+              }
+            },
+            "disposition": "signed-automapper-backport"
+          },
+          {
+            "identity": "upstream",
+            "packageId": "AutoMapper",
+            "version": "14.0.0",
+            "actualId": "Du.AutoMapper",
+            "actualVersion": "14.0.1",
+            "path": [
+              "SimpleTaskSystem.Migrator",
+              "SimpleTaskSystem.Core/1.0.0",
+              "Du.Abp.AutoMapper/10.5.4",
+              "Du.AutoMapper/14.0.1"
+            ],
+            "url": "https://github.com/advisories/GHSA-gpwp-5797-mjff",
+            "range": "(, 15.1.4)",
+            "severity": 2,
+            "upstream": {
+              "id": "Du.AutoMapper",
+              "version": "14.0.1",
+              "upstreamId": "AutoMapper",
+              "upstreamVersion": "14.0.0",
+              "commit": "bf76a5819e1bad7af7db5382bf0f3a0178048a15",
+              "source": {
+                "path": "evidence/upstream-mappings.json",
+                "sha256": "f768b81c406f0e04c6af9db60c2a79d4df52ab2157d97d16986e5c94bb0f75b1"
+              }
+            },
+            "disposition": "signed-automapper-backport"
+          },
+          {
+            "identity": "upstream",
+            "packageId": "AutoMapper",
+            "version": "14.0.0",
+            "actualId": "Du.AutoMapper",
+            "actualVersion": "14.0.1",
+            "path": [
+              "SimpleTaskSystem.Migrator",
+              "SimpleTaskSystem.Core/1.0.0",
+              "Du.Abp.AutoMapper/10.5.4",
+              "Du.AutoMapper/14.0.1"
+            ],
+            "url": "https://github.com/advisories/GHSA-rvv3-g6hj-g44x",
+            "range": "(, 15.1.1)",
+            "severity": 2,
+            "upstream": {
+              "id": "Du.AutoMapper",
+              "version": "14.0.1",
+              "upstreamId": "AutoMapper",
+              "upstreamVersion": "14.0.0",
+              "commit": "bf76a5819e1bad7af7db5382bf0f3a0178048a15",
+              "source": {
+                "path": "evidence/upstream-mappings.json",
+                "sha256": "f768b81c406f0e04c6af9db60c2a79d4df52ab2157d97d16986e5c94bb0f75b1"
+              }
+            },
+            "disposition": "signed-automapper-backport"
+          }
+        ]
+      },
+      {
+        "entry": "site-net9.0-Migrator",
+        "kind": "subgraph",
+        "stage": "round-1",
+        "project": "SimpleTaskSystem.Core",
+        "tfm": "net9.0",
+        "rid": null,
+        "target": "net9.0",
+        "path": "assets/net9.0-Migrator/SimpleTaskSystem.Core.project.assets.json",
+        "originalPath": "p1/round-1/net9.0-Migrator/SimpleTaskSystem/aspnet-core/src/SimpleTaskSystem.Core/obj/project.assets.json",
+        "bytes": 83619,
+        "sha256": "d2106b9c9b2cecbaedfc7c6bc9568f7075683a35731c1321db860ee709663827",
+        "packageCount": 48,
+        "graphVerified": true,
+        "complete": true,
+        "actualMatchCount": 1,
+        "upstreamMatchCount": 3,
+        "packageKeys": [
+          "Castle.Core.AsyncInterceptor/2.1.0",
+          "Castle.Core/5.2.1",
+          "Castle.LoggingFacility/6.0.0",
+          "Castle.Windsor.MsDependencyInjection/4.1.0",
+          "Castle.Windsor/6.0.0",
+          "Du.Abp.AutoMapper/10.5.4",
+          "Du.Abp.EntityFramework.Common/10.5.1",
+          "Du.Abp.EntityFrameworkCore/10.5.1",
+          "Du.Abp.Zero.Common/10.5.4",
+          "Du.Abp.ZeroCore.EntityFrameworkCore/10.5.4",
+          "Du.Abp.ZeroCore/10.5.4",
+          "Du.Abp/10.5.4",
+          "Du.AutoMapper.Collection/11.0.1",
+          "Du.AutoMapper/14.0.1",
+          "JetBrains.Annotations/2026.2.0",
+          "Microsoft.EntityFrameworkCore.Abstractions/9.0.18",
+          "Microsoft.EntityFrameworkCore.Analyzers/9.0.18",
+          "Microsoft.EntityFrameworkCore.Relational/9.0.18",
+          "Microsoft.EntityFrameworkCore/9.0.18",
+          "Microsoft.Extensions.Caching.Abstractions/9.0.18",
+          "Microsoft.Extensions.Caching.Memory/9.0.18",
+          "Microsoft.Extensions.Configuration.Abstractions/9.0.18",
+          "Microsoft.Extensions.DependencyInjection.Abstractions/9.0.18",
+          "Microsoft.Extensions.DependencyInjection/9.0.18",
+          "Microsoft.Extensions.DependencyModel/6.0.0",
+          "Microsoft.Extensions.Logging.Abstractions/9.0.18",
+          "Microsoft.Extensions.Logging/9.0.18",
+          "Microsoft.Extensions.Options/9.0.18",
+          "Microsoft.Extensions.Primitives/9.0.18",
+          "Newtonsoft.Json/13.0.4",
+          "Nito.AsyncEx.Context/5.1.2",
+          "Nito.AsyncEx.Coordination/5.1.2",
+          "Nito.AsyncEx.Tasks/5.1.2",
+          "Nito.Collections.Deque/1.1.1",
+          "Nito.Disposables/2.2.1",
+          "System.Buffers/4.5.1",
+          "System.Collections.Immutable/1.7.1",
+          "System.Configuration.ConfigurationManager/9.0.18",
+          "System.Diagnostics.EventLog/9.0.18",
+          "System.Linq.Dynamic.Core/1.7.3",
+          "System.Memory/4.5.4",
+          "System.Runtime.CompilerServices.Unsafe/6.0.0",
+          "System.Runtime.Serialization.Formatters/9.0.18",
+          "System.Security.Cryptography.ProtectedData/9.0.18",
+          "System.Text.Encodings.Web/6.0.0",
+          "System.Text.Json/6.0.0",
+          "System.Xml.XPath.XmlDocument/4.7.0",
+          "TimeZoneConverter/7.2.0"
+        ],
+        "matches": [
+          {
+            "identity": "upstream",
+            "packageId": "AutoMapper",
+            "version": "14.0.0",
+            "actualId": "Du.AutoMapper",
+            "actualVersion": "14.0.1",
+            "path": [
+              "SimpleTaskSystem.Core",
+              "Du.Abp.AutoMapper/10.5.4",
+              "Du.AutoMapper/14.0.1"
+            ],
+            "url": "https://github.com/advisories/GHSA-6vhm-j9h7-f9gh",
+            "range": "(, 15.1.4)",
+            "severity": 2,
+            "upstream": {
+              "id": "Du.AutoMapper",
+              "version": "14.0.1",
+              "upstreamId": "AutoMapper",
+              "upstreamVersion": "14.0.0",
+              "commit": "bf76a5819e1bad7af7db5382bf0f3a0178048a15",
+              "source": {
+                "path": "evidence/upstream-mappings.json",
+                "sha256": "f768b81c406f0e04c6af9db60c2a79d4df52ab2157d97d16986e5c94bb0f75b1"
+              }
+            },
+            "disposition": "signed-automapper-backport"
+          },
+          {
+            "identity": "upstream",
+            "packageId": "AutoMapper",
+            "version": "14.0.0",
+            "actualId": "Du.AutoMapper",
+            "actualVersion": "14.0.1",
+            "path": [
+              "SimpleTaskSystem.Core",
+              "Du.Abp.AutoMapper/10.5.4",
+              "Du.AutoMapper/14.0.1"
+            ],
+            "url": "https://github.com/advisories/GHSA-gpwp-5797-mjff",
+            "range": "(, 15.1.4)",
+            "severity": 2,
+            "upstream": {
+              "id": "Du.AutoMapper",
+              "version": "14.0.1",
+              "upstreamId": "AutoMapper",
+              "upstreamVersion": "14.0.0",
+              "commit": "bf76a5819e1bad7af7db5382bf0f3a0178048a15",
+              "source": {
+                "path": "evidence/upstream-mappings.json",
+                "sha256": "f768b81c406f0e04c6af9db60c2a79d4df52ab2157d97d16986e5c94bb0f75b1"
+              }
+            },
+            "disposition": "signed-automapper-backport"
+          },
+          {
+            "identity": "upstream",
+            "packageId": "AutoMapper",
+            "version": "14.0.0",
+            "actualId": "Du.AutoMapper",
+            "actualVersion": "14.0.1",
+            "path": [
+              "SimpleTaskSystem.Core",
+              "Du.Abp.AutoMapper/10.5.4",
+              "Du.AutoMapper/14.0.1"
+            ],
+            "url": "https://github.com/advisories/GHSA-rvv3-g6hj-g44x",
+            "range": "(, 15.1.1)",
+            "severity": 2,
+            "upstream": {
+              "id": "Du.AutoMapper",
+              "version": "14.0.1",
+              "upstreamId": "AutoMapper",
+              "upstreamVersion": "14.0.0",
+              "commit": "bf76a5819e1bad7af7db5382bf0f3a0178048a15",
+              "source": {
+                "path": "evidence/upstream-mappings.json",
+                "sha256": "f768b81c406f0e04c6af9db60c2a79d4df52ab2157d97d16986e5c94bb0f75b1"
+              }
+            },
+            "disposition": "signed-automapper-backport"
+          },
+          {
+            "identity": "actual",
+            "packageId": "System.Text.Json",
+            "version": "6.0.0",
+            "actualId": "System.Text.Json",
+            "actualVersion": "6.0.0",
+            "path": [
+              "SimpleTaskSystem.Core",
+              "Castle.Windsor.MsDependencyInjection/4.1.0",
+              "Castle.Windsor/6.0.0",
+              "Microsoft.Extensions.DependencyModel/6.0.0",
+              "System.Text.Json/6.0.0"
+            ],
+            "url": "https://github.com/advisories/GHSA-8g4q-xg66-9fp4",
+            "range": "[6.0.0, 6.0.9]",
+            "severity": 2,
+            "disposition": "source-net9-json-subgraph"
+          }
+        ]
+      },
+      {
+        "entry": "site-net9.0-Migrator",
+        "kind": "subgraph",
+        "stage": "round-1",
+        "project": "SimpleTaskSystem.EntityFrameworkCore",
+        "tfm": "net9.0",
+        "rid": null,
+        "target": "net9.0",
+        "path": "assets/net9.0-Migrator/SimpleTaskSystem.EntityFrameworkCore.project.assets.json",
+        "originalPath": "p1/round-1/net9.0-Migrator/SimpleTaskSystem/aspnet-core/src/SimpleTaskSystem.EntityFrameworkCore/obj/project.assets.json",
+        "bytes": 263236,
+        "sha256": "07be6bb3153e3787812f70915c476500a3361ef6fb9fa79cc9ff67bc98cbb13f",
+        "packageCount": 100,
+        "graphVerified": true,
+        "complete": true,
+        "actualMatchCount": 0,
+        "upstreamMatchCount": 3,
+        "packageKeys": [
+          "Azure.Core/1.38.0",
+          "Azure.Identity/1.11.4",
+          "Castle.Core.AsyncInterceptor/2.1.0",
+          "Castle.Core/5.2.1",
+          "Castle.LoggingFacility/6.0.0",
+          "Castle.Windsor.MsDependencyInjection/4.1.0",
+          "Castle.Windsor/6.0.0",
+          "Du.Abp.AutoMapper/10.5.4",
+          "Du.Abp.EntityFramework.Common/10.5.1",
+          "Du.Abp.EntityFrameworkCore/10.5.1",
+          "Du.Abp.Zero.Common/10.5.4",
+          "Du.Abp.ZeroCore.EntityFrameworkCore/10.5.4",
+          "Du.Abp.ZeroCore/10.5.4",
+          "Du.Abp/10.5.4",
+          "Du.AutoMapper.Collection/11.0.1",
+          "Du.AutoMapper/14.0.1",
+          "Humanizer.Core/2.14.1",
+          "JetBrains.Annotations/2026.2.0",
+          "Microsoft.Bcl.AsyncInterfaces/7.0.0",
+          "Microsoft.Build.Framework/17.8.43",
+          "Microsoft.Build.Locator/1.7.8",
+          "Microsoft.CodeAnalysis.Analyzers/3.3.4",
+          "Microsoft.CodeAnalysis.Common/4.8.0",
+          "Microsoft.CodeAnalysis.CSharp.Workspaces/4.8.0",
+          "Microsoft.CodeAnalysis.CSharp/4.8.0",
+          "Microsoft.CodeAnalysis.Workspaces.Common/4.8.0",
+          "Microsoft.CodeAnalysis.Workspaces.MSBuild/4.8.0",
+          "Microsoft.CSharp/4.5.0",
+          "Microsoft.Data.SqlClient.SNI.runtime/5.1.1",
+          "Microsoft.Data.SqlClient/5.1.6",
+          "Microsoft.EntityFrameworkCore.Abstractions/9.0.18",
+          "Microsoft.EntityFrameworkCore.Analyzers/9.0.18",
+          "Microsoft.EntityFrameworkCore.Design/9.0.18",
+          "Microsoft.EntityFrameworkCore.Relational/9.0.18",
+          "Microsoft.EntityFrameworkCore.SqlServer/9.0.18",
+          "Microsoft.EntityFrameworkCore.Tools/9.0.18",
+          "Microsoft.EntityFrameworkCore/9.0.18",
+          "Microsoft.Extensions.Caching.Abstractions/9.0.18",
+          "Microsoft.Extensions.Caching.Memory/9.0.18",
+          "Microsoft.Extensions.Configuration.Abstractions/9.0.18",
+          "Microsoft.Extensions.DependencyInjection.Abstractions/9.0.18",
+          "Microsoft.Extensions.DependencyInjection/9.0.18",
+          "Microsoft.Extensions.DependencyModel/9.0.18",
+          "Microsoft.Extensions.Logging.Abstractions/9.0.18",
+          "Microsoft.Extensions.Logging/9.0.18",
+          "Microsoft.Extensions.Options/9.0.18",
+          "Microsoft.Extensions.Primitives/9.0.18",
+          "Microsoft.Identity.Client.Extensions.Msal/4.61.3",
+          "Microsoft.Identity.Client/4.61.3",
+          "Microsoft.IdentityModel.Abstractions/6.35.0",
+          "Microsoft.IdentityModel.JsonWebTokens/6.35.0",
+          "Microsoft.IdentityModel.Logging/6.35.0",
+          "Microsoft.IdentityModel.Protocols.OpenIdConnect/6.35.0",
+          "Microsoft.IdentityModel.Protocols/6.35.0",
+          "Microsoft.IdentityModel.Tokens/6.35.0",
+          "Microsoft.NETCore.Platforms/1.1.0",
+          "Microsoft.NETCore.Targets/1.1.0",
+          "Microsoft.SqlServer.Server/1.0.0",
+          "Mono.TextTemplating/3.0.0",
+          "Newtonsoft.Json/13.0.4",
+          "Nito.AsyncEx.Context/5.1.2",
+          "Nito.AsyncEx.Coordination/5.1.2",
+          "Nito.AsyncEx.Tasks/5.1.2",
+          "Nito.Collections.Deque/1.1.1",
+          "Nito.Disposables/2.2.1",
+          "System.ClientModel/1.0.0",
+          "System.CodeDom/6.0.0",
+          "System.Collections.Immutable/7.0.0",
+          "System.Composition.AttributedModel/7.0.0",
+          "System.Composition.Convention/7.0.0",
+          "System.Composition.Hosting/7.0.0",
+          "System.Composition.Runtime/7.0.0",
+          "System.Composition.TypedParts/7.0.0",
+          "System.Composition/7.0.0",
+          "System.Configuration.ConfigurationManager/9.0.18",
+          "System.Diagnostics.DiagnosticSource/6.0.1",
+          "System.Diagnostics.EventLog/9.0.18",
+          "System.Formats.Asn1/9.0.18",
+          "System.IdentityModel.Tokens.Jwt/6.35.0",
+          "System.IO.Pipelines/7.0.0",
+          "System.Linq.Dynamic.Core/1.7.3",
+          "System.Memory.Data/1.0.2",
+          "System.Memory/4.5.4",
+          "System.Numerics.Vectors/4.5.0",
+          "System.Reflection.Metadata/7.0.0",
+          "System.Runtime.Caching/6.0.0",
+          "System.Runtime.CompilerServices.Unsafe/6.0.0",
+          "System.Runtime.Serialization.Formatters/9.0.18",
+          "System.Runtime/4.3.0",
+          "System.Security.Cryptography.Cng/5.0.0",
+          "System.Security.Cryptography.ProtectedData/9.0.18",
+          "System.Security.Principal.Windows/5.0.0",
+          "System.Text.Encoding.CodePages/6.0.0",
+          "System.Text.Encoding/4.3.0",
+          "System.Text.Encodings.Web/6.0.0",
+          "System.Text.Json/9.0.18",
+          "System.Threading.Channels/7.0.0",
+          "System.Threading.Tasks.Extensions/4.5.4",
+          "System.Xml.XPath.XmlDocument/4.7.0",
+          "TimeZoneConverter/7.2.0"
+        ],
+        "matches": [
+          {
+            "identity": "upstream",
+            "packageId": "AutoMapper",
+            "version": "14.0.0",
+            "actualId": "Du.AutoMapper",
+            "actualVersion": "14.0.1",
+            "path": [
+              "SimpleTaskSystem.EntityFrameworkCore",
+              "SimpleTaskSystem.Core/1.0.0",
+              "Du.Abp.AutoMapper/10.5.4",
+              "Du.AutoMapper/14.0.1"
+            ],
+            "url": "https://github.com/advisories/GHSA-6vhm-j9h7-f9gh",
+            "range": "(, 15.1.4)",
+            "severity": 2,
+            "upstream": {
+              "id": "Du.AutoMapper",
+              "version": "14.0.1",
+              "upstreamId": "AutoMapper",
+              "upstreamVersion": "14.0.0",
+              "commit": "bf76a5819e1bad7af7db5382bf0f3a0178048a15",
+              "source": {
+                "path": "evidence/upstream-mappings.json",
+                "sha256": "f768b81c406f0e04c6af9db60c2a79d4df52ab2157d97d16986e5c94bb0f75b1"
+              }
+            },
+            "disposition": "signed-automapper-backport"
+          },
+          {
+            "identity": "upstream",
+            "packageId": "AutoMapper",
+            "version": "14.0.0",
+            "actualId": "Du.AutoMapper",
+            "actualVersion": "14.0.1",
+            "path": [
+              "SimpleTaskSystem.EntityFrameworkCore",
+              "SimpleTaskSystem.Core/1.0.0",
+              "Du.Abp.AutoMapper/10.5.4",
+              "Du.AutoMapper/14.0.1"
+            ],
+            "url": "https://github.com/advisories/GHSA-gpwp-5797-mjff",
+            "range": "(, 15.1.4)",
+            "severity": 2,
+            "upstream": {
+              "id": "Du.AutoMapper",
+              "version": "14.0.1",
+              "upstreamId": "AutoMapper",
+              "upstreamVersion": "14.0.0",
+              "commit": "bf76a5819e1bad7af7db5382bf0f3a0178048a15",
+              "source": {
+                "path": "evidence/upstream-mappings.json",
+                "sha256": "f768b81c406f0e04c6af9db60c2a79d4df52ab2157d97d16986e5c94bb0f75b1"
+              }
+            },
+            "disposition": "signed-automapper-backport"
+          },
+          {
+            "identity": "upstream",
+            "packageId": "AutoMapper",
+            "version": "14.0.0",
+            "actualId": "Du.AutoMapper",
+            "actualVersion": "14.0.1",
+            "path": [
+              "SimpleTaskSystem.EntityFrameworkCore",
+              "SimpleTaskSystem.Core/1.0.0",
+              "Du.Abp.AutoMapper/10.5.4",
+              "Du.AutoMapper/14.0.1"
+            ],
+            "url": "https://github.com/advisories/GHSA-rvv3-g6hj-g44x",
+            "range": "(, 15.1.1)",
+            "severity": 2,
+            "upstream": {
+              "id": "Du.AutoMapper",
+              "version": "14.0.1",
+              "upstreamId": "AutoMapper",
+              "upstreamVersion": "14.0.0",
+              "commit": "bf76a5819e1bad7af7db5382bf0f3a0178048a15",
+              "source": {
+                "path": "evidence/upstream-mappings.json",
+                "sha256": "f768b81c406f0e04c6af9db60c2a79d4df52ab2157d97d16986e5c94bb0f75b1"
+              }
+            },
+            "disposition": "signed-automapper-backport"
+          }
+        ]
+      },
+      {
+        "entry": "site-net9.0-Web.Host",
+        "kind": "final",
+        "stage": "round-1",
+        "project": "SimpleTaskSystem.Web.Host",
+        "tfm": "net9.0",
+        "rid": null,
+        "target": "net9.0",
+        "path": "assets/net9.0-Web.Host/SimpleTaskSystem.Web.Host.project.assets.json",
+        "originalPath": "p1/round-1/net9.0-Web.Host/SimpleTaskSystem/aspnet-core/src/SimpleTaskSystem.Web.Host/obj/project.assets.json",
+        "bytes": 292678,
+        "sha256": "e3818cafb6232d3130eca9def5f92016c02044470fbe0eb410f7320fc65a49de",
+        "packageCount": 116,
+        "graphVerified": true,
+        "complete": true,
+        "actualMatchCount": 0,
+        "upstreamMatchCount": 3,
+        "packageKeys": [
+          "Azure.Core/1.38.0",
+          "Azure.Identity/1.11.4",
+          "Castle.Core.AsyncInterceptor/2.1.0",
+          "Castle.Core/5.2.1",
+          "Castle.LoggingFacility.MsLogging/3.1.0",
+          "Castle.LoggingFacility/6.0.0",
+          "Castle.Windsor.MsDependencyInjection/4.1.0",
+          "Castle.Windsor/6.0.0",
+          "Du.Abp.AspNetCore.SignalR/10.5.4",
+          "Du.Abp.AspNetCore/10.5.4",
+          "Du.Abp.AutoMapper/10.5.4",
+          "Du.Abp.Castle.Log4Net/10.5.4",
+          "Du.Abp.EntityFramework.Common/10.5.1",
+          "Du.Abp.EntityFrameworkCore/10.5.1",
+          "Du.Abp.Web.Common/10.5.1",
+          "Du.Abp.Zero.Common/10.5.4",
+          "Du.Abp.ZeroCore.EntityFrameworkCore/10.5.4",
+          "Du.Abp.ZeroCore/10.5.4",
+          "Du.Abp/10.5.4",
+          "Du.AutoMapper.Collection/11.0.1",
+          "Du.AutoMapper/14.0.1",
+          "Humanizer.Core/2.14.1",
+          "JetBrains.Annotations/2026.2.0",
+          "log4net/3.3.2",
+          "Microsoft.AspNetCore.Authentication.JwtBearer/9.0.10",
+          "Microsoft.AspNetCore.JsonPatch/9.0.18",
+          "Microsoft.AspNetCore.Mvc.NewtonsoftJson/9.0.18",
+          "Microsoft.AspNetCore.Mvc.Razor.Extensions/6.0.0",
+          "Microsoft.AspNetCore.Mvc.Razor.RuntimeCompilation/9.0.18",
+          "Microsoft.AspNetCore.Razor.Language/6.0.0",
+          "Microsoft.Bcl.AsyncInterfaces/7.0.0",
+          "Microsoft.Build.Framework/17.8.43",
+          "Microsoft.Build.Locator/1.7.8",
+          "Microsoft.CodeAnalysis.Analyzers/3.3.4",
+          "Microsoft.CodeAnalysis.Common/4.8.0",
+          "Microsoft.CodeAnalysis.CSharp.Workspaces/4.8.0",
+          "Microsoft.CodeAnalysis.CSharp/4.8.0",
+          "Microsoft.CodeAnalysis.Razor/6.0.0",
+          "Microsoft.CodeAnalysis.Workspaces.Common/4.8.0",
+          "Microsoft.CodeAnalysis.Workspaces.MSBuild/4.8.0",
+          "Microsoft.CSharp/4.7.0",
+          "Microsoft.Data.SqlClient.SNI.runtime/5.1.1",
+          "Microsoft.Data.SqlClient/5.1.6",
+          "Microsoft.EntityFrameworkCore.Abstractions/9.0.18",
+          "Microsoft.EntityFrameworkCore.Analyzers/9.0.18",
+          "Microsoft.EntityFrameworkCore.Design/9.0.18",
+          "Microsoft.EntityFrameworkCore.Relational/9.0.18",
+          "Microsoft.EntityFrameworkCore.SqlServer/9.0.18",
+          "Microsoft.EntityFrameworkCore/9.0.18",
+          "Microsoft.Extensions.ApiDescription.Server/6.0.5",
+          "Microsoft.Extensions.Caching.Abstractions/9.0.18",
+          "Microsoft.Extensions.Caching.Memory/9.0.18",
+          "Microsoft.Extensions.Configuration.Abstractions/9.0.18",
+          "Microsoft.Extensions.DependencyInjection.Abstractions/9.0.18",
+          "Microsoft.Extensions.DependencyInjection/9.0.18",
+          "Microsoft.Extensions.DependencyModel/9.0.18",
+          "Microsoft.Extensions.Logging.Abstractions/9.0.18",
+          "Microsoft.Extensions.Logging/9.0.18",
+          "Microsoft.Extensions.Options/9.0.18",
+          "Microsoft.Extensions.Primitives/9.0.18",
+          "Microsoft.Identity.Client.Extensions.Msal/4.61.3",
+          "Microsoft.Identity.Client/4.61.3",
+          "Microsoft.IdentityModel.Abstractions/8.0.1",
+          "Microsoft.IdentityModel.JsonWebTokens/8.0.1",
+          "Microsoft.IdentityModel.Logging/8.0.1",
+          "Microsoft.IdentityModel.Protocols.OpenIdConnect/8.0.1",
+          "Microsoft.IdentityModel.Protocols/8.0.1",
+          "Microsoft.IdentityModel.Tokens/8.0.1",
+          "Microsoft.OpenApi/1.2.3",
+          "Microsoft.SqlServer.Server/1.0.0",
+          "Mono.TextTemplating/3.0.0",
+          "Newtonsoft.Json.Bson/1.0.2",
+          "Newtonsoft.Json/13.0.4",
+          "Nito.AsyncEx.Context/5.1.2",
+          "Nito.AsyncEx.Coordination/5.1.2",
+          "Nito.AsyncEx.Tasks/5.1.2",
+          "Nito.Collections.Deque/1.1.1",
+          "Nito.Disposables/2.2.1",
+          "NUglify/1.22.0",
+          "Swashbuckle.AspNetCore.Swagger/6.5.0",
+          "Swashbuckle.AspNetCore.SwaggerGen/6.5.0",
+          "Swashbuckle.AspNetCore.SwaggerUI/6.5.0",
+          "Swashbuckle.AspNetCore/6.5.0",
+          "System.ClientModel/1.0.0",
+          "System.CodeDom/6.0.0",
+          "System.Collections.Immutable/7.0.0",
+          "System.Composition.AttributedModel/7.0.0",
+          "System.Composition.Convention/7.0.0",
+          "System.Composition.Hosting/7.0.0",
+          "System.Composition.Runtime/7.0.0",
+          "System.Composition.TypedParts/7.0.0",
+          "System.Composition/7.0.0",
+          "System.Configuration.ConfigurationManager/9.0.18",
+          "System.Diagnostics.DiagnosticSource/6.0.1",
+          "System.Diagnostics.EventLog/9.0.18",
+          "System.Formats.Asn1/9.0.18",
+          "System.IdentityModel.Tokens.Jwt/8.0.1",
+          "System.IO.Pipelines/7.0.0",
+          "System.Linq.Dynamic.Core/1.7.3",
+          "System.Memory.Data/1.0.2",
+          "System.Memory/4.5.4",
+          "System.Numerics.Vectors/4.5.0",
+          "System.Reflection.Metadata/7.0.0",
+          "System.Runtime.Caching/6.0.0",
+          "System.Runtime.CompilerServices.Unsafe/6.0.0",
+          "System.Runtime.Serialization.Formatters/9.0.18",
+          "System.Security.Cryptography.Cng/5.0.0",
+          "System.Security.Cryptography.ProtectedData/9.0.18",
+          "System.Security.Principal.Windows/5.0.0",
+          "System.Text.Encoding.CodePages/6.0.0",
+          "System.Text.Encodings.Web/6.0.0",
+          "System.Text.Json/9.0.18",
+          "System.Threading.Channels/7.0.0",
+          "System.Threading.Tasks.Extensions/4.5.4",
+          "System.Xml.XPath.XmlDocument/4.7.0",
+          "TimeZoneConverter/7.2.0"
+        ],
+        "matches": [
+          {
+            "identity": "upstream",
+            "packageId": "AutoMapper",
+            "version": "14.0.0",
+            "actualId": "Du.AutoMapper",
+            "actualVersion": "14.0.1",
+            "path": [
+              "SimpleTaskSystem.Web.Host",
+              "SimpleTaskSystem.Web.Core/1.0.0",
+              "SimpleTaskSystem.Application/1.0.0",
+              "SimpleTaskSystem.Core/1.0.0",
+              "Du.Abp.AutoMapper/10.5.4",
+              "Du.AutoMapper/14.0.1"
+            ],
+            "url": "https://github.com/advisories/GHSA-6vhm-j9h7-f9gh",
+            "range": "(, 15.1.4)",
+            "severity": 2,
+            "upstream": {
+              "id": "Du.AutoMapper",
+              "version": "14.0.1",
+              "upstreamId": "AutoMapper",
+              "upstreamVersion": "14.0.0",
+              "commit": "bf76a5819e1bad7af7db5382bf0f3a0178048a15",
+              "source": {
+                "path": "evidence/upstream-mappings.json",
+                "sha256": "f768b81c406f0e04c6af9db60c2a79d4df52ab2157d97d16986e5c94bb0f75b1"
+              }
+            },
+            "disposition": "signed-automapper-backport"
+          },
+          {
+            "identity": "upstream",
+            "packageId": "AutoMapper",
+            "version": "14.0.0",
+            "actualId": "Du.AutoMapper",
+            "actualVersion": "14.0.1",
+            "path": [
+              "SimpleTaskSystem.Web.Host",
+              "SimpleTaskSystem.Web.Core/1.0.0",
+              "SimpleTaskSystem.Application/1.0.0",
+              "SimpleTaskSystem.Core/1.0.0",
+              "Du.Abp.AutoMapper/10.5.4",
+              "Du.AutoMapper/14.0.1"
+            ],
+            "url": "https://github.com/advisories/GHSA-gpwp-5797-mjff",
+            "range": "(, 15.1.4)",
+            "severity": 2,
+            "upstream": {
+              "id": "Du.AutoMapper",
+              "version": "14.0.1",
+              "upstreamId": "AutoMapper",
+              "upstreamVersion": "14.0.0",
+              "commit": "bf76a5819e1bad7af7db5382bf0f3a0178048a15",
+              "source": {
+                "path": "evidence/upstream-mappings.json",
+                "sha256": "f768b81c406f0e04c6af9db60c2a79d4df52ab2157d97d16986e5c94bb0f75b1"
+              }
+            },
+            "disposition": "signed-automapper-backport"
+          },
+          {
+            "identity": "upstream",
+            "packageId": "AutoMapper",
+            "version": "14.0.0",
+            "actualId": "Du.AutoMapper",
+            "actualVersion": "14.0.1",
+            "path": [
+              "SimpleTaskSystem.Web.Host",
+              "SimpleTaskSystem.Web.Core/1.0.0",
+              "SimpleTaskSystem.Application/1.0.0",
+              "SimpleTaskSystem.Core/1.0.0",
+              "Du.Abp.AutoMapper/10.5.4",
+              "Du.AutoMapper/14.0.1"
+            ],
+            "url": "https://github.com/advisories/GHSA-rvv3-g6hj-g44x",
+            "range": "(, 15.1.1)",
+            "severity": 2,
+            "upstream": {
+              "id": "Du.AutoMapper",
+              "version": "14.0.1",
+              "upstreamId": "AutoMapper",
+              "upstreamVersion": "14.0.0",
+              "commit": "bf76a5819e1bad7af7db5382bf0f3a0178048a15",
+              "source": {
+                "path": "evidence/upstream-mappings.json",
+                "sha256": "f768b81c406f0e04c6af9db60c2a79d4df52ab2157d97d16986e5c94bb0f75b1"
+              }
+            },
+            "disposition": "signed-automapper-backport"
+          }
+        ]
+      },
+      {
+        "entry": "site-net9.0-Web.Host",
+        "kind": "subgraph",
+        "stage": "round-1",
+        "project": "SimpleTaskSystem.Application",
+        "tfm": "net9.0",
+        "rid": null,
+        "target": "net9.0",
+        "path": "assets/net9.0-Web.Host/SimpleTaskSystem.Application.project.assets.json",
+        "originalPath": "p1/round-1/net9.0-Web.Host/SimpleTaskSystem/aspnet-core/src/SimpleTaskSystem.Application/obj/project.assets.json",
+        "bytes": 84296,
+        "sha256": "63417f79d773232d5e0873c240b45c4d9148ef9c499a7c738ff17fb71fa98395",
+        "packageCount": 48,
+        "graphVerified": true,
+        "complete": true,
+        "actualMatchCount": 1,
+        "upstreamMatchCount": 3,
+        "packageKeys": [
+          "Castle.Core.AsyncInterceptor/2.1.0",
+          "Castle.Core/5.2.1",
+          "Castle.LoggingFacility/6.0.0",
+          "Castle.Windsor.MsDependencyInjection/4.1.0",
+          "Castle.Windsor/6.0.0",
+          "Du.Abp.AutoMapper/10.5.4",
+          "Du.Abp.EntityFramework.Common/10.5.1",
+          "Du.Abp.EntityFrameworkCore/10.5.1",
+          "Du.Abp.Zero.Common/10.5.4",
+          "Du.Abp.ZeroCore.EntityFrameworkCore/10.5.4",
+          "Du.Abp.ZeroCore/10.5.4",
+          "Du.Abp/10.5.4",
+          "Du.AutoMapper.Collection/11.0.1",
+          "Du.AutoMapper/14.0.1",
+          "JetBrains.Annotations/2026.2.0",
+          "Microsoft.EntityFrameworkCore.Abstractions/9.0.18",
+          "Microsoft.EntityFrameworkCore.Analyzers/9.0.18",
+          "Microsoft.EntityFrameworkCore.Relational/9.0.18",
+          "Microsoft.EntityFrameworkCore/9.0.18",
+          "Microsoft.Extensions.Caching.Abstractions/9.0.18",
+          "Microsoft.Extensions.Caching.Memory/9.0.18",
+          "Microsoft.Extensions.Configuration.Abstractions/9.0.18",
+          "Microsoft.Extensions.DependencyInjection.Abstractions/9.0.18",
+          "Microsoft.Extensions.DependencyInjection/9.0.18",
+          "Microsoft.Extensions.DependencyModel/6.0.0",
+          "Microsoft.Extensions.Logging.Abstractions/9.0.18",
+          "Microsoft.Extensions.Logging/9.0.18",
+          "Microsoft.Extensions.Options/9.0.18",
+          "Microsoft.Extensions.Primitives/9.0.18",
+          "Newtonsoft.Json/13.0.4",
+          "Nito.AsyncEx.Context/5.1.2",
+          "Nito.AsyncEx.Coordination/5.1.2",
+          "Nito.AsyncEx.Tasks/5.1.2",
+          "Nito.Collections.Deque/1.1.1",
+          "Nito.Disposables/2.2.1",
+          "System.Buffers/4.5.1",
+          "System.Collections.Immutable/1.7.1",
+          "System.Configuration.ConfigurationManager/9.0.18",
+          "System.Diagnostics.EventLog/9.0.18",
+          "System.Linq.Dynamic.Core/1.7.3",
+          "System.Memory/4.5.4",
+          "System.Runtime.CompilerServices.Unsafe/6.0.0",
+          "System.Runtime.Serialization.Formatters/9.0.18",
+          "System.Security.Cryptography.ProtectedData/9.0.18",
+          "System.Text.Encodings.Web/6.0.0",
+          "System.Text.Json/6.0.0",
+          "System.Xml.XPath.XmlDocument/4.7.0",
+          "TimeZoneConverter/7.2.0"
+        ],
+        "matches": [
+          {
+            "identity": "upstream",
+            "packageId": "AutoMapper",
+            "version": "14.0.0",
+            "actualId": "Du.AutoMapper",
+            "actualVersion": "14.0.1",
+            "path": [
+              "SimpleTaskSystem.Application",
+              "SimpleTaskSystem.Core/1.0.0",
+              "Du.Abp.AutoMapper/10.5.4",
+              "Du.AutoMapper/14.0.1"
+            ],
+            "url": "https://github.com/advisories/GHSA-6vhm-j9h7-f9gh",
+            "range": "(, 15.1.4)",
+            "severity": 2,
+            "upstream": {
+              "id": "Du.AutoMapper",
+              "version": "14.0.1",
+              "upstreamId": "AutoMapper",
+              "upstreamVersion": "14.0.0",
+              "commit": "bf76a5819e1bad7af7db5382bf0f3a0178048a15",
+              "source": {
+                "path": "evidence/upstream-mappings.json",
+                "sha256": "f768b81c406f0e04c6af9db60c2a79d4df52ab2157d97d16986e5c94bb0f75b1"
+              }
+            },
+            "disposition": "signed-automapper-backport"
+          },
+          {
+            "identity": "upstream",
+            "packageId": "AutoMapper",
+            "version": "14.0.0",
+            "actualId": "Du.AutoMapper",
+            "actualVersion": "14.0.1",
+            "path": [
+              "SimpleTaskSystem.Application",
+              "SimpleTaskSystem.Core/1.0.0",
+              "Du.Abp.AutoMapper/10.5.4",
+              "Du.AutoMapper/14.0.1"
+            ],
+            "url": "https://github.com/advisories/GHSA-gpwp-5797-mjff",
+            "range": "(, 15.1.4)",
+            "severity": 2,
+            "upstream": {
+              "id": "Du.AutoMapper",
+              "version": "14.0.1",
+              "upstreamId": "AutoMapper",
+              "upstreamVersion": "14.0.0",
+              "commit": "bf76a5819e1bad7af7db5382bf0f3a0178048a15",
+              "source": {
+                "path": "evidence/upstream-mappings.json",
+                "sha256": "f768b81c406f0e04c6af9db60c2a79d4df52ab2157d97d16986e5c94bb0f75b1"
+              }
+            },
+            "disposition": "signed-automapper-backport"
+          },
+          {
+            "identity": "upstream",
+            "packageId": "AutoMapper",
+            "version": "14.0.0",
+            "actualId": "Du.AutoMapper",
+            "actualVersion": "14.0.1",
+            "path": [
+              "SimpleTaskSystem.Application",
+              "SimpleTaskSystem.Core/1.0.0",
+              "Du.Abp.AutoMapper/10.5.4",
+              "Du.AutoMapper/14.0.1"
+            ],
+            "url": "https://github.com/advisories/GHSA-rvv3-g6hj-g44x",
+            "range": "(, 15.1.1)",
+            "severity": 2,
+            "upstream": {
+              "id": "Du.AutoMapper",
+              "version": "14.0.1",
+              "upstreamId": "AutoMapper",
+              "upstreamVersion": "14.0.0",
+              "commit": "bf76a5819e1bad7af7db5382bf0f3a0178048a15",
+              "source": {
+                "path": "evidence/upstream-mappings.json",
+                "sha256": "f768b81c406f0e04c6af9db60c2a79d4df52ab2157d97d16986e5c94bb0f75b1"
+              }
+            },
+            "disposition": "signed-automapper-backport"
+          },
+          {
+            "identity": "actual",
+            "packageId": "System.Text.Json",
+            "version": "6.0.0",
+            "actualId": "System.Text.Json",
+            "actualVersion": "6.0.0",
+            "path": [
+              "SimpleTaskSystem.Application",
+              "SimpleTaskSystem.Core/1.0.0",
+              "Castle.Windsor.MsDependencyInjection/4.1.0",
+              "Castle.Windsor/6.0.0",
+              "Microsoft.Extensions.DependencyModel/6.0.0",
+              "System.Text.Json/6.0.0"
+            ],
+            "url": "https://github.com/advisories/GHSA-8g4q-xg66-9fp4",
+            "range": "[6.0.0, 6.0.9]",
+            "severity": 2,
+            "disposition": "source-net9-json-subgraph"
+          }
+        ]
+      },
+      {
+        "entry": "site-net9.0-Web.Host",
+        "kind": "subgraph",
+        "stage": "round-1",
+        "project": "SimpleTaskSystem.Core",
+        "tfm": "net9.0",
+        "rid": null,
+        "target": "net9.0",
+        "path": "assets/net9.0-Web.Host/SimpleTaskSystem.Core.project.assets.json",
+        "originalPath": "p1/round-1/net9.0-Web.Host/SimpleTaskSystem/aspnet-core/src/SimpleTaskSystem.Core/obj/project.assets.json",
+        "bytes": 83619,
+        "sha256": "749e7fc9a0622e397e888454f34144709c42dd2b3f424f40de64d4383fa3e76c",
+        "packageCount": 48,
+        "graphVerified": true,
+        "complete": true,
+        "actualMatchCount": 1,
+        "upstreamMatchCount": 3,
+        "packageKeys": [
+          "Castle.Core.AsyncInterceptor/2.1.0",
+          "Castle.Core/5.2.1",
+          "Castle.LoggingFacility/6.0.0",
+          "Castle.Windsor.MsDependencyInjection/4.1.0",
+          "Castle.Windsor/6.0.0",
+          "Du.Abp.AutoMapper/10.5.4",
+          "Du.Abp.EntityFramework.Common/10.5.1",
+          "Du.Abp.EntityFrameworkCore/10.5.1",
+          "Du.Abp.Zero.Common/10.5.4",
+          "Du.Abp.ZeroCore.EntityFrameworkCore/10.5.4",
+          "Du.Abp.ZeroCore/10.5.4",
+          "Du.Abp/10.5.4",
+          "Du.AutoMapper.Collection/11.0.1",
+          "Du.AutoMapper/14.0.1",
+          "JetBrains.Annotations/2026.2.0",
+          "Microsoft.EntityFrameworkCore.Abstractions/9.0.18",
+          "Microsoft.EntityFrameworkCore.Analyzers/9.0.18",
+          "Microsoft.EntityFrameworkCore.Relational/9.0.18",
+          "Microsoft.EntityFrameworkCore/9.0.18",
+          "Microsoft.Extensions.Caching.Abstractions/9.0.18",
+          "Microsoft.Extensions.Caching.Memory/9.0.18",
+          "Microsoft.Extensions.Configuration.Abstractions/9.0.18",
+          "Microsoft.Extensions.DependencyInjection.Abstractions/9.0.18",
+          "Microsoft.Extensions.DependencyInjection/9.0.18",
+          "Microsoft.Extensions.DependencyModel/6.0.0",
+          "Microsoft.Extensions.Logging.Abstractions/9.0.18",
+          "Microsoft.Extensions.Logging/9.0.18",
+          "Microsoft.Extensions.Options/9.0.18",
+          "Microsoft.Extensions.Primitives/9.0.18",
+          "Newtonsoft.Json/13.0.4",
+          "Nito.AsyncEx.Context/5.1.2",
+          "Nito.AsyncEx.Coordination/5.1.2",
+          "Nito.AsyncEx.Tasks/5.1.2",
+          "Nito.Collections.Deque/1.1.1",
+          "Nito.Disposables/2.2.1",
+          "System.Buffers/4.5.1",
+          "System.Collections.Immutable/1.7.1",
+          "System.Configuration.ConfigurationManager/9.0.18",
+          "System.Diagnostics.EventLog/9.0.18",
+          "System.Linq.Dynamic.Core/1.7.3",
+          "System.Memory/4.5.4",
+          "System.Runtime.CompilerServices.Unsafe/6.0.0",
+          "System.Runtime.Serialization.Formatters/9.0.18",
+          "System.Security.Cryptography.ProtectedData/9.0.18",
+          "System.Text.Encodings.Web/6.0.0",
+          "System.Text.Json/6.0.0",
+          "System.Xml.XPath.XmlDocument/4.7.0",
+          "TimeZoneConverter/7.2.0"
+        ],
+        "matches": [
+          {
+            "identity": "upstream",
+            "packageId": "AutoMapper",
+            "version": "14.0.0",
+            "actualId": "Du.AutoMapper",
+            "actualVersion": "14.0.1",
+            "path": [
+              "SimpleTaskSystem.Core",
+              "Du.Abp.AutoMapper/10.5.4",
+              "Du.AutoMapper/14.0.1"
+            ],
+            "url": "https://github.com/advisories/GHSA-6vhm-j9h7-f9gh",
+            "range": "(, 15.1.4)",
+            "severity": 2,
+            "upstream": {
+              "id": "Du.AutoMapper",
+              "version": "14.0.1",
+              "upstreamId": "AutoMapper",
+              "upstreamVersion": "14.0.0",
+              "commit": "bf76a5819e1bad7af7db5382bf0f3a0178048a15",
+              "source": {
+                "path": "evidence/upstream-mappings.json",
+                "sha256": "f768b81c406f0e04c6af9db60c2a79d4df52ab2157d97d16986e5c94bb0f75b1"
+              }
+            },
+            "disposition": "signed-automapper-backport"
+          },
+          {
+            "identity": "upstream",
+            "packageId": "AutoMapper",
+            "version": "14.0.0",
+            "actualId": "Du.AutoMapper",
+            "actualVersion": "14.0.1",
+            "path": [
+              "SimpleTaskSystem.Core",
+              "Du.Abp.AutoMapper/10.5.4",
+              "Du.AutoMapper/14.0.1"
+            ],
+            "url": "https://github.com/advisories/GHSA-gpwp-5797-mjff",
+            "range": "(, 15.1.4)",
+            "severity": 2,
+            "upstream": {
+              "id": "Du.AutoMapper",
+              "version": "14.0.1",
+              "upstreamId": "AutoMapper",
+              "upstreamVersion": "14.0.0",
+              "commit": "bf76a5819e1bad7af7db5382bf0f3a0178048a15",
+              "source": {
+                "path": "evidence/upstream-mappings.json",
+                "sha256": "f768b81c406f0e04c6af9db60c2a79d4df52ab2157d97d16986e5c94bb0f75b1"
+              }
+            },
+            "disposition": "signed-automapper-backport"
+          },
+          {
+            "identity": "upstream",
+            "packageId": "AutoMapper",
+            "version": "14.0.0",
+            "actualId": "Du.AutoMapper",
+            "actualVersion": "14.0.1",
+            "path": [
+              "SimpleTaskSystem.Core",
+              "Du.Abp.AutoMapper/10.5.4",
+              "Du.AutoMapper/14.0.1"
+            ],
+            "url": "https://github.com/advisories/GHSA-rvv3-g6hj-g44x",
+            "range": "(, 15.1.1)",
+            "severity": 2,
+            "upstream": {
+              "id": "Du.AutoMapper",
+              "version": "14.0.1",
+              "upstreamId": "AutoMapper",
+              "upstreamVersion": "14.0.0",
+              "commit": "bf76a5819e1bad7af7db5382bf0f3a0178048a15",
+              "source": {
+                "path": "evidence/upstream-mappings.json",
+                "sha256": "f768b81c406f0e04c6af9db60c2a79d4df52ab2157d97d16986e5c94bb0f75b1"
+              }
+            },
+            "disposition": "signed-automapper-backport"
+          },
+          {
+            "identity": "actual",
+            "packageId": "System.Text.Json",
+            "version": "6.0.0",
+            "actualId": "System.Text.Json",
+            "actualVersion": "6.0.0",
+            "path": [
+              "SimpleTaskSystem.Core",
+              "Castle.Windsor.MsDependencyInjection/4.1.0",
+              "Castle.Windsor/6.0.0",
+              "Microsoft.Extensions.DependencyModel/6.0.0",
+              "System.Text.Json/6.0.0"
+            ],
+            "url": "https://github.com/advisories/GHSA-8g4q-xg66-9fp4",
+            "range": "[6.0.0, 6.0.9]",
+            "severity": 2,
+            "disposition": "source-net9-json-subgraph"
+          }
+        ]
+      },
+      {
+        "entry": "site-net9.0-Web.Host",
+        "kind": "subgraph",
+        "stage": "round-1",
+        "project": "SimpleTaskSystem.EntityFrameworkCore",
+        "tfm": "net9.0",
+        "rid": null,
+        "target": "net9.0",
+        "path": "assets/net9.0-Web.Host/SimpleTaskSystem.EntityFrameworkCore.project.assets.json",
+        "originalPath": "p1/round-1/net9.0-Web.Host/SimpleTaskSystem/aspnet-core/src/SimpleTaskSystem.EntityFrameworkCore/obj/project.assets.json",
+        "bytes": 263236,
+        "sha256": "8a921062fa29cc5c3b5dcfc930176a790ef3a614450667a2b06aefdbc8a9a9a7",
+        "packageCount": 100,
+        "graphVerified": true,
+        "complete": true,
+        "actualMatchCount": 0,
+        "upstreamMatchCount": 3,
+        "packageKeys": [
+          "Azure.Core/1.38.0",
+          "Azure.Identity/1.11.4",
+          "Castle.Core.AsyncInterceptor/2.1.0",
+          "Castle.Core/5.2.1",
+          "Castle.LoggingFacility/6.0.0",
+          "Castle.Windsor.MsDependencyInjection/4.1.0",
+          "Castle.Windsor/6.0.0",
+          "Du.Abp.AutoMapper/10.5.4",
+          "Du.Abp.EntityFramework.Common/10.5.1",
+          "Du.Abp.EntityFrameworkCore/10.5.1",
+          "Du.Abp.Zero.Common/10.5.4",
+          "Du.Abp.ZeroCore.EntityFrameworkCore/10.5.4",
+          "Du.Abp.ZeroCore/10.5.4",
+          "Du.Abp/10.5.4",
+          "Du.AutoMapper.Collection/11.0.1",
+          "Du.AutoMapper/14.0.1",
+          "Humanizer.Core/2.14.1",
+          "JetBrains.Annotations/2026.2.0",
+          "Microsoft.Bcl.AsyncInterfaces/7.0.0",
+          "Microsoft.Build.Framework/17.8.43",
+          "Microsoft.Build.Locator/1.7.8",
+          "Microsoft.CodeAnalysis.Analyzers/3.3.4",
+          "Microsoft.CodeAnalysis.Common/4.8.0",
+          "Microsoft.CodeAnalysis.CSharp.Workspaces/4.8.0",
+          "Microsoft.CodeAnalysis.CSharp/4.8.0",
+          "Microsoft.CodeAnalysis.Workspaces.Common/4.8.0",
+          "Microsoft.CodeAnalysis.Workspaces.MSBuild/4.8.0",
+          "Microsoft.CSharp/4.5.0",
+          "Microsoft.Data.SqlClient.SNI.runtime/5.1.1",
+          "Microsoft.Data.SqlClient/5.1.6",
+          "Microsoft.EntityFrameworkCore.Abstractions/9.0.18",
+          "Microsoft.EntityFrameworkCore.Analyzers/9.0.18",
+          "Microsoft.EntityFrameworkCore.Design/9.0.18",
+          "Microsoft.EntityFrameworkCore.Relational/9.0.18",
+          "Microsoft.EntityFrameworkCore.SqlServer/9.0.18",
+          "Microsoft.EntityFrameworkCore.Tools/9.0.18",
+          "Microsoft.EntityFrameworkCore/9.0.18",
+          "Microsoft.Extensions.Caching.Abstractions/9.0.18",
+          "Microsoft.Extensions.Caching.Memory/9.0.18",
+          "Microsoft.Extensions.Configuration.Abstractions/9.0.18",
+          "Microsoft.Extensions.DependencyInjection.Abstractions/9.0.18",
+          "Microsoft.Extensions.DependencyInjection/9.0.18",
+          "Microsoft.Extensions.DependencyModel/9.0.18",
+          "Microsoft.Extensions.Logging.Abstractions/9.0.18",
+          "Microsoft.Extensions.Logging/9.0.18",
+          "Microsoft.Extensions.Options/9.0.18",
+          "Microsoft.Extensions.Primitives/9.0.18",
+          "Microsoft.Identity.Client.Extensions.Msal/4.61.3",
+          "Microsoft.Identity.Client/4.61.3",
+          "Microsoft.IdentityModel.Abstractions/6.35.0",
+          "Microsoft.IdentityModel.JsonWebTokens/6.35.0",
+          "Microsoft.IdentityModel.Logging/6.35.0",
+          "Microsoft.IdentityModel.Protocols.OpenIdConnect/6.35.0",
+          "Microsoft.IdentityModel.Protocols/6.35.0",
+          "Microsoft.IdentityModel.Tokens/6.35.0",
+          "Microsoft.NETCore.Platforms/1.1.0",
+          "Microsoft.NETCore.Targets/1.1.0",
+          "Microsoft.SqlServer.Server/1.0.0",
+          "Mono.TextTemplating/3.0.0",
+          "Newtonsoft.Json/13.0.4",
+          "Nito.AsyncEx.Context/5.1.2",
+          "Nito.AsyncEx.Coordination/5.1.2",
+          "Nito.AsyncEx.Tasks/5.1.2",
+          "Nito.Collections.Deque/1.1.1",
+          "Nito.Disposables/2.2.1",
+          "System.ClientModel/1.0.0",
+          "System.CodeDom/6.0.0",
+          "System.Collections.Immutable/7.0.0",
+          "System.Composition.AttributedModel/7.0.0",
+          "System.Composition.Convention/7.0.0",
+          "System.Composition.Hosting/7.0.0",
+          "System.Composition.Runtime/7.0.0",
+          "System.Composition.TypedParts/7.0.0",
+          "System.Composition/7.0.0",
+          "System.Configuration.ConfigurationManager/9.0.18",
+          "System.Diagnostics.DiagnosticSource/6.0.1",
+          "System.Diagnostics.EventLog/9.0.18",
+          "System.Formats.Asn1/9.0.18",
+          "System.IdentityModel.Tokens.Jwt/6.35.0",
+          "System.IO.Pipelines/7.0.0",
+          "System.Linq.Dynamic.Core/1.7.3",
+          "System.Memory.Data/1.0.2",
+          "System.Memory/4.5.4",
+          "System.Numerics.Vectors/4.5.0",
+          "System.Reflection.Metadata/7.0.0",
+          "System.Runtime.Caching/6.0.0",
+          "System.Runtime.CompilerServices.Unsafe/6.0.0",
+          "System.Runtime.Serialization.Formatters/9.0.18",
+          "System.Runtime/4.3.0",
+          "System.Security.Cryptography.Cng/5.0.0",
+          "System.Security.Cryptography.ProtectedData/9.0.18",
+          "System.Security.Principal.Windows/5.0.0",
+          "System.Text.Encoding.CodePages/6.0.0",
+          "System.Text.Encoding/4.3.0",
+          "System.Text.Encodings.Web/6.0.0",
+          "System.Text.Json/9.0.18",
+          "System.Threading.Channels/7.0.0",
+          "System.Threading.Tasks.Extensions/4.5.4",
+          "System.Xml.XPath.XmlDocument/4.7.0",
+          "TimeZoneConverter/7.2.0"
+        ],
+        "matches": [
+          {
+            "identity": "upstream",
+            "packageId": "AutoMapper",
+            "version": "14.0.0",
+            "actualId": "Du.AutoMapper",
+            "actualVersion": "14.0.1",
+            "path": [
+              "SimpleTaskSystem.EntityFrameworkCore",
+              "SimpleTaskSystem.Core/1.0.0",
+              "Du.Abp.AutoMapper/10.5.4",
+              "Du.AutoMapper/14.0.1"
+            ],
+            "url": "https://github.com/advisories/GHSA-6vhm-j9h7-f9gh",
+            "range": "(, 15.1.4)",
+            "severity": 2,
+            "upstream": {
+              "id": "Du.AutoMapper",
+              "version": "14.0.1",
+              "upstreamId": "AutoMapper",
+              "upstreamVersion": "14.0.0",
+              "commit": "bf76a5819e1bad7af7db5382bf0f3a0178048a15",
+              "source": {
+                "path": "evidence/upstream-mappings.json",
+                "sha256": "f768b81c406f0e04c6af9db60c2a79d4df52ab2157d97d16986e5c94bb0f75b1"
+              }
+            },
+            "disposition": "signed-automapper-backport"
+          },
+          {
+            "identity": "upstream",
+            "packageId": "AutoMapper",
+            "version": "14.0.0",
+            "actualId": "Du.AutoMapper",
+            "actualVersion": "14.0.1",
+            "path": [
+              "SimpleTaskSystem.EntityFrameworkCore",
+              "SimpleTaskSystem.Core/1.0.0",
+              "Du.Abp.AutoMapper/10.5.4",
+              "Du.AutoMapper/14.0.1"
+            ],
+            "url": "https://github.com/advisories/GHSA-gpwp-5797-mjff",
+            "range": "(, 15.1.4)",
+            "severity": 2,
+            "upstream": {
+              "id": "Du.AutoMapper",
+              "version": "14.0.1",
+              "upstreamId": "AutoMapper",
+              "upstreamVersion": "14.0.0",
+              "commit": "bf76a5819e1bad7af7db5382bf0f3a0178048a15",
+              "source": {
+                "path": "evidence/upstream-mappings.json",
+                "sha256": "f768b81c406f0e04c6af9db60c2a79d4df52ab2157d97d16986e5c94bb0f75b1"
+              }
+            },
+            "disposition": "signed-automapper-backport"
+          },
+          {
+            "identity": "upstream",
+            "packageId": "AutoMapper",
+            "version": "14.0.0",
+            "actualId": "Du.AutoMapper",
+            "actualVersion": "14.0.1",
+            "path": [
+              "SimpleTaskSystem.EntityFrameworkCore",
+              "SimpleTaskSystem.Core/1.0.0",
+              "Du.Abp.AutoMapper/10.5.4",
+              "Du.AutoMapper/14.0.1"
+            ],
+            "url": "https://github.com/advisories/GHSA-rvv3-g6hj-g44x",
+            "range": "(, 15.1.1)",
+            "severity": 2,
+            "upstream": {
+              "id": "Du.AutoMapper",
+              "version": "14.0.1",
+              "upstreamId": "AutoMapper",
+              "upstreamVersion": "14.0.0",
+              "commit": "bf76a5819e1bad7af7db5382bf0f3a0178048a15",
+              "source": {
+                "path": "evidence/upstream-mappings.json",
+                "sha256": "f768b81c406f0e04c6af9db60c2a79d4df52ab2157d97d16986e5c94bb0f75b1"
+              }
+            },
+            "disposition": "signed-automapper-backport"
+          }
+        ]
+      },
+      {
+        "entry": "site-net9.0-Web.Host",
+        "kind": "subgraph",
+        "stage": "round-1",
+        "project": "SimpleTaskSystem.Web.Core",
+        "tfm": "net9.0",
+        "rid": null,
+        "target": "net9.0",
+        "path": "assets/net9.0-Web.Host/SimpleTaskSystem.Web.Core.project.assets.json",
+        "originalPath": "p1/round-1/net9.0-Web.Host/SimpleTaskSystem/aspnet-core/src/SimpleTaskSystem.Web.Core/obj/project.assets.json",
+        "bytes": 196172,
+        "sha256": "14c8b106a12e62b87ad4167c5bcf57e5c5ff5a0653c37e0cbb902107ffe4c825",
+        "packageCount": 97,
+        "graphVerified": true,
+        "complete": true,
+        "actualMatchCount": 0,
+        "upstreamMatchCount": 3,
+        "packageKeys": [
+          "Azure.Core/1.38.0",
+          "Azure.Identity/1.11.4",
+          "Castle.Core.AsyncInterceptor/2.1.0",
+          "Castle.Core/5.2.1",
+          "Castle.LoggingFacility.MsLogging/3.1.0",
+          "Castle.LoggingFacility/6.0.0",
+          "Castle.Windsor.MsDependencyInjection/4.1.0",
+          "Castle.Windsor/6.0.0",
+          "Du.Abp.AspNetCore.SignalR/10.5.4",
+          "Du.Abp.AspNetCore/10.5.4",
+          "Du.Abp.AutoMapper/10.5.4",
+          "Du.Abp.EntityFramework.Common/10.5.1",
+          "Du.Abp.EntityFrameworkCore/10.5.1",
+          "Du.Abp.Web.Common/10.5.1",
+          "Du.Abp.Zero.Common/10.5.4",
+          "Du.Abp.ZeroCore.EntityFrameworkCore/10.5.4",
+          "Du.Abp.ZeroCore/10.5.4",
+          "Du.Abp/10.5.4",
+          "Du.AutoMapper.Collection/11.0.1",
+          "Du.AutoMapper/14.0.1",
+          "JetBrains.Annotations/2026.2.0",
+          "Microsoft.AspNetCore.Authentication.JwtBearer/9.0.10",
+          "Microsoft.AspNetCore.JsonPatch/9.0.18",
+          "Microsoft.AspNetCore.Mvc.NewtonsoftJson/9.0.18",
+          "Microsoft.AspNetCore.Mvc.Razor.Extensions/6.0.0",
+          "Microsoft.AspNetCore.Mvc.Razor.RuntimeCompilation/9.0.18",
+          "Microsoft.AspNetCore.Razor.Language/6.0.0",
+          "Microsoft.Bcl.AsyncInterfaces/1.1.1",
+          "Microsoft.CodeAnalysis.Analyzers/3.3.2",
+          "Microsoft.CodeAnalysis.Common/4.0.0",
+          "Microsoft.CodeAnalysis.CSharp/4.0.0",
+          "Microsoft.CodeAnalysis.Razor/6.0.0",
+          "Microsoft.CSharp/4.7.0",
+          "Microsoft.Data.SqlClient.SNI.runtime/5.1.1",
+          "Microsoft.Data.SqlClient/5.1.6",
+          "Microsoft.EntityFrameworkCore.Abstractions/9.0.18",
+          "Microsoft.EntityFrameworkCore.Analyzers/9.0.18",
+          "Microsoft.EntityFrameworkCore.Relational/9.0.18",
+          "Microsoft.EntityFrameworkCore.SqlServer/9.0.18",
+          "Microsoft.EntityFrameworkCore/9.0.18",
+          "Microsoft.Extensions.ApiDescription.Server/6.0.5",
+          "Microsoft.Extensions.Caching.Abstractions/9.0.18",
+          "Microsoft.Extensions.Caching.Memory/9.0.18",
+          "Microsoft.Extensions.Configuration.Abstractions/9.0.18",
+          "Microsoft.Extensions.DependencyInjection.Abstractions/9.0.18",
+          "Microsoft.Extensions.DependencyInjection/9.0.18",
+          "Microsoft.Extensions.DependencyModel/9.0.18",
+          "Microsoft.Extensions.Logging.Abstractions/9.0.18",
+          "Microsoft.Extensions.Logging/9.0.18",
+          "Microsoft.Extensions.Options/9.0.18",
+          "Microsoft.Extensions.Primitives/9.0.18",
+          "Microsoft.Identity.Client.Extensions.Msal/4.61.3",
+          "Microsoft.Identity.Client/4.61.3",
+          "Microsoft.IdentityModel.Abstractions/8.0.1",
+          "Microsoft.IdentityModel.JsonWebTokens/8.0.1",
+          "Microsoft.IdentityModel.Logging/8.0.1",
+          "Microsoft.IdentityModel.Protocols.OpenIdConnect/8.0.1",
+          "Microsoft.IdentityModel.Protocols/8.0.1",
+          "Microsoft.IdentityModel.Tokens/8.0.1",
+          "Microsoft.OpenApi/1.2.3",
+          "Microsoft.SqlServer.Server/1.0.0",
+          "Newtonsoft.Json.Bson/1.0.2",
+          "Newtonsoft.Json/13.0.4",
+          "Nito.AsyncEx.Context/5.1.2",
+          "Nito.AsyncEx.Coordination/5.1.2",
+          "Nito.AsyncEx.Tasks/5.1.2",
+          "Nito.Collections.Deque/1.1.1",
+          "Nito.Disposables/2.2.1",
+          "NUglify/1.22.0",
+          "Swashbuckle.AspNetCore.Swagger/6.5.0",
+          "Swashbuckle.AspNetCore.SwaggerGen/6.5.0",
+          "Swashbuckle.AspNetCore.SwaggerUI/6.5.0",
+          "Swashbuckle.AspNetCore/6.5.0",
+          "System.ClientModel/1.0.0",
+          "System.Collections.Immutable/5.0.0",
+          "System.Configuration.ConfigurationManager/9.0.18",
+          "System.Diagnostics.DiagnosticSource/6.0.1",
+          "System.Diagnostics.EventLog/9.0.18",
+          "System.Formats.Asn1/9.0.18",
+          "System.IdentityModel.Tokens.Jwt/8.0.1",
+          "System.Linq.Dynamic.Core/1.7.3",
+          "System.Memory.Data/1.0.2",
+          "System.Memory/4.5.4",
+          "System.Numerics.Vectors/4.5.0",
+          "System.Reflection.Metadata/5.0.0",
+          "System.Runtime.Caching/6.0.0",
+          "System.Runtime.CompilerServices.Unsafe/6.0.0",
+          "System.Runtime.Serialization.Formatters/9.0.18",
+          "System.Security.Cryptography.Cng/5.0.0",
+          "System.Security.Cryptography.ProtectedData/9.0.18",
+          "System.Security.Principal.Windows/5.0.0",
+          "System.Text.Encoding.CodePages/6.0.0",
+          "System.Text.Encodings.Web/6.0.0",
+          "System.Text.Json/9.0.18",
+          "System.Threading.Tasks.Extensions/4.5.4",
+          "System.Xml.XPath.XmlDocument/4.7.0",
+          "TimeZoneConverter/7.2.0"
+        ],
+        "matches": [
+          {
+            "identity": "upstream",
+            "packageId": "AutoMapper",
+            "version": "14.0.0",
+            "actualId": "Du.AutoMapper",
+            "actualVersion": "14.0.1",
+            "path": [
+              "SimpleTaskSystem.Web.Core",
+              "SimpleTaskSystem.Application/1.0.0",
+              "SimpleTaskSystem.Core/1.0.0",
+              "Du.Abp.AutoMapper/10.5.4",
+              "Du.AutoMapper/14.0.1"
+            ],
+            "url": "https://github.com/advisories/GHSA-6vhm-j9h7-f9gh",
+            "range": "(, 15.1.4)",
+            "severity": 2,
+            "upstream": {
+              "id": "Du.AutoMapper",
+              "version": "14.0.1",
+              "upstreamId": "AutoMapper",
+              "upstreamVersion": "14.0.0",
+              "commit": "bf76a5819e1bad7af7db5382bf0f3a0178048a15",
+              "source": {
+                "path": "evidence/upstream-mappings.json",
+                "sha256": "f768b81c406f0e04c6af9db60c2a79d4df52ab2157d97d16986e5c94bb0f75b1"
+              }
+            },
+            "disposition": "signed-automapper-backport"
+          },
+          {
+            "identity": "upstream",
+            "packageId": "AutoMapper",
+            "version": "14.0.0",
+            "actualId": "Du.AutoMapper",
+            "actualVersion": "14.0.1",
+            "path": [
+              "SimpleTaskSystem.Web.Core",
+              "SimpleTaskSystem.Application/1.0.0",
+              "SimpleTaskSystem.Core/1.0.0",
+              "Du.Abp.AutoMapper/10.5.4",
+              "Du.AutoMapper/14.0.1"
+            ],
+            "url": "https://github.com/advisories/GHSA-gpwp-5797-mjff",
+            "range": "(, 15.1.4)",
+            "severity": 2,
+            "upstream": {
+              "id": "Du.AutoMapper",
+              "version": "14.0.1",
+              "upstreamId": "AutoMapper",
+              "upstreamVersion": "14.0.0",
+              "commit": "bf76a5819e1bad7af7db5382bf0f3a0178048a15",
+              "source": {
+                "path": "evidence/upstream-mappings.json",
+                "sha256": "f768b81c406f0e04c6af9db60c2a79d4df52ab2157d97d16986e5c94bb0f75b1"
+              }
+            },
+            "disposition": "signed-automapper-backport"
+          },
+          {
+            "identity": "upstream",
+            "packageId": "AutoMapper",
+            "version": "14.0.0",
+            "actualId": "Du.AutoMapper",
+            "actualVersion": "14.0.1",
+            "path": [
+              "SimpleTaskSystem.Web.Core",
+              "SimpleTaskSystem.Application/1.0.0",
+              "SimpleTaskSystem.Core/1.0.0",
+              "Du.Abp.AutoMapper/10.5.4",
+              "Du.AutoMapper/14.0.1"
+            ],
+            "url": "https://github.com/advisories/GHSA-rvv3-g6hj-g44x",
+            "range": "(, 15.1.1)",
+            "severity": 2,
+            "upstream": {
+              "id": "Du.AutoMapper",
+              "version": "14.0.1",
+              "upstreamId": "AutoMapper",
+              "upstreamVersion": "14.0.0",
+              "commit": "bf76a5819e1bad7af7db5382bf0f3a0178048a15",
+              "source": {
+                "path": "evidence/upstream-mappings.json",
+                "sha256": "f768b81c406f0e04c6af9db60c2a79d4df52ab2157d97d16986e5c94bb0f75b1"
+              }
+            },
+            "disposition": "signed-automapper-backport"
+          }
+        ]
+      }
+    ]
+  },
+  "targetNet10": {
+    "finalGraphs": 2,
+    "subgraphReferences": 6,
+    "packageReferences": 542,
+    "actualMatches": 0,
+    "upstreamMatches": 24,
+    "reuseComparison": [
+      {
+        "entry": "site-net10.0-Migrator",
+        "tfm": "net10.0",
+        "rid": null,
+        "target": "net10.0",
+        "project": "SimpleTaskSystem.Migrator",
+        "kind": "final",
+        "hostRid": "osx-arm64",
+        "sdk": "10.0.404",
+        "packageCount": 66,
+        "site": {
+          "path": "assets/net10.0-Migrator/SimpleTaskSystem.Migrator.project.assets.json",
+          "originalPath": "p1/round-1/net10.0-Migrator/SimpleTaskSystem/aspnet-core/src/SimpleTaskSystem.Migrator/obj/project.assets.json",
+          "bytes": 138964,
+          "sha256": "e869dede34eb24cd9754e8cf67b736e57911f2411af88d16a6321c17802deede",
+          "sourceCommit": "ca9eb2e994be69e8c059b85204e5412cf28227be",
+          "restoreFlags": [
+            "-p:R5Sample=true"
+          ]
+        },
+        "historical": {
+          "entry": "sample-net10.0-Migrator",
+          "path": "assets/sample-net10.0-Migrator/SimpleTaskSystem.Migrator.project.assets.json",
+          "originalPath": ".git/adopt-r5-public-packages-in-simpletasksystem/package-b/exact-versions/Migrator/SimpleTaskSystem.Migrator.assets.json",
+          "bytes": 139001,
+          "sha256": "fa7310627f85e799925dabc54abb4ee438df72cf41266b071617c9ecbeb437b9",
+          "sourceCommit": "2e7a9f6cf84373cf25002a84e83f9528448f08c7",
+          "restoreContext": "R5Sample=true"
+        },
+        "comparison": {
+          "packageIdentities": {
+            "equal": true,
+            "siteSha256": "ee13a7334a3cea84b09a5c5309a52c9d3ae8d4ec4483ce2f962880c25b97377d",
+            "historicalSha256": "ee13a7334a3cea84b09a5c5309a52c9d3ae8d4ec4483ce2f962880c25b97377d"
+          },
+          "dependencyEdges": {
+            "equal": true,
+            "siteSha256": "51aa230ef5b222361dec40c7ae020e82c30114a2a3e5de5441675c6ec05fa473",
+            "historicalSha256": "51aa230ef5b222361dec40c7ae020e82c30114a2a3e5de5441675c6ec05fa473"
+          },
+          "selectedAssets": {
+            "equal": true,
+            "siteSha256": "f701992c9634b34ecc9fd185c6d588d81b83635e057df4e1208214aa1578e903",
+            "historicalSha256": "f701992c9634b34ecc9fd185c6d588d81b83635e057df4e1208214aa1578e903"
+          },
+          "packageArchiveSha512": {
+            "equal": true,
+            "siteSha256": "b3eadb9ebafae2be5e89cb0cd319602ff288035b4f337431624d448e70ed4bad",
+            "historicalSha256": "b3eadb9ebafae2be5e89cb0cd319602ff288035b4f337431624d448e70ed4bad"
+          },
+          "rootPackageRequirements": {
+            "equal": true,
+            "siteSha256": "57cb7787aa73cb983347afd6b72246cfacfd8eb45ef3ac37d5efa414fc61bce3",
+            "historicalSha256": "57cb7787aa73cb983347afd6b72246cfacfd8eb45ef3ac37d5efa414fc61bce3"
+          },
+          "rootProjectReferences": {
+            "equal": true,
+            "siteSha256": "62febbf79ab82173287fe8f32746785218454003b220acea239175b9bd3a9c42",
+            "historicalSha256": "62febbf79ab82173287fe8f32746785218454003b220acea239175b9bd3a9c42"
+          },
+          "configuredNuGetSources": {
+            "equal": true,
+            "siteSha256": "dc380c3db00ef2f6165e3ebe4fcc602edc25c156059bd9d58f462b9bdddc52c6",
+            "historicalSha256": "dc380c3db00ef2f6165e3ebe4fcc602edc25c156059bd9d58f462b9bdddc52c6"
+          }
+        },
+        "samePackagePathsAndMatches": true,
+        "actualMatchCount": 0,
+        "upstreamMatchCount": 3
+      },
+      {
+        "entry": "site-net10.0-Migrator",
+        "tfm": "net10.0",
+        "rid": null,
+        "target": "net10.0",
+        "project": "SimpleTaskSystem.Core",
+        "kind": "subgraph",
+        "hostRid": "osx-arm64",
+        "sdk": "10.0.404",
+        "packageCount": 43,
+        "site": {
+          "path": "assets/net10.0-Migrator/SimpleTaskSystem.Core.project.assets.json",
+          "originalPath": "p1/round-1/net10.0-Migrator/SimpleTaskSystem/aspnet-core/src/SimpleTaskSystem.Core/obj/project.assets.json",
+          "bytes": 96368,
+          "sha256": "a96eb5ff5b6aeb013cdcdfa0d9899af98cd926663cfee75f8ab7b478e2d3feb9",
+          "sourceCommit": "ca9eb2e994be69e8c059b85204e5412cf28227be",
+          "restoreFlags": [
+            "-p:R5Sample=true"
+          ]
+        },
+        "historical": {
+          "entry": "sample-net10.0-Migrator",
+          "path": "assets/sample-net10.0-Migrator/SimpleTaskSystem.Core.project.assets.json",
+          "originalPath": ".git/adopt-r5-public-packages-in-simpletasksystem/package-b/exact-versions/Migrator/SimpleTaskSystem.Core.assets.json",
+          "bytes": 96409,
+          "sha256": "750c9b06071cb00a773adae5766cab597badbbda2ab1a198be9c392bea40822d",
+          "sourceCommit": "2e7a9f6cf84373cf25002a84e83f9528448f08c7",
+          "restoreContext": "R5Sample=true"
+        },
+        "comparison": {
+          "packageIdentities": {
+            "equal": true,
+            "siteSha256": "7439aedec9aedfe5f139c63d88c5e4e17809e021a94e5505b548ee339111d3ab",
+            "historicalSha256": "7439aedec9aedfe5f139c63d88c5e4e17809e021a94e5505b548ee339111d3ab"
+          },
+          "dependencyEdges": {
+            "equal": true,
+            "siteSha256": "73207cf65f9d5c4ce92aac285d7ae6c917b6e0fc6b4649ae690c878bf2bf2c12",
+            "historicalSha256": "73207cf65f9d5c4ce92aac285d7ae6c917b6e0fc6b4649ae690c878bf2bf2c12"
+          },
+          "selectedAssets": {
+            "equal": true,
+            "siteSha256": "5abe693281e1d867a70481d79ab8822ec42032e2816896ded571bc3cb0e98d85",
+            "historicalSha256": "5abe693281e1d867a70481d79ab8822ec42032e2816896ded571bc3cb0e98d85"
+          },
+          "packageArchiveSha512": {
+            "equal": true,
+            "siteSha256": "3854f49ae9b93d5b44bc3442d6e2bf38f8e3eb8d88a5721cbb8e6f4be5084ddc",
+            "historicalSha256": "3854f49ae9b93d5b44bc3442d6e2bf38f8e3eb8d88a5721cbb8e6f4be5084ddc"
+          },
+          "rootPackageRequirements": {
+            "equal": true,
+            "siteSha256": "d3f953d21d4adf76369342c1cc64d1e8f75d7ae4166c702fd54b121c2e272fb4",
+            "historicalSha256": "d3f953d21d4adf76369342c1cc64d1e8f75d7ae4166c702fd54b121c2e272fb4"
+          },
+          "rootProjectReferences": {
+            "equal": true,
+            "siteSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "historicalSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          },
+          "configuredNuGetSources": {
+            "equal": true,
+            "siteSha256": "dc380c3db00ef2f6165e3ebe4fcc602edc25c156059bd9d58f462b9bdddc52c6",
+            "historicalSha256": "dc380c3db00ef2f6165e3ebe4fcc602edc25c156059bd9d58f462b9bdddc52c6"
+          }
+        },
+        "samePackagePathsAndMatches": true,
+        "actualMatchCount": 0,
+        "upstreamMatchCount": 3
+      },
+      {
+        "entry": "site-net10.0-Migrator",
+        "tfm": "net10.0",
+        "rid": null,
+        "target": "net10.0",
+        "project": "SimpleTaskSystem.EntityFrameworkCore",
+        "kind": "subgraph",
+        "hostRid": "osx-arm64",
+        "sdk": "10.0.404",
+        "packageCount": 83,
+        "site": {
+          "path": "assets/net10.0-Migrator/SimpleTaskSystem.EntityFrameworkCore.project.assets.json",
+          "originalPath": "p1/round-1/net10.0-Migrator/SimpleTaskSystem/aspnet-core/src/SimpleTaskSystem.EntityFrameworkCore/obj/project.assets.json",
+          "bytes": 260849,
+          "sha256": "048fb85cb9db955765249eabdf853e2168674f130a3217db2fbbf8a3cf5be7e3",
+          "sourceCommit": "ca9eb2e994be69e8c059b85204e5412cf28227be",
+          "restoreFlags": [
+            "-p:R5Sample=true"
+          ]
+        },
+        "historical": {
+          "entry": "sample-net10.0-Migrator",
+          "path": "assets/sample-net10.0-Migrator/SimpleTaskSystem.EntityFrameworkCore.project.assets.json",
+          "originalPath": ".git/adopt-r5-public-packages-in-simpletasksystem/package-b/exact-versions/Migrator/SimpleTaskSystem.EntityFrameworkCore.assets.json",
+          "bytes": 260888,
+          "sha256": "98da80397932a83ba3932674af229f775211cd921532c6878d42d759bb675b6b",
+          "sourceCommit": "2e7a9f6cf84373cf25002a84e83f9528448f08c7",
+          "restoreContext": "R5Sample=true"
+        },
+        "comparison": {
+          "packageIdentities": {
+            "equal": true,
+            "siteSha256": "180df8e83108f465be23954ac8c9c83291753fc34a2d6a9cd643a594adc5a4ce",
+            "historicalSha256": "180df8e83108f465be23954ac8c9c83291753fc34a2d6a9cd643a594adc5a4ce"
+          },
+          "dependencyEdges": {
+            "equal": true,
+            "siteSha256": "fc69d1509f0366d72388555efa93ba5652a3e87ea94999ff83b86779632ac201",
+            "historicalSha256": "fc69d1509f0366d72388555efa93ba5652a3e87ea94999ff83b86779632ac201"
+          },
+          "selectedAssets": {
+            "equal": true,
+            "siteSha256": "ddb63bec6e5ee0513943a3655eb3c1963470c7a80eac01d165064e22761740eb",
+            "historicalSha256": "ddb63bec6e5ee0513943a3655eb3c1963470c7a80eac01d165064e22761740eb"
+          },
+          "packageArchiveSha512": {
+            "equal": true,
+            "siteSha256": "fb5c87f57e206d9d8f1abe6db587ea1bd4497ec4f3ed03c5cd4b855a3eb714e1",
+            "historicalSha256": "fb5c87f57e206d9d8f1abe6db587ea1bd4497ec4f3ed03c5cd4b855a3eb714e1"
+          },
+          "rootPackageRequirements": {
+            "equal": true,
+            "siteSha256": "1982462764383d1f4d13d0ae803531ceaccb041a210a5ae118430a0f932a1f92",
+            "historicalSha256": "1982462764383d1f4d13d0ae803531ceaccb041a210a5ae118430a0f932a1f92"
+          },
+          "rootProjectReferences": {
+            "equal": true,
+            "siteSha256": "4e1664583680dee0c58cd897edac77ba81eb5fb5629bc6f5dd663e57c5c5073c",
+            "historicalSha256": "4e1664583680dee0c58cd897edac77ba81eb5fb5629bc6f5dd663e57c5c5073c"
+          },
+          "configuredNuGetSources": {
+            "equal": true,
+            "siteSha256": "dc380c3db00ef2f6165e3ebe4fcc602edc25c156059bd9d58f462b9bdddc52c6",
+            "historicalSha256": "dc380c3db00ef2f6165e3ebe4fcc602edc25c156059bd9d58f462b9bdddc52c6"
+          }
+        },
+        "samePackagePathsAndMatches": true,
+        "actualMatchCount": 0,
+        "upstreamMatchCount": 3
+      },
+      {
+        "entry": "site-net10.0-Web.Host",
+        "tfm": "net10.0",
+        "rid": null,
+        "target": "net10.0",
+        "project": "SimpleTaskSystem.Web.Host",
+        "kind": "final",
+        "hostRid": "osx-arm64",
+        "sdk": "10.0.404",
+        "packageCount": 94,
+        "site": {
+          "path": "assets/net10.0-Web.Host/SimpleTaskSystem.Web.Host.project.assets.json",
+          "originalPath": "p1/round-1/net10.0-Web.Host/SimpleTaskSystem/aspnet-core/src/SimpleTaskSystem.Web.Host/obj/project.assets.json",
+          "bytes": 282679,
+          "sha256": "71fed22ce8f0e83e49fdde6591d73fc50fc143904f614c872f7211d868e105dc",
+          "sourceCommit": "ca9eb2e994be69e8c059b85204e5412cf28227be",
+          "restoreFlags": [
+            "-p:R5Sample=true"
+          ]
+        },
+        "historical": {
+          "entry": "sample-net10.0-Web.Host",
+          "path": "assets/sample-net10.0-Web.Host/SimpleTaskSystem.Web.Host.project.assets.json",
+          "originalPath": ".git/adopt-r5-public-packages-in-simpletasksystem/package-b/exact-versions/Web.Host/SimpleTaskSystem.Web.Host.assets.json",
+          "bytes": 282718,
+          "sha256": "e91201c9f4a78e204bad8aab54a702b6b710cc6308402be9f6fd2966fdac237e",
+          "sourceCommit": "2e7a9f6cf84373cf25002a84e83f9528448f08c7",
+          "restoreContext": "R5Sample=true"
+        },
+        "comparison": {
+          "packageIdentities": {
+            "equal": true,
+            "siteSha256": "d92674b423feb0de97bfe84b0ee2ab94a15b6fa7ab64158dd710c96d667e71ef",
+            "historicalSha256": "d92674b423feb0de97bfe84b0ee2ab94a15b6fa7ab64158dd710c96d667e71ef"
+          },
+          "dependencyEdges": {
+            "equal": true,
+            "siteSha256": "8730b0a3fc2642b7d1526045178d96b7fa7583b1a571d7cf4ab69f55eb180420",
+            "historicalSha256": "8730b0a3fc2642b7d1526045178d96b7fa7583b1a571d7cf4ab69f55eb180420"
+          },
+          "selectedAssets": {
+            "equal": true,
+            "siteSha256": "e95d171ed084fde465e6334373a241dcad13fa4e724ef09c10a7a1340dabf320",
+            "historicalSha256": "e95d171ed084fde465e6334373a241dcad13fa4e724ef09c10a7a1340dabf320"
+          },
+          "packageArchiveSha512": {
+            "equal": true,
+            "siteSha256": "7b30acf122e63950b7a325db40c735c57789881fc67c70836b8c65a79e48b19a",
+            "historicalSha256": "7b30acf122e63950b7a325db40c735c57789881fc67c70836b8c65a79e48b19a"
+          },
+          "rootPackageRequirements": {
+            "equal": true,
+            "siteSha256": "99f458cadda25f28dc53841de110bdc71f966b9b214a1afd4bae08eff1cb7ec0",
+            "historicalSha256": "99f458cadda25f28dc53841de110bdc71f966b9b214a1afd4bae08eff1cb7ec0"
+          },
+          "rootProjectReferences": {
+            "equal": true,
+            "siteSha256": "088b325ebf80784d619d044c13e37b85ed8f9a02a121fe6eb536d509309cbe40",
+            "historicalSha256": "088b325ebf80784d619d044c13e37b85ed8f9a02a121fe6eb536d509309cbe40"
+          },
+          "configuredNuGetSources": {
+            "equal": true,
+            "siteSha256": "dc380c3db00ef2f6165e3ebe4fcc602edc25c156059bd9d58f462b9bdddc52c6",
+            "historicalSha256": "dc380c3db00ef2f6165e3ebe4fcc602edc25c156059bd9d58f462b9bdddc52c6"
+          }
+        },
+        "samePackagePathsAndMatches": true,
+        "actualMatchCount": 0,
+        "upstreamMatchCount": 3
+      },
+      {
+        "entry": "site-net10.0-Web.Host",
+        "tfm": "net10.0",
+        "rid": null,
+        "target": "net10.0",
+        "project": "SimpleTaskSystem.Application",
+        "kind": "subgraph",
+        "hostRid": "osx-arm64",
+        "sdk": "10.0.404",
+        "packageCount": 43,
+        "site": {
+          "path": "assets/net10.0-Web.Host/SimpleTaskSystem.Application.project.assets.json",
+          "originalPath": "p1/round-1/net10.0-Web.Host/SimpleTaskSystem/aspnet-core/src/SimpleTaskSystem.Application/obj/project.assets.json",
+          "bytes": 97048,
+          "sha256": "30d2f7c06d93eec1f79b6287e7019b5da4e41c7557b66c0ec38c221cab303b40",
+          "sourceCommit": "ca9eb2e994be69e8c059b85204e5412cf28227be",
+          "restoreFlags": [
+            "-p:R5Sample=true"
+          ]
+        },
+        "historical": {
+          "entry": "sample-net10.0-Web.Host",
+          "path": "assets/sample-net10.0-Web.Host/SimpleTaskSystem.Application.project.assets.json",
+          "originalPath": ".git/adopt-r5-public-packages-in-simpletasksystem/package-b/exact-versions/Web.Host/SimpleTaskSystem.Application.assets.json",
+          "bytes": 97087,
+          "sha256": "846233e27d737931dfd11c700510ed5531ce2ccd323f26cf6877a6ef89cded15",
+          "sourceCommit": "2e7a9f6cf84373cf25002a84e83f9528448f08c7",
+          "restoreContext": "R5Sample=true"
+        },
+        "comparison": {
+          "packageIdentities": {
+            "equal": true,
+            "siteSha256": "7439aedec9aedfe5f139c63d88c5e4e17809e021a94e5505b548ee339111d3ab",
+            "historicalSha256": "7439aedec9aedfe5f139c63d88c5e4e17809e021a94e5505b548ee339111d3ab"
+          },
+          "dependencyEdges": {
+            "equal": true,
+            "siteSha256": "3d3af674adbcb88ea5676001a3192e01648b1d4ef834f879d1bbc500269c8bc6",
+            "historicalSha256": "3d3af674adbcb88ea5676001a3192e01648b1d4ef834f879d1bbc500269c8bc6"
+          },
+          "selectedAssets": {
+            "equal": true,
+            "siteSha256": "5abe693281e1d867a70481d79ab8822ec42032e2816896ded571bc3cb0e98d85",
+            "historicalSha256": "5abe693281e1d867a70481d79ab8822ec42032e2816896ded571bc3cb0e98d85"
+          },
+          "packageArchiveSha512": {
+            "equal": true,
+            "siteSha256": "3854f49ae9b93d5b44bc3442d6e2bf38f8e3eb8d88a5721cbb8e6f4be5084ddc",
+            "historicalSha256": "3854f49ae9b93d5b44bc3442d6e2bf38f8e3eb8d88a5721cbb8e6f4be5084ddc"
+          },
+          "rootPackageRequirements": {
+            "equal": true,
+            "siteSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "historicalSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+          },
+          "rootProjectReferences": {
+            "equal": true,
+            "siteSha256": "4e1664583680dee0c58cd897edac77ba81eb5fb5629bc6f5dd663e57c5c5073c",
+            "historicalSha256": "4e1664583680dee0c58cd897edac77ba81eb5fb5629bc6f5dd663e57c5c5073c"
+          },
+          "configuredNuGetSources": {
+            "equal": true,
+            "siteSha256": "dc380c3db00ef2f6165e3ebe4fcc602edc25c156059bd9d58f462b9bdddc52c6",
+            "historicalSha256": "dc380c3db00ef2f6165e3ebe4fcc602edc25c156059bd9d58f462b9bdddc52c6"
+          }
+        },
+        "samePackagePathsAndMatches": true,
+        "actualMatchCount": 0,
+        "upstreamMatchCount": 3
+      },
+      {
+        "entry": "site-net10.0-Web.Host",
+        "tfm": "net10.0",
+        "rid": null,
+        "target": "net10.0",
+        "project": "SimpleTaskSystem.Core",
+        "kind": "subgraph",
+        "hostRid": "osx-arm64",
+        "sdk": "10.0.404",
+        "packageCount": 43,
+        "site": {
+          "path": "assets/net10.0-Web.Host/SimpleTaskSystem.Core.project.assets.json",
+          "originalPath": "p1/round-1/net10.0-Web.Host/SimpleTaskSystem/aspnet-core/src/SimpleTaskSystem.Core/obj/project.assets.json",
+          "bytes": 96368,
+          "sha256": "240ecf03c1f911e56529f4c5ad383f32d24f8a6ee60d6ab826ebda1314d88064",
+          "sourceCommit": "ca9eb2e994be69e8c059b85204e5412cf28227be",
+          "restoreFlags": [
+            "-p:R5Sample=true"
+          ]
+        },
+        "historical": {
+          "entry": "sample-net10.0-Web.Host",
+          "path": "assets/sample-net10.0-Web.Host/SimpleTaskSystem.Core.project.assets.json",
+          "originalPath": ".git/adopt-r5-public-packages-in-simpletasksystem/package-b/exact-versions/Web.Host/SimpleTaskSystem.Core.assets.json",
+          "bytes": 96409,
+          "sha256": "ec3d1bcfd1548f0866faffbf81135656f51c3cd94c649e81fbd707dc38a0487c",
+          "sourceCommit": "2e7a9f6cf84373cf25002a84e83f9528448f08c7",
+          "restoreContext": "R5Sample=true"
+        },
+        "comparison": {
+          "packageIdentities": {
+            "equal": true,
+            "siteSha256": "7439aedec9aedfe5f139c63d88c5e4e17809e021a94e5505b548ee339111d3ab",
+            "historicalSha256": "7439aedec9aedfe5f139c63d88c5e4e17809e021a94e5505b548ee339111d3ab"
+          },
+          "dependencyEdges": {
+            "equal": true,
+            "siteSha256": "73207cf65f9d5c4ce92aac285d7ae6c917b6e0fc6b4649ae690c878bf2bf2c12",
+            "historicalSha256": "73207cf65f9d5c4ce92aac285d7ae6c917b6e0fc6b4649ae690c878bf2bf2c12"
+          },
+          "selectedAssets": {
+            "equal": true,
+            "siteSha256": "5abe693281e1d867a70481d79ab8822ec42032e2816896ded571bc3cb0e98d85",
+            "historicalSha256": "5abe693281e1d867a70481d79ab8822ec42032e2816896ded571bc3cb0e98d85"
+          },
+          "packageArchiveSha512": {
+            "equal": true,
+            "siteSha256": "3854f49ae9b93d5b44bc3442d6e2bf38f8e3eb8d88a5721cbb8e6f4be5084ddc",
+            "historicalSha256": "3854f49ae9b93d5b44bc3442d6e2bf38f8e3eb8d88a5721cbb8e6f4be5084ddc"
+          },
+          "rootPackageRequirements": {
+            "equal": true,
+            "siteSha256": "d3f953d21d4adf76369342c1cc64d1e8f75d7ae4166c702fd54b121c2e272fb4",
+            "historicalSha256": "d3f953d21d4adf76369342c1cc64d1e8f75d7ae4166c702fd54b121c2e272fb4"
+          },
+          "rootProjectReferences": {
+            "equal": true,
+            "siteSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "historicalSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          },
+          "configuredNuGetSources": {
+            "equal": true,
+            "siteSha256": "dc380c3db00ef2f6165e3ebe4fcc602edc25c156059bd9d58f462b9bdddc52c6",
+            "historicalSha256": "dc380c3db00ef2f6165e3ebe4fcc602edc25c156059bd9d58f462b9bdddc52c6"
+          }
+        },
+        "samePackagePathsAndMatches": true,
+        "actualMatchCount": 0,
+        "upstreamMatchCount": 3
+      },
+      {
+        "entry": "site-net10.0-Web.Host",
+        "tfm": "net10.0",
+        "rid": null,
+        "target": "net10.0",
+        "project": "SimpleTaskSystem.EntityFrameworkCore",
+        "kind": "subgraph",
+        "hostRid": "osx-arm64",
+        "sdk": "10.0.404",
+        "packageCount": 83,
+        "site": {
+          "path": "assets/net10.0-Web.Host/SimpleTaskSystem.EntityFrameworkCore.project.assets.json",
+          "originalPath": "p1/round-1/net10.0-Web.Host/SimpleTaskSystem/aspnet-core/src/SimpleTaskSystem.EntityFrameworkCore/obj/project.assets.json",
+          "bytes": 260849,
+          "sha256": "2c8ac2801877527485380799b6a57405bb3ec20a17052469f3d51abe1a8302c9",
+          "sourceCommit": "ca9eb2e994be69e8c059b85204e5412cf28227be",
+          "restoreFlags": [
+            "-p:R5Sample=true"
+          ]
+        },
+        "historical": {
+          "entry": "sample-net10.0-Web.Host",
+          "path": "assets/sample-net10.0-Web.Host/SimpleTaskSystem.EntityFrameworkCore.project.assets.json",
+          "originalPath": ".git/adopt-r5-public-packages-in-simpletasksystem/package-b/exact-versions/Web.Host/SimpleTaskSystem.EntityFrameworkCore.assets.json",
+          "bytes": 260888,
+          "sha256": "c727cdf3a9b07127811b8f11889d9998f8a3d8bbd05332a3be355ceb53e4711d",
+          "sourceCommit": "2e7a9f6cf84373cf25002a84e83f9528448f08c7",
+          "restoreContext": "R5Sample=true"
+        },
+        "comparison": {
+          "packageIdentities": {
+            "equal": true,
+            "siteSha256": "180df8e83108f465be23954ac8c9c83291753fc34a2d6a9cd643a594adc5a4ce",
+            "historicalSha256": "180df8e83108f465be23954ac8c9c83291753fc34a2d6a9cd643a594adc5a4ce"
+          },
+          "dependencyEdges": {
+            "equal": true,
+            "siteSha256": "fc69d1509f0366d72388555efa93ba5652a3e87ea94999ff83b86779632ac201",
+            "historicalSha256": "fc69d1509f0366d72388555efa93ba5652a3e87ea94999ff83b86779632ac201"
+          },
+          "selectedAssets": {
+            "equal": true,
+            "siteSha256": "ddb63bec6e5ee0513943a3655eb3c1963470c7a80eac01d165064e22761740eb",
+            "historicalSha256": "ddb63bec6e5ee0513943a3655eb3c1963470c7a80eac01d165064e22761740eb"
+          },
+          "packageArchiveSha512": {
+            "equal": true,
+            "siteSha256": "fb5c87f57e206d9d8f1abe6db587ea1bd4497ec4f3ed03c5cd4b855a3eb714e1",
+            "historicalSha256": "fb5c87f57e206d9d8f1abe6db587ea1bd4497ec4f3ed03c5cd4b855a3eb714e1"
+          },
+          "rootPackageRequirements": {
+            "equal": true,
+            "siteSha256": "1982462764383d1f4d13d0ae803531ceaccb041a210a5ae118430a0f932a1f92",
+            "historicalSha256": "1982462764383d1f4d13d0ae803531ceaccb041a210a5ae118430a0f932a1f92"
+          },
+          "rootProjectReferences": {
+            "equal": true,
+            "siteSha256": "4e1664583680dee0c58cd897edac77ba81eb5fb5629bc6f5dd663e57c5c5073c",
+            "historicalSha256": "4e1664583680dee0c58cd897edac77ba81eb5fb5629bc6f5dd663e57c5c5073c"
+          },
+          "configuredNuGetSources": {
+            "equal": true,
+            "siteSha256": "dc380c3db00ef2f6165e3ebe4fcc602edc25c156059bd9d58f462b9bdddc52c6",
+            "historicalSha256": "dc380c3db00ef2f6165e3ebe4fcc602edc25c156059bd9d58f462b9bdddc52c6"
+          }
+        },
+        "samePackagePathsAndMatches": true,
+        "actualMatchCount": 0,
+        "upstreamMatchCount": 3
+      },
+      {
+        "entry": "site-net10.0-Web.Host",
+        "tfm": "net10.0",
+        "rid": null,
+        "target": "net10.0",
+        "project": "SimpleTaskSystem.Web.Core",
+        "kind": "subgraph",
+        "hostRid": "osx-arm64",
+        "sdk": "10.0.404",
+        "packageCount": 87,
+        "site": {
+          "path": "assets/net10.0-Web.Host/SimpleTaskSystem.Web.Core.project.assets.json",
+          "originalPath": "p1/round-1/net10.0-Web.Host/SimpleTaskSystem/aspnet-core/src/SimpleTaskSystem.Web.Core/obj/project.assets.json",
+          "bytes": 195294,
+          "sha256": "50745057a8470ddd3594b14fb6afb55b07485ed4790447bdf571fc332e93e91f",
+          "sourceCommit": "ca9eb2e994be69e8c059b85204e5412cf28227be",
+          "restoreFlags": [
+            "-p:R5Sample=true"
+          ]
+        },
+        "historical": {
+          "entry": "sample-net10.0-Web.Host",
+          "path": "assets/sample-net10.0-Web.Host/SimpleTaskSystem.Web.Core.project.assets.json",
+          "originalPath": ".git/adopt-r5-public-packages-in-simpletasksystem/package-b/exact-versions/Web.Host/SimpleTaskSystem.Web.Core.assets.json",
+          "bytes": 195331,
+          "sha256": "3f4de87d8e815f946f07ffcebd58f9ebb573db6d0567db005087779a26f8e5ac",
+          "sourceCommit": "2e7a9f6cf84373cf25002a84e83f9528448f08c7",
+          "restoreContext": "R5Sample=true"
+        },
+        "comparison": {
+          "packageIdentities": {
+            "equal": true,
+            "siteSha256": "63be1039d96d98fcc6c94b0385935b3441d2d5201d41dbd838397c54e192e598",
+            "historicalSha256": "63be1039d96d98fcc6c94b0385935b3441d2d5201d41dbd838397c54e192e598"
+          },
+          "dependencyEdges": {
+            "equal": true,
+            "siteSha256": "88766bf1dba19445d82e8dee33dca9c2425e5d3b2d4b9236b68692dbea059fc8",
+            "historicalSha256": "88766bf1dba19445d82e8dee33dca9c2425e5d3b2d4b9236b68692dbea059fc8"
+          },
+          "selectedAssets": {
+            "equal": true,
+            "siteSha256": "19e09d095730cdc98e8d7158486814ce525dd2990dde48294eaeb1d76081cdd8",
+            "historicalSha256": "19e09d095730cdc98e8d7158486814ce525dd2990dde48294eaeb1d76081cdd8"
+          },
+          "packageArchiveSha512": {
+            "equal": true,
+            "siteSha256": "d164f003e9ffeba4e118a09ecda76bf8d3b143a014a4492e936e0bb43cfbd001",
+            "historicalSha256": "d164f003e9ffeba4e118a09ecda76bf8d3b143a014a4492e936e0bb43cfbd001"
+          },
+          "rootPackageRequirements": {
+            "equal": true,
+            "siteSha256": "9d8825d759b6edce45bd86304f2423e8215e592811cc172c5b5cd1f1e459c08c",
+            "historicalSha256": "9d8825d759b6edce45bd86304f2423e8215e592811cc172c5b5cd1f1e459c08c"
+          },
+          "rootProjectReferences": {
+            "equal": true,
+            "siteSha256": "18ca06124e15b7323d0656d34a78156e20ecb5ce43a3553fa05866ad223318a5",
+            "historicalSha256": "18ca06124e15b7323d0656d34a78156e20ecb5ce43a3553fa05866ad223318a5"
+          },
+          "configuredNuGetSources": {
+            "equal": true,
+            "siteSha256": "dc380c3db00ef2f6165e3ebe4fcc602edc25c156059bd9d58f462b9bdddc52c6",
+            "historicalSha256": "dc380c3db00ef2f6165e3ebe4fcc602edc25c156059bd9d58f462b9bdddc52c6"
+          }
+        },
+        "samePackagePathsAndMatches": true,
+        "actualMatchCount": 0,
+        "upstreamMatchCount": 3
+      }
+    ]
+  },
+  "upstreamMappings": [
+    {
+      "id": "Du.Abp.AspNetCore.SignalR",
+      "version": "10.5.4",
+      "upstreamId": "Abp.AspNetCore.SignalR",
+      "upstreamVersion": "10.5.1",
+      "commit": "6c4580c5e7ea41154696c071a53fd200059a768b",
+      "source": {
+        "path": "evidence/upstream-mappings.json",
+        "sha256": "f768b81c406f0e04c6af9db60c2a79d4df52ab2157d97d16986e5c94bb0f75b1"
+      }
+    },
+    {
+      "id": "Du.Abp.AspNetCore",
+      "version": "10.5.4",
+      "upstreamId": "Abp.AspNetCore",
+      "upstreamVersion": "10.5.1",
+      "commit": "6c4580c5e7ea41154696c071a53fd200059a768b",
+      "source": {
+        "path": "evidence/upstream-mappings.json",
+        "sha256": "f768b81c406f0e04c6af9db60c2a79d4df52ab2157d97d16986e5c94bb0f75b1"
+      }
+    },
+    {
+      "id": "Du.Abp.AutoMapper",
+      "version": "10.5.4",
+      "upstreamId": "Abp.AutoMapper",
+      "upstreamVersion": "10.5.1",
+      "commit": "6c4580c5e7ea41154696c071a53fd200059a768b",
+      "source": {
+        "path": "evidence/upstream-mappings.json",
+        "sha256": "f768b81c406f0e04c6af9db60c2a79d4df52ab2157d97d16986e5c94bb0f75b1"
+      }
+    },
+    {
+      "id": "Du.Abp.Castle.Log4Net",
+      "version": "10.5.4",
+      "upstreamId": "Abp.Castle.Log4Net",
+      "upstreamVersion": "10.5.1",
+      "commit": "6c4580c5e7ea41154696c071a53fd200059a768b",
+      "source": {
+        "path": "evidence/upstream-mappings.json",
+        "sha256": "f768b81c406f0e04c6af9db60c2a79d4df52ab2157d97d16986e5c94bb0f75b1"
+      }
+    },
+    {
+      "id": "Du.Abp.EntityFramework.Common",
+      "version": "10.5.1",
+      "upstreamId": "Abp.EntityFramework.Common",
+      "upstreamVersion": "10.5.1",
+      "commit": "6c4580c5e7ea41154696c071a53fd200059a768b",
+      "source": {
+        "path": "evidence/upstream-mappings.json",
+        "sha256": "f768b81c406f0e04c6af9db60c2a79d4df52ab2157d97d16986e5c94bb0f75b1"
+      }
+    },
+    {
+      "id": "Du.Abp.EntityFrameworkCore",
+      "version": "10.5.1",
+      "upstreamId": "Abp.EntityFrameworkCore",
+      "upstreamVersion": "10.5.1",
+      "commit": "6c4580c5e7ea41154696c071a53fd200059a768b",
+      "source": {
+        "path": "evidence/upstream-mappings.json",
+        "sha256": "f768b81c406f0e04c6af9db60c2a79d4df52ab2157d97d16986e5c94bb0f75b1"
+      }
+    },
+    {
+      "id": "Du.Abp.Web.Common",
+      "version": "10.5.1",
+      "upstreamId": "Abp.Web.Common",
+      "upstreamVersion": "10.5.1",
+      "commit": "6c4580c5e7ea41154696c071a53fd200059a768b",
+      "source": {
+        "path": "evidence/upstream-mappings.json",
+        "sha256": "f768b81c406f0e04c6af9db60c2a79d4df52ab2157d97d16986e5c94bb0f75b1"
+      }
+    },
+    {
+      "id": "Du.Abp.Zero.Common",
+      "version": "10.5.4",
+      "upstreamId": "Abp.Zero.Common",
+      "upstreamVersion": "10.5.1",
+      "commit": "6c4580c5e7ea41154696c071a53fd200059a768b",
+      "source": {
+        "path": "evidence/upstream-mappings.json",
+        "sha256": "f768b81c406f0e04c6af9db60c2a79d4df52ab2157d97d16986e5c94bb0f75b1"
+      }
+    },
+    {
+      "id": "Du.Abp.ZeroCore.EntityFrameworkCore",
+      "version": "10.5.4",
+      "upstreamId": "Abp.ZeroCore.EntityFrameworkCore",
+      "upstreamVersion": "10.5.1",
+      "commit": "6c4580c5e7ea41154696c071a53fd200059a768b",
+      "source": {
+        "path": "evidence/upstream-mappings.json",
+        "sha256": "f768b81c406f0e04c6af9db60c2a79d4df52ab2157d97d16986e5c94bb0f75b1"
+      }
+    },
+    {
+      "id": "Du.Abp.ZeroCore",
+      "version": "10.5.4",
+      "upstreamId": "Abp.ZeroCore",
+      "upstreamVersion": "10.5.1",
+      "commit": "6c4580c5e7ea41154696c071a53fd200059a768b",
+      "source": {
+        "path": "evidence/upstream-mappings.json",
+        "sha256": "f768b81c406f0e04c6af9db60c2a79d4df52ab2157d97d16986e5c94bb0f75b1"
+      }
+    },
+    {
+      "id": "Du.Abp",
+      "version": "10.5.4",
+      "upstreamId": "Abp",
+      "upstreamVersion": "10.5.1",
+      "commit": "6c4580c5e7ea41154696c071a53fd200059a768b",
+      "source": {
+        "path": "evidence/upstream-mappings.json",
+        "sha256": "f768b81c406f0e04c6af9db60c2a79d4df52ab2157d97d16986e5c94bb0f75b1"
+      }
+    },
+    {
+      "id": "Du.AutoMapper.Collection",
+      "version": "11.0.1",
+      "upstreamId": "AutoMapper.Collection",
+      "upstreamVersion": "11.0.0",
+      "commit": "eafbf005becf73f989e1b1c0d52e8699439f837c",
+      "source": {
+        "path": "evidence/upstream-mappings.json",
+        "sha256": "f768b81c406f0e04c6af9db60c2a79d4df52ab2157d97d16986e5c94bb0f75b1"
+      }
+    },
+    {
+      "id": "Du.AutoMapper",
+      "version": "14.0.1",
+      "upstreamId": "AutoMapper",
+      "upstreamVersion": "14.0.0",
+      "commit": "bf76a5819e1bad7af7db5382bf0f3a0178048a15",
+      "source": {
+        "path": "evidence/upstream-mappings.json",
+        "sha256": "f768b81c406f0e04c6af9db60c2a79d4df52ab2157d97d16986e5c94bb0f75b1"
+      }
+    }
+  ],
+  "dispositions": {
+    "source-net9-json-subgraph": {
+      "url": "https://github.com/advisories/GHSA-8g4q-xg66-9fp4",
+      "range": "[6.0.0, 6.0.9]",
+      "severity": 2,
+      "owner": "Samples 维护者",
+      "scope": "Application 与两个 Core 子图引用",
+      "decision": "当前固定两最终入口无需就此改包。子项目增加独立消费或部署时，按当次解析、发布和实载重查。",
+      "evidence": {
+        "releases": {
+          "net9.0-Web.Host": {
+            "resolvedVersion": "9.0.18",
+            "releaseDeps": {
+              "path": "p1/round-1/net9.0-Web.Host/publish/SimpleTaskSystem.Web.Host.deps.json",
+              "bytes": 201799,
+              "sha256": "5c20dcb3fb7165e8700bd128ebcd49b3021df4facdde41e1accd5dfcc2576b8e"
+            },
+            "depsUsage": "compileOnly",
+            "publishManifest": {
+              "path": "p1/round-1/net9.0-Web.Host/publish-sha256.json",
+              "bytes": 50307,
+              "sha256": "86537a29a5eac470d77efc0856855489c154415de858d0666f97a0e4275a2848"
+            },
+            "publishedPaths": [
+              "refs/System.Text.Json.dll"
+            ]
+          },
+          "net9.0-Migrator": {
+            "resolvedVersion": "9.0.18",
+            "releaseDeps": {
+              "path": "p1/round-1/net9.0-Migrator/publish/SimpleTaskSystem.Migrator.deps.json",
+              "bytes": 46290,
+              "sha256": "28978ca191e20d995349c3c5d578de35885e231fbbf082bed76f8427f9f36eda"
+            },
+            "depsUsage": "absent",
+            "publishManifest": {
+              "path": "p1/round-1/net9.0-Migrator/publish-sha256.json",
+              "bytes": 8836,
+              "sha256": "c73dbfbb37d333c7da3cd903f0471e882934bfccd4a413a5c15988b2f6f518aa"
+            },
+            "publishedPaths": []
+          }
+        },
+        "processes": {
+          "source-host": {
+            "pid": 37009,
+            "source": {
+              "path": "p2/run-2/source-host-loaded.json",
+              "bytes": 127741,
+              "sha256": "256778ca37d40d6d4706d7dada8305a7495cd8898c47856e9f82352485b307b6"
+            },
+            "sharedFrameworkPath": "Microsoft.NETCore.App/9.0.10/System.Text.Json.dll",
+            "assemblyVersion": "9.0.0.0",
+            "dllSha256": "94e51899e30e6c7d1be359c54d64ec7edf559cbe2fb7eeb8fe5643e376c16e1a"
+          },
+          "source-migrator": {
+            "pid": 36906,
+            "source": {
+              "path": "p2/run-2/source-migrator-loaded.json",
+              "bytes": 67525,
+              "sha256": "123b00c52e807ccaac903b9e8f4740eb71bf550da800740740b5ce5efa084d2b"
+            },
+            "sharedFrameworkPath": "Microsoft.NETCore.App/9.0.10/System.Text.Json.dll",
+            "assemblyVersion": "9.0.0.0",
+            "dllSha256": "94e51899e30e6c7d1be359c54d64ec7edf559cbe2fb7eeb8fe5643e376c16e1a"
+          },
+          "before-restored-host": {
+            "pid": 53333,
+            "source": {
+              "path": "p3/recovery/before-restored-host-loaded.json",
+              "bytes": 128461,
+              "sha256": "89213b6129987a88756fceb77b54ecc225b3d7a507ce8a750edd948e0a5b6209"
+            },
+            "sharedFrameworkPath": "Microsoft.NETCore.App/9.0.10/System.Text.Json.dll",
+            "assemblyVersion": "9.0.0.0",
+            "dllSha256": "94e51899e30e6c7d1be359c54d64ec7edf559cbe2fb7eeb8fe5643e376c16e1a"
+          }
+        }
+      }
+    },
+    "signed-automapper-backport": {
+      "actual": "Du.AutoMapper/14.0.1",
+      "upstream": "AutoMapper/14.0.0",
+      "upstreamCommit": "bf76a5819e1bad7af7db5382bf0f3a0178048a15",
+      "productionCommit": "54f6277af80783e5d07e896f75df0dcc0c4b4502",
+      "backportCommit": "f9fc56aeedd64d3f5e992f2b22fd9260d906fd05",
+      "owner": "AutoMapper 维护者与 Samples 维护者",
+      "advisories": {
+        "GHSA-6vhm-j9h7-f9gh": {
+          "test": [
+            "constructor-depth"
+          ],
+          "scope": "构造路径深度保护及受控异常恢复"
+        },
+        "GHSA-gpwp-5797-mjff": {
+          "test": [
+            "runtime-dispatch",
+            "application-exception"
+          ],
+          "scope": "运行时分派与异常恢复，栈保护由同 DLL IL 支持，未观测真实 CLR 低栈"
+        },
+        "GHSA-rvv3-g6hj-g44x": {
+          "test": [
+            "reference-graph"
+          ],
+          "scope": "默认深度有界、引用保持和既有目标更新"
+        }
+      },
+      "decision": "既有回补适用于本轮签后同摘要 DLL。Host 有实载，Migrator 有发布件，子图为选中资产。",
+      "proof": "../../openspec/changes/archive/2026-11-26-prepare-r5-mapping-patch-release/consumption-validation.md#独立消费与引擎"
+    }
+  }
+}

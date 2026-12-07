@@ -338,17 +338,30 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 
 #### 下一轮 R5 工作计划
 
-消费图清单的包数对账已在本地修复候选中验证。统计覆盖面时，使用已核验图的 `packages` 长度。实际采用方资料到达后，优先建立现场源端基线。[原问题与修复验收](r0-r5-review-findings-2026-12-07.md#消费图报告会接受错误的包数)
+消费图清单的包数对账已随主仓 `e11013d` 交付。统计覆盖面时，使用已核验图的 `packages` 长度。[原问题与修复验收](r0-r5-review-findings-2026-12-07.md#消费图报告会接受错误的包数)
 
-维护窗口到期或出现新事件时，从 12 月 6 日各来源的检查点续查。上游、公告与部署、采用方反馈三项可并行。公告新增、修订或撤回时，对照所有受影响的既有入口，包括依赖未变的入口。消费图新增或变化时，用当轮完整公告匹配新图中的实际包名和有依据的上游原名。结合回补、签后包和实载证据逐入口记录决定，来源缺页时保留其最后完整位置。部署方对 `CVE-2026-56158` 单独跟踪官方组件、版本和平台范围。[分来源检查点](r5-post-release-review-2026-12-06.md#逐来源覆盖与下轮检查点) · [执行入口](r5-nuget-consumer-graph-review.md#下一维护窗口的分工)
+| 批次 | 启动与交付 |
+| --- | --- |
+| A · Samples 回执诊断 | 4.2 已通过独立复核，Samples 变更完成 10/10。整段 `provider` 缺失时报告 `processes.target-host.provider`。同一候选的三条断网正例均退出 0，三个单点反例均按预期退出 1。维护 Python 全套 456/456 通过。[复跑结果](r5-site-runtime-replay.md#离线核验) · [4.2 与整包验收](../../openspec/changes/archive/2026-12-07-verify-r5-samples-receipt-and-advisories/tasks.md#4-复审后续) |
+| A 的收尾 | 两条要求已同步至维护审查稳定规范，10 项任务已本地归档。主仓提交、远端接入和同提交维护 CI 待交付复核。交付时记录主仓提交、Samples gitlink、维护 CI 的事件和检出 SHA 及实际结果。[稳定规范](../../openspec/specs/maintenance-release-review/spec.md#requirement-现场迁移回执可离线对账实载组件与各库身份) · [归档收尾](../../openspec/changes/archive/2026-12-07-verify-r5-samples-receipt-and-advisories/tasks.md#workflow-follow-up) · [维护 CI](../../.github/workflows/verify-maintenance-python.yml) |
+| B · 下一维护窗口 | 窗口到期或有可核实的新事件时独立启动，单项按影响范围取证和移交。按当前授权串行执行适用组。整窗覆盖上游、公告与部署、采用方反馈，未运行和部分运行的任务保留未完成。各来源从最近已核实的完整位置接续，初始 NuGet 水位为 `2026-12-07T03:07:23Z`，其他来源初始位置按 12 月 6 日各自完整记录。CVE 单项另查。[新窗口任务](../../openspec/changes/review-r5-next-maintenance-window/tasks.md) · [NuGet 完整快照](r5-nuget-consumer-graph-review.md#本轮完整快照) · [分来源检查点](r5-post-release-review-2026-12-06.md#逐来源覆盖与下轮检查点) · [12 月 7 日抽查](r5-maintenance-review-2026-12-07.md#公开来源抽查与处置) |
 
-**Samples 自维护隔离迁移已于 2026-12-07 完成 5/5。** 已用公开 R5 两代两入口在同一候选库核对实载、29 条迁移、同租户原业务、目标新增业务及两份独立恢复点。其他采用方仍按自己的应用、两代入口、隔离库、备份和业务键复验。[Samples 现场回执](r5-site-runtime-migration.md) · [复跑入口](r5-site-runtime-replay.md)
+**Samples 自维护隔离迁移已于 2026-12-07 完成 5/5，随主仓 `de397d3` 归档。** 已用公开 R5 两代两入口在同一候选库核对实载、29 条迁移、同租户原业务、目标新增业务及两份独立恢复点。其他采用方按自己的应用、两代入口、隔离库、备份和业务键复验。[Samples 现场回执](r5-site-runtime-migration.md) · [复跑入口](r5-site-runtime-replay.md)
+
+**本轮 Samples 的现场回执和 NuGet 公告核验均已通过。** 断网核验对账六进程各三项必需实载、各阶段独立 SQL 读数与恢复介质，两条固定源码路径均核对同一 252 份文件。完整 NuGet 快照已匹配现场 .NET 9 两入口与六个子图，.NET 10 八图逐项对照历史。两个 .NET 9 最终入口无实际包名命中，三个子图引用的 `System.Text.Json 6.0.0` 在子项目新增独立消费或部署时复查。两代入口的 AutoMapper 上游命中沿用同摘要签后 DLL 的既有回补证据。[现场回执核对](r5-site-runtime-migration.md#普通克隆核对) · [公告核对与处置](r5-nuget-consumer-graph-review.md#12-月-7-日现场-samples-公告核对) · [本轮 OpenSpec 任务](../../openspec/changes/archive/2026-12-07-verify-r5-samples-receipt-and-advisories/tasks.md)
+
+复审后续补齐了五项 NuGet 离线复算的公开命令与输出摘要校验。[五项复算](r5-nuget-consumer-graph-review.md#本轮材料与离线复算) · [复审任务](../../openspec/changes/archive/2026-12-07-verify-r5-samples-receipt-and-advisories/tasks.md#4-复审后续)
 
 | 条件事项 | 何时接续 |
 | --- | --- |
-| 两版适配器与 #4604 下游 | 指定 macOS 的严格还原均在签名阶段失败，两版是否需要改包仍待判定。宿主、SDK、签名实物或依赖边发生可验证变化时，只复验受影响的版本和入口。采用方提供 #4604 的实际配置、根包路径和业务影响，或维护者决定扩大支持范围时，再评估对应下游的联动发行。[分版决定](r5-adapter-strict-restore.md#指定目标的分版维护决定) · [下游发行范围](r5-mapper-4604-release-scope.md#各下游入口的最少变更) |
-| Angular 19 | AUTH-02 为 2/4，任一侧取得可信采集运行、脱敏原件和独立摘要，即可先核验该侧。冻结 ERROR-01 的 4/5 保留原模板的失败结果，修复模板已在公开锁和封存双包两侧通过验收。[AUTH-02 任务](../../openspec/changes/validate-r5-angular19-auth-refresh/tasks.md) · [ERROR-01 修复验收](r5-angular19-user-dialog-lifecycle.md#error-01-模板修复候选) |
-| 恢复与架构演进 | 跨实例 SQL Server 恢复 D 在有实际采用需求或准备发布指南时单独立项。R6 的 Mapperly、日志或拦截器调整按具体收益、兼容边界和迁移成本独立评估。[恢复 D 的验收范围](#四份文档交付与普通克隆六项复跑) · [R6 路线](fork-roadmap.md#r6将架构演进作为可选择的能力) |
+| AUTH-02 | 保持 2/4。任一侧取得可信采集运行、完整脱敏原件与独立摘要，即可核验该侧的失败输入。四组齐备后汇总。[现行任务](../../openspec/changes/validate-r5-angular19-auth-refresh/tasks.md) |
+| 冻结 ERROR-01 | 4/5 及旧模板的偏差按冻结实物引用，修复模板沿其双侧验收。复查原组合时带上对应实物和回执。[冻结任务](../../openspec/changes/validate-r5-angular19-user-error-recovery/tasks.md) · [模板修复验收](r5-angular19-user-dialog-lifecycle.md#error-01-模板修复候选) |
+| 两版适配器 | 目标宿主、SDK、信任链、签名实物或依赖边有可核实变化时，按原严格策略和空缓存复验受影响的版本、单根与样例入口。两版改包决定各沿分版结果。[分版决定](r5-adapter-strict-restore.md#指定目标的分版维护决定) |
+| #4604 下游 | 取得真实下游的根包、精确依赖路径、映射配置和业务影响，或维护者明确选择扩大支持范围时，评估相应 Collection 或适配器入口的联动范围。[各下游入口](r5-mapper-4604-release-scope.md#各下游入口的最少变更) |
+| 其他采用方迁移 | 两代 Host／Migrator、应用源码或发布物、宿主、隔离库、可恢复备份和业务键齐备后，在采用方组合上建立源端基线。[现场准备记录](r5-site-runtime-migration.md#实际采用方的准备记录) |
+| 跨实例 SQL Server 恢复 D | 有具体采用需求或准备发布跨实例指南时单独立项，以离开源卷的备份、独立恢复和原版 Host／SQL 读回验收。[恢复 D 的边界](#四份文档交付与普通克隆六项复跑) |
+| R1 原件交接 | 实际交接时从接收者可取得的归档恢复选定 TRX、DLL 和日志，登记取得途径及摘要。[证据范围](r1-efcore-query-filter.md#证据范围) · [阶段审查问题清单](r0-r5-review-findings-2026-12-07.md) |
+| R6 架构演进 | 有具名消费场景、可量化收益和迁移预算时，按兼容边界独立评估 Mapperly、日志或拦截器调整。[R6 路线](fork-roadmap.md#r6将架构演进作为可选择的能力) |
 
 以下按批次保留当时的输入、验收和交付经过。
 

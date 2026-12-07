@@ -1,0 +1,373 @@
+{
+  "builds": {
+    "net10.0-Migrator": {
+      "assets": {
+        "path": "p1/round-1/net10.0-Migrator/SimpleTaskSystem/aspnet-core/src/SimpleTaskSystem.Migrator/obj/project.assets.json",
+        "sha256": "e869dede34eb24cd9754e8cf67b736e57911f2411af88d16a6321c17802deede",
+        "target": "net10.0"
+      },
+      "components": {
+        "Microsoft.Data.SqlClient/6.1.7": {
+          "archive": {
+            "path": "p1/round-1/net10.0-Migrator/packages/microsoft.data.sqlclient/6.1.7/microsoft.data.sqlclient.6.1.7.nupkg",
+            "sha256": "fb285ea5d1f882c38b071dbf0d5c397116b41dac1cf9fd34d162240102c079fb"
+          },
+          "assetPath": "runtimes/unix/lib/net9.0/Microsoft.Data.SqlClient.dll",
+          "memberSha256": "456036d24e04f605be8a969034a7bba670e76d93fd0ca949aa540b6d7c9932c3",
+          "publishPath": "runtimes/unix/lib/net9.0/Microsoft.Data.SqlClient.dll",
+          "rid": "unix",
+          "section": "runtimeTargets"
+        },
+        "Microsoft.EntityFrameworkCore.SqlServer/10.0.15": {
+          "archive": {
+            "path": "p1/round-1/net10.0-Migrator/packages/microsoft.entityframeworkcore.sqlserver/10.0.15/microsoft.entityframeworkcore.sqlserver.10.0.15.nupkg",
+            "sha256": "f1b7d944984104eb95c78e6c64dffd5196f5e28a3c14534287c1a42c7fae16c3"
+          },
+          "assetPath": "lib/net10.0/Microsoft.EntityFrameworkCore.SqlServer.dll",
+          "memberSha256": "8dd75241b543b3f60c90fa4c4709b2a0d89a3caed9a917d1cb7fc7880d517744",
+          "publishPath": "Microsoft.EntityFrameworkCore.SqlServer.dll",
+          "rid": null,
+          "section": "runtime"
+        },
+        "Microsoft.EntityFrameworkCore/10.0.15": {
+          "archive": {
+            "path": "p1/round-1/net10.0-Migrator/packages/microsoft.entityframeworkcore/10.0.15/microsoft.entityframeworkcore.10.0.15.nupkg",
+            "sha256": "b8290df4495eca015bcfed8a5c8fe0518df0484ceceac4c1e8a83962811ef8ae"
+          },
+          "assetPath": "lib/net10.0/Microsoft.EntityFrameworkCore.dll",
+          "memberSha256": "43d486891d48045957bcd538bc6ed9519510ba3ada75df8ad618c003ac2f15b3",
+          "publishPath": "Microsoft.EntityFrameworkCore.dll",
+          "rid": null,
+          "section": "runtime"
+        }
+      },
+      "deps": {
+        "path": "p1/round-1/net10.0-Migrator/publish/SimpleTaskSystem.Migrator.deps.json",
+        "sha256": "627b07837e41d6624df603046d8e2bde5751e1f9636b0778f84c269d0c52902c",
+        "target": ".NETCoreApp,Version=v10.0"
+      },
+      "entryDll": {
+        "path": "p1/round-1/net10.0-Migrator/publish/SimpleTaskSystem.Migrator.dll",
+        "sha256": "9f4a898c1f184651800a295b0deb8c7c691c1a21231f8a3de970e55ad5fda894"
+      },
+      "publishManifest": {
+        "path": "p1/round-1/net10.0-Migrator/publish-sha256.json",
+        "sha256": "9968e69a3cd981fd10b8bebab28ea0cb3372f3477e63bfde14289900bcfe999c"
+      },
+      "runtimeConfig": {
+        "path": "p1/round-1/net10.0-Migrator/publish/SimpleTaskSystem.Migrator.runtimeconfig.json",
+        "sha256": "bdbb6b43e509fbbab6c78b7004c4debf1e9791a648a08f730ff5997f71ef7099"
+      }
+    },
+    "net10.0-Web.Host": {
+      "assets": {
+        "path": "p1/round-1/net10.0-Web.Host/SimpleTaskSystem/aspnet-core/src/SimpleTaskSystem.Web.Host/obj/project.assets.json",
+        "sha256": "71fed22ce8f0e83e49fdde6591d73fc50fc143904f614c872f7211d868e105dc",
+        "target": "net10.0"
+      },
+      "components": {
+        "Microsoft.Data.SqlClient/6.1.7": {
+          "archive": {
+            "path": "p1/round-1/net10.0-Web.Host/packages/microsoft.data.sqlclient/6.1.7/microsoft.data.sqlclient.6.1.7.nupkg",
+            "sha256": "fb285ea5d1f882c38b071dbf0d5c397116b41dac1cf9fd34d162240102c079fb"
+          },
+          "assetPath": "runtimes/unix/lib/net9.0/Microsoft.Data.SqlClient.dll",
+          "memberSha256": "456036d24e04f605be8a969034a7bba670e76d93fd0ca949aa540b6d7c9932c3",
+          "publishPath": "runtimes/unix/lib/net9.0/Microsoft.Data.SqlClient.dll",
+          "rid": "unix",
+          "section": "runtimeTargets"
+        },
+        "Microsoft.EntityFrameworkCore.SqlServer/10.0.15": {
+          "archive": {
+            "path": "p1/round-1/net10.0-Web.Host/packages/microsoft.entityframeworkcore.sqlserver/10.0.15/microsoft.entityframeworkcore.sqlserver.10.0.15.nupkg",
+            "sha256": "f1b7d944984104eb95c78e6c64dffd5196f5e28a3c14534287c1a42c7fae16c3"
+          },
+          "assetPath": "lib/net10.0/Microsoft.EntityFrameworkCore.SqlServer.dll",
+          "memberSha256": "8dd75241b543b3f60c90fa4c4709b2a0d89a3caed9a917d1cb7fc7880d517744",
+          "publishPath": "Microsoft.EntityFrameworkCore.SqlServer.dll",
+          "rid": null,
+          "section": "runtime"
+        },
+        "Microsoft.EntityFrameworkCore/10.0.15": {
+          "archive": {
+            "path": "p1/round-1/net10.0-Web.Host/packages/microsoft.entityframeworkcore/10.0.15/microsoft.entityframeworkcore.10.0.15.nupkg",
+            "sha256": "b8290df4495eca015bcfed8a5c8fe0518df0484ceceac4c1e8a83962811ef8ae"
+          },
+          "assetPath": "lib/net10.0/Microsoft.EntityFrameworkCore.dll",
+          "memberSha256": "43d486891d48045957bcd538bc6ed9519510ba3ada75df8ad618c003ac2f15b3",
+          "publishPath": "Microsoft.EntityFrameworkCore.dll",
+          "rid": null,
+          "section": "runtime"
+        }
+      },
+      "deps": {
+        "path": "p1/round-1/net10.0-Web.Host/publish/SimpleTaskSystem.Web.Host.deps.json",
+        "sha256": "304097b0c35e2ce32b2d40f97892b34119f105c8f62cd4fa47d24b7f05714927",
+        "target": ".NETCoreApp,Version=v10.0"
+      },
+      "entryDll": {
+        "path": "p1/round-1/net10.0-Web.Host/publish/SimpleTaskSystem.Web.Host.dll",
+        "sha256": "e6f83f7e615bdd767bf70960112d4d65941abc6e8aea8b9e785b5c5f50d6dcec"
+      },
+      "publishManifest": {
+        "path": "p1/round-1/net10.0-Web.Host/publish-sha256.json",
+        "sha256": "0d9dd510f9160cb701acd75decc2d06912972f526d5cf98a0920608853aa09cc"
+      },
+      "runtimeConfig": {
+        "path": "p1/round-1/net10.0-Web.Host/publish/SimpleTaskSystem.Web.Host.runtimeconfig.json",
+        "sha256": "eff38a9750f7cca2407b1d639a963d56ffea92088e6da971bbbfa74e3dcd7224"
+      }
+    },
+    "net9.0-Migrator": {
+      "assets": {
+        "path": "p1/round-1/net9.0-Migrator/SimpleTaskSystem/aspnet-core/src/SimpleTaskSystem.Migrator/obj/project.assets.json",
+        "sha256": "ae42240a7bcf0e20b5ab62d51258bc8e0289415ecf54bbcba38394daea26892d",
+        "target": "net9.0"
+      },
+      "components": {
+        "Microsoft.Data.SqlClient/5.1.6": {
+          "archive": {
+            "path": "p1/round-1/net9.0-Migrator/packages/microsoft.data.sqlclient/5.1.6/microsoft.data.sqlclient.5.1.6.nupkg",
+            "sha256": "58a8866e7c5bfc1d60f723cea58151b08a822e7e5e3b3558d3e2f5e5b84e1876"
+          },
+          "assetPath": "runtimes/unix/lib/net6.0/Microsoft.Data.SqlClient.dll",
+          "memberSha256": "22721854b6b91e848b994de842cfeecb3017827ec7c0867dd0633f7ec515a8c8",
+          "publishPath": "runtimes/unix/lib/net6.0/Microsoft.Data.SqlClient.dll",
+          "rid": "unix",
+          "section": "runtimeTargets"
+        },
+        "Microsoft.EntityFrameworkCore.SqlServer/9.0.18": {
+          "archive": {
+            "path": "p1/round-1/net9.0-Migrator/packages/microsoft.entityframeworkcore.sqlserver/9.0.18/microsoft.entityframeworkcore.sqlserver.9.0.18.nupkg",
+            "sha256": "aa55a115588d69339eca73b1f7fff2eeeccfae8d102a15a962467a2fb0dd6e25"
+          },
+          "assetPath": "lib/net8.0/Microsoft.EntityFrameworkCore.SqlServer.dll",
+          "memberSha256": "a2af4aa4e05ef014fa1f2540417a83797c7dd221f031e2dfcd9f7ccc74874485",
+          "publishPath": "Microsoft.EntityFrameworkCore.SqlServer.dll",
+          "rid": null,
+          "section": "runtime"
+        },
+        "Microsoft.EntityFrameworkCore/9.0.18": {
+          "archive": {
+            "path": "p1/round-1/net9.0-Migrator/packages/microsoft.entityframeworkcore/9.0.18/microsoft.entityframeworkcore.9.0.18.nupkg",
+            "sha256": "089ad3764bf68429a5be21a86c9bc7726eb2c81cf1f59e9371a4801425b4c8d8"
+          },
+          "assetPath": "lib/net8.0/Microsoft.EntityFrameworkCore.dll",
+          "memberSha256": "2ce8a4b983938823023125560818452904bae135017fd360f949b256cff9e7d0",
+          "publishPath": "Microsoft.EntityFrameworkCore.dll",
+          "rid": null,
+          "section": "runtime"
+        }
+      },
+      "deps": {
+        "path": "p1/round-1/net9.0-Migrator/publish/SimpleTaskSystem.Migrator.deps.json",
+        "sha256": "28978ca191e20d995349c3c5d578de35885e231fbbf082bed76f8427f9f36eda",
+        "target": ".NETCoreApp,Version=v9.0"
+      },
+      "entryDll": {
+        "path": "p1/round-1/net9.0-Migrator/publish/SimpleTaskSystem.Migrator.dll",
+        "sha256": "fb207f9ae119a2e9c112c3847c9fc7835e2331d95cc5bf69e6e3eb3edbeefbd3"
+      },
+      "publishManifest": {
+        "path": "p1/round-1/net9.0-Migrator/publish-sha256.json",
+        "sha256": "c73dbfbb37d333c7da3cd903f0471e882934bfccd4a413a5c15988b2f6f518aa"
+      },
+      "runtimeConfig": {
+        "path": "p1/round-1/net9.0-Migrator/publish/SimpleTaskSystem.Migrator.runtimeconfig.json",
+        "sha256": "689dd57d49f1b0a5f9f8419073d96a0321ef5316b9bc371d5ed47fdcd20e8671"
+      }
+    },
+    "net9.0-Web.Host": {
+      "assets": {
+        "path": "p1/round-1/net9.0-Web.Host/SimpleTaskSystem/aspnet-core/src/SimpleTaskSystem.Web.Host/obj/project.assets.json",
+        "sha256": "e3818cafb6232d3130eca9def5f92016c02044470fbe0eb410f7320fc65a49de",
+        "target": "net9.0"
+      },
+      "components": {
+        "Microsoft.Data.SqlClient/5.1.6": {
+          "archive": {
+            "path": "p1/round-1/net9.0-Web.Host/packages/microsoft.data.sqlclient/5.1.6/microsoft.data.sqlclient.5.1.6.nupkg",
+            "sha256": "58a8866e7c5bfc1d60f723cea58151b08a822e7e5e3b3558d3e2f5e5b84e1876"
+          },
+          "assetPath": "runtimes/unix/lib/net6.0/Microsoft.Data.SqlClient.dll",
+          "memberSha256": "22721854b6b91e848b994de842cfeecb3017827ec7c0867dd0633f7ec515a8c8",
+          "publishPath": "runtimes/unix/lib/net6.0/Microsoft.Data.SqlClient.dll",
+          "rid": "unix",
+          "section": "runtimeTargets"
+        },
+        "Microsoft.EntityFrameworkCore.SqlServer/9.0.18": {
+          "archive": {
+            "path": "p1/round-1/net9.0-Web.Host/packages/microsoft.entityframeworkcore.sqlserver/9.0.18/microsoft.entityframeworkcore.sqlserver.9.0.18.nupkg",
+            "sha256": "aa55a115588d69339eca73b1f7fff2eeeccfae8d102a15a962467a2fb0dd6e25"
+          },
+          "assetPath": "lib/net8.0/Microsoft.EntityFrameworkCore.SqlServer.dll",
+          "memberSha256": "a2af4aa4e05ef014fa1f2540417a83797c7dd221f031e2dfcd9f7ccc74874485",
+          "publishPath": "Microsoft.EntityFrameworkCore.SqlServer.dll",
+          "rid": null,
+          "section": "runtime"
+        },
+        "Microsoft.EntityFrameworkCore/9.0.18": {
+          "archive": {
+            "path": "p1/round-1/net9.0-Web.Host/packages/microsoft.entityframeworkcore/9.0.18/microsoft.entityframeworkcore.9.0.18.nupkg",
+            "sha256": "089ad3764bf68429a5be21a86c9bc7726eb2c81cf1f59e9371a4801425b4c8d8"
+          },
+          "assetPath": "lib/net8.0/Microsoft.EntityFrameworkCore.dll",
+          "memberSha256": "2ce8a4b983938823023125560818452904bae135017fd360f949b256cff9e7d0",
+          "publishPath": "Microsoft.EntityFrameworkCore.dll",
+          "rid": null,
+          "section": "runtime"
+        }
+      },
+      "deps": {
+        "path": "p1/round-1/net9.0-Web.Host/publish/SimpleTaskSystem.Web.Host.deps.json",
+        "sha256": "5c20dcb3fb7165e8700bd128ebcd49b3021df4facdde41e1accd5dfcc2576b8e",
+        "target": ".NETCoreApp,Version=v9.0"
+      },
+      "entryDll": {
+        "path": "p1/round-1/net9.0-Web.Host/publish/SimpleTaskSystem.Web.Host.dll",
+        "sha256": "d47e479b69620f27c344544578a48d19ead929d1c77b6088118d4cbaeb2accca"
+      },
+      "publishManifest": {
+        "path": "p1/round-1/net9.0-Web.Host/publish-sha256.json",
+        "sha256": "86537a29a5eac470d77efc0856855489c154415de858d0666f97a0e4275a2848"
+      },
+      "runtimeConfig": {
+        "path": "p1/round-1/net9.0-Web.Host/publish/SimpleTaskSystem.Web.Host.runtimeconfig.json",
+        "sha256": "8f05a7683ba3ab137cea80e6bb123b02d14f0def24bd862fde95609f7cbb67c0"
+      }
+    }
+  },
+  "schemaVersion": 1,
+  "site": "r5-samples-site-20261207",
+  "sql": {
+    "afterRecoveryHost": {
+      "after": {
+        "historySha256": "bda3c55fee614b62cae3dfc10c1b5f9b2163ea49cc4332f9b6d46bb308ffa16f",
+        "identity": {
+          "database": "r5sts_356e565075_restore_post",
+          "databaseGuid": "9CFD2DA1-F046-4A41-8F5D-4BB0AF534965",
+          "databaseId": 8,
+          "familyGuid": "1AE75339-165D-4C4D-BE20-2AEFFD522C22",
+          "serverName": "8058ff49be42"
+        },
+        "rowsSha256": "26e1ebba36334aa1cec23ce0f4e09fe3881e7385bd64878b5d6834ace385328d"
+      },
+      "before": {
+        "historySha256": "bda3c55fee614b62cae3dfc10c1b5f9b2163ea49cc4332f9b6d46bb308ffa16f",
+        "identity": {
+          "database": "r5sts_356e565075_restore_pre_probe",
+          "databaseGuid": "86828E3A-4AEE-4060-83C0-567D1824547E",
+          "databaseId": 9,
+          "familyGuid": "1AE75339-165D-4C4D-BE20-2AEFFD522C22",
+          "serverName": "8058ff49be42"
+        },
+        "rowsSha256": "db17c255171e5619ca0fc768cb0b16ec1bfba3d865beef94b1936d69023c6d02"
+      }
+    },
+    "preControlOriginal": {
+      "historySha256": "bda3c55fee614b62cae3dfc10c1b5f9b2163ea49cc4332f9b6d46bb308ffa16f",
+      "identity": {
+        "database": "r5sts_356e565075_restore_pre",
+        "databaseGuid": "2A10F585-8639-4B85-A1CC-5ACCF7904FA7",
+        "databaseId": 7,
+        "familyGuid": "1AE75339-165D-4C4D-BE20-2AEFFD522C22",
+        "serverName": "8058ff49be42"
+      },
+      "rowsSha256": "25fc6a42a350e8ca23ef56cb39f6f7ff62c10892112adabb75145b9274daa5a9"
+    },
+    "retained": {
+      "candidate": {
+        "historySha256": "bda3c55fee614b62cae3dfc10c1b5f9b2163ea49cc4332f9b6d46bb308ffa16f",
+        "identity": {
+          "database": "r5sts_356e565075_candidate",
+          "databaseGuid": "EB1B19CE-1ECC-487B-97FC-58956E27B586",
+          "databaseId": 6,
+          "familyGuid": "1AE75339-165D-4C4D-BE20-2AEFFD522C22",
+          "serverName": "8058ff49be42"
+        },
+        "rowsSha256": "f96b6098f62c9f299c6d11b2f58fec0eca19569ed68c1e7bd854058e531ebc6c"
+      },
+      "postRestore": {
+        "historySha256": "bda3c55fee614b62cae3dfc10c1b5f9b2163ea49cc4332f9b6d46bb308ffa16f",
+        "identity": {
+          "database": "r5sts_356e565075_restore_post",
+          "databaseGuid": "9CFD2DA1-F046-4A41-8F5D-4BB0AF534965",
+          "databaseId": 8,
+          "familyGuid": "1AE75339-165D-4C4D-BE20-2AEFFD522C22",
+          "serverName": "8058ff49be42"
+        },
+        "rowsSha256": "f96b6098f62c9f299c6d11b2f58fec0eca19569ed68c1e7bd854058e531ebc6c"
+      },
+      "preControl": {
+        "historySha256": "bda3c55fee614b62cae3dfc10c1b5f9b2163ea49cc4332f9b6d46bb308ffa16f",
+        "identity": {
+          "database": "r5sts_356e565075_restore_pre",
+          "databaseGuid": "2A10F585-8639-4B85-A1CC-5ACCF7904FA7",
+          "databaseId": 7,
+          "familyGuid": "1AE75339-165D-4C4D-BE20-2AEFFD522C22",
+          "serverName": "8058ff49be42"
+        },
+        "rowsSha256": "b6b7ca330b1bfc39b1a516752c69f943297b6ac28011a9bf78075414d0487ffb"
+      },
+      "preProbe": {
+        "historySha256": "bda3c55fee614b62cae3dfc10c1b5f9b2163ea49cc4332f9b6d46bb308ffa16f",
+        "identity": {
+          "database": "r5sts_356e565075_restore_pre_probe",
+          "databaseGuid": "86828E3A-4AEE-4060-83C0-567D1824547E",
+          "databaseId": 9,
+          "familyGuid": "1AE75339-165D-4C4D-BE20-2AEFFD522C22",
+          "serverName": "8058ff49be42"
+        },
+        "rowsSha256": "b6b7ca330b1bfc39b1a516752c69f943297b6ac28011a9bf78075414d0487ffb"
+      }
+    },
+    "sources": {
+      "after": {
+        "path": "p3/recovery/after-restored-host-boundary.json",
+        "sha256": "bcbb4302e4472c32d9030aa221696a25b1ac40c2a8d5f616d19da872a5623822"
+      },
+      "before": {
+        "path": "p3/recovery/before-restored-host-boundary.json",
+        "sha256": "95927e0b555ed6e1e914501593cca47bb4542f56b3c4a036dd78cbf23538b117"
+      },
+      "migration": {
+        "path": "p3/migration/report.json",
+        "sha256": "66ff5c67be1c9f75d5339a5b2c4285e121f44a4a187f9a049744ab45668e2027"
+      },
+      "retained": {
+        "path": "p3/recovery/retained-before-probe.json",
+        "sha256": "8c829fe67cc783755b30415fa726f817556538a1f48df0ef79944a1339857f76"
+      },
+      "source": {
+        "path": "p2/run-2/report.json",
+        "sha256": "3cf36f695daebc9137b057a75a601ae030d089c75edb7e43df4c254bddadf607"
+      },
+      "target": {
+        "path": "p3/target/report.json",
+        "sha256": "050b8efa6e0f98234ad66150b1241d5f4dadc7e11238fc8c2add0630a6229e35"
+      }
+    },
+    "targetAfter": {
+      "historySha256": "bda3c55fee614b62cae3dfc10c1b5f9b2163ea49cc4332f9b6d46bb308ffa16f",
+      "identity": {
+        "database": "r5sts_356e565075_candidate",
+        "databaseGuid": "EB1B19CE-1ECC-487B-97FC-58956E27B586",
+        "databaseId": 6,
+        "familyGuid": "1AE75339-165D-4C4D-BE20-2AEFFD522C22",
+        "serverName": "8058ff49be42"
+      },
+      "rowsSha256": "f96b6098f62c9f299c6d11b2f58fec0eca19569ed68c1e7bd854058e531ebc6c"
+    },
+    "targetBefore": {
+      "historySha256": "bda3c55fee614b62cae3dfc10c1b5f9b2163ea49cc4332f9b6d46bb308ffa16f",
+      "identity": {
+        "database": "r5sts_356e565075_candidate",
+        "databaseGuid": "EB1B19CE-1ECC-487B-97FC-58956E27B586",
+        "databaseId": 6,
+        "familyGuid": "1AE75339-165D-4C4D-BE20-2AEFFD522C22",
+        "serverName": "8058ff49be42"
+      },
+      "rowsSha256": "b6b7ca330b1bfc39b1a516752c69f943297b6ac28011a9bf78075414d0487ffb"
+    }
+  }
+}

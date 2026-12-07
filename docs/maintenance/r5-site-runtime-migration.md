@@ -61,12 +61,23 @@
 
 ## 普通克隆核对
 
-优先使用已发布的 Samples 提交 `19de4d9f0c2caaeb69af31a52fe3633d37750c15`。现场构建身份仍为基点 `ca9eb2e994be69e8c059b85204e5412cf28227be` 与验收补丁。两条路径已核对相同的 252 份构建输入文件。[发布的 Samples 提交](https://github.com/dusdong/aspnetboilerplate-samples/commit/19de4d9f0c2caaeb69af31a52fe3633d37750c15) · [构建输入补丁](r5-site-runtime-evidence/samples-build-input.patch) · [复跑源码、部署与恢复](r5-site-runtime-replay.md)
+在网络禁用的普通克隆中，默认核验、发布的 Samples `19de4d9f0c2caaeb69af31a52fe3633d37750c15`、现场基点 `ca9eb2e994be69e8c059b85204e5412cf28227be` 加归档补丁三次分别退出 0。两条源码路径各核对同一 252 份文件，`sourceFileIndexSha256` 均为 `16758fdfec77e35067227f8828ed4e6047e77653348de0b71c192af04c852645`。原回执与构建补丁逐字节等于主仓 `de397d3` 中的归档。[发布的 Samples 提交](https://github.com/dusdong/aspnetboilerplate-samples/commit/19de4d9f0c2caaeb69af31a52fe3633d37750c15) · [原回执](r5-site-runtime-evidence/receipt.json) · [构建输入补丁](r5-site-runtime-evidence/samples-build-input.patch) · [校验清单](r5-site-runtime-evidence/SHA256SUMS)
 
 ```bash
 (cd docs/maintenance/r5-site-runtime-evidence && shasum -a 256 -c SHA256SUMS)
 python3 -E -S -B docs/maintenance/r5-site-runtime-evidence/verify.py
 ```
+
+| 普通克隆核对项 | 复算结果 |
+| --- | --- |
+| 四入口及原件 | 四份现场 `project.assets.json`、发布摘要清单、`.deps.json`、运行配置及入口 DLL 的摘要与原回执一致。四入口按各自包缓存、原图和发布文件取证。[脱敏补充清单](r5-site-runtime-evidence/receipt-supplement.json) |
+| 六进程实载 | 候选库四次进程和两次恢复 Host 各通过 EF Core、SQL Server Provider、SqlClient 三项核对。源端 SqlClient `5.1.6` 实载 `runtimes/unix/lib/net6.0/Microsoft.Data.SqlClient.dll`，成员 SHA-256 为 `22721854b6b91e848b994de842cfeecb3017827ec7c0867dd0633f7ec515a8c8`。目标端 SqlClient `6.1.7` 实载 `runtimes/unix/lib/net9.0/Microsoft.Data.SqlClient.dll`，成员 SHA-256 为 `456036d24e04f605be8a969034a7bba670e76d93fd0ca949aa540b6d7c9932c3`。两份摘要均从各自归档包的精确成员计算。 |
+| 独立 SQL、HTTP 和恢复 | 候选库四次连接指向库 ID `6`，升级前复验 Host 指向库 ID `9`，升级后复验 Host 指向库 ID `8`。升级前控制库 ID `7` 另有源端和恢复阶段的独立读数，与复验库 ID `9` 分别对账到同一升级前介质。两代授权与业务读回、29 条迁移、保留写入及两次复验自身写入均通过。 |
+| 两份单点反例 | 各从原回执生成独立副本，经语义核验分别退出 1。逐项诊断为 `processes.target-host.provider 缺少实载 Microsoft.EntityFrameworkCore.SqlServer/10.0.15` 和 `target-migrator sql.targetMigrator.identity.databaseGuid 与已对账身份不符`。[定向回归](../../eng/tests/test_verify_r5_site_runtime.py) |
+
+复审后断网以同一候选复跑，默认核验与两条源码路径各退出 0。两条源码各核对相同的 252 份文件和上述索引摘要，原回执、归档补丁与脱敏补充清单逐字节对照通过。三个独立单点反例各退出 1，新增的整段缺失反例报告 `processes.target-host.provider 缺失或不是实载对象`，原两条诊断复验相同。[复跑入口](r5-site-runtime-replay.md#离线核验) · [定向回归](../../eng/tests/test_verify_r5_site_runtime.py) · [专项归档](../../openspec/changes/archive/2026-12-07-verify-r5-samples-receipt-and-advisories/tasks.md#4-复审后续) · [稳定规范](../../openspec/specs/maintenance-release-review/spec.md#requirement-现场迁移回执可离线对账实载组件与各库身份)
+
+补充清单的路径相对于验收机 Git 目录下的 `r5-samples-site-20261207/`。入口原件来自 `p1/round-1/<TFM>-<入口>/`，以 `p1/candidates.json` 和 `p1/handoff.md` 定位。进程实载、独立 SQL 和恢复原件来自 `p2/run-2/`、`p3/migration/`、`p3/target/` 及 `p3/recovery/`。仓内携带相对路径、独立摘要及脱敏读数，可按签后包、所选运行资产、发布文件和实际连接复算判据。原始目录由验证机保管。[断网核验与后续现场复跑](r5-site-runtime-replay.md#离线核验)
 
 首轮离线 EF 检查改用已有 Design 引用的 Web.Host 后通过。固定构建脚本补上了新模式的环境隔离。首次源端认证因随机口令超过 API 长度限制返回 HTTP 400，缩短随机口令后复验通过。各项偏差均登记在脱敏回执，诊断原件保留在验证机。
 

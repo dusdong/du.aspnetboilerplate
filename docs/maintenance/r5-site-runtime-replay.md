@@ -2,6 +2,21 @@
 
 在独立工作目录使用 Bash、Docker、Python 3、jq、curl、OpenSSL 和 .NET SDK `10.0.404`。安装所测的 .NET 与 ASP.NET Core 共享运行时。本轮是 macOS ARM64、源 `9.0.10`、目标 `10.0.15` 和 SQL Server Developer 2022。自建复跑使用合成业务，按本轮生成的端口、库名与备份读数记录结果。按使用当天的支持政策选择部署版本。[现场回执](r5-site-runtime-migration.md) · [微软支持策略](https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core)
 
+## 离线核验
+
+使用已取得的主仓普通克隆，在根目录断网执行。默认核验和定向回归使用 Python 标准库及仓内的签后包登记、脱敏回执和补充清单。核验器先读取 `SHA256SUMS` 校验原回执、补丁、补充清单和自身的摘要，再对四入口、六进程实载、独立 SQL 库身份、29 条迁移、两代业务和恢复写入执行语义核验。[校验清单](r5-site-runtime-evidence/SHA256SUMS) · [补充清单](r5-site-runtime-evidence/receipt-supplement.json)
+
+```bash
+evidence="$PWD/docs/maintenance/r5-site-runtime-evidence"
+(cd "$evidence" && shasum -a 256 -c SHA256SUMS)
+python3 -E -S -B "$evidence/verify.py"
+python3 -I -B -m unittest discover -s eng/tests -p 'test_verify_r5_site_runtime.py' -v
+```
+
+核对源码时，在下节使用独立 Samples 克隆。若本机已有包含两个固定提交的 Samples 仓库，可把克隆命令的来源替换为该本地仓库路径，保持断网。两次 `--sample-source` 应各输出 252 份文件和相同的 `sourceFileIndexSha256`。定向回归还验证通用资产与 unix 成员字节相同时，仍能按选中的 unix 路径及发布摘要通过核验。[固定源码](#固定源码) · [逐项复算结果](r5-site-runtime-migration.md#普通克隆核对)
+
+修复前的复审副本只删除目标 Host 的整个 `provider` 对象，退出 `1` 并抛出 `KeyError: 'provider'`。候选断网复跑中，整段缺失明确报告 `processes.target-host.provider`，单项缺包继续报告该字段和包键，目标 Migrator 串库继续报告 `sql.targetMigrator.identity.databaseGuid`。三个独立副本经语义核验各退出 `1`，默认回执及两条固定源码路径各退出 `0`，五项定向回归通过。[复审任务](../../openspec/changes/archive/2026-12-07-verify-r5-samples-receipt-and-advisories/tasks.md#4-复审后续) · [定向回归](../../eng/tests/test_verify_r5_site_runtime.py)
+
 ## 固定源码
 
 以下命令从主仓根目录开始，在同一 Bash 会话中执行各节。工作目录选在可由本地 Docker 读取的位置。凭据文件用 0600 权限，开启执行跟踪之前先退出本会话。
