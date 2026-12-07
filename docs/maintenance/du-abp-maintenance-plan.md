@@ -343,7 +343,7 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 | 批次 | 启动与交付 |
 | --- | --- |
 | A · Samples 回执诊断 | 4.2 已通过独立复核，Samples 变更完成 10/10。整段 `provider` 缺失时报告 `processes.target-host.provider`。同一候选的三条断网正例均退出 0，三个单点反例均按预期退出 1。维护 Python 全套 456/456 通过。[复跑结果](r5-site-runtime-replay.md#离线核验) · [4.2 与整包验收](../../openspec/changes/archive/2026-12-07-verify-r5-samples-receipt-and-advisories/tasks.md#4-复审后续) |
-| A 的收尾 | 两条要求已同步至维护审查稳定规范，10 项任务已本地归档。主仓提交、远端接入和同提交维护 CI 待交付复核。交付时记录主仓提交、Samples gitlink、维护 CI 的事件和检出 SHA 及实际结果。[稳定规范](../../openspec/specs/maintenance-release-review/spec.md#requirement-现场迁移回执可离线对账实载组件与各库身份) · [归档收尾](../../openspec/changes/archive/2026-12-07-verify-r5-samples-receipt-and-advisories/tasks.md#workflow-follow-up) · [维护 CI](../../.github/workflows/verify-maintenance-python.yml) |
+| A 的收尾 | 稳定规范与 10 项归档任务已随主仓交付，三项托管检查首次通过。[稳定规范](../../openspec/specs/maintenance-release-review/spec.md#requirement-现场迁移回执可离线对账实载组件与各库身份) · [Git 交付与托管验证回执](../../openspec/changes/archive/2026-12-07-verify-r5-samples-receipt-and-advisories/tasks.md#git-交付与托管验证) |
 | B · 下一维护窗口 | 窗口到期或有可核实的新事件时独立启动，单项按影响范围取证和移交。按当前授权串行执行适用组。整窗覆盖上游、公告与部署、采用方反馈，未运行和部分运行的任务保留未完成。各来源从最近已核实的完整位置接续，初始 NuGet 水位为 `2026-12-07T03:07:23Z`，其他来源初始位置按 12 月 6 日各自完整记录。CVE 单项另查。[新窗口任务](../../openspec/changes/review-r5-next-maintenance-window/tasks.md) · [NuGet 完整快照](r5-nuget-consumer-graph-review.md#本轮完整快照) · [分来源检查点](r5-post-release-review-2026-12-06.md#逐来源覆盖与下轮检查点) · [12 月 7 日抽查](r5-maintenance-review-2026-12-07.md#公开来源抽查与处置) |
 
 **Samples 自维护隔离迁移已于 2026-12-07 完成 5/5，随主仓 `de397d3` 归档。** 已用公开 R5 两代两入口在同一候选库核对实载、29 条迁移、同租户原业务、目标新增业务及两份独立恢复点。其他采用方按自己的应用、两代入口、隔离库、备份和业务键复验。[Samples 现场回执](r5-site-runtime-migration.md) · [复跑入口](r5-site-runtime-replay.md)

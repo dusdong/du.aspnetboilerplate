@@ -69,4 +69,15 @@ python3 -I -B -m unittest discover -s eng/tests -p 'test_match_r5_nuget_consumer
 ## Workflow follow-up
 
 - 4.2 独立复核通过后，现场回执新增要求和消费入口要求的两个新场景已同步到稳定规范，10 项任务已本地归档。[现场回执规范](../../../specs/maintenance-release-review/spec.md#requirement-现场迁移回执可离线对账实载组件与各库身份) · [消费入口规范](../../../specs/maintenance-release-review/spec.md#requirement-同一公开版本的维护决定可核对到新增消费者的实际入口)
-- 主仓提交、远端接入和同提交维护 CI 待交付复核。交付时核对实际主仓提交、Samples gitlink、[维护工具 CI](../../../../.github/workflows/verify-maintenance-python.yml) 的事件 SHA、检出 SHA 和结果。[总计划的批次入口](../../../../docs/maintenance/du-abp-maintenance-plan.md#下一轮-r5-工作计划)
+
+### Git 交付与托管验证
+
+主仓提交 `f8a5903319163961ea616ef06089a8d517552109` 已推送至 GitHub `main`。该提交树记录的 Samples gitlink 为 `19de4d9f0c2caaeb69af31a52fe3633d37750c15`。维护工具作业记录的 `push` 事件 `after` 和 `checkout_sha` 均为 `f8a5903319163961ea616ef06089a8d517552109`。[GitHub 交付提交](https://github.com/dusdong/du.aspnetboilerplate/commit/f8a5903319163961ea616ef06089a8d517552109) · [总计划的批次入口](../../../../docs/maintenance/du-abp-maintenance-plan.md#下一轮-r5-工作计划)
+
+该提交触发的三项托管检查均在首次运行通过。
+
+- 维护工具 Python 回归，CONF-01 49/49，全套 456/456。[维护作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47754353686/job/146414206883)
+- R5 匿名回归，54/54。[匿名回归作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47754353596/job/146414206920)
+- R0 基线复验，12/12 阶段，1,313 项通过，0 项失败，2 项历史跳过。[R0 复验作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47754353834/job/146414207235)
+
+上述托管结果对应 `f8a5903319163961ea616ef06089a8d517552109`。补录本回执时，文档变更尚无提交 SHA。
