@@ -40,6 +40,12 @@ def unique_object(pairs):
     return result
 
 
+class MaterialReadError(ValueError):
+    def __init__(self, path, message):
+        super().__init__(message)
+        self.path = path
+
+
 def read_json(path, expected_digest=None, expected_bytes=None):
     try:
         content = path.read_bytes()
@@ -50,9 +56,9 @@ def read_json(path, expected_digest=None, expected_bytes=None):
             require(len(content) == expected_bytes, f"字节数不符，预期 {expected_bytes}，实际 {len(content)}")
         return json.loads(content, object_pairs_hook=unique_object), digest
     except FileNotFoundError as error:
-        raise ValueError(f"缺少文件 {path}") from error
+        raise MaterialReadError(path, f"缺少文件 {path}") from error
     except (OSError, ValueError, RecursionError) as error:
-        raise ValueError(f"文件 {path}（{error}）") from error
+        raise MaterialReadError(path, f"文件 {path}（{error}）") from error
 
 
 def field_text(entry, key):
@@ -169,7 +175,8 @@ def read_snapshot(path, role):
             identities.append({"name": page_name, "updated": updated, **identity})
             page_times.append(page_time)
     except ValueError as error:
-        raise ValueError(f"{location}（{error}）") from error
+        material = error.path if isinstance(error, MaterialReadError) else path
+        raise MaterialReadError(material, f"{location}（{error}）") from error
 
     latest_time, latest_page = max(zip(page_times, identities), key=lambda item: item[0])
     return Snapshot({

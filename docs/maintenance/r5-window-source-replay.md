@@ -1,0 +1,76 @@
+# 复核 12 月 7 日 R5 人工窗口原件
+
+本次离线复核覆盖三仓六分支、主仓 Issues、仓库级 Issue 评论，以及现场 .NET 9 Web.Host 指定 Core 子图与四份 NuGet 输出。复核沿用历史查询与接续点。窗口整体结果及逐入口判断见原回执。[原窗口回执](r5-manual-window-2026-12-07.md#独立复核与交接) · [两包归档验收](../../openspec/changes/archive/2026-12-07-verify-r5-window-source-replay/tasks.md#实施验收与原件交接) · [维护审查规范](../../openspec/specs/maintenance-release-review/spec.md#requirement-普通克隆可离线复核指定人工窗口已抽查的来源原件)
+
+## 准备材料
+
+| 参数 | 保管人和所需材料 |
+| --- | --- |
+| `--window-materials` | 12 月 7 日维护窗口材料保管人交付的目录。保留根下的 `SHA256SUMS`，以及索引 `sources.upstream` 的六组 `branch`、`commit`、`compare` 和 `sources.feedback` 的 `issues`、`comments`。每个端点须有聚合 `.json`、回执 `.run.json`、回执中每个已接受响应的 `.body` 和 `.headers`，相对路径依原索引和回执。[窗口证据索引](r5-manual-window-2026-12-07-evidence.json) |
+| `--upstream-baseline` | 12 月 6 日维护审查 B 批材料保管人交付的 `upstream-delta.json`。仓库与六条 `nextStart` 对照当时公开分支表。[12 月 6 日分支表](r5-post-release-review-2026-12-06.md#逐来源覆盖与下轮检查点) |
+| `--baseline-sha256` | 由 12 月 6 日 B 批材料保管人交接的独立文件摘要或原清单中该文件的摘要。本轮留存值为 `67fae5cf88744b0ddf573f25b27da1a74f47e1b071d88c3b937626e9b387b906`。 |
+
+目录和文件可放在普通克隆外的任意可读位置。局部移交仍使用原窗口 `SHA256SUMS`，保留已有文件的相对路径。完整移交可先按原回执校验全套清单。此命令逐项复核所列 20 个端点，按公开索引校验聚合件和回执，用回执核对原页体、用窗口回执登记的清单摘要校验原页头。[窗口材料和原清单摘要](r5-manual-window-2026-12-07.md#独立复核与交接)
+
+## 普通克隆断网运行
+
+准备包含核验入口的普通克隆和 Python 3.12 或更新版本。从克隆根目录断网运行，仅使用 Python 标准库。`window_materials`、`upstream_baseline` 指向移交材料，`baseline_sha256` 为独立摘要，`output` 为事先准备的独立空目录。子模块、.NET SDK 和原验收机私有脚本均无需准备。
+
+```sh
+python3 -I -B eng/replay_r5_window_sources.py \
+  --window-materials "$window_materials" \
+  --upstream-baseline "$upstream_baseline" \
+  --baseline-sha256 "$baseline_sha256" > "$output/window-sources.json"
+```
+
+核对返回码和 `window-sources.json`。`0` 表示六个分支和两个反馈端点均已核对，`1` 表示至少一项原件缺失或不符，`2` 表示命令参数有误。报告按仓库、分支和反馈路由分别列出状态，并记录查验过的原请求来自 `gh api` 向 `github.com` 发起的 `GET`。完整结果应包含六条 `identical`、完整起止 SHA 和零新增提交。两路均应为一页 HTTP 200 空末页，从 `2026-12-06T01:40:13Z` 开始查，实际请求起于 `2026-12-07T06:12:22Z`，Issues 和评论分别止于 `06:12:23Z` 和 `06:12:24Z`。两路下次重叠点各为 `2026-12-07T06:12:21Z`。
+
+部分移交也会生成报告。`unverified` 行给出具体路径、失败类别和材料保管人。将报告中的 `reference` 发给对应保管人，补齐或换回同一批次原件后复跑。前轮基线缺失时，两路反馈仍可独立核对。保留报告里的 `verified` 行作为本次已核范围，以窗口原回执作为历史接续点。[历史接续点](r5-manual-window-2026-12-07.md#来源与接续)
+
+## 定向回归
+
+同一克隆中运行 `python3 -I -B eng/tests/test_replay_r5_window_sources.py -v`。回归在各自临时目录生成独立夹具，覆盖完整正例、原请求的客户端、主机、方法与选项失配、缺 Compare 页、固定 SHA 不符、Issues 参数不符、评论仍有下一页、原件摘要损坏及前轮基线缺失。[定向测试](../../eng/tests/test_replay_r5_window_sources.py)
+
+## 现场 Core 子图与四份 NuGet 输出
+
+使用 Python 3.12、`cmp` 和已安装的 .NET SDK `10.0.404`。从普通克隆核对 `dotnet --list-sdks`，确认 `PATH` 能找到 `dotnet`。区间判断项目使用 SDK 自带的 `NuGet.Versioning`，在独立临时目录用清空源的配置构建。可在断网时首次执行，临时目录需有足够空间。克隆无需初始化子模块。[SDK 与匹配器准备](r5-nuget-consumer-graph-review.md#运行命令)
+
+| 参数 | 保管人和所需材料 |
+| --- | --- |
+| `--window-materials` | 12 月 7 日维护窗口材料保管人移交 `r5-manual-window-20261207/`。保留原 `SHA256SUMS`、`packages/snapshot/` 的完整快照、四份 `packages/nuget-*.json` 和 `packages/analysis.json`。各 `global-advisory-<GHSA>` 须有索引所列聚合件、回执和已接受的原页体、页头。[窗口证据索引](r5-manual-window-2026-12-07-evidence.json) |
+| `--samples-materials` | 12 月 7 日现场 Samples 公告审查材料保管人移交 `implementation-B/`，保留 `snapshot/` 前轮完整快照、`graphs/` 的两份清单、两代图件和 `graphs/evidence/upstream-mappings.json`。[现场证据索引](r5-nuget-samples-evidence-2026-12-07.json) · [现场材料移交](r5-nuget-consumer-graph-review.md#本轮材料与离线复算) |
+| `--history-materials` | 12 月 6 日历史消费图 A 批材料保管人移交同批目录，保留 `materials/graphs/manifest.json`、其引用的原图和映射出处，以及原 `SHA256SUMS` 和 `expected/`。[历史原件及独立摘要](r5-nuget-consumer-graph-review.md#原件独立摘要与历史结果) |
+| `--site-materials` | 12 月 7 日现场 Samples 构建原件保管人移交含 `p1/` 的目录。只需现场索引 `sourceNet9.graphs` 指定 `site-net9.0-Web.Host / round-1 / SimpleTaskSystem.Core / net9.0 / rid=null` 的 `originalPath` 文件，83,619 字节，SHA-256 为 `749e7fc9a0622e397e888454f34144709c42dd2b3f424f40de64d4383fa3e76c`。[现场原图来源](r5-nuget-consumer-graph-review.md#新增-net-9-消费图) |
+
+三套完整材料先按原回执执行原清单校验。部分移交时保留各原清单，按保管人给出的摘要校验已到件，继续复核可用范围。目录可放在克隆外，路径沿各自原件布局。四份窗口对照均使用窗口索引 `replayEvidence` 中的身份，历史原快照和现场专项另有留存输出。[原命令和清单校验](r5-manual-window-2026-12-07.md#独立复核与交接)
+
+从含这两包核验入口的普通克隆根目录断网运行。为变量赋值后，`output` 指向克隆外预先建立的独立空目录，报告写入其同级文件。
+
+```sh
+python3 -I -B eng/replay_r5_window_samples.py \
+  --window-materials "$window_materials" \
+  --samples-materials "$samples_materials" \
+  --history-materials "$history_materials" \
+  --site-materials "$site_materials" \
+  --output "$output" > "$output.samples-replay.json"
+```
+
+入口按窗口原命令调用比较器和匹配器，分别核对 `nuget-diff.json`、`nuget-old.json`、`nuget-field9.json`、`nuget-field10.json` 的 `cmp`、字节数和 SHA-256。报告记录每组命令与退出码。四组数据齐备时，四次复算及四次 `cmp` 均应退出 `0`。
+
+`core.graph` 登记实算 48 个包、76 条根要求及解析依赖边，并列出两条命中路径的逐边要求和解析版本。公告逐条核对原请求、GitHub 对象、未撤回状态、完整 NuGet 快照区间和命中版本，再与本次现场匹配和历史分析对账。上游原名条目带映射原件摘要及源码提交。
+
+| 公告 | 历史图内实际包 / 匹配版本 | 适用区间 |
+| --- | --- | --- |
+| `GHSA-8g4q-xg66-9fp4` | `System.Text.Json 6.0.0` | `[6.0.0, 6.0.9]` |
+| `GHSA-6vhm-j9h7-f9gh`、`GHSA-gpwp-5797-mjff` | `Du.AutoMapper 14.0.1` / `AutoMapper 14.0.0` | `(, 15.1.4)` |
+| `GHSA-rvv3-g6hj-g44x` | `Du.AutoMapper 14.0.1` / `AutoMapper 14.0.0` | `(, 15.1.1)` |
+
+返回 `0` 表示四份输出和指定原图的四条公告均通过。返回 `1` 时，保留所有 `verified` 条目，按 `reference` 和 `custodian` 向对应保管人补件。输出行的 `stage=input` 表示复算输入缺失或失配，`stage=replay` 表示复算命令失败，`stage=comparison` 表示留存输出对照失败。退出码为 `null` 的步骤尚未执行。窗口快照缺页时，四组输出指向同一快照页及窗口材料保管人。单个图组缺件时可保留其他输出，留存输出失配则按窗口保管渠道补取相应对照文件。
+
+缺引擎映射出处时，三项上游名保留为待核实，证据齐备的实际名仍可对账。四条公告均待核实时，`core.history.status` 为 `unverified`，补件条件逐条列在 `core.advisories`。有已核事项时，历史对账按 `historicalMatches` 列出已核公告。退出 `2` 表示用法或输出目录不符。当前维护判断和各来源水位按原窗口回执接续。[原窗口结论与接续点](r5-manual-window-2026-12-07.md#来源与接续)
+
+定向回归使用 `python3 -I -B eng/tests/test_replay_r5_window_samples.py -v`，测试使用临时夹具。真实材料的普通克隆验收按上述公开命令执行。[定向回归](../../eng/tests/test_replay_r5_window_samples.py)
+
+### 普通克隆验收记录
+
+两包在 Darwin arm64、Python 3.12.14、SDK `10.0.404` 的普通克隆使用外置原件断网复核。读取验收原工作树和建立 TCP 连接均被拒绝。第一包重现六分支 `identical` 与两路 HTTP 200 空末页。第二包的四次复算和 `cmp` 均退出 `0`，48 个解析包和 76 条依赖边通过检查，四条公告与本次匹配及历史分析一致。原始报告、单点反例诊断与命令退出码随该次验收记录由维护者保管。原件对应的整体维护决定与逐来源接续点见窗口回执。[原窗口回执](r5-manual-window-2026-12-07.md#独立复核与交接)

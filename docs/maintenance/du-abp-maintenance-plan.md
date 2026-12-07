@@ -340,13 +340,32 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 
 消费图清单的包数对账已随主仓 `e11013d` 交付。统计覆盖面时，使用已核验图的 `packages` 长度。[原问题与修复验收](r0-r5-review-findings-2026-12-07.md#消费图报告会接受错误的包数)
 
-**B · 12 月 7 日人工维护窗口已通过独立复核，7 项任务已归档。** 本轮从维护者指令启动，已取证上游、公告与部署、采用方反馈三组。本轮决定为 12 个入口无需维护包补丁，两版适配器暂不能判定。各来源接续点以本轮逐路回执为准，Git 交付及同提交 CI 随实际结果登记。[人工窗口回执](r5-manual-window-2026-12-07.md) · [归档任务](../../openspec/changes/archive/2026-12-07-review-r5-next-maintenance-window/tasks.md) · [稳定规范](../../openspec/specs/maintenance-release-review/spec.md#requirement-维护窗口按各来源的完整覆盖独立接续)
+本节是下一轮 R5 工作的调度入口。下方历史批次提供已执行内容及原回执，活动变更中的任务表记录各自的实施验收。
+
+**B · 12 月 7 日人工维护窗口已通过独立复核，7 项任务随 `8951d0c` 归档，交付与同提交 CI 回执随 `11bd0ff` 登记。** 当轮 14 个入口中，12 个无需维护包补丁，2 个暂不能判定，0 个确认需补丁。已抽核六分支、两路主仓反馈和现场 .NET 9 Core 子图。四份 NuGet 输出已在断网条件下复算并与留存结果逐字节一致。[人工窗口回执](r5-manual-window-2026-12-07.md#独立复核与交接) · [归档交付与托管验证](../../openspec/changes/archive/2026-12-07-review-r5-next-maintenance-window/tasks.md#git-交付与托管验证)
 
 | 批次 | 启动与交付 |
 | --- | --- |
 | A · Samples 回执诊断 | 4.2 已通过独立复核，Samples 变更完成 10/10。整段 `provider` 缺失时报告 `processes.target-host.provider`。同一候选的三条断网正例均退出 0，三个单点反例均按预期退出 1。维护 Python 全套 456/456 通过。[复跑结果](r5-site-runtime-replay.md#离线核验) · [4.2 与整包验收](../../openspec/changes/archive/2026-12-07-verify-r5-samples-receipt-and-advisories/tasks.md#4-复审后续) |
 | A 的收尾 | 稳定规范与 10 项归档任务已随 `f8a5903` 交付，三项托管检查首次通过，交付回执已随 `7dac67f` 发布。[稳定规范](../../openspec/specs/maintenance-release-review/spec.md#requirement-现场迁移回执可离线对账实载组件与各库身份) · [Git 交付与托管验证回执](../../openspec/changes/archive/2026-12-07-verify-r5-samples-receipt-and-advisories/tasks.md#git-交付与托管验证) |
-| 后续维护窗口 | 既有窗口到期、具名事件或明确执行一次人工整窗的指令触发后，按实际范围复审。NuGet 从 `2026-12-07T06:06:32Z` 接续，上游、GitHub NuGet、Microsoft 和两路反馈分别沿本轮登记位置，CVE 单项保留原补证条件。共同证据按其适用条件复用。[各来源接续点](r5-manual-window-2026-12-07.md#来源与接续) · [独立复核记录](r5-manual-window-2026-12-07.md#独立复核与交接) |
+| 离线复核 1/2 | 普通克隆可从外置保管材料核对三仓六分支的 ref、提交对象与固定 Compare，以及主仓 Issues、仓库级评论的原请求、末页和接续点。材料齐备的分支和路由可独立移交。[第一包复跑](r5-window-source-replay.md#普通克隆断网运行) |
+| 离线复核 2/2 | 普通克隆可复算窗口四份 NuGet 输出，对账现场 .NET 9 Web.Host Core 子图的 48 个包、实际名 1 条和上游名 3 条。原件不齐时按报告补件，保留可独立验证的结果。[第二包复跑](r5-window-source-replay.md#现场-core-子图与四份-nuget-输出) |
+
+两包的离线原件复核已验收 9/9 并本地归档。后续取件按复跑指南联系对应材料保管人。[归档验收与取件方式](../../openspec/changes/archive/2026-12-07-verify-r5-window-source-replay/tasks.md#实施验收与原件交接)
+
+**B 的后续维护按触发条件独立启动。** 既有窗口到期或收到明确整窗指令时，复核上游、包公告与部署、采用方反馈三组。具名事件按涉及来源和入口局部复核。只推进实际查完的来源。已有证据在来源、时点和适用范围一致时按原摘要复用。缺证来源保留原检查点。[接续规范](../../openspec/specs/maintenance-release-review/spec.md#requirement-维护窗口按各来源的完整覆盖独立接续)
+
+| 来源 | 各自下次起点 |
+| --- | --- |
+| 三仓上游 | 六分支沿 12 月 7 日各自完整 SHA，列表按各端点查询起点前一秒重叠，整组最早 `2026-12-07T06:05:00Z`。 |
+| NuGet VulnerabilityInfo | 完整采集 `2026-12-07T06:06:32Z`，最新列举页 `2026-12-06T23:44:47.4625503Z`。 |
+| GitHub NuGet | modified 重叠 `2026-12-07T06:06:38Z`，新增包名补查存量。 |
+| Microsoft | 正式发行与合并源 `2026-12-07T06:09:03Z`。服务 Issues 和仓库级评论各自从 `06:09:35Z`、`06:09:36Z` 接续，九组件仓按各自的 `06:09:31–06:09:32Z` 记录。 |
+| CVE-2026-56158 | 单项继续保留 `2026-11-30T23:05:28Z`，取得现代 .NET 组件、受影响及修复区间、OS／RID 与发行形态后，由部署负责人按原宿主和资产核定。 |
+| 主仓全部状态 Issues | 从 `2026-12-07T06:12:21Z` 重叠继续，单独核验末页。 |
+| 主仓仓库级 Issue 评论 | 从 `2026-12-07T06:12:21Z` 重叠继续，单独核验末页及有结果时的父项。 |
+
+各端点精确回执见[来源与接续](r5-manual-window-2026-12-07.md#来源与接续)和[窗口证据索引](r5-manual-window-2026-12-07-evidence.json)。
 
 **Samples 自维护隔离迁移已于 2026-12-07 完成 5/5，随主仓 `de397d3` 归档。** 已用公开 R5 两代两入口在同一候选库核对实载、29 条迁移、同租户原业务、目标新增业务及两份独立恢复点。其他采用方按自己的应用、两代入口、隔离库、备份和业务键复验。[Samples 现场回执](r5-site-runtime-migration.md) · [复跑入口](r5-site-runtime-replay.md)
 
@@ -356,16 +375,18 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 
 | 条件事项 | 何时接续 |
 | --- | --- |
-| AUTH-02 | 保持 2/4。任一侧取得可信采集运行、完整脱敏原件与独立摘要，即可核验该侧的失败输入。四组齐备后汇总。[现行任务](../../openspec/changes/validate-r5-angular19-auth-refresh/tasks.md) |
-| 冻结 ERROR-01 | 4/5 及旧模板的偏差按冻结实物引用，修复模板沿其双侧验收。复查原组合时带上对应实物和回执。[冻结任务](../../openspec/changes/validate-r5-angular19-user-error-recovery/tasks.md) · [模板修复验收](r5-angular19-user-dialog-lifecycle.md#error-01-模板修复候选) |
-| 两版适配器 | 目标宿主、SDK、信任链、签名实物或依赖边有可核实变化时，按原严格策略和空缓存复验受影响的版本、单根与样例入口。两版改包决定各沿分版结果。[分版决定](r5-adapter-strict-restore.md#指定目标的分版维护决定) |
+| AUTH-02 | 现为 2/4。公开锁或封存双包任一侧取得可定位的可信采集运行、脱敏原件与独立摘要，用 `replay --side` 先核验到件侧的 `false` 和 Observable 报错。四组实包回执齐备后更新整体范围。[现行任务](../../openspec/changes/validate-r5-angular19-auth-refresh/tasks.md) |
+| 冻结 ERROR-01 | 4/5 保留两侧旧冻结组合在错误关闭后页脚仍禁用的实测偏差。需要复查时带上对应两侧实物和原回执。修复模板候选沿单独的双侧验收。[冻结任务](../../openspec/changes/validate-r5-angular19-user-error-recovery/tasks.md) · [模板修复验收](r5-angular19-user-dialog-lifecycle.md#error-01-模板修复候选) |
+| macOS 当前适配器 `10.5.4` | 指定宿主、SDK、信任链、签名实物或依赖边有可核实变化时，按原严格签名策略和空缓存复验单根与常规 `SimpleTaskSystem.Web.Host`。严格还原通过后再核对 Release、实载和业务映射。[分版决定](r5-adapter-strict-restore.md#指定目标的分版维护决定) |
+| macOS 历史适配器 `10.5.2` | 同样按对应版本的宿主、SDK、信任链、签名件或依赖变化触发，按实际内核及采用方输入严格冷还原单根和真实 `InterceptionProbe`。按该版本的运行证据独立决定是否改包。[分版决定](r5-adapter-strict-restore.md#指定目标的分版维护决定) |
 | #4604 下游 | 取得真实下游的根包、精确依赖路径、映射配置和业务影响，或维护者明确选择扩大支持范围时，评估相应 Collection 或适配器入口的联动范围。[各下游入口](r5-mapper-4604-release-scope.md#各下游入口的最少变更) |
+| 部署方 .NET 9 | 仍实载 .NET 9 的部署方按实际两入口安排向 .NET 10 LTS 迁移。先核对共享框架、隔离库与备份，再复验 Migrator 迁移、Host 同租户读回和恢复能力。Samples 自维护结果适用于已登记的样例组合。[现场证据与边界](r5-site-runtime-migration.md) |
 | 其他采用方迁移 | 两代 Host／Migrator、应用源码或发布物、宿主、隔离库、可恢复备份和业务键齐备后，在采用方组合上建立源端基线。[现场准备记录](r5-site-runtime-migration.md#实际采用方的准备记录) |
 | 跨实例 SQL Server 恢复 D | 有具体采用需求或准备发布跨实例指南时单独立项，以离开源卷的备份、独立恢复和原版 Host／SQL 读回验收。[恢复 D 的边界](#四份文档交付与普通克隆六项复跑) |
 | R1 原件交接 | 实际交接时从接收者可取得的归档恢复选定 TRX、DLL 和日志，登记取得途径及摘要。[证据范围](r1-efcore-query-filter.md#证据范围) · [阶段审查问题清单](r0-r5-review-findings-2026-12-07.md) |
 | R6 架构演进 | 有具名消费场景、可量化收益和迁移预算时，按兼容边界独立评估 Mapperly、日志或拦截器调整。[R6 路线](fork-roadmap.md#r6将架构演进作为可选择的能力) |
 
-以下按批次保留当时的输入、验收和交付经过。
+以下按批次保留当时的输入、启动条件、验收和交付经过。
 
 ##### 12 月 5 日公开维护窗口
 
@@ -375,7 +396,9 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 - **部署行动。** 两个历史 .NET 9 入口迁往 .NET 10 LTS 时，分别记录 Web.Host、Migrator 实载的 .NET 与 ASP.NET Core 版本。在隔离库核对 Migrator 的迁移记录，再由 Host 读回同租户业务数据。`CVE-2026-56158` 由部署负责人续查官方组件、版本及平台范围；范围关联实际应用包或维护源码时，由包维护者重审对应入口。[运行时迁移记录](r5-runtime-migration-review.md) · [单项产品范围](r5-maintenance-window-2026-12-05.md#cve-2026-56158-产品范围)
 - **下轮维护。** 到维护窗口或出现新事件时，各来源从各自检查点续查。AUTH-02 按任一侧可信实包回执和独立摘要推进，跨实例 SQL 恢复 D 按采用需求或指南发布计划立项，冻结 ERROR-01 保留旧模板历史结果。[该窗口检查点](r5-public-patch-review.md#12-月-5-日各来源的下轮检查点)
 
-##### 可批量下达的 R5 工作
+<a id="可批量下达的-r5-工作"></a>
+
+##### 已交付的 R5 工作批次
 
 | 工作 | 启动条件与交付 |
 | --- | --- |
@@ -418,7 +441,7 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 | B · 八个入口的实际调用 | 2/2 | `c93f348` 的正常调度八个入口各一次。漏跑与重复替代分别启动七次、八次，均检出等值正例缺失，后者另检出 `handoff` 执行两次。两轮前五项通过，第六项失败，整轮退出 1。[复跑与诊断](../validation/r5-db-offline.md#核对八个实际调用) |
 | C · 维护回归与同提交验收 | 2/2，已归档 | `c93f348 / ca9eb2e9` 的普通克隆、真实推送及手动作业均通过六项。维护 CI 实际执行新增三例，全套 418/418，CONF-01 为 49/49。隔离撤掉判定后全套两例失败、退出 1。[三处摘要与维护回执](../validation/r5-db-offline.md#调度修复的同提交回执) · [维护 CI](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47317605044/job/144988526224) · [归档任务](../../openspec/changes/archive/2026-12-04-fix-r5-offline-suite-dispatch-coverage/tasks.md) |
 
-R5 公告与反馈、AUTH-02 和跨实例恢复 D 仍按各自条件启动。冻结 ERROR-01 保留原组合的历史记录。[启动条件与验收动作](#四份文档交付与普通克隆六项复跑)
+R5 公告与反馈、AUTH-02、跨实例恢复 D 与冻结 ERROR-01 的当前安排见[下一轮 R5 工作计划](#下一轮-r5-工作计划)。
 
 ##### 四份文档交付与普通克隆六项复跑
 
@@ -431,7 +454,9 @@ R5 公告与反馈、AUTH-02 和跨实例恢复 D 仍按各自条件启动。冻
 
 A 的历史恢复命令已在独立克隆按指南原文复跑。`772bbd4` 固定 `8740b09d`，两批各核对 17、18 份原件，三份清单均与各自归档一致，待办均为 2 → 1 → 0。DB-06 目前可说明两套本地事务的提交边界，DB-05 和 DB-07 各自的现场结论按原组合引用。[历史命令](../validation/samples.md#恢复文件与不同任务-id-的验收结果) · [DB-06 范围](../validation/samples.md#db-06-事务支持范围)
 
-| 独立事项 | 启动条件 | 验收动作 |
+当批记录的独立事项如下，当前调度见[下一轮 R5 工作计划](#下一轮-r5-工作计划)。
+
+| 当时的独立事项 | 启动条件 | 验收动作 |
 | --- | --- | --- |
 | R5 公告及消费者反馈 | 到维护窗口或出现新事件 | 上游三仓六分支、包与运行时公告、Issues 与评论分别从各自的完整检查点续查，合并维护决定并登记下轮起点。[逐来源检查点](r5-post-release-review-2026-12-06.md#逐来源覆盖与下轮检查点) |
 | AUTH-02，2/4 | 任一侧提供可定位的采集运行、完整脱敏原件和独立摘要 | 先用 `replay --side` 核验到件侧的 `false` 和 Observable 报错，逐组登记。四组均可判定后完成兼容范围登记。[现有任务](../../openspec/changes/validate-r5-angular19-auth-refresh/tasks.md) |

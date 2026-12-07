@@ -49,7 +49,7 @@ NuGet 与 GitHub NuGet 均复配全部 46 图引用，每源的 16 个最终图�
 
 ## 独立复核与交接
 
-仓内证据索引记录查询范围、各来源接续点、保管相对路径和逐件 SHA-256。完整原件和验收脚本由材料保管人移交。普通克隆取得下列三套材料后即可用仓内工具离线复算 NuGet，当轮结果保留在各自的移交目录。[证据索引](r5-manual-window-2026-12-07-evidence.json) · [独立复核任务](../../openspec/changes/archive/2026-12-07-review-r5-next-maintenance-window/tasks.md#5-逐入口决定和独立复核)
+仓内证据索引记录查询范围、各来源接续点、保管相对路径和逐件 SHA-256。完整原件由材料保管人移交。普通克隆取得下列三套材料后即可用仓内工具离线复算 NuGet，当轮结果保留在各自的移交目录。六分支、两路反馈和现场 Core 子图的原件对账也可按仓内指南离线重放。[公开原件复核指南](r5-window-source-replay.md) · [证据索引](r5-manual-window-2026-12-07-evidence.json) · [独立复核任务](../../openspec/changes/archive/2026-12-07-review-r5-next-maintenance-window/tasks.md#5-逐入口决定和独立复核)
 
 | 参数 | 保管人移交的目录 |
 | --- | --- |
@@ -86,6 +86,6 @@ NuGet 与 GitHub NuGet 均复配全部 46 图引用，每源的 16 个最终图�
 
 主对话于 `2026-12-07T06:28:46Z` 完成独立复核，七项任务均已验收。断网从两轮完整 NuGet 快照及三份图清单重算公告差异和三个图组，四份输出与留存结果逐字节相同。本轮 1,957 件材料通过摘要校验，`SHA256SUMS` 的 SHA-256 为 `66b0d2a89d4560f10e184d2ab945f4a89d0d52142d13ff7f7da8ae0e5ec1e76d`。
 
-六分支的 ref、提交对象和固定 Compare 均对上上轮终点。主仓 Issues 与仓库级评论各自的查询参数、HTTP 200 空末页和下一次重叠时间均已核对。现场 .NET 9 Web.Host 的 Core 子图经原图依赖边、NuGet 区间和 GitHub 公告原条复核，重现一条实际包名命中与三条上游名命中。上游、反馈及运行时范围可按证据索引抽核。需要复跑验收机的独立交叉校验时，向保管人取得 `commands/parent-review.py`、同目录两份复核日志、12 月 6 日上游基线 `B/upstream-delta.json` 和现场 `p1/round-1/` 原图，按脚本登记的原布局或等效本地映射准备输入。
+六分支的 ref、提交对象和固定 Compare 均对上上轮终点。主仓 Issues 与仓库级评论各自的查询参数、HTTP 200 空末页和下一次重叠时间均已核对。现场 .NET 9 Web.Host 的 Core 子图经原图依赖边、NuGet 区间和 GitHub 公告原条复核，重现一条实际包名命中与三条上游名命中。上游、反馈及运行时范围可按证据索引抽核。保管的 `commands/parent-review.py` 及同目录日志可追溯当时的独立交叉校验。复跑时按仓内指南向保管人索取 12 月 6 日上游基线 `B/upstream-delta.json` 和现场 `p1/round-1/` 原图等所需材料。[外置材料与可执行步骤](r5-window-source-replay.md)
 
 本轮七项任务已归档，维护窗口接续要求已同步稳定规范。归档提交的 Git 交付与同提交 CI 结果见归档回执。新补丁、包发布及生产部署仍按原授权范围分别承接。AUTH-02、冻结 ERROR-01、两版适配器专项、跨实例恢复 D、R1 原件交接和其他采用方事项沿原条件。[Git 交付与托管验证回执](../../openspec/changes/archive/2026-12-07-review-r5-next-maintenance-window/tasks.md#git-交付与托管验证) · [稳定规范](../../openspec/specs/maintenance-release-review/spec.md#requirement-维护窗口按各来源的完整覆盖独立接续) · [各专项条件](du-abp-maintenance-plan.md#下一轮-r5-工作计划)
