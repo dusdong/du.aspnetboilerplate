@@ -25,7 +25,7 @@
 python3 -B eng/r5-samples-runtime/replay-net10.py --index "$pickup_index" --evidence "$evidence_dir"
 ```
 
-固定 `.NET 9` 源端已取证一次。改动涉及旧材料读取时，取得 A 的封存原件和独立摘要，按 C 的命令在普通克隆断网复核。迁移、回退或具名旧应用的进程受影响时，从保管方取完整发布目录并按封存条件复跑。C 已对上两代四项 SqlClient、两项 JwtBearer、两个 Migrator 的迁移历史和两个 Host 的 401、200 与同库业务读回。[旧端取件与重跑](../../eng/r5-samples-runtime/README.md#一次性封存-net-9-源端) · [离线回执](../../openspec/changes/verify-r5-samples-sqlclient-jwtbearer/receipt.md)
+固定 `.NET 9` 源端已取证一次。改动涉及旧材料读取时，取得 A 的封存原件和独立摘要，按 C 的命令在普通克隆断网复核。迁移、回退或具名旧应用的进程受影响时，从保管方取完整发布目录并按封存条件复跑。C 已对上两代四项 SqlClient、两项 JwtBearer、两个 Migrator 的迁移历史和两个 Host 的 401、200 与同库业务读回。[旧端取件与重跑](../../eng/r5-samples-runtime/README.md#一次性封存-net-9-源端) · [离线回执](../../openspec/changes/archive/2026-12-08-verify-r5-samples-sqlclient-jwtbearer/receipt.md)
 
 ## 取得模板并固定引用
 

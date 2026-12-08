@@ -24,7 +24,7 @@
 
 ## 下一框架主版本
 
-下一主版本的五个核心包规划为仅提供 `net10.0`。当前采用 .NET 10 的应用可在隔离副本核对新包、模块和数据兼容性。仍有旧目标的外部应用可以沿用 `10.5.x`，选用新核心前须升级引用它的中间模块和应用项目。其他框架模块按实际依赖重建，独立映射引擎和 Collection 各自决定发行节奏。新主版本目前处于规划阶段。[单目标核心提案](../../openspec/changes/target-next-major-core-net10-only/proposal.md) · [源码影响与回切方案](../../openspec/changes/target-next-major-core-net10-only/design.md)
+下一主版本的五个核心包规划为仅提供 `net10.0`。当前采用 .NET 10 的应用可在隔离副本核对新包、模块和数据兼容性。仍有旧目标的外部应用可以沿用 `10.5.x`，选用新核心前须升级引用它的中间模块和应用项目。其他框架模块按实际依赖重建，独立映射引擎和 Collection 各自决定发行节奏。已完成五个核心的签后基线和依赖盘点，源码迁移从任务 2.1 开始。[盘点与引用范围](../../openspec/changes/target-next-major-core-net10-only/inventory.md) · [单目标核心提案](../../openspec/changes/target-next-major-core-net10-only/proposal.md) · [源码影响与回切方案](../../openspec/changes/target-next-major-core-net10-only/design.md)
 
 ## 回归怎样选入口
 

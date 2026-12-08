@@ -1,6 +1,6 @@
 # Samples 的 SqlClient 和 JwtBearer 复验回执
 
-2026-12-08 完成两代各两个现场入口及一轮普通克隆断网复核。主仓基点 `8dcf0518e996a963bbfee15a42533767c6f453ec`，框架 gitlink `4ee958b9`，Samples `19de4d9f0c2caaeb69af31a52fe3633d37750c15`。四份框架依赖发布物由 SDK `10.0.404` 编译，使用公开 `v10.5.4` 包组合。现场为 macOS 27.2.1 ARM64、Docker Server 29.10.1 Linux/ARM64，专属 SQL Server 2022 Developer `16.0.4236.2` 容器为 Linux/amd64。两代观察器分别用 SDK `9.0.306` 和 `10.0.404` 构建。[发布物独立摘要](../archive/2026-12-08-verify-r5-samples-preflight-handoff/receipt.md#同轮独立摘要) · [任务](tasks.md)
+2026-12-08 完成两代各两个现场入口及一轮普通克隆断网复核。主仓基点 `8dcf0518e996a963bbfee15a42533767c6f453ec`，框架 gitlink `4ee958b9`，Samples `19de4d9f0c2caaeb69af31a52fe3633d37750c15`。四份框架依赖发布物由 SDK `10.0.404` 编译，使用公开 `v10.5.4` 包组合。现场为 macOS 27.2.1 ARM64、Docker Server 29.10.1 Linux/ARM64，专属 SQL Server 2022 Developer `16.0.4236.2` 容器为 Linux/amd64。两代观察器分别用 SDK `9.0.306` 和 `10.0.404` 构建。[发布物独立摘要](../2026-12-08-verify-r5-samples-preflight-handoff/receipt.md#同轮独立摘要) · [任务](tasks.md)
 
 ## 四入口实载与业务
 
@@ -20,7 +20,7 @@
 | SqlClient `6.1.7` | `fb285ea5d1f882c38b071dbf0d5c397116b41dac1cf9fd34d162240102c079fb` | `456036d24e04f605be8a969034a7bba670e76d93fd0ca949aa540b6d7c9932c3` |
 | JwtBearer `10.0.15` | `2f6924b5dbef4d00cda6e4c7d2d4b8660a4c9ee4b76339fdab81ecc1c023bb79` | `72e92fee361e22a2955d133084062dd816f1282473c7fc11d1d76f905883318f` |
 
-每个 Migrator 实际执行 `dotnet exec --fx-version <patch> SimpleTaskSystem.Migrator.dll -q` 并退出 `0`。C 对本代同一 PID 的 32 条 EF 迁移命令逐笔核对实际连接实例、库身份和命令标识。独立 SQL 在同一库读回固定 Samples 的 29 个有序 `MigrationId`，保留每行实写 `ProductVersion`。A 的每行为 `9.0.18`，B 的每行为 `10.0.15`。[固定 29 条 ID](../../../eng/r5-samples-runtime/net10-input.json)
+每个 Migrator 实际执行 `dotnet exec --fx-version <patch> SimpleTaskSystem.Migrator.dll -q` 并退出 `0`。C 对本代同一 PID 的 32 条 EF 迁移命令逐笔核对实际连接实例、库身份和命令标识。独立 SQL 在同一库读回固定 Samples 的 29 个有序 `MigrationId`，保留每行实写 `ProductVersion`。A 的每行为 `9.0.18`，B 的每行为 `10.0.15`。[固定 29 条 ID](../../../../eng/r5-samples-runtime/net10-input.json)
 
 | 入口组 | 实例及专属库 | 同库 Host 查询 |
 | --- | --- | --- |
@@ -47,7 +47,7 @@
 python3 -B eng/r5-samples-runtime/replay-net10.py --index "$pickup_index" --evidence "$evidence_dir"
 ```
 
-A 已为固定 `.NET 9` 源端取证一次。涉及旧证据读取时可先断网核对。迁移、回退或具名旧应用涉及旧宿主行为时，从保管方取得 A 的 `replay-net9.py`、`net9-input.json`、`pickup-index.json`、两份 `net9.0-*-publish-full-readback.json`、`tool-sources.sha256`，以及索引对应的完整发布、包、项目及预检交接原件。两代均使用本地固定镜像 `mcr.microsoft.com/mssql/server@sha256:0ec7739e1c5ec2f57861facbe1f2b74f1d3e147c7c97edf91eeea920c5944d9c`。使用与 B 捕获时字节相同的运行脚本和观察器，按工具摘要核对。两代 SDK、共享框架及其余准备见脚本指南。[两代运行条件与历史命令](../../../eng/r5-samples-runtime/README.md#一次性封存-net-9-源端)
+A 已为固定 `.NET 9` 源端取证一次。涉及旧证据读取时可先断网核对。迁移、回退或具名旧应用涉及旧宿主行为时，从保管方取得 A 的 `replay-net9.py`、`net9-input.json`、`pickup-index.json`、两份 `net9.0-*-publish-full-readback.json`、`tool-sources.sha256`，以及索引对应的完整发布、包、项目及预检交接原件。两代均使用本地固定镜像 `mcr.microsoft.com/mssql/server@sha256:0ec7739e1c5ec2f57861facbe1f2b74f1d3e147c7c97edf91eeea920c5944d9c`。使用与 B 捕获时字节相同的运行脚本和观察器，按工具摘要核对。两代 SDK、共享框架及其余准备见脚本指南。[两代运行条件与历史命令](../../../../eng/r5-samples-runtime/README.md#一次性封存-net-9-源端)
 
 ## 普通克隆复算
 
@@ -77,7 +77,7 @@ python3 -B eng/r5-samples-runtime/verify-evidence.py \
 
 后续复核发现，若某条迁移观察的 `migrator` 为 `null` 或其他非字符串，首次 C 的核对器会中断，无法写出整批 JSON。修订版仍使用 A、B 原件和原独立清单。对于格式损坏、整行不是 JSON 对象或 `migrator` 类型不符，报告给出对应入口、文件及行号，整批退出 `1`，其余独立分项继续输出。
 
-P2-C 实测在普通克隆 `8dcf0518e996a963bbfee15a42533767c6f453ec` 中使用 `P2-C/overlay/`、`P2-C/overlay.sha256`。这两处保留供复现该轮验收。按独立摘要核对后放入该克隆，在根目录运行上节同一命令。第三份文件用于普通克隆中的定向回归。[命令说明](../../../eng/r5-samples-runtime/README.md#普通克隆离线核对)
+P2-C 实测在普通克隆 `8dcf0518e996a963bbfee15a42533767c6f453ec` 中使用 `P2-C/overlay/`、`P2-C/overlay.sha256`。这两处保留供复现该轮验收。按独立摘要核对后放入该克隆，在根目录运行上节同一命令。第三份文件用于普通克隆中的定向回归。[命令说明](../../../../eng/r5-samples-runtime/README.md#普通克隆离线核对)
 
 | 修订版文件 | SHA-256 |
 | --- | --- |
@@ -95,7 +95,7 @@ python3 -B -m unittest discover -s eng/tests -p test_r5_samples_offline_evidence
 
 最新修订沿用两代封存原件、独立摘要和普通克隆命令。Host 的请求头为 `null`、标量、数组或缺失时，报告定位 `commands.jsonl` 中的请求步骤及行号。非字符串 URL 也按请求行定位。会话响应或请求标记的对象结构不符时，报告定位到相应的原始证据文件。迁移命令 JSONL 中非法 UTF-8 按实际文件行号及行内字节定位。重复 `commandId` 同时登记重复行和首次行，空文件有文件级诊断。
 
-从保管方另取 `C-host-diagnostics/implementation/overlay/` 和 `C-host-diagnostics/implementation/overlay.sha256`，在基点 `8dcf0518e996a963bbfee15a42533767c6f453ec` 的普通克隆按摘要核对后放入对应路径。继续使用上节同一离线命令。第三份文件用于本组定向回归，执行命令与上一轮相同。[当前采用方说明](../../../eng/r5-samples-runtime/README.md#普通克隆离线核对)
+主仓提交 `e40ecc690130c22fb36ad3655e940f2560d9de9d` 已收录下表三份文件。在该提交的普通克隆中，按表复算摘要后即可用两代封存原件执行离线命令。要复现先前的验收环境，从保管方另取 `C-host-diagnostics/implementation/overlay/` 和 `C-host-diagnostics/implementation/overlay.sha256`，在基点 `8dcf0518e996a963bbfee15a42533767c6f453ec` 的普通克隆按摘要核对后放入对应路径。继续使用上节同一离线命令。第三份文件用于本组定向回归，执行命令与上一轮相同。[当前采用方说明](../../../../eng/r5-samples-runtime/README.md#普通克隆离线核对)
 
 | 当前修订版文件 | SHA-256 |
 | --- | --- |
@@ -109,9 +109,9 @@ python3 -B -m unittest discover -s eng/tests -p test_r5_samples_offline_evidence
 
 | 场景 | 本轮复核 |
 | --- | --- |
-| 固定模板新装 | 重新取得模板 `2e9536872673a7ff1986a19e798c51684d16afe5`，压缩包 SHA-256 `f553ce8ece1871c84d3466d7eb2eedfce23fe3c59d0342e51abcb5847b811300`。按新装指南在首次还原前将 6 个项目从 `net9.0` 切到 `net10.0`，升级归档示例中的 Microsoft 包并精确固定公开 R5。两入口分别使用新缓存从 nuget.org 冷还原和 Release 构建，均为零错误。实际 SDK `10.0.404`，安装的验收共享框架补丁 `10.0.15`。C 此项执行了取件、引用转换、冷还原和构建。部署采用执行时仍受支持的服务补丁。[新装指南](../../../docs/maintenance/r5-public-install.md#webhook-出站保护安装) |
-| 常规回归与旧宿主复验 | B 优先完成，两入口实载 .NET 和 ASP.NET Core `10.0.15`。常规回归选择实际影响的 .NET 10 入口。旧端实载 `9.0.10` 的 A 用于封存参照；旧资料解析、迁移、回退和具名应用按实际影响选取离线或运行复验。C 使用了两代原始 assets、deps 和独立清单。[运行时支持政策](../../../docs/maintenance/r5-runtime-support-policy.md#回归怎样选入口) |
-| 包 TFM 与主版本 | 新模板实际以 `net10.0` 构建。Host 选中 13 个公开维护包资产，分为 `net10.0` 5 个、`net9.0` 6 个、`net8.0` 2 个；Migrator 的 10 个选中资产分别为 3、5、2 个。Samples B 实载的 SqlClient 包成员也为 `net9.0` 资产。现行 `10.5.x` 延续按包兼容承诺。移除已承诺 TFM 按相应组件新主版本验证，单独评估映射引擎发行，下一框架主版本五个核心包的单目标候选仍在独立变更中。[签后包清单](../../../docs/maintenance/r5-webhook-public-evidence/package-evidence.json) · [下一主版本](../target-next-major-core-net10-only/proposal.md) |
+| 固定模板新装 | 重新取得模板 `2e9536872673a7ff1986a19e798c51684d16afe5`，压缩包 SHA-256 `f553ce8ece1871c84d3466d7eb2eedfce23fe3c59d0342e51abcb5847b811300`。按新装指南在首次还原前将 6 个项目从 `net9.0` 切到 `net10.0`，升级归档示例中的 Microsoft 包并精确固定公开 R5。两入口分别使用新缓存从 nuget.org 冷还原和 Release 构建，均为零错误。实际 SDK `10.0.404`，安装的验收共享框架补丁 `10.0.15`。C 此项执行了取件、引用转换、冷还原和构建。部署采用执行时仍受支持的服务补丁。[新装指南](../../../../docs/maintenance/r5-public-install.md#webhook-出站保护安装) |
+| 常规回归与旧宿主复验 | B 优先完成，两入口实载 .NET 和 ASP.NET Core `10.0.15`。常规回归选择实际影响的 .NET 10 入口。旧端实载 `9.0.10` 的 A 用于封存参照；旧资料解析、迁移、回退和具名应用按实际影响选取离线或运行复验。C 使用了两代原始 assets、deps 和独立清单。[运行时支持政策](../../../../docs/maintenance/r5-runtime-support-policy.md#回归怎样选入口) |
+| 包 TFM 与主版本 | 新模板实际以 `net10.0` 构建。Host 选中 13 个公开维护包资产，分为 `net10.0` 5 个、`net9.0` 6 个、`net8.0` 2 个；Migrator 的 10 个选中资产分别为 3、5、2 个。Samples B 实载的 SqlClient 包成员也为 `net9.0` 资产。现行 `10.5.x` 延续按包兼容承诺。移除已承诺 TFM 按相应组件新主版本验证，单独评估映射引擎发行，下一框架主版本五个核心包的单目标候选仍在独立变更中。[签后包清单](../../../../docs/maintenance/r5-webhook-public-evidence/package-evidence.json) · [下一主版本](../../target-next-major-core-net10-only/proposal.md) |
 
 | 模板输出 | SHA-256 |
 | --- | --- |

@@ -7,7 +7,7 @@
 > 证据范围：前两次对话中对固定源码、文档、OpenSpec、基线工具和工作流定义的只读审查。测试数字引用仓库已提交记录，本次文档整理未重新执行构建、测试、发包或修改远程仓库。\
 > 配套文档：[Du ASP.NET Boilerplate 文档组织与治理规范](du-abp-documentation-governance.md)。
 
-截至 **2026-12-08**，R0–R4 已完成，项目处于 R5 持续维护。完整框架公开基线为 `v10.5.4`，`v10.5.5` 单独发行映射引擎 `Du.AutoMapper 14.0.2`。新生产部署和常规维护以 .NET 10 LTS 为最低运行时。本轮优先复验 Samples 的 .NET 10 数据库连接和认证。下一框架主版本已为核心仅支持 `net10.0` 独立立项。[下一轮 R5 工作计划](#下一轮-r5-工作计划) · [九项实施任务](../../openspec/changes/verify-r5-samples-sqlclient-jwtbearer/tasks.md) · [运行时支持政策](r5-runtime-support-policy.md) · [阶段回顾](r0-r5-retrospective-2026-12-07.md) · [12 月 7 日交付与复审记录](r5-maintenance-review-2026-12-07.md)
+截至 **2026-12-08**，R0–R4 已完成，项目处于 R5 持续维护。完整框架公开基线为 `v10.5.4`，`v10.5.5` 单独发行映射引擎 `Du.AutoMapper 14.0.2`。新生产部署和常规维护以 .NET 10 LTS 为最低运行时。Samples 两代数据库连接和认证复验已归档。下一框架主版本已完成 2/9 项，接下来按 2.1 将五个核心项目收敛为 `net10.0`。[下一轮 R5 工作计划](#下一轮-r5-工作计划) · [归档任务](../../openspec/changes/archive/2026-12-08-verify-r5-samples-sqlclient-jwtbearer/tasks.md) · [运行时支持政策](r5-runtime-support-policy.md) · [阶段回顾](r0-r5-retrospective-2026-12-07.md) · [12 月 7 日交付与复审记录](r5-maintenance-review-2026-12-07.md)
 
 ## 1. 建议结论
 
@@ -348,17 +348,17 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 
 ##### Samples 的 SqlClient 连接与 JwtBearer 认证复验
 
-**2026-12-08，A、B、C 共 9/9 项验收通过。** 两代各自使用专用隔离库。四项 SqlClient、两项 JwtBearer 实载与对应精确包成员一致。两代 Migrator 分别完成 29 条有序迁移历史；两代 Host 的无凭据请求均为 401，Bearer 请求均返回同租户唯一业务行，与独立 SQL 对账。[逐入口脱敏回执](../../openspec/changes/verify-r5-samples-sqlclient-jwtbearer/receipt.md)
+**2026-12-08，A、B、C 共 9/9 项验收通过并归档。** 两代各自使用专用隔离库。四项 SqlClient、两项 JwtBearer 实载与对应精确包成员一致。两代 Migrator 分别完成 29 条有序迁移历史；两代 Host 的无凭据请求均为 401，Bearer 请求均返回同租户唯一业务行，与独立 SQL 对账。[逐入口脱敏回执](../../openspec/changes/archive/2026-12-08-verify-r5-samples-sqlclient-jwtbearer/receipt.md) · [运行时与实载验收规范](../../openspec/specs/maintenance-release-review/spec.md#requirement-samples-的数据库驱动与认证包差异可按实际入口和业务结果复核)
 
 | 工作包 | 实际结果 | 下轮使用方式 |
 | --- | --- | --- |
-| B · .NET 10 常规验收 | 两入口分别实载 .NET 和 ASP.NET Core `10.0.15`，SqlClient `6.1.7`，Host 另实载 JwtBearer `10.0.15`。 | 按影响取件复跑。主仓执行 `python3 -B eng/r5-samples-runtime/replay-net10.py --index "$pickup_index" --evidence "$evidence_dir"`。[输入与准备](../../eng/r5-samples-runtime/README.md) |
+| B · .NET 10 常规验收 | 两入口分别实载 .NET 和 ASP.NET Core `10.0.15`，SqlClient `6.1.7`，Host 另实载 JwtBearer `10.0.15`。 | 按影响选 `--entry migrator` 或 `--entry host`，Host 单入口从已核验的合成备份恢复。同批两入口可用默认命令按迁移、认证的顺序复跑。[命令、取件与备份准备](../../eng/r5-samples-runtime/README.md#按受影响入口复跑) |
 | A · .NET 9 迁移源端 | 一次性封存。入口实载 `9.0.10`，SqlClient `5.1.6`，Host 另实载 JwtBearer `9.0.10`。 | 改动涉及旧材料时先做离线复核。迁移、回退和具名旧应用的运行路径受影响时，再按封存条件取件并复验进程。[封存与复跑](../../eng/r5-samples-runtime/README.md#一次性封存-net-9-源端) |
-| C · 离线交接 | 普通克隆断网复核两代 170 件。通用同名 DLL 与跨代 Host 记录各使整批退出 `1`，其余 17 项保持可核，恢复后 19 项逐字节一致。 | 取得两代脱敏原件和独立摘要后，按回执重算。[命令与结果](../../openspec/changes/verify-r5-samples-sqlclient-jwtbearer/receipt.md#普通克隆复算) |
+| C · 离线交接 | 普通克隆断网复核两代 170 件。通用同名 DLL 与跨代 Host 记录各使整批退出 `1`，其余 17 项保持可核，恢复后 19 项逐字节一致。 | 取得两代脱敏原件和独立摘要后，按回执重算。[离线命令](../../eng/r5-samples-runtime/README.md#普通克隆离线核对) · [请求与迁移记录损坏的复验结果](../../openspec/changes/archive/2026-12-08-verify-r5-samples-sqlclient-jwtbearer/receipt.md#host-请求与迁移行号诊断) |
 
-固定模板 `2e953687` 按新装指南将六个应用项目从 `net9.0` 切换到 `net10.0`，两入口均从 nuget.org 冷还原并构建成功。本次 SDK 为 `10.0.404`，可用共享框架补丁为 `10.0.15`。部署采用当时受支持的服务补丁。现行 `10.5.x` 的旧 TFM 兼容承诺继续按包执行，下一框架主版本的五个核心包单独立项。[新装与 TFM 实证](../../openspec/changes/verify-r5-samples-sqlclient-jwtbearer/receipt.md#新装和维护政策复核)
+固定模板 `2e953687` 按新装指南将六个应用项目从 `net9.0` 切换到 `net10.0`，两入口均从 nuget.org 冷还原并构建成功。本次 SDK 为 `10.0.404`，可用共享框架补丁为 `10.0.15`。部署采用当时受支持的服务补丁。现行 `10.5.x` 的旧 TFM 兼容承诺继续按包执行，下一框架主版本的五个核心包单独立项。[新装与 TFM 实证](../../openspec/changes/archive/2026-12-08-verify-r5-samples-sqlclient-jwtbearer/receipt.md#新装和维护政策复核)
 
-这批材料用于固定 Samples 的定向业务复验。外部应用可随到件先核单入口或同角色的两代图，两代 Host／Migrator、宿主、隔离库、可恢复备份及业务键到齐后启动该应用现场迁移。整窗到期或收到明确整窗指令时，可并行下达上游、公告与部署、采用反馈三包。其余具名事项沿本节的既有触发条件单独排期。[九项实施任务](../../openspec/changes/verify-r5-samples-sqlclient-jwtbearer/tasks.md) · [采用方现场准备](r5-site-runtime-migration.md#实际采用方的准备记录) · [维护窗口接续点](r5-manual-window-2026-12-07.md#来源与接续)
+这批材料用于固定 Samples 的定向业务复验。外部应用可随到件先核单入口或同角色的两代图，两代 Host／Migrator、宿主、隔离库、可恢复备份及业务键到齐后启动该应用现场迁移。整窗到期或收到明确整窗指令时，可并行下达上游、公告与部署、采用反馈三包。其余具名事项沿本节的既有触发条件单独排期。[归档任务](../../openspec/changes/archive/2026-12-08-verify-r5-samples-sqlclient-jwtbearer/tasks.md) · [采用方现场准备](r5-site-runtime-migration.md#实际采用方的准备记录) · [维护窗口接续点](r5-manual-window-2026-12-07.md#来源与接续)
 
 ##### 同一迁移入口的还原包差异
 

@@ -34,7 +34,7 @@ python3 -B eng/r5-samples-runtime/replay-net10.py \
 
 ## 一次性封存 .NET 9 源端
 
-2026-12-08 已对固定 Samples 的两个旧入口取证。先从保管方取两代脱敏回执，按下节离线核对。改动涉及旧材料读取时，复跑对应输入的预检或离线复核。迁移、回退或具名旧应用的进程行为受影响时，再取两份完整旧发布目录、对应原包、项目和原始交接材料，在隔离实例复跑受影响路径。该轮封存入口按 Migrator、Web.Host 的顺序复现固定场景。[旧版复验条件](../../docs/maintenance/r5-runtime-support-policy.md#回归怎样选入口) · [取件位置和源端重跑](../../openspec/changes/verify-r5-samples-sqlclient-jwtbearer/receipt.md#保管方取件)
+2026-12-08 已对固定 Samples 的两个旧入口取证。先从保管方取两代脱敏回执，按下节离线核对。改动涉及旧材料读取时，复跑对应输入的预检或离线复核。迁移、回退或具名旧应用的进程行为受影响时，再取两份完整旧发布目录、对应原包、项目和原始交接材料，在隔离实例复跑受影响路径。该轮封存入口按 Migrator、Web.Host 的顺序复现固定场景。[旧版复验条件](../../docs/maintenance/r5-runtime-support-policy.md#回归怎样选入口) · [取件位置和源端重跑](../../openspec/changes/archive/2026-12-08-verify-r5-samples-sqlclient-jwtbearer/receipt.md#保管方取件)
 
 在同一目录放置保管方提供的 `replay-net9.py`、`net9-input.json`。另取保管的 B 历史脚本 `replay-net10.py`，其 SHA-256 为 `aaae55bcced1fc323d8b674244df2f503da87341d43fd71a1bdac89f3efa1379`。在独立的普通验证目录按 `tool-sources.sha256` 的相对路径放置 B 历史脚本、观察器和发布预检，并保留主仓文档中的预检输入表。用该清单逐项验证文件身份。将取件索引的绝对路径替换为收到的本机路径。准备 macOS ARM64、Python 3.11 或以上、SDK `9.0.306` 及本地 targeting pack、.NET 和 ASP.NET Core `9.0.10`，以及回执所列 Docker 镜像。在验证目录执行命令，输出目录应为新路径。
 
@@ -44,7 +44,7 @@ python3 -B "$archive/replay-net9.py" --index "$pickup_index" --evidence "$eviden
 
 ## 普通克隆离线核对
 
-从保管方分别取得 A、B 的完整脱敏证据目录和分别保管的两个 SHA-256 清单。核对清单本身和离线工具的摘要，再在普通克隆断网运行以下命令。运行只需 Python 3.11 或以上和标准库，所需材料见脱敏回执。[脱敏回执、摘要与复算结果](../../openspec/changes/verify-r5-samples-sqlclient-jwtbearer/receipt.md)
+从保管方分别取得 A、B 的完整脱敏证据目录和分别保管的两个 SHA-256 清单。核对清单本身和离线工具的摘要，再在普通克隆断网运行以下命令。运行只需 Python 3.11 或以上和标准库，所需材料见脱敏回执。[脱敏回执、摘要与复算结果](../../openspec/changes/archive/2026-12-08-verify-r5-samples-sqlclient-jwtbearer/receipt.md)
 
 ```sh
 python3 -B eng/r5-samples-runtime/verify-evidence.py \
@@ -56,4 +56,4 @@ python3 -B eng/r5-samples-runtime/verify-evidence.py \
 
 证据或归属不符时退出 `1`，报告列出错配入口、原因及其他可独立核对的分项。Host 请求头或 URL 字段不符时，报告列出 `commands.jsonl` 的请求步骤和行号。迁移记录损坏时，报告列出 `Migrator/sql.jsonl` 的行号及不符项，重复命令一并标出首次出现的行，空文件按文件报告。按对应入口补回原件后，以同一份独立摘要复跑。
 
-使用基线提交 `8dcf0518` 的普通克隆时，从保管方取得修订版离线核对器和输入，并按独立摘要验读。[修订版取件与回归](../../openspec/changes/verify-r5-samples-sqlclient-jwtbearer/receipt.md#host-请求与迁移行号诊断)
+主仓提交 `e40ecc690130c22fb36ad3655e940f2560d9de9d` 收录了本次修订版核对器、固定输入和定向用例。使用早期基线 `8dcf0518` 的普通克隆时，从保管方取得修订版离线核对器和输入，并按独立摘要验读。[修订版取件与回归](../../openspec/changes/archive/2026-12-08-verify-r5-samples-sqlclient-jwtbearer/receipt.md#host-请求与迁移行号诊断)

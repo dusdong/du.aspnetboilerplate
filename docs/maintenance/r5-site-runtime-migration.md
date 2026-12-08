@@ -308,7 +308,7 @@ python3 -I -B eng/compare_r5_consumer_restore_graphs.py \
 | SQL Server 连接 | 两代 Migrator 和 Web.Host | 核对进程实际加载的 SqlClient 文件与所选包成员。Migrator 留下迁移 SQL 的连接与同库历史。Host 用标记关联业务查询和实际连接，用独立 SQL 核对库、租户和业务行。 |
 | Bearer 认证与授权查询 | 两代 Web.Host | 将进程加载的 JwtBearer 对上本代发布物。对同一受保护查询，用独立的无凭据请求记录 401，用有效会话记录 200 和唯一业务键，留存脱敏结果。 |
 
-12 月 8 日，两代各用专属隔离库完成定向运行复验。四项 SqlClient 和两项 JwtBearer 均对上精确包成员、发布文件及进程实载。每代 Migrator 的独立 SQL 读回 29 条有序迁移记录。每代 Host 对同一受保护查询均返回匿名 401、Bearer 200，授权的唯一业务行与同库独立 SQL 一致。采用方可用自己的项目、宿主、数据库和受保护接口套用上表。[12 月 8 日逐入口回执](../../openspec/changes/verify-r5-samples-sqlclient-jwtbearer/receipt.md#四入口实载与业务) · [.NET 10 现场复跑命令](../../eng/r5-samples-runtime/README.md) · [.NET 9 封存与重跑](../../eng/r5-samples-runtime/README.md#一次性封存-net-9-源端) · [两代断网核对命令](../../eng/r5-samples-runtime/README.md#普通克隆离线核对)
+12 月 8 日，两代各用专属隔离库完成定向运行复验。四项 SqlClient 和两项 JwtBearer 均对上精确包成员、发布文件及进程实载。每代 Migrator 的独立 SQL 读回 29 条有序迁移记录。每代 Host 对同一受保护查询均返回匿名 401、Bearer 200，授权的唯一业务行与同库独立 SQL 一致。采用方可用自己的项目、宿主、数据库和受保护接口套用上表。[12 月 8 日逐入口回执](../../openspec/changes/archive/2026-12-08-verify-r5-samples-sqlclient-jwtbearer/receipt.md#四入口实载与业务) · [.NET 10 现场复跑命令](../../eng/r5-samples-runtime/README.md) · [.NET 9 封存与重跑](../../eng/r5-samples-runtime/README.md#一次性封存-net-9-源端) · [两代断网核对命令](../../eng/r5-samples-runtime/README.md#普通克隆离线核对)
 
 12 月 7 日的演练验证了另一批发布物在同一库的迁移接续，以及前后两个恢复点的独立恢复和业务读回。[12 月 7 日同库接续与恢复回执](#samples-目标接续与恢复回执)
 
