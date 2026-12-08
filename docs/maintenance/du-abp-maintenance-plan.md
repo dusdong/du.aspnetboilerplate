@@ -342,6 +342,18 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 
 本节是下一轮 R5 工作的调度入口。下方历史批次提供已执行内容及原回执，活动变更中的任务表记录各自的实施验收。
 
+##### 两代 Web.Host 与 Migrator 的发布交接
+
+**2026-12-08 已归档，8/8 项完成，四入口接收 4/4。** 从固定 Samples `19de4d9f` 实际发布 SimpleTaskSystem 两代 Web.Host 和 Migrator。四份清单共 54 项，其中 46 项维护 DLL 与签后原包的精确成员逐字节一致。接收方在固定 `aee291bc` 的普通克隆中断网核实四行。按预期入口核对交接的一项要求和三个场景已同步到稳定规范。[稳定规范](../../openspec/specs/maintenance-release-review/spec.md#requirement-两代发布的交接结果可按预期入口独立复核) · [四入口回执](../../openspec/changes/archive/2026-12-08-verify-r5-samples-preflight-handoff/receipt.md) · [归档任务](../../openspec/changes/archive/2026-12-08-verify-r5-samples-preflight-handoff/tasks.md)
+
+| 工作包 | 实测交付 |
+| --- | --- |
+| A · .NET 9 源端双入口 | SDK `10.0.404` 发布并采集 Host、Migrator，直接重读 13／10 个维护 DLL，留存两套原件及独立记录。 |
+| B · .NET 10 目标端双入口 | 使用同一源码和 SDK、独立输出和缓存，直接重读 13／10 个维护 DLL，留存两套原件及独立记录。 |
+| C · 四入口接收 | 角色或代际错放、缺件、清单损坏和构建记录重复字段均定位到对应行，其余三行继续通过。补回同轮原件后恢复 4/4。外部设置为 `ascii:strict` 或 `utf-16` 时，逐行报告和整批结果均可按 UTF-8 读取。[接收命令](r5-site-runtime-migration.md#两代四入口接收复核) · [返修复验](../../openspec/changes/archive/2026-12-08-verify-r5-samples-preflight-handoff/receipt.md#接收示例修订后复验) |
+
+若外部采用方先到一个入口，可立即按单入口指南复核；其两代入口、隔离库、可恢复备份与业务键齐备后，再安排现场迁移。维护窗口到期或取得整窗指令后，上游、公告与部署、采用反馈三组可并行核查，各自沿原检查点接续。两版适配器、Angular 两条活动变更、跨实例恢复和 R6 按本节已登记的触发条件单独下达。[采用方准备记录](r5-site-runtime-migration.md#实际采用方的准备记录) · [窗口来源与接续](r5-manual-window-2026-12-07.md#来源与接续)
+
 ##### 采用方发布预检材料的采集与移交
 
 **2026-12-08 已归档，8/8 项通过。** 两项要求和四个场景已同步到稳定规范。构建方用 `capture` 采集同次发布的三件材料，将三个 SHA-256 独立保存在 UTF-8 构建记录中。旧接收端 `aee291bc` 在断网普通克隆中用 `publish` 核实了两个维护 DLL。[构建侧采集](r5-site-runtime-migration.md#构建侧采集与交接) · [接收侧复核](r5-site-runtime-migration.md#接收侧留存复核) · [稳定规范](../../openspec/specs/maintenance-release-review/spec.md#requirement-构建方可从一个通过预检的入口生成最小留存材料) · [归档验收回执](../../openspec/changes/archive/2026-12-08-capture-r5-consumer-preflight-evidence/tasks.md#独立交接验收回执)
@@ -351,8 +363,6 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 | A · 采集 | 复用 `publish` 的目录核对结果，原样复制 assets 和 deps，新生成发布摘要清单。`d96d4645` 复验了中文名称的记录编码和关闭输出管道后的回滚。定向回归 55/55，维护 Python 全套 559/559。[归档前构建记录复验](../../openspec/changes/archive/2026-12-08-capture-r5-consumer-preflight-evidence/tasks.md#归档前构建记录复验) |
 | B · SDK 对照 | 用 SDK `10.0.404` 和本地原始签后 nupkg 发布 `net10.0` 框架依赖 Web.Host。独立计算入口 deps、入口 DLL 及两个维护 DLL 的发布摘要。 |
 | C · 接手验收 | 两份原始 JSON 逐字节一致，清单四条均与 B 对账。断网留存复核通过两个维护 DLL。副本缺 DLL 和清单仅改字节均退出 `1`，补回同轮原件后退出 `0`。 |
-
-外部采用方若先提供一个真实入口，可立即使用已交付的单入口预检；两代 Host／Migrator、隔离库、可恢复备份和业务键齐备后再安排该应用的现场演练。整窗触发后，上游、公告与部署、反馈可分组下达，再按消费入口汇总。适配器、两个 Angular 活动变更及其余专项沿本节下方各自的到件条件接续。[现行预检指南](r5-site-runtime-migration.md#预检一个入口的还原图) · [窗口接续点](r5-manual-window-2026-12-07.md#来源与接续)
 
 ##### 采用方迁移前的公开包组合预检
 

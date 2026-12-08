@@ -19,6 +19,8 @@
 
 ### 预检一个入口的还原图
 
+准备两代 Web.Host 和 Migrator 时，先按源端 Host、源端 Migrator、目标端 Host、目标端 Migrator 登记四行。每行填部署方预期的根项目、程序集名和完整 target，分别保管该行的交接材料与独立构建记录。已经取得的一行可以先按本节复核。收到两代材料后，可用四入口示例一并核对。[四入口接收示例](#两代四入口接收复核)
+
 对源端和目标端需要核对的入口分别运行。使用参与该次构建或发布的入口项目自己的 `obj/project.assets.json`。如果构建更改了中间输出目录，可在采用方源码目录用同次构建的属性查询 `dotnet msbuild <入口.csproj> -getProperty:ProjectAssetsFile`。保留这次还原实际生成的文件。多目标或指定 RID 时，按该次构建的 TFM 和 RID 选完整目标键，例如 `net10.0/osx-arm64`。
 
 切换到维护仓的普通克隆根目录，确认 PATH 中有 Python 3.12 或更新版本。以下 Bash／zsh 命令按实际路径设置 `assets`。Windows 可使用 `Get-Command python` 和 `python --version` 检查，再用对应的 Python 命令运行脚本。
@@ -173,6 +175,100 @@ PY
 根项目用 `ExcludeAssets="runtime"` 或等效 `IncludeAssets` 后，如果该包在选定目标确实没有选中运行 DLL，会记录 `runtime-excluded`。经包或项目传递引入的编译专用包，按入口 assets 的实际依赖路径、签后可对应的编译成员和运行占位判定，并与 deps 对账。报告记录所选目标的实际结果。同一包若在该目标仍选中了运行 DLL，则逐件核对。退出 `0` 表示包图已通过且每个所请求的发布来源至少有一个可核的选中维护 DLL，并通过相应核对。退出 `1` 时可继续查看其他已核来源、包和成员，按各层 `errors` 或摘要失配定位。退出 `2` 表示参数用法有误。
 
 用同轮采集记录确认材料来源。内容一致的两次构建可产生相同的摘要和投影。进程实载、数据库、业务、安全和部署支持继续按现场演练取证。[现场演练回执](#实际采用方的演练回执)
+
+#### 两代四入口接收复核
+
+在普通克隆根目录运行。先依据部署清单预设四行的代际、角色、根项目、程序集和完整 target。示例中的位置名由接收方分配，指定 RID 时把相应行的 target 改成完整键，例如 `net10.0/osx-arm64`。运行前在当前 shell 设置三个路径变量。
+
+- `received` 指向收件根目录，各行的三件文件放在各自的位置目录内，例如 `$received/net9.0-Web.Host/`。
+- `build_records` 指向通过可信构建记录系统或另行可信渠道取得的记录根目录，把各记录放在预先分配的位置，例如 `$build_records/net9.0-Web.Host/capture.json`。
+- `reports` 指向新报告目录，父目录须已存在。复跑时换一个新目录，便于保留每轮结果。
+
+```sh
+PYTHONIOENCODING=utf-8:strict python3 -B - \
+  "${received:?设置收件目录}" "${build_records:?设置独立记录目录}" "${reports:?设置新报告目录}" <<'PY'
+import json
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+
+def unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"JSON 属性重复 {key!r}")
+        result[key] = value
+    return result
+
+
+def reject_constant(value):
+    raise ValueError(f"无效 JSON 常量 {value!r}")
+
+
+received, build_records, reports = map(Path, sys.argv[1:])
+rows = (
+    ("net9.0-Web.Host", "SimpleTaskSystem.Web.Host", "SimpleTaskSystem.Web.Host", "net9.0"),
+    ("net9.0-Migrator", "SimpleTaskSystem.Migrator", "SimpleTaskSystem.Migrator", "net9.0"),
+    ("net10.0-Web.Host", "SimpleTaskSystem.Web.Host", "SimpleTaskSystem.Web.Host", "net10.0"),
+    ("net10.0-Migrator", "SimpleTaskSystem.Migrator", "SimpleTaskSystem.Migrator", "net10.0"),
+)
+identity_fields = ("project", "assembly", "target")
+digest_fields = ("assetsSha256", "depsSha256", "manifestSha256")
+reports.mkdir()
+batch_exit = 0
+for slot, project, assembly, target in rows:
+    expected = dict(zip(identity_fields, (project, assembly, target)))
+    record_path = build_records / slot / "capture.json"
+    materials = received / slot
+    report = reports / f"{slot}.json"
+    diagnostics = reports / f"{slot}.stderr"
+    cli_exit = None
+    try:
+        stage = "build-record"
+        record = json.loads(
+            record_path.read_text(encoding="utf-8"),
+            object_pairs_hook=unique_object, parse_constant=reject_constant,
+        )
+        if not isinstance(record, dict):
+            raise ValueError("构建记录须为 JSON 对象")
+        actual = {key: record.get(key) for key in identity_fields}
+        if actual != expected:
+            raise ValueError(f"构建记录归属不符，预期 {expected!r}，实际 {actual!r}")
+        for key in digest_fields:
+            value = record.get(key)
+            if not isinstance(value, str) or not re.fullmatch(r"[0-9a-fA-F]{64}", value):
+                raise ValueError(f"构建记录的 {key} 须为 64 位十六进制 SHA-256")
+
+        stage = "publish"
+        with report.open("wb") as stdout, diagnostics.open("wb") as stderr:
+            result = subprocess.run([
+                sys.executable, "-B", "eng/verify_r5_consumer_package_preflight.py", "publish",
+                "--assets", str(materials / "project.assets.json"),
+                "--project", project, "--target", target, "--assembly", assembly,
+                "--assets-sha256", record["assetsSha256"],
+                "--deps", str(materials / f"{assembly}.deps.json"), "--deps-sha256", record["depsSha256"],
+                "--publish-manifest", str(materials / "publish-sha256.json"),
+                "--manifest-sha256", record["manifestSha256"],
+            ], stdout=stdout, stderr=stderr)
+        cli_exit = row_exit = result.returncode
+        message = f"报告 {report}，标准错误 {diagnostics}"
+    except (OSError, ValueError, RecursionError) as error:
+        row_exit = 1
+        message = f"{record_path}：{error}" if stage == "build-record" else str(error)
+    print(json.dumps({"row": slot, "stage": stage, "exit": row_exit,
+                      "cliExit": cli_exit, "detail": message}, ensure_ascii=False))
+    if row_exit:
+        batch_exit = 1
+print(json.dumps({"batchExit": batch_exit}))
+sys.exit(batch_exit)
+PY
+```
+
+标准输出为 UTF-8 JSONL，依次记录每行位置、处理层和退出码，最后一行记录整批退出码。`publish` 子进程的报告和标准错误也用 UTF-8。构建记录须为严格的 JSON 对象，出现重复属性时报告属性名。记录缺失、格式不符或身份不匹配时，该行退出 `1`，`cliExit` 为 `null`，继续复核其余位置。进入 `publish` 后，`cliExit` 是原命令退出码。按该行报告的 `assets.errors`、`publishSources.manifest` 的材料及成员诊断和标准错误定位缺件或不符。四行均退出 `0` 时整批才退出 `0`，任何一行失败时整批退出 `1`。根据失败行补回该位置的同轮材料及可信记录，再用新的报告目录复跑。只有一个入口时可直接用上面的单入口命令。[接收侧留存复核](#接收侧留存复核)
+
+固定 SimpleTaskSystem 两代的四个入口在断网普通克隆中全部通过。每行目录来源均为 `not-provided`，留存报告的 46 个维护成员逐件匹配构建侧实读。整套错放、清单变更和采集缺件均已复验，恢复后四行再次通过。[四入口回执与逐件读数](../../openspec/changes/archive/2026-12-08-verify-r5-samples-preflight-handoff/receipt.md) · [编码与重复字段复验](../../openspec/changes/archive/2026-12-08-verify-r5-samples-preflight-handoff/receipt.md#接收示例修订后复验)
 
 ## 实际采用方的演练回执
 
