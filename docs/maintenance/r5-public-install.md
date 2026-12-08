@@ -2,6 +2,8 @@
 
 **新装请从 [`10.5.4` Webhook 出站保护安装](#webhook-出站保护安装)开始。** 本页保留 [v10.5.3 应用视图保护单包安装](#应用视图保护单包安装)和映射补丁 `v10.5.2` 的历史操作。
 
+新生产部署的最低运行时为 .NET 10 LTS。固定模板的源码声明为 `net9.0`。首次还原前，按指南将工作副本中的 Web.Host、Migrator 及其引用的应用项目改为 `net10.0`。部署时使用仍受支持的服务补丁。复现固定回执时使用其中登记的 SDK、运行时和包组合。[取得模板并固定引用](#取得模板并固定引用) · [R5 运行时支持政策](r5-runtime-support-policy.md)
+
 本指南从 nuget.org 还原维护包，用 `net10.0` 构建 ASP.NET Core 免费模板的 Migrator 和 Web.Host。在新 SQL Server 测试库执行模板迁移，再检查 Web.Host 的 Swagger JSON。模板源码固定为 `2e9536872673a7ff1986a19e798c51684d16afe5`。[固定模板](https://github.com/dusdong/module-zero-core-template/tree/2e9536872673a7ff1986a19e798c51684d16afe5)
 
 下表及单包章节之前的基础示例对应 R5 映射补丁 `v10.5.2`。该批次的 Web.Core 使用 `Du.Abp.AspNetCore [10.5.1]`。
@@ -14,6 +16,16 @@
 | 其余被引用的 Du 框架包 | `10.5.1`，沿用 R4 公开包 |
 
 准备 Bash、Python 3、curl、tar、Go 版 `sqlcmd` 以及 .NET SDK `10.0.404`。该 SDK 包含 .NET 和 ASP.NET Core `10.0.15` 共享运行时。准备独立的 SQL Server 测试实例，以及有权创建数据库、执行模板迁移和访问新库的 SQL 登录。在终端启动 `bash`，并在同一会话中依次执行命令。Host 使用环回端口 `5008`，占用时将下文的 `host_port` 改为其他空闲端口。[.NET 10 下载](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) · [sqlcmd 安装](https://learn.microsoft.com/sql/tools/sqlcmd/sqlcmd-download-install)
+
+## Samples 数据库和认证复验
+
+正式部署前，按变更影响选择实际应用的 Migrator 或 Web.Host。对固定 SimpleTaskSystem 的公开 R5 双入口，取得同轮 `net10.0` 发布物和原包，将保管索引中的路径改为本机位置。从主仓根目录使用下列命令，用专属实例和新库复验迁移及受保护查询。完整准备条件和输出说明见脚本指南。[B 取件和准备](../../eng/r5-samples-runtime/README.md)
+
+```sh
+python3 -B eng/r5-samples-runtime/replay-net10.py --index "$pickup_index" --evidence "$evidence_dir"
+```
+
+固定 `.NET 9` 源端已取证一次。改动涉及旧材料读取时，取得 A 的封存原件和独立摘要，按 C 的命令在普通克隆断网复核。迁移、回退或具名旧应用的进程受影响时，从保管方取完整发布目录并按封存条件复跑。C 已对上两代四项 SqlClient、两项 JwtBearer、两个 Migrator 的迁移历史和两个 Host 的 401、200 与同库业务读回。[旧端取件与重跑](../../eng/r5-samples-runtime/README.md#一次性封存-net-9-源端) · [离线回执](../../openspec/changes/verify-r5-samples-sqlclient-jwtbearer/receipt.md)
 
 ## 取得模板并固定引用
 

@@ -1,6 +1,10 @@
 # 参考 Silo：一条适合维护型 fork 的路线
 
-## 当前阶段（2026-12-05）
+## 当前支持路线
+
+R5 从 2026-12-08 起以 .NET 10 LTS 为新生产部署和常规维护的最低运行时。.NET 9 按历史迁移和恢复需要取证。`10.5.x` 履行既有 TFM 和源码兼容承诺。下一框架主版本拟将五个核心包收敛为 `net10.0`，在代表应用验证实际候选包。[主版本设计](../../openspec/changes/target-next-major-core-net10-only/design.md) · [运行时支持政策](r5-runtime-support-policy.md) · [下一轮 R5 工作计划](du-abp-maintenance-plan.md#下一轮-r5-工作计划)
+
+## R5 历史回顾（含 2026-12-05 维护窗口）
 
 R0–R4 已完成，项目处于 R5 持续维护。#7223 已随 `v10.5.3` 公开发行。主仓 `bc7e92b` 修复公开符号核验并归档本版维护审查，该提交的三项 `main` 推送检查均通过。[主仓交付](https://github.com/dusdong/du.aspnetboilerplate/commit/bc7e92b847a760e86807d53ed284d199255b54e6) · [审查归档](../../openspec/changes/archive/2026-12-02-review-r5-app-view-public-baseline/tasks.md)
 
@@ -435,7 +439,7 @@ CVE-2026-56158 的部署适用性沿 `2026-11-30T23:05:28Z` 的独立服务参�
 - [ ] `Du.` 仅作为本项目 NuGet PackageId 前缀，没有进入框架代码命名空间。
 - [ ] 既有 AssemblyName 与 RootNamespace 未因包名映射而变化。
 - [ ] 包映射完整，内部依赖一致，消费者无意外混装。
-- [ ] 目标框架、依赖和公共 API 变化已经记录。
+- [ ] 分别登记部署宿主、各包 TFM、依赖和公共 API 变化。对移除已承诺 TFM 的候选，核对新主版本的迁移说明及消费验收。[维护包的兼容承诺](r5-runtime-support-policy.md#维护包的兼容承诺)
 - [ ] 当前上游重要修复逐项有适用性结论。
 - [ ] 候选 SHA 的 Release 构建、关键回归和必要平台验证完成。
 - [ ] 实际包的安装与升级步骤可以按文档复现。

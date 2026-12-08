@@ -4,6 +4,8 @@
 
 ## 实际采用方的准备记录
 
+新部署和常规维护的目标为 .NET 10 LTS。存量应用先封存原 .NET 9 两入口、依赖和可恢复备份，继续使用下文的单侧预检与双图比较。下表的实际版本属于固定 Samples，部署目标按当时受支持的服务补丁登记。[运行时支持与旧版恢复](r5-runtime-support-policy.md#新装迁移和回退)
+
 每次演练按源端 `net9.0`、目标 `net10.0` 分别填写。Web.Host、Migrator 各保留自己的输入。共享材料可引用同一份脱敏回执。
 
 | 对象 | 部署方填写的值和证据 | 当前可用信息 |
@@ -296,6 +298,19 @@ python3 -I -B eng/compare_r5_consumer_restore_graphs.py \
 包图或配对校验失败时退出 `1`。从 `from`、`to` 的 `assets.errors`、`errors`、`diagnostics` 及顶层 `errors` 定位失败，按侧检查签后表、包或引入约束诊断。任一侧含无效的 NuGet 解析版本时，也会报告对应包、原始版本及引入路径。失败报告省略 `rows` 和 `counts`。补回同轮原件和独立摘要后，用新的报告路径复跑。报告写入或刷新失败同样退出 `1`，原因见标准错误，重新指定可写的报告路径后再运行。参数用法有误时退出 `2`。
 
 固定 Samples 的两角色均通过。两组都有 `Microsoft.Data.SqlClient 5.1.6 → 6.1.7`，Host 另有 `Microsoft.AspNetCore.Authentication.JwtBearer 9.0.10 → 10.0.15`。采用方按自己的图安排数据库连接和认证等定向复验。发布 DLL 字节、进程实载及现场数据库和业务行为各有独立验收入口。[断网对账回执](../../openspec/changes/archive/2026-12-08-compare-r5-consumer-restore-graphs/receipt.md) · [四入口发布交接](#两代四入口接收复核) · [现场演练回执](#实际采用方的演练回执)
+
+#### 从包差异选择数据库与认证复验
+
+12 月 8 日已优先完成 .NET 10 双入口复验，作为数据库连接和认证查询的常规基线。.NET 9 源端已为同轮迁移交接取证一次，两代原件均已断网对账。后续改动涉及旧材料读取、迁移、回退或具名旧应用时，再按影响复验对应材料或入口。[同角色的包图差异](../../openspec/changes/archive/2026-12-08-compare-r5-consumer-restore-graphs/receipt.md#两组实测) · [回归怎样选入口](r5-runtime-support-policy.md#回归怎样选入口)
+
+| 操作 | 哪些入口需要做 | 应留存什么 |
+| --- | --- | --- |
+| SQL Server 连接 | 两代 Migrator 和 Web.Host | 核对进程实际加载的 SqlClient 文件与所选包成员。Migrator 留下迁移 SQL 的连接与同库历史。Host 用标记关联业务查询和实际连接，用独立 SQL 核对库、租户和业务行。 |
+| Bearer 认证与授权查询 | 两代 Web.Host | 将进程加载的 JwtBearer 对上本代发布物。对同一受保护查询，用独立的无凭据请求记录 401，用有效会话记录 200 和唯一业务键，留存脱敏结果。 |
+
+12 月 8 日，两代各用专属隔离库完成定向运行复验。四项 SqlClient 和两项 JwtBearer 均对上精确包成员、发布文件及进程实载。每代 Migrator 的独立 SQL 读回 29 条有序迁移记录。每代 Host 对同一受保护查询均返回匿名 401、Bearer 200，授权的唯一业务行与同库独立 SQL 一致。采用方可用自己的项目、宿主、数据库和受保护接口套用上表。[12 月 8 日逐入口回执](../../openspec/changes/verify-r5-samples-sqlclient-jwtbearer/receipt.md#四入口实载与业务) · [.NET 10 现场复跑命令](../../eng/r5-samples-runtime/README.md) · [.NET 9 封存与重跑](../../eng/r5-samples-runtime/README.md#一次性封存-net-9-源端) · [两代断网核对命令](../../eng/r5-samples-runtime/README.md#普通克隆离线核对)
+
+12 月 7 日的演练验证了另一批发布物在同一库的迁移接续，以及前后两个恢复点的独立恢复和业务读回。[12 月 7 日同库接续与恢复回执](#samples-目标接续与恢复回执)
 
 ## 实际采用方的演练回执
 

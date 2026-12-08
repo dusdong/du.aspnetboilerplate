@@ -167,7 +167,7 @@ internal static class StartupHook
             // 在迁移命令即将执行的同一连接和事务内读取服务器值。
             using var probe = connection.CreateCommand();
             probe.Transaction = migrationCommand.Transaction;
-            probe.CommandText = "SELECT CONVERT(nvarchar(128), SERVERPROPERTY('ServerName')), DB_NAME(), @@SPID";
+            probe.CommandText = ConnectionIdentitySql;
             using var reader = probe.ExecuteReader();
             if (!reader.Read())
             {
@@ -180,6 +180,8 @@ internal static class StartupHook
                 serverName = reader.GetString(0),
                 database = reader.GetString(1),
                 sessionId = reader.GetInt16(2),
+                databaseId = IncludeDatabaseGuid ? reader.GetInt32(3) : (int?)null,
+                databaseGuid = IncludeDatabaseGuid ? reader.GetString(4) : null,
                 connectionId = type.GetProperty("ConnectionId")?.GetValue(payload)?.ToString(),
                 commandId = type.GetProperty("CommandId")?.GetValue(payload)?.ToString(),
                 clientConnectionId = connection.GetType().GetProperty("ClientConnectionId")?.GetValue(connection)?.ToString(),
@@ -277,7 +279,7 @@ internal static class StartupHook
             using (var probe = connection.CreateCommand())
             {
                 probe.Transaction = command.Transaction;
-                probe.CommandText = "SELECT CONVERT(nvarchar(128), SERVERPROPERTY('ServerName')), DB_NAME(), @@SPID";
+                probe.CommandText = ConnectionIdentitySql;
                 using var reader = probe.ExecuteReader();
                 if (!reader.Read())
                 {
@@ -287,6 +289,8 @@ internal static class StartupHook
                 {
                     kind = "connection", pid, requestId, activityId, step, commandId,
                     serverName = reader.GetString(0), database = reader.GetString(1), sessionId = reader.GetInt16(2),
+                    databaseId = IncludeDatabaseGuid ? reader.GetInt32(3) : (int?)null,
+                    databaseGuid = IncludeDatabaseGuid ? reader.GetString(4) : null,
                     connectionId = Property(payload, "ConnectionId")?.ToString(),
                     clientConnectionId = Property(connection, "ClientConnectionId")?.ToString(),
                     context = Property(payload, "Context")?.GetType().FullName,
@@ -372,4 +376,16 @@ internal static class StartupHook
 
         public void OnError(Exception error) { }
     }
+
+    // 新复验显式启用同一连接上的库 GUID 读回，沿用旧观察者时保持原有数据库权限要求。
+    private static readonly bool IncludeDatabaseGuid =
+        Environment.GetEnvironmentVariable("R3_TEMPLATE_OBSERVER_DATABASE_GUID") == "1";
+
+    private static string ConnectionIdentitySql => IncludeDatabaseGuid
+        ? """
+          SELECT CONVERT(nvarchar(128), SERVERPROPERTY('ServerName')), DB_NAME(), @@SPID,
+                 CONVERT(int, DB_ID()), CONVERT(nvarchar(36), database_guid)
+          FROM sys.database_recovery_status WHERE database_id = DB_ID()
+          """
+        : "SELECT CONVERT(nvarchar(128), SERVERPROPERTY('ServerName')), DB_NAME(), @@SPID";
 }

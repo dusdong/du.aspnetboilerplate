@@ -17,6 +17,8 @@ python3 eng/verify.py --profile r0
 
 可用 `--evidence-root <父目录>` 和 `--work-root <父目录>` 指定两个输出位置。默认由系统临时目录分别分配。可归档证据位于证据父目录下当次唯一的 `r0-*` 目录，临时源码、Release 产物、提取器构建和 NuGet 缓存位于工作父目录下当次唯一的 `r0-work-*` 目录。分开指定这两个父目录可让 CI 直接上传当次证据目录。
 
+`main` 推送改动 R0 定向运行器 `eng/tests/run_verify_r0_tests.py`、用例 `eng/tests/test_verify_r0.py`、复验入口、框架 gitlink、子模块配置、基线工具与清单或 R0 工作流时，会触发完整基线复验。仅改动 R5 的 Python 用例时，由每次 `main` 推送的维护工具 Python 全套回归覆盖。[R0 工作流](../../../.github/workflows/verify-r0.yml) · [维护工具 Python 回归](../../../.github/workflows/verify-maintenance-python.yml)
+
 ## 统一入口验收记录
 
 2026-11-24，本地与 GitHub Actions 各完成一次 `python3 eng/verify.py --profile r0`，退出码均为 0，报告的 12 个阶段全部通过。GitHub 执行来自 `main` 的 push，检出并验证了主仓提交 `2196d8653f1612a8b646dd6be99194876fc4eb2d`。第 1 次尝试的 `macos-26` 作业 `138302714838` 先通过 Python 自检（17 个有效、0 跳过），随后获取框架历史、安装 SDK、执行完整复验并上传产物。[GitHub Actions 运行](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/45352670125) · [作业及步骤](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/45352670125/job/138302714838)

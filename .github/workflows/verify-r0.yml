@@ -8,7 +8,8 @@ on:
       - .gitmodules
       - aspnetboilerplate
       - eng/verify.py
-      - eng/tests/**
+      - eng/tests/run_verify_r0_tests.py
+      - eng/tests/test_verify_r0.py
       - docs/maintenance/release-baseline.json
       - docs/maintenance/baseline-tools/**
       - docs/maintenance/baseline-evidence/nuget-restore.json

@@ -1,0 +1,329 @@
+{
+  "Du.Abp": {
+    "version": "10.5.4",
+    "source": "https://api.nuget.org/v3/index.json",
+    "downloadUrl": "https://www.nuget.org/api/v2/package/Du.Abp/10.5.4",
+    "archiveSha256": "e6792caa12a283b3e9d6bc595e852b4b6ebe65f2dd4e83b8bec696e3746bff19",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/dusdong/aspnetboilerplate.git",
+      "branch": "refs/heads/dev",
+      "commit": "4ee958b9747dbff17030aa470a15750d5b513d2c"
+    },
+    "asset": "lib/net10.0/Abp.dll",
+    "assetSha256": "0a022e3afeb761df0009356d29ed9c45cccb341eca5fe916f503ea999c47f02a",
+    "targetFrameworkAttribute": ".NETCoreApp,Version=v10.0",
+    "apiFile": "api-net10/Abp.json",
+    "apiSha256": "49096ceff804005a9e0d55b6e5345ecd385b99d891f5fb3587c11512ee19367d",
+    "assembly": {
+      "name": "Abp",
+      "version": "10.5.1.0",
+      "culture": "neutral",
+      "publicKeyToken": null
+    },
+    "visibleTypeCount": 808,
+    "apiEntryCount": 6455,
+    "manifestResources": {
+      "Abp.Localization.Sources.AbpXmlSource.Abp-ar.xml": {
+        "length": 2007,
+        "attributes": "Public",
+        "sha256": "7053f9abeaa78bf7c1fa9c9993e4c961d0be40035791bb3286158008c68ef8ef"
+      },
+      "Abp.Localization.Sources.AbpXmlSource.Abp-ca-ES.xml": {
+        "length": 1737,
+        "attributes": "Public",
+        "sha256": "4ed846aa6aa78de901c89a79557c0873ea644c67a1ac7f06d51fda9651635696"
+      },
+      "Abp.Localization.Sources.AbpXmlSource.Abp-da.xml": {
+        "length": 1715,
+        "attributes": "Public",
+        "sha256": "35ccaf4cf87650c3fb7a1ee1b498461cea7c950fee806c20b75f58b0a54c1e2b"
+      },
+      "Abp.Localization.Sources.AbpXmlSource.Abp-de.xml": {
+        "length": 1722,
+        "attributes": "Public",
+        "sha256": "4e9928870abc47856eed627be89aef566e7ef910eb0379ce86af981665b70402"
+      },
+      "Abp.Localization.Sources.AbpXmlSource.Abp-es.xml": {
+        "length": 1788,
+        "attributes": "Public",
+        "sha256": "b7d5fea5d13edd55d3af3f96c5c6d58d7bb66bfb22e6283a0781fec9bb30f535"
+      },
+      "Abp.Localization.Sources.AbpXmlSource.Abp-fa.xml": {
+        "length": 2210,
+        "attributes": "Public",
+        "sha256": "9bb58e6efb2e909e971267bcd151158b7b841977d9463dd73c98f77ac1429cf2"
+      },
+      "Abp.Localization.Sources.AbpXmlSource.Abp-fr.xml": {
+        "length": 1830,
+        "attributes": "Public",
+        "sha256": "2725dd61cabb6875a8aee654e00657cf5d418883df97398b1696901f92878f39"
+      },
+      "Abp.Localization.Sources.AbpXmlSource.Abp-it.xml": {
+        "length": 1720,
+        "attributes": "Public",
+        "sha256": "5b4ae59415dc73f12dc1e936b3f72417fa9c3d69673783bc260be194a2655273"
+      },
+      "Abp.Localization.Sources.AbpXmlSource.Abp-lt.xml": {
+        "length": 1735,
+        "attributes": "Public",
+        "sha256": "ee7b5d726c41142bd7b256f7671d4cf878b6b833736e99c1ae65da8d49e664db"
+      },
+      "Abp.Localization.Sources.AbpXmlSource.Abp-lv.xml": {
+        "length": 1716,
+        "attributes": "Public",
+        "sha256": "2195f463877be83050fef1ee23cd7c4f63e6bb667072b576226fbe9fe69db827"
+      },
+      "Abp.Localization.Sources.AbpXmlSource.Abp-nl.xml": {
+        "length": 1697,
+        "attributes": "Public",
+        "sha256": "cf42e81b02cf9523506fe8df99f4285fc071bec77a187c21c010d99a462c34c0"
+      },
+      "Abp.Localization.Sources.AbpXmlSource.Abp-pl.xml": {
+        "length": 1688,
+        "attributes": "Public",
+        "sha256": "d3ce28ab61163aa2d7e94e98fb48555e59083d978438caa99d41416eeca4c013"
+      },
+      "Abp.Localization.Sources.AbpXmlSource.Abp-pt-BR.xml": {
+        "length": 1680,
+        "attributes": "Public",
+        "sha256": "b11f37c701a031cd02a786e32af77751c38113813babd6f83847ac557efc7a56"
+      },
+      "Abp.Localization.Sources.AbpXmlSource.Abp-ro.xml": {
+        "length": 1767,
+        "attributes": "Public",
+        "sha256": "5f37bfb491f067468976a5fb80ce184787beb035ef2adaa12cf3af9c0c25a444"
+      },
+      "Abp.Localization.Sources.AbpXmlSource.Abp-ru.xml": {
+        "length": 2221,
+        "attributes": "Public",
+        "sha256": "4adbd6d24d8461313e0e155a8d5d6adcea4a28b1b84891a4ae0cd92a62cf4936"
+      },
+      "Abp.Localization.Sources.AbpXmlSource.Abp-tr.xml": {
+        "length": 1621,
+        "attributes": "Public",
+        "sha256": "502a949fd7b9b5346f69bddffaf937baa0f32fa19cfeaa8fdfedec689470d184"
+      },
+      "Abp.Localization.Sources.AbpXmlSource.Abp-uk.xml": {
+        "length": 2170,
+        "attributes": "Public",
+        "sha256": "315134768f2a339b46bd9f4826c071048752e6281c7466c3c8be24a2692b8ffb"
+      },
+      "Abp.Localization.Sources.AbpXmlSource.Abp-zh-Hans.xml": {
+        "length": 1478,
+        "attributes": "Public",
+        "sha256": "f8c1cef6b44c46b8fbaab412f59dc25d48718039b53150150cc29bc7c3894df6"
+      },
+      "Abp.Localization.Sources.AbpXmlSource.Abp.xml": {
+        "length": 1610,
+        "attributes": "Public",
+        "sha256": "9f4ed030e280361ad04435e9c0661cc3a4f2126bc5b3c41e122d85571cf3245b"
+      },
+      "Abp.Timing.Timezone.Mapping.WindowsZones.xml": {
+        "length": 48989,
+        "attributes": "Public",
+        "sha256": "634b2d7e7cf0de35506464e0b3a1941a3fae2c646a560d0503fb3ddaa2668903"
+      }
+    }
+  },
+  "Du.Abp.Web.Common": {
+    "version": "10.5.1",
+    "source": "https://api.nuget.org/v3/index.json",
+    "downloadUrl": "https://www.nuget.org/api/v2/package/Du.Abp.Web.Common/10.5.1",
+    "archiveSha256": "355b22c605d4cc425a3971286e210885d46a2f581e6f9b64d6cd0e49c915f587",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/dusdong/aspnetboilerplate.git",
+      "branch": "refs/heads/codex/r4-first-release-candidate",
+      "commit": "bed57726b56f6f9de5c2d82e8dbe55e0130bddd0"
+    },
+    "asset": "lib/net10.0/Abp.Web.Common.dll",
+    "assetSha256": "65f7441d334cf41d9b099b08ced789ff1b099cab5669b74adc414588d3f35f28",
+    "targetFrameworkAttribute": ".NETCoreApp,Version=v10.0",
+    "apiFile": "api-net10/Abp.Web.Common.json",
+    "apiSha256": "28b84218ae4d7a8b41ce27ddf0d7849b079977e39db2090f697859ca553a7420",
+    "assembly": {
+      "name": "Abp.Web.Common",
+      "version": "10.5.1.0",
+      "culture": "neutral",
+      "publicKeyToken": null
+    },
+    "visibleTypeCount": 95,
+    "apiEntryCount": 661,
+    "manifestResources": {
+      "Abp.Web.Localization.AbpWebXmlSource.AbpWeb-ar.xml": {
+        "length": 1452,
+        "attributes": "Public",
+        "sha256": "1822658f761c48ab796494947b4995400809501f79fbc5618d1487d033fb996e"
+      },
+      "Abp.Web.Localization.AbpWebXmlSource.AbpWeb-ca-ES.xml": {
+        "length": 566,
+        "attributes": "Public",
+        "sha256": "576a757c44e6d595d14aba16df9d6a5ab26a26f2415e839e63c1107577223af2"
+      },
+      "Abp.Web.Localization.AbpWebXmlSource.AbpWeb-de.xml": {
+        "length": 1362,
+        "attributes": "Public",
+        "sha256": "cefe820ed336e8ed8817a59b02000bb46a724226e3142fbdacc72293684b6ffb"
+      },
+      "Abp.Web.Localization.AbpWebXmlSource.AbpWeb-es.xml": {
+        "length": 1334,
+        "attributes": "Public",
+        "sha256": "877997eef4ad9d05e0af94d6a322884773a272d765515b7ef87e0d42447ab9a9"
+      },
+      "Abp.Web.Localization.AbpWebXmlSource.AbpWeb-fa.xml": {
+        "length": 1461,
+        "attributes": "Public",
+        "sha256": "6e87b3cc67bb11cb4b3ef2de2d8346ad56f34a93a2959742260956487842caef"
+      },
+      "Abp.Web.Localization.AbpWebXmlSource.AbpWeb-fr.xml": {
+        "length": 1367,
+        "attributes": "Public",
+        "sha256": "c3b1fd93d7dac723f8576a5a2ac6696a754818bf6c19ca57bae2c4d0f55b22a5"
+      },
+      "Abp.Web.Localization.AbpWebXmlSource.AbpWeb-it.xml": {
+        "length": 1341,
+        "attributes": "Public",
+        "sha256": "e2cb809094a1b1dc46062193f8fd56e7ea91b3f01a8f03098a5741bbe8bc2d68"
+      },
+      "Abp.Web.Localization.AbpWebXmlSource.AbpWeb-lt.xml": {
+        "length": 1285,
+        "attributes": "Public",
+        "sha256": "701e087b9beb6572f7405bbe78ee0d2c6430e9fae37cb50802c9f2aeba91ee22"
+      },
+      "Abp.Web.Localization.AbpWebXmlSource.AbpWeb-lv.xml": {
+        "length": 562,
+        "attributes": "Public",
+        "sha256": "8c82aedaa0825a163ab187364ca460e17a46a2c3642f8ac79370eb280c95252d"
+      },
+      "Abp.Web.Localization.AbpWebXmlSource.AbpWeb-nl.xml": {
+        "length": 1320,
+        "attributes": "Public",
+        "sha256": "594c76e88baadf4e63b750cae8ec16dd4f9cebf3b6138c513bdf2397da69cd04"
+      },
+      "Abp.Web.Localization.AbpWebXmlSource.AbpWeb-pl.xml": {
+        "length": 1340,
+        "attributes": "Public",
+        "sha256": "58d20c7c576be099a1c91f255ae8db5a5816f95cf49b777b9c9082bb213c0092"
+      },
+      "Abp.Web.Localization.AbpWebXmlSource.AbpWeb-pt-BR.xml": {
+        "length": 1370,
+        "attributes": "Public",
+        "sha256": "367127170e9e20190acd9ac356792d8cab0d06753e1e32ee38ed05147d24fef4"
+      },
+      "Abp.Web.Localization.AbpWebXmlSource.AbpWeb-ro.xml": {
+        "length": 1364,
+        "attributes": "Public",
+        "sha256": "eb12b50886570e0aae335dfe6e17a08496d610c0494131a195a31a3a270b7645"
+      },
+      "Abp.Web.Localization.AbpWebXmlSource.AbpWeb-ru.xml": {
+        "length": 693,
+        "attributes": "Public",
+        "sha256": "c55317cd6bdf4f78300d8498bc51791a06ac61409c9c4369a668bb39de6297c2"
+      },
+      "Abp.Web.Localization.AbpWebXmlSource.AbpWeb-sv.xml": {
+        "length": 1223,
+        "attributes": "Public",
+        "sha256": "bc9ad89edf3ad422384cf4b8be87febcf5a15b061969a75af1c3ed57b81d9f0b"
+      },
+      "Abp.Web.Localization.AbpWebXmlSource.AbpWeb-tr.xml": {
+        "length": 1342,
+        "attributes": "Public",
+        "sha256": "7e24f6d130bddd8ab4c4adc47df936b7ee8403464663945cfd456185f7a89056"
+      },
+      "Abp.Web.Localization.AbpWebXmlSource.AbpWeb-uk.xml": {
+        "length": 654,
+        "attributes": "Public",
+        "sha256": "9d14bb83ad4e57101e6b1f8c7b5e99df1b20c832e206b4f7bfe450715bbec9e4"
+      },
+      "Abp.Web.Localization.AbpWebXmlSource.AbpWeb-zh-Hans.xml": {
+        "length": 1224,
+        "attributes": "Public",
+        "sha256": "49ca13f3cc45cb85e4cb7c81e04060be93e6b9c5cc9ab99033feee9552b31877"
+      },
+      "Abp.Web.Localization.AbpWebXmlSource.AbpWeb.xml": {
+        "length": 1286,
+        "attributes": "Public",
+        "sha256": "23cb7748ed36a87c3f035d450c9a3e5e6a92601d998213e9e495ad76792c8bdb"
+      }
+    }
+  },
+  "Du.Abp.AspNetCore": {
+    "version": "10.5.4",
+    "source": "https://api.nuget.org/v3/index.json",
+    "downloadUrl": "https://www.nuget.org/api/v2/package/Du.Abp.AspNetCore/10.5.4",
+    "archiveSha256": "730d5c527af77726501bbe80fd0dbfa5c896253695b6e3c26103c485e6bd540e",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/dusdong/aspnetboilerplate.git",
+      "branch": "refs/heads/dev",
+      "commit": "4ee958b9747dbff17030aa470a15750d5b513d2c"
+    },
+    "asset": "lib/net10.0/Abp.AspNetCore.dll",
+    "assetSha256": "caa2cdbb2d77492fd395251481ad45ad0775b6dc5a8aa56c82c42c1f6d2bcbfb",
+    "targetFrameworkAttribute": ".NETCoreApp,Version=v10.0",
+    "apiFile": "api-net10/Abp.AspNetCore.json",
+    "apiSha256": "7b7664cd8c15f10cd8340107835ecc1d6a35a1d72cfe15bf763f6c23832e3b36",
+    "assembly": {
+      "name": "Abp.AspNetCore",
+      "version": "10.5.1.0",
+      "culture": "neutral",
+      "publicKeyToken": null
+    },
+    "visibleTypeCount": 101,
+    "apiEntryCount": 718,
+    "manifestResources": {}
+  },
+  "Du.Abp.EntityFramework.Common": {
+    "version": "10.5.1",
+    "source": "https://api.nuget.org/v3/index.json",
+    "downloadUrl": "https://www.nuget.org/api/v2/package/Du.Abp.EntityFramework.Common/10.5.1",
+    "archiveSha256": "14c3269f6151cc795290beb8d94b0e781d47c9621f5850049ca5f78b6db748c6",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/dusdong/aspnetboilerplate.git",
+      "branch": "refs/heads/codex/r4-first-release-candidate",
+      "commit": "bed57726b56f6f9de5c2d82e8dbe55e0130bddd0"
+    },
+    "asset": "lib/net10.0/Abp.EntityFramework.Common.dll",
+    "assetSha256": "05d102580d604dc3adc5b8f6ca5d89465d9cb38e8a3639838cbc82f5196a79e8",
+    "targetFrameworkAttribute": ".NETCoreApp,Version=v10.0",
+    "apiFile": "api-net10/Abp.EntityFramework.Common.json",
+    "apiSha256": "154dae71ab4436b9733833959caf78bef182b298825cbda502bdd4d32edcddb3",
+    "assembly": {
+      "name": "Abp.EntityFramework.Common",
+      "version": "10.5.1.0",
+      "culture": "neutral",
+      "publicKeyToken": null
+    },
+    "visibleTypeCount": 10,
+    "apiEntryCount": 35,
+    "manifestResources": {}
+  },
+  "Du.Abp.EntityFrameworkCore": {
+    "version": "10.5.1",
+    "source": "https://api.nuget.org/v3/index.json",
+    "downloadUrl": "https://www.nuget.org/api/v2/package/Du.Abp.EntityFrameworkCore/10.5.1",
+    "archiveSha256": "4c5d0d45bd2b32d364463942e077013f6cdc54c078d075edfda947fb5ea493d8",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/dusdong/aspnetboilerplate.git",
+      "branch": "refs/heads/codex/r4-first-release-candidate",
+      "commit": "bed57726b56f6f9de5c2d82e8dbe55e0130bddd0"
+    },
+    "asset": "lib/net10.0/Abp.EntityFrameworkCore.dll",
+    "assetSha256": "30ac025205e10c2127be5cb9c48f9de0d7a7dc136a8854ff3019e3b2bc987e8e",
+    "targetFrameworkAttribute": ".NETCoreApp,Version=v10.0",
+    "apiFile": "api-net10/Abp.EntityFrameworkCore.json",
+    "apiSha256": "1c00456f51fafe864cf2d0d40ede7d729224ba99dfce30e259c3e9b924f57063",
+    "assembly": {
+      "name": "Abp.EntityFrameworkCore",
+      "version": "10.5.1.0",
+      "culture": "neutral",
+      "publicKeyToken": null
+    },
+    "visibleTypeCount": 40,
+    "apiEntryCount": 347,
+    "manifestResources": {}
+  }
+}

@@ -6,6 +6,9 @@
 
 | 任务 | 入口 |
 | --- | --- |
+| 决定新装使用哪个运行时、旧宿主如何迁移，以及哪些变更要复跑 .NET 9 | [R5 运行时支持政策](maintenance/r5-runtime-support-policy.md) |
+| 查下一框架主版本的单目标范围和进度（1.1–1.2 已完成，下一步 2.1） | [签后基线与引用图](../openspec/changes/target-next-major-core-net10-only/inventory.md) · [单目标提案](../openspec/changes/target-next-major-core-net10-only/proposal.md) · [实施任务](../openspec/changes/target-next-major-core-net10-only/tasks.md) |
+| 用 `v10.5.4` 公开包将固定模板切到 `net10.0`，完成新库安装或存量升级 | [当前安装指南](maintenance/r5-public-install.md#webhook-出站保护安装) · [已验收的固定指南](https://github.com/dusdong/du.aspnetboilerplate/blob/cfb78d3f6dda8b209ad1f86193cfabb06c227a0f/docs/maintenance/r5-public-install.md#webhook-出站保护安装) · [签后包与符号校验](https://github.com/dusdong/du.aspnetboilerplate/blob/cfb78d3f6dda8b209ad1f86193cfabb06c227a0f/docs/maintenance/r5-webhook-public-evidence/README.md) |
 | 回顾 R0–R5，判断哪些结论可用于实际部署 | [阶段回顾与四条实现路径](maintenance/r0-r5-retrospective-2026-12-07.md) · [问题优先级与验收条件](maintenance/r0-r5-review-findings-2026-12-07.md) |
 | 用自己的 Web.Host 或 Migrator 预检公开维护包和发布 DLL | [还原图预检](maintenance/r5-site-runtime-migration.md#预检一个入口的还原图) · [发布目录与留存清单核对](maintenance/r5-site-runtime-migration.md#预检同一入口的发布资产) |
 | 在构建机回收前移交预检材料，供接手方断网复核 | [构建侧采集与交接](maintenance/r5-site-runtime-migration.md#构建侧采集与交接) · [单入口留存复核](maintenance/r5-site-runtime-migration.md#接收侧留存复核) · [两代 Web.Host 和 Migrator 四入口复核](maintenance/r5-site-runtime-migration.md#两代四入口接收复核) |
@@ -22,7 +25,6 @@
 | 安装 R5 映射补丁，在新 SQL Server 测试库运行 `net10.0` 模板 | [R5 新库安装指南](maintenance/r5-public-install.md) · [发行说明](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.5.2) · [校验清单](https://github.com/dusdong/du.aspnetboilerplate/releases/download/v10.5.2/R5-PACKAGE-CHECKSUMS.json) |
 | 安装 R5 应用视图保护单包，在新 SQL Server 测试库运行 `net10.0` 模板 | [新库安装指南](maintenance/r5-public-install.md#应用视图保护单包安装) · [发行说明](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.5.3) · [校验清单](https://github.com/dusdong/du.aspnetboilerplate/releases/download/v10.5.3/R5-APP-VIEW-PACKAGE-CHECKSUMS.json) |
 | 核验 Webhook 稳定候选、安装升级、恢复演练或交接待发包 | [R5 Webhook 10.5.4 本地待发指南](maintenance/r5-webhook-stable-handoff.md) |
-| 安装 Webhook 出站保护 `10.5.4`，核对签后包、存量升级和回退 | [固定公开安装指南](https://github.com/dusdong/du.aspnetboilerplate/blob/cfb78d3f6dda8b209ad1f86193cfabb06c227a0f/docs/maintenance/r5-public-install.md#webhook-出站保护安装) · [签后包与符号校验](https://github.com/dusdong/du.aspnetboilerplate/blob/cfb78d3f6dda8b209ad1f86193cfabb06c227a0f/docs/maintenance/r5-webhook-public-evidence/README.md) |
 | 查阅 Webhook `v10.5.4` 发行、受保护回退和订阅验收 | [公开发行](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.5.4) · [发行及隔离运行实测](maintenance/r5-public-release.md#webhook-1054-公开发行与运行验收) · [订阅运行验收](maintenance/r5-public-install.md#订阅运行验收) · [发行归档](../openspec/changes/archive/2026-12-03-publish-r5-webhook-outbound-release/tasks.md) |
 | 复验已交付的两个 Webhook `10.5.4` 维护样例 | [Samples 交付与复跑](validation/samples.md#r5-webhook-1054-样例采用) · [样例归档](../openspec/changes/archive/2026-12-03-adopt-r5-webhook-packages-in-samples/tasks.md) |
 | 将 SimpleTaskSystem 原版任务迁到公开 R5，从升级前备份恢复 | [交付与验收](validation/samples.md#simpletasksystem-r5-公开包采用) · [初次采用的固定复跑步骤](https://github.com/dusdong/aspnetboilerplate-samples/blob/2e7a9f6cf84373cf25002a84e83f9528448f08c7/SimpleTaskSystem/README.md#r5-公开包入口) |
@@ -37,7 +39,7 @@
 | 复核 `Du.Abp.AspNetCore 10.5.2` 的冻结原件和带宿主保护的两条历史回退 | [正式候选消费验收](maintenance/r5-app-view-protection.md#正式候选的本地消费验收) · [离线核验与现场重跑](maintenance/r5-app-view-protection.md#正式候选的验收机回执) |
 | 复核 R5 应用视图保护的历史预发行候选与源码交付 | [源码交付与 CI](maintenance/r5-app-view-protection.md#源码交付与-ci) · [历史候选原件与复跑](maintenance/r5-app-view-protection.md#验收机原件与复跑) |
 | 安装 R4 稳定维护包，在新 SQL Server 测试库运行 `net10.0` 模板 | [发行说明与包链接](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.5.1) · [已实跑安装指南](maintenance/r4-public-install.md) · [公开包与符号校验清单](https://github.com/dusdong/du.aspnetboilerplate/releases/download/v10.5.1/R4-PACKAGE-CHECKSUMS.json) |
-| 查看各阶段目标、当前进度与发行条件 | [维护型 fork 路线](maintenance/fork-roadmap.md) |
+| 查看各阶段目标与发行条件 | [维护型 fork 路线](maintenance/fork-roadmap.md) |
 | 用公开 R4 与 R5 对照已有用户更新、按键集合与 SQLite 投影 | [逐项实测和公开复跑](maintenance/r5-public-mapping-behavior.md) · [对照计划](maintenance/r5-public-mapping-consumer-plan.md) |
 | 对照两代公开包的固定模板用户角色更新提交 | [实测结果与复跑](maintenance/r5-template-user-role-update.md) · [验收计划](maintenance/r5-template-user-role-update-plan.md) · [OpenSpec 归档任务](../openspec/changes/archive/2026-11-27-validate-r5-template-user-role-update/tasks.md) |
 | 对照两代公开包的固定 Angular 用户角色编辑 | [实测结果与复跑](maintenance/r5-angular-user-role-edit.md) · [验收计划](maintenance/r5-angular-user-role-edit-plan.md) · [稳定规范](../openspec/specs/template-maintenance-package-consumption/spec.md#requirement-两代公开包可通过固定-angular-模板对照用户角色编辑) · [OpenSpec 归档任务](../openspec/changes/archive/2026-11-27-validate-r5-angular-user-role-edit/tasks.md) |
@@ -103,6 +105,7 @@
 | R0 的固定来源、五包映射、依赖闭包、环境和实测结果 | [R0 维护基线](maintenance/release-baseline.json) |
 | 某次验收实际执行的项目、环境和结果 | [R1 首项补丁验收记录](maintenance/r1-efcore-query-filter.md) · [R1 运行时迁移验收](maintenance/r1-dotnet10-runtime-migration.md) · [R2 候选包消费验收](maintenance/r2-core-package-consumption.md) · [R3 首包验收](maintenance/r3-web-host-baseline.md) · [R3 第二包验收](maintenance/r3-signalr-log4net-candidates.md) · [R3 Module Zero 验收](maintenance/r3-module-zero-candidates.md) · [R3 AutoMapper 验收](maintenance/r3-automapper-downstream.md#消费验收记录) · [R3 原版模板运行返修验收](maintenance/r3-template-runtime-baseline.md#2026-11-25-返修复验) · [R3 模板换包正式验收](maintenance/r3-template-net9-packages.md#正式运行结果) · [R3 模板升级正式验收](maintenance/r3-template-net10-upgrade.md#2026-11-25-正式运行验收) |
 | 当时的组织和实施建议 | [文档组织与治理建议稿](maintenance/du-abp-documentation-governance.md) · [主仓改进建议与实施路线](maintenance/du-abp-maintenance-plan.md)，两稿均基于 R0 快照 `92a31c2` |
+| 当前生产宿主下限、旧入口复验条件与包兼容承诺 | [R5 运行时支持政策](maintenance/r5-runtime-support-policy.md) |
 | 某一版本实际交付的源码、包与支持范围 | 对应版本的发行清单和验收证据，由该次发行记录 |
 | R4 首发与 R5 局部补丁的公开交付条件和复验范围 | [公开发行稳定规范](../openspec/specs/public-package-release/spec.md) · [R4 首发归档](../openspec/changes/archive/2026-11-26-publish-r4-first-public-release/) · [R4 发行说明](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.5.1) · [R5 发行归档](../openspec/changes/archive/2026-11-27-publish-r5-mapping-patch/) |
 | 应用视图保护单包的公开实物、签后消费结果与历史冻结原件 | [公开发行验收](maintenance/r5-public-release.md#应用视图保护单包公开发行结果) · [单包冻结核验](maintenance/r5-public-release.md#应用视图保护单包的本地冻结核验) · [发行归档](../openspec/changes/archive/2026-12-02-publish-r5-aspnetcore-app-view-release/tasks.md) |

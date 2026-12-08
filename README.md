@@ -2,7 +2,13 @@
 
 本仓是经典 ASP.NET Boilerplate 的独立维护与发行协调仓。六个 Git 子模块分别承载框架、Angular 适配器、免费启动模板、示例、AutoMapper 和 AutoMapper.Collection。主仓固定源码组合，维护 OpenSpec、兼容指南和跨仓验收证据。各组件的开发与测试入口由子仓维护。
 
+## 当前阶段
+
+项目处于 **R5 持续维护**。新生产部署和常规维护以 **.NET 10 LTS** 为最低运行时。当前维护的应用已无 .NET 9 部署。现行 `10.5.x` 延续已发布包的目标框架承诺，下一框架主版本已规划将五个核心包收敛为 `net10.0` 单目标。[运行时支持政策](docs/maintenance/r5-runtime-support-policy.md) · [下一轮 R5 工作计划](docs/maintenance/du-abp-maintenance-plan.md#下一轮-r5-工作计划)
+
 ## 公开发行
+
+从固定模板新装时，按指南将 Web.Host、Migrator 及其引用的应用项目从 `net9.0` 切到 `net10.0`。运行 SimpleTaskSystem 样例时，使用 R5 双入口构建命令，它通过 `R5Sample=true` 选择 .NET 10。[固定模板安装](docs/maintenance/r5-public-install.md#webhook-出站保护安装) · [Samples 双入口构建](docs/validation/samples.md#simpletasksystem-r5-双入口构建)
 
 **独立引擎 `v10.5.5`** 发布 `Du.AutoMapper 14.0.2`，修复直接引用时的 #4604 可空成员运行时映射。公开源已验证 `14.0.1 → 14.0.2 → 14.0.1`，Collection 和两版经典 ABP 适配器仍使用各自精确依赖的 `14.0.1`。[NuGet 包](https://www.nuget.org/packages/Du.AutoMapper/14.0.2) · [发行说明](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.5.5) · [校验附件](https://github.com/dusdong/du.aspnetboilerplate/releases/download/v10.5.5/r5-mapper-4604-release-checksums.json)
 
@@ -33,7 +39,7 @@ git submodule update --init --recursive
 
 子模块地址见 [`.gitmodules`](.gitmodules)。各组件的职责及如何核对指定主仓提交的 gitlink，见[项目文档](docs/README.md)。
 
-## 当前阶段
+## 历次维护交付
 
 12 月 6 日的四批维护成果已一次推送至 `main`。适配器离线回执的四个新增 Python 用例在本地及托管 CI 均通过，回归变更已在本地归档。macOS 对两个代表包的同字节验签均退出 1，两版经典 ABP 映射适配器仍待采用方逐版指定目标宿主。[实测结果与到件条件](docs/maintenance/r5-adapter-follow-up.md)
 

@@ -1,0 +1,272 @@
+{
+  "status": "规划，尚未制包或还原",
+  "baseFrameworkCommit": "4ee958b9747dbff17030aa470a15750d5b513d2c",
+  "baseSamplesCommit": "19de4d9f0c2caaeb69af31a52fe3633d37750c15",
+  "plannedVersion": "11.0.0-preview.1",
+  "sources": {
+    "next-major-local": "新的本地文件源。对 11 个候选 ID 做精确源映射。",
+    "nuget.org": "https://api.nuget.org/v3/index.json"
+  },
+  "candidatePackages": {
+    "Du.Abp": {
+      "sourceProject": "src/Abp/Abp.csproj",
+      "currentVersion": "10.5.4",
+      "version": "11.0.0-preview.1",
+      "target": "net10.0",
+      "source": "next-major-local",
+      "dependencies": {}
+    },
+    "Du.Abp.Web.Common": {
+      "sourceProject": "src/Abp.Web.Common/Abp.Web.Common.csproj",
+      "currentVersion": "10.5.1",
+      "version": "11.0.0-preview.1",
+      "target": "net10.0",
+      "source": "next-major-local",
+      "dependencies": {
+        "Du.Abp": "[11.0.0-preview.1]"
+      }
+    },
+    "Du.Abp.AspNetCore": {
+      "sourceProject": "src/Abp.AspNetCore/Abp.AspNetCore.csproj",
+      "currentVersion": "10.5.4",
+      "version": "11.0.0-preview.1",
+      "target": "net10.0",
+      "source": "next-major-local",
+      "dependencies": {
+        "Du.Abp.Web.Common": "[11.0.0-preview.1]",
+        "Du.Abp": "[11.0.0-preview.1]"
+      }
+    },
+    "Du.Abp.EntityFramework.Common": {
+      "sourceProject": "src/Abp.EntityFramework.Common/Abp.EntityFramework.Common.csproj",
+      "currentVersion": "10.5.1",
+      "version": "11.0.0-preview.1",
+      "target": "net10.0",
+      "source": "next-major-local",
+      "dependencies": {
+        "Du.Abp": "[11.0.0-preview.1]"
+      }
+    },
+    "Du.Abp.EntityFrameworkCore": {
+      "sourceProject": "src/Abp.EntityFrameworkCore/Abp.EntityFrameworkCore.csproj",
+      "currentVersion": "10.5.1",
+      "version": "11.0.0-preview.1",
+      "target": "net10.0",
+      "source": "next-major-local",
+      "dependencies": {
+        "Du.Abp.EntityFramework.Common": "[11.0.0-preview.1]"
+      }
+    },
+    "Du.Abp.AutoMapper": {
+      "sourceProject": "src/Abp.AutoMapper/Abp.AutoMapper.csproj",
+      "currentVersion": "10.5.4",
+      "version": "11.0.0-preview.1",
+      "target": "net10.0",
+      "source": "next-major-local",
+      "dependencies": {
+        "Du.Abp": "[11.0.0-preview.1]",
+        "Du.AutoMapper": "[14.0.1]",
+        "Du.AutoMapper.Collection": "[11.0.1]"
+      }
+    },
+    "Du.Abp.Castle.Log4Net": {
+      "sourceProject": "src/Abp.Castle.Log4Net/Abp.Castle.Log4Net.csproj",
+      "currentVersion": "10.5.4",
+      "version": "11.0.0-preview.1",
+      "target": "net10.0",
+      "source": "next-major-local",
+      "dependencies": {
+        "Du.Abp": "[11.0.0-preview.1]"
+      }
+    },
+    "Du.Abp.AspNetCore.SignalR": {
+      "sourceProject": "src/Abp.AspNetCore.SignalR/Abp.AspNetCore.SignalR.csproj",
+      "currentVersion": "10.5.4",
+      "version": "11.0.0-preview.1",
+      "target": "net10.0",
+      "source": "next-major-local",
+      "dependencies": {
+        "Du.Abp": "[11.0.0-preview.1]"
+      }
+    },
+    "Du.Abp.Zero.Common": {
+      "sourceProject": "src/Abp.Zero.Common/Abp.Zero.Common.csproj",
+      "currentVersion": "10.5.4",
+      "version": "11.0.0-preview.1",
+      "target": "net10.0",
+      "source": "next-major-local",
+      "dependencies": {
+        "Du.Abp": "[11.0.0-preview.1]"
+      }
+    },
+    "Du.Abp.ZeroCore": {
+      "sourceProject": "src/Abp.ZeroCore/Abp.ZeroCore.csproj",
+      "currentVersion": "10.5.4",
+      "version": "11.0.0-preview.1",
+      "target": "net10.0",
+      "source": "next-major-local",
+      "dependencies": {
+        "Du.Abp.Zero.Common": "[11.0.0-preview.1]"
+      }
+    },
+    "Du.Abp.ZeroCore.EntityFrameworkCore": {
+      "sourceProject": "src/Abp.ZeroCore.EntityFrameworkCore/Abp.ZeroCore.EntityFrameworkCore.csproj",
+      "currentVersion": "10.5.4",
+      "version": "11.0.0-preview.1",
+      "target": "net10.0",
+      "source": "next-major-local",
+      "dependencies": {
+        "Du.Abp.ZeroCore": "[11.0.0-preview.1]",
+        "Du.Abp.EntityFrameworkCore": "[11.0.0-preview.1]"
+      }
+    }
+  },
+  "independentReuse": {
+    "Du.AutoMapper": {
+      "version": "14.0.1",
+      "archiveSha256": "e93025f85ccbf1c68738fd2a14a741ec62b482ea8f9a825b019b7b13d1345bd4",
+      "assetFramework": "net8.0",
+      "source": "https://api.nuget.org/v3/index.json",
+      "dependencies": {},
+      "repository": {
+        "type": "git",
+        "url": "https://github.com/dusdong/AutoMapper.git",
+        "commit": "54f6277af80783e5d07e896f75df0dcc0c4b4502"
+      }
+    },
+    "Du.AutoMapper.Collection": {
+      "version": "11.0.1",
+      "archiveSha256": "1a18668579da5051d6df46d7c7b00afd3186ab50a41df3bd5a91a64db2532004",
+      "assetFramework": "net8.0",
+      "source": "https://api.nuget.org/v3/index.json",
+      "dependencies": {
+        "Du.AutoMapper": "[14.0.1]"
+      },
+      "repository": {
+        "type": "git",
+        "url": "https://github.com/dusdong/AutoMapper.Collection.git",
+        "branch": "refs/heads/maintenance/v11",
+        "commit": "306b49d7a59b7335a61d8116e1ab2f623a04740e"
+      }
+    }
+  },
+  "samples": {
+    "Web.Host": {
+      "rootProject": "SimpleTaskSystem.Web.Host",
+      "target": "net10.0",
+      "projectPinChanges": {
+        "SimpleTaskSystem.Core": {
+          "Du.Abp.AutoMapper": "[11.0.0-preview.1]",
+          "Du.Abp.ZeroCore.EntityFrameworkCore": "[11.0.0-preview.1]"
+        },
+        "SimpleTaskSystem.Web.Core": {
+          "Du.Abp.AspNetCore": "[11.0.0-preview.1]",
+          "Du.Abp.AspNetCore.SignalR": "[11.0.0-preview.1]",
+          "Du.Abp.ZeroCore": "[11.0.0-preview.1]"
+        },
+        "SimpleTaskSystem.Web.Host": {
+          "Du.Abp.Castle.Log4Net": "[11.0.0-preview.1]"
+        }
+      },
+      "candidatePackages": [
+        "Du.Abp",
+        "Du.Abp.AspNetCore",
+        "Du.Abp.AspNetCore.SignalR",
+        "Du.Abp.AutoMapper",
+        "Du.Abp.Castle.Log4Net",
+        "Du.Abp.EntityFramework.Common",
+        "Du.Abp.EntityFrameworkCore",
+        "Du.Abp.Web.Common",
+        "Du.Abp.Zero.Common",
+        "Du.Abp.ZeroCore",
+        "Du.Abp.ZeroCore.EntityFrameworkCore"
+      ],
+      "independentReuse": [
+        "Du.AutoMapper",
+        "Du.AutoMapper.Collection"
+      ],
+      "plannedCorePaths": {
+        "Du.Abp": [
+          "SimpleTaskSystem.Web.Host",
+          "Du.Abp.Castle.Log4Net",
+          "Du.Abp"
+        ],
+        "Du.Abp.AspNetCore": [
+          "SimpleTaskSystem.Web.Host",
+          "SimpleTaskSystem.Web.Core",
+          "Du.Abp.AspNetCore"
+        ],
+        "Du.Abp.EntityFramework.Common": [
+          "SimpleTaskSystem.Web.Host",
+          "SimpleTaskSystem.Web.Core",
+          "SimpleTaskSystem.Application",
+          "SimpleTaskSystem.Core",
+          "Du.Abp.ZeroCore.EntityFrameworkCore",
+          "Du.Abp.EntityFrameworkCore",
+          "Du.Abp.EntityFramework.Common"
+        ],
+        "Du.Abp.EntityFrameworkCore": [
+          "SimpleTaskSystem.Web.Host",
+          "SimpleTaskSystem.Web.Core",
+          "SimpleTaskSystem.Application",
+          "SimpleTaskSystem.Core",
+          "Du.Abp.ZeroCore.EntityFrameworkCore",
+          "Du.Abp.EntityFrameworkCore"
+        ],
+        "Du.Abp.Web.Common": [
+          "SimpleTaskSystem.Web.Host",
+          "SimpleTaskSystem.Web.Core",
+          "Du.Abp.AspNetCore",
+          "Du.Abp.Web.Common"
+        ]
+      }
+    },
+    "Migrator": {
+      "rootProject": "SimpleTaskSystem.Migrator",
+      "target": "net10.0",
+      "projectPinChanges": {
+        "SimpleTaskSystem.Core": {
+          "Du.Abp.AutoMapper": "[11.0.0-preview.1]",
+          "Du.Abp.ZeroCore.EntityFrameworkCore": "[11.0.0-preview.1]"
+        },
+        "SimpleTaskSystem.Migrator": {
+          "Du.Abp.Castle.Log4Net": "[11.0.0-preview.1]"
+        }
+      },
+      "candidatePackages": [
+        "Du.Abp",
+        "Du.Abp.AutoMapper",
+        "Du.Abp.Castle.Log4Net",
+        "Du.Abp.EntityFramework.Common",
+        "Du.Abp.EntityFrameworkCore",
+        "Du.Abp.Zero.Common",
+        "Du.Abp.ZeroCore",
+        "Du.Abp.ZeroCore.EntityFrameworkCore"
+      ],
+      "independentReuse": [
+        "Du.AutoMapper",
+        "Du.AutoMapper.Collection"
+      ],
+      "plannedCorePaths": {
+        "Du.Abp": [
+          "SimpleTaskSystem.Migrator",
+          "Du.Abp.Castle.Log4Net",
+          "Du.Abp"
+        ],
+        "Du.Abp.EntityFramework.Common": [
+          "SimpleTaskSystem.Migrator",
+          "SimpleTaskSystem.Core",
+          "Du.Abp.ZeroCore.EntityFrameworkCore",
+          "Du.Abp.EntityFrameworkCore",
+          "Du.Abp.EntityFramework.Common"
+        ],
+        "Du.Abp.EntityFrameworkCore": [
+          "SimpleTaskSystem.Migrator",
+          "SimpleTaskSystem.Core",
+          "Du.Abp.ZeroCore.EntityFrameworkCore",
+          "Du.Abp.EntityFrameworkCore"
+        ]
+      }
+    }
+  }
+}

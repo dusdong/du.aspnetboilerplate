@@ -1,0 +1,61 @@
+{
+  "samplesCommit": "19de4d9f0c2caaeb69af31a52fe3633d37750c15",
+  "entries": {
+    "Migrator": {
+      "assetsSha256": "b7ad0426d82b0568311332dc3737809417b02601912b70b68ad88df1d4a3fcde",
+      "depsSha256": "627b07837e41d6624df603046d8e2bde5751e1f9636b0778f84c269d0c52902c",
+      "manifestSha256": "b2a210375d0c039ef1c5d5698fa05ecc28b4a6ac8b7a0d4b21f3bf3e9e4eb30a",
+      "entrySha256": "1245bc57b38095af6d3ab8b92d6f9e01b16048502643a19e8d4ba2a3b8901411",
+      "projectFileSha256": "3d409d6b9d1e0e11219a33981c4445b5b444ea7827844abbfad16eff236864d8",
+      "buildRecordSha256": "8bb194100b99136a45a535e32a436cef314672f21add371a4458dc044a25bfa1",
+      "fullPublishSha256": "700f8ca2931043118cdd0559721af44e328cae829e765187a714c45d2d407af6",
+      "packages": {
+        "Microsoft.Data.SqlClient/6.1.7": "fb285ea5d1f882c38b071dbf0d5c397116b41dac1cf9fd34d162240102c079fb"
+      }
+    },
+    "Web.Host": {
+      "assetsSha256": "1571674a34fb84b47f795eddb8b68b08360d602b9d60dff0df14504a101aa865",
+      "depsSha256": "8a6cf100ff52132330ac9b86cffdb67ff1660c4bf28f38c290b9502e9131da64",
+      "manifestSha256": "4feff85701e89a997fabe31f22c3d85ed5c63776de1dfef0658e6f6010b7301f",
+      "entrySha256": "a7c2637fb02e5ae2f7869eced068cc3186dbca9f3175116fc08c3f9905a7fe27",
+      "projectFileSha256": "0bab08bde231cede9864c0512f4c111f43432b570f9996f8b88c364097335a5c",
+      "buildRecordSha256": "40eba23520a21514e88a253eee043d6eb6b4c6b5b432f2075dc68165e4fac66d",
+      "fullPublishSha256": "a454515a2628bcf403dc35276185c977d9d205d2f35c10d16b4f6f5bd0ea854d",
+      "packages": {
+        "Microsoft.Data.SqlClient/6.1.7": "fb285ea5d1f882c38b071dbf0d5c397116b41dac1cf9fd34d162240102c079fb",
+        "Microsoft.AspNetCore.Authentication.JwtBearer/10.0.15": "2f6924b5dbef4d00cda6e4c7d2d4b8660a4c9ee4b76339fdab81ecc1c023bb79"
+      }
+    }
+  },
+  "migrationIds": [
+    "20170424115119_Initial_Migrations",
+    "20170608053244_Upgraded_To_Abp_2_1_0",
+    "20170621153937_Added_Description_And_IsActive_To_Role",
+    "20170703134115_Remove_IsActive_From_Role",
+    "20170804083601_Upgraded_To_Abp_v2.2.2",
+    "20180201051646_Upgraded_To_Abp_v3.4.0",
+    "20180320131229_Upgraded_To_Abp_v3_5_0",
+    "20180509121141_Upgraded_To_Abp_v3_6_1",
+    "20180726102703_Upgrade_ABP_3.8.0",
+    "20180731132139_Upgrade_ABP_3.8.1",
+    "20180927062608_Upgrade_ABP_3.8.3",
+    "20181013103914_Upgraded_To_Abp_v3_9_0",
+    "20190208051931_Upgrade_ABP_4_2_0",
+    "20190703062215_Upgraded_To_Abp_4_7_0",
+    "20190719143908_Upgraded_To_Abp_4_8_0",
+    "20191216011543_Upgraded_To_Abp_5_1_0",
+    "20200220110527_Upgraded_To_Abp_5_2_0",
+    "20200320114152_Upgraded_To_Abp_5_4_0",
+    "20200604091046_Upgraded_To_Abp_5_9",
+    "20200928141743_Upgraded_To_ABP_5_13_0",
+    "20201112121732_Upgraded_To_ABP_6_0",
+    "20201217144556_Upgrade_To_ABP_6_1_1",
+    "20210324090321_Upgrade_To_ABP_6_3",
+    "20210628103231_Upgrade_To_ABP_6_4_rc1",
+    "20220622074714_Upgrade_To_ABP_7.3",
+    "20221213132802_Upgraded_To_Abp_8_0",
+    "20240125104915_Upgraded_To_Abp_9_1",
+    "20240214111727_Added_Task_Entity",
+    "20261203100303_R5SqlServerModelAlignment"
+  ]
+}
