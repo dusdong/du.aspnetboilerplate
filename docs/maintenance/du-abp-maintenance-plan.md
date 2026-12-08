@@ -342,6 +342,18 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 
 本节是下一轮 R5 工作的调度入口。下方历史批次提供已执行内容及原回执，活动变更中的任务表记录各自的实施验收。
 
+##### 同一迁移入口的还原包差异
+
+**2026-12-08 已归档，8/8 项通过。** 采用方可用同一 Web.Host 或 Migrator 的两份最终还原图，查明迁至 .NET 10 时哪些直接或传递包新增、移除、换版或版本相同，并追溯各自的引入路径。普通克隆断网验收两组各自退出 `0`，逐项核对 207 行及 357 条引入路径。归档前修正了解析版本校验及报告写出失败的退出语义，断网复核同组读数一致。一项要求和六个场景已同步到稳定规范。[稳定规范](../../openspec/specs/maintenance-release-review/spec.md#requirement-采用方可按同一根项目离线比较两代实际解析的包) · [采用方命令](r5-site-runtime-migration.md#比较同一入口的两代还原图) · [断网对账回执](../../openspec/changes/archive/2026-12-08-compare-r5-consumer-restore-graphs/receipt.md) · [归档前返修](../../openspec/changes/archive/2026-12-08-compare-r5-consumer-restore-graphs/receipt.md#归档前返修)
+
+| 工作包 | 结果 | 验收交付 |
+| --- | --- | --- |
+| A · 比较命令 | 通过 | 校验同一根项目的两侧独立摘要、目标和包图，输出逐包分类、版本及引入路径。 |
+| B · 独立期望表 | 通过 | 四份原图均与归档独立摘要吻合，固定 Host 两侧的包 ID 并集为 122 项，Migrator 为 85 项。 |
+| C · 断网集成 | 通过 | 逐行对账通过。整份错角色、代际颠倒、单字节变动及带正确摘要的无效图均按侧报告原因。补回后两组报告与首次逐字节一致。 |
+
+采用方只取得一个角色的两代图即可核对该角色。若要判定数据库和业务迁移是否可行，按下方现场准备条件另行取件。维护窗口、适配器、Angular 及跨实例恢复沿各自的启动条件接续。[八项实施任务](../../openspec/changes/archive/2026-12-08-compare-r5-consumer-restore-graphs/tasks.md) · [现场准备记录](r5-site-runtime-migration.md#实际采用方的准备记录)
+
 ##### 两代 Web.Host 与 Migrator 的发布交接
 
 **2026-12-08 已归档，8/8 项完成，四入口接收 4/4。** 从固定 Samples `19de4d9f` 实际发布 SimpleTaskSystem 两代 Web.Host 和 Migrator。四份清单共 54 项，其中 46 项维护 DLL 与签后原包的精确成员逐字节一致。接收方在固定 `aee291bc` 的普通克隆中断网核实四行。按预期入口核对交接的一项要求和三个场景已同步到稳定规范。[稳定规范](../../openspec/specs/maintenance-release-review/spec.md#requirement-两代发布的交接结果可按预期入口独立复核) · [四入口回执](../../openspec/changes/archive/2026-12-08-verify-r5-samples-preflight-handoff/receipt.md) · [归档任务](../../openspec/changes/archive/2026-12-08-verify-r5-samples-preflight-handoff/tasks.md)

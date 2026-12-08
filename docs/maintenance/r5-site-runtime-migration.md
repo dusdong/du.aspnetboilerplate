@@ -270,6 +270,33 @@ PY
 
 固定 SimpleTaskSystem 两代的四个入口在断网普通克隆中全部通过。每行目录来源均为 `not-provided`，留存报告的 46 个维护成员逐件匹配构建侧实读。整套错放、清单变更和采集缺件均已复验，恢复后四行再次通过。[四入口回执与逐件读数](../../openspec/changes/archive/2026-12-08-verify-r5-samples-preflight-handoff/receipt.md) · [编码与重复字段复验](../../openspec/changes/archive/2026-12-08-verify-r5-samples-preflight-handoff/receipt.md#接收示例修订后复验)
 
+#### 准备同一入口的两代还原图
+
+要确定迁移时哪些依赖值得复验，可先选 Web.Host 或 Migrator，按下表准备同一根项目的两侧输入。只有一侧到件时，可先用 `graph` 核对该侧。[单入口命令](#预检一个入口的还原图)
+
+| 输入 | .NET 9 源端 | .NET 10 目标端 |
+| --- | --- | --- |
+| 根项目与完整 target | 从部署清单确定根项目，登记 `net9.0` 或 `net9.0/<RID>` | 同一根项目，登记 `net10.0` 或相同 RID 的完整键 |
+| 构建材料 | 该入口最终 `project.assets.json` 及独立记录的 `assetsSha256` | 目标构建的同名材料及其独立摘要 |
+
+#### 比较同一入口的两代还原图
+
+在含比较工具的主仓普通克隆根目录运行。`project` 填接收方预先从部署清单登记的预期根项目名。工具用它核对两份图各自的 `project.restore.projectName`。`from_assets` 和 `to_assets` 分别指向两代最终资产文件，两个摘要变量取各自独立的构建记录。`from_target` 和 `to_target` 填完整 target 键。带 RID 时，两侧填同一个 RID，例如 `net9.0/osx-arm64` 与 `net10.0/osx-arm64`。`report` 填本次新报告的路径。运行另一角色时，换用该角色登记的预期根项目名和两侧材料，再另存一份报告。
+
+```sh
+python3 -I -B eng/compare_r5_consumer_restore_graphs.py \
+  --project "$project" \
+  --from-assets "$from_assets" --from-target "$from_target" --from-assets-sha256 "$from_sha256" \
+  --to-assets "$to_assets" --to-target "$to_target" --to-assets-sha256 "$to_sha256" \
+  > "$report"
+```
+
+命令退出 `0` 表示两侧包图通过且 UTF-8 JSON 报告已写出。`counts` 给出两侧包数及新增、移除、版本变化、版本相同的数量。`rows` 每个包 ID 一行，存在一侧保留原始 ID、版本及引入路径，缺席侧为 `null`。项目节点可出现在路径中。版本相同的包仍可有不同的引入路径，合法的版本拼写、预发布标签大小写和构建元数据也可能不同。
+
+包图或配对校验失败时退出 `1`。从 `from`、`to` 的 `assets.errors`、`errors`、`diagnostics` 及顶层 `errors` 定位失败，按侧检查签后表、包或引入约束诊断。任一侧含无效的 NuGet 解析版本时，也会报告对应包、原始版本及引入路径。失败报告省略 `rows` 和 `counts`。补回同轮原件和独立摘要后，用新的报告路径复跑。报告写入或刷新失败同样退出 `1`，原因见标准错误，重新指定可写的报告路径后再运行。参数用法有误时退出 `2`。
+
+固定 Samples 的两角色均通过。两组都有 `Microsoft.Data.SqlClient 5.1.6 → 6.1.7`，Host 另有 `Microsoft.AspNetCore.Authentication.JwtBearer 9.0.10 → 10.0.15`。采用方按自己的图安排数据库连接和认证等定向复验。发布 DLL 字节、进程实载及现场数据库和业务行为各有独立验收入口。[断网对账回执](../../openspec/changes/archive/2026-12-08-compare-r5-consumer-restore-graphs/receipt.md) · [四入口发布交接](#两代四入口接收复核) · [现场演练回执](#实际采用方的演练回执)
+
 ## 实际采用方的演练回执
 
 | 阶段 | 现场应能核对的结果 | 本次状态 |
