@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
-"""离线核对调用方所选目标中的 R5 维护包与发布资产。"""
+"""离线核对调用方所选目标中的 R5 维护包与发布资产，并采集留存材料。"""
 
 import argparse
+from contextlib import ExitStack
 from hashlib import file_digest, sha256
 import json
 from pathlib import Path, PurePosixPath
 import re
+from shutil import copyfile
 import sys
+from tempfile import TemporaryDirectory
 
 # -I 不将脚本目录加入导入路径。
 ENG = Path(__file__).resolve().parent
@@ -755,14 +758,18 @@ def transitive_compile_selection(graph, assets, package, proof):
     return result
 
 
+def file_sha256(path):
+    with path.open("rb") as stream:
+        return file_digest(stream, "sha256").hexdigest()
+
+
 def publish_digest(relative, root, manifest):
     if root is None:
         if manifest is None:
             return None
         require(relative in manifest, f"留存清单缺少发布路径 {relative!r}")
         return manifest[relative]
-    with published_file(root, relative).open("rb") as stream:
-        return file_digest(stream, "sha256").hexdigest()
+    return file_sha256(published_file(root, relative))
 
 
 def check_digest(row, root, manifest):
@@ -972,27 +979,91 @@ def inspect_publish(args, graph, assets, signed):
         source["status"] in ("verified", "not-provided") for source in sources.values())
 
 
+def copy_checked(source, destination, expected):
+    copyfile(source, destination)
+    actual = file_sha256(destination)
+    require(actual == expected, f"{source} 的副本 {destination.name} SHA-256 不符，预期 {expected}，实际 {actual}")
+
+
+def write_capture(args, output, publish_root, report):
+    source = report["publishSources"]["directory"]
+    deps_name = f"{args.assembly}.deps.json"
+    manifest_name = "publish-sha256.json"
+    entry = source["entry"]
+    manifest = {deps_name: source["deps"]["sha256"], entry["publishPath"]: entry["sha256"]}
+    manifest.update((member["publishPath"], member["sha256"])
+                    for package in source["packages"] for member in package["members"]
+                    if member["status"] == "verified")
+    record = {"project": args.project, "target": args.target, "assembly": args.assembly,
+              "assetsSha256": report["assets"]["sha256"], "depsSha256": source["deps"]["sha256"]}
+
+    with ExitStack() as rollback:
+        with TemporaryDirectory(prefix=".r5-capture-", dir=output.parent) as directory:
+            staging = Path(directory)
+            copy_checked(args.assets, staging / "project.assets.json", record["assetsSha256"])
+            copy_checked(published_file(publish_root, deps_name), staging / deps_name, record["depsSha256"])
+            manifest_path = staging / manifest_name
+            manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, sort_keys=True, indent=2) + "\n",
+                                     encoding="utf-8")
+            record["manifestSha256"] = file_sha256(manifest_path)
+
+            # 独占创建目标目录，确保并发采集也无法覆盖已有目录。
+            try:
+                output.mkdir()
+            except FileExistsError as error:
+                raise ValueError(f"交接目标已存在 {args.output}") from error
+            rollback.callback(output.rmdir)
+            for name in ("project.assets.json", deps_name, manifest_name):
+                destination = output / name
+                (staging / name).rename(destination)
+                rollback.callback(destination.unlink)
+        print(json.dumps(record, ensure_ascii=False, indent=2), flush=True)
+        rollback.pop_all()
+
+
+def capture(args):
+    try:
+        output = args.output.parent.resolve(strict=True) / args.output.name
+        require(not output.is_symlink() and not output.exists(), f"交接目标已存在 {args.output}")
+        publish_root = args.publish_dir.resolve(strict=True)
+        require(not any(parent.samefile(publish_root) for parent in output.parents),
+                f"交接目标须位于发布目录之外 {args.output}")
+        report, data, evidence = inspect_inputs(args)
+        inspect_publish(args, report, data, evidence)
+        if not report["complete"]:
+            print(json.dumps(report, ensure_ascii=False, indent=2), file=sys.stderr)
+            return 1
+        write_capture(args, output, publish_root, report)
+    except (OSError, ValueError, RuntimeError) as error:
+        print(f"采集至 {args.output} 失败，{error}", file=sys.stderr)
+        return 1
+    return 0
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="mode", required=True)
     graph = commands.add_parser("graph", help="核对一个根项目的显式最终还原目标")
     publish = commands.add_parser("publish", help="核对同入口的发布目录或独立锚定的留存清单")
-    for command in (graph, publish):
+    capture_command = commands.add_parser("capture", help="从核对通过的发布目录采集留存材料")
+    for command in (graph, publish, capture_command):
         command.add_argument("--assets", type=Path, required=True)
         command.add_argument("--project", required=True, help="project.restore.projectName")
         command.add_argument("--target", required=True, help="targets 的完整键，例如 net10.0/osx-arm64")
         command.add_argument("--assets-sha256", type=sha_argument, help="已有独立登记的 assets SHA-256")
         command.add_argument("--verified-downloads", type=Path, default=EVIDENCE / "verified-downloads.json")
         command.add_argument("--package-evidence", type=Path, default=EVIDENCE / "package-evidence.json")
-    publish.add_argument("--assembly", help="入口 AssemblyName，无扩展名，默认使用根项目名")
-    publish.add_argument("--publish-dir", type=Path)
+    for command in (publish, capture_command):
+        command.add_argument("--assembly", help="入口 AssemblyName，无扩展名，默认使用根项目名")
+        command.add_argument("--publish-dir", type=Path, required=command is capture_command, help="已完成的实际发布目录")
+    capture_command.add_argument("--output", type=Path, required=True, help="发布目录之外尚不存在的交接目录")
     publish.add_argument("--deps", type=Path, help="留存的 .deps.json")
     publish.add_argument("--deps-sha256", type=sha_argument)
     publish.add_argument("--publish-manifest", type=Path, help="留存的 publish-sha256.json")
     publish.add_argument("--manifest-sha256", type=sha_argument)
 
     args = parser.parse_args()
-    command = publish if args.mode == "publish" else graph
+    command = {"graph": graph, "publish": publish, "capture": capture_command}[args.mode]
     if not args.project.strip():
         command.error("--project 须为非空的根项目名称")
     if not TARGET.fullmatch(args.target):
@@ -1002,10 +1073,14 @@ def main():
                             (args.deps, args.deps_sha256, args.publish_manifest, args.manifest_sha256))
         if args.publish_dir is None and not args.retained:
             command.error("请选择 --publish-dir 或留存清单来源")
+    if args.mode != "graph":
         if args.assembly is None:
             args.assembly = args.project
         if not relative_path(args.assembly) or "/" in args.assembly:
             command.error("程序集名须为单一文件名")
+    if args.mode == "capture":
+        args.retained = False
+        return capture(args)
     report, data, evidence = inspect_inputs(args)
     if args.mode == "publish":
         inspect_publish(args, report, data, evidence)

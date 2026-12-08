@@ -6,6 +6,7 @@ from hashlib import sha256
 from io import StringIO
 import json
 from pathlib import Path
+from shutil import copyfile
 import sys
 from tempfile import TemporaryDirectory
 import unittest
@@ -91,9 +92,9 @@ class R5ConsumerPublishTests(unittest.TestCase):
                 "--publish-manifest", str(self.manifest), "--manifest-sha256", digest(self.manifest),
                 "--assets-sha256", digest(self.assets)]
 
-    def invoke(self, *args, target=TFM, expected=0):
-        argv = [str(ENG / "verify_r5_consumer_package_preflight.py"), "publish",
-                "--assets", str(self.assets), "--project", PROJECT, "--target", target, *args]
+    def cli(self, command, *args, target=TFM, expected=0, assets=None):
+        argv = [str(ENG / "verify_r5_consumer_package_preflight.py"), command,
+                "--assets", str(assets or self.assets), "--project", PROJECT, "--target", target, *args]
         with (patch.object(sys, "argv", argv), patch.object(preflight, "release_tables", return_value=self.rows),
               redirect_stdout(StringIO()) as stdout, redirect_stderr(StringIO()) as stderr):
             if expected == 2:
@@ -101,10 +102,16 @@ class R5ConsumerPublishTests(unittest.TestCase):
                     preflight.main()
                 self.assertEqual(error.exception.code, 2)
                 self.assertEqual(stdout.getvalue(), "")
-                return stderr.getvalue()
-            self.assertEqual(preflight.main(), expected, stdout.getvalue())
-        self.assertEqual(stderr.getvalue(), "")
-        report = json.loads(stdout.getvalue())
+            else:
+                self.assertEqual(preflight.main(), expected, (stdout.getvalue(), stderr.getvalue()))
+        return stdout.getvalue(), stderr.getvalue()
+
+    def invoke(self, *args, target=TFM, expected=0, assets=None):
+        stdout, stderr = self.cli("publish", *args, target=target, expected=expected, assets=assets)
+        if expected == 2:
+            return stderr
+        self.assertEqual(stderr, "")
+        report = json.loads(stdout)
         self.assertEqual((report["mode"], report["complete"], report["project"], report["target"]),
                          ("publish", expected == 0, PROJECT, target))
         return report
@@ -850,6 +857,233 @@ class R5ConsumerPublishTests(unittest.TestCase):
         directory = self.invoke(*self.directory_args(), expected=1)["publishSources"]["directory"]
         self.assertIn("自包含运行包", directory["pending"][0])
         self.assertEqual(directory["verifiedMemberCount"], 0)
+
+    def capture(self, *args, output=None, target=TFM, expected=0):
+        output = output or self.root / "handoff"
+        stdout, stderr = self.cli("capture", *self.directory_args(), "--output", str(output), *args,
+                                   target=target, expected=expected)
+        if expected:
+            self.assertEqual(stdout, "")
+            self.assertTrue(stderr)
+            self.assertFalse(list(self.root.glob(".r5-capture-*")))
+            return stderr
+        self.assertEqual(stderr, "")
+        return json.loads(stdout)
+
+    def assert_capture(self, output, record, assembly, runtime_paths, target=TFM):
+        raw_assets = output / "project.assets.json"
+        raw_deps = output / f"{assembly}.deps.json"
+        manifest_path = output / "publish-sha256.json"
+        self.assertEqual(set(output.iterdir()), {raw_assets, raw_deps, manifest_path})
+        self.assertEqual(raw_assets.read_bytes(), self.assets.read_bytes())
+        self.assertEqual(raw_deps.read_bytes(), self.deps_path.read_bytes())
+        self.assertEqual(record, {"project": PROJECT, "target": target, "assembly": assembly,
+                                  "assetsSha256": digest(raw_assets), "depsSha256": digest(raw_deps),
+                                  "manifestSha256": digest(manifest_path)})
+        manifest = json.loads(manifest_path.read_bytes())
+        paths = [raw_deps.name, f"{assembly}.dll", *runtime_paths]
+        self.assertEqual(manifest, {name: digest(self.directory / name) for name in paths})
+        self.assertEqual(list(manifest), sorted(paths))
+
+    def test_capture_preserves_raw_bytes_and_anchors_small_closure_for_retained_publish(self):
+        self.fixture()
+        self.assets.write_bytes(b"\xef\xbb\xbf" + self.assets.read_bytes() + b"\r\n")
+        self.deps_path.write_bytes(self.deps_path.read_bytes() + b"\t\r\n  ")
+        (self.directory / f"{PROJECT}.runtimeconfig.json").write_text("{}", encoding="utf-8")
+        (self.directory / "ThirdParty.dll").write_bytes(b"not a maintained package")
+        output = self.root / "handoff"
+        record = self.capture()
+        self.assert_capture(output, record, PROJECT, ["AutoMapper.dll", "AutoMapper.Collection.dll"])
+
+        report = self.invoke("--assets-sha256", record["assetsSha256"], "--deps", str(output / self.deps_path.name),
+                             "--deps-sha256", record["depsSha256"], "--publish-manifest",
+                             str(output / "publish-sha256.json"), "--manifest-sha256", record["manifestSha256"],
+                             assets=output / "project.assets.json")
+        self.assertTrue(ABSENT.items() <= report["publishSources"]["directory"].items())
+        retained = report["publishSources"]["manifest"]
+        self.assert_pass(retained)
+        for key, member in ((ENGINE, ENGINE_MEMBER), (COLLECTION, COLLECTION_MEMBER)):
+            row = self.member(retained, key)
+            name = Path(member).name
+            actual = digest(self.directory / name)
+            self.assertEqual((row["member"], row["publishPath"], row["sha256"], row["expectedSha256"]),
+                             (member, name, actual, actual))
+
+    def test_capture_custom_assembly_keeps_selected_rid_publish_path_and_omits_compile_only_member(self):
+        target, assembly = "net10.0/osx-arm64", "调度 Job.Worker"
+        assets, deps = self.fixture(target, assembly)
+        sdk_nodes = deps["targets"][deps["runtimeTarget"]["name"]]
+        selected = "runtimes/osx-arm64/lib/net8.0/AutoMapper.dll"
+        other = "runtimes/win-x64/lib/net8.0/AutoMapper.dll"
+        path = "modules/special Mapper.dll"
+        for node in (assets["targets"][target][ENGINE], sdk_nodes[ENGINE]):
+            node["runtime"] = {"lib/net8.0/_._": {}}
+            node["runtimeTargets"] = {selected: {"rid": "osx-arm64", "assetType": "runtime"},
+                                      other: {"rid": "win-x64", "assetType": "runtime"}}
+        sdk_nodes[ENGINE]["runtimeTargets"][selected]["localPath"] = path
+        self.rows[1]["du.automapper"]["signedMembers"][selected] = digest(self.directory / "AutoMapper.dll")
+        (self.directory / "modules").mkdir()
+        (self.directory / "AutoMapper.dll").rename(self.directory / path)
+        (self.directory / other).parent.mkdir(parents=True)
+        (self.directory / other).write_bytes(b"unselected RID")
+
+        # 入口选中 Abp 的编译资产，发布目录中的同名文件无需采入。
+        core, member = "Du.Abp/10.5.4", "lib/net10.0/Abp.dll"
+        assets["targets"][target][core] = {"type": "package", "compile": {member: {}},
+                                          "runtime": {"lib/net10.0/_._": {}}}
+        assets["libraries"][core] = {"type": "package"}
+        assets["project"]["frameworks"][TFM]["dependencies"]["Du.Abp"] = {
+            "target": "Package", "version": "[10.5.4]", "include": "Compile"}
+        (self.directory / "Abp.dll").write_bytes(b"unselected compile-only assembly")
+        save(self.assets, assets)
+        save(self.deps_path, deps)
+
+        output = self.root / "handoff"
+        record = self.capture("--assembly", assembly, target=target)
+        self.assert_capture(output, record, assembly, [path, "AutoMapper.Collection.dll"], target)
+        output_before = {file.name: file.read_bytes() for file in output.iterdir()}
+        error = self.capture("--assembly", assembly, output=output, target=target, expected=1)
+        self.assertIn(f"交接目标已存在 {output}", error)
+        self.assertEqual({file.name: file.read_bytes() for file in output.iterdir()}, output_before)
+
+    def test_capture_preserves_existing_output_and_rejects_paths_inside_publish(self):
+        self.fixture()
+        publish_before = {file.name: file.read_bytes() for file in self.directory.iterdir()}
+        prior = self.root / "prior"
+        prior.mkdir()
+        marker = prior / "marker.txt"
+        marker.write_bytes(b"old handoff")
+        alias = self.root / "publish-alias"
+        alias.symlink_to(self.directory, target_is_directory=True)
+        dangling = self.root / "dangling"
+        dangling.symlink_to(self.root / "missing")
+        for label, output, message in (
+            ("directory", prior, "交接目标已存在"), ("file", self.assets, "交接目标已存在"),
+            ("dangling", dangling, "交接目标已存在"), ("inside", self.directory / "extra", "发布目录之外"),
+            ("alias", alias / "extra", "发布目录之外"),
+        ):
+            with self.subTest(case=label):
+                error = self.capture(output=output, expected=1)
+                self.assertIn(message, error)
+                self.assertIn(str(output), error)
+        self.assertEqual(list(prior.iterdir()), [marker])
+        self.assertEqual(marker.read_bytes(), b"old handoff")
+        self.assertEqual(dangling.readlink(), self.root / "missing")
+        self.assertEqual({file.name: file.read_bytes() for file in self.directory.iterdir()}, publish_before)
+
+    def test_capture_preserves_output_created_during_preparation(self):
+        self.fixture()
+        output = self.root / "handoff"
+        marker = output / "other-capture.txt"
+
+        def create_other_handoff(source, destination):
+            copyfile(source, destination)
+            if destination.name == self.deps_path.name:
+                output.mkdir()
+                marker.write_bytes(b"created by another capture")
+
+        with patch.object(preflight, "copyfile", side_effect=create_other_handoff):
+            error = self.capture(expected=1)
+        self.assertIn(f"交接目标已存在 {output}", error)
+        self.assertEqual(list(output.iterdir()), [marker])
+        self.assertEqual(marker.read_bytes(), b"created by another capture")
+
+    def test_capture_fails_before_writing_for_wrong_target_missing_dll_and_no_maintained_runtime(self):
+        assets, deps = self.fixture()
+        output = self.root / "handoff"
+        report = json.loads(self.capture(target="net9.0", expected=1))
+        self.assertEqual((report["graphStatus"], report["target"]), ("unverified", "net9.0"))
+        self.assertIn("net10.0", report["errors"][0])
+        self.assertFalse(output.exists())
+
+        dll = self.directory / "AutoMapper.dll"
+        payload = dll.read_bytes()
+        dll.unlink()
+        report = json.loads(self.capture(expected=1))
+        source = report["publishSources"]["directory"]
+        self.assertIn("缺少发布文件 'AutoMapper.dll'", self.member(source, ENGINE)["errors"])
+        self.assertEqual(source["verifiedMemberCount"], 1)
+        self.assertFalse(output.exists())
+
+        dll.write_bytes(payload)
+        self.assert_capture(output, self.capture(), PROJECT, ["AutoMapper.dll", "AutoMapper.Collection.dll"])
+        for key in (ENGINE, COLLECTION):
+            for node in (assets["targets"][TFM][key], deps["targets"][deps["runtimeTarget"]["name"]][key]):
+                node["runtime"] = {"lib/net8.0/_._": {}}
+        save(self.assets, assets)
+        save(self.deps_path, deps)
+        output = self.root / "no-runtime"
+        source = json.loads(self.capture(output=output, expected=1))["publishSources"]["directory"]
+        self.assertEqual(source["verifiedMemberCount"], 0)
+        self.assertIn("缺少可核对", source["pending"][0])
+        self.assertFalse(output.exists())
+
+    def test_capture_rejects_copy_with_only_json_whitespace_changed(self):
+        self.fixture()
+        output = self.root / "handoff"
+        for source in (self.assets, self.deps_path):
+            with self.subTest(file=source.name):
+                original = source.read_bytes()
+                modified = original + b"\n"
+
+                def copy_with_whitespace(src, dest):
+                    copyfile(src, dest)
+                    if dest.name == source.name:
+                        dest.write_bytes(modified)
+
+                self.assertEqual(json.loads(original), json.loads(modified))
+                with patch.object(preflight, "copyfile", side_effect=copy_with_whitespace):
+                    error = self.capture(expected=1)
+                self.assertIn(f"副本 {source.name} SHA-256 不符", error)
+                self.assertIn(f"预期 {sha256(original).hexdigest()}，实际 {sha256(modified).hexdigest()}", error)
+                self.assertEqual(source.read_bytes(), original)
+                self.assertFalse(output.exists())
+
+    def test_capture_io_failures_remove_only_new_materials_and_allow_retry(self):
+        self.fixture()
+        output = self.root / "handoff"
+        original = {path: path.read_bytes() for path in
+                    (self.assets, self.retained_deps, self.manifest, *self.directory.iterdir())}
+        write_text, rename = Path.write_text, Path.rename
+
+        def fail_deps_copy(source, destination):
+            if destination.name == self.deps_path.name:
+                destination.write_bytes(b"partial copy")
+                raise OSError("injected deps copy failure")
+            return copyfile(source, destination)
+
+        def fail_manifest_write(path, *args, **kwargs):
+            if path.name == self.manifest.name:
+                path.write_bytes(b"partial manifest")
+                raise OSError("injected manifest write failure")
+            return write_text(path, *args, **kwargs)
+
+        def fail_manifest_move(path, destination):
+            if destination == output.resolve() / self.manifest.name:
+                raise OSError("injected manifest move failure")
+            return rename(path, destination)
+
+        for operation, failure, diagnostic in (
+            (patch.object(preflight, "copyfile", side_effect=fail_deps_copy), "copy", "injected deps copy failure"),
+            (patch.object(Path, "write_text", fail_manifest_write), "write", "injected manifest write failure"),
+            (patch.object(Path, "rename", fail_manifest_move), "move", "injected manifest move failure"),
+        ):
+            with self.subTest(case=failure), operation:
+                self.assertIn(diagnostic, self.capture(expected=1))
+                self.assertFalse(output.exists())
+                self.assertEqual({path: path.read_bytes() for path in original}, original)
+        self.assert_capture(output, self.capture(), PROJECT, ["AutoMapper.dll", "AutoMapper.Collection.dll"])
+
+    def test_capture_invalid_usage_requires_output_and_directory_and_rejects_unsafe_assembly(self):
+        for args, diagnostic in (
+            (tuple(self.directory_args()), "--output"),
+            (("--output", str(self.root / "handoff")), "--publish-dir"),
+            ((*self.directory_args(), "--output", str(self.root / "handoff"), "--assembly", "../escape"), "程序集名"),
+        ):
+            with self.subTest(case=diagnostic):
+                _, stderr = self.cli("capture", *args, expected=2)
+                self.assertIn(diagnostic, stderr)
+        self.assertFalse((self.root / "handoff").exists())
 
 
 if __name__ == "__main__":

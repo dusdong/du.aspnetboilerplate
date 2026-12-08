@@ -75,18 +75,88 @@ python3 -B eng/verify_r5_consumer_package_preflight.py publish \
 
 入口程序集名若与 `project.restore.projectName` 不同，追加 `--assembly YourAssembly`，填不带扩展名的实际 `AssemblyName`。`--project` 仍使用 assets 中的根项目名。指定 RID 时，`--target` 使用完整键。裁剪、自包含、单文件或无法唯一定位 DLL 的输出需要另行核实。
 
-留存复核只需移交同轮的 `project.assets.json`、入口 `.deps.json`、`publish-sha256.json` 和各自独立登记的 SHA-256。发布清单是从发布目录采集的 JSON 对象，键为以 `/` 分隔的发布相对路径，值为文件字节的 SHA-256。至少登记入口 DLL 和选中的维护 DLL。下面三个摘要变量来自采集时的可信构建记录。收件后用待核文件生成的摘要只能作为实算值。
+#### 构建侧采集与交接
+
+用同轮还原产生的 `assets` 和已完成且静止的 `publish_dir`。在含 `capture` 命令的维护仓根目录运行下列命令，沿用上面的 `project` 和 `target`。`assembly` 设为实际 `AssemblyName`，默认取根项目名。交接目录 `handoff` 应位于发布目录之外、父目录已存在且自身尚未创建。`build_records` 是单独保管的构建记录目录，须提前创建。
 
 ```sh
-deps=/path/to/retained/YourProject.Web.Host.deps.json
-manifest=/path/to/retained/publish-sha256.json
-python3 -B eng/verify_r5_consumer_package_preflight.py publish \
-  --assets "$assets" --project "$project" --target "$target" \
-  --assets-sha256 "$assets_sha" --deps "$deps" --deps-sha256 "$deps_sha" \
-  --publish-manifest "$manifest" --manifest-sha256 "$manifest_sha"
+handoff=/path/to/new/handoff
+build_records=/path/to/existing/build-records
+assembly="$project" # 自定义 AssemblyName 时替换为实际值
+(
+  record_dir=$(mktemp -d "$build_records/capture.XXXXXX") || exit
+  pending="$record_dir/.pending.json"
+  build_record="$record_dir/capture.json"
+  if python3 -B eng/verify_r5_consumer_package_preflight.py capture \
+    --assets "$assets" --project "$project" --target "$target" \
+    --assembly "$assembly" --publish-dir "$publish_dir" --output "$handoff" > "$pending"
+  then
+    mv "$pending" "$build_record" && printf '%s\n' "$build_record"
+  else
+    capture_result=$?
+    rm -f "$pending"
+    rmdir "$record_dir"
+    exit "$capture_result"
+  fi
+)
 ```
 
-同时传入两种材料时，在留存命令追加 `--publish-dir "$publish_dir"`。两项各用自己的 deps 文件。报告给出以下结果。
+采集先核对包图和实际发布目录。成功时，交接目录恰有三件文件。`project.assets.json` 和 `<assembly>.deps.json` 是逐字节副本。`publish-sha256.json` 是新生成的 JSON 对象，按以 `/` 分隔的发布相对路径登记入口 deps、入口 DLL 和每个已核维护运行 DLL 的实算 SHA-256。三件交接文件各自的 SHA-256 另写入 `capture.json`，其中还记录了 `project`、`target` 和 `assembly`。把命令打印的记录路径随构建号或源码提交登记在可信的构建记录系统里，并通过三件材料之外的途径交给接收方。
+
+每次调用分配新的记录路径。参数错误退出 `2`，包图、发布核对或文件操作失败退出 `1`。先看标准错误的诊断，再用已核实的输入和新的交接目录重试。失败的目录预检不会产出成功记录，已有交接目录或构建记录可继续保管。[采集规范与验收回执](../../openspec/changes/capture-r5-consumer-preflight-evidence/tasks.md)
+
+#### 接收侧留存复核
+
+从普通克隆根目录运行。已有 `project.assets.json`、入口 `.deps.json`、`publish-sha256.json`，且已从同轮可信构建记录独立取得三个预期 SHA-256 时，直接运行下面的 `publish` 命令。三个预期值可来自任意可信的记录格式。收件后对待核文件计算的摘要可供比对实算值。
+
+`project` 使用 assets 中的根项目名，`target` 使用该次还原的完整目标键（例如 `net10.0/osx-arm64`）。自定义 `AssemblyName` 时将 `assembly` 设为实际程序集名，不带扩展名。该值同时决定 deps 文件名和 `--assembly` 参数。
+
+```sh
+retained=/path/to/received/handoff
+project=YourProject.Web.Host
+target=net10.0
+assembly="$project" # 自定义 AssemblyName 时替换为实际值
+assets_sha=YOUR_ASSETS_SHA256
+deps_sha=YOUR_DEPS_SHA256
+manifest_sha=YOUR_MANIFEST_SHA256
+python3 -B eng/verify_r5_consumer_package_preflight.py publish \
+  --assets "$retained/project.assets.json" --project "$project" --target "$target" \
+  --assembly "$assembly" --assets-sha256 "$assets_sha" \
+  --deps "$retained/$assembly.deps.json" --deps-sha256 "$deps_sha" \
+  --publish-manifest "$retained/publish-sha256.json" --manifest-sha256 "$manifest_sha"
+```
+
+若同时核对实际发布目录，在直接命令末尾追加 `--publish-dir "/path/to/your/publish"`。两项各用自己的 deps 文件。
+
+已从构建方另行取得 `capture.json` 时，也可用下面的命令读取记录。`build_record` 指向独立取得的记录，`retained` 指向接收的三件文件。命令读取六项值，自动使用实际程序集名，输出核对报告并传回 CLI 的退出码。
+
+```sh
+retained=/path/to/received/handoff
+build_record=/path/to/independently-obtained/capture.json
+python3 -B - "$retained" "$build_record" <<'PY'
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+retained, record_path = map(Path, sys.argv[1:])
+with record_path.open(encoding="utf-8") as stream:
+    record = json.load(stream)
+assembly = record["assembly"]
+result = subprocess.run([
+    sys.executable, "-B", "eng/verify_r5_consumer_package_preflight.py", "publish",
+    "--assets", str(retained / "project.assets.json"),
+    "--project", record["project"], "--target", record["target"], "--assembly", assembly,
+    "--assets-sha256", record["assetsSha256"],
+    "--deps", str(retained / f"{assembly}.deps.json"), "--deps-sha256", record["depsSha256"],
+    "--publish-manifest", str(retained / "publish-sha256.json"),
+    "--manifest-sha256", record["manifestSha256"],
+])
+sys.exit(result.returncode)
+PY
+```
+
+若用 `capture.json` 示例同时核对实际发布目录，在 `subprocess.run` 的 CLI 参数列表里追加 `"--publish-dir", "/path/to/your/publish"`。只有三件留存材料时，目录来源显示 `not-provided`。报告给出以下结果。
 
 | 报告字段 | 核对内容 |
 | --- | --- |
