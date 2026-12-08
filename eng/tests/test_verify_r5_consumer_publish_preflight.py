@@ -5,10 +5,12 @@ from copy import deepcopy
 from hashlib import sha256
 from io import StringIO
 import json
+import os
 from pathlib import Path
 from shutil import copyfile
+import subprocess
 import sys
-from tempfile import TemporaryDirectory
+from tempfile import TemporaryDirectory, TemporaryFile
 import unittest
 from unittest.mock import patch
 
@@ -95,16 +97,21 @@ class R5ConsumerPublishTests(unittest.TestCase):
     def cli(self, command, *args, target=TFM, expected=0, assets=None):
         argv = [str(ENG / "verify_r5_consumer_package_preflight.py"), command,
                 "--assets", str(assets or self.assets), "--project", PROJECT, "--target", target, *args]
-        with (patch.object(sys, "argv", argv), patch.object(preflight, "release_tables", return_value=self.rows),
-              redirect_stdout(StringIO()) as stdout, redirect_stderr(StringIO()) as stderr):
+        with (TemporaryFile(mode="w+", encoding="utf-8") as stdout,
+              patch.object(sys, "argv", argv), patch.object(preflight, "release_tables", return_value=self.rows),
+              redirect_stdout(stdout), redirect_stderr(StringIO()) as stderr):
             if expected == 2:
                 with self.assertRaises(SystemExit) as error:
                     preflight.main()
-                self.assertEqual(error.exception.code, 2)
-                self.assertEqual(stdout.getvalue(), "")
+                result = error.exception.code
             else:
-                self.assertEqual(preflight.main(), expected, (stdout.getvalue(), stderr.getvalue()))
-        return stdout.getvalue(), stderr.getvalue()
+                result = preflight.main()
+            stdout.seek(0)
+            output = stdout.read()
+        self.assertEqual(result, expected, (output, stderr.getvalue()))
+        if expected == 2:
+            self.assertEqual(output, "")
+        return output, stderr.getvalue()
 
     def invoke(self, *args, target=TFM, expected=0, assets=None):
         stdout, stderr = self.cli("publish", *args, target=target, expected=expected, assets=assets)
@@ -870,20 +877,87 @@ class R5ConsumerPublishTests(unittest.TestCase):
         self.assertEqual(stderr, "")
         return json.loads(stdout)
 
-    def assert_capture(self, output, record, assembly, runtime_paths, target=TFM):
+    def assert_capture(self, output, record, assembly, runtime_paths, target=TFM, project=PROJECT):
         raw_assets = output / "project.assets.json"
         raw_deps = output / f"{assembly}.deps.json"
         manifest_path = output / "publish-sha256.json"
         self.assertEqual(set(output.iterdir()), {raw_assets, raw_deps, manifest_path})
         self.assertEqual(raw_assets.read_bytes(), self.assets.read_bytes())
         self.assertEqual(raw_deps.read_bytes(), self.deps_path.read_bytes())
-        self.assertEqual(record, {"project": PROJECT, "target": target, "assembly": assembly,
+        self.assertEqual(record, {"project": project, "target": target, "assembly": assembly,
                                   "assetsSha256": digest(raw_assets), "depsSha256": digest(raw_deps),
                                   "manifestSha256": digest(manifest_path)})
         manifest = json.loads(manifest_path.read_bytes())
         paths = [raw_deps.name, f"{assembly}.dll", *runtime_paths]
         self.assertEqual(manifest, {name: digest(self.directory / name) for name in paths})
         self.assertEqual(list(manifest), sorted(paths))
+
+    def capture_process(self, output, project=PROJECT, assembly=PROJECT, *, stdout=subprocess.PIPE, env=None):
+        rows_file = self.root / "test-signed-tables.json"
+        save(rows_file, self.rows)
+        # 子进程仅替换测试 DLL 的签后对照表，保留 CLI 返回和解释器退出。
+        bootstrap = """
+import json
+from pathlib import Path
+import sys
+from unittest.mock import patch
+
+eng, rows_file, *arguments = sys.argv[1:]
+sys.path.insert(0, eng)
+import verify_r5_consumer_package_preflight as preflight
+sys.argv = [preflight.__file__, *arguments]
+with patch.object(preflight, "release_tables", return_value=json.loads(Path(rows_file).read_bytes())):
+    sys.exit(preflight.main())
+"""
+        return subprocess.run(
+            [sys.executable, "-B", "-c", bootstrap, str(ENG), str(rows_file), "capture",
+             "--assets", str(self.assets), "--project", project, "--target", TFM, "--assembly", assembly,
+             *self.directory_args(), "--output", str(output)],
+            stdout=stdout, stderr=subprocess.PIPE, timeout=30, env=env,
+        )
+
+    def test_capture_process_stdout_is_utf8_with_unicode_names_under_other_stdio_encodings(self):
+        project, assembly = "项目 调度.Job", "调度 Worker"
+        self.fixture(project=project, assembly=assembly)
+        records = []
+        for index, encoding in enumerate(("ascii:strict", "utf-16")):
+            with self.subTest(encoding=encoding):
+                output = self.root / f"handoff-{index}"
+                env = {**os.environ, "LC_ALL": "C", "PYTHONUTF8": "1", "PYTHONIOENCODING": encoding}
+                process = self.capture_process(output, project, assembly, env=env)
+                self.assertEqual((process.returncode, process.stderr), (0, b""))
+                record = json.loads(process.stdout.decode("utf-8"))
+                self.assertIn(project.encode("utf-8"), process.stdout)
+                self.assertIn(assembly.encode("utf-8"), process.stdout)
+                self.assert_capture(output, record, assembly, ["AutoMapper.dll", "AutoMapper.Collection.dll"],
+                                    project=project)
+                records.append(process.stdout)
+        self.assertEqual(len(records), 2)
+        self.assertEqual(records[0], records[1])
+
+    def test_capture_process_closed_stdout_exits_one_and_rolls_back_only_new_handoff(self):
+        self.fixture()
+        prior = self.root / "prior-handoff"
+        old_record = self.capture_process(prior)
+        self.assertEqual((old_record.returncode, old_record.stderr), (0, b""))
+        record_path = self.root / "old-capture.json"
+        record_path.write_bytes(old_record.stdout)
+        preserved = {path: path.read_bytes() for path in
+                     (self.assets, *self.directory.iterdir(), *prior.iterdir(), record_path)}
+
+        output = self.root / "handoff"
+        read, write = os.pipe()
+        os.close(read)
+        with os.fdopen(write, "wb") as pipe:
+            process = self.capture_process(output, stdout=pipe, env={**os.environ, "PYTHONIOENCODING": "utf-8"})
+        self.assertEqual(process.returncode, 1, process.stderr)
+        diagnostic = process.stderr.decode("utf-8")
+        self.assertIn("构建记录写出失败", diagnostic)
+        self.assertIn(str(output), diagnostic)
+        self.assertNotIn("Exception ignored while flushing", diagnostic)
+        self.assertFalse(output.exists())
+        self.assertFalse(list(self.root.glob(".r5-capture-*")))
+        self.assertEqual({path: path.read_bytes() for path in preserved}, preserved)
 
     def test_capture_preserves_raw_bytes_and_anchors_small_closure_for_retained_publish(self):
         self.fixture()

@@ -41,3 +41,11 @@ SDK `10.0.404` 的 `R5.ConsumerPreflight.Web.Host` 以 `net10.0` 框架依赖模
 独立构建记录按 assets、deps、清单登记 `e5eed54f1718484534a996e6f758fcf382b49a7430a1754899f9844221bad5f9`、`5b0cfd6b6e7487343ebcf8b59201733c812d27dfe30ce1d79e5ef2923e53e1ef`、`4837d3d8224e92411d6d16a31083032df5c420f4c6189a8b35332407f3620bf6`。清单中的入口 DLL SHA-256 为 `04dc8529a885eca487744edf60b54039151d230d13479520e3fb9263a43e7dc8`。本机保管目录 `.git/r5-capture-handoff-20261208/C/` 的 `handoff/`、`build-records/` 和 `logs/` 保留三件原件、另存的记录、命令与退出值，B 的发布目录和原始 assets 经回读保持完整。
 
 前批包图和发布预检与新增采集合计通过 53 项，前批公告图 7 项均通过。`python3 -E -S -B eng/tests/run_verify_maintenance_python_tests.py` 在当前实施候选运行，CONF-01 执行 49 项，全套发现并执行 557 项，失败、错误、跳过和加载错误均为 0。变更定向严格校验与全仓 OpenSpec 严格校验均通过，全仓 18/18。两篇指南及当前变更的 444 个本地链接（含 260 个 Markdown 锚点）通过。Git 差异检查无空白问题。结论覆盖本轮构建的留存摘要核对。进程实载、数据库、恢复和业务场景按现场验收取证。[适用的现场验收](../../../docs/maintenance/r5-site-runtime-migration.md#实际采用方的演练回执)
+
+## 归档前构建记录复验
+
+2026-12-08 在 macOS 27.2.1 ARM64、Python 3.14.7 复验主仓 `a6aa5e26` 上的修订候选，采集脚本 SHA-256 为 `b9af96ddf29946285a88809aa7f6f6cf5fe54bcbb0309f4edc1b2a3fe46a6f63`。设置 `LC_ALL=C`，分别使用 `PYTHONIOENCODING=ascii:strict` 和 `utf-16` 运行带 Unicode 项目名和程序集名的采集子进程，两次退出 `0`，标准输出均可严格按 UTF-8 解码，两个名称及三个摘要匹配。关闭标准输出管道的实际读端，进程退出 `1` 并报告记录写出失败，新交接目录已撤回，原件和已有交接保持原字节。
+
+使用 B 的真实 assets 和发布原件经正常 CLI 复验，保存的构建记录和三件交接材料均与上轮 C 原件逐字节一致。关闭读端时实际 CLI 也退出 `1`。用 `aee291bc` 的旧接收脚本，分别传入新记录和上轮保存的三个锚点，两次均退出 `0`，报告逐字节一致，留存核实 2 件，目录来源为 `not-provided`。本轮输入、命令、退出和字节对照见 Git 目录下 `r5-capture-handoff-20261208/record-review/A/`。[构建记录使用说明](../../../docs/maintenance/r5-site-runtime-migration.md#构建侧采集与交接)
+
+新旧预检定向回归通过 55 项，维护 Python 全套发现并通过 559 项，失败、错误、跳过和加载错误均为 0。变更定向严格校验通过，全仓 OpenSpec 严格校验通过 18 项。本地链接核对通过 445 项，含 261 个 Markdown 锚点。Git 差异检查通过。

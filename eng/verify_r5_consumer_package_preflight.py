@@ -985,6 +985,16 @@ def copy_checked(source, destination, expected):
     require(actual == expected, f"{source} 的副本 {destination.name} SHA-256 不符，预期 {expected}，实际 {actual}")
 
 
+def write_capture_record(record):
+    content = (json.dumps(record, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+    try:
+        # 独立缓冲只在此处刷新，写出失败后解释器退出时不会重试写入记录。
+        with open(sys.stdout.fileno(), "wb", closefd=False) as stream:
+            stream.write(content)
+    except OSError as error:
+        raise OSError(f"构建记录写出失败，{error}") from error
+
+
 def write_capture(args, output, publish_root, report):
     source = report["publishSources"]["directory"]
     deps_name = f"{args.assembly}.deps.json"
@@ -1017,7 +1027,7 @@ def write_capture(args, output, publish_root, report):
                 destination = output / name
                 (staging / name).rename(destination)
                 rollback.callback(destination.unlink)
-        print(json.dumps(record, ensure_ascii=False, indent=2), flush=True)
+        write_capture_record(record)
         rollback.pop_all()
 
 
