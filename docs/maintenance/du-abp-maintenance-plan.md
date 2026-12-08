@@ -344,11 +344,11 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 
 ##### 采用方发布预检材料的采集与移交
 
-**2026-12-08 完成候选验收，8/8 项通过。** 本批增加 `capture`，让构建方从同轮已核发布目录生成三件交接材料，并把三个 SHA-256 独立写入构建记录。接手方在固定 `aee291bc` 的普通克隆中使用已交付的 `publish`，仅凭三件材料和独立构建记录即可复核。[构建侧采集](r5-site-runtime-migration.md#构建侧采集与交接) · [接收侧复核](r5-site-runtime-migration.md#接收侧留存复核) · [独立交接验收回执](../../openspec/changes/capture-r5-consumer-preflight-evidence/tasks.md#独立交接验收回执)
+**2026-12-08 已归档，8/8 项通过。** 两项要求和四个场景已同步到稳定规范。构建方用 `capture` 采集同次发布的三件材料，将三个 SHA-256 独立保存在 UTF-8 构建记录中。旧接收端 `aee291bc` 在断网普通克隆中用 `publish` 核实了两个维护 DLL。[构建侧采集](r5-site-runtime-migration.md#构建侧采集与交接) · [接收侧复核](r5-site-runtime-migration.md#接收侧留存复核) · [稳定规范](../../openspec/specs/maintenance-release-review/spec.md#requirement-构建方可从一个通过预检的入口生成最小留存材料) · [归档验收回执](../../openspec/changes/archive/2026-12-08-capture-r5-consumer-preflight-evidence/tasks.md#独立交接验收回执)
 
 | 工作包 | 实施与验收结果 |
 | --- | --- |
-| A · 采集 | 复用 `publish` 的目录核对结果，原样复制 assets 和 deps，新生成发布摘要清单。成功记录附三份文件的独立摘要。定向回归覆盖自定义 `AssemblyName`、编译专用成员、已有目录和写入失败。 |
+| A · 采集 | 复用 `publish` 的目录核对结果，原样复制 assets 和 deps，新生成发布摘要清单。`d96d4645` 复验了中文名称的记录编码和关闭输出管道后的回滚。定向回归 55/55，维护 Python 全套 559/559。[归档前构建记录复验](../../openspec/changes/archive/2026-12-08-capture-r5-consumer-preflight-evidence/tasks.md#归档前构建记录复验) |
 | B · SDK 对照 | 用 SDK `10.0.404` 和本地原始签后 nupkg 发布 `net10.0` 框架依赖 Web.Host。独立计算入口 deps、入口 DLL 及两个维护 DLL 的发布摘要。 |
 | C · 接手验收 | 两份原始 JSON 逐字节一致，清单四条均与 B 对账。断网留存复核通过两个维护 DLL。副本缺 DLL 和清单仅改字节均退出 `1`，补回同轮原件后退出 `0`。 |
 

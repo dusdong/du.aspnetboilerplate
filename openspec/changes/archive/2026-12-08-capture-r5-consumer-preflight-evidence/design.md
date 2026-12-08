@@ -2,7 +2,7 @@
 
 ## Context
 
-现有 CLI 的目录报告已经返回 `assets.sha256`、`publishSources.directory.deps.sha256`、入口 DLL 实算摘要和每个已核成员的 `publishPath`、`sha256`。留存模式已经接受三件文件及独立摘要；采用方指南直接从这些输入开始。[现有实现](../../../eng/verify_r5_consumer_package_preflight.py) · [留存命令](../../../docs/maintenance/r5-site-runtime-migration.md#预检同一入口的发布资产)
+现有 CLI 的目录报告已经返回 `assets.sha256`、`publishSources.directory.deps.sha256`、入口 DLL 实算摘要和每个已核成员的 `publishPath`、`sha256`。留存模式已经接受三件文件及独立摘要；采用方指南直接从这些输入开始。[现有实现](../../../../eng/verify_r5_consumer_package_preflight.py) · [留存命令](../../../../docs/maintenance/r5-site-runtime-migration.md#预检同一入口的发布资产)
 
 ## Goals / Non-Goals
 
@@ -47,13 +47,13 @@
 
 ### B · 独立建立 SDK 发布对照
 
-B 可在 A 编码前开始。用 SDK `10.0.404` 发布一个具名的 `net10.0` 框架依赖 Web.Host，直接引用 `Du.AutoMapper.Collection 11.0.1`，让其解析到 `Du.AutoMapper 14.0.1`。使用原始公开 nupkg；两个维护包先分别按冻结表核对归档摘要。第三方依赖按该次真实还原准备。2026-12-08 规划时已核到本机保管的两份原包、本地 SDK，以及前批缓存中的三份 Microsoft.Extensions 8.0.0 依赖包。保管入口分别为 Git 目录下的 `r5-samples-site-20261207/p1/signed/` 与 `r5-postrelease-20261206/A/public-replay/rollback/cache/packages/`。验收时移交所需原件、记录实际文件与摘要；面向采用方的命令只用其自选路径。[冻结表及包身份](../../../docs/maintenance/r5-webhook-public-evidence/README.md)
+B 可在 A 编码前开始。用 SDK `10.0.404` 发布一个具名的 `net10.0` 框架依赖 Web.Host，直接引用 `Du.AutoMapper.Collection 11.0.1`，让其解析到 `Du.AutoMapper 14.0.1`。使用原始公开 nupkg；两个维护包先分别按冻结表核对归档摘要。第三方依赖按该次真实还原准备。2026-12-08 规划时已核到本机保管的两份原包、本地 SDK，以及前批缓存中的三份 Microsoft.Extensions 8.0.0 依赖包。保管入口分别为 Git 目录下的 `r5-samples-site-20261207/p1/signed/` 与 `r5-postrelease-20261206/A/public-replay/rollback/cache/packages/`。验收时移交所需原件、记录实际文件与摘要；面向采用方的命令只用其自选路径。[冻结表及包身份](../../../../docs/maintenance/r5-webhook-public-evidence/README.md)
 
 B 用独立包源与缓存完成还原和发布，记录 SDK、项目输入、发布命令及退出值。用现有 `publish --publish-dir` 做基线，再单独对发布目录中的入口 deps、入口 DLL、`AutoMapper.Collection.dll`、`AutoMapper.dll` 散列。两个维护 DLL 还应对上同包同成员的 `signedMembers`。将这四个相对路径及摘要留作对照；目录里存在的 runtimeconfig、其他第三方 DLL 等可验证采集范围。这是 SDK 发布样例，验收结论限这次输入。
 
 ### C · 接手方在另一个位置复算
 
-同一实现候选上，A 用 B 的发布目录采集，逐项对照 B 的独立读数，验证两个原始 JSON 副本逐字节一致。在新路径的普通克隆中，从构建方另存的记录取得三个摘要，仅用三件材料执行原有 `publish --deps … --publish-manifest …` 命令。检查留存来源通过两项、目录来源为 `not-provided`。再从副本单改清单字节，以原锚点复跑应退出 1；恢复原件后重跑应退出 0。[完整接收命令](../../../docs/maintenance/r5-site-runtime-migration.md#预检同一入口的发布资产)
+同一实现候选上，A 用 B 的发布目录采集，逐项对照 B 的独立读数，验证两个原始 JSON 副本逐字节一致。在新路径的普通克隆中，从构建方另存的记录取得三个摘要，仅用三件材料执行原有 `publish --deps … --publish-manifest …` 命令。检查留存来源通过两项、目录来源为 `not-provided`。再从副本单改清单字节，以原锚点复跑应退出 1；恢复原件后重跑应退出 0。[完整接收命令](../../../../docs/maintenance/r5-site-runtime-migration.md#预检同一入口的发布资产)
 
 采集失败的反例使用缺少一件维护 DLL 的发布副本；已有交接目录留一个可核的文件，验证再次写入时保留该文件。既有受控材料可补测编译专用成员、多目标选择及自定义程序集名。C 负责最终指南和交接回执，A、B 各自在自己的用例或外置目录作业。
 

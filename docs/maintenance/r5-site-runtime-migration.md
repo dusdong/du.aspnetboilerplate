@@ -103,7 +103,7 @@ assembly="$project" # 自定义 AssemblyName 时替换为实际值
 
 采集先核对包图和实际发布目录。成功时，交接目录恰有三件文件。`project.assets.json` 和 `<assembly>.deps.json` 是逐字节副本。`publish-sha256.json` 是新生成的 JSON 对象，按以 `/` 分隔的发布相对路径登记入口 deps、入口 DLL 和每个已核维护运行 DLL 的实算 SHA-256。标准输出固定为 UTF-8 JSON，上述命令将其另存为 `capture.json`。记录包含三件交接文件各自的 SHA-256 以及 `project`、`target` 和 `assembly`，保留项目名和程序集名中的 Unicode 字符。把命令打印的记录路径随构建号或源码提交登记在可信的构建记录系统里，并通过三件材料之外的途径交给接收方。
 
-每次调用分配新的记录路径。参数错误退出 `2`，包图、发布核对或文件操作失败退出 `1`。标准输出写出失败时，脚本报告诊断并撤回本轮新建的交接目录。以退出 `0` 确认本轮记录可用。失败时先查看标准错误，再用已核实的输入和新的交接目录重试。已有交接目录和构建记录可继续保管。[采集规范与验收回执](../../openspec/changes/capture-r5-consumer-preflight-evidence/tasks.md)
+每次调用分配新的记录路径。参数错误退出 `2`，包图、发布核对或文件操作失败退出 `1`。标准输出写出失败时，脚本报告诊断并撤回本轮新建的交接目录。以退出 `0` 确认本轮记录可用。失败时先查看标准错误，再用已核实的输入和新的交接目录重试。已有交接目录和构建记录可继续保管。[采集规范](../../openspec/specs/maintenance-release-review/spec.md#requirement-构建方可从一个通过预检的入口生成最小留存材料) · [归档验收回执](../../openspec/changes/archive/2026-12-08-capture-r5-consumer-preflight-evidence/tasks.md#归档前构建记录复验)
 
 #### 接收侧留存复核
 
