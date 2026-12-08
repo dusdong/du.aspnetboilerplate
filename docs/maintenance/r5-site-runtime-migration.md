@@ -15,6 +15,95 @@
 
 仓内保留脱敏结论和证据索引，连接凭据及备份由部署方保管。
 
+**迁移前包组合预检。** 按待迁移入口留存 `project.assets.json`、根项目和显式 target。若已发布，可同时保留对应的发布目录，或留存 `.deps.json`、发布摘要清单及同轮独立摘要。预检核对 `v10.5.4` 的解析版本与发布资产，现场迁移继续按下方演练步骤取证。[预检规范](../../openspec/specs/maintenance-release-review/spec.md#requirement-采用方可离线预检指定入口的公开-r5-包图) · [归档验收](../../openspec/changes/archive/2026-12-08-verify-r5-consumer-package-preflight/tasks.md)
+
+### 预检一个入口的还原图
+
+对源端和目标端需要核对的入口分别运行。使用参与该次构建或发布的入口项目自己的 `obj/project.assets.json`。如果构建更改了中间输出目录，可在采用方源码目录用同次构建的属性查询 `dotnet msbuild <入口.csproj> -getProperty:ProjectAssetsFile`。保留这次还原实际生成的文件。多目标或指定 RID 时，按该次构建的 TFM 和 RID 选完整目标键，例如 `net10.0/osx-arm64`。
+
+切换到维护仓的普通克隆根目录，确认 PATH 中有 Python 3.12 或更新版本。以下 Bash／zsh 命令按实际路径设置 `assets`。Windows 可使用 `Get-Command python` 和 `python --version` 检查，再用对应的 Python 命令运行脚本。
+
+```sh
+command -v python3
+python3 --version
+assets=/path/to/your/obj/project.assets.json
+python3 -B - "$assets" <<'PY'
+import json
+import sys
+
+with open(sys.argv[1], encoding="utf-8-sig") as stream:
+    assets = json.load(stream)
+print(assets["project"]["restore"]["projectName"])
+print(*assets["targets"], sep="\n")
+PY
+```
+
+将上一步的根名称和本次目标键填入 `project`、`target`。最小输入是一份可读取的 assets 文件和这两个值。仓内签后两表自动用固定 SHA-256 校验。已有独立登记的外置材料可用 `--assets-sha256` 核对摘要，签后表等字节的外置副本可分别通过 `--verified-downloads`、`--package-evidence` 提供。
+
+```sh
+project=YourProject.Web.Host
+target=net10.0
+python3 -B eng/verify_r5_consumer_package_preflight.py graph \
+  --assets "$assets" --project "$project" --target "$target"
+```
+
+| 报告字段 | 核对内容 |
+| --- | --- |
+| `project`、`target`、`assets` | 本次入口、所选完整目标键、输入文件及实算摘要。 |
+| `release` | `v10.5.4` 的对照提交、两表摘要及 13 个基准包的签后下载摘要。 |
+| `packages`、`projects` | 选中目标的可达包及项目。维护包行给出实际版本、对照版本和根路径。 |
+| `referenceEdges`、`maintenanceEdges` | 根引用、维护包的引入路径及相关维护依赖约束。通往维护包的每条可达边保留原声明、实际解析版本和约束判定。维护包之间的依赖另列签后预期约束。 |
+| `diagnostics`、`errors`、`graphStatus`、`complete` | NuGet 原诊断、输入和对照问题、图结论及两表与所选图的整体结论。 |
+
+退出 `0` 表示该入口实际消费的维护包子集符合公开组合。退出 `1` 表示存在失配、证据待核、无适用维护包或识别为独立引擎 `14.0.2` 发行。遇到浮动版本等无法由此图核实的维护包约束，对应边记录 `unverified`。退出 `2` 表示调用参数有误。
+
+NuGet 的 `targetGraphs` 记录框架别名或框架全名，有 RID 时附加 `/RID`。预检保留原始诊断，以 `targetApplicability` 标出当前图、其他目标、全局或待核。明确只属于其他 TFM 或 RID 的警告保留在报告中，且当前图的路径留空。未限定目标的警告按全局处理。还原错误始终阻断预检。[NuGet 目标图名称](https://source.dot.net/NuGet.Commands/RestoreCommand/IRestoreTargetGraph.cs.html)
+
+遇到旧 `Abp.*`、`AutoMapper`、`AutoMapper.Collection` 或 `Du.*` 维护版本混用，沿报告的 `path` 回查入口和引用项目的 `.csproj`、`Directory.Packages.props` 及相关构建属性。对照 `NU1605`、`NU1608`、`NU1107` 的原消息，检查根直接引用是否盖过传递约束。适配器和 Collection 的引擎精确边 `[14.0.1]` 与独立 `14.0.2` 应分别按各自组合处理。修正引用后用实际构建取得新的 assets，再以同一个入口和目标复核。[公开安装及还原冲突](r5-public-install.md#webhook-出站保护安装) · [独立引擎发行](r5-mapper-4604-release-notes.md#collection-和经典-abp-适配器)
+
+该报告覆盖还原图中的版本与依赖关系。已发布的入口可继续核对选中的维护运行 DLL。[发布预检](#预检同一入口的发布资产)
+
+### 预检同一入口的发布资产
+
+沿用上一步的 `assets`、`project` 和 `target`。选取同一入口、同一 TFM／RID 的普通框架依赖发布输出。在目录模式中提供实际发布目录，里面应有入口程序集的 `.deps.json`、入口 DLL 和选中运行 DLL。脚本以只读方式逐件计算摘要。目录可在普通克隆外，无需提供留存清单、历史回执或 nupkg。
+
+```sh
+publish_dir=/path/to/your/publish
+python3 -B eng/verify_r5_consumer_package_preflight.py publish \
+  --assets "$assets" --project "$project" --target "$target" --publish-dir "$publish_dir"
+```
+
+入口程序集名若与 `project.restore.projectName` 不同，追加 `--assembly YourAssembly`，填不带扩展名的实际 `AssemblyName`。`--project` 仍使用 assets 中的根项目名。指定 RID 时，`--target` 使用完整键。裁剪、自包含、单文件或无法唯一定位 DLL 的输出需要另行核实。
+
+留存复核只需移交同轮的 `project.assets.json`、入口 `.deps.json`、`publish-sha256.json` 和各自独立登记的 SHA-256。发布清单是从发布目录采集的 JSON 对象，键为以 `/` 分隔的发布相对路径，值为文件字节的 SHA-256。至少登记入口 DLL 和选中的维护 DLL。下面三个摘要变量来自采集时的可信构建记录。收件后用待核文件生成的摘要只能作为实算值。
+
+```sh
+deps=/path/to/retained/YourProject.Web.Host.deps.json
+manifest=/path/to/retained/publish-sha256.json
+python3 -B eng/verify_r5_consumer_package_preflight.py publish \
+  --assets "$assets" --project "$project" --target "$target" \
+  --assets-sha256 "$assets_sha" --deps "$deps" --deps-sha256 "$deps_sha" \
+  --publish-manifest "$manifest" --manifest-sha256 "$manifest_sha"
+```
+
+同时传入两种材料时，在留存命令追加 `--publish-dir "$publish_dir"`。两项各用自己的 deps 文件。报告给出以下结果。
+
+| 报告字段 | 核对内容 |
+| --- | --- |
+| `graphStatus`、`graphComplete`、`assets` | 本次包图判定、两表与图的整体结果及本次读取的 assets 摘要。 |
+| `publishSources.directory` | `published-file-readback` 覆盖本次直接重读的发布文件及其 SHA-256。 |
+| `publishSources.manifest` | `retained-publish-digest-reconciliation` 覆盖同轮三项独立摘要和清单内登记的发布摘要。 |
+| `deps`、`binding`、`entry` | 一种来源自己的 deps 文件及摘要、预期和实际的目标与入口，以及入口 DLL 路径及摘要。 |
+| `projectDependencyEdges` | deps 入口及引用项目声明的维护包解析版本、assets 预期版本和 deps 目标节点。 |
+| `packages[].members[]`、`verifiedMemberCount` | 选中包 ID／版本、包内成员、发布相对路径、实际及签后预期摘要、成员判定和通过数量。重名时 `publishPathConflicts` 列出声明该路径的节点和成员。 |
+| `maintenanceDependencyEdges` | 维护包在 deps 中的已解析依赖版本、assets 的解析节点和签后依赖约束。 |
+| `packages[].runtimeExclusion`、`runtimeDeclarationErrors` | 入口直接排除的依据，或选定目标中的传递依赖路径、编译成员和运行占位。`paths` 给出已核的传递路径，`projectPaths` 给出最后一跳来自项目的路径。无效 DLL 声明见 `runtimeDeclarationErrors`。 |
+| `status`、`errors`、`pending`、`complete` | 各来源的 `not-provided`（未提供）、`verified`（通过）、`mismatch`（不符）或 `unverified`（待核）及各层诊断，整体 `complete` 在所请求来源均通过时为真。 |
+
+根项目用 `ExcludeAssets="runtime"` 或等效 `IncludeAssets` 后，如果该包在选定目标确实没有选中运行 DLL，会记录 `runtime-excluded`。经包或项目传递引入的编译专用包，按入口 assets 的实际依赖路径、签后可对应的编译成员和运行占位判定，并与 deps 对账。报告记录所选目标的实际结果。同一包若在该目标仍选中了运行 DLL，则逐件核对。退出 `0` 表示包图已通过且每个所请求的发布来源至少有一个可核的选中维护 DLL，并通过相应核对。退出 `1` 时可继续查看其他已核来源、包和成员，按各层 `errors` 或摘要失配定位。退出 `2` 表示参数用法有误。
+
+用同轮采集记录确认材料来源。内容一致的两次构建可产生相同的摘要和投影。进程实载、数据库、业务、安全和部署支持继续按现场演练取证。[现场演练回执](#实际采用方的演练回执)
+
 ## 实际采用方的演练回执
 
 | 阶段 | 现场应能核对的结果 | 本次状态 |

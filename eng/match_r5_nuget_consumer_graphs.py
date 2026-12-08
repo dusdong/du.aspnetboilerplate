@@ -3,6 +3,7 @@
 
 import argparse
 from collections import defaultdict, deque
+from contextlib import contextmanager
 import json
 import os
 from pathlib import Path, PureWindowsPath
@@ -67,6 +68,17 @@ def normalized_project_path(path, project_directory=""):
 
 
 def package_paths(data, row):
+    nodes, paths, _ = graph_paths(data, row)
+    packages = []
+    for key, trail in sorted(paths.items(), key=lambda item: item[0].lower()):
+        if nodes[key]["type"] == "package":
+            package, version = key.split("/")
+            packages.append({"id": package, "version": version, "path": trail})
+    return packages
+
+
+def graph_paths(data, row, problems=None):
+    """读取所选目标。调用方传入 problems 时可保留失配分支之外的路径。"""
     object_value(data, "assets")
     require(type(data.get("version")) is int and data["version"] in (3, 4),
             f"不支持的 assets 格式版本 {data.get('version')!r}")
@@ -89,9 +101,10 @@ def package_paths(data, row):
     require(normalized_project_path(unique_name) == project_path,
             f"根项目 projectPath {project_path!r} 与 projectUniqueName {unique_name!r} 不符")
 
-    for log in array_value(data.get("logs", []), "logs"):
-        object_value(log, "还原日志")
-        require(log.get("level") != "Error", f"存在还原错误 {log.get('code')!r}：{log.get('message')}")
+    if problems is None:
+        for log in array_value(data.get("logs", []), "logs"):
+            object_value(log, "还原日志")
+            require(log.get("level") != "Error", f"存在还原错误 {log.get('code')!r}：{log.get('message')}")
 
     def selected_framework(container, name):
         frameworks = object_value(container.get("frameworks"), f"{name}.frameworks")
@@ -103,41 +116,75 @@ def package_paths(data, row):
     direct = object_value(framework.get("dependencies", {}), "根项目包引用")
     references = object_value(restore_framework.get("projectReferences", {}), "根项目的项目引用")
 
+    @contextmanager
+    def trace_branch():
+        try:
+            yield
+        except ValueError as error:
+            if problems is None:
+                raise
+            problems.append(str(error))
+
     by_id, by_project_path = {}, {}
+    library_keys = defaultdict(list)
+    target_keys = defaultdict(list)
+    if problems is not None:
+        for key in libraries:
+            library_keys[key.lower()].append(key)
+        for key in nodes:
+            target_keys[key.partition("/")[0].lower()].append(key)
     for key, node in nodes.items():
-        package, separator, version = key.partition("/")
-        require(separator and package.strip() and version.strip() and "/" not in version,
-                f"目标节点身份无效 {key!r}")
-        kind = field_text(object_value(node, f"目标节点 {key!r}"), "type")
-        require(kind in ("package", "project"), f"目标节点 {key!r} 类型无效 {kind!r}")
-        library = object_value(libraries.get(key), f"libraries[{key!r}]")
-        require(library.get("type") == kind, f"目标和 libraries 中的 {key!r} 类型不符")
-        require(package.lower() not in by_id, f"目标中同一名称有多个解析身份 {package!r}")
-        by_id[package.lower()] = key
-        if kind == "project":
-            msbuild_path = normalized_project_path(field_text(library, "msbuildProject"), directory)
-            require(msbuild_path not in by_project_path, f"目标中有重复的项目路径 {msbuild_path!r}")
-            by_project_path[msbuild_path] = key
+        with trace_branch():
+            package, separator, version = key.partition("/")
+            identity = package.lower()
+            require(separator and package.strip() and version.strip() and "/" not in version,
+                    f"目标节点身份无效 {key!r}")
+            kind = field_text(object_value(node, f"目标节点 {key!r}"), "type")
+            require(kind in ("package", "project"), f"目标节点 {key!r} 类型无效 {kind!r}")
+            if problems is None:
+                library = libraries.get(key)
+            else:
+                require(len(target_keys[identity]) == 1, f"目标中同一名称有多个解析身份 {package!r}")
+                keys = library_keys[key.lower()]
+                require(len(keys) <= 1, f"libraries 中有重复的解析身份 {key!r}")
+                library = libraries[keys[0]] if keys else None
+            library = object_value(library, f"libraries[{key!r}]")
+            require(library.get("type") == kind, f"目标和 libraries 中的 {key!r} 类型不符")
+            require(identity not in by_id, f"目标中同一名称有多个解析身份 {package!r}")
+            if kind == "project":
+                msbuild_path = normalized_project_path(field_text(library, "msbuildProject"), directory)
+                require(msbuild_path not in by_project_path, f"目标中有重复的项目路径 {msbuild_path!r}")
+                by_project_path[msbuild_path] = key
+            by_id[identity] = key
 
     def dependency_key(name, parent):
         key = by_id.get(name.lower())
         require(key is not None, f"{parent} 的依赖 {name!r} 在所选目标 {target!r} 中不存在")
         return key
 
-    roots = []
+    roots, edges = [], []
     for name, reference in direct.items():
-        field_text(object_value(reference, f"根项目包引用 {name!r}"), "version")
-        key = dependency_key(name, "根项目")
-        require(nodes[key]["type"] == "package", f"根项目包引用 {name!r} 指向了项目节点 {key!r}")
-        roots.append(key)
+        with trace_branch():
+            requested = field_text(object_value(reference, f"根项目包引用 {name!r}"), "version")
+            if name.lower() not in by_id:
+                edges.append({"from": None, "to": None, "id": name, "requested": requested,
+                              "kind": "PackageReference"})
+            key = dependency_key(name, "根项目")
+            require(nodes[key]["type"] == "package", f"根项目包引用 {name!r} 指向了项目节点 {key!r}")
+            roots.append(key)
+            edges.append({"from": None, "to": key, "id": name, "requested": requested,
+                          "kind": "PackageReference"})
     for path, reference in references.items():
-        referenced_path = field_text(object_value(reference, f"根项目的项目引用 {path!r}"), "projectPath")
-        normalized = normalized_project_path(path, directory)
-        require(normalized == normalized_project_path(referenced_path, directory),
-                f"项目引用中的路径不符 {path!r} 与 {referenced_path!r}")
-        key = by_project_path.get(normalized)
-        require(key is not None, f"根项目引用的项目 {path!r} 在所选目标 {target!r} 中不存在")
-        roots.append(key)
+        with trace_branch():
+            referenced_path = field_text(object_value(reference, f"根项目的项目引用 {path!r}"), "projectPath")
+            normalized = normalized_project_path(path, directory)
+            require(normalized == normalized_project_path(referenced_path, directory),
+                    f"项目引用中的路径不符 {path!r} 与 {referenced_path!r}")
+            key = by_project_path.get(normalized)
+            require(key is not None, f"根项目引用的项目 {path!r} 在所选目标 {target!r} 中不存在")
+            roots.append(key)
+            edges.append({"from": None, "to": key, "id": key.split("/")[0], "requested": None,
+                          "kind": "ProjectReference"})
 
     queue = deque((key, [project_name, key]) for key in roots)
     visited = {}
@@ -146,20 +193,20 @@ def package_paths(data, row):
         if key in visited:
             continue
         visited[key] = trail
-        dependencies = object_value(nodes[key].get("dependencies", {}), f"{key!r} 的依赖")
-        for name in dependencies:
-            field_text(dependencies, name)
-            child = dependency_key(name, key)
-            queue.append((child, [*trail, child]))
+        with trace_branch():
+            dependencies = object_value(nodes[key].get("dependencies", {}), f"{key!r} 的依赖")
+            for name in dependencies:
+                with trace_branch():
+                    requested = field_text(dependencies, name)
+                    edges.append({"from": key, "to": by_id.get(name.lower()), "id": name, "requested": requested,
+                                  "kind": "dependency"})
+                    child = dependency_key(name, key)
+                    queue.append((child, [*trail, child]))
 
     unreachable = sorted(nodes.keys() - visited.keys())
-    require(not unreachable, f"所选目标 {target!r} 中有根项目不可达的节点 {unreachable!r}")
-    packages = []
-    for key, trail in sorted(visited.items(), key=lambda item: item[0].lower()):
-        if nodes[key]["type"] == "package":
-            package, version = key.split("/")
-            packages.append({"id": package, "version": version, "path": trail})
-    return packages
+    with trace_branch():
+        require(not unreachable, f"所选目标 {target!r} 中有根项目不可达的节点 {unreachable!r}")
+    return nodes, visited, edges
 
 
 def mapping_identity(row):

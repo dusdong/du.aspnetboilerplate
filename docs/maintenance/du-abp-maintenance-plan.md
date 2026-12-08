@@ -342,9 +342,20 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 
 本节是下一轮 R5 工作的调度入口。下方历史批次提供已执行内容及原回执，活动变更中的任务表记录各自的实施验收。
 
+##### 采用方迁移前的公开包组合预检
+
+**2026-12-08 已归档，8/8 项完成。** 两项要求和七个场景已同步到稳定规范。采用方可用自己的 .NET 9 或 .NET 10 框架依赖入口核对还原图和发布资产。两组各四张真实入口图及两个小闭包通过。四个历史入口核对了 46 项留存摘要，受控 Web.Host 目录重读了 13 个签后 DLL。三轮审查的七项返修均已断网复验，最终候选定向回归 52/52、维护 Python 全套 549/549。[采用方指南](r5-site-runtime-migration.md#预检一个入口的还原图) · [稳定规范](../../openspec/specs/maintenance-release-review/spec.md#requirement-采用方可离线预检指定入口的公开-r5-包图) · [归档任务与返修记录](../../openspec/changes/archive/2026-12-08-verify-r5-consumer-package-preflight/tasks.md)
+
+| 工作包 | 采用方核对范围 |
+| --- | --- |
+| A · 包图 | 按显式 target 核对根项目、实际维护包版本和引入路径。对照 `v10.5.4` 两份签后表，接受真实子集，诊断旧版混用、还原冲突和输入失配，并指出独立引擎 `14.0.2` 的适用边界。 |
+| B · 发布资产 | 复用 A，核对同一入口的 `.deps.json` 和选中运行 DLL。独立锚定的留存清单和直接读发布目录均可单独核对，各自登记证据来源及待核项。[采用方命令](r5-site-runtime-migration.md#预检同一入口的发布资产) |
+
 ##### 现场 Samples 共享运行时公告复核
 
 两包已用 2026-12-07 历史原件在普通克隆中断网独立验收，9/9 项通过。2026-12-08 归档，两项要求和四个场景已同步至稳定规范。范围是 macOS ARM64／`osx-arm64` 框架依赖部署的现场 .NET 9 源端与 .NET 10 目标端，各一组 Web.Host 和 Migrator。维护窗口、新事件和其他组合沿后面的条件事项接续。[OpenSpec 两包归档](../../openspec/changes/archive/2026-12-08-replay-r5-samples-shared-runtime-advisories/tasks.md) · [稳定规范](../../openspec/specs/maintenance-release-review/spec.md#requirement-普通克隆可离线核对现场四入口的共享框架实载) · [实载复核](r5-window-source-replay.md#现场-samples-四入口的共享运行时身份) · [公告复算与对账](r5-window-source-replay.md#现场-samples-共享运行时公告复算与对账)
+
+共享运行时复核随主仓 `91f1e826bc8abb9a13330fab1d27659b0d79657f` 交付。2026-12-08 留存回执记录同一 SHA 的 R0 基线、维护 Python 全套 504/504、R5 匿名回归 54/54 均通过。[R0 基线复验](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47934751377/job/147032328901) · [维护工具 Python 回归](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47934751240/job/147032327232) · [R5 匿名回归](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/47934751441/job/147032327174)
 
 | 工作包 | 交付和验收 |
 | --- | --- |

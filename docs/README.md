@@ -7,6 +7,7 @@
 | 任务 | 入口 |
 | --- | --- |
 | 回顾 R0–R5，判断哪些结论可用于实际部署 | [阶段回顾与四条实现路径](maintenance/r0-r5-retrospective-2026-12-07.md) · [问题优先级与验收条件](maintenance/r0-r5-review-findings-2026-12-07.md) |
+| 用自己的 Web.Host 或 Migrator 预检公开维护包和发布 DLL | [还原图预检](maintenance/r5-site-runtime-migration.md#预检一个入口的还原图) · [发布目录与留存清单核对](maintenance/r5-site-runtime-migration.md#预检同一入口的发布资产) |
 | 安排下一轮 R5 工作，查人工窗口的维护决定和各来源接续点 | [下一轮 R5 工作计划](maintenance/du-abp-maintenance-plan.md#下一轮-r5-工作计划) · [12 月 7 日人工窗口及逐来源接续](maintenance/r5-manual-window-2026-12-07.md#来源与接续) |
 | 查阅 12 月 7 日人工窗口的独立复核与取件方式 | [已验离线复算和保管材料](maintenance/r5-manual-window-2026-12-07.md#独立复核与交接) · [普通克隆原件复核](maintenance/r5-window-source-replay.md) |
 | 查阅 R5 工具交付和此前的维护决定 | [12 月 7 日阶段交付与维护复审](maintenance/r5-maintenance-review-2026-12-07.md) · [12 月 6 日十入口补丁决定](maintenance/r5-public-patch-review.md#2026-12-06-独立引擎发行后首轮决定) |
