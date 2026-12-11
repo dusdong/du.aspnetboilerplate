@@ -251,13 +251,16 @@ def dotnet_command(args, work, env, request=None):
     return result.stdout
 
 
-def nuget_matches(ranges, requests):
-    dotnet = shutil.which("dotnet")
+def nuget_matches(ranges, requests, *, dotnet=None, sdk_config=None):
+    dotnet = dotnet or shutil.which("dotnet")
     require(dotnet is not None, "PATH 中找不到 dotnet，需要 .NET SDK 10.0.404")
+    dotnet = str(dotnet)
     with TemporaryDirectory(prefix="r5-nuget-versioning-") as temp:
         work = Path(temp)
         for name in ("global.json", "NuGet.Config", "Versioning.csproj", "Program.cs"):
             shutil.copyfile(VERSIONING / name, work / name)
+        if sdk_config is not None:
+            (work / "global.json").write_text(json.dumps(sdk_config) + "\n", encoding="utf-8")
         env = dict(os.environ, DOTNET_CLI_HOME=str(work / ".dotnet-home"),
                    NUGET_PACKAGES=str(work / ".packages"), DOTNET_CLI_TELEMETRY_OPTOUT="1",
                    DOTNET_NOLOGO="1", DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE="true")

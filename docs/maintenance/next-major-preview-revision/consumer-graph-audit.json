@@ -1,0 +1,98 @@
+{
+  "graphs": {
+    "minimal": {
+      "path": "backend/next-major-zbsf_p72/candidate-net10/obj/project.assets.json",
+      "sha256": "8870bc0cfddbd14154fe1048ed662eb71fd7ddbd47a3461da3c6d2f2240f5edf",
+      "count": 48,
+      "selected": {
+        "microsoft.aspnetcore.mvc.newtonsoftjson": {
+          "identity": "Microsoft.AspNetCore.Mvc.NewtonsoftJson/10.0.16",
+          "path": [
+            "MinimalBackend",
+            "Du.Abp.AspNetCore/11.0.0-preview.1",
+            "Microsoft.AspNetCore.Mvc.NewtonsoftJson/10.0.16"
+          ],
+          "inbound": [
+            {
+              "from": "Du.Abp.AspNetCore/11.0.0-preview.1",
+              "declared": "10.0.16"
+            }
+          ],
+          "runtime": [
+            "lib/net10.0/Microsoft.AspNetCore.Mvc.NewtonsoftJson.dll"
+          ]
+        },
+        "microsoft.bcl.cryptography": null,
+        "system.text.json": null
+      },
+      "hits": []
+    },
+    "mapping": {
+      "path": "production/mapping/consumer/obj/project.assets.json",
+      "sha256": "10f136f1a4b0bdbeafbdc4631df621158b8d0ec96533d99bc0529693ee487bc9",
+      "count": 46,
+      "selected": {
+        "microsoft.aspnetcore.mvc.newtonsoftjson": null,
+        "microsoft.bcl.cryptography": null,
+        "system.text.json": null
+      },
+      "hits": []
+    },
+    "Web.Host": {
+      "path": "samples/upgrade-1/build/Web.Host/project.assets.json",
+      "sha256": "52fd05071a2e351187bb92c94d78871079e9a326cf4d33fcd33de1adc182fe24",
+      "count": 94,
+      "selected": {
+        "microsoft.aspnetcore.mvc.newtonsoftjson": {
+          "identity": "Microsoft.AspNetCore.Mvc.NewtonsoftJson/10.0.16",
+          "path": [
+            "SimpleTaskSystem.Web.Host",
+            "SimpleTaskSystem.Web.Core/1.0.0",
+            "Du.Abp.AspNetCore/11.0.0-preview.1",
+            "Microsoft.AspNetCore.Mvc.NewtonsoftJson/10.0.16"
+          ],
+          "inbound": [
+            {
+              "from": "Du.Abp.AspNetCore/11.0.0-preview.1",
+              "declared": "10.0.16"
+            }
+          ],
+          "runtime": [
+            "lib/net10.0/Microsoft.AspNetCore.Mvc.NewtonsoftJson.dll"
+          ]
+        },
+        "microsoft.bcl.cryptography": {
+          "identity": "Microsoft.Bcl.Cryptography/10.0.16",
+          "path": [
+            "SimpleTaskSystem.Web.Host",
+            "Microsoft.Bcl.Cryptography/10.0.16"
+          ],
+          "inbound": [
+            {
+              "from": "Microsoft.IdentityModel.Tokens/8.19.2",
+              "declared": "10.0.2"
+            }
+          ],
+          "runtime": [
+            "lib/net10.0/Microsoft.Bcl.Cryptography.dll"
+          ]
+        },
+        "system.text.json": null
+      },
+      "hits": []
+    },
+    "Migrator": {
+      "path": "samples/upgrade-1/build/Migrator/project.assets.json",
+      "sha256": "802d8e30bc98eb49fc0a1a627d5085828ce5b3e57aff26acb959bcbad4960c51",
+      "count": 66,
+      "selected": {
+        "microsoft.aspnetcore.mvc.newtonsoftjson": null,
+        "microsoft.bcl.cryptography": null,
+        "system.text.json": null
+      },
+      "hits": []
+    }
+  },
+  "nuspecNewtonsoftJson": "10.0.16",
+  "nupkgSha256": "fc583d6eb6683c70a156902af5d8ec6447588475ded5971c39cfd31d0bffc244"
+}

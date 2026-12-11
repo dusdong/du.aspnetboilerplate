@@ -39,7 +39,19 @@ python3 -B eng/verify_next_major_consumer.py \
 
 使用 `--old-only --evidence-root "$NEXT_MAJOR_EVIDENCE"` 可独立复核旧线还原。完整报告在各次新建的 `next-major-*/report.json`，其中保留阶段、实际命令和退出码。还原原图、程序集、产物、HTTP 及反例原件位于同一轮目录。
 
-### 2026-12-11 正式候选复验
+### 依赖修订后的冻结候选
+
+按[修订批次取件回执](../../docs/maintenance/next-major-preview-inventory.md#取件和复算)核对 ZIP，将 `NEXT_MAJOR_FEED` 指向 `preview-42f4ecca/feed`，`NEXT_MAJOR_SHA256` 指向 `checksums/core-nupkg.sha256`。使用 SDK `10.0.405` 及两套 `10.0.16` 共享框架。
+
+```sh
+python3 -B eng/verify_next_major_consumer.py --dotnet "$candidate_dotnet" \
+  --candidate-feed "$NEXT_MAJOR_FEED" --candidate-sha256 "$NEXT_MAJOR_SHA256" \
+  --candidate-commit 42f4ecca481971d0d76009064ab235b77ed48ee2 --evidence-root "$NEXT_MAJOR_EVIDENCE"
+```
+
+空缓存解析 48 包，默认 NewtonsoftJson 为 `10.0.16`。HTTP 写入和查询返回 201 与 200，独立 SQLite 读回相同记录，五个框架 DLL 实载摘要与新实物逐件一致。.NET 9 精确引用两个候选入口均报 `NU1202`。[四入口验收](../../docs/maintenance/next-major-preview-revision/receipt.md)
+
+### 2026-12-11 原冻结候选复验
 
 使用主仓 `e927ee9511411fc95e780aef9c7958cba392aef2` 的历史工具、SDK `10.0.404` 与共享框架 `10.0.15` 复跑原件。该提交记录的框架候选为 `377d7accb604d5b740a4bd9389e438a7d3a207dd`，源码树为 `10d7ade134382e12d07187c7901708cacdebca46`。沿用版本 `11.0.0-preview.1`。从保管方取得本轮五个主包及 `core-nupkg.sha256`。将 `NEXT_MAJOR_FEED` 指向五包目录，`NEXT_MAJOR_SHA256` 设为独立清单的绝对路径，`NEXT_MAJOR_EVIDENCE` 设为新的证据根目录。清单本身的 SHA-256 为 `5df412d2716035243443e8b0e385467d91a5dbcd1236a7c71f73e581528588f8`。
 

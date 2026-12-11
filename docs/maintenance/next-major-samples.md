@@ -1,6 +1,6 @@
 # SimpleTaskSystem 从 10.5.x .NET 10 升级到下一主版本并回切
 
-本演练使用固定的 SimpleTaskSystem `19de4d9f0c2caaeb69af31a52fe3633d37750c15`，起点为 R5 `v10.5.4` 组合中的两份 .NET 10 发布物。正式 B2 批次沿用本地预发布号 `11.0.0-preview.1`，从框架提交 `377d7accb604d5b740a4bd9389e438a7d3a207dd`、源码树 `10d7ade134382e12d07187c7901708cacdebca46` 生产，与主仓 `e927ee9511411fc95e780aef9c7958cba392aef2` 的框架 gitlink 一致。历史 C3 的框架提交为 `5bdb422883a63aed919891085c4962d29868be1c`。[候选包及 Samples 引用映射](../../openspec/changes/archive/2026-12-11-target-next-major-core-net10-only/candidate-mapping.json) · [起点发布物与独立摘要](../../openspec/changes/archive/2026-12-08-verify-r5-samples-preflight-handoff/receipt.md#同轮独立摘要) · [C3 历史回执](../../openspec/changes/archive/2026-12-11-target-next-major-core-net10-only/receipt.md)
+本演练使用固定的 SimpleTaskSystem `19de4d9f0c2caaeb69af31a52fe3633d37750c15`，起点为 R5 `v10.5.4` 组合中的两份 .NET 10 发布物。本轮沿用 `11.0.0-preview.1`，修订框架生产提交为 `42f4ecca481971d0d76009064ab235b77ed48ee2`。历史 B2 与 C3 可按固定输入复跑。 [起点发布物与独立摘要](../../openspec/changes/archive/2026-12-08-verify-r5-samples-preflight-handoff/receipt.md#同轮独立摘要) · [C3 历史回执](../../openspec/changes/archive/2026-12-11-target-next-major-core-net10-only/receipt.md)
 
 ## 固定组合复跑
 

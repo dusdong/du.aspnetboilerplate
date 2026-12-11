@@ -2,7 +2,7 @@
 
 ## Why
 
-`11.0.0-preview.1` 已从框架 `377d7acc` 冻结十一对实物。采用方还需要可按精确版本安装的 NuGet 包、可由调试器取得的符号，以及能在普通克隆中复跑的升级和回切说明。本变更已交付单目标专用入口。后续公开发行接收[依赖修订与重新冻结](../remediate-next-major-preview-dependencies/tasks.md)验收通过的实物。
+`11.0.0-preview.1` 的修订批次已从框架 `42f4ecca481971d0d76009064ab235b77ed48ee2` 冻结十一对实物。采用方还需要可按精确版本安装的 NuGet 包、可由调试器取得的符号，以及能在普通克隆中复跑的升级和回切说明。本变更已交付单目标专用入口。后续公开发行使用[修订批次实物](../../../docs/maintenance/next-major-preview-revision/receipt.md)，集成交接见[依赖修订任务](../remediate-next-major-preview-dependencies/tasks.md)。
 
 ## What Changes
 

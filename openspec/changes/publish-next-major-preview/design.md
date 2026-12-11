@@ -28,6 +28,7 @@
 
 ## 准备结果与交接
 
+- 修订批次已从框架 `42f4ecca481971d0d76009064ab235b77ed48ee2` 冻结，当前托管和公开核验读取该批次。原冻结批次的制备、演练及仅登录回执按原提交复算。修订批次的正式工作流 SHA 与仅登录回执在协调仓合入后登记。[修订冻结回执](../../../docs/maintenance/next-major-preview-revision/receipt.md)
 - 按包 ID、版本和归档类型识别的[逐件清单](../../../docs/maintenance/next-major-preview-inventory.json)由冻结 nuspec 生成，同一份清单用于托管放行和公开核验。
 - [托管演练](../../../docs/maintenance/next-major-preview-hosted.md#断网演练)复现 `main` 在登录后或首件后前移。保留原 tag 和已受理件，按原运行和公开字节对账。续作绑定新核准的工作流 SHA 并重新仅登录。2.1 已回读合并提交与两条推送 CI。2.2 已验证实际仅登录和上传跳过，并在账号内回读生效策略对十一包的 owner、scope 和精确包名覆盖。[交付回读](../../../docs/maintenance/next-major-preview-hosted.md#21-交付回读) · [仅登录复验](../../../docs/maintenance/next-major-preview-hosted.md#22-首次仅登录及复验) · [中断接续](../../../docs/maintenance/next-major-preview-hosted.md#中断和接续)
 - 五核心公开通过即可跑最小后端和旧目标 `NU1202` 对照。映射等适配器及依赖公开核实。签后验签及 PDB 的旧版公开正例已在 macOS ARM64、SDK `10.0.404` 实跑，本版签后核验和消费继续按 3.1–4.3 登记。[公开安装与核验](../../../docs/maintenance/next-major-preview-public.md)
