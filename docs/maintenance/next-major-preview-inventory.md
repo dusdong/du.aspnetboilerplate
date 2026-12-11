@@ -1,6 +1,6 @@
 # 11.0.0-preview.1 冻结批次核对
 
-当前待交付归档来自[框架 PR #3](https://github.com/dusdong/aspnetboilerplate/pull/3) 合入后的 `dev` 生产提交。十一份主包、十一份符号包以及四类回执均使用下列新身份。[修订实测和复跑](next-major-preview-revision/receipt.md)
+当前待发归档来自[框架 PR #3](https://github.com/dusdong/aspnetboilerplate/pull/3) 合入后的 `dev` 生产提交。十一份主包、十一份符号包以及四类回执均使用下列新身份。[修订实测和复跑](next-major-preview-revision/receipt.md)
 
 ## 取件和复算
 
@@ -13,7 +13,7 @@ python3 -B eng/inventory_next_major_preview.py --zip "$pickup" > /tmp/next-major
 cmp /tmp/next-major-preview-inventory.json docs/maintenance/next-major-preview-inventory.json
 ```
 
-ZIP SHA-256 为 `504c19eb8e4ce72c24f8b80a968611a5ddb232c50efc34ed164b499e5133d8a2`，独立清单 SHA-256 为 `efc01ca69947d59fa022ed9a2a008ca7f08f7c84c99ddf79ac6704a71e43b5dd`。框架生产提交 `42f4ecca481971d0d76009064ab235b77ed48ee2` 对应源码树 `e1daddb1786d40ed124684405a061b9ae857facf`。协调仓制包输入 `0d2c39ca28f4000bce499c43e49d9421f1f9e3e9` 的实际六个 gitlink 在逐件清单登记。日后推送 CI、正式工作流和 tag 各用自己的 SHA。[独立冻结清单](next-major-preview-revision/manifest.json)
+ZIP SHA-256 为 `504c19eb8e4ce72c24f8b80a968611a5ddb232c50efc34ed164b499e5133d8a2`，独立清单 SHA-256 为 `efc01ca69947d59fa022ed9a2a008ca7f08f7c84c99ddf79ac6704a71e43b5dd`。框架生产提交 `42f4ecca481971d0d76009064ab235b77ed48ee2` 对应源码树 `e1daddb1786d40ed124684405a061b9ae857facf`。协调仓制包输入 `0d2c39ca28f4000bce499c43e49d9421f1f9e3e9` 的实际六个 gitlink 在逐件清单登记。正式工作流提交及实际推送 CI 以[当前主仓 SHA 的回读](next-major-preview-hosted.md#按当前-main-核对待发交接)为准。附注 tag 目标待获准发行时固定。[独立冻结清单](next-major-preview-revision/manifest.json)
 
 单独解包后，将 `bundle` 指向新目录下的 `preview-42f4ecca`。逐件交接核对命令如下。
 

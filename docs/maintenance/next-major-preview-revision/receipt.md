@@ -1,6 +1,6 @@
 # 11.0.0-preview.1 依赖修订冻结回执
 
-2026-12-11，框架 [PR #3](https://github.com/dusdong/aspnetboilerplate/pull/3) 以通过验证的精确头提交合入 `dev`。GitHub 回读生产提交为 `42f4ecca481971d0d76009064ab235b77ed48ee2`，树 `e1daddb1786d40ed124684405a061b9ae857facf` 与 [Windows x64 受测树](https://github.com/dusdong/aspnetboilerplate/actions/runs/48745782749/attempts/2) 相同。协调仓制备输入 `0d2c39ca28f4000bce499c43e49d9421f1f9e3e9` 记录实际六个 gitlink。最终工作流提交待协调仓合入及获准后登记。[取件与校验](../next-major-preview-inventory.md#取件和复算) · [逐件清单](../next-major-preview-inventory.json)
+2026-12-11，框架 [PR #3](https://github.com/dusdong/aspnetboilerplate/pull/3) 以通过验证的精确头提交合入 `dev`。GitHub 回读生产提交为 `42f4ecca481971d0d76009064ab235b77ed48ee2`，树 `e1daddb1786d40ed124684405a061b9ae857facf` 与 [Windows x64 受测树](https://github.com/dusdong/aspnetboilerplate/actions/runs/48745782749/attempts/2) 相同。协调仓制备输入 `0d2c39ca28f4000bce499c43e49d9421f1f9e3e9` 记录实际六个 gitlink。协调仓 [PR #2](https://github.com/dusdong/du.aspnetboilerplate/pull/2) 经合并提交 `a885f992e74d4d110d9bbb6c38871831e5de208e` 接入受测树并保留制备输入。[取件与校验](../next-major-preview-inventory.md#取件和复算) · [逐件清单](../next-major-preview-inventory.json)
 
 ## 制包和取件
 
@@ -38,4 +38,10 @@ Samples 旧应用写入 K1，备份恢复至不同 GUID 的库并读回 K1。新
 
 原冻结 ZIP 和清单保留。使用协调仓 `e9b017ca0d7a3b670dfc0f52f0dfa5853631156c` 的库存核对脚本复算原件，使用当前修订工具核对新 ZIP。无业务原料的接收者可先从新 ZIP 离线校验包、逐件摘要和规范化回执，实跑 SQL 则另向保管方领取历史两份发布物及取件索引。[原冻结回执](../../../openspec/changes/archive/2026-12-11-prepare-next-major-preview-packages/receipt.md) · [旧版取件格式](../../../eng/r5-samples-runtime/README.md)
 
-本轮为本地待发证据。主仓最终 CI、正式工作流 SHA 和新仅登录回执在集成交接记录，公开消费的签后件须等获准发行后另验。[托管手册](../next-major-preview-hosted.md#授权与交付) · [公开核验底稿](../next-major-preview-public.md)
+## 集成交接与待发状态
+
+普通克隆用同一 ZIP 独立复算二十二件，逐字节比对逐件清单，再从四份独立空缓存重新运行。最小后端 14 项、映射配置和业务、Samples 两个入口、备份恢复、原库回切和独立 SQL 读回均通过。四图分别为 48、46、94、66 包，按上文同一公告水位复算均为零命中，四个候选进程实际加载 `10.0.16`。旧运行、旧授权、旧工作流提交、旧清单、同版旧包及旧符号件在正式入口被拒，恢复新实物后通过。定向 57 项、CONF-01 49 项、完整维护回归 655 项、断网托管 11 项和 OpenSpec 严格校验 19 项通过。
+
+PR #2 的合并提交 `a885f992e74d4d110d9bbb6c38871831e5de208e` 通过了两条实际推送 CI。该提交的工作流 blob 为 `f8bdaa594f29f320f7d4bbf9d1d76afc05a6e7c7`。同一 SHA 的仅登录运行 `48754525744/1` 由 `dusdong` 在 `nuget-r5` 派发，OIDC 交换、凭据非空检查及登录后提交与六个 gitlink 复验成功，上传步骤为 `skipped`。账号页面显示 `next-major-preview-release` 生效，十一项精确包名仅允许推送已有包的新版本。[维护工具推送回归](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/48753980183) · [R5 匿名推送回归](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/48753980246) · [实际仅登录作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/48754525744/job/149878463358)
+
+维护者应以拟批准的当前完整 `main` SHA 为准，从普通克隆读取[该 SHA 的推送 CI 与仅登录](../next-major-preview-hosted.md#按当前-main-核对待发交接)。上段是 PR #2 合入时的回执。收口文档所在的后继提交须有自己的推送 CI 和仅登录运行。批次处于待发，执行公开发行 2.3–4.3 需另行核准。[公开核验底稿](../next-major-preview-public.md)
