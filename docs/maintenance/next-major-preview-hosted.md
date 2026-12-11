@@ -4,9 +4,9 @@
 
 ## 授权与交付
 
-当前待发批次冻结于框架 `42f4ecca481971d0d76009064ab235b77ed48ee2`。主仓制包输入为 `0d2c39ca28f4000bce499c43e49d9421f1f9e3e9`。下一轮仅登录派发以主仓实际合入后获准的 SHA 为准，核对同一批次的 ZIP、独立清单、逐件清单和六个 gitlink。[取件和复算](next-major-preview-inventory.md#取件和复算)
+当前待发批次冻结于框架 `42f4ecca481971d0d76009064ab235b77ed48ee2`。主仓制包输入为 `0d2c39ca28f4000bce499c43e49d9421f1f9e3e9`。以待核准的当前完整 `main` SHA 回读通过的推送 CI 和仅登录，核对同一批次的 ZIP、独立清单、逐件清单和六个 gitlink。[取件和复算](next-major-preview-inventory.md#取件和复算)
 
-`48739203306/1` 是原冻结批次在 `e9b017ca` 的成功回执。接收修订批次时，复核同一策略、工作流、环境和十一包权限，在最终获准的 `main` 上以新清单再跑 `login-only` 并确认上传跳过。提交、清单及回执一并列入第二段授权，随后执行 2.3。[依赖修订交付清单](../../openspec/changes/remediate-next-major-preview-dependencies/tasks.md)
+`48739203306/1` 是原冻结批次在 `e9b017ca` 的历史回执。修订批次在主仓 PR #2 的合并提交已复核生效策略、工作流、环境和十一包权限，首次仅登录 `48754525744/1` 通过，上传跳过。后继提交的回执按当前 `main` 重取。提交、清单及仅登录回执一并列入第二段授权，随后执行 2.3。[修订批次集成交接](next-major-preview-revision/receipt.md#集成交接与待发状态)
 
 | 阶段 | 操作与授权范围 | 交接证据 |
 | --- | --- | --- |
@@ -71,6 +71,30 @@ gh api --hostname github.com "repos/dusdong/du.aspnetboilerplate/actions/runs/$l
 python3 -B eng/next_major_hosted.py check-login \
   --workflow-commit "$workflow_sha" --login-run "$login_run"
 ```
+
+### 按当前 `main` 核对待发交接
+
+在普通协调仓克隆用已登录的 `gh` 查询。将工作树检出至拟核准的完整 `main` SHA，先按[取件与复算](next-major-preview-inventory.md#取件和复算)比对三份摘要。命令返回精确提交的实际维护工具推送 CI、仅登录运行和作业步骤。把标题为 `Next major preview NuGet login-only`、`attempt=1`、结论为 `success` 的运行 ID 设为 `login_run`，再执行最后两条命令。
+
+```sh
+repo=dusdong/du.aspnetboilerplate
+git fetch origin main
+workflow_sha=$(git rev-parse origin/main)
+git switch --detach "$workflow_sha"
+git merge-base --is-ancestor 0d2c39ca28f4000bce499c43e49d9421f1f9e3e9 "$workflow_sha"
+git ls-tree "$workflow_sha"
+git rev-parse "$workflow_sha:.github/workflows/publish-next-major-preview.yml"
+gh run list --repo "$repo" --workflow verify-maintenance-python.yml \
+  --branch main --event push --commit "$workflow_sha" --json headSha,conclusion,attempt,url
+gh run list --repo "$repo" --workflow publish-next-major-preview.yml \
+  --branch main --event workflow_dispatch --commit "$workflow_sha" \
+  --json databaseId,displayTitle,headSha,conclusion,attempt,url
+gh api "repos/$repo/actions/runs/$login_run/attempts/1/jobs"
+python3 -B eng/next_major_hosted.py check-login \
+  --workflow-commit "$workflow_sha" --login-run "$login_run"
+```
+
+核对同一完整 SHA 的推送 CI 已通过且运行结论为 `success`，登录作业的 OIDC 交换、凭据检查和登录后提交复核均为 `success`，上传为 `skipped`。将完整 SHA、工作流 blob、六个 gitlink、三份摘要及 run、attempt、job 一起交给维护者核准。若 `main` 前移，以新完整 SHA 的推送 CI 和重新派发的仅登录验收为准。
 
 ## 准备单件并提交
 

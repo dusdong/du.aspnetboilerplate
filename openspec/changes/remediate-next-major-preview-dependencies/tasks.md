@@ -1,6 +1,6 @@
 # 修订批次实施与验收
 
-实施进度 **7/8**。框架已合入，十一主十一符号已冻结，四入口业务验收通过。托管、交接和公开核验已绑定修订批次。待普通克隆独立复核、主仓交付与最终提交的仅登录。[设计](design.md) · [修订冻结回执](../../../docs/maintenance/next-major-preview-revision/receipt.md) · [公开发行任务](../publish-next-major-preview/tasks.md)
+实施进度 **8/8**。修订批次已从普通克隆独立复核并合入主仓。发行只读核对按当前 `main` 完整 SHA 回读推送 CI、六个 gitlink 和实际仅登录。公开发行待维护者单独核准。[设计](design.md) · [修订冻结回执](../../../docs/maintenance/next-major-preview-revision/receipt.md) · [公开发行任务](../publish-next-major-preview/tasks.md)
 
 ## 1. 固定版本与审计输入
 
@@ -24,4 +24,6 @@
 
 ## 4. 集成交接
 
-- [ ] 4.1 普通克隆独立复核 3.2 与 3.3，执行定向及全套维护回归、严格规范与链接检查。按授权交付主仓并回读推送 CI、六个 gitlink 和各来源提交可取性。复核生效策略仍覆盖目标工作流、环境和十一 ID，在最终获准 `main` 上重新 `login-only` 并确认上传跳过。交付版本、生产 SHA、主仓及工作流 SHA、ZIP 和清单摘要、权限与新 run/attempt，供维护者单独核准发行 2.3–4.3。
+- [x] 4.1 普通克隆独立复核 3.2 与 3.3，执行定向及全套维护回归、严格规范与链接检查。按授权交付主仓并回读推送 CI、六个 gitlink 和各来源提交可取性。复核生效策略仍覆盖目标工作流、环境和十一 ID，在最终获准 `main` 上重新 `login-only` 并确认上传跳过。交付版本、生产 SHA、主仓及工作流 SHA、ZIP 和清单摘要、权限与新 run/attempt，供维护者单独核准发行 2.3–4.3。
+
+[普通克隆独立复验、主仓 PR #2 和仅登录结果](../../../docs/maintenance/next-major-preview-revision/receipt.md#集成交接与待发状态) · [按当前主仓提交验证](../../../docs/maintenance/next-major-preview-hosted.md#按当前-main-核对待发交接)

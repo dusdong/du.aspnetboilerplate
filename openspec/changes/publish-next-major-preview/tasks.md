@@ -1,6 +1,6 @@
 # 公开预发布实施与验收
 
-`1.1–2.2` 已完成。发行准备已合入 `main` 并回读实际推送 CI，专用策略和十一包权限已核实，实际仅登录通过。依赖修订已另列[八项任务](../remediate-next-major-preview-dependencies/tasks.md)。修订实物、独立复验及最终提交的仅登录回执齐备后，由维护者按新批次单独授权 `2.3` 起的公开写入。各主包签后回读后即可开始对应符号验证。五核心齐备可先跑最小后端和旧目标对照，映射另等适配器及其依赖齐备。[发行设计](design.md) · [授权与交接](../../../docs/maintenance/next-major-preview-hosted.md#授权与交付)
+`1.1–2.2` 已完成。发行准备已合入 `main` 并回读实际推送 CI，专用策略和十一包权限已核实，实际仅登录通过。依赖修订已另列[八项任务](../remediate-next-major-preview-dependencies/tasks.md)。修订批次已通过独立复验并合入主仓。先[按获准的当前 SHA 核对推送 CI 和仅登录](../../../docs/maintenance/next-major-preview-hosted.md#按当前-main-核对待发交接)，再由维护者按新批次单独授权 `2.3` 起的公开写入。各主包签后回读后即可开始对应符号验证。五核心齐备可先跑最小后端和旧目标对照，映射另等适配器及其依赖齐备。[发行设计](design.md) · [授权与交接](../../../docs/maintenance/next-major-preview-hosted.md#授权与交付)
 
 ## 1. 并行准备
 
