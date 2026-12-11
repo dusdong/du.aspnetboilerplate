@@ -4,12 +4,14 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <R2CandidateVersion Condition="'$(R2CandidateVersion)' == ''">10.5.1-r2.1</R2CandidateVersion>
+    <AspNetCorePackageVersion Condition="'$(AspNetCorePackageVersion)' == ''">$(R2CandidateVersion)</AspNetCorePackageVersion>
+    <EntityFrameworkCorePackageVersion Condition="'$(EntityFrameworkCorePackageVersion)' == ''">$(R2CandidateVersion)</EntityFrameworkCorePackageVersion>
     <SqliteVersion Condition="'$(TargetFramework)' == 'net9.0'">9.0.18</SqliteVersion>
     <SqliteVersion Condition="'$(TargetFramework)' == 'net10.0'">10.0.15</SqliteVersion>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Du.Abp.AspNetCore" Version="[$(R2CandidateVersion)]" />
-    <PackageReference Include="Du.Abp.EntityFrameworkCore" Version="[$(R2CandidateVersion)]" />
+    <PackageReference Include="Du.Abp.AspNetCore" Version="[$(AspNetCorePackageVersion)]" />
+    <PackageReference Include="Du.Abp.EntityFrameworkCore" Version="[$(EntityFrameworkCorePackageVersion)]" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="[$(SqliteVersion)]" />
   </ItemGroup>
 </Project>

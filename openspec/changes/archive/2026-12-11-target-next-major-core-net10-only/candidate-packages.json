@@ -1,0 +1,198 @@
+{
+  "commit": "5bdb422883a63aed919891085c4962d29868be1c",
+  "tree": "89228ba17dc188a37c2c6159df55cb201d9eaec1",
+  "version": "11.0.0-preview.1",
+  "feed": "next-major-local",
+  "target": "net10.0",
+  "mappingSha256": "1f7ce6b060d3abfc32f5b05bb25f253482b2bf5cf5ec23bb4e0f6486c13701ae",
+  "packages": {
+    "Du.Abp": {
+      "nupkg": "e80608d3da4c43074b32fd7c78cc1fb0ed1b0430a9f5bd147e233af6fecb77fc",
+      "dll": "c793f97593168fbf5d5d70f1763ae13543359def448d5d3aa339a2e460e7ba8f",
+      "dependencies": {},
+      "snupkg": "814dde20c7dc5ba1b2da92de43e97ec2ebaef685278cbc9ea143f7db9d54205c",
+      "pdb": "2cd64a4e285b3d43e45e5ef967ae6c8da4946051770eb0943b2d6f6c7df1b61b",
+      "assembly": {
+        "name": "Abp",
+        "version": "10.5.1.0",
+        "culture": "neutral",
+        "publicKeyToken": null
+      },
+      "resources": 20,
+      "visibleTypes": 808,
+      "apiEntries": 6455
+    },
+    "Du.Abp.Web.Common": {
+      "nupkg": "0cfb11793e3d09ad98adb7abff6de54cfe7b788054c3d6e1b1d7af1e8e7f3302",
+      "dll": "cb1a2579385a214f8f54cd9cc054736dfbb350ebdb466c9822e46d7141348233",
+      "dependencies": {
+        "Du.Abp": "[11.0.0-preview.1]"
+      },
+      "snupkg": "d8bab02a6290b78ab69d616191597164b85494e5cc6f75776e2f76b7992c1d07",
+      "pdb": "f53f87f0e81a929d74f79a2847a87dd82c62e1117e6345c102fe4a7cc7f26ed7",
+      "assembly": {
+        "name": "Abp.Web.Common",
+        "version": "10.5.1.0",
+        "culture": "neutral",
+        "publicKeyToken": null
+      },
+      "resources": 19,
+      "visibleTypes": 95,
+      "apiEntries": 661
+    },
+    "Du.Abp.AspNetCore": {
+      "nupkg": "f541d62ff75523b1894a13865430698aaae6320063c577ff3ecd07c027864c10",
+      "dll": "585e7a2330542129d5506eefff9e7406904136478f48de6309de6aec520c2160",
+      "dependencies": {
+        "Du.Abp": "[11.0.0-preview.1]",
+        "Du.Abp.Web.Common": "[11.0.0-preview.1]"
+      },
+      "snupkg": "86065de9aed211d23ff2b16a2ba999e38d7410560749d47dc20de85bbecb2d2c",
+      "pdb": "f51d0f2d5e7ef3a1c36b9794dfbb4cbd26ef4310b3da6b2d67445cff66f36e0e",
+      "assembly": {
+        "name": "Abp.AspNetCore",
+        "version": "10.5.1.0",
+        "culture": "neutral",
+        "publicKeyToken": null
+      },
+      "resources": 0,
+      "visibleTypes": 101,
+      "apiEntries": 718
+    },
+    "Du.Abp.EntityFramework.Common": {
+      "nupkg": "c5d731232f22b2f8df4c9af71d168aa143304cbf728ea9fa1f706a2d319f0932",
+      "dll": "afb02a8ebe112a33c2b731f2226f3d3e1d4e47236258658497d433172c457282",
+      "dependencies": {
+        "Du.Abp": "[11.0.0-preview.1]"
+      },
+      "snupkg": "502b153015f4a02465fe5a9330641f1cb6a9cd6d4c16a03ed5ff455fb2256586",
+      "pdb": "8c60cae1350536bce97a4d84a13c9e31f42afafb4423280323689d02b1cc544f",
+      "assembly": {
+        "name": "Abp.EntityFramework.Common",
+        "version": "10.5.1.0",
+        "culture": "neutral",
+        "publicKeyToken": null
+      },
+      "resources": 0,
+      "visibleTypes": 10,
+      "apiEntries": 35
+    },
+    "Du.Abp.EntityFrameworkCore": {
+      "nupkg": "3c9c767031df56f30e10ab4a26dafa603d184ecca4b8945039307cc1765125d7",
+      "dll": "9f57d64e1780f61a0e5dba5cd94074d59997b39d700f9e817bf243262e4341ca",
+      "dependencies": {
+        "Du.Abp.EntityFramework.Common": "[11.0.0-preview.1]"
+      },
+      "snupkg": "122da23ae0912303cc6b294054b1af3f79ffc22824db78b43dd4b92b1c659362",
+      "pdb": "80453059f01ac37d03105c010941b105f59b6a9939282266bf54c36b00494934",
+      "assembly": {
+        "name": "Abp.EntityFrameworkCore",
+        "version": "10.5.1.0",
+        "culture": "neutral",
+        "publicKeyToken": null
+      },
+      "resources": 0,
+      "visibleTypes": 40,
+      "apiEntries": 347
+    },
+    "Du.Abp.AutoMapper": {
+      "nupkg": "762cd415091579e2f4f8856259da1da9730bba03d1f0e5d1e65e0fbf704e8ac8",
+      "dll": "d53f8be0019825c25f0a87550cff2805c1ddaee96aa23e99e8b1a7eb7396f2ed",
+      "dependencies": {
+        "Du.Abp": "[11.0.0-preview.1]",
+        "Du.AutoMapper": "[14.0.1]",
+        "Du.AutoMapper.Collection": "[11.0.1]"
+      },
+      "snupkg": "422d013aa8dbca8df31fe9f6cc4cfadad4c1cd94cb107f4c408ec2e794d833ca",
+      "pdb": "9dabc8e218e1daa7c14dd1f51d6eb62875a26d4c767d3117bc72d6a81be2269b",
+      "assembly": {
+        "name": "Abp.AutoMapper",
+        "version": "10.5.1.0",
+        "culture": "neutral",
+        "publicKeyToken": null
+      },
+      "resources": 0
+    },
+    "Du.Abp.Castle.Log4Net": {
+      "nupkg": "4cffc62a4f00d1f721c1b00a81a330653717a64490c89af1da443d42bee610b3",
+      "dll": "e38e6b346521a5cd6abbee59e42a23e2bfa25a853de47797681163093ee70799",
+      "dependencies": {
+        "Du.Abp": "[11.0.0-preview.1]"
+      },
+      "snupkg": "0957bd1a9d6e81e1034c53bacc75cb43ebef76c98ab91127d040df0bada1b4a2",
+      "pdb": "9ea7cf6cf70eabeb7693d3ac6d3c6b3d17cb958ce3e2c03ba607842043387362",
+      "assembly": {
+        "name": "Abp.Castle.Log4Net",
+        "version": "10.5.1.0",
+        "culture": "neutral",
+        "publicKeyToken": null
+      },
+      "resources": 0
+    },
+    "Du.Abp.AspNetCore.SignalR": {
+      "nupkg": "a27bb39330d42288bbfa11589b97ab99b0b05c1cd82024230333d6e01be06fef",
+      "dll": "046e3fa7c2679b59b9459b49d5ce9d05353c64fd118d40a5868db364c8142fd3",
+      "dependencies": {
+        "Du.Abp": "[11.0.0-preview.1]"
+      },
+      "snupkg": "ce577065286f07a323498a887bfabe5724c82ff7da6bf97b2e0b4e2a52e31a56",
+      "pdb": "be30a448081705f29411d74b6b17f847785b496826a8403daea334d280381cad",
+      "assembly": {
+        "name": "Abp.AspNetCore.SignalR",
+        "version": "10.5.1.0",
+        "culture": "neutral",
+        "publicKeyToken": null
+      },
+      "resources": 0
+    },
+    "Du.Abp.Zero.Common": {
+      "nupkg": "e4d2eba7e099852be874f28e8ed0a3b542fea2af2b656963ca739f12a51febfa",
+      "dll": "4746051f591749c3e6eab99b27773b4ff9f785cc28139313c0676a8bdd9808e3",
+      "dependencies": {
+        "Du.Abp": "[11.0.0-preview.1]"
+      },
+      "snupkg": "7759fa20f82bdf9c500e0a30d2fce4effd62352bb2352588c93f79457d3fc47a",
+      "pdb": "22e355bcb754814e207309a0ff9d5eabeb8af65715152b5b6baa195c073bf2be",
+      "assembly": {
+        "name": "Abp.Zero.Common",
+        "version": "10.5.1.0",
+        "culture": "neutral",
+        "publicKeyToken": null
+      },
+      "resources": 15
+    },
+    "Du.Abp.ZeroCore": {
+      "nupkg": "c156b47425733db8bf247122e7f4b07afe47860b6ada950019b04f1f3234b3ad",
+      "dll": "a776078c055c303340063df2d166b68bbd79bbce380b8dd914fbb7e04ad72b6d",
+      "dependencies": {
+        "Du.Abp.Zero.Common": "[11.0.0-preview.1]"
+      },
+      "snupkg": "187a0dba005c5468e841ff2be0ad7c5708bf72ae558ab3b4054135dee4850bb1",
+      "pdb": "f11dcc667e218a01f84f4d2712494ea6cb233c52f28394dc0cd8cd89c6123c4a",
+      "assembly": {
+        "name": "Abp.ZeroCore",
+        "version": "10.5.1.0",
+        "culture": "neutral",
+        "publicKeyToken": null
+      },
+      "resources": 16
+    },
+    "Du.Abp.ZeroCore.EntityFrameworkCore": {
+      "nupkg": "be2ca25081c8895d5ab50964e3e8d5070fe8fe6c14a36388aa477f7c4fb90b98",
+      "dll": "b112af15abc512437e18d62104f54db0afa4f259d114efb8523bfa1726f7bf11",
+      "dependencies": {
+        "Du.Abp.EntityFrameworkCore": "[11.0.0-preview.1]",
+        "Du.Abp.ZeroCore": "[11.0.0-preview.1]"
+      },
+      "snupkg": "03f87a9d8123b40f5d7d9cf01263300e61b19442106523e2e0a6f8b19b2ea2cd",
+      "pdb": "61ccf7e3ed4e02a2eb8dd4630b80ce52a61ab491b5521abc5ec926f6063e5737",
+      "assembly": {
+        "name": "Abp.ZeroCore.EntityFrameworkCore",
+        "version": "10.5.1.0",
+        "culture": "neutral",
+        "publicKeyToken": null
+      },
+      "resources": 0
+    }
+  }
+}

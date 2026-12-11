@@ -1,0 +1,343 @@
+{
+  "input": {
+    "commit": "5bdb422883a63aed919891085c4962d29868be1c",
+    "tree": "89228ba17dc188a37c2c6159df55cb201d9eaec1",
+    "sha256": "8efdf3926c70defac7741a24765ad7b71d505ffcc453d529b66b9139fc309253"
+  },
+  "macOS": "34bdd6a8958a9e29022968e2f4d9793b7e58f4198a16468305ea6ebc42c24d82",
+  "windowsSdk": "55c041098c709c898d416eaea9a56ab1d17ee884167b2093a5b3d68935a283d15ea796a880b9cf281baccdab56eae1537fae91627f480a68dec081734f535cf5",
+  "windowsNativeTesthosts": 17,
+  "assemblies": {
+    "Abp": {
+      "windows": "dcf003c3a27b1ae8708f8868ca8ccf4a2f08e94a6c1063d6a80dc6e636020364",
+      "macOS": "6c0d60d01cc1ffb41359bb12fe981fea1698de2921de70891c9c456e424e1cc5"
+    },
+    "Abp.AspNetCore": {
+      "windows": "5c0f78c76af6ab60fb933584955d30b6246595d139e5fb5a62bf0a1d25e221bc",
+      "macOS": "f6b4799852ed5bf4838bd48726ee6753fc2aa8d992b944b0ec8dfffa163c21c1"
+    },
+    "Abp.EntityFramework.Common": {
+      "windows": "9a6745e2033dad954e5c18fea22288603b2c8ffc81b808810ef36a9e480df80f",
+      "macOS": "e42d7d135c1facf34d08387bbc2f2760a927d61d83195957bd43f77235cdfee9"
+    },
+    "Abp.EntityFrameworkCore": {
+      "windows": "845122ee44bae3518e4b642192bc59cf7a1f9f3fa86c146f2e39230ca37cb396",
+      "macOS": "a2d559997d5be9337f205e437521bf13d361bd8f8bc6cc7150a2999af31806fb"
+    },
+    "Abp.Web.Common": {
+      "windows": "fed1d5e9b9ea0c4d1aa342cbd71cce8ee2880dc4561488c2796f99897aaf50f0",
+      "macOS": "10f815504db56b719f76eb9d2d8058af4b4e52cd124c7265451c2ae7c844327e"
+    }
+  },
+  "projects": {
+    "Abp.AspNetCore.Tests": {
+      "macOS": "10e8196c5708d5a2f93f79894c133854ea317d86fce0844aec4fb8e07859245e",
+      "windows": "427116138766f7fad439814b1d874d9273fc3577ae3d8c7dfe0f0fc0f4aceeab",
+      "counts": {
+        "Passed": 171
+      },
+      "priorWindowsCounts": {
+        "Passed": 170,
+        "Failed": 1
+      }
+    },
+    "Abp.AutoMapper.Tests": {
+      "macOS": "4f359203bc59d1492fdde851b028e80566103a854c2e6654a4e6337e547b8e4f",
+      "windows": "6e3a5afcccd63cc9e8bb6c49fa73e5ae354ba69465730ac91b1a1d080a116635",
+      "counts": {
+        "Passed": 16
+      },
+      "priorWindowsCounts": {
+        "Passed": 16
+      }
+    },
+    "Abp.BlobStoring.Azure.Tests": {
+      "macOS": "b5b1778238de8fb63f51709e0203224ea9c59e60680c7093e2f5e560e705efb9",
+      "windows": "9cb454332569d38fea536c2b73ebd00c599c71e1fb8f156b11c91156700e29e0",
+      "counts": {
+        "Passed": 8
+      },
+      "priorWindowsCounts": {
+        "Passed": 8
+      }
+    },
+    "Abp.BlobStoring.FileSystem.Tests": {
+      "macOS": "de5d19c4ff19c4118b8d3fcf0d3cc13d8b15ddb9170cc418ac5e776ab6c6ea1a",
+      "windows": "213dcf794d32d3507156a75d3f10356370b509c366cdb8029746ccdb24d4e703",
+      "counts": {
+        "Passed": 24
+      },
+      "priorWindowsCounts": {
+        "Passed": 24
+      }
+    },
+    "Abp.BlobStoring.Tests": {
+      "macOS": "32e9273e377bd77b2c853cac670f51383fa4acb5b11c7aec1caa1260abe46d87",
+      "windows": "c7888a072e7fd1c0097f0810c018775be1b3434b8c4171d1db7f553ac8acc2df",
+      "counts": {
+        "Passed": 9
+      },
+      "priorWindowsCounts": {
+        "Passed": 9
+      }
+    },
+    "Abp.Castle.Log4Net.Tests": {
+      "macOS": "82d4d06cd4078fafa4e94cc79f8e02f517cdb8d8b923bbd223ca30f8a1d09928",
+      "windows": "28752172d7588f0523ceb77eb0059ca1b83e1c97cda2379ba5c12e89fc376562",
+      "counts": {
+        "Passed": 1
+      },
+      "priorWindowsCounts": {
+        "Passed": 1
+      }
+    },
+    "Abp.Dapper.Tests": {
+      "macOS": "0b469106406e545f4b517003b4fb0e56114d27b0e1509a58be95f9101f7f4c82",
+      "windows": "a7cded18ccf708530b232a84547edc253e96198f519728b1ecdc37a9c5adf3e6",
+      "counts": {
+        "Passed": 3
+      },
+      "priorWindowsCounts": {
+        "Passed": 3
+      }
+    },
+    "Abp.EntityFrameworkCore.Dapper.Tests": {
+      "macOS": "4094011b16e6219ca0c5ffb4cad7dedb61e27a79b30d53e673003aa31c86247c",
+      "windows": "4f671506678c3ed866a675cf2d8c26cc62995c23fcecb84277341290f4c7a47f",
+      "counts": {
+        "Passed": 18
+      },
+      "priorWindowsCounts": {
+        "Passed": 18
+      }
+    },
+    "Abp.EntityFrameworkCore.Tests": {
+      "macOS": "14ceddb83091ffab37702b579556a407d3af8f7a3a5298c8a153fa6bfda83297",
+      "windows": "97268d097341c5de3ecb9d21f1022f926d2182cd757718cebfae3d2268d319b0",
+      "counts": {
+        "Passed": 85
+      },
+      "priorWindowsCounts": {
+        "Passed": 85
+      }
+    },
+    "Abp.MailKit.Tests": {
+      "macOS": "90906e851985df80595f8ddb21f1cd6ce2d517b9558c0aa9107059f4905b75ec",
+      "windows": "61ae6efba0d80cca45314988783debb49f00191dd76356c938f8a92ece0f8c8d",
+      "counts": {},
+      "priorWindowsCounts": {}
+    },
+    "Abp.MemoryDb.Tests": {
+      "macOS": "ae90329b87257e50fd38ed515687abf19e2fdb73b8e79a1475a4bd26177f1132",
+      "windows": "21456e2235351876786805ce3b5f6a37961018ce0c85b71f3b6f3169d08e4ed3",
+      "counts": {
+        "Passed": 2
+      },
+      "priorWindowsCounts": {
+        "Passed": 2
+      }
+    },
+    "Abp.Quartz.Tests": {
+      "macOS": "12ffd992f7ac2d04c6c200f47973df7777f3308629893526d0382010645d1150",
+      "windows": "c70cce4a35b7067530ac870362e682d5bb1e3d83501954960fca44579ea856dd",
+      "counts": {
+        "Passed": 1
+      },
+      "priorWindowsCounts": {
+        "Passed": 1
+      }
+    },
+    "Abp.RedisCache.Tests": {
+      "macOS": "7cfd79a7252d1a575617593a751c9d04dd04078f9f99138f765ed0795c3a762f",
+      "windows": "243ba99269d3d290c852e85910c9d364e95c9d9d904d52d5724786bc770ad5d9",
+      "counts": {
+        "Passed": 8
+      },
+      "priorWindowsCounts": {
+        "Passed": 8
+      }
+    },
+    "Abp.TestBase.Tests": {
+      "macOS": "144a49df9e5388a959776d038c720ec4c52e752471c4a6c1fa28d1bfd0d99327",
+      "windows": "97ffc20b7558756ea6288572aa7d49b40a5eaeeb1d549267fed8964616dfdf30",
+      "counts": {
+        "Passed": 18
+      },
+      "priorWindowsCounts": {
+        "Passed": 18
+      }
+    },
+    "Abp.Tests": {
+      "macOS": "0d21a3cf9ff1eedd1f58bc041c69eccebdfbd2e6bfdb399c039ae57c19bbc198",
+      "windows": "3ded153af05e36917fbf1295ee9c8c66f815387d03ae6b3e38d5847cb7d5f35d",
+      "counts": {
+        "Passed": 1121,
+        "NotExecuted": 2
+      },
+      "priorWindowsCounts": {
+        "Passed": 1120,
+        "NotExecuted": 2,
+        "Failed": 1
+      }
+    },
+    "Abp.Web.Common.Tests": {
+      "macOS": "b2e489109dfe0ea866aa9357ac392ff7b0ae2340640426a2609bbe5097fc1049",
+      "windows": "e8da84ab19b4d778b9054c736840ebae8302174336b818dde2293987c545e122",
+      "counts": {
+        "Passed": 15
+      },
+      "priorWindowsCounts": {
+        "Passed": 15
+      }
+    },
+    "Abp.ZeroCore.Tests": {
+      "macOS": "fc796d3eae5bb379e498cde33c7b69404b603717eb32965913bc40bc0ec8a95d",
+      "windows": "77f915d3fd099fed839befc77fb76474d186ce1f832acbd253ecee68b6031375",
+      "counts": {
+        "Passed": 168
+      },
+      "priorWindowsCounts": {
+        "Passed": 168
+      }
+    },
+    "AbpAspNetCoreDemo.Tests": {
+      "macOS": "71981e46b2021e2590adf3be203ca66349fc891d3854fdef61ba8bb66abf4dd2",
+      "windows": "c20ec9ef9bc6996bdc191a8c64c473555bfb22a88412a52ba29ce3af4b030b55",
+      "counts": {
+        "Passed": 68,
+        "NotExecuted": 5
+      },
+      "priorWindowsCounts": {
+        "Passed": 68,
+        "NotExecuted": 5
+      }
+    }
+  },
+  "totals": {
+    "Passed": 1736,
+    "NotExecuted": 7
+  },
+  "skipped": [
+    {
+      "name": "Abp.Tests.Dependency.Unicode_Naming_Tests.Castle_Should_Register_Unicode_Names_In_Conventions",
+      "outcome": "NotExecuted",
+      "message": "This test is failing because Castle Windsor does not support it"
+    },
+    {
+      "name": "Abp.Tests.Localization.ResourceFileLocalizationSource_Tests.Test_GetAllStrings",
+      "outcome": "NotExecuted",
+      "message": "Waiting for https://github.com/aspnetboilerplate/aspnetboilerplate/issues/1995"
+    },
+    {
+      "name": "AbpAspNetCoreDemo.IntegrationTests.Tests.AbpODataDtoControllerTests.AbpODataDtoController_Update_Test",
+      "outcome": "NotExecuted",
+      "message": "OData does not support System.Text.Json."
+    },
+    {
+      "name": "AbpAspNetCoreDemo.IntegrationTests.Tests.AbpODataDtoControllerTests.AbpODataDtoController_GetAll_Permission_Test",
+      "outcome": "NotExecuted",
+      "message": "OData does not support System.Text.Json."
+    },
+    {
+      "name": "AbpAspNetCoreDemo.IntegrationTests.Tests.AbpODataDtoControllerTests.AbpODataDtoController_Create_Test",
+      "outcome": "NotExecuted",
+      "message": "OData does not support System.Text.Json."
+    },
+    {
+      "name": "AbpAspNetCoreDemo.IntegrationTests.Tests.AbpODataDtoControllerTests.AbpODataDtoController_Get_Test",
+      "outcome": "NotExecuted",
+      "message": "OData does not support System.Text.Json."
+    },
+    {
+      "name": "AbpAspNetCoreDemo.IntegrationTests.Tests.AbpODataDtoControllerTests.AbpODataDtoController_Delete_Test",
+      "outcome": "NotExecuted",
+      "message": "OData does not support System.Text.Json."
+    }
+  ],
+  "queryFilters": {
+    "Abp.EntityFrameworkCore.Tests.Tests.CompiledQueryFilter_WithAbpQueryCompiler_Tests.Should_Reject_Sqlite_Compiled_Async_Query_Within_Authorized_Outer_Scope": 1,
+    "Abp.EntityFrameworkCore.Tests.Tests.CompiledQueryFilter_WithAbpQueryCompiler_Tests.Should_Reject_Sqlite_Compiled_Query_Within_Authorized_Outer_Scope": 1,
+    "Abp.EntityFrameworkCore.Tests.Tests.CompiledQueryFilter_WithAbpQueryCompiler_Tests.Should_Require_Context_For_Custom_Filter_Translation": 1,
+    "Abp.EntityFrameworkCore.Tests.Tests.CompiledQueryFilter_WithAbpQueryCompiler_Tests.Should_Run_Compiled_Queries_Without_A_Configured_Filter": 1,
+    "Abp.EntityFrameworkCore.Tests.Tests.CompiledQueryFilter_WithExplicitlyDisabledCompiler_Tests.Should_Keep_Custom_Database_And_Apply_Filters_When_Compiler_Is_Disabled": 1,
+    "Abp.EntityFrameworkCore.Tests.Tests.CompiledQueryFilter_WithoutAbpQueryCompiler_Tests.Should_Apply_Filters_With_Default_Configuration": 1,
+    "Abp.EntityFrameworkCore.Tests.Tests.QueryCompilationScope_Tests.Should_Require_Independent_Filter_Context_For_Nested_Compilation(async: False)": 1,
+    "Abp.EntityFrameworkCore.Tests.Tests.QueryCompilationScope_Tests.Should_Require_Independent_Filter_Context_For_Nested_Compilation(async: True)": 1,
+    "Abp.EntityFrameworkCore.Tests.Tests.QueryOptionsExtension_Tests.Should_Apply_Registrations_Once_After_Provider_Is_Added": 1,
+    "Abp.EntityFrameworkCore.Tests.Tests.QueryOptionsExtension_Tests.Should_Keep_InMemory_Provider_Database_Service": 1,
+    "Abp.EntityFrameworkCore.Tests.Tests.QueryOptionsExtension_Tests.Should_Reject_Cache_Key_Replacement_When_Extension_Is_Enabled": 1,
+    "Abp.EntityFrameworkCore.Tests.Tests.QueryOptionsExtension_Tests.Should_Reject_Database_Replacement_When_Extension_Is_Enabled": 1,
+    "Abp.EntityFrameworkCore.Tests.Tests.ServiceCollectionDecorateExtensions_Tests.Should_Decorate_Once": 1,
+    "Abp.EntityFrameworkCore.Tests.Tests.ServiceCollectionDecorateExtensions_Tests.Should_Decorate_Registration_Added_After_Decoration": 1,
+    "Abp.EntityFrameworkCore.Tests.Tests.ServiceCollectionDecorateExtensions_Tests.Should_Decorate_The_Last_Registration": 1,
+    "Abp.EntityFrameworkCore.Tests.Tests.ServiceCollectionDecorateExtensions_Tests.Should_Decorate_Type_Registration": 1,
+    "Abp.EntityFrameworkCore.Tests.Tests.ServiceCollectionDecorateExtensions_Tests.Should_Dispose_Inner_Service_Created_By_Factory": 1,
+    "Abp.EntityFrameworkCore.Tests.Tests.ServiceCollectionDecorateExtensions_Tests.Should_Not_Allow_Returning_The_Decorated_Service": 1,
+    "Abp.EntityFrameworkCore.Tests.Tests.ServiceCollectionDecorateExtensions_Tests.Should_Not_Change_Services_Without_Registration": 1,
+    "Abp.EntityFrameworkCore.Tests.Tests.ServiceCollectionDecorateExtensions_Tests.Should_Not_Dispose_Inner_Service_Registered_As_Instance": 1,
+    "Abp.EntityFrameworkCore.Tests.Tests.SoftDeleteValueConverter_WithAbpQueryCompiler_Tests.Should_Apply_SoftDelete_Filter_To_Converted_Column": 1,
+    "Abp.EntityFrameworkCore.Tests.Tests.SoftDeleteValueConverter_WithoutAbpQueryCompiler_Tests.Should_Apply_SoftDelete_Filter_To_Converted_Column": 1
+  },
+  "tenant": [
+    "Abp.EntityFrameworkCore.Tests.Tests.CompiledQueryCache_WithAbpQueryCompiler_Tests.Should_Apply_Filters_Correctly_When_Queries_Run_For_Different_Tenants_And_Filter_States",
+    "Abp.EntityFrameworkCore.Tests.Tests.CompiledQueryCache_WithAbpQueryCompiler_Tests.Should_Compile_MayHaveTenant_Query_Once_For_Different_Tenants",
+    "Abp.EntityFrameworkCore.Tests.Tests.CompiledQueryCache_WithAbpQueryCompiler_Tests.Should_Compile_MustHaveTenant_Query_Once_For_Different_Tenants",
+    "Abp.EntityFrameworkCore.Tests.Tests.CompiledQueryCache_WithoutAbpQueryCompiler_Tests.Should_Apply_Filters_Correctly_When_Queries_Run_For_Different_Tenants_And_Filter_States",
+    "Abp.EntityFrameworkCore.Tests.Tests.CompiledQueryCache_WithoutAbpQueryCompiler_Tests.Should_Compile_MayHaveTenant_Query_Once_For_Different_Tenants",
+    "Abp.EntityFrameworkCore.Tests.Tests.CompiledQueryCache_WithoutAbpQueryCompiler_Tests.Should_Compile_MustHaveTenant_Query_Once_For_Different_Tenants",
+    "Abp.EntityFrameworkCore.Tests.Tests.CompiledQueryFilter_WithAbpQueryCompiler_Tests.Should_Not_Run_Compiled_Query_Without_MayHaveTenant_Filter",
+    "Abp.EntityFrameworkCore.Tests.Tests.CompiledQueryFilter_WithAbpQueryCompiler_Tests.Should_Not_Run_Compiled_Query_Without_MustHaveTenant_Filter",
+    "Abp.EntityFrameworkCore.Tests.Tests.Repository_Filtering_Tests.Should_Filter_MayHaveTenantId",
+    "Abp.EntityFrameworkCore.Tests.Tests.Repository_Filtering_Tests.Should_Filter_MustHaveTenantId",
+    "Abp.EntityFrameworkCore.Tests.Tests.Repository_Filtering_Tests.Should_Filter_View_With_MustHaveTenantId",
+    "Abp.EntityFrameworkCore.Tests.Tests.Repository_Filtering_Tests.Should_Update_Only_Matching_Active_Posts_In_Current_Tenant"
+  ],
+  "batchUpdate": [
+    "Abp.Zero.EFPlus.AbpEntityFrameworkCoreBulkRepositoryExtensions_Tests.Should_Update_All_Roles_When_MayHaveTenant_Filter_Is_Disabled_When_Using_BatchUpdate",
+    "Abp.Zero.EFPlus.AbpEntityFrameworkCoreBulkRepositoryExtensions_Tests.Should_Update_All_Tenant_Roles_When_Using_BatchUpdate",
+    "Abp.Zero.EFPlus.AbpEntityFrameworkCoreBulkRepositoryExtensions_Tests.Should_Update_Filtered_Entities_Using_BatchUpdate",
+    "Abp.Zero.EFPlus.AbpEntityFrameworkCoreBulkRepositoryExtensions_Tests.Should_Use_MayHaveTenant_Filter_When_Updating_Entities_Using_BatchUpdate"
+  ],
+  "additional": [
+    "Abp.AspNetCore.Tests.AbpAppViewController_Tests.Should_Allow_Existing_Construction_And_Inheritance_Without_A_Request",
+    "Abp.AspNetCore.Tests.AbpAppViewController_Tests.Should_Ignore_Blank_Prefixes_And_Use_The_Configured_Directory",
+    "Abp.AspNetCore.Tests.AbpAppViewController_Tests.Should_Reject_A_Directory_With_Different_Casing",
+    "Abp.AspNetCore.Tests.AbpAppViewController_Tests.Should_Reject_A_Registered_Non_Razor_Resource",
+    "Abp.AspNetCore.Tests.AbpAppViewController_Tests.Should_Reject_A_Registered_View_By_Default",
+    "Abp.AspNetCore.Tests.AbpAppViewController_Tests.Should_Reject_A_Registered_View_When_Explicitly_Disabled",
+    "Abp.AspNetCore.Tests.AbpAppViewController_Tests.Should_Reject_A_Request_Without_A_View_Value",
+    "Abp.AspNetCore.Tests.AbpAppViewController_Tests.Should_Reject_A_Request_Without_An_Options_Service",
+    "Abp.AspNetCore.Tests.AbpAppViewController_Tests.Should_Reject_A_Request_Without_Request_Services",
+    "Abp.AspNetCore.Tests.AbpAppViewController_Tests.Should_Reject_A_View_When_All_Configured_Prefixes_Are_Blank",
+    "Abp.AspNetCore.Tests.AbpAppViewController_Tests.Should_Reject_An_Adjacent_Directory_With_A_Common_Name_Prefix",
+    "Abp.AspNetCore.Tests.AbpAppViewController_Tests.Should_Render_A_Registered_View_When_Enabled_With_An_Empty_List(viewUrl: \"/App/Views/Overview.cshtml\")",
+    "Abp.AspNetCore.Tests.AbpAppViewController_Tests.Should_Render_A_Registered_View_When_Enabled_With_An_Empty_List(viewUrl: \"App/Views/Overview.cshtml\")",
+    "Abp.AspNetCore.Tests.AbpAppViewController_Tests.Should_Render_A_Registered_View_When_Enabled_With_An_Empty_List(viewUrl: \"~/App/Views/Overview.cshtml\")",
+    "Abp.AspNetCore.Tests.WebhookNamedClient_Tests.Should_Deliver_Through_The_Named_Pipeline_With_The_Protected_Test_Connection",
+    "Abp.AspNetCore.Tests.WebhookNamedClient_Tests.Should_Keep_An_Explicit_Application_Primary_Handler(registerBeforeAbp: False)",
+    "Abp.AspNetCore.Tests.WebhookNamedClient_Tests.Should_Keep_An_Explicit_Application_Primary_Handler(registerBeforeAbp: True)",
+    "Abp.AspNetCore.Tests.WebhookNamedClient_Tests.Should_Keep_The_Registered_Default_Transport_With_Additional_Handlers",
+    "Abp.AspNetCore.Tests.WebhookNamedClient_Tests.Should_Prevent_Named_Client_Delivery_To_A_Following_Destination",
+    "Abp.AspNetCore.Tests.WebhookNamedClient_Tests.Should_Record_Unresolved_Destination_With_No_Named_Client_Delivery",
+    "Abp.Tests.Webhooks.WebhookOutboundProtection_Tests.Should_Deliver_And_Store_The_Signed_Notification",
+    "Abp.Tests.Webhooks.WebhookOutboundProtection_Tests.Should_Keep_Retry_Once_And_Deactivation_In_The_Original_Tenant",
+    "Abp.Tests.Webhooks.WebhookOutboundProtection_Tests.Should_Record_An_Unresolved_Destination_Without_Delivery",
+    "Abp.Tests.Webhooks.WebhookOutboundProtection_Tests.Should_Record_Redirection_And_Never_Deliver_To_The_Following_Receiver",
+    "Abp.Tests.Webhooks.WebhookOutboundProtection_Tests.Should_Record_The_Receiver_Failure_Response",
+    "Abp.Tests.Webhooks.WebhookOutboundProtection_Tests.Should_Refuse_Proxy_And_Unverified_Http_Protocol",
+    "Abp.Tests.Webhooks.WebhookOutboundProtection_Tests.Should_Reject_Mixed_Public_And_Private_Dns_Answers",
+    "Abp.Tests.Webhooks.WebhookOutboundProtection_Tests.Should_Reject_Non_Public_Address_Classes(address: \"100.64.12.34\")",
+    "Abp.Tests.Webhooks.WebhookOutboundProtection_Tests.Should_Reject_Non_Public_Address_Classes(address: \"192.0.2.10\")",
+    "Abp.Tests.Webhooks.WebhookOutboundProtection_Tests.Should_Reject_Non_Public_Address_Classes(address: \"2001:db8::20\")",
+    "Abp.Tests.Webhooks.WebhookOutboundProtection_Tests.Should_Reject_Non_Public_Address_Classes(address: \"224.0.0.1\")",
+    "Abp.Tests.Webhooks.WebhookOutboundProtection_Tests.Should_Reject_Non_Public_Address_Classes(address: \"::ffff:127.0.0.1\")",
+    "Abp.Tests.Webhooks.WebhookOutboundProtection_Tests.Should_Reject_Non_Public_Address_Classes(address: \"fd00::20\")",
+    "Abp.Tests.Webhooks.WebhookOutboundProtection_Tests.Should_Reject_Non_Public_Address_Classes(address: \"fe80::20\")",
+    "Abp.Tests.Webhooks.WebhookOutboundProtection_Tests.Should_Reject_The_Default_Local_Destination",
+    "Abp.Tests.Webhooks.WebhookOutboundProtection_Tests.Should_Report_Timeout_Using_The_Configured_Duration"
+  ],
+  "firstWindowsFailures": [
+    "Abp.AspNetCore.Tests.WebhookNamedClient_Tests.Should_Keep_The_Registered_Default_Transport_With_Additional_Handlers",
+    "Abp.Tests.Webhooks.WebhookOutboundProtection_Tests.Should_Reject_The_Default_Local_Destination"
+  ]
+}

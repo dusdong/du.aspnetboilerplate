@@ -111,7 +111,7 @@ python3 -B -m unittest discover -s eng/tests -p test_r5_samples_offline_evidence
 | --- | --- |
 | 固定模板新装 | 重新取得模板 `2e9536872673a7ff1986a19e798c51684d16afe5`，压缩包 SHA-256 `f553ce8ece1871c84d3466d7eb2eedfce23fe3c59d0342e51abcb5847b811300`。按新装指南在首次还原前将 6 个项目从 `net9.0` 切到 `net10.0`，升级归档示例中的 Microsoft 包并精确固定公开 R5。两入口分别使用新缓存从 nuget.org 冷还原和 Release 构建，均为零错误。实际 SDK `10.0.404`，安装的验收共享框架补丁 `10.0.15`。C 此项执行了取件、引用转换、冷还原和构建。部署采用执行时仍受支持的服务补丁。[新装指南](../../../../docs/maintenance/r5-public-install.md#webhook-出站保护安装) |
 | 常规回归与旧宿主复验 | B 优先完成，两入口实载 .NET 和 ASP.NET Core `10.0.15`。常规回归选择实际影响的 .NET 10 入口。旧端实载 `9.0.10` 的 A 用于封存参照；旧资料解析、迁移、回退和具名应用按实际影响选取离线或运行复验。C 使用了两代原始 assets、deps 和独立清单。[运行时支持政策](../../../../docs/maintenance/r5-runtime-support-policy.md#回归怎样选入口) |
-| 包 TFM 与主版本 | 新模板实际以 `net10.0` 构建。Host 选中 13 个公开维护包资产，分为 `net10.0` 5 个、`net9.0` 6 个、`net8.0` 2 个；Migrator 的 10 个选中资产分别为 3、5、2 个。Samples B 实载的 SqlClient 包成员也为 `net9.0` 资产。现行 `10.5.x` 延续按包兼容承诺。移除已承诺 TFM 按相应组件新主版本验证，单独评估映射引擎发行，下一框架主版本五个核心包的单目标候选仍在独立变更中。[签后包清单](../../../../docs/maintenance/r5-webhook-public-evidence/package-evidence.json) · [下一主版本](../../target-next-major-core-net10-only/proposal.md) |
+| 包 TFM 与主版本 | 新模板实际以 `net10.0` 构建。Host 选中 13 个公开维护包资产，分为 `net10.0` 5 个、`net9.0` 6 个、`net8.0` 2 个；Migrator 的 10 个选中资产分别为 3、5、2 个。Samples B 实载的 SqlClient 包成员也为 `net9.0` 资产。现行 `10.5.x` 延续按包兼容承诺。移除已承诺 TFM 按相应组件新主版本验证，单独评估映射引擎发行，下一框架主版本五个核心包的单目标候选仍在独立变更中。[签后包清单](../../../../docs/maintenance/r5-webhook-public-evidence/package-evidence.json) · [下一主版本](../2026-12-11-target-next-major-core-net10-only/proposal.md) |
 
 | 模板输出 | SHA-256 |
 | --- | --- |

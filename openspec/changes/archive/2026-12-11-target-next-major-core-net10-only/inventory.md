@@ -13,9 +13,9 @@
 | R5 六个派生包 | 从 5 个 `10.5.1` 与 1 个 `10.5.2` 签后包派生，本次使用的公开版本均为 `10.5.4`。六份 DLL 的 nuspec 仍登记编译基点 `bed57726b`。适配器 `10.5.2` 的实际制包输入是该基点加冻结的打包补丁，回放树等于生产提交 `7933e71f5646d2447af3502ecbea9a3f1aba8184` 的树 `8b93fc58f7a8a4ba3d8f79870af270dba0707bc9`。盘点使用后者求值适配器。 |
 | 独立映射包 | 签后引擎 `14.0.1` 记录 Source Link 生产提交 `54f6277af80783e5d07e896f75df0dcc0c4b4502`。主仓当期引擎 gitlink 为 `c83883c944a898cbaca4a86f1da5a9312dbadddf`，对应另一发行版本。Collection `11.0.1` 的 nuspec 编译基点为 `306b49d7a59b7335a61d8116e1ab2f623a04740e`，生产树与主仓 gitlink `d22aaf58469d760502864fbb6f575b6505dd8334` 对账。 |
 
-[现行签后逐包清单](../../../docs/maintenance/r5-webhook-public-evidence/package-evidence.json) · [适配器和 Collection 冻结输入](../archive/2026-11-26-prepare-r5-mapping-patch-release/source-and-engine-validation.md) · [独立引擎 14.0.2 发行记录](../../../docs/maintenance/r5-mapper-4604-release-notes.md)
+[现行签后逐包清单](../../../../docs/maintenance/r5-webhook-public-evidence/package-evidence.json) · [适配器和 Collection 冻结输入](../2026-11-26-prepare-r5-mapping-patch-release/source-and-engine-validation.md) · [独立引擎 14.0.2 发行记录](../../../../docs/maintenance/r5-mapper-4604-release-notes.md)
 
-正式生产 `Du.Abp` 与 `Du.Abp.AspNetCore` 均按 `Configuration=Release`、`DuR4Pack=true`、`PackageVersion=10.5.4`、`RepositoryBranch=refs/heads/dev` 求值。ASP.NET Core 额外设 `_DuR4FrameworkDependencyVersion=10.5.1`，经 `CustomAfterMicrosoftCommonTargets` 加入 `Du.Abp [10.5.4]`。同期的 `DuR5AppViewReleasePack=true` 是较早 `10.5.3` 的入口。R4 沿用件的源输入由 `nupkg/pack-r4.sh framework` 定义，适配器采用 `automapper-r5` 与 `DuR5AutoMapperPack=true`。逐目标取 `PackageId`、程序集、命名空间、制包及符号属性，与实际 `ProjectReference`、`PackageReference`、`FrameworkReference` 比对。普通源码图用项目边，R4 导入 `r4-candidate.props` 后换为包边。六个公开派生包的 `10.5.4` 版本和精确边来自签后 nuspec，制包求值记录同时保留派生前的版本和边。 [源码包生产入口](../../../eng/r5_webhook_release_source.py) · [派生包验收入口](../../../eng/r5_webhook_release_batch.py) · [逐目标制包读数](reference-graphs.json)
+正式生产 `Du.Abp` 与 `Du.Abp.AspNetCore` 均按 `Configuration=Release`、`DuR4Pack=true`、`PackageVersion=10.5.4`、`RepositoryBranch=refs/heads/dev` 求值。ASP.NET Core 额外设 `_DuR4FrameworkDependencyVersion=10.5.1`，经 `CustomAfterMicrosoftCommonTargets` 加入 `Du.Abp [10.5.4]`。同期的 `DuR5AppViewReleasePack=true` 是较早 `10.5.3` 的入口。R4 沿用件的源输入由 `nupkg/pack-r4.sh framework` 定义，适配器采用 `automapper-r5` 与 `DuR5AutoMapperPack=true`。逐目标取 `PackageId`、程序集、命名空间、制包及符号属性，与实际 `ProjectReference`、`PackageReference`、`FrameworkReference` 比对。普通源码图用项目边，R4 导入 `r4-candidate.props` 后换为包边。六个公开派生包的 `10.5.4` 版本和精确边来自签后 nuspec，制包求值记录同时保留派生前的版本和边。 [源码包生产入口](../../../../eng/r5_webhook_release_source.py) · [派生包验收入口](../../../../eng/r5_webhook_release_batch.py) · [逐目标制包读数](reference-graphs.json)
 
 ## 五份签后 DLL
 
@@ -27,9 +27,9 @@
 | `Du.Abp.EntityFramework.Common` | 10.5.1 | 10 | 35 | 0 |
 | `Du.Abp.EntityFrameworkCore` | 10.5.1 | 40 | 347 | 0 |
 
-从单独下载的公开包及两入口的实际缓存分别复算完整归档 SHA-256。全部 13 个包和归档成员与独立钉定的签后清单一致。NuGet 还原的配置源和每个已选包的来源均为 `https://api.nuget.org/v3/index.json`。本机通过 `curl -L` 单独取包时，实际 200 响应由重定向后的 `nuget.azure.cn` 返回。归档全量字节及 `.signature.p7s` 采用发行时原件摘要核对，仓库证书与时间戳沿用原发行验签读数。 [签后原件及仓库验签出处](../../../docs/maintenance/r5-webhook-public-evidence/README.md)
+从单独下载的公开包及两入口的实际缓存分别复算完整归档 SHA-256。全部 13 个包和归档成员与独立钉定的签后清单一致。NuGet 还原的配置源和每个已选包的来源均为 `https://api.nuget.org/v3/index.json`。本机通过 `curl -L` 单独取包时，实际 200 响应由重定向后的 `nuget.azure.cn` 返回。归档全量字节及 `.signature.p7s` 采用发行时原件摘要核对，仓库证书与时间戳沿用原发行验签读数。 [签后原件及仓库验签出处](../../../../docs/maintenance/r5-webhook-public-evidence/README.md)
 
-相应 `lib/net10.0/*.dll` 的字节摘要、实际 `TargetFrameworkAttribute`、程序集名及版本、资源名和逐资源载荷摘要见基线。五份程序集的程序集版本均为 `10.5.1.0`，Culture 为 `neutral`，PublicKeyToken 为空。API 对照由现有 `ApiInventory` 从 PE 元数据生成，包含公共与受保护的类型、成员、继承/接口和签名。EF Core 基线可逐项查到 `CompileQueryExpression<TResult>(Expression, bool)` 和两个使用 `Action<UpdateSettersBuilder<TEntity>>` 的 `BatchUpdateAsync` 重载。涉及业务行为的兼容结论随候选回归补齐。 [包与逐项对照索引](core-baseline.json) · [EF Core API](api-net10/Abp.EntityFrameworkCore.json) · [API 抽取器](../../../docs/maintenance/baseline-tools/Program.cs)
+相应 `lib/net10.0/*.dll` 的字节摘要、实际 `TargetFrameworkAttribute`、程序集名及版本、资源名和逐资源载荷摘要见基线。五份程序集的程序集版本均为 `10.5.1.0`，Culture 为 `neutral`，PublicKeyToken 为空。API 对照由现有 `ApiInventory` 从 PE 元数据生成，包含公共与受保护的类型、成员、继承/接口和签名。EF Core 基线可逐项查到 `CompileQueryExpression<TResult>(Expression, bool)` 和两个使用 `Action<UpdateSettersBuilder<TEntity>>` 的 `BatchUpdateAsync` 重载。涉及业务行为的兼容结论随候选回归补齐。 [包与逐项对照索引](core-baseline.json) · [EF Core API](api-net10/Abp.EntityFrameworkCore.json) · [API 抽取器](../../../../docs/maintenance/baseline-tools/Program.cs)
 
 ## 源码反向闭包
 
@@ -74,14 +74,16 @@ Core 项目精确要求 AutoMapper、ZeroCore.EntityFrameworkCore `[10.5.4]`。W
 
 ## 候选规划
 
+以下保留 1.1–1.2 的原始计划和取件输入。实施结果见[逐项目输出](candidate-projects.json)、[实际包及符号摘要](candidate-packages.json)和[验收回执](receipt.md)。
+
 暂定同一版本 `11.0.0-preview.1`，在本地文件源 `next-major-local` 产出五个核心及六个匹配模块，拟为全部十一件生成 `net10.0` 资产。通过包源映射限定十一件候选 ID，第三方及两个独立映射包保持 nuget.org，并使用隔离空缓存。框架内候选边规划精确使用该预发布版本。迁移后按实际产物检查 nuspec 范围、五个核心兼容清单及原有业务回归。默认解中其余受影响模块承担源码迁移和构建验证，当前样例包交付不要求将其纳入维护包批次。 [候选版本、来源、内部边与逐入口引用替换](candidate-mapping.json)
 
-两入口都拟沿用签后 Du.AutoMapper `14.0.1` 与 Du.AutoMapper.Collection `11.0.1`。它们的已选资产适用于 .NET 10，Collection 的精确边由所登记引擎满足，两包均无对五核心的反向包边。公开 `14.0.2` 面向独立引擎消费者，当前 Collection 及适配器组合保持原约束。候选适配器需复验映射配置、实例与集合更新。Host 的计划闭包是十一件候选和两个独立包，Migrator 是八件候选和两个独立包。方案中的可达路径已与现行实际包图逐入口对应，候选实际包边、还原、发布、实载、同库业务和回切待后续验证。 [独立引擎范围](../../../docs/maintenance/r5-mapper-4604-release-notes.md) · [后续任务](tasks.md)
+两入口都拟沿用签后 Du.AutoMapper `14.0.1` 与 Du.AutoMapper.Collection `11.0.1`。它们的已选资产适用于 .NET 10，Collection 的精确边由所登记引擎满足，两包均无对五核心的反向包边。公开 `14.0.2` 面向独立引擎消费者，当前 Collection 及适配器组合保持原约束。候选适配器需复验映射配置、实例与集合更新。Host 的计划闭包是十一件候选和两个独立包，Migrator 是八件候选和两个独立包。方案中的可达路径已与现行实际包图逐入口对应，候选实际包边、还原、发布、实载、同库业务和回切待后续验证。 [独立引擎范围](../../../../docs/maintenance/r5-mapper-4604-release-notes.md) · [后续任务](tasks.md)
 
 ## 复算入口
 
 - 从主仓运行 `git ls-tree 8dcf0518 -- aspnetboilerplate aspnetboilerplate-samples AutoMapper AutoMapper.Collection`，从相应 Git 仓用 `git archive <固定提交>` 提取隔离源码。在框架快照目录使用其 `global.json` 及命令 `dotnet msbuild Abp.sln -nologo -t:GenerateRestoreGraphFile -p:RestoreGraphOutputPath=<新路径> -nodeReuse:false`。两个解外项目分别把 `Abp.sln` 换成对应 csproj。对照每个目标的 `restore.frameworks[*].projectReferences` 与 `frameworks[*].dependencies`。
 - 从实际生产提交（适配器使用对应的冻结生产树）按上面的制包属性对每个项目分别运行 `dotnet msbuild <csproj> -nologo -getProperty:PackageId,PackageVersion,AssemblyName,RootNamespace,TargetFramework,TargetFrameworks -getItem:ProjectReference,PackageReference,FrameworkReference -p:TargetFramework=<目标>`。内部范围与签后 nuspec 对读，派生包同时与派生前签后包的登记对账。无需制包即可复算求值结果。
-- 从签后清单的固定 URL 取包，分别计算 nupkg SHA-256、用 `unzip -p <包> lib/net10.0/<程序集>.dll` 提取对应程序集、复算 DLL SHA-256。以 `10.0.404` 构建 `docs/maintenance/baseline-tools/ApiInventory.csproj` 和 `eng/r2-metadata/R2Metadata.csproj`，分别将 DLL 路径传给两个已构建工具，通过 `dotnet <工具.dll> <包内 DLL>` 重生成类型、成员、资源名与 TFM 对照。资源载荷摘要来自 PE CLR 资源目录 RVA 加 `ManifestResource.Offset`，跳过四字节小端长度，按该长度计算 SHA-256。签名、归档及成员可沿用公开复验入口。 [固定 URL 和独立摘要](core-baseline.json) · [公开验包入口](../../../docs/maintenance/r5-webhook-public-evidence/README.md)
+- 从签后清单的固定 URL 取包，分别计算 nupkg SHA-256、用 `unzip -p <包> lib/net10.0/<程序集>.dll` 提取对应程序集、复算 DLL SHA-256。以 `10.0.404` 构建 `docs/maintenance/baseline-tools/ApiInventory.csproj` 和 `eng/r2-metadata/R2Metadata.csproj`，分别将 DLL 路径传给两个已构建工具，通过 `dotnet <工具.dll> <包内 DLL>` 重生成类型、成员、资源名与 TFM 对照。资源载荷摘要来自 PE CLR 资源目录 RVA 加 `ManifestResource.Offset`，跳过四字节小端长度，按该长度计算 SHA-256。签名、归档及成员可沿用公开复验入口。 [固定 URL 和独立摘要](core-baseline.json) · [公开验包入口](../../../../docs/maintenance/r5-webhook-public-evidence/README.md)
 - 对两个 Samples 入口分别解出 `19de4d9f`，传入同一 SDK 的 `global.json`、单源 NuGet.Config 和独立的 `NUGET_PACKAGES`、`NUGET_HTTP_CACHE_PATH`、`NUGET_PLUGINS_CACHE_PATH`、`NUGET_SCRATCH`。从样例 `aspnet-core` 目录运行 `dotnet restore src/<入口>/<入口>.csproj -p:R5Sample=true -p:R5SampleNet9=false --configfile <单源配置> --no-http-cache --disable-build-servers -v:normal`。按各项目 `obj/project.assets.json` 的 `net10.0` 目标及包缓存的 `.nupkg.metadata` 复核。清单中的第三方图为本轮的还原快照。
 - 本次原始求值、两入口共八份资产、逐包下载及对照原件、逐条命令参数与退出码保存在本工作树的 `.git/round-20261208-sqlclient-nextmajor/M/raw/`，明细索引和文件摘要见同级 `交接.md`。

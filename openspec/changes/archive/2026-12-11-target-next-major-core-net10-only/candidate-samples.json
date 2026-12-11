@@ -1,0 +1,462 @@
+{
+  "framework": "5bdb422883a63aed919891085c4962d29868be1c",
+  "samples": "19de4d9f0c2caaeb69af31a52fe3633d37750c15",
+  "version": "11.0.0-preview.1",
+  "database": {
+    "serverName": "5756d90fca20",
+    "database": "sts_next11_b32d311ade94",
+    "databaseId": 5,
+    "databaseGuid": "764959e0-7035-4f71-a69e-c8c756b9e1ce",
+    "sessionId": 55,
+    "productVersion": "16.0.4236.2",
+    "edition": "Developer Edition (64-bit)"
+  },
+  "backupSha256": "aaebcd3c58f1d313741b388ed6810caf1f58eb57fc9599fc798ba0109674278a",
+  "schema": {
+    "columns": "f792e22f384edb7e122e8c7e5b222a9639ed81285e427d71f1b4a0f3b66639e2",
+    "keys": "d7544feb0d666a6e9b261830f6daff29e20abbee7aaed46e9eca305591615407",
+    "indexes": "28603741afe96f89e24d5a0bfd75e1db2e373970265e65d5a100dcb37a4cf34c",
+    "foreignKeys": "45634305d6feba2744f51f2feacb048405a875cc4af8e20e1ca680e42de9de16"
+  },
+  "migrationHistory": [
+    {
+      "migrationId": "20170424115119_Initial_Migrations",
+      "productVersion": "10.0.15"
+    },
+    {
+      "migrationId": "20170608053244_Upgraded_To_Abp_2_1_0",
+      "productVersion": "10.0.15"
+    },
+    {
+      "migrationId": "20170621153937_Added_Description_And_IsActive_To_Role",
+      "productVersion": "10.0.15"
+    },
+    {
+      "migrationId": "20170703134115_Remove_IsActive_From_Role",
+      "productVersion": "10.0.15"
+    },
+    {
+      "migrationId": "20170804083601_Upgraded_To_Abp_v2.2.2",
+      "productVersion": "10.0.15"
+    },
+    {
+      "migrationId": "20180201051646_Upgraded_To_Abp_v3.4.0",
+      "productVersion": "10.0.15"
+    },
+    {
+      "migrationId": "20180320131229_Upgraded_To_Abp_v3_5_0",
+      "productVersion": "10.0.15"
+    },
+    {
+      "migrationId": "20180509121141_Upgraded_To_Abp_v3_6_1",
+      "productVersion": "10.0.15"
+    },
+    {
+      "migrationId": "20180726102703_Upgrade_ABP_3.8.0",
+      "productVersion": "10.0.15"
+    },
+    {
+      "migrationId": "20180731132139_Upgrade_ABP_3.8.1",
+      "productVersion": "10.0.15"
+    },
+    {
+      "migrationId": "20180927062608_Upgrade_ABP_3.8.3",
+      "productVersion": "10.0.15"
+    },
+    {
+      "migrationId": "20181013103914_Upgraded_To_Abp_v3_9_0",
+      "productVersion": "10.0.15"
+    },
+    {
+      "migrationId": "20190208051931_Upgrade_ABP_4_2_0",
+      "productVersion": "10.0.15"
+    },
+    {
+      "migrationId": "20190703062215_Upgraded_To_Abp_4_7_0",
+      "productVersion": "10.0.15"
+    },
+    {
+      "migrationId": "20190719143908_Upgraded_To_Abp_4_8_0",
+      "productVersion": "10.0.15"
+    },
+    {
+      "migrationId": "20191216011543_Upgraded_To_Abp_5_1_0",
+      "productVersion": "10.0.15"
+    },
+    {
+      "migrationId": "20200220110527_Upgraded_To_Abp_5_2_0",
+      "productVersion": "10.0.15"
+    },
+    {
+      "migrationId": "20200320114152_Upgraded_To_Abp_5_4_0",
+      "productVersion": "10.0.15"
+    },
+    {
+      "migrationId": "20200604091046_Upgraded_To_Abp_5_9",
+      "productVersion": "10.0.15"
+    },
+    {
+      "migrationId": "20200928141743_Upgraded_To_ABP_5_13_0",
+      "productVersion": "10.0.15"
+    },
+    {
+      "migrationId": "20201112121732_Upgraded_To_ABP_6_0",
+      "productVersion": "10.0.15"
+    },
+    {
+      "migrationId": "20201217144556_Upgrade_To_ABP_6_1_1",
+      "productVersion": "10.0.15"
+    },
+    {
+      "migrationId": "20210324090321_Upgrade_To_ABP_6_3",
+      "productVersion": "10.0.15"
+    },
+    {
+      "migrationId": "20210628103231_Upgrade_To_ABP_6_4_rc1",
+      "productVersion": "10.0.15"
+    },
+    {
+      "migrationId": "20220622074714_Upgrade_To_ABP_7.3",
+      "productVersion": "10.0.15"
+    },
+    {
+      "migrationId": "20221213132802_Upgraded_To_Abp_8_0",
+      "productVersion": "10.0.15"
+    },
+    {
+      "migrationId": "20240125104915_Upgraded_To_Abp_9_1",
+      "productVersion": "10.0.15"
+    },
+    {
+      "migrationId": "20240214111727_Added_Task_Entity",
+      "productVersion": "10.0.15"
+    },
+    {
+      "migrationId": "20261203100303_R5SqlServerModelAlignment",
+      "productVersion": "10.0.15"
+    }
+  ],
+  "hosts": {
+    "old": {
+      "pid": 76124,
+      "actions": [
+        {
+          "action": "create",
+          "key": "next11k1b32d311ade94",
+          "marker": null,
+          "status": 200,
+          "id": 3,
+          "tenantId": 1
+        },
+        {
+          "action": "read",
+          "key": "next11k1b32d311ade94",
+          "marker": "989fd6510bce0be76c5c748997cb2789",
+          "status": 200,
+          "id": 3,
+          "tenantId": 1
+        }
+      ],
+      "database": {
+        "serverName": "5756d90fca20",
+        "database": "sts_next11_b32d311ade94",
+        "databaseId": 5,
+        "databaseGuid": "764959e0-7035-4f71-a69e-c8c756b9e1ce"
+      }
+    },
+    "restored": {
+      "pid": 78049,
+      "actions": [
+        {
+          "action": "read",
+          "key": "next11k1b32d311ade94",
+          "marker": "6999d55167096bd9cdcd991c705e7107",
+          "status": 200,
+          "id": 3,
+          "tenantId": 1
+        }
+      ],
+      "database": {
+        "serverName": "5756d90fca20",
+        "database": "sts_next11_b32d311ade94_restore",
+        "databaseId": 6,
+        "databaseGuid": "5894af02-c032-4899-98f5-a22264b643d5"
+      }
+    },
+    "candidate": {
+      "pid": 95821,
+      "actions": [
+        {
+          "action": "anonymous",
+          "key": "next11k1b32d311ade94",
+          "marker": "f926026b5621e09c579fdc7e0115422e",
+          "status": 401
+        },
+        {
+          "action": "read",
+          "key": "next11k1b32d311ade94",
+          "marker": "82bb365fc8473baa203c09d00475f36a",
+          "status": 200,
+          "id": 3,
+          "tenantId": 1
+        },
+        {
+          "action": "create",
+          "key": "next11k2b32d311ade94",
+          "marker": null,
+          "status": 200,
+          "id": 4,
+          "tenantId": 1
+        },
+        {
+          "action": "read",
+          "key": "next11k2b32d311ade94",
+          "marker": "b2f4e0c71afdbe9c5491cf878818b049",
+          "status": 200,
+          "id": 4,
+          "tenantId": 1
+        }
+      ],
+      "database": {
+        "serverName": "5756d90fca20",
+        "database": "sts_next11_b32d311ade94",
+        "databaseId": 5,
+        "databaseGuid": "764959e0-7035-4f71-a69e-c8c756b9e1ce"
+      }
+    },
+    "rollback": {
+      "pid": 96143,
+      "actions": [
+        {
+          "action": "read",
+          "key": "next11k1b32d311ade94",
+          "marker": "2872793abf2853a6a4084d1fa4956b2f",
+          "status": 200,
+          "id": 3,
+          "tenantId": 1
+        },
+        {
+          "action": "read",
+          "key": "next11k2b32d311ade94",
+          "marker": "68edf6d580f3590a6021d618ea65ec97",
+          "status": 200,
+          "id": 4,
+          "tenantId": 1
+        }
+      ],
+      "database": {
+        "serverName": "5756d90fca20",
+        "database": "sts_next11_b32d311ade94",
+        "databaseId": 5,
+        "databaseGuid": "764959e0-7035-4f71-a69e-c8c756b9e1ce"
+      }
+    }
+  },
+  "entries": {
+    "Migrator": {
+      "pid": 95614,
+      "packageCount": 66,
+      "packages": {
+        "Du.Abp": {
+          "version": "11.0.0-preview.1",
+          "asset": "lib/net10.0/Abp.dll",
+          "dllSha256": "c793f97593168fbf5d5d70f1763ae13543359def448d5d3aa339a2e460e7ba8f",
+          "nupkgSha256": "e80608d3da4c43074b32fd7c78cc1fb0ed1b0430a9f5bd147e233af6fecb77fc",
+          "status": "loaded"
+        },
+        "Du.Abp.AutoMapper": {
+          "version": "11.0.0-preview.1",
+          "asset": "lib/net10.0/Abp.AutoMapper.dll",
+          "dllSha256": "d53f8be0019825c25f0a87550cff2805c1ddaee96aa23e99e8b1a7eb7396f2ed",
+          "nupkgSha256": "762cd415091579e2f4f8856259da1da9730bba03d1f0e5d1e65e0fbf704e8ac8",
+          "status": "published-only"
+        },
+        "Du.Abp.Castle.Log4Net": {
+          "version": "11.0.0-preview.1",
+          "asset": "lib/net10.0/Abp.Castle.Log4Net.dll",
+          "dllSha256": "e38e6b346521a5cd6abbee59e42a23e2bfa25a853de47797681163093ee70799",
+          "nupkgSha256": "4cffc62a4f00d1f721c1b00a81a330653717a64490c89af1da443d42bee610b3",
+          "status": "loaded"
+        },
+        "Du.Abp.EntityFramework.Common": {
+          "version": "11.0.0-preview.1",
+          "asset": "lib/net10.0/Abp.EntityFramework.Common.dll",
+          "dllSha256": "afb02a8ebe112a33c2b731f2226f3d3e1d4e47236258658497d433172c457282",
+          "nupkgSha256": "c5d731232f22b2f8df4c9af71d168aa143304cbf728ea9fa1f706a2d319f0932",
+          "status": "loaded"
+        },
+        "Du.Abp.EntityFrameworkCore": {
+          "version": "11.0.0-preview.1",
+          "asset": "lib/net10.0/Abp.EntityFrameworkCore.dll",
+          "dllSha256": "9f57d64e1780f61a0e5dba5cd94074d59997b39d700f9e817bf243262e4341ca",
+          "nupkgSha256": "3c9c767031df56f30e10ab4a26dafa603d184ecca4b8945039307cc1765125d7",
+          "status": "loaded"
+        },
+        "Du.Abp.Zero.Common": {
+          "version": "11.0.0-preview.1",
+          "asset": "lib/net10.0/Abp.Zero.Common.dll",
+          "dllSha256": "4746051f591749c3e6eab99b27773b4ff9f785cc28139313c0676a8bdd9808e3",
+          "nupkgSha256": "e4d2eba7e099852be874f28e8ed0a3b542fea2af2b656963ca739f12a51febfa",
+          "status": "loaded"
+        },
+        "Du.Abp.ZeroCore": {
+          "version": "11.0.0-preview.1",
+          "asset": "lib/net10.0/Abp.ZeroCore.dll",
+          "dllSha256": "a776078c055c303340063df2d166b68bbd79bbce380b8dd914fbb7e04ad72b6d",
+          "nupkgSha256": "c156b47425733db8bf247122e7f4b07afe47860b6ada950019b04f1f3234b3ad",
+          "status": "loaded"
+        },
+        "Du.Abp.ZeroCore.EntityFrameworkCore": {
+          "version": "11.0.0-preview.1",
+          "asset": "lib/net10.0/Abp.ZeroCore.EntityFrameworkCore.dll",
+          "dllSha256": "b112af15abc512437e18d62104f54db0afa4f259d114efb8523bfa1726f7bf11",
+          "nupkgSha256": "be2ca25081c8895d5ab50964e3e8d5070fe8fe6c14a36388aa477f7c4fb90b98",
+          "status": "loaded"
+        },
+        "Du.AutoMapper": {
+          "version": "14.0.1",
+          "asset": "lib/net8.0/AutoMapper.dll",
+          "dllSha256": "1d752c32c70cff281afc3bee951abdf763b0910ba74be6a4772854149fe75bd0",
+          "nupkgSha256": "e93025f85ccbf1c68738fd2a14a741ec62b482ea8f9a825b019b7b13d1345bd4",
+          "status": "published-only"
+        },
+        "Du.AutoMapper.Collection": {
+          "version": "11.0.1",
+          "asset": "lib/net8.0/AutoMapper.Collection.dll",
+          "dllSha256": "0d942343005bb358f381fb9d09543a04d66affd7a90029cb4a8ef33ad457ca2e",
+          "nupkgSha256": "1a18668579da5051d6df46d7c7b00afd3186ab50a41df3bd5a91a64db2532004",
+          "status": "published-only"
+        },
+        "Microsoft.Data.SqlClient": {
+          "version": "6.1.7",
+          "asset": "runtimes/unix/lib/net9.0/Microsoft.Data.SqlClient.dll",
+          "dllSha256": "456036d24e04f605be8a969034a7bba670e76d93fd0ca949aa540b6d7c9932c3",
+          "nupkgSha256": "fb285ea5d1f882c38b071dbf0d5c397116b41dac1cf9fd34d162240102c079fb",
+          "status": "loaded"
+        }
+      },
+      "assetsSha256": "6e7ffd4661d99cf3226c931d2be4062a97dd8fbb60ad9e52484b6720010e049c",
+      "publishIndexSha256": "29a39486e396691e673e19efcb33ea7eeb65339d780b9553003ee6fdebe8aa43"
+    },
+    "Web.Host": {
+      "pid": 95821,
+      "packageCount": 94,
+      "packages": {
+        "Du.Abp": {
+          "version": "11.0.0-preview.1",
+          "asset": "lib/net10.0/Abp.dll",
+          "dllSha256": "c793f97593168fbf5d5d70f1763ae13543359def448d5d3aa339a2e460e7ba8f",
+          "nupkgSha256": "e80608d3da4c43074b32fd7c78cc1fb0ed1b0430a9f5bd147e233af6fecb77fc",
+          "status": "loaded"
+        },
+        "Du.Abp.AspNetCore": {
+          "version": "11.0.0-preview.1",
+          "asset": "lib/net10.0/Abp.AspNetCore.dll",
+          "dllSha256": "585e7a2330542129d5506eefff9e7406904136478f48de6309de6aec520c2160",
+          "nupkgSha256": "f541d62ff75523b1894a13865430698aaae6320063c577ff3ecd07c027864c10",
+          "status": "loaded"
+        },
+        "Du.Abp.AspNetCore.SignalR": {
+          "version": "11.0.0-preview.1",
+          "asset": "lib/net10.0/Abp.AspNetCore.SignalR.dll",
+          "dllSha256": "046e3fa7c2679b59b9459b49d5ce9d05353c64fd118d40a5868db364c8142fd3",
+          "nupkgSha256": "a27bb39330d42288bbfa11589b97ab99b0b05c1cd82024230333d6e01be06fef",
+          "status": "loaded"
+        },
+        "Du.Abp.AutoMapper": {
+          "version": "11.0.0-preview.1",
+          "asset": "lib/net10.0/Abp.AutoMapper.dll",
+          "dllSha256": "d53f8be0019825c25f0a87550cff2805c1ddaee96aa23e99e8b1a7eb7396f2ed",
+          "nupkgSha256": "762cd415091579e2f4f8856259da1da9730bba03d1f0e5d1e65e0fbf704e8ac8",
+          "status": "loaded"
+        },
+        "Du.Abp.Castle.Log4Net": {
+          "version": "11.0.0-preview.1",
+          "asset": "lib/net10.0/Abp.Castle.Log4Net.dll",
+          "dllSha256": "e38e6b346521a5cd6abbee59e42a23e2bfa25a853de47797681163093ee70799",
+          "nupkgSha256": "4cffc62a4f00d1f721c1b00a81a330653717a64490c89af1da443d42bee610b3",
+          "status": "loaded"
+        },
+        "Du.Abp.EntityFramework.Common": {
+          "version": "11.0.0-preview.1",
+          "asset": "lib/net10.0/Abp.EntityFramework.Common.dll",
+          "dllSha256": "afb02a8ebe112a33c2b731f2226f3d3e1d4e47236258658497d433172c457282",
+          "nupkgSha256": "c5d731232f22b2f8df4c9af71d168aa143304cbf728ea9fa1f706a2d319f0932",
+          "status": "loaded"
+        },
+        "Du.Abp.EntityFrameworkCore": {
+          "version": "11.0.0-preview.1",
+          "asset": "lib/net10.0/Abp.EntityFrameworkCore.dll",
+          "dllSha256": "9f57d64e1780f61a0e5dba5cd94074d59997b39d700f9e817bf243262e4341ca",
+          "nupkgSha256": "3c9c767031df56f30e10ab4a26dafa603d184ecca4b8945039307cc1765125d7",
+          "status": "loaded"
+        },
+        "Du.Abp.Web.Common": {
+          "version": "11.0.0-preview.1",
+          "asset": "lib/net10.0/Abp.Web.Common.dll",
+          "dllSha256": "cb1a2579385a214f8f54cd9cc054736dfbb350ebdb466c9822e46d7141348233",
+          "nupkgSha256": "0cfb11793e3d09ad98adb7abff6de54cfe7b788054c3d6e1b1d7af1e8e7f3302",
+          "status": "loaded"
+        },
+        "Du.Abp.Zero.Common": {
+          "version": "11.0.0-preview.1",
+          "asset": "lib/net10.0/Abp.Zero.Common.dll",
+          "dllSha256": "4746051f591749c3e6eab99b27773b4ff9f785cc28139313c0676a8bdd9808e3",
+          "nupkgSha256": "e4d2eba7e099852be874f28e8ed0a3b542fea2af2b656963ca739f12a51febfa",
+          "status": "loaded"
+        },
+        "Du.Abp.ZeroCore": {
+          "version": "11.0.0-preview.1",
+          "asset": "lib/net10.0/Abp.ZeroCore.dll",
+          "dllSha256": "a776078c055c303340063df2d166b68bbd79bbce380b8dd914fbb7e04ad72b6d",
+          "nupkgSha256": "c156b47425733db8bf247122e7f4b07afe47860b6ada950019b04f1f3234b3ad",
+          "status": "loaded"
+        },
+        "Du.Abp.ZeroCore.EntityFrameworkCore": {
+          "version": "11.0.0-preview.1",
+          "asset": "lib/net10.0/Abp.ZeroCore.EntityFrameworkCore.dll",
+          "dllSha256": "b112af15abc512437e18d62104f54db0afa4f259d114efb8523bfa1726f7bf11",
+          "nupkgSha256": "be2ca25081c8895d5ab50964e3e8d5070fe8fe6c14a36388aa477f7c4fb90b98",
+          "status": "loaded"
+        },
+        "Du.AutoMapper": {
+          "version": "14.0.1",
+          "asset": "lib/net8.0/AutoMapper.dll",
+          "dllSha256": "1d752c32c70cff281afc3bee951abdf763b0910ba74be6a4772854149fe75bd0",
+          "nupkgSha256": "e93025f85ccbf1c68738fd2a14a741ec62b482ea8f9a825b019b7b13d1345bd4",
+          "status": "loaded"
+        },
+        "Du.AutoMapper.Collection": {
+          "version": "11.0.1",
+          "asset": "lib/net8.0/AutoMapper.Collection.dll",
+          "dllSha256": "0d942343005bb358f381fb9d09543a04d66affd7a90029cb4a8ef33ad457ca2e",
+          "nupkgSha256": "1a18668579da5051d6df46d7c7b00afd3186ab50a41df3bd5a91a64db2532004",
+          "status": "published-only"
+        },
+        "Microsoft.Data.SqlClient": {
+          "version": "6.1.7",
+          "asset": "runtimes/unix/lib/net9.0/Microsoft.Data.SqlClient.dll",
+          "dllSha256": "456036d24e04f605be8a969034a7bba670e76d93fd0ca949aa540b6d7c9932c3",
+          "nupkgSha256": "fb285ea5d1f882c38b071dbf0d5c397116b41dac1cf9fd34d162240102c079fb",
+          "status": "loaded"
+        },
+        "Microsoft.AspNetCore.Authentication.JwtBearer": {
+          "version": "10.0.15",
+          "asset": "lib/net10.0/Microsoft.AspNetCore.Authentication.JwtBearer.dll",
+          "dllSha256": "72e92fee361e22a2955d133084062dd816f1282473c7fc11d1d76f905883318f",
+          "nupkgSha256": "2f6924b5dbef4d00cda6e4c7d2d4b8660a4c9ee4b76339fdab81ecc1c023bb79",
+          "status": "loaded"
+        }
+      },
+      "assetsSha256": "34fc080df4305eb1df9263c16f76497a430052aea5eff62b91df973ab22d8b09",
+      "publishIndexSha256": "277fcaf8707d869ad5c85646a6387241f36e40b8ab02afb2cc0541120369a34b"
+    }
+  },
+  "resources": {
+    "hostExited": true,
+    "migratorExited": true,
+    "containerRemoved": true,
+    "volumeRemoved": true,
+    "privateWorkRemoved": true
+  }
+}

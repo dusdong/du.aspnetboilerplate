@@ -1,0 +1,38 @@
+# SimpleTaskSystem 从 10.5.x .NET 10 升级到下一主版本并回切
+
+本演练使用固定的 SimpleTaskSystem `19de4d9f0c2caaeb69af31a52fe3633d37750c15`。起点为 R5 `v10.5.4` 组合中的两份 .NET 10 发布物，最终本地 `11.0.0-preview.1` 候选来自框架提交 `5bdb422883a63aed919891085c4962d29868be1c`，源码树为 `89228ba17dc188a37c2c6159df55cb201d9eaec1`。十一份 `.nupkg` 均核对独立摘要和 `.nuspec` 仓库提交，版本、源及引用分别按入口核对。[候选包及 Samples 引用映射](../../openspec/changes/archive/2026-12-11-target-next-major-core-net10-only/candidate-mapping.json) · [起点发布物与独立摘要](../../openspec/changes/archive/2026-12-08-verify-r5-samples-preflight-handoff/receipt.md#同轮独立摘要)
+
+## 固定组合复跑
+
+准备 Python 3.11 或以上、.NET SDK `10.0.404`、.NET 和 ASP.NET Core `10.0.15`、可运行 Linux/amd64 容器的 Docker，以及复跑工具固定摘要的 SQL Server 2022 Developer 镜像。Docker 须能绑定本轮权限受限的工作目录。命令为专属容器接受 Developer 版许可。两入口冷还原还需要访问已登记的 NuGet 第三方源。[旧发布取件格式](../../eng/r5-samples-runtime/README.md) · [复跑工具](../../eng/next-major-samples/replay.py)
+
+从普通主仓克隆复跑时，初始化 `aspnetboilerplate-samples` 子模块，确认固定提交 `19de4d9f0c2caaeb69af31a52fe3633d37750c15` 可按 Git 对象导出。构建阶段使用主仓随附的归档映射，先以独立摘要核对映射，再使用外部提供的十一份主包和独立清单。构建本身需要 Samples 源码及 NuGet 依赖，后续业务升级和回切另需旧版发布原件及专属 SQL 实例。[C3 取件说明](../../openspec/changes/archive/2026-12-11-target-next-major-core-net10-only/receipt.md#取件与复核)
+
+从主仓根目录运行。先把旧取件索引中的原件地址指向收到的两个旧版 `net10.0` 发布目录。把 `run` 设为本轮新目录，其父目录应由执行者控制。旧应用会在本机新建的专属 SQL 实例中写入 K1，备份后恢复到另一个库，分别用旧应用及独立 SQL 核对 K1。SQL 实例与源库留到候选步骤，恢复库用不同库名和 GUID 存在于同一专属实例。
+
+```sh
+mkdir -m 700 "$run"
+python3 -B eng/next-major-samples/replay.py baseline --run "$run" --old-index "$old_pickup_index"
+```
+
+从保管方分别取得十一份候选包和独立的 SHA-256 清单。将 `candidate_feed` 指向只含十一份候选 `.nupkg` 的目录，将 `candidate_commit` 设为该批签收的完整框架提交。工具会检查每份包的 `.nuspec repository.commit`，再将 Migrator 和 Host 从固定 Samples 源码导出到两个独立目录，各用自己的空缓存还原并发布。NuGet 精确映射十一项框架 ID 到本地候选源，其余依赖走 nuget.org。候选 Host 与 Migrator 分别解析 11 和 8 个框架包，各另有 `Du.AutoMapper 14.0.1` 和 `Du.AutoMapper.Collection 11.0.1`。[候选构建入口](../../eng/next-major-samples/build.py)
+
+```sh
+python3 -B eng/next-major-samples/replay.py upgrade --run "$run" \
+  --feed "$candidate_feed" --checksums "$candidate_checksums" \
+  --candidate-commit "$candidate_commit"
+```
+
+候选 Migrator 接续原隔离库，之后候选 Host 对同租户、同分页和同 K1 发匿名及 Bearer 请求，用独立 SQL 核对业务用户。候选应用再提交 K2 并从新请求读回。工具随后停止候选 Host，用同一原库启动基线时独立封存的旧 Host 副本，验读 K1、K2、29 条迁移及目录结构。回切副本在候选开始前和回切启动前各核验一次完整发布摘要。发布文件与 PID 实载各有记录，未由该业务路径实载的程序集以 `published-only` 登记。
+
+如果候选在启动 Migrator 前失败，可按诊断修正并用同一原库及新的 `--attempt` 重试。完成或候选已开始执行后的失败会回收专属进程、容器、卷及私有工作副本。取消候选操作时，可在旧版基线成功后运行 `cleanup`。保留备份及独立摘要时按合成测试数据库保管。[候选和回切脚本](../../eng/next-major-samples/replay.py)
+
+## 2026-12-11 实测结果
+
+最终候选批次在新的隔离实例完成了整轮演练。在 macOS 27.2.1 ARM64、.NET 和 ASP.NET Core `10.0.15`、Linux/amd64 SQL Server Developer `16.0.4236.2` 上，两入口冷还原、发布和候选升级均退出 0。旧版写入的 K1 在实际恢复库中由旧 Host 和独立 SQL 读回。候选迁移原库后，同一 Host 的 K1 查询返回匿名 401、Bearer 200 且唯一命中租户 `Default` 的用户 ID 3。候选应用写入 K2，读回用户 ID 4。候选 Host 退出后立即用旧版 `10.5.x` Host 回切原库，应用和独立 SQL 均读回 K1、K2，29 条迁移记录及列、键、索引、外键的摘要一致。
+
+候选 Migrator 发布的八个框架包中七个实载，`Du.Abp.AutoMapper` 和两个独立映射包在该路径为 `published-only`。候选 Host 的十一份框架包和独立 `Du.AutoMapper` 均实载，`Du.AutoMapper.Collection` 为 `published-only`。两入口均实载 SqlClient `6.1.7` 的 Unix 成员，Host 实载 JwtBearer `10.0.15`。保管方可分别提供原包与 `.nuspec`、两个入口的 `build/<入口>/package-identity.json` 和发布资产、进程的 `loaded.json` 及 `load-reconciliation.json`、各阶段 SQL 和 HTTP 原始读数。
+
+## 采用方的回切条件
+
+为拟升级的真实应用冻结当前 Host、Migrator、包图、配置和通过实际恢复验证的恢复点。从实际迁移清单和业务模型确认候选迁移差异，并在应用自己的隔离副本执行同租户读写及旧版回切。现场可用同库回切的条件包括旧入口仍兼容迁移后的结构，能从目标库核对升级前及候选期间的写入。若只能恢复升级前备份，要在独立库实际读回，并记录该恢复点以后写入的处置。生产实例、其他 Provider、其他迁移集合及部署支持补丁分别验收。[运行时支持政策](r5-runtime-support-policy.md) · [旧版同库接续与恢复实例](r5-site-runtime-migration.md#samples-目标接续与恢复回执)

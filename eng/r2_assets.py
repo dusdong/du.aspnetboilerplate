@@ -29,12 +29,19 @@ def check_reachable(graph, direct, tfm):
     require(reachable == graph.keys(), f"{tfm} 无关依赖：{sorted(graph.keys() - reachable)}")
 
 
+def check_internal_edges(actual, expected, label):
+    missing = sorted(expected - actual)
+    extra = sorted(actual - expected)
+    require(not (missing or extra), f"{label} 内部依赖边不符，缺少 {missing}，额外 {extra}")
+
+
 def check_assets(data, tfm, project, cache, feed, report, sqlite_version, check_dependency_ranges):
     restore = data["project"]["restore"]
     require(Path(restore["projectPath"]).resolve() == project.resolve(), "还原图项目路径不符")
     require(Path(restore["packagesPath"]).resolve() == cache and
             {Path(path).resolve() for path in data["packageFolders"]} == {cache}, "还原图包缓存不符")
-    require(set(restore["sources"]) == {str(feed), NUGET_SOURCE}, "还原图软件包源或回退源不符")
+    sources = {NUGET_SOURCE} if feed is None else {str(feed), NUGET_SOURCE}
+    require(set(restore["sources"]) == sources, "还原图软件包源或回退源不符")
     require(set(data["targets"]) == {tfm} and restore["originalTargetFrameworks"] == [tfm],
             f"只应还原 {tfm}，实际为 {list(data['targets'])}")
     require(not restore["frameworks"][tfm]["projectReferences"], f"{tfm} 存在源码项目引用")
@@ -42,7 +49,9 @@ def check_assets(data, tfm, project, cache, feed, report, sqlite_version, check_
             f"{tfm} 还原日志包含错误或包降级")
     version = report["version"]
     direct = data["project"]["frameworks"][tfm]["dependencies"]
-    expected_direct = {name: f"[{version}, {version}]" for name in report["entries"]}
+    framework = report["packages"]
+    versions = {name: row.get("version", version) for name, row in framework.items()}
+    expected_direct = {name: f"[{versions[name]}, {versions[name]}]" for name in report["entries"]}
     expected_direct[SQLITE] = f"[{sqlite_version}, {sqlite_version}]"
     require({name: info["version"] for name, info in direct.items() if info["target"] == "Package"} ==
             expected_direct and set(direct) == expected_direct.keys(), f"{tfm} 直接引用不符：{direct}")
@@ -50,8 +59,7 @@ def check_assets(data, tfm, project, cache, feed, report, sqlite_version, check_
     graph = data["targets"][tfm]
     package_records = {}
     internal_ranges = {}
-    framework = report["packages"]
-    expected_framework = {f"{name}/{version}" for name in framework}
+    expected_framework = {f"{name}/{target_version}" for name, target_version in versions.items()}
     actual_framework = {key for key in graph if framework_package(key.split("/")[0])}
     require(actual_framework == expected_framework, f"{tfm} 框架包混装或缺失：{sorted(actual_framework)}")
     require(set(data["libraries"]) == graph.keys(), f"{tfm} 存在未选中或无关资产库")
@@ -69,7 +77,7 @@ def check_assets(data, tfm, project, cache, feed, report, sqlite_version, check_
         local = (cache / declared["path"]).resolve()
         require(local.is_relative_to(cache), f"{tfm} {key} 缓存路径越界：{local}")
         metadata = read_json(local / ".nupkg.metadata")
-        expected_source = str(feed) if name in framework else NUGET_SOURCE
+        expected_source = str(feed) if feed is not None and name in framework else NUGET_SOURCE
         require(metadata["source"] == expected_source,
                 f"{tfm} {key} 包来源预期 {expected_source}，实际 {metadata['source']}")
         require(metadata["contentHash"] and metadata["contentHash"] == declared["sha512"],
@@ -88,8 +96,8 @@ def check_assets(data, tfm, project, cache, feed, report, sqlite_version, check_
             require(package_sha256 == framework[name]["package"]["sha256"],
                     f"{tfm} {key} 实际缓存包 SHA-256 与候选不符")
             dependencies = library.get("dependencies", {})
-            require({dependency for dependency in dependencies if framework_package(dependency)} ==
-                    set(framework[name]["internalDependencies"]), f"{tfm} {key} 实际内部依赖边不符")
+            check_internal_edges({dependency for dependency in dependencies if framework_package(dependency)},
+                                 set(framework[name]["internalDependencies"]), f"{tfm} {key} 实际")
             internal_ranges.update({f"{tfm} {key} → {dependency}": dependencies[dependency]
                                     for dependency in framework[name]["internalDependencies"]})
             dll = framework[name]["assemblyName"] + ".dll"

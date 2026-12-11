@@ -1,0 +1,940 @@
+{
+  "commit": "5bdb422883a63aed919891085c4962d29868be1c",
+  "tree": "89228ba17dc188a37c2c6159df55cb201d9eaec1",
+  "compiled": 62,
+  "projects": [
+    {
+      "project": "src/Abp/Abp.csproj",
+      "defaultSolution": true,
+      "previousTargets": [
+        "net10.0",
+        "net9.0"
+      ],
+      "target": "net10.0",
+      "action": "核心迁移与重制包",
+      "references": [],
+      "sha256": "6c0d60d01cc1ffb41359bb12fe981fea1698de2921de70891c9c456e424e1cc5",
+      "output": "src/Abp/bin/Release/net10.0/Abp.dll"
+    },
+    {
+      "project": "src/Abp.AspNetCore/Abp.AspNetCore.csproj",
+      "defaultSolution": true,
+      "previousTargets": [
+        "net10.0",
+        "net9.0"
+      ],
+      "target": "net10.0",
+      "action": "核心迁移与重制包",
+      "references": [
+        "Abp.Web.Common"
+      ],
+      "sha256": "f6b4799852ed5bf4838bd48726ee6753fc2aa8d992b944b0ec8dfffa163c21c1",
+      "output": "src/Abp.AspNetCore/bin/Release/net10.0/Abp.AspNetCore.dll"
+    },
+    {
+      "project": "src/Abp.AspNetCore.OData/Abp.AspNetCore.OData.csproj",
+      "defaultSolution": true,
+      "previousTargets": [
+        "net9.0"
+      ],
+      "target": "net10.0",
+      "action": "去除或迁移旧目标并重新构建",
+      "references": [
+        "Abp",
+        "Abp.AspNetCore"
+      ],
+      "sha256": "8d6b6258d2a031c21f1c1a4a601701726d0c9f03423b889efc2b947d369dcd78",
+      "output": "src/Abp.AspNetCore.OData/bin/Release/net10.0/Abp.AspNetCore.OData.dll"
+    },
+    {
+      "project": "src/Abp.AspNetCore.OpenIddict/Abp.AspNetCore.OpenIddict.csproj",
+      "defaultSolution": true,
+      "previousTargets": [
+        "net9.0"
+      ],
+      "target": "net10.0",
+      "action": "去除或迁移旧目标并重新构建",
+      "references": [
+        "Abp.AspNetCore",
+        "Abp.ZeroCore",
+        "Abp.ZeroCore.OpenIddict"
+      ],
+      "sha256": "f081aa987e467ac9c39fe9c77b3e88d2de7573d7b0a60b558e270f997f5d9e68",
+      "output": "src/Abp.AspNetCore.OpenIddict/bin/Release/net10.0/Abp.AspNetCore.OpenIddict.dll"
+    },
+    {
+      "project": "src/Abp.AspNetCore.PerRequestRedisCache/Abp.AspNetCore.PerRequestRedisCache.csproj",
+      "defaultSolution": true,
+      "previousTargets": [
+        "net9.0"
+      ],
+      "target": "net10.0",
+      "action": "去除或迁移旧目标并重新构建",
+      "references": [
+        "Abp.RedisCache"
+      ],
+      "sha256": "291426630f831efa3fe0c74fa9e65e3c8048fdc08a02f94953572783e531c9cc",
+      "output": "src/Abp.AspNetCore.PerRequestRedisCache/bin/Release/net10.0/Abp.AspNetCore.PerRequestRedisCache.dll"
+    },
+    {
+      "project": "src/Abp.AspNetCore.SignalR/Abp.AspNetCore.SignalR.csproj",
+      "defaultSolution": true,
+      "previousTargets": [
+        "net9.0"
+      ],
+      "target": "net10.0",
+      "action": "同步迁移与重制包",
+      "references": [
+        "Abp"
+      ],
+      "sha256": "f4b81ab2e63b593a1a29ab4c598f112ec343b5e261e28fdb4d6a737a072f87b5",
+      "output": "src/Abp.AspNetCore.SignalR/bin/Release/net10.0/Abp.AspNetCore.SignalR.dll"
+    },
+    {
+      "project": "src/Abp.AspNetCore.TestBase/Abp.AspNetCore.TestBase.csproj",
+      "defaultSolution": true,
+      "previousTargets": [
+        "net10.0",
+        "net9.0"
+      ],
+      "target": "net10.0",
+      "action": "去除或迁移旧目标并重新构建",
+      "references": [
+        "Abp.AspNetCore",
+        "Abp.TestBase"
+      ],
+      "sha256": "862ce2fdc534e34c6e60f32ea672457e6cd93f0777c4ee6147f10ef37802b728",
+      "output": "src/Abp.AspNetCore.TestBase/bin/Release/net10.0/Abp.AspNetCore.TestBase.dll"
+    },
+    {
+      "project": "test/Abp.AspNetCore.Tests/Abp.AspNetCore.Tests.csproj",
+      "defaultSolution": true,
+      "previousTargets": [
+        "net10.0"
+      ],
+      "target": "net10.0",
+      "action": "现有 net10.0，重新构建并复核引用",
+      "references": [
+        "Abp.AspNetCore.TestBase",
+        "Abp.FluentValidation",
+        "Abp.Tests"
+      ],
+      "sha256": "a6286ccdd0522901e3cee9e89e45c9df75f9c8ad14164a81a9d67bb0e2776c9c",
+      "output": "test/Abp.AspNetCore.Tests/bin/Release/net10.0/Abp.AspNetCore.Tests.dll"
+    },
+    {
+      "project": "src/Abp.AutoMapper/Abp.AutoMapper.csproj",
+      "defaultSolution": true,
+      "previousTargets": [
+        "net9.0"
+      ],
+      "target": "net10.0",
+      "action": "同步迁移与重制包",
+      "references": [
+        "Abp"
+      ],
+      "sha256": "a421b37da0d5a4afe9b702063a3ecbadcd156bc97eb0b60850458aea2af893e4",
+      "output": "src/Abp.AutoMapper/bin/Release/net10.0/Abp.AutoMapper.dll"
+    },
+    {
+      "project": "test/Abp.AutoMapper.Tests/Abp.AutoMapper.Tests.csproj",
+      "defaultSolution": true,
+      "previousTargets": [
+        "net9.0"
+      ],
+      "target": "net10.0",
+      "action": "去除或迁移旧目标并重新构建",
+      "references": [
+        "Abp.AutoMapper",
+        "Abp.Tests"
+      ],
+      "sha256": "191ae37ea0889ea84bd9a447a607409df6c9672d77507986744804e2c5f45e4f",
+      "output": "test/Abp.AutoMapper.Tests/bin/Release/net10.0/Abp.AutoMapper.Tests.dll"
+    },
+    {
+      "project": "src/Abp.BlobStoring/Abp.BlobStoring.csproj",
+      "defaultSolution": true,
+      "previousTargets": [
+        "net9.0"
+      ],
+      "target": "net10.0",
+      "action": "去除或迁移旧目标并重新构建",
+      "references": [
+        "Abp"
+      ],
+      "sha256": "0a75bce2287ccf5f2f715e1cd68b19ca0a0663a0dde40f7a561deeba343365a6",
+      "output": "src/Abp.BlobStoring/bin/Release/net10.0/Abp.BlobStoring.dll"
+    },
+    {
+      "project": "src/Abp.BlobStoring.Azure/Abp.BlobStoring.Azure.csproj",
+      "defaultSolution": true,
+      "previousTargets": [
+        "net9.0"
+      ],
+      "target": "net10.0",
+      "action": "去除或迁移旧目标并重新构建",
+      "references": [
+        "Abp.BlobStoring"
+      ],
+      "sha256": "3b5cefd205ca255cfd755213856fe27b6e5abec7447187b567ce6b61ed65a536",
+      "output": "src/Abp.BlobStoring.Azure/bin/Release/net10.0/Abp.BlobStoring.Azure.dll"
+    },
+    {
+      "project": "test/Abp.BlobStoring.Azure.Tests/Abp.BlobStoring.Azure.Tests.csproj",
+      "defaultSolution": true,
+      "previousTargets": [
+        "net9.0"
+      ],
+      "target": "net10.0",
+      "action": "去除或迁移旧目标并重新构建",
+      "references": [
+        "Abp.BlobStoring.Azure",
+        "Abp.BlobStoring.Tests",
+        "Abp.Tests"
+      ],
+      "sha256": "a35fa229756fa421b7d01351844ade099ae9087c1903acccab9b307fd81b679d",
+      "output": "test/Abp.BlobStoring.Azure.Tests/bin/Release/net10.0/Abp.BlobStoring.Azure.Tests.dll"
+    },
+    {
+      "project": "src/Abp.BlobStoring.FileSystem/Abp.BlobStoring.FileSystem.csproj",
+      "defaultSolution": true,
+      "previousTargets": [
+        "net9.0"
+      ],
+      "target": "net10.0",
+      "action": "去除或迁移旧目标并重新构建",
+      "references": [
+        "Abp.BlobStoring"
+      ],
+      "sha256": "1349e56d1cd0392d136254038dcafdba34ebc243738eb13e25f786ed8b01a1ce",
+      "output": "src/Abp.BlobStoring.FileSystem/bin/Release/net10.0/Abp.BlobStoring.FileSystem.dll"
+    },
+    {
+      "project": "test/Abp.BlobStoring.FileSystem.Tests/Abp.BlobStoring.FileSystem.Tests.csproj",
+      "defaultSolution": true,
+      "previousTargets": [
+        "net9.0"
+      ],
+      "target": "net10.0",
+      "action": "去除或迁移旧目标并重新构建",
+      "references": [
+        "Abp.BlobStoring.FileSystem",
+        "Abp.BlobStoring.Tests",
+        "Abp.Tests"
+      ],
+      "sha256": "32b3d66e8480e66d6eba3fe01d17bac24018e6bb4f6c08a613efa298acc89992",
+      "output": "test/Abp.BlobStoring.FileSystem.Tests/bin/Release/net10.0/Abp.BlobStoring.FileSystem.Tests.dll"
+    },
+    {
+      "project": "test/Abp.BlobStoring.Tests/Abp.BlobStoring.Tests.csproj",
+      "defaultSolution": true,
+      "previousTargets": [
+        "net9.0"
+      ],
+      "target": "net10.0",
+      "action": "去除或迁移旧目标并重新构建",
+      "references": [
+        "Abp.BlobStoring",
+        "Abp.Tests"
+      ],
+      "sha256": "8a9aca081bf960142e582f611340e65822acdb12861503f344c05c403cae93b1",
+      "output": "test/Abp.BlobStoring.Tests/bin/Release/net10.0/Abp.BlobStoring.Tests.dll"
+    },
+    {
+      "project": "src/Abp.Castle.Log4Net/Abp.Castle.Log4Net.csproj",
+      "defaultSolution": true,
+      "previousTargets": [
+        "net9.0"
+      ],
+      "target": "net10.0",
+      "action": "同步迁移与重制包",
+      "references": [
+        "Abp"
+      ],
+      "sha256": "1f0e578d6664af8305ebb09b0af13e2ebe6f0df1752b7385a59404c36205ca8f",
+      "output": "src/Abp.Castle.Log4Net/bin/Release/net10.0/Abp.Castle.Log4Net.dll"
+    },
+    {
+      "project": "test/Abp.Castle.Log4Net.Tests/Abp.Castle.Log4Net.Tests.csproj",
+      "defaultSolution": true,
+      "previousTargets": [
+        "net9.0"
+      ],
+      "target": "net10.0",
+      "action": "去除或迁移旧目标并重新构建",
+      "references": [
+        "Abp.Castle.Log4Net",
+        "Abp.Tests"
+      ],
+      "sha256": "2d512ec87c70fef134aacc9483ea775851ed8db991bac0e00a0ca7e531ec2cf3",
+      "output": "test/Abp.Castle.Log4Net.Tests/bin/Release/net10.0/Abp.Castle.Log4Net.Tests.dll"
+    },
+    {
+      "project": "src/Abp.Dapper/Abp.Dapper.csproj",
+      "defaultSolution": true,
+      "previousTargets": [
+        "net9.0"
+      ],
+      "target": "net10.0",
+      "action": "去除或迁移旧目标并重新构建",
+      "references": [
+        "Abp"
+      ],
+      "sha256": "1d4615861b18f74c79faef8ea49d4d874ee0036fad3c5e4a05b24ef1207e9ac2",
+      "output": "src/Abp.Dapper/bin/Release/net10.0/Abp.Dapper.dll"
+    },
+    {
+      "project": "test/Abp.Dapper.Tests/Abp.Dapper.Tests.csproj",
+      "defaultSolution": true,
+      "previousTargets": [
+        "net9.0"
+      ],
+      "target": "net10.0",
+      "action": "去除或迁移旧目标并重新构建",
+      "references": [
+        "Abp.Dapper",
+        "Abp.EntityFramework",
+        "Abp.TestBase",
+        "Abp.Tests"
+      ],
+      "sha256": "48a4b1387daeefc5467ccda467797e7d15ea7921389c118f010eda6c3ccb1af3",
+      "output": "test/Abp.Dapper.Tests/bin/Release/net10.0/Abp.Dapper.Tests.dll"
+    },
+    {
+      "project": "src/Abp.EntityFramework/Abp.EntityFramework.csproj",
+      "defaultSolution": true,
+      "previousTargets": [
+        "net9.0"
+      ],
+      "target": "net10.0",
+      "action": "去除或迁移旧目标并重新构建",
+      "references": [
+        "Abp",
+        "Abp.EntityFramework.Common"
+      ],
+      "sha256": "929fa1b1aa61421e62abbed1c28868a97b6003b04aef49bcb04f6422899c057a",
+      "output": "src/Abp.EntityFramework/bin/Release/net10.0/Abp.EntityFramework.dll"
+    },
+    {
+      "project": "src/Abp.EntityFramework.Common/Abp.EntityFramework.Common.csproj",
+      "defaultSolution": true,
+      "previousTargets": [
+        "net10.0",
+        "net9.0"
+      ],
+      "target": "net10.0",
+      "action": "核心迁移与重制包",
+      "references": [
+        "Abp"
+      ],
+      "sha256": "e42d7d135c1facf34d08387bbc2f2760a927d61d83195957bd43f77235cdfee9",
+      "output": "src/Abp.EntityFramework.Common/bin/Release/net10.0/Abp.EntityFramework.Common.dll"
+    },
+    {
+      "project": "src/Abp.EntityFrameworkCore/Abp.EntityFrameworkCore.csproj",
+      "defaultSolution": true,
+      "previousTargets": [
+        "net10.0",
+        "net9.0"
+      ],
+      "target": "net10.0",
+      "action": "核心迁移与重制包",
+      "references": [
+        "Abp.EntityFramework.Common"
+      ],
+      "sha256": "a2d559997d5be9337f205e437521bf13d361bd8f8bc6cc7150a2999af31806fb",
+      "output": "src/Abp.EntityFrameworkCore/bin/Release/net10.0/Abp.EntityFrameworkCore.dll"
+    },
+    {
+      "project": "test/Abp.EntityFrameworkCore.Dapper.Tests/Abp.EntityFrameworkCore.Dapper.Tests.csproj",
+      "defaultSolution": true,
+      "previousTargets": [
+        "net9.0"
+      ],
+      "target": "net10.0",
+      "action": "去除或迁移旧目标并重新构建",
+      "references": [
+        "Abp",
+        "Abp.Dapper",
+        "Abp.EntityFrameworkCore",
+        "Abp.TestBase"
+      ],
+      "sha256": "8e59240700a5ded1d4705668735251a8637424a467fd049ef647d02956a11f3f",
+      "output": "test/Abp.EntityFrameworkCore.Dapper.Tests/bin/Release/net10.0/Abp.EntityFrameworkCore.Dapper.Tests.dll"
+    },
+    {
+      "project": "test/Abp.EntityFrameworkCore.EFPlus.Tests/Abp.EntityFrameworkCore.EFPlus.Tests.csproj",
+      "defaultSolution": false,
+      "previousTargets": [
+        "netcoreapp2.2"
+      ],
+      "target": "netcoreapp2.2",
+      "action": "独立于五核心源码图",
+      "references": []
+    },
+    {
+      "project": "test/Abp.EntityFrameworkCore.Tests/Abp.EntityFrameworkCore.Tests.csproj",
+      "defaultSolution": true,
+      "previousTargets": [
+        "net10.0"
+      ],
+      "target": "net10.0",
+      "action": "现有 net10.0，重新构建并复核引用",
+      "references": [
+        "Abp.EntityFrameworkCore",
+        "Abp.TestBase",
+        "Abp.Tests"
+      ],
+      "sha256": "b7d1920535df364a2767aa2cbd56c840c9ae6e7af69123f8b0b6f0b1f7bc8aac",
+      "output": "test/Abp.EntityFrameworkCore.Tests/bin/Release/net10.0/Abp.EntityFrameworkCore.Tests.dll"
+    },
+    {
+      "project": "src/Abp.FluentMigrator/Abp.FluentMigrator.csproj",
+      "defaultSolution": true,
+      "previousTargets": [
+        "net9.0"
+      ],
+      "target": "net10.0",
+      "action": "去除或迁移旧目标并重新构建",
+      "references": [
+        "Abp"
+      ],
+      "sha256": "be087e3edc6be51615db2f51542d24755311458a032e2eab9368fee3862062b2",
+      "output": "src/Abp.FluentMigrator/bin/Release/net10.0/Abp.FluentMigrator.dll"
+    },
+    {
+      "project": "src/Abp.FluentValidation/Abp.FluentValidation.csproj",
+      "defaultSolution": true,
+      "previousTargets": [
+        "net10.0",
+        "net9.0"
+      ],
+      "target": "net10.0",
+      "action": "去除或迁移旧目标并重新构建",
+      "references": [
+        "Abp"
+      ],
+      "sha256": "cfd0c322beb943f3987cb5a41aca32582285bc09eab451605958d1dd367ef5c9",
+      "output": "src/Abp.FluentValidation/bin/Release/net10.0/Abp.FluentValidation.dll"
+    },
+    {
+      "project": "src/Abp.HangFire/Abp.HangFire.csproj",
+      "defaultSolution": true,
+      "previousTargets": [
+        "net9.0"
+      ],
+      "target": "net10.0",
+      "action": "去除或迁移旧目标并重新构建",
+      "references": [
+        "Abp"
+      ],
+      "sha256": "40bce465e0e0bb1a4dde75c5f5235f0570095f8399012800f4cbb41fdc150927",
+      "output": "src/Abp.HangFire/bin/Release/net10.0/Abp.HangFire.dll"
+    },
+    {
+      "project": "src/Abp.HangFire.AspNetCore/Abp.HangFire.AspNetCore.csproj",
+      "defaultSolution": true,
+      "previousTargets": [
+        "net9.0"
+      ],
+      "target": "net10.0",
+      "action": "去除或迁移旧目标并重新构建",
+      "references": [
+        "Abp"
+      ],
+      "sha256": "81687aa2a8726e1c171ed92907dd681ccb47af6984e375cad8422b51972cf53c",
+      "output": "src/Abp.HangFire.AspNetCore/bin/Release/net10.0/Abp.HangFire.AspNetCore.dll"
+    },
+    {
+      "project": "src/Abp.HtmlSanitizer/Abp.HtmlSanitizer.csproj",
+      "defaultSolution": true,
+      "previousTargets": [
+        "net9.0"
+      ],
+      "target": "net10.0",
+      "action": "去除或迁移旧目标并重新构建",
+      "references": [
+        "Abp",
+        "Abp.AspNetCore"
+      ],
+      "sha256": "520fab78a45f01011a784c0f05f88a86a1b3be51d6f23b01b1da98968e20201e",
+      "output": "src/Abp.HtmlSanitizer/bin/Release/net10.0/Abp.HtmlSanitizer.dll"
+    },
+    {
+      "project": "src/Abp.MailKit/Abp.MailKit.csproj",
+      "defaultSolution": true,
+      "previousTargets": [
+        "net9.0"
+      ],
+      "target": "net10.0",
+      "action": "去除或迁移旧目标并重新构建",
+      "references": [
+        "Abp"
+      ],
+      "sha256": "c8f5878fb1ee06f52a35e2d5f6876b3247697b7279093b4c1709bbbd885d3e3e",
+      "output": "src/Abp.MailKit/bin/Release/net10.0/Abp.MailKit.dll"
+    },
+    {
+      "project": "test/Abp.MailKit.Tests/Abp.MailKit.Tests.csproj",
+      "defaultSolution": true,
+      "previousTargets": [
+        "net9.0"
+      ],
+      "target": "net10.0",
+      "action": "去除或迁移旧目标并重新构建",
+      "references": [
+        "Abp.MailKit",
+        "Abp.Tests"
+      ],
+      "sha256": "5d73d14b3f4a8e261accd66dcef7ec0322fc3dd9eeef3a5ec72f64ad40b9475d",
+      "output": "test/Abp.MailKit.Tests/bin/Release/net10.0/Abp.MailKit.Tests.dll"
+    },
+    {
+      "project": "src/Abp.MemoryDb/Abp.MemoryDb.csproj",
+      "defaultSolution": true,
+      "previousTargets": [
+        "net9.0"
+      ],
+      "target": "net10.0",
+      "action": "去除或迁移旧目标并重新构建",
+      "references": [
+        "Abp"
+      ],
+      "sha256": "498b5bb91cde9089d2dc9455be8421d819b787e1625b8c145760774d35808f7f",
+      "output": "src/Abp.MemoryDb/bin/Release/net10.0/Abp.MemoryDb.dll"
+    },
+    {
+      "project": "test/Abp.MemoryDb.Tests/Abp.MemoryDb.Tests.csproj",
+      "defaultSolution": true,
+      "previousTargets": [
+        "net9.0"
+      ],
+      "target": "net10.0",
+      "action": "去除或迁移旧目标并重新构建",
+      "references": [
+        "Abp.MemoryDb",
+        "Abp.Tests"
+      ],
+      "sha256": "1b104a8ddbda844b25ea8dec20fa62a5c364319f3a99654722a08ed5daac5ca2",
+      "output": "test/Abp.MemoryDb.Tests/bin/Release/net10.0/Abp.MemoryDb.Tests.dll"
+    },
+    {
+      "project": "src/Abp.MongoDB/Abp.MongoDB.csproj",
+      "defaultSolution": true,
+      "previousTargets": [
+        "net9.0"
+      ],
+      "target": "net10.0",
+      "action": "去除或迁移旧目标并重新构建",
+      "references": [
+        "Abp"
+      ],
+      "sha256": "b70d39f1acb2a10aaa8e8103001a59b4aff23c8893c7577aab94949b62cd9d7b",
+      "output": "src/Abp.MongoDB/bin/Release/net10.0/Abp.MongoDB.dll"
+    },
+    {
+      "project": "src/Abp.NHibernate/Abp.NHibernate.csproj",
+      "defaultSolution": true,
+      "previousTargets": [
+        "net9.0"
+      ],
+      "target": "net10.0",
+      "action": "去除或迁移旧目标并重新构建",
+      "references": [
+        "Abp"
+      ],
+      "sha256": "f16bae2eb46a0ad6b296cfce8e4aff8ac158d75ddebe07b687203c730ad9f03a",
+      "output": "src/Abp.NHibernate/bin/Release/net10.0/Abp.NHibernate.dll"
+    },
+    {
+      "project": "src/Abp.Quartz/Abp.Quartz.csproj",
+      "defaultSolution": true,
+      "previousTargets": [
+        "net9.0"
+      ],
+      "target": "net10.0",
+      "action": "去除或迁移旧目标并重新构建",
+      "references": [
+        "Abp"
+      ],
+      "sha256": "7b68a0b047ec8ba8e22bb592e43b8ca40feeb0d035d31ed9d499c7878a64deb5",
+      "output": "src/Abp.Quartz/bin/Release/net10.0/Abp.Quartz.dll"
+    },
+    {
+      "project": "test/Abp.Quartz.Tests/Abp.Quartz.Tests.csproj",
+      "defaultSolution": true,
+      "previousTargets": [
+        "net9.0"
+      ],
+      "target": "net10.0",
+      "action": "去除或迁移旧目标并重新构建",
+      "references": [
+        "Abp.Quartz",
+        "Abp.TestBase",
+        "Abp.Tests"
+      ],
+      "sha256": "16c4116ae31fde9b4c21dbf26e6e64d21357b4e793255eff1fe310633a2dadc7",
+      "output": "test/Abp.Quartz.Tests/bin/Release/net10.0/Abp.Quartz.Tests.dll"
+    },
+    {
+      "project": "src/Abp.RedisCache/Abp.RedisCache.csproj",
+      "defaultSolution": true,
+      "previousTargets": [
+        "net9.0"
+      ],
+      "target": "net10.0",
+      "action": "去除或迁移旧目标并重新构建",
+      "references": [
+        "Abp"
+      ],
+      "sha256": "db7058be23b04454723ca38722ba3ece54448c18a994b557b7b1c1e7d49f9c21",
+      "output": "src/Abp.RedisCache/bin/Release/net10.0/Abp.RedisCache.dll"
+    },
+    {
+      "project": "src/Abp.RedisCache.ProtoBuf/Abp.RedisCache.ProtoBuf.csproj",
+      "defaultSolution": true,
+      "previousTargets": [
+        "net9.0"
+      ],
+      "target": "net10.0",
+      "action": "去除或迁移旧目标并重新构建",
+      "references": [
+        "Abp.RedisCache"
+      ],
+      "sha256": "9abc79c4e25dc8e9e6ffb7021a28fec3f93dce382f8257c624b62269832c9df1",
+      "output": "src/Abp.RedisCache.ProtoBuf/bin/Release/net10.0/Abp.RedisCache.ProtoBuf.dll"
+    },
+    {
+      "project": "test/Abp.RedisCache.Tests/Abp.RedisCache.Tests.csproj",
+      "defaultSolution": true,
+      "previousTargets": [
+        "net9.0"
+      ],
+      "target": "net10.0",
+      "action": "去除或迁移旧目标并重新构建",
+      "references": [
+        "Abp.RedisCache",
+        "Abp.RedisCache.ProtoBuf",
+        "Abp.Tests"
+      ],
+      "sha256": "a0d7415cd676971e6fa66fb3b6d01b4e4194292299be9571e1ab1ef28af432dc",
+      "output": "test/Abp.RedisCache.Tests/bin/Release/net10.0/Abp.RedisCache.Tests.dll"
+    },
+    {
+      "project": "src/Abp.TestBase/Abp.TestBase.csproj",
+      "defaultSolution": true,
+      "previousTargets": [
+        "net10.0",
+        "net9.0"
+      ],
+      "target": "net10.0",
+      "action": "去除或迁移旧目标并重新构建",
+      "references": [
+        "Abp"
+      ],
+      "sha256": "4dc3c2a9748fd4746418194577035779ddc3dd83f6bbb6ac7420bbb0936cef49",
+      "output": "src/Abp.TestBase/bin/Release/net10.0/Abp.TestBase.dll"
+    },
+    {
+      "project": "test/Abp.TestBase.Tests/Abp.TestBase.Tests.csproj",
+      "defaultSolution": true,
+      "previousTargets": [
+        "net9.0"
+      ],
+      "target": "net10.0",
+      "action": "去除或迁移旧目标并重新构建",
+      "references": [
+        "Abp.TestBase",
+        "Abp.Tests"
+      ],
+      "sha256": "5294a43d55b396d1830d2645412a08f409598a2318293d98eaab528d9474b1fa",
+      "output": "test/Abp.TestBase.Tests/bin/Release/net10.0/Abp.TestBase.Tests.dll"
+    },
+    {
+      "project": "test/Abp.Tests/Abp.Tests.csproj",
+      "defaultSolution": true,
+      "previousTargets": [
+        "net10.0",
+        "net9.0"
+      ],
+      "target": "net10.0",
+      "action": "去除或迁移旧目标并重新构建",
+      "references": [
+        "Abp",
+        "Abp.TestBase"
+      ],
+      "sha256": "63b4b41c6d86de1e5652a92893c0919e3c099c771d713f3e72a25a589bef477d",
+      "output": "test/Abp.Tests/bin/Release/net10.0/Abp.Tests.dll"
+    },
+    {
+      "project": "src/Abp.Web.Common/Abp.Web.Common.csproj",
+      "defaultSolution": true,
+      "previousTargets": [
+        "net10.0",
+        "net9.0"
+      ],
+      "target": "net10.0",
+      "action": "核心迁移与重制包",
+      "references": [
+        "Abp"
+      ],
+      "sha256": "10f815504db56b719f76eb9d2d8058af4b4e52cd124c7265451c2ae7c844327e",
+      "output": "src/Abp.Web.Common/bin/Release/net10.0/Abp.Web.Common.dll"
+    },
+    {
+      "project": "test/Abp.Web.Common.Tests/Abp.Web.Common.Tests.csproj",
+      "defaultSolution": true,
+      "previousTargets": [
+        "net9.0"
+      ],
+      "target": "net10.0",
+      "action": "去除或迁移旧目标并重新构建",
+      "references": [
+        "Abp.TestBase",
+        "Abp.Tests",
+        "Abp.Web.Common"
+      ],
+      "sha256": "410e07f4e54f017cdc72288e40475501436d83475751de731c25ff4584345985",
+      "output": "test/Abp.Web.Common.Tests/bin/Release/net10.0/Abp.Web.Common.Tests.dll"
+    },
+    {
+      "project": "src/Abp.Web.Resources/Abp.Web.Resources.csproj",
+      "defaultSolution": true,
+      "previousTargets": [
+        "net9.0"
+      ],
+      "target": "net9.0",
+      "action": "独立于五核心源码图",
+      "references": [],
+      "sha256": "e58b69133b4961a14db14e8a5cdcb61749861ab643ece10af390d2268705b2a4",
+      "output": "src/Abp.Web.Resources/bin/Release/net9.0/Abp.Web.Resources.dll"
+    },
+    {
+      "project": "src/Abp.Zero.Common/Abp.Zero.Common.csproj",
+      "defaultSolution": true,
+      "previousTargets": [
+        "net9.0"
+      ],
+      "target": "net10.0",
+      "action": "同步迁移与重制包",
+      "references": [
+        "Abp"
+      ],
+      "sha256": "4453c142e7b5d45fa860d862ee8b2a9b2a7175ba9909625bf7fa40fd7aeba168",
+      "output": "src/Abp.Zero.Common/bin/Release/net10.0/Abp.Zero.Common.dll"
+    },
+    {
+      "project": "src/Abp.Zero.Ldap/Abp.Zero.Ldap.csproj",
+      "defaultSolution": true,
+      "previousTargets": [
+        "net9.0"
+      ],
+      "target": "net10.0",
+      "action": "去除或迁移旧目标并重新构建",
+      "references": [
+        "Abp.Zero.Common"
+      ],
+      "sha256": "f27b2e8268fca3e16dd844c4d944a07138bf43b99169c60957f06f968abc3e2c",
+      "output": "src/Abp.Zero.Ldap/bin/Release/net10.0/Abp.Zero.Ldap.dll"
+    },
+    {
+      "project": "src/Abp.ZeroCore/Abp.ZeroCore.csproj",
+      "defaultSolution": true,
+      "previousTargets": [
+        "net9.0"
+      ],
+      "target": "net10.0",
+      "action": "同步迁移与重制包",
+      "references": [
+        "Abp.Zero.Common"
+      ],
+      "sha256": "47207e5fa002ad578a0f77d14fdab35528ee07b5a4abeab11fcb9879cdf1a924",
+      "output": "src/Abp.ZeroCore/bin/Release/net10.0/Abp.ZeroCore.dll"
+    },
+    {
+      "project": "src/Abp.ZeroCore.EntityFramework/Abp.ZeroCore.EntityFramework.csproj",
+      "defaultSolution": true,
+      "previousTargets": [
+        "net9.0"
+      ],
+      "target": "net10.0",
+      "action": "去除或迁移旧目标并重新构建",
+      "references": [
+        "Abp.EntityFramework",
+        "Abp.ZeroCore"
+      ],
+      "sha256": "d6cef6d881c0bef244c39456da125f12979c47cd6d54ba79fac4d737dfcd4669",
+      "output": "src/Abp.ZeroCore.EntityFramework/bin/Release/net10.0/Abp.ZeroCore.EntityFramework.dll"
+    },
+    {
+      "project": "src/Abp.ZeroCore.EntityFrameworkCore/Abp.ZeroCore.EntityFrameworkCore.csproj",
+      "defaultSolution": true,
+      "previousTargets": [
+        "net9.0"
+      ],
+      "target": "net10.0",
+      "action": "同步迁移与重制包",
+      "references": [
+        "Abp.EntityFrameworkCore",
+        "Abp.ZeroCore"
+      ],
+      "sha256": "2ca6a165df040600557c6e017be50a4824823e87f3032026d52f2c3e08b361ba",
+      "output": "src/Abp.ZeroCore.EntityFrameworkCore/bin/Release/net10.0/Abp.ZeroCore.EntityFrameworkCore.dll"
+    },
+    {
+      "project": "src/Abp.ZeroCore.IdentityServer4.vNext.EntityFrameworkCore/Abp.ZeroCore.IdentityServer4.vNext.EntityFrameworkCore.csproj",
+      "defaultSolution": false,
+      "previousTargets": [
+        "net9.0"
+      ],
+      "target": "net10.0",
+      "action": "去除或迁移旧目标并重新构建",
+      "references": [
+        "Abp.ZeroCore.EntityFrameworkCore"
+      ],
+      "output": "src/Abp.ZeroCore.IdentityServer4.vNext.EntityFrameworkCore/bin/Release/net10.0/Abp.ZeroCore.IdentityServer4.vNext.EntityFrameworkCore.dll",
+      "sha256": "5c74a7351016a8e10522410ce4a39a0d692979a578fbdcca1e7a6cd52f90da20",
+      "verifiedFrom": "2.1 source snapshot"
+    },
+    {
+      "project": "src/Abp.ZeroCore.NHibernate/Abp.ZeroCore.NHibernate.csproj",
+      "defaultSolution": true,
+      "previousTargets": [
+        "net9.0"
+      ],
+      "target": "net10.0",
+      "action": "去除或迁移旧目标并重新构建",
+      "references": [
+        "Abp.FluentMigrator",
+        "Abp.NHibernate",
+        "Abp.ZeroCore"
+      ],
+      "sha256": "107d258eb05fa1c722c29cb258d999d6dbd8dc785afe39670d49a6513bb6a500",
+      "output": "src/Abp.ZeroCore.NHibernate/bin/Release/net10.0/Abp.ZeroCore.NHibernate.dll"
+    },
+    {
+      "project": "src/Abp.ZeroCore.OpenIddict/Abp.ZeroCore.OpenIddict.csproj",
+      "defaultSolution": true,
+      "previousTargets": [
+        "net9.0"
+      ],
+      "target": "net10.0",
+      "action": "去除或迁移旧目标并重新构建",
+      "references": [
+        "Abp.ZeroCore"
+      ],
+      "sha256": "d8d97f6d4c44fa0ae3d844282bca50abfc1fafcc4d9699b56b4221f6c52ba53a",
+      "output": "src/Abp.ZeroCore.OpenIddict/bin/Release/net10.0/Abp.ZeroCore.OpenIddict.dll"
+    },
+    {
+      "project": "src/Abp.ZeroCore.OpenIddict.EntityFrameworkCore/Abp.ZeroCore.OpenIddict.EntityFrameworkCore.csproj",
+      "defaultSolution": true,
+      "previousTargets": [
+        "net9.0"
+      ],
+      "target": "net10.0",
+      "action": "去除或迁移旧目标并重新构建",
+      "references": [
+        "Abp.Zero.Common",
+        "Abp.ZeroCore.EntityFrameworkCore",
+        "Abp.ZeroCore.OpenIddict"
+      ],
+      "sha256": "dfa4d4a195cc3c78745333063c367baf7e210b3fbac49897057b16adc42275e1",
+      "output": "src/Abp.ZeroCore.OpenIddict.EntityFrameworkCore/bin/Release/net10.0/Abp.ZeroCore.OpenIddict.EntityFrameworkCore.dll"
+    },
+    {
+      "project": "test/Abp.ZeroCore.SampleApp/Abp.ZeroCore.SampleApp.csproj",
+      "defaultSolution": true,
+      "previousTargets": [
+        "net9.0"
+      ],
+      "target": "net10.0",
+      "action": "去除或迁移旧目标并重新构建",
+      "references": [
+        "Abp.AutoMapper",
+        "Abp.ZeroCore",
+        "Abp.ZeroCore.EntityFrameworkCore",
+        "Abp.ZeroCore.OpenIddict.EntityFrameworkCore"
+      ],
+      "sha256": "137a567580a85efe09ef842188880e4508c8a4aec88e603885aaafcdcc6f6585",
+      "output": "test/Abp.ZeroCore.SampleApp/bin/Release/net10.0/Abp.ZeroCore.SampleApp.dll"
+    },
+    {
+      "project": "test/Abp.ZeroCore.Tests/Abp.ZeroCore.Tests.csproj",
+      "defaultSolution": true,
+      "previousTargets": [
+        "net9.0"
+      ],
+      "target": "net10.0",
+      "action": "去除或迁移旧目标并重新构建",
+      "references": [
+        "Abp.AspNetCore.PerRequestRedisCache",
+        "Abp.TestBase",
+        "Abp.ZeroCore.SampleApp"
+      ],
+      "sha256": "a516bb7f3970e80202e5b8aace166bd6c60b0c5552188e09d7bbd85ec1a5edf5",
+      "output": "test/Abp.ZeroCore.Tests/bin/Release/net10.0/Abp.ZeroCore.Tests.dll"
+    },
+    {
+      "project": "test/aspnet-core-demo/AbpAspNetCoreDemo/AbpAspNetCoreDemo.csproj",
+      "defaultSolution": true,
+      "previousTargets": [
+        "net9.0"
+      ],
+      "target": "net10.0",
+      "action": "去除或迁移旧目标并重新构建",
+      "references": [
+        "Abp.AspNetCore",
+        "Abp.AspNetCore.OData",
+        "Abp.Castle.Log4Net",
+        "Abp.EntityFrameworkCore",
+        "Abp.HtmlSanitizer",
+        "AbpAspNetCoreDemo.Core"
+      ],
+      "sha256": "c13aff17595d1778aaffe24288426a0354bd36172fccbf768468a95afb00435b",
+      "output": "test/aspnet-core-demo/AbpAspNetCoreDemo/bin/Release/net10.0/AbpAspNetCoreDemo.dll"
+    },
+    {
+      "project": "test/aspnet-core-demo/AbpAspNetCoreDemo.Core/AbpAspNetCoreDemo.Core.csproj",
+      "defaultSolution": true,
+      "previousTargets": [
+        "net9.0"
+      ],
+      "target": "net10.0",
+      "action": "去除或迁移旧目标并重新构建",
+      "references": [
+        "Abp.AutoMapper"
+      ],
+      "sha256": "5bb9dcb71ae0ef5eda3809c1227380e9328aa223a069ac7539c376340c05acd5",
+      "output": "test/aspnet-core-demo/AbpAspNetCoreDemo.Core/bin/Release/net10.0/AbpAspNetCoreDemo.Core.dll"
+    },
+    {
+      "project": "test/aspnet-core-demo/AbpAspNetCoreDemo.Tests/AbpAspNetCoreDemo.IntegrationTests.csproj",
+      "defaultSolution": true,
+      "previousTargets": [
+        "net9.0"
+      ],
+      "target": "net10.0",
+      "action": "去除或迁移旧目标并重新构建",
+      "references": [
+        "AbpAspNetCoreDemo"
+      ],
+      "sha256": "db741455e5939a8615f853ff6297a7e6df170c6f6c2a14dd1345d09b2f7a91ee",
+      "output": "test/aspnet-core-demo/AbpAspNetCoreDemo.Tests/bin/Release/net10.0/AbpAspNetCoreDemo.IntegrationTests.dll"
+    },
+    {
+      "project": "test/aspnet-core-demo/AbpAspNetCoreDemo.PlugIn/AbpAspNetCoreDemo.PlugIn.csproj",
+      "defaultSolution": true,
+      "previousTargets": [
+        "net9.0"
+      ],
+      "target": "net10.0",
+      "action": "去除或迁移旧目标并重新构建",
+      "references": [
+        "Abp.AspNetCore"
+      ],
+      "sha256": "1f3e33e8402b16837722bf28de61d99eaa2878816dbefd3e056c3b0d557e897a",
+      "output": "test/aspnet-core-demo/AbpAspNetCoreDemo.PlugIn/bin/Release/net10.0/AbpAspNetCoreDemo.PlugIn.dll"
+    }
+  ]
+}

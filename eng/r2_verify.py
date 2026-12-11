@@ -40,6 +40,9 @@ def environment(root, dotnet):
 
 
 class R2Run(R0Run):
+    profile = "r2"
+    stages = STAGES
+
     def __init__(self, evidence, dotnet):
         self.repo = ROOT
         self.evidence = evidence
@@ -48,14 +51,14 @@ class R2Run(R0Run):
         self.metadata_tool = evidence / "tools/metadata/bin/Release/net10.0/R2Metadata.dll"
         self.api_tool = evidence / "tools/api/bin/Release/net9.0/ApiInventory.dll"
         self.report = {
-            "profile": "r2", "status": "running", "exitCode": None,
+            "profile": self.profile, "status": "running", "exitCode": None,
             "startedAt": datetime.now(timezone.utc).isoformat(),
             "command": [sys.executable, *sys.argv], "cwd": str(Path.cwd()),
             "environment": {"macOS": platform.mac_ver()[0], "architecture": platform.machine(),
                             "dotnet": str(self.dotnet), "python": platform.python_version()},
             "inputs": {}, "targets": {}, "negativeCases": {},
             "stages": {stage: {"status": "not_run", "exitCode": None, "commands": [], "evidence": []}
-                       for stage in STAGES},
+                       for stage in self.stages},
         }
         self.save()
 
@@ -64,7 +67,7 @@ class R2Run(R0Run):
         self.stage = self.report["stages"][name]
         self.stage["status"] = "running"
         self.save()
-        print(f"R2 {name}", flush=True)
+        print(f"{self.profile.upper()} {name}", flush=True)
         try:
             outcome = action(*args, **kwargs)
         except ERRORS as error:
@@ -113,7 +116,7 @@ class R2Run(R0Run):
         failures = {edge: value for edge, value in ranges.items() if value in invalid}
         require(not failures, f"内部依赖范围须包含本批版本 {version} 且以它为下界：{failures}")
 
-    def consumer(self, tfm, feed, version, folder):
+    def consumer(self, tfm, feed, version, folder, *, package_versions=None, source_patterns=("Du.Abp", "Du.Abp.*")):
         root = self.evidence / folder
         root.mkdir()
         project = root / "MinimalBackend.csproj"
@@ -127,13 +130,15 @@ class R2Run(R0Run):
         config = ET.Element("configuration")
         sources = ET.SubElement(config, "packageSources")
         ET.SubElement(sources, "clear")
-        ET.SubElement(sources, "add", key="candidate", value=str(feed))
+        if feed is not None:
+            ET.SubElement(sources, "add", key="candidate", value=str(feed))
         ET.SubElement(sources, "add", key="nuget.org", value=NUGET_SOURCE)
         ET.SubElement(ET.SubElement(config, "fallbackPackageFolders"), "clear")
         mapping = ET.SubElement(config, "packageSourceMapping")
-        candidate = ET.SubElement(mapping, "packageSource", key="candidate")
-        for pattern in ("Du.Abp", "Du.Abp.*"):
-            ET.SubElement(candidate, "package", pattern=pattern)
+        if feed is not None:
+            candidate = ET.SubElement(mapping, "packageSource", key="candidate")
+            for pattern in source_patterns:
+                ET.SubElement(candidate, "package", pattern=pattern)
         ET.SubElement(ET.SubElement(mapping, "packageSource", key="nuget.org"), "package", pattern="*")
         ET.indent(config)
         ET.ElementTree(config).write(cfg, encoding="utf-8", xml_declaration=True)
@@ -142,6 +147,9 @@ class R2Run(R0Run):
         Path(env["NUGET_HTTP_CACHE_PATH"]).mkdir()
         properties = [f"-p:TargetFrameworks={tfm}", f"-p:R2CandidateVersion={version}",
                       "--disable-build-servers"]
+        if package_versions is not None:
+            properties.extend(f"-p:{name}PackageVersion={package_versions[f'Du.Abp.{name}']}"
+                              for name in ("AspNetCore", "EntityFrameworkCore"))
         restore = [self.dotnet, "restore", project, "--configfile", cfg, "--no-http-cache",
                    "-p:Configuration=Release", *properties]
         build = [self.dotnet, "build", project, "--no-restore", "-c", "Release", "-f", tfm, *properties]

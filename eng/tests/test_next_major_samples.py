@@ -1,0 +1,145 @@
+"""Samples 候选包、进程实载和同库回切的边界。"""
+
+from importlib.util import module_from_spec, spec_from_file_location
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+from zipfile import ZipFile
+
+
+TOOLS = Path(__file__).resolve().parents[1] / "next-major-samples"
+REPLAY_SPEC = spec_from_file_location("next_major_samples_replay", TOOLS / "replay.py")
+replay = module_from_spec(REPLAY_SPEC)
+REPLAY_SPEC.loader.exec_module(replay)
+BUILD_SPEC = spec_from_file_location("next_major_samples_build", TOOLS / "build.py")
+build = module_from_spec(BUILD_SPEC)
+with patch.dict("sys.modules", {"replay": replay}):
+    BUILD_SPEC.loader.exec_module(build)
+
+
+class SamplesCandidateFeedTests(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.source = self.root / "source"
+        self.source.mkdir()
+        self.checksum = self.root / "nupkg.sha256"
+        self.mapping = build.read(build.MAPPING_PATH)
+        self.commit = "a" * 40
+
+    def create_feed(self, *, wrong_commit=None):
+        rows = []
+        for package in self.mapping["candidatePackages"]:
+            source = self.source / f"{package}.{build.VERSION}.nupkg"
+            commit = "b" * 40 if package == wrong_commit else self.commit
+            with ZipFile(source, "w") as content:
+                content.writestr(f"{package}.nuspec", f"""
+<package xmlns="http://schemas.microsoft.com/packaging/2013/05/nuspec.xsd">
+  <metadata>
+    <id>{package}</id>
+    <version>{build.VERSION}</version>
+    <repository type="git" url="https://example.invalid/framework" commit="{commit}" />
+  </metadata>
+</package>
+""")
+            rows.append(f"{build.sha(source)}  {source.name}")
+        self.checksum.write_text("\n".join(rows) + "\n", encoding="ascii")
+
+    def test_accepts_all_eleven_packages_with_matching_repository_commit(self):
+        self.create_feed()
+        snapshot, packages = build.candidate_feed(self.source, self.checksum, self.root, self.mapping, self.commit)
+        self.assertEqual({row["package"] for row in packages.values()}, set(self.mapping["candidatePackages"]))
+        self.assertEqual({row["repository"]["commit"] for row in packages.values()}, {self.commit})
+        self.assertEqual({item.name for item in snapshot.iterdir()}, {item.name for item in self.source.iterdir()})
+
+    def test_rejects_wrong_repository_commit_even_with_matching_package_digest(self):
+        package = "Du.Abp"
+        self.create_feed(wrong_commit=package)
+        with self.assertRaisesRegex(ValueError, r"Du\.Abp\.11.*repository\.commit"):
+            build.candidate_feed(self.source, self.checksum, self.root, self.mapping, self.commit)
+
+    def test_missing_archive_mapping_is_rejected_even_with_old_location_present(self):
+        archive = self.root / "openspec/changes/archive" / replay.ARCHIVE.name
+        archive.mkdir(parents=True)
+        original = archive.parent.parent / "target-next-major-core-net10-only"
+        original.mkdir()
+        (original / build.MAPPING_PATH.name).write_bytes(build.MAPPING_PATH.read_bytes())
+        with patch.object(build, "MAPPING_PATH", archive / build.MAPPING_PATH.name):
+            with self.assertRaisesRegex(ValueError, r"归档输入缺失：.*archive/.*/candidate-mapping\.json"):
+                build.build_candidates(None, self.source, self.checksum, self.commit, self.root / "build")
+
+    def test_replaced_archive_mapping_is_rejected_before_reading_feed(self):
+        mapping = self.root / build.MAPPING_PATH.name
+        mapping.write_bytes(b"{}")
+        with patch.object(build, "MAPPING_PATH", mapping):
+            with self.assertRaisesRegex(ValueError, r"SHA-256 不符：.*candidate-mapping\.json"):
+                build.build_candidates(None, self.source, self.checksum, self.commit, self.root / "build")
+
+
+class SamplesLoadReconciliationTests(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        self.replay = replay.Upgrade(self.root, "baseline")
+        self.role = "Migrator"
+        self.report = self.replay.evidence / self.role
+        self.report.mkdir()
+        self.publish = self.root / "publish"
+        self.digest = "a" * 64
+        self.pid = 3719
+        self.selected = {name: {"path": name + ".dll", "sha256": self.digest}
+                         for name in ("Abp", "Abp.AutoMapper", "AutoMapper", "AutoMapper.Collection")}
+        self.runtime = [
+            self.loaded("System.Private.CoreLib", Path("/shared/Microsoft.NETCore.App") / replay.r5.RUNTIME / "System.Private.CoreLib.dll"),
+            self.loaded("Microsoft.AspNetCore.Identity",
+                        Path("/shared/Microsoft.AspNetCore.App") / replay.r5.RUNTIME / "Microsoft.AspNetCore.Identity.dll"),
+        ]
+
+    def loaded(self, name, path, digest=None):
+        return {"name": name, "path": str(path), "sha256": digest or self.digest, "isDefaultContext": True,
+                "fullName": name, "diskFullName": name}
+
+    def reconcile(self, *observed):
+        replay.write(self.report / "loaded.json", {"pid": self.pid, "assemblies": [*self.runtime, *observed]})
+        self.replay.match_candidate(self.role, self.publish, self.selected, self.pid)
+        return replay.read(self.report / "load-reconciliation.json")["assemblies"]
+
+    def test_reports_lazily_unused_mapping_assets_as_published_only(self):
+        abp = self.loaded("Abp", self.publish / "Abp.dll")
+        outcome = self.reconcile(abp)
+        self.assertEqual(outcome["Abp"]["observed"], abp)
+        self.assertEqual(outcome["Abp"]["status"], "loaded")
+        self.assertEqual({name for name, row in outcome.items() if row["status"] == "published-only"},
+                         {"Abp.AutoMapper", "AutoMapper", "AutoMapper.Collection"})
+
+    def test_rejects_missing_required_framework_assembly(self):
+        with self.assertRaisesRegex(ValueError, "唯一实载 Abp"):
+            self.reconcile()
+
+    def test_rejects_digest_mismatch_even_for_optional_runtime_asset(self):
+        abp = self.loaded("Abp", self.publish / "Abp.dll")
+        mapping = self.loaded("AutoMapper", self.publish / "AutoMapper.dll", "b" * 64)
+        with self.assertRaisesRegex(ValueError, "实载 AutoMapper 与发布文件不符"):
+            self.reconcile(abp, mapping)
+
+
+class SamplesRollbackStateTests(unittest.TestCase):
+    def test_rejects_missing_candidate_write_after_rollback(self):
+        original = {
+            "database": {
+                "serverName": "isolated", "database": "candidate", "databaseId": 5,
+                "databaseGuid": "327fa8bd-e136-4ce0-8cc3-63d4aab613ba",
+            },
+            "migrations": [{"migrationId": "one", "productVersion": "10.0.15"}],
+            "catalogSha256": {"columns": "a" * 64},
+            "business": [["3", "1", "k1"], ["4", "1", "k2"]],
+        }
+        fields = ("migrations", "catalogSha256", "business")
+        self.assertTrue(replay.same_state(original, original, fields))
+        self.assertFalse(replay.same_state(original | {"business": original["business"][:1]}, original, fields))
+
+    def test_rejects_same_data_from_a_different_database(self):
+        identity = {"serverName": "isolated", "database": "candidate", "databaseId": 5,
+                    "databaseGuid": "327fa8bd-e136-4ce0-8cc3-63d4aab613ba"}
+        original = {"database": identity, "business": [["3", "1", "k1"], ["4", "1", "k2"]]}
+        restored = original | {"database": identity | {"databaseId": 6}}
+        self.assertFalse(replay.same_state(restored, original, ("business",)))

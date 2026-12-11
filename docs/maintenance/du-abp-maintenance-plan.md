@@ -7,7 +7,7 @@
 > 证据范围：前两次对话中对固定源码、文档、OpenSpec、基线工具和工作流定义的只读审查。测试数字引用仓库已提交记录，本次文档整理未重新执行构建、测试、发包或修改远程仓库。\
 > 配套文档：[Du ASP.NET Boilerplate 文档组织与治理规范](du-abp-documentation-governance.md)。
 
-截至 **2026-12-08**，R0–R4 已完成，项目处于 R5 持续维护。完整框架公开基线为 `v10.5.4`，`v10.5.5` 单独发行映射引擎 `Du.AutoMapper 14.0.2`。新生产部署和常规维护以 .NET 10 LTS 为最低运行时。Samples 两代数据库连接和认证复验已归档。下一框架主版本已完成 2/9 项，接下来按 2.1 将五个核心项目收敛为 `net10.0`。[下一轮 R5 工作计划](#下一轮-r5-工作计划) · [归档任务](../../openspec/changes/archive/2026-12-08-verify-r5-samples-sqlclient-jwtbearer/tasks.md) · [运行时支持政策](r5-runtime-support-policy.md) · [阶段回顾](r0-r5-retrospective-2026-12-07.md) · [12 月 7 日交付与复审记录](r5-maintenance-review-2026-12-07.md)
+截至 **2026-12-11**，R0–R4 已完成，项目处于 R5 持续维护。完整框架公开基线为 `v10.5.4`，`v10.5.5` 单独发行映射引擎 `Du.AutoMapper 14.0.2`。新生产部署和常规维护以 .NET 10 LTS 为最低运行时。Samples 两代数据库连接和认证复验已归档。下一框架主版本 `11.0.0-preview.1` 本地候选已验收 **9/9**。下一轮可并行准备源码交付和预发布包，公开发行另行决定。[本轮验收回执](../../openspec/changes/archive/2026-12-11-target-next-major-core-net10-only/receipt.md) · [批量派发](#下一主版本的批量派发) · [下一轮 R5 工作计划](#下一轮-r5-工作计划) · [归档任务](../../openspec/changes/archive/2026-12-08-verify-r5-samples-sqlclient-jwtbearer/tasks.md) · [运行时支持政策](r5-runtime-support-policy.md) · [阶段回顾](r0-r5-retrospective-2026-12-07.md) · [12 月 7 日交付与复审记录](r5-maintenance-review-2026-12-07.md)
 
 ## 1. 建议结论
 
@@ -340,11 +340,22 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 
 从 2026-12-08 起，新部署与常规维护以 .NET 10 LTS 为最低运行时。新功能、依赖调整和补丁优先验证受影响的 .NET 10 消费入口。旧版迁移、回退及具名旧应用按触发条件复验，已发布包的兼容门禁继续执行。[运行时支持政策](r5-runtime-support-policy.md)
 
-消费图清单的包数对账已随主仓 `e11013d` 交付。统计覆盖面时，使用已核验图的 `packages` 长度。[原问题与修复验收](r0-r5-review-findings-2026-12-07.md#消费图报告会接受错误的包数)
+##### 下一主版本的批量派发
 
-本节是下一轮 R5 工作的调度入口。下方历史批次提供已执行内容及原回执，活动变更中的任务表记录各自的实施验收。
+**本地候选已经验收，下一批分两项交付。** 框架 `5bdb4228` 的 `11.0.0-preview.1`（C3）通过五核心、56 个调用方、最小后端和 Samples 同库升级及回切验收。主仓 `1b470dd8` 的框架指针仍为 `4ee958b9`。原批次按[验收回执](../../openspec/changes/archive/2026-12-11-target-next-major-core-net10-only/receipt.md)、[逐件摘要](../../openspec/changes/archive/2026-12-11-target-next-major-core-net10-only/candidate-packages.json)和[回切指南](next-major-samples.md)复核。
 
-**下一框架主版本已完成 1.1–1.2。** 维护者确认当前维护的应用已无 .NET 9 部署。已登记五个核心包的 .NET 10 签后基线、默认解与制包引用图、Samples 两入口还原图及候选映射。下一步是 2.1，迁移受影响的模块和测试，将五个核心项目收敛为 `net10.0`。现行 `10.5.x` 和本轮 Samples 的原件按各自的固定版本验收。[盘点与候选映射](../../openspec/changes/target-next-major-core-net10-only/inventory.md) · [主版本提案](../../openspec/changes/target-next-major-core-net10-only/proposal.md) · [实施清单](../../openspec/changes/target-next-major-core-net10-only/tasks.md)
+| 工作 | 现在可以开始 | 交付前需取得的结果 |
+| --- | --- | --- |
+| [A · 归档与源码交付](../../openspec/changes/deliver-next-major-core-source/tasks.md) | 固定旧版和候选输入，修复活动目录迁走后的两条取件路径，准备框架 PR | 普通克隆可复跑，Windows x64 对应实际候选，框架远端可取，主仓仅推进框架 gitlink 并回读 CI |
+| [B · 预发布包准备](../../openspec/changes/prepare-next-major-preview-packages/tasks.md) | 用 C3 复现 DLL 与 PDB 中的本机路径，修正制包及逐文档取件验证 | 从最终生产提交制备十一对新归档，独立核对 Source Link，用同批实物复验消费和回切，交付清单及待发决定 |
+
+单目标核心的本地验收已经归档，普通克隆可用已核验的 C3 批次复跑最小后端与 Samples 两入口构建。[归档接续回执](../../openspec/changes/deliver-next-major-core-source/receipt.md#a1--归档与消费复验)
+
+**接续顺序。** A 的归档修复、框架源码准备和 B 的制包修正可同时进行。框架改动在同一候选树汇合后送 Windows x64 验证。框架接入提交确认可取后，主仓接入与新批次制包可并行。五核心实包通过后先跑最小后端，十一包齐备后并行验证映射、远端源码和 Samples。冻结前核对生产 SHA 与实际主仓 gitlink。
+
+**交付边界。** 已验证的 Windows ARM64 与待验的 GitHub Windows x64 分别列示。新旧包即使同版本也按摘要分批。保留 C3 和旧线的实际取件入口，待有具体补丁需求时再决定维护分支。归档、远端写入和合并按下达范围执行。公开版本、tag、NuGet 上传、公开符号及签后安装另行安排。[源码接入设计](../../openspec/changes/deliver-next-major-core-source/design.md) · [预发布包验收](../../openspec/changes/prepare-next-major-preview-packages/design.md) · [公开发行规范](../../openspec/specs/public-package-release/spec.md)
+
+**R5 单独接续。** 整窗到期或收到整窗指令时，按[来源检查点](#r5-维护窗口与来源接续)并行核查三组。外部采用方可先交单入口材料。Angular、macOS 适配器、跨实例恢复和 R6 按[各自的证据或需求](#按证据或需求接续的事项)启动。本次排期沿用原回执和检查点。
 
 ##### Samples 的 SqlClient 连接与 JwtBearer 认证复验
 
@@ -438,7 +449,11 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 
 首次离线原件复核交付时维护 Python 全套为 479/479。本轮共享运行时复核候选的四组定向回归为 53/53，维护 Python 全套为 504/504，归档前全仓 OpenSpec 严格校验为 18/18。[本轮验收](../../openspec/changes/archive/2026-12-08-replay-r5-samples-shared-runtime-advisories/tasks.md#本地独立验收) · [首次离线复核回执](../../openspec/changes/archive/2026-12-07-verify-r5-window-source-replay/tasks.md#实施验收与原件交接)
 
+##### R5 维护窗口与来源接续
+
 **后续维护窗口与具名事件按触发条件接续。** 既有窗口到期或收到明确整窗指令时，复核上游、包公告与部署、采用方反馈三组。具名事件按涉及来源和入口局部复核。只推进实际查完的来源。已有证据在来源、时点和适用范围一致时按原摘要复用。缺证来源保留原检查点。[接续规范](../../openspec/specs/maintenance-release-review/spec.md#requirement-维护窗口按各来源的完整覆盖独立接续)
+
+消费图清单的包数对账已随主仓 `e11013d` 交付。统计覆盖面时，使用已核验图的 `packages` 长度。[原问题与修复验收](r0-r5-review-findings-2026-12-07.md#消费图报告会接受错误的包数)
 
 | 来源 | 各自下次起点 |
 | --- | --- |
@@ -457,6 +472,8 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 **本轮 Samples 的现场回执和 NuGet 公告核验均已通过。** 断网核验对账六进程各三项必需实载、各阶段独立 SQL 读数与恢复介质，两条固定源码路径均核对同一 252 份文件。完整 NuGet 快照已匹配现场 .NET 9 两入口与六个子图，.NET 10 八图逐项对照历史。两个 .NET 9 最终入口无实际包名命中，三个子图引用的 `System.Text.Json 6.0.0` 在子项目新增独立消费或部署时复查。两代入口的 AutoMapper 上游命中沿用同摘要签后 DLL 的既有回补证据。[现场回执核对](r5-site-runtime-migration.md#普通克隆核对) · [公告核对与处置](r5-nuget-consumer-graph-review.md#12-月-7-日现场-samples-公告核对) · [本轮 OpenSpec 任务](../../openspec/changes/archive/2026-12-07-verify-r5-samples-receipt-and-advisories/tasks.md)
 
 复审后续补齐了五项 NuGet 离线复算的公开命令与输出摘要校验。[五项复算](r5-nuget-consumer-graph-review.md#本轮材料与离线复算) · [复审任务](../../openspec/changes/archive/2026-12-07-verify-r5-samples-receipt-and-advisories/tasks.md#4-复审后续)
+
+##### 按证据或需求接续的事项
 
 | 条件事项 | 何时接续 |
 | --- | --- |
