@@ -35,7 +35,8 @@ def check_internal_edges(actual, expected, label):
     require(not (missing or extra), f"{label} 内部依赖边不符，缺少 {missing}，额外 {extra}")
 
 
-def check_assets(data, tfm, project, cache, feed, report, sqlite_version, check_dependency_ranges):
+def check_assets(data, tfm, project, cache, feed, report, sqlite_version, check_dependency_ranges, *,
+                 newtonsoft_version=None):
     restore = data["project"]["restore"]
     require(Path(restore["projectPath"]).resolve() == project.resolve(), "还原图项目路径不符")
     require(Path(restore["packagesPath"]).resolve() == cache and
@@ -67,8 +68,10 @@ def check_assets(data, tfm, project, cache, feed, report, sqlite_version, check_
     for provider in (SQLITE, "Microsoft.EntityFrameworkCore.Sqlite.Core", "Microsoft.EntityFrameworkCore",
                      "Microsoft.EntityFrameworkCore.Relational", "Microsoft.Data.Sqlite.Core",
                      "Microsoft.AspNetCore.Mvc.NewtonsoftJson", "Microsoft.AspNetCore.Mvc.Razor.RuntimeCompilation"):
-        require(f"{provider}/{sqlite_version}" in graph,
-                f"{tfm} {provider} 未解析到本目标要求的 {sqlite_version}")
+        version_expected = newtonsoft_version if provider == "Microsoft.AspNetCore.Mvc.NewtonsoftJson" else None
+        version_expected = version_expected or sqlite_version
+        require(f"{provider}/{version_expected}" in graph,
+                f"{tfm} {provider} 未解析到本目标要求的 {version_expected}")
     for key, library in graph.items():
         name, actual_version = key.split("/")
         require(library["type"] == data["libraries"][key]["type"] == "package",

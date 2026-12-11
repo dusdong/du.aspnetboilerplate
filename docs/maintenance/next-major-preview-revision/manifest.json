@@ -1,0 +1,122 @@
+{
+  "archives": {
+    "feed/Du.Abp.11.0.0-preview.1.nupkg": {
+      "bytes": 408564,
+      "sha256": "d7a7f804a99b8324b48118c04e65cb6307af835658ba90a525813ad0b500e166"
+    },
+    "feed/Du.Abp.AspNetCore.11.0.0-preview.1.nupkg": {
+      "bytes": 68552,
+      "sha256": "fc583d6eb6683c70a156902af5d8ec6447588475ded5971c39cfd31d0bffc244"
+    },
+    "feed/Du.Abp.AspNetCore.SignalR.11.0.0-preview.1.nupkg": {
+      "bytes": 17583,
+      "sha256": "0e867f774074837f02921ff6d1426f97358a78a27e8244fcc0bcc766dc0d51c4"
+    },
+    "feed/Du.Abp.AutoMapper.11.0.0-preview.1.nupkg": {
+      "bytes": 17845,
+      "sha256": "17c623b90b6743ec9b2f82dba4f42110ce260019ba728c2df1139b4ad4961198"
+    },
+    "feed/Du.Abp.Castle.Log4Net.11.0.0-preview.1.nupkg": {
+      "bytes": 12681,
+      "sha256": "cf6beac3c8fea1a633e996632fc28859da2c7ac0813f939c5b111a674a4afa77"
+    },
+    "feed/Du.Abp.EntityFramework.Common.11.0.0-preview.1.nupkg": {
+      "bytes": 14556,
+      "sha256": "0e3eebed3d6dd46571d4fd702e3ffefde4802a89e2a80d9cf88c7e9ff9118043"
+    },
+    "feed/Du.Abp.EntityFrameworkCore.11.0.0-preview.1.nupkg": {
+      "bytes": 56930,
+      "sha256": "dcb166828ca78df06a6d97cdc6999d7a43c209f1799986082b6e1ba97965a161"
+    },
+    "feed/Du.Abp.Web.Common.11.0.0-preview.1.nupkg": {
+      "bytes": 54753,
+      "sha256": "cacfa2a00a528cf281b7a7f9a126de1cf935aa500448dc4982414d735d58b22b"
+    },
+    "feed/Du.Abp.Zero.Common.11.0.0-preview.1.nupkg": {
+      "bytes": 148133,
+      "sha256": "f2d7e5d7b9d801f1908c816ed04153a2c2d6f0576dbe5c3610c1cc6f76781553"
+    },
+    "feed/Du.Abp.ZeroCore.11.0.0-preview.1.nupkg": {
+      "bytes": 159214,
+      "sha256": "8b06cf8ab75d58d942e8433e2df6a615837c852a739357d998ce72b174a8bb65"
+    },
+    "feed/Du.Abp.ZeroCore.EntityFrameworkCore.11.0.0-preview.1.nupkg": {
+      "bytes": 42638,
+      "sha256": "334614790a40bee26cf473e8bca8cf9a0619a290b9a2ce0bef9d41e1dda593bd"
+    },
+    "symbols/Du.Abp.11.0.0-preview.1.snupkg": {
+      "bytes": 140425,
+      "sha256": "50c260c8c599e1e5e2eadb1c40dab70b5c468c98cf44cba822fdef961278b809"
+    },
+    "symbols/Du.Abp.AspNetCore.11.0.0-preview.1.snupkg": {
+      "bytes": 36902,
+      "sha256": "0ad5153043c65410ed97d38175a06a6d6bd4be2f6393286a38eed63de0cd2696"
+    },
+    "symbols/Du.Abp.AspNetCore.SignalR.11.0.0-preview.1.snupkg": {
+      "bytes": 15682,
+      "sha256": "17afed97afa846c8e0ec1366287c86c70afcc503f3cdda47b5ea9b6ba250561b"
+    },
+    "symbols/Du.Abp.AutoMapper.11.0.0-preview.1.snupkg": {
+      "bytes": 11873,
+      "sha256": "f4354fb8d0f276ed11d82da61e74ffa90edbbf2deb3698c32031cc6470980679"
+    },
+    "symbols/Du.Abp.Castle.Log4Net.11.0.0-preview.1.snupkg": {
+      "bytes": 10427,
+      "sha256": "d482ee0d54579ea19ae7627470cecfc3b5c7a70e05ebe66d78bb1595a0d77119"
+    },
+    "symbols/Du.Abp.EntityFramework.Common.11.0.0-preview.1.snupkg": {
+      "bytes": 10928,
+      "sha256": "958797b1eed521734d095b22501ea9c28e92a0c4b6ffd712d13c6c0e84fd8807"
+    },
+    "symbols/Du.Abp.EntityFrameworkCore.11.0.0-preview.1.snupkg": {
+      "bytes": 22404,
+      "sha256": "35e55c3a6208821be9dda24ad79a71060230a883b022e43097abf6a2e121bc68"
+    },
+    "symbols/Du.Abp.Web.Common.11.0.0-preview.1.snupkg": {
+      "bytes": 24097,
+      "sha256": "4b4d420646da164ae02b646e8ae3c71cfca5fd4b3440bd56c3dcfb0b81454213"
+    },
+    "symbols/Du.Abp.Zero.Common.11.0.0-preview.1.snupkg": {
+      "bytes": 42348,
+      "sha256": "a41cffab9d50ef9b76f37b22ee9493679196d82829558d8a6589d1929dcc32db"
+    },
+    "symbols/Du.Abp.ZeroCore.11.0.0-preview.1.snupkg": {
+      "bytes": 37397,
+      "sha256": "6fe390cfb95860a187f9a7ea13a014fe8b39672a7b2bb39e451a8890fdee8f86"
+    },
+    "symbols/Du.Abp.ZeroCore.EntityFrameworkCore.11.0.0-preview.1.snupkg": {
+      "bytes": 19312,
+      "sha256": "29a7f1ddcac9aad31d83ce57f0bb73c495640d1769d8ae9b4feac9aec8f54b9c"
+    }
+  },
+  "frameworkCommit": "42f4ecca481971d0d76009064ab235b77ed48ee2",
+  "frameworkTree": "e1daddb1786d40ed124684405a061b9ae857facf",
+  "mainCommit": "0d2c39ca28f4000bce499c43e49d9421f1f9e3e9",
+  "mapping": {
+    "file": {
+      "bytes": 8819,
+      "sha256": "1f7ce6b060d3abfc32f5b05bb25f253482b2bf5cf5ec23bb4e0f6486c13701ae"
+    },
+    "gitPath": "openspec/changes/archive/2026-12-11-target-next-major-core-net10-only/candidate-mapping.json"
+  },
+  "receipts": {
+    "mapping": {
+      "bytes": 3229,
+      "sha256": "bd2bd8118e63bf7b8be16eed2839831240f21898049d9cb4463393c2da3f8e38"
+    },
+    "minimal-backend": {
+      "bytes": 3021,
+      "sha256": "c11944add50f280b7396274ef23c5b0f6a538f993a0118efd0e848ba66a8d6d9"
+    },
+    "samples": {
+      "bytes": 13619,
+      "sha256": "aa9ffca9298082f65f1df5a4d7d06587f92c32b0b263ab782f44bc45eba53a9a"
+    },
+    "source-link": {
+      "bytes": 468091,
+      "sha256": "45fcb84811d3e6d96c1488cf61afd790650ad9f26556e7a4b665ea2062c60d2d"
+    }
+  },
+  "schema": 1,
+  "version": "11.0.0-preview.1"
+}

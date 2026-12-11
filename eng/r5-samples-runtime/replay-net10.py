@@ -367,25 +367,25 @@ SELECT COUNT(*), COUNT(CASE WHEN UserName=N'admin' AND IsDeleted=0
         require(self.fixture_family() == fixture["familyGuid"], "还原库的备份沿袭 GUID 不符")
         write(self.evidence / "fixture-restored.json", {"source": fixture, "database": db, "migrations": history})
 
-    def build_observer(self):
+    def build_observer(self, *, sdk=SDK, dotnet="dotnet"):
         source = HERE.parent / "r3-template-observer"
         observer = self.work / "observer"
         shutil.copytree(source, observer, ignore=shutil.ignore_patterns("bin", "obj"))
-        write(observer / "global.json", {"sdk": {"version": SDK, "rollForward": "disable"}})
+        write(observer / "global.json", {"sdk": {"version": sdk, "rollForward": "disable"}})
         # 观察器没有外部 PackageReference，编译使用本地 SDK 引用包。
         (observer / "NuGet.Config").write_text("<configuration><packageSources><clear /></packageSources></configuration>")
-        version = self.run("sdk", ["dotnet", "--version"], cwd=observer).stdout.strip()
-        require(version == SDK, "观察器 SDK 版本不符")
+        version = self.run("sdk", [dotnet, "--version"], cwd=observer).stdout.strip()
+        require(version == sdk, "观察器 SDK 版本不符")
         project = observer / "Observer.csproj"
         xml = project.read_text(encoding="utf-8")
         require("<TargetFramework>net9.0</TargetFramework>" in xml, "观察器工程目标框架变更")
         project.write_text(xml.replace("<TargetFramework>net9.0</TargetFramework>",
                                        "<TargetFramework>net10.0</TargetFramework>"), encoding="utf-8")
-        self.run("observer-build", ["dotnet", "build", "-c", "Release", "--disable-build-servers"], cwd=observer)
+        self.run("observer-build", [dotnet, "build", "-c", "Release", "--disable-build-servers"], cwd=observer)
         self.hook = observer / "bin/Release/net10.0/Observer.dll"
         require(self.hook.is_file(), "观察器编译后缺少程序集")
 
-    def launch(self, role, publish):
+    def launch(self, role, publish, *, dotnet="dotnet", runtime=RUNTIME):
         self.assert_owner()
         folder = self.evidence / role
         jwt_key = secrets.token_hex(32)
@@ -400,7 +400,7 @@ SELECT COUNT(*), COUNT(CASE WHEN UserName=N'admin' AND IsDeleted=0
             "Authentication__JwtBearer__SecurityKey": jwt_key,
             "Authentication__IdentitySession__IsEnabled": "false",
         }
-        command = ["dotnet", "exec", "--fx-version", RUNTIME, ENTRY_BASE + role + ".dll"]
+        command = [dotnet, "exec", "--fx-version", runtime, ENTRY_BASE + role + ".dll"]
         if role == "Migrator":
             command.append("-q")
             env.update(R3_TEMPLATE_OBSERVER_MODE="migrator", R3_TEMPLATE_OBSERVER_EVIDENCE=str(folder / "sql.jsonl"),

@@ -412,6 +412,16 @@ class PreviewHandoffTests(unittest.TestCase):
         self.assertEqual(run.returncode, 1)
         self.assertIn("manifest.json 独立 SHA-256", run.stderr)
 
+    def test_release_cli_rejects_other_batch_even_with_its_own_manifest_digest(self):
+        self.seal()
+        self.check()
+        approved = sha((self.bundle / "manifest.json").read_bytes())
+        run = subprocess.run([sys.executable, "-B", ENG / "verify_preview_handoff.py",
+                              "--repo", self.repo, "--bundle", self.bundle,
+                              "--manifest-sha256", approved], capture_output=True, text=True, timeout=15)
+        self.assertEqual(run.returncode, 1)
+        self.assertIn("与当前待发批次不符", run.stderr)
+
 
 def backend_observation():
     keys = ("request", "scope", "unitId", "contextId")

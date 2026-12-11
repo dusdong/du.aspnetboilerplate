@@ -1,0 +1,119 @@
+{
+  "commit": "42f4ecca481971d0d76009064ab235b77ed48ee2",
+  "documentCounts": {
+    "documents": 871,
+    "verified": 871,
+    "failed": 0,
+    "pending": 0,
+    "sourceLink": 871,
+    "embedded": 0,
+    "generated": 0
+  },
+  "uniqueHttps": 871,
+  "requests": 894,
+  "outcomes": {
+    "TimeoutError": 23,
+    "200": 871
+  },
+  "packages": {
+    "Du.Abp": {
+      "documents": 519,
+      "verified": 519,
+      "failed": 0,
+      "pending": 0,
+      "sourceLink": 519,
+      "embedded": 0,
+      "generated": 0
+    },
+    "Du.Abp.Web.Common": {
+      "documents": 69,
+      "verified": 69,
+      "failed": 0,
+      "pending": 0,
+      "sourceLink": 69,
+      "embedded": 0,
+      "generated": 0
+    },
+    "Du.Abp.AspNetCore": {
+      "documents": 98,
+      "verified": 98,
+      "failed": 0,
+      "pending": 0,
+      "sourceLink": 98,
+      "embedded": 0,
+      "generated": 0
+    },
+    "Du.Abp.EntityFramework.Common": {
+      "documents": 5,
+      "verified": 5,
+      "failed": 0,
+      "pending": 0,
+      "sourceLink": 5,
+      "embedded": 0,
+      "generated": 0
+    },
+    "Du.Abp.EntityFrameworkCore": {
+      "documents": 39,
+      "verified": 39,
+      "failed": 0,
+      "pending": 0,
+      "sourceLink": 39,
+      "embedded": 0,
+      "generated": 0
+    },
+    "Du.Abp.AutoMapper": {
+      "documents": 13,
+      "verified": 13,
+      "failed": 0,
+      "pending": 0,
+      "sourceLink": 13,
+      "embedded": 0,
+      "generated": 0
+    },
+    "Du.Abp.Castle.Log4Net": {
+      "documents": 3,
+      "verified": 3,
+      "failed": 0,
+      "pending": 0,
+      "sourceLink": 3,
+      "embedded": 0,
+      "generated": 0
+    },
+    "Du.Abp.AspNetCore.SignalR": {
+      "documents": 8,
+      "verified": 8,
+      "failed": 0,
+      "pending": 0,
+      "sourceLink": 8,
+      "embedded": 0,
+      "generated": 0
+    },
+    "Du.Abp.Zero.Common": {
+      "documents": 83,
+      "verified": 83,
+      "failed": 0,
+      "pending": 0,
+      "sourceLink": 83,
+      "embedded": 0,
+      "generated": 0
+    },
+    "Du.Abp.ZeroCore": {
+      "documents": 21,
+      "verified": 21,
+      "failed": 0,
+      "pending": 0,
+      "sourceLink": 21,
+      "embedded": 0,
+      "generated": 0
+    },
+    "Du.Abp.ZeroCore.EntityFrameworkCore": {
+      "documents": 13,
+      "verified": 13,
+      "failed": 0,
+      "pending": 0,
+      "sourceLink": 13,
+      "embedded": 0,
+      "generated": 0
+    }
+  }
+}

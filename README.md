@@ -4,7 +4,7 @@
 
 ## 当前阶段
 
-项目处于 **R5 持续维护**。新生产部署和常规维护以 **.NET 10 LTS** 为最低运行时。当前维护的应用已无 .NET 9 部署。现行 `10.5.x` 延续已发布包的目标框架承诺。下一主版本 `11.0.0-preview.1` 的五个核心已在框架 `dev` 接入 `net10.0` 单目标源码，十一对主包与符号包已在本地冻结。发行清单、托管工作流和公开核验入口已合入 `main`，两个推送回归作业通过。仅登录、包权限核对及公开发行待办。[公开发行安排](docs/maintenance/du-abp-maintenance-plan.md#首个单目标预发布版的发行安排) · [源码交付与本地冻结](docs/maintenance/du-abp-maintenance-plan.md#下一主版本的批量派发) · [运行时支持政策](docs/maintenance/r5-runtime-support-policy.md) · [下一轮 R5 工作计划](docs/maintenance/du-abp-maintenance-plan.md#下一轮-r5-工作计划)
+项目处于 **R5 持续维护**。新生产部署和常规维护以 **.NET 10 LTS** 为最低运行时。当前维护的应用已无 .NET 9 部署。现行 `10.5.x` 延续已发布包的目标框架承诺。下一主版本 `11.0.0-preview.1` 的五个核心已在框架 `dev` 接入 `net10.0` 单目标源码，十一对主包与符号包已在本地冻结。发行清单、托管工作流和公开核验入口已合入 `main`，两个推送回归作业通过。原批次已完成仅登录和十一包权限核对，发行进度为 5/11。下一轮先修复消费依赖与运行时、重制十一对包，再以新批次申请公开发行。[依赖修订任务](openspec/changes/remediate-next-major-preview-dependencies/tasks.md) · [公开发行安排](docs/maintenance/du-abp-maintenance-plan.md#首个单目标预发布版的发行安排) · [源码交付与本地冻结](docs/maintenance/du-abp-maintenance-plan.md#下一主版本的批量派发) · [运行时支持政策](docs/maintenance/r5-runtime-support-policy.md) · [下一轮 R5 工作计划](docs/maintenance/du-abp-maintenance-plan.md#下一轮-r5-工作计划)
 
 ## 公开发行
 

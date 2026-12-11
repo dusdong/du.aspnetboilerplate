@@ -258,7 +258,7 @@ def check_mapping(report, commit, tree, mapping_digest, archives, members, reuse
     return reused_dlls
 
 
-def check_samples(report, commit, archives, members, reuse, reused_dlls):
+def check_samples(report, commit, archives, members, reuse, reused_dlls, *, require_bcl=False):
     require(report["framework"] == commit and report["samples"] == SAMPLES and report["version"] == VERSION,
             "Samples 回执框架或样本源码身份不符")
     hosts = report["hosts"]
@@ -292,10 +292,13 @@ def check_samples(report, commit, archives, members, reuse, reused_dlls):
         providers = {"Microsoft.Data.SqlClient": "6.1.7"}
         if role == "Web.Host":
             providers["Microsoft.AspNetCore.Authentication.JwtBearer"] = "10.0.15"
+            if require_bcl:
+                providers["Microsoft.Bcl.Cryptography"] = "10.0.16"
         exact_keys(entries, names | REUSE.keys() | providers.keys(), f"Samples {role} 实耗包覆盖")
         for name, version in providers.items():
             entry = entries[name]
-            require(entry["version"] == version and entry["status"] == "loaded"
+            load_state = "published-only" if name == "Microsoft.Bcl.Cryptography" else "loaded"
+            require(entry["version"] == version and entry["status"] == load_state
                     and hex_digest(entry["dllSha256"], 64), f"Samples {role} {name} 实载证据不符")
         published_only = {"Du.AutoMapper.Collection"}
         if role == "Migrator":
@@ -313,6 +316,8 @@ def check_samples(report, commit, archives, members, reuse, reused_dlls):
 
 
 def verify(repo, root, approved):
+    from inventory_next_major_preview import FRAMEWORK
+
     require(hex_digest(approved, 64), "须提供独立取得的 64 位小写清单 SHA-256")
     root = root.resolve()
     manifest_bytes = bundle_file(root, "manifest.json").read_bytes()
@@ -371,20 +376,24 @@ def verify(repo, root, approved):
         reused_dlls = check_mapping(reports[role], commit, tree, mapping_ref["file"]["sha256"],
                                     archives, members, reuse)
         role = "samples"
-        check_samples(reports[role], commit, archives, members, reuse, reused_dlls)
+        check_samples(reports[role], commit, archives, members, reuse, reused_dlls, require_bcl=commit == FRAMEWORK)
     except (KeyError, TypeError, AttributeError, ValueError) as error:
         raise HandoffError(f"{role} 回执字段缺失或类型无效 {error}") from error
     return commit
 
 
 def main():
+    from inventory_next_major_preview import FRAMEWORK, MANIFEST_SHA256
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo", type=Path, default=Path.cwd(), help="可读取清单所列主仓提交的普通克隆")
     parser.add_argument("--bundle", type=Path, required=True, help="包含 manifest.json 的交接目录")
     parser.add_argument("--manifest-sha256", required=True, help="从独立渠道取得的 manifest.json SHA-256")
     args = parser.parse_args()
     try:
+        require(args.manifest_sha256 == MANIFEST_SHA256, "manifest.json 独立 SHA-256 与当前待发批次不符")
         commit = verify(args.repo, args.bundle, args.manifest_sha256)
+        require(commit == FRAMEWORK, "框架生产提交与当前待发批次不符")
     except (HandoffError, OSError, KeyError, TypeError, AttributeError) as error:
         print(f"交接核对失败：{error}", file=sys.stderr)
         return 1

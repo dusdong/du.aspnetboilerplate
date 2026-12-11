@@ -176,13 +176,15 @@ def signature_report(output, fingerprints):
 
 
 class Dotnet:
-    def __init__(self, work):
+    def __init__(self, work, *, sdk_config=None):
         self.work = work
         self.home = work / "inspector"
         self.tool = self.home / "bin/Release/net10.0/InspectDll.dll"
         self.home.mkdir(exist_ok=True)
         for file in ("global.json", "InspectDll.csproj", "Program.cs"):
             shutil.copyfile(INSPECTOR / file, self.home / file)
+        if sdk_config is not None:
+            write_json(self.home / "global.json", sdk_config)
         (self.home / "NuGet.Config").write_text(CONFIG, encoding="utf-8")
         self.built = False
 

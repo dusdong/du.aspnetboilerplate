@@ -14,14 +14,13 @@ from zipfile import BadZipFile, ZipFile
 import verify_preview_handoff as handoff
 
 
-BASELINE = "0feb0adee7c4b60f27c77f5e103306af1de903e3"
-FRAMEWORK = "377d7accb604d5b740a4bd9389e438a7d3a207dd"
-BUNDLE = "preview-377d7acc"
-ZIP_NAME = "Du.Abp-11.0.0-preview.1-377d7acc.zip"
-ZIP_SHA256 = "9ad1d1c1ea2c5b6df22a9d4bbaa3c965dd0ab3a3414246913f82d465144cd13f"
-MANIFEST_SHA256 = "e380b491f75a3c9c445ba16d2a02c495588bd7263da197b1fd368a577da548fd"
-MANIFEST_PATH = ("openspec/changes/archive/2026-12-11-prepare-next-major-preview-packages/"
-                 "manifest.json")
+BASELINE = "0d2c39ca28f4000bce499c43e49d9421f1f9e3e9"
+FRAMEWORK = "42f4ecca481971d0d76009064ab235b77ed48ee2"
+BUNDLE = f"preview-{FRAMEWORK[:8]}"
+ZIP_NAME = f"Du.Abp-{handoff.VERSION}-{FRAMEWORK[:8]}.zip"
+ZIP_SHA256 = "504c19eb8e4ce72c24f8b80a968611a5ddb232c50efc34ed164b499e5133d8a2"
+MANIFEST_SHA256 = "efc01ca69947d59fa022ed9a2a008ca7f08f7c84c99ddf79ac6704a71e43b5dd"
+MANIFEST_PATH = "docs/maintenance/next-major-preview-revision/manifest.json"
 SUBMODULES = {"AutoMapper", "AutoMapper.Collection", "abp-ng2-module", "aspnetboilerplate",
               "aspnetboilerplate-samples", "module-zero-core-template"}
 
@@ -116,8 +115,8 @@ def inventory(repo, archive_path):
     archive_bytes = archive_path.read_bytes()
     zip_file = {"sha256": hashlib.sha256(archive_bytes).hexdigest(), "bytes": len(archive_bytes)}
     handoff.require(zip_file["sha256"] == ZIP_SHA256, "冻结 ZIP SHA-256 不符")
-    approved = handoff.git(repo, "show", f"{BASELINE}:{MANIFEST_PATH}")
-    handoff.require(hashlib.sha256(approved).hexdigest() == MANIFEST_SHA256, "独立归档清单 SHA-256 不符")
+    approved = (repo / MANIFEST_PATH).read_bytes()
+    handoff.require(hashlib.sha256(approved).hexdigest() == MANIFEST_SHA256, "独立修订清单 SHA-256 不符")
     manifest = handoff.read_json(approved, MANIFEST_PATH)
     archives = manifest["archives"]
     bundle_paths = set(archives) | {"manifest.json", "mapping.json"} | {

@@ -4,16 +4,22 @@
 
 ## 授权与交付
 
+当前待发批次冻结于框架 `42f4ecca481971d0d76009064ab235b77ed48ee2`。主仓制包输入为 `0d2c39ca28f4000bce499c43e49d9421f1f9e3e9`。下一轮仅登录派发以主仓实际合入后获准的 SHA 为准，核对同一批次的 ZIP、独立清单、逐件清单和六个 gitlink。[取件和复算](next-major-preview-inventory.md#取件和复算)
+
+`48739203306/1` 是原冻结批次在 `e9b017ca` 的成功回执。接收修订批次时，复核同一策略、工作流、环境和十一包权限，在最终获准的 `main` 上以新清单再跑 `login-only` 并确认上传跳过。提交、清单及回执一并列入第二段授权，随后执行 2.3。[依赖修订交付清单](../../openspec/changes/remediate-next-major-preview-dependencies/tasks.md)
+
 | 阶段 | 操作与授权范围 | 交接证据 |
 | --- | --- | --- |
 | 2.1 Git 交付 | 已将发行准备合入 `dusdong/du.aspnetboilerplate` 的 `main`，并回读该提交的推送回归。 | [交付回读](#21-交付回读)登记工作流引入提交、合并提交、CI、六个 gitlink 和冻结摘要。 |
-| 2.2 仅登录 | 已授权以现有策略触发 `login-only`。操作者需要 Actions 写权限派发、读权限回读。有策略或环境变动需求时按所需字段另行核准。 | 分别保留本次 run 的 OIDC 结果、上传跳过记录，以及账号、owner、scope 和包名规则对十一 ID 的覆盖证据。 |
+| 2.2 账号策略及仅登录 | 已按授权创建并核对本批专用策略，在核准的 `main` 提交运行 `login-only`。有策略或环境变动需求时按所需字段另行核准。 | [复验回读](#22-首次仅登录及复验)登记 OIDC、上传跳过及账号权限覆盖。 |
 | 2.3 与 3.1–3.2 公开写入 | 待核准公开发行。GitHub 操作者需要目标仓库 Contents 写权限建立附注 tag、管理草稿及附件、更新放行标签，并用 Actions 写权限派发单件。NuGet 策略须覆盖这十一包的新版本和符号提交。 | 核准的批次与审计处置、附注 tag 对象及目标、草稿和 22 个附件、单件意向与首次运行、受理和公开验真结果。 |
 | 4.1–4.3 消费与公开 | 签后件齐备后可匿名验收。通过全批核验后，按公开授权，用 Contents 写权限清理草稿暂存件并公开 prerelease 及校验附件。 | 空缓存公开消费、回切和独立复核。匿名回读最终 tag、Release、校验附件及安装链接。 |
 
 GitHub 的 `nuget-r5` 环境部署规则和 NuGet 账号中的受信任发布策略分别核对。每个阶段保留实际授权范围和足以重验的结果。[GitHub Actions 派发权限](https://docs.github.com/en/rest/actions/workflows#create-a-workflow-dispatch-event) · [草稿及附件操作](https://docs.github.com/en/rest/releases/assets#update-a-release-asset)
 
 ### 2.1 交付回读
+
+本节记录原冻结批次的首次交付。
 
 2026-12-11，工作流由 `1db0d58f35940508fa150c1775dd5a0018918e50` 引入，经 PR #1 合入 `main@789d50db1df7c4c509475ae865f7bb756be6c1bb`。合并树 `59298fcc694dcb4e508b72850d0cfb3774e5bf79` 与普通克隆的本地验收树逐字节一致，工作流 Git blob 为 `52f5fb0146bc0c3f853467832ab8512e23c78962`。普通克隆复算十一对归档与四类回执，macOS 和 Ubuntu 24.04 amd64 的断网演练各通过 11 项。[PR #1](https://github.com/dusdong/du.aspnetboilerplate/pull/1) · [固定工作流](https://github.com/dusdong/du.aspnetboilerplate/blob/789d50db1df7c4c509475ae865f7bb756be6c1bb/.github/workflows/publish-next-major-preview.yml)
 
@@ -47,7 +53,11 @@ GitHub 的 `nuget-r5` 环境部署规则和 NuGet 账号中的受信任发布策
 
 同次 GitHub API 的 `display_title` 为 `"Next major preview NuGet login-only "`，引号内末尾有一个空格，发行工具会拒绝该标题。已修复工作流，使分隔空格仅随非空上传意向生成，运行身份仍逐字段精确核对。
 
-2.2 待在修复后获核准的 `main` 提交上复验实际策略匹配与逐包权限。将新完整 SHA 设置为 `workflow_sha`，用下列命令或等效 Actions 页面字段运行仅登录。保存 run、attempt 1、环境、账号、六 gitlink、冻结清单摘要、登录结论和上传跳过的步骤记录。记录每个 ID 的 owner、scope 与包名 glob，另附账号可见证据。有策略或环境变更需求时按所需字段另行核准。工作流在 OIDC 交换前后分别读回 `main`。
+2026-12-11，账号 `dusdong` 新建的 `next-major-preview-release` 在刷新后的 Trusted Publishing 页面显示为 Active。Package Owner 与 Repository Owner 均为 `dusdong`，发布方为 GitHub Actions，仓库为 `du.aspnetboilerplate`（GitHub ID `1469580541`），Workflow 为 `publish-next-major-preview.yml`，Environment 为 `nuget-r5`。唯一 scope 为 `Push only new package versions`（`package:pushversion`），包名规则逐条列出[冻结清单](next-major-preview-inventory.json)的十一 ID，全部为精确匹配。登录后的 Manage Packages 为每个 ID 提供现有版本管理入口，显示 0 个暂存组、0 个未列出包，未见本批待处理上传。NuGet Gallery 对同一包的符号上传也接受该 scope，实际提交与公开符号验证属于 3.2。[NuGet Trusted Publishing](https://www.nuget.org/account/trustedpublishing) · [包管理页面](https://www.nuget.org/account/Packages) · [NuGet 符号上传授权](https://github.com/NuGet/NuGetGallery/blob/c6744b62beab29a0704829fab6084d5cc760a143/src/NuGetGallery/Controllers/ApiController.cs#L434-L467)
+
+复验在 `main@e9b017ca0d7a3b670dfc0f52f0dfa5853631156c` 执行，工作流 blob 为 `a9edd40f90e23a578f34a6198cf7d8c47e649665`。运行 `48739203306/1` 由 `dusdong` 派发，环境为 `nuget-r5`。交换前后两次提交、六个 gitlink 与冻结身份核对均通过，OIDC 交换及凭据非空检查成功，上传步骤为 `skipped`。GitHub 返回的标题精确为 `Next major preview NuGet login-only`，通过发行工具 `require_login` 的真实运行身份检查。[复验运行](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/48739203306/job/149826986629)
+
+如需在新核准提交复验，将其完整 SHA 设置为 `workflow_sha`，记录 run、attempt 1、环境、账号、六个 gitlink、冻结清单摘要、登录结论、上传步骤和账号权限。
 
 ```sh
 gh workflow run publish-next-major-preview.yml --repo dusdong/du.aspnetboilerplate \
@@ -55,9 +65,16 @@ gh workflow run publish-next-major-preview.yml --repo dusdong/du.aspnetboilerpla
 gh api --hostname github.com "repos/dusdong/du.aspnetboilerplate/actions/runs/$login_run/attempts/1/jobs"
 ```
 
+核对已结束的仅登录运行时使用真实 GitHub 回读。命令输出批次 ZIP、清单、gitlinks 和当前的获准工作流 SHA。
+
+```sh
+python3 -B eng/next_major_hosted.py check-login \
+  --workflow-commit "$workflow_sha" --login-run "$login_run"
+```
+
 ## 准备单件并提交
 
-公开发行获准后，按[取件回执](../../openspec/changes/archive/2026-12-11-prepare-next-major-preview-packages/receipt.md#普通克隆取件)验证实际 ZIP、冻结清单及全部实物。令 `bundle` 指向验收后的 `preview-377d7acc/`。将意向、授权、收据与公开结果存到发行者可持久保存和交接的目录。整个批次由同一份 `ledger.json` 记账并锁定本地并行操作。接续发布者使用同一目录的最新状态。
+公开发行获准后，按[修订批次取件回执](next-major-preview-inventory.md#取件和复算)验证实际 ZIP、冻结清单及全部实物。令 `bundle` 指向验收后的 `preview-42f4ecca/`。将意向、授权、收据与公开结果存到发行者可持久保存和交接的目录。整个批次由同一份 `ledger.json` 记账并锁定本地并行操作。接续发布者使用同一目录的最新状态。
 
 公开写入前重查版本、已提交但未公开的文件、目标 tag、草稿和相关依赖的审计处置。确认附注 `v11.0.0-preview.1` 的 tag 对象 SHA 与其实际目标提交。正式提交含本工作流，安装指南由固定 tag 取得。暂存到同一草稿的附件应恰为 22 件冻结归档，并标记为 prerelease。核对每件附件 ID、长度和 GitHub SHA-256。取值 `asset_id` 是当前 `archive` 的附件 ID，`draft_id` 是同一发行草稿的 ID。单件授权底稿包含仓库、账号、tag 及对象、GitHub 运行基点、冻结清单及批次、全部六个 gitlink 和本件的长度与 SHA-256。
 
@@ -78,7 +95,7 @@ python3 -B eng/next_major_hosted.py reconcile --work "$ledger_dir" --archive "$a
 
 提交方和托管作业都用公开核验器重新下载和验签前序。框架前序按 `verify` 检查签名及冻结成员，沿用两包按 `verify-reuse` 检查独立冻结签后摘要。准备阶段解析 `11.0.0-preview.1` 固定清单并逐件核对全部草稿附件元数据。runner 实际下载本件，并核对长度和字节。意向在派发前持久化，派发后把附件标签绑定到该意向、唯一 run ID、attempt 1、tag 对象、草稿、工作流 SHA 及归档摘要。登录后回读写入条件，主包使用 `--no-symbols`，符号单独核准和上传。
 
-`submit` 成功表示派发及附件放行完成。请按真实 run 和 `reconcile` 回读 NuGet 受理及公开结果。GitHub 的受理步骤、NuGet HTTP 阶段及退出码留在原运行日志中，公开核验证据另存于本地账目。保存原始摘要、工作流日志、`ledger.json`、`receipt-*.json`、`gate-*/` 与 `public-*/`。有符号读回需按[公开指南](next-major-preview-public.md#精确引用和普通克隆)取得相应框架 Git 对象。候选准备需 Python 3.11+、已认证的 GitHub CLI 和可用的 .NET 10 SDK。Ubuntu 24.04 runner 以普通浅检出读取主仓工作流与冻结资料，并从 GitHub 树 API 核对全部六个 gitlink。仅登录使用 runner 的 Python 和 Git。主包作业另外安装 SDK `10.0.404`。符号作业使用同版 SDK，并初始化固定 `aspnetboilerplate` 子模块，以便目标 PDB 已经可见时复验生产 Source Link。
+`submit` 成功表示派发及附件放行完成。请按真实 run 和 `reconcile` 回读 NuGet 受理及公开结果。GitHub 的受理步骤、NuGet HTTP 阶段及退出码留在原运行日志中，公开核验证据另存于本地账目。保存原始摘要、工作流日志、`ledger.json`、`receipt-*.json`、`gate-*/` 与 `public-*/`。有符号读回需按[公开指南](next-major-preview-public.md#精确引用和普通克隆)取得相应框架 Git 对象。候选准备需 Python 3.11+、已认证的 GitHub CLI 和可用的 .NET 10 SDK。Ubuntu 24.04 runner 以普通浅检出读取主仓工作流与冻结资料，并从 GitHub 树 API 核对全部六个 gitlink。仅登录使用 runner 的 Python 和 Git。主包作业另外安装 SDK `10.0.405`。符号作业使用同版 SDK，并初始化固定 `aspnetboilerplate` 子模块，以便目标 PDB 已经可见时复验生产 Source Link。
 
 ## 中断和接续
 

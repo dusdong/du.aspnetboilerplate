@@ -12,7 +12,7 @@
 
 ## Decisions
 
-1. **以冻结原件为上传输入。** 按取件说明解压 ZIP，分别核对 ZIP SHA-256 `9ad1d1c1ea2c5b6df22a9d4bbaa3c965dd0ab3a3414246913f82d465144cd13f`、清单 SHA-256 `e380b491f75a3c9c445ba16d2a02c495588bd7263da197b1fd368a577da548fd`，再运行 `eng/verify_preview_handoff.py`。输入含 `feed/`、`symbols/` 及四类回执。CI 从已核对的草稿附件取本件实物。完整内部交接包留在取件端，公开附件按发行证据选择。[取件命令](../archive/2026-12-11-prepare-next-major-preview-packages/receipt.md)
+1. **以获准批次的冻结原件为上传输入。** 初次演练使用框架 `377d7acc` 的归档，当时核对 ZIP SHA-256 `9ad1d1c1ea2c5b6df22a9d4bbaa3c965dd0ab3a3414246913f82d465144cd13f`、清单 SHA-256 `e380b491f75a3c9c445ba16d2a02c495588bd7263da197b1fd368a577da548fd`，并运行 `eng/verify_preview_handoff.py`。[依赖修订](../remediate-next-major-preview-dependencies/tasks.md)完成后，正式上传改用新生产提交、新 ZIP 与清单摘要、最终工作流提交及其仅登录回执。输入含 `feed/`、`symbols/` 及四类回执。CI 从已核对的草稿附件取本件实物。完整内部交接包留在取件端，公开附件按发行证据选择。[取件命令](../archive/2026-12-11-prepare-next-major-preview-packages/receipt.md)
 2. **在主仓交付预发布专用工作流。** 现有 `publish-r5-*.yml` 分别限定历史批次。建议新入口 `publish-next-major-preview.yml`，复用 `eng/r5_oidc.py` 中可共享的仅登录、附件身份、单件首次运行及依赖判断。沿用受保护的托管环境前，确认策略实际绑定仓库、工作流文件名、发布账号和该环境。主包命令显式关闭自动附带符号上传，符号另走单件意向。验证实际工作流调用的出站入口在演练模式下的行为。仅登录运行在正式工作流提交上完成，真实上传步骤应显示跳过。所需授权包括 Git 交付、策略配置或登录、tag 与草稿、NuGet 上传、Release 公开；可一次按清单授权。[现有 Webhook 工作流](../../../.github/workflows/publish-r5-webhook.yml) · [NuGet Trusted Publishing](https://learn.microsoft.com/en-us/nuget/nuget-org/trusted-publishing)
 3. **由依赖决定每件的最早放行时间。** 首件为 `Du.Abp`。公开签后核实后，Web.Common、EntityFramework.Common、Zero.Common、Castle.Log4Net、AspNetCore.SignalR 和 AutoMapper 适配器的框架前序均已满足；适配器另需两件独立映射包的公开回读。AspNetCore 等待 Web.Common 和 Du.Abp，EntityFrameworkCore 等待 EntityFramework.Common，ZeroCore 等待 Zero.Common，ZeroCore.EntityFrameworkCore 等待 ZeroCore 和 EntityFrameworkCore。实施从冻结 nuspec 生成并校验队列。可并行读取签名、依赖及 PDB，上传遵循发布环境的串行规则；某个符号索引等待期间可核验其他已受理件。[精确依赖与入口清单](../archive/2026-12-11-target-next-major-core-net10-only/candidate-mapping.json)
 4. **原运行负责续作。** 每次发起上传前，持久化批次、文件名、SHA-256、动作、意向 ID，关联一次 GitHub run 与 attempt。交班或机器中断后可取回此登记。已受理或结果不明时先查原运行、NuGet 回执和匿名端点。404、索引延迟、重复版本响应分别记录；已存在的同版本须证明来源、签名和冻结载荷。确认未受理才按授权另行提交。附注 tag 采用通过检查且含正式工作流的主仓提交，执行时登记完整 SHA；已有 tag 或草稿先核对象、目标、附件与批次。原子性以逐件回执为单位。[已有发行续作规范](../../specs/public-package-release/spec.md#requirement-部分发布后可以安全续作)
@@ -23,13 +23,14 @@
 
 - **复用旧版流水线时误选批次** → 对同名 C3、错误 tag/工作流 SHA、历史工作流的包和混入的独立引擎设置拒绝用例。工作流、tag 或生产输入变化后，重新核实受影响的授权与验收。
 - **网络中断或接收方缺少权限** → 只暂停对应外部动作。保留已完成的逐件状态和取件途径，继续离线回归及已公开文件的独立核验，交接时列出具体待查项。
-- **239 条历史 Windows 构建警告影响发行判断** → 复用已审结论。冻结最小后端及 Samples Host 命中 NewtonsoftJson，Samples Host 另命中 Bcl.Cryptography，冻结共享运行时另受运行时公告影响。维护者在公开写入前登记处理和放行决定，4.1–4.2 核对实际解析图和实载运行时。若改变冻结实物，另立批次并重跑受影响验收。[已知命中和证据](../../../docs/maintenance/next-major-preview-inventory.md#相关依赖审计)
+- **239 条历史 Windows 构建警告影响发行判断** → 复用已审结论。冻结最小后端及 Samples Host 命中 NewtonsoftJson，Samples Host 另命中 Bcl.Cryptography，冻结共享运行时另受运行时公告影响。本轮排期先修复并重制，4.1–4.2 再核对公开签后包的实际解析图和实载运行时。[已知命中和证据](../../../docs/maintenance/next-major-preview-inventory.md#相关依赖审计)
 - **公开索引晚于上传** → 允许渐进补齐校验附件底稿，Release 公开以十一签后主包、十一 PDB 和公开消费全部通过为准。
 
 ## 准备结果与交接
 
+- 修订批次已从框架 `42f4ecca481971d0d76009064ab235b77ed48ee2` 冻结，当前托管和公开核验读取该批次。原冻结批次的制备、演练及仅登录回执按原提交复算。修订批次的正式工作流 SHA 与仅登录回执在协调仓合入后登记。[修订冻结回执](../../../docs/maintenance/next-major-preview-revision/receipt.md)
 - 按包 ID、版本和归档类型识别的[逐件清单](../../../docs/maintenance/next-major-preview-inventory.json)由冻结 nuspec 生成，同一份清单用于托管放行和公开核验。
-- [托管演练](../../../docs/maintenance/next-major-preview-hosted.md#断网演练)复现 `main` 在登录后或首件后前移。保留原 tag 和已受理件，按原运行和公开字节对账。续作绑定新核准的工作流 SHA 并重新仅登录。2.1 已回读合并提交与两条推送 CI。2.2 的仅登录回执与十一包的 owner、scope、包名规则覆盖待分别验收。[交付回读](../../../docs/maintenance/next-major-preview-hosted.md#21-交付回读) · [中断接续](../../../docs/maintenance/next-major-preview-hosted.md#中断和接续)
+- [托管演练](../../../docs/maintenance/next-major-preview-hosted.md#断网演练)复现 `main` 在登录后或首件后前移。保留原 tag 和已受理件，按原运行和公开字节对账。续作绑定新核准的工作流 SHA 并重新仅登录。2.1 已回读合并提交与两条推送 CI。2.2 已验证实际仅登录和上传跳过，并在账号内回读生效策略对十一包的 owner、scope 和精确包名覆盖。[交付回读](../../../docs/maintenance/next-major-preview-hosted.md#21-交付回读) · [仅登录复验](../../../docs/maintenance/next-major-preview-hosted.md#22-首次仅登录及复验) · [中断接续](../../../docs/maintenance/next-major-preview-hosted.md#中断和接续)
 - 五核心公开通过即可跑最小后端和旧目标 `NU1202` 对照。映射等适配器及依赖公开核实。签后验签及 PDB 的旧版公开正例已在 macOS ARM64、SDK `10.0.404` 实跑，本版签后核验和消费继续按 3.1–4.3 登记。[公开安装与核验](../../../docs/maintenance/next-major-preview-public.md)
 
 ## Migration Plan

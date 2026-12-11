@@ -12,8 +12,9 @@ from xml.dom import minidom
 from zipfile import ZipFile
 
 from next_major_archive import ARCHIVE, API_BASELINE_SHA256, checked_archive_bytes
+from next_major_runtime import RUNTIME, SDK, SDK_CONFIG, check_shared_paths
 from r2_assets import check_assets, check_internal_edges, check_reachable, verify_runtime
-from r2_packages import NUGET_SOURCE, SDK, TARGETS, framework_package, metadata_groups, nuspec_metadata, package_archive, write_json
+from r2_packages import NUGET_SOURCE, TARGETS, framework_package, metadata_groups, nuspec_metadata, package_archive, write_json
 from r2_verify import CONSUMER, ERRORS, FILES, R2Run, environment
 from verify import ROOT, VerificationError, make_run_directory, read_json, require, sha256
 
@@ -33,6 +34,24 @@ PUBLIC_MATRIX_SHA = "c681ada0785365c4efd445bfccb71e06316771241f0ceb508c2e6d66486
 API_BASELINE = ARCHIVE / "core-baseline.json"
 FRAMEWORK_REPO = "https://github.com/dusdong/aspnetboilerplate.git"
 MISSING_EDGE = f"{ASPNET} → {CORE}"
+NEWTONSOFT_JSON = "Microsoft.AspNetCore.Mvc.NewtonsoftJson"
+NEWTONSOFT_FLOOR = "10.0.16"
+
+
+def check_backend_runtime(queried, output, tfm, candidate, packages, graph, dotnet, pid):
+    verify_runtime(queried, output, tfm, candidate, packages, graph, RUNTIME, dotnet, pid)
+    check_shared_paths((("System.Text.Json", "Microsoft.NETCore.App", queried["runtime"]["systemTextJson"]),), dotnet)
+
+
+def check_newtonsoft_floor(data):
+    graph = data["targets"][NEW_TARGET]
+    direct = data["project"]["frameworks"][NEW_TARGET]["dependencies"]
+    declared = graph[f"{ASPNET}/{VERSION}"]["dependencies"].get(NEWTONSOFT_JSON)
+    selected = [key for key in graph if key.startswith(NEWTONSOFT_JSON + "/")]
+    require(NEWTONSOFT_JSON not in direct and declared == NEWTONSOFT_FLOOR
+            and selected == [f"{NEWTONSOFT_JSON}/{NEWTONSOFT_FLOOR}"],
+            f"框架默认消费应由 {ASPNET} 直接声明并解析 {NEWTONSOFT_JSON} {NEWTONSOFT_FLOOR}，"
+            f"实际声明 {declared}，解析 {selected}")
 
 
 def filename(name, version):
@@ -141,6 +160,7 @@ class NextMajorRun(R2Run):
     def isolated_consumer(self, tfm, feed, versions, label):
         root, env, restore, build = self.consumer(tfm, feed, VERSION, label, package_versions=versions,
                                                   source_patterns=tuple(EDGES))
+        write_json(root / "global.json", SDK_CONFIG)
         for key, folder in (("NUGET_PLUGINS_CACHE_PATH", "plugins-cache"), ("NUGET_SCRATCH", "nuget-scratch"),
                             ("TMPDIR", "tmp")):
             path = root / folder
@@ -161,6 +181,7 @@ class NextMajorRun(R2Run):
     def build_metadata_tool(self):
         root = self.metadata_tool.parents[3]
         shutil.copytree(self.repo / "eng/r2-metadata", root, ignore=shutil.ignore_patterns("bin", "obj"))
+        write_json(root / "global.json", SDK_CONFIG)
         tmp = root / "tmp"
         tmp.mkdir()
         env = environment(root, self.dotnet) | {"TMPDIR": str(tmp), "NUGET_SCRATCH": str(root / "scratch")}
@@ -261,11 +282,13 @@ class NextMajorRun(R2Run):
 
     def candidate_assets(self, data, root, env, feed, candidate):
         check_candidate_graph(data)
+        check_newtonsoft_floor(data)
         details = check_assets(data, NEW_TARGET, root / "MinimalBackend.csproj", Path(env["NUGET_PACKAGES"]), feed,
                                candidate, TARGETS[NEW_TARGET][1],
                                lambda version, ranges, label: require(
                                    len(ranges) == 5 and all(exact_range(value, version) for value in ranges.values()),
-                                   f"{label} 预期五条同批精确边，实际 {ranges}"))
+                                   f"{label} 预期五条同批精确边，实际 {ranges}"),
+                               newtonsoft_version=NEWTONSOFT_FLOOR)
         write_json(self.evidence_file("candidate-assets-inventory.json"), details)
         return details
 
@@ -334,15 +357,17 @@ class NextMajorRun(R2Run):
                                       baseline)
                 root, env, restore, build = self.isolated_consumer(NEW_TARGET, feed, dict.fromkeys(EDGES, VERSION),
                                                                     "candidate-net10")
-                self.step("candidate-sdk", self.target_preflight, NEW_TARGET, root, self.sdk_env(root, env))
+                self.step("candidate-sdk", self.target_preflight, NEW_TARGET, root, self.sdk_env(root, env),
+                          sdk_version=SDK, runtime_version=RUNTIME)
                 data, _, _ = self.step("candidate-restore", self.restore_assets, NEW_TARGET, root, env, restore)
                 packages = self.step("candidate-assets", self.candidate_assets, data, root, env, feed, candidate)
                 self.step("candidate-build", self.command, build, root, "candidate-build.log", extra_env=env)
                 output = root / "bin/Release" / NEW_TARGET
                 graph = self.step("candidate-output", self.output, NEW_TARGET, output, candidate, packages)
-                queried, pid = self.step("candidate-http", self.host_http, NEW_TARGET, root, output, env)
-                self.step("candidate-runtime", verify_runtime, queried, output, NEW_TARGET, candidate, packages, graph,
-                          TARGETS[NEW_TARGET][0], self.dotnet, pid)
+                queried, pid = self.step("candidate-http", self.host_http, NEW_TARGET, root, output, env,
+                                         runtime_version=RUNTIME)
+                self.step("candidate-runtime", check_backend_runtime, queried, output, NEW_TARGET, candidate, packages,
+                          graph, self.dotnet, pid)
                 self.report["targets"]["candidate-net10"] = {"pid": pid, "resolvedPackages": len(packages),
                                                                "target": NEW_TARGET, "version": VERSION,
                                                                "runtime": queried["runtime"]["framework"]}

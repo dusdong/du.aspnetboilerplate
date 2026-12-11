@@ -1,18 +1,28 @@
 # 11.0.0-preview.1 冻结批次核对
 
-2026-12-11 13:47–13:54（北京时间）完成任务 1.1。十一份主包、十一份符号包、四类回执及两个沿用映射包均与冻结记录相符。公开索引尚未显示本批版本。当前依赖审计命中冻结包实际要求的运行时依赖，仍需在公开放行前记录处理决定。[OpenSpec 任务](../../openspec/changes/publish-next-major-preview/tasks.md) · [冻结制备回执](../../openspec/changes/archive/2026-12-11-prepare-next-major-preview-packages/receipt.md)
+当前待交付归档来自[框架 PR #3](https://github.com/dusdong/aspnetboilerplate/pull/3) 合入后的 `dev` 生产提交。十一份主包、十一份符号包以及四类回执均使用下列新身份。[修订实测和复跑](next-major-preview-revision/receipt.md)
 
 ## 取件和复算
 
-从保管人取得 `Du.Abp-11.0.0-preview.1-377d7acc.zip`。在包含冻结记录的协调仓克隆根目录执行。命令使用 Python 3.11 或以上，只读 Git 对象和 ZIP，在临时目录自动解包并清理，将确定性的 JSON 写到标准输出。
+从保管方取得 `Du.Abp-11.0.0-preview.1-42f4ecca.zip`。在包含当前修订分支提交的普通协调仓克隆执行。Python 3.11 或以上，解包时使用新的空目录。
 
 ```sh
-pickup=/path/to/Du.Abp-11.0.0-preview.1-377d7acc.zip
-python3 -B eng/inventory_next_major_preview.py --zip "$pickup" |
-  cmp - docs/maintenance/next-major-preview-inventory.json
+pickup=/path/to/Du.Abp-11.0.0-preview.1-42f4ecca.zip
+shasum -a 256 "$pickup"
+python3 -B eng/inventory_next_major_preview.py --zip "$pickup" > /tmp/next-major-preview-inventory.json
+cmp /tmp/next-major-preview-inventory.json docs/maintenance/next-major-preview-inventory.json
 ```
 
-ZIP SHA-256 为 `9ad1d1c1ea2c5b6df22a9d4bbaa3c965dd0ab3a3414246913f82d465144cd13f`。核对器从协调仓 `0feb0adee7c4b60f27c77f5e103306af1de903e3` 的 Git 对象读取独立清单，其 SHA-256 为 `e380b491f75a3c9c445ba16d2a02c495588bd7263da197b1fd368a577da548fd`。三份 ZIP 内摘要表也与已复算的实物对账。四类回执分别核对最小后端、映射、Samples 及 871 条 Source Link 记录。实际框架生产提交 `377d7accb604d5b740a4bd9389e438a7d3a207dd` 的树为 `10d7ade134382e12d07187c7901708cacdebca46`。协调仓冻结接入提交 `e927ee9511411fc95e780aef9c7958cba392aef2`、开工 HEAD、暂存和本机检出均指向清单所列的同六个 gitlink。生产取件与 C3 使用同一版本，归档和载荷摘要按冻结记录区分。[独立冻结清单](../../openspec/changes/archive/2026-12-11-prepare-next-major-preview-packages/manifest.json) · [C3 逐件对照](../../openspec/changes/archive/2026-12-11-prepare-next-major-preview-packages/c3-comparison.json)
+ZIP SHA-256 为 `504c19eb8e4ce72c24f8b80a968611a5ddb232c50efc34ed164b499e5133d8a2`，独立清单 SHA-256 为 `efc01ca69947d59fa022ed9a2a008ca7f08f7c84c99ddf79ac6704a71e43b5dd`。框架生产提交 `42f4ecca481971d0d76009064ab235b77ed48ee2` 对应源码树 `e1daddb1786d40ed124684405a061b9ae857facf`。协调仓制包输入 `0d2c39ca28f4000bce499c43e49d9421f1f9e3e9` 的实际六个 gitlink 在逐件清单登记。日后推送 CI、正式工作流和 tag 各用自己的 SHA。[独立冻结清单](next-major-preview-revision/manifest.json)
+
+单独解包后，将 `bundle` 指向新目录下的 `preview-42f4ecca`。逐件交接核对命令如下。
+
+```sh
+python3 -B eng/verify_preview_handoff.py --repo "$PWD" --bundle "$bundle" \
+  --manifest-sha256 efc01ca69947d59fa022ed9a2a008ca7f08f7c84c99ddf79ac6704a71e43b5dd
+```
+
+历史 ZIP 使用协调仓 `e9b017ca0d7a3b670dfc0f52f0dfa5853631156c` 的逐件清单生成器和原摘要复算，取件入口及证据见[原冻结回执](../../openspec/changes/archive/2026-12-11-prepare-next-major-preview-packages/receipt.md)。
 
 ## 逐件清单如何使用
 
@@ -34,7 +44,7 @@ ZIP SHA-256 为 `9ad1d1c1ea2c5b6df22a9d4bbaa3c965dd0ab3a3414246913f82d465144cd13
 
 ## 公开版本和托管发行观测
 
-13:47–13:50，匿名用 NuGet 官方全球 CDN 的 V3 flat-container、`api.nuget.org` 经 HTTP 302 转到区域 CDN 的 V3 flat-container，以及 `www.nuget.org` V2 `FindPackagesById` 核对。三处十一份版本清单均 HTTP 200，版本集合一致。十一份 V2 精确 `11.0.0-preview.1` 查询均 404，`Du.Abp 10.5.4` 同端点对照返回 200。结果与设计中的 13:33 观察一致。
+原冻结批次在 13:47–13:50 匿名用 NuGet 官方全球 CDN 的 V3 flat-container、`api.nuget.org` 经 HTTP 302 转到区域 CDN 的 V3 flat-container，以及 `www.nuget.org` V2 `FindPackagesById` 核对。三处十一份版本清单均 HTTP 200，版本集合一致。十一份 V2 精确 `11.0.0-preview.1` 查询均 404，`Du.Abp 10.5.4` 同端点对照返回 200。结果与设计中的 13:33 观察一致。
 
 | 包 | 当时可见版本 |
 | --- | --- |
@@ -65,10 +75,14 @@ Windows 运行 `48696492933/1` 的构建仍有 239 条历史警告。其还原�
 | Samples Web.Host | 94 | `Microsoft.AspNetCore.Mvc.NewtonsoftJson 10.0.15` 与 `Microsoft.Bcl.Cryptography 10.0.2`，均选中运行资产 |
 | Samples Migrator | 66 | 0 |
 
-- **框架包的发行差异。** 冻结 `Du.Abp.AspNetCore` nuspec 直接要求 `Microsoft.AspNetCore.Mvc.NewtonsoftJson 10.0.15`，实测两图解析到该下限。公告命中 `[10.0.0, 10.0.15]`，修复版为 `10.0.16`。这是同生产树 Windows 审计已有告警，也是本批公开安装的待处置项。放行前应由维护者确定经验证的处置。若改冻结内容，须核准新批次并重跑受影响的验收。[GHSA-ffhp-5cmr-mj35](https://github.com/advisories/GHSA-ffhp-5cmr-mj35)
-- **消费组合的差异。** Samples Web.Host 由 `Microsoft.IdentityModel.Tokens` 引入 `Microsoft.Bcl.Cryptography 10.0.2`。当前公告同样覆盖到 `10.0.15`，修复版为 `10.0.16`。四图的 NuGet 包节点不含 `System.Text.Json`，共享运行时仍须单独判断。冻结消费基线的 .NET `10.0.15` 落入两则共享运行时公告，修复版均为 `10.0.16`。公开消费需记录目标实际解析包和实载共享运行时，处置证据当前待补。[GHSA-jhxf-6qff-p2jg](https://github.com/advisories/GHSA-jhxf-6qff-p2jg) · [GHSA-mr7c-36pq-2g89](https://github.com/advisories/GHSA-mr7c-36pq-2g89)
+- **框架包的发行差异。** 冻结 `Du.Abp.AspNetCore` nuspec 直接要求 `Microsoft.AspNetCore.Mvc.NewtonsoftJson 10.0.15`，实测两图解析到该下限。公告命中 `[10.0.0, 10.0.15]`，修复版为 `10.0.16`。这是同生产树 Windows 审计已有告警，也是本批公开安装的待处置项。修订结果见下节。[GHSA-ffhp-5cmr-mj35](https://github.com/advisories/GHSA-ffhp-5cmr-mj35)
+- **消费组合的差异。** Samples Web.Host 由 `Microsoft.IdentityModel.Tokens` 引入 `Microsoft.Bcl.Cryptography 10.0.2`。当前公告同样覆盖到 `10.0.15`，修复版为 `10.0.16`。四图的 NuGet 包节点不含 `System.Text.Json`，共享运行时仍须单独判断。冻结消费基线的 .NET `10.0.15` 落入两则共享运行时公告，修复版均为 `10.0.16`。公开消费需记录目标实际解析包和实载共享运行时，修订结果见下节。[GHSA-jhxf-6qff-p2jg](https://github.com/advisories/GHSA-jhxf-6qff-p2jg) · [GHSA-mr7c-36pq-2g89](https://github.com/advisories/GHSA-mr7c-36pq-2g89)
 - **历史噪声和已审处置。** Windows 告警中的 `Microsoft.Build.Tasks.Git 8.0.0` 属于构建侧，未出现在四份消费图。其他 Windows 告警的 `NuGet.Packaging`、`NuGet.Protocol`、`SharpCompress`、`Snappier`、`Pkcs` 的被告警版本和 `Xml` 的被告警版本均未在四图命中。上游 `AutoMapper 14.0.0` 仍命中三则公告，实际两份映射包与已有回补证据中的签后实物一致，按同 DLL 保留既有结论及实际低栈未观测的边界。[既有同 DLL 审查](r5-public-patch-review.md#逐项处置与四入口公告匹配)
+
+## 依赖修订结果
+
+从 `42f4ecca481971d0d76009064ab235b77ed48ee2` 生产的两种 `Du.Abp.AspNetCore` 归档均声明 NewtonsoftJson 下限 `10.0.16`。未作应用级覆盖的最小后端默认还原该版本。Samples Host 同时解析 Bcl.Cryptography `10.0.16`，映射和 Migrator 未引入此依赖。四入口还原 48、46、94 和 66 包，按全球公告水位 `2026-12-11T05:33:20.636857Z` 匹配均为零命中。四图无 System.Text.Json NuGet 包节点，进程各自实载 .NET 与 ASP.NET Core `10.0.16`。样本回切沿用原版 `10.0.15`，固定的 SQLite 与 JWT 包仍为 `10.0.15`。[修订实测和复跑](next-major-preview-revision/receipt.md)
 
 ## 回归记录
 
-macOS ARM64、Python 3.14.7。本轮在原工作树读实际冻结 ZIP，清单生成及逐字节比对通过。将临时副本中的 `Du.Abp` 换成实际同版本 C3 主包，既有核对器退出 1 并定位文件，补回冻结主包后退出 0。新增 5 项清单测试和原 24 项交接测试均通过，OpenSpec 全仓严格校验通过 18/18。操作及证据保存在本机 `.git/preview-prep-session/p1/`，包括有时间及退出码的命令记录、GitHub 和 NuGet 读取、审计匹配及验签输出。托管工作流准备、公开包和符号验收、账号验证按各任务后续执行。
+原批次及其 C3 反例仍可按[历史回执](../../openspec/changes/archive/2026-12-11-prepare-next-major-preview-packages/receipt.md)复验。修订批次另行核对同版本旧 ZIP、逐件归档、独立摘要、逐件清单、生产与工作流身份和旧仅登录回执。下一步在合入后的最终主仓提交复跑推送验证与仅登录。[修订交付清单](../../openspec/changes/remediate-next-major-preview-dependencies/tasks.md)

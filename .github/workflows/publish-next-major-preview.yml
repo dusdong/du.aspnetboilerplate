@@ -87,7 +87,7 @@ jobs:
         env:
           DOTNET_INSTALL_DIR: ${{ runner.temp }}/next-major-preview-dotnet
         with:
-          dotnet-version: '10.0.404'
+          dotnet-version: '10.0.405'
           skip-lts-prepass: true
 
       - name: 取符号核验所需的框架源码

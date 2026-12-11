@@ -14,6 +14,7 @@ from zipfile import BadZipFile, ZipFile
 
 from inventory_next_major_preview import FRAMEWORK, MANIFEST_PATH, MANIFEST_SHA256, ZIP_SHA256
 from next_major_archive import ARCHIVE, MAPPING_SHA256
+from next_major_runtime import SDK_CONFIG
 from r4_public_release import (Dotnet, HEX_SHA256, NuGet, SIGNATURE, SYMBOLS, member_digests, timestamp,
                                write_json)
 from r2_packages import NUGET_SOURCE
@@ -22,11 +23,12 @@ from verify_preview_handoff import PACKAGES, VERSION
 
 DOCS = ROOT / "docs/maintenance"
 FROZEN_MEMBERS = DOCS / "next-major-preview-frozen-members.json"
-FROZEN_MEMBERS_SHA = "d85dc87d37d14488f1cb3cc758ff2d8750fdafbd0d9b551432a414aaa58ea423"
+FROZEN_MEMBERS_SHA = "d98503f873ba9049878a45bca688ca338ef4847a94fc75acc73bb2fbc3f5c248"
 INVENTORY = DOCS / "next-major-preview-inventory.json"
 SOURCE_REPORT = (ROOT / MANIFEST_PATH).with_name("source-link-summary.json")
-SOURCE_REPORT_SHA = "9112ad6822cbcbdc294b70c15ab9368159b33f97c04e948eb5208e4e99c4e88e"
+SOURCE_REPORT_SHA = "1314f2c8b86037cf8075367519fcc34f89d790e7f190835051366205e50fc1fb"
 FLAT = "https://api.nuget.org/v3-flatcontainer"
+GLOBAL_NUGET_CDN = "https://apiprod-mscdn.azureedge.net"
 OWNER = "dusdong"
 OLD_NAME = "Du.AutoMapper"
 OLD_VERSION = "14.0.2"
@@ -44,6 +46,8 @@ class Pending(VerificationError):
 class OfficialNuGet(NuGet):
     def get(self, url, headers=None, metadata=False):
         # V3 签名索引也须从官方服务取件。
+        if url.startswith("https://api.nuget.org/"):
+            url = GLOBAL_NUGET_CDN + url.removeprefix("https://api.nuget.org")
         return super().get(url, headers=headers, metadata=False)
 
 
@@ -62,7 +66,7 @@ def preview_inputs():
     mapping = pinned_json(ARCHIVE / "candidate-mapping.json", MAPPING_SHA256)
     require(inventory["independentReuse"] == mapping["independentReuse"], "沿用独立包清单不符")
     artifacts = pinned_json((ROOT / MANIFEST_PATH).with_name("artifacts.json"),
-                            "0dbdfd560acbb097bd5cdb6ec9292a532f6452febfd98fce2b49d6029ee9e0aa")["archives"]
+                            "22453ff0832ff1f5b6d1460722ba9ccb39f42338d0e02c47d040f56a875d424d")["archives"]
     items = {(row["packageId"], row["kind"]): row for row in inventory["items"]}
     require(len(inventory["items"]) == len(items) == 22 and
             set(items) == {(name, kind) for name in PACKAGES for kind in ("nupkg", "snupkg")}, "冻结清单成员不符")
@@ -245,7 +249,7 @@ def run(options):
         previous = read_json(options.receipt) if options.action == "check-receipt" else None
         if previous is not None:
             receipt_identity(previous, name, symbols=options.symbols)
-        dotnet = Dotnet(work)
+        dotnet = Dotnet(work, sdk_config=SDK_CONFIG)
         if old:
             path = options.frozen_main
             symbols_path = options.frozen_symbols

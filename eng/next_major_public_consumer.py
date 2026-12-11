@@ -12,13 +12,13 @@ from zipfile import ZipFile
 from xml.etree import ElementTree as ET
 
 import next_major_public as public
-from r2_assets import verify_runtime
+from next_major_runtime import RUNTIME, SDK, SDK_CONFIG, check_shared_paths
 from r3_automapper_business import OriginalBusinessRun, verify_loaded_assemblies
 from r5_public_mapping_consumer import accepted_business, assess_business, package_graph
 from verify import read_json, require, sha256
 from verify_next_major_consumer import (API_BASELINE, API_BASELINE_SHA256, EDGES, ERRORS, NEW_TARGET,
-                                        NUGET_SOURCE, OLD_TARGET, TARGETS, VERSION, NextMajorRun,
-                                        check_incompatibility, checked_archive_bytes)
+                                        NUGET_SOURCE, OLD_TARGET, VERSION, NextMajorRun,
+                                        check_backend_runtime, check_incompatibility, checked_archive_bytes)
 
 MAPPING_NAMES = ("Du.Abp", "Du.Abp.AutoMapper", "Du.Abp.Zero.Common", "Du.Abp.ZeroCore",
                  "Du.AutoMapper", "Du.AutoMapper.Collection")
@@ -142,15 +142,17 @@ class Backend(NextMajorRun):
                 candidate = self.step("candidate-archives", self.candidate_archives, archives, public.FRAMEWORK, baseline)
                 root, env, restore, build = self.isolated_consumer(NEW_TARGET, None, dict.fromkeys(EDGES, VERSION),
                                                                     "public-net10")
-                self.step("candidate-sdk", self.target_preflight, NEW_TARGET, root, self.sdk_env(root, env))
+                self.step("candidate-sdk", self.target_preflight, NEW_TARGET, root, self.sdk_env(root, env),
+                          sdk_version=SDK, runtime_version=RUNTIME)
                 data, _, _ = self.step("candidate-restore", self.restore_assets, NEW_TARGET, root, env, restore)
                 packages = self.step("candidate-assets", self.candidate_assets, data, root, env, None, candidate)
                 self.step("candidate-build", self.command, build, root, "preview-build.log", extra_env=env)
                 output = root / "bin/Release" / NEW_TARGET
                 graph = self.step("candidate-output", self.output, NEW_TARGET, output, candidate, packages)
-                queried, pid = self.step("candidate-http", self.host_http, NEW_TARGET, root, output, env)
-                self.step("candidate-runtime", verify_runtime, queried, output, NEW_TARGET, candidate, packages, graph,
-                          TARGETS[NEW_TARGET][0], self.dotnet, pid)
+                queried, pid = self.step("candidate-http", self.host_http, NEW_TARGET, root, output, env,
+                                         runtime_version=RUNTIME)
+                self.step("candidate-runtime", check_backend_runtime, queried, output, NEW_TARGET, candidate, packages,
+                          graph, self.dotnet, pid)
                 self.report["targets"]["public-net10"] = {"version": VERSION, "source": NUGET_SOURCE,
                                                           "resolvedPackages": len(packages), "pid": pid}
                 self.step("old-target-negative", self.old_target_negative, None, candidate)
@@ -164,11 +166,23 @@ class Backend(NextMajorRun):
         return self.report["exitCode"]
 
 
+def check_mapping_runtime(runtime, dotnet):
+    require(runtime["RuntimeIdentifier"] == "osx-arm64" and
+            runtime["FrameworkDescription"] == f".NET {RUNTIME}" and runtime["processId"] > 0,
+            f"映射进程宿主不符：{runtime}")
+    check_shared_paths((
+        ("System.Private.CoreLib", "Microsoft.NETCore.App", runtime["coreRuntimePath"]),
+        ("System.Text.Json", "Microsoft.NETCore.App", runtime["systemTextJsonPath"]),
+        ("Microsoft.AspNetCore.Hosting.Abstractions", "Microsoft.AspNetCore.App", runtime["aspNetCoreRuntimePath"]),
+    ), dotnet)
+
+
 class Mapping(OriginalBusinessRun):
     profile = "next-major-public-mapping"
     target_framework = NEW_TARGET
+    sdk = SDK
     direct = {"Du.Abp.AutoMapper": VERSION, "Du.Abp.ZeroCore": VERSION, "Microsoft.EntityFrameworkCore.Sqlite": "10.0.15"}
-    properties = ("-p:TargetFramework=net10.0", "-p:RuntimeFrameworkVersion=10.0.15", "-p:SqliteVersion=10.0.15",
+    properties = ("-p:TargetFramework=net10.0", "-p:SqliteVersion=10.0.15",
                   "-p:AdapterPackage=Du.Abp.AutoMapper", f"-p:AdapterVersion={VERSION}",
                   "-p:ZeroPackage=Du.Abp.ZeroCore", f"-p:ZeroVersion={VERSION}", *RESTORE_FLAGS)
 
@@ -176,7 +190,14 @@ class Mapping(OriginalBusinessRun):
         self.receipts = verify_set(self.evidence / "verified-public", MAPPING_NAMES)
         super().inputs()
         assert_public_config(self.work / "NuGet.Config")
-        self.env.update(DOTNET_CLI_UI_LANGUAGE="en-US", DOTNET_ROLL_FORWARD="Disable")
+        self.env.update(DOTNET_CLI_UI_LANGUAGE="en-US")
+
+    def prepare_project(self):
+        evidence = super().prepare_project()
+        config = self.work / "global.json"
+        public.write_json(config, SDK_CONFIG)
+        evidence["consumerFiles"][config.name] = sha256(config)
+        return evidence
 
     def packages(self):
         cache = Path(self.env["NUGET_PACKAGES"])
@@ -193,7 +214,7 @@ class Mapping(OriginalBusinessRun):
         public.write_json(self.evidence_file("package-graph.json"), self.graph)
 
     def process(self):
-        code, path, log = self.run_probe(arguments=(self.work / "projection-columns.json",))
+        code, path, log = self.run_probe(arguments=(self.work / "projection-columns.json",), runtime_version=RUNTIME)
         require(code == 0 and path.is_file(), f"映射探针退出 {code} 或缺少业务报告，详见 {log}")
         self.probe = read_json(path)
 
@@ -204,9 +225,7 @@ class Mapping(OriginalBusinessRun):
         columns = read_json(self.work / "projection-columns.json")
         assessments = assess_business(self.probe, columns)
         require(accepted_business(assessments), f"映射业务未满足实际通过判据：{assessments}")
-        runtime = self.probe["environment"]
-        require((runtime["RuntimeIdentifier"], runtime["FrameworkDescription"]) == ("osx-arm64", ".NET 10.0.15"),
-                f"映射进程宿主不符：{runtime}")
+        check_mapping_runtime(self.probe["environment"], self.dotnet)
         loaded = verify_loaded_assemblies(self.probe, self.graph, self.output)
         public.write_json(self.evidence_file("assemblies-verified.json"), loaded)
         public.write_json(self.evidence_file("business-result.json"), assessments)

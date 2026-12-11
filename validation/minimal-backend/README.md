@@ -33,15 +33,27 @@ python3 -B eng/verify_next_major_consumer.py \
   --evidence-root "$NEXT_MAJOR_EVIDENCE"
 ```
 
-macOS ARM64 使用 SDK `10.0.404`，运行正例还需 .NET 与 ASP.NET Core 共享框架 `10.0.15`。运行阶段仍复用上文同一个 SQLite 验证项目。五个核心按逐 ID 映射从候选源取件，第三方从 nuget.org 还原。验收分别核对 nuspec、还原图中五条同批精确边、两个直接入口、包内及编译与运行 DLL、构建输出和进程实载。HTTP 证据应显示写入事务完成、另一作用域内读取唯一业务记录，以及五个框架 DLL 的进程实载来源。
+修订候选在 macOS ARM64 使用 SDK `10.0.405` 和 .NET 与 ASP.NET Core 共享框架 `10.0.16`。指定该 SDK 目录下的 `--dotnet`，工具在导出的消费项目和元数据工具中生成该线的 SDK 固定值。运行阶段仍复用上文同一个 SQLite 验证项目。五个核心按逐 ID 映射从候选源取件，第三方从 nuget.org 还原。验收分别核对 nuspec、还原图中五条同批精确边、两个直接入口、包内及编译与运行 DLL、构建输出和进程实载。HTTP 证据应显示写入事务完成、另一作用域内读取唯一业务记录，以及五个框架 DLL 与三份共享框架 DLL 的进程实载来源。最低 NewtonsoftJson 版本由框架包声明，独立消费者默认解析 `10.0.16`。
 
 同一项目从单一 nuget.org 源冷还原 `net9.0`，精确请求 `Du.Abp.AspNetCore [10.5.4]` 和 `Du.Abp.EntityFrameworkCore [10.5.1]`，逐件核对实际选出的五份签后旧包。再从独立缓存以 `net9.0` 精确引用同批候选，要求两个直接包均报 `NU1202`。另在隔离副本移除 `Du.Abp.AspNetCore → Du.Abp`，验证仍可还原到五个包，但包图检查退出 1 并定位缺边。整轮验收仅在上述检查均符合预期时退出 0。 [公开旧线包证据](../../docs/maintenance/r5-webhook-public-evidence/package-evidence.json)
 
 使用 `--old-only --evidence-root "$NEXT_MAJOR_EVIDENCE"` 可独立复核旧线还原。完整报告在各次新建的 `next-major-*/report.json`，其中保留阶段、实际命令和退出码。还原原图、程序集、产物、HTTP 及反例原件位于同一轮目录。
 
-### 2026-12-11 正式候选复验
+### 依赖修订后的冻结候选
 
-从主仓 `e927ee9511411fc95e780aef9c7958cba392aef2` 验收。该提交记录的框架候选为 `377d7accb604d5b740a4bd9389e438a7d3a207dd`，源码树为 `10d7ade134382e12d07187c7901708cacdebca46`。沿用版本 `11.0.0-preview.1`。从保管方取得本轮五个主包及 `core-nupkg.sha256`。将 `NEXT_MAJOR_FEED` 指向五包目录，`NEXT_MAJOR_SHA256` 设为独立清单的绝对路径，`NEXT_MAJOR_EVIDENCE` 设为新的证据根目录。清单本身的 SHA-256 为 `5df412d2716035243443e8b0e385467d91a5dbcd1236a7c71f73e581528588f8`。
+按[修订批次取件回执](../../docs/maintenance/next-major-preview-inventory.md#取件和复算)核对 ZIP，将 `NEXT_MAJOR_FEED` 指向 `preview-42f4ecca/feed`，`NEXT_MAJOR_SHA256` 指向 `checksums/core-nupkg.sha256`。使用 SDK `10.0.405` 及两套 `10.0.16` 共享框架。
+
+```sh
+python3 -B eng/verify_next_major_consumer.py --dotnet "$candidate_dotnet" \
+  --candidate-feed "$NEXT_MAJOR_FEED" --candidate-sha256 "$NEXT_MAJOR_SHA256" \
+  --candidate-commit 42f4ecca481971d0d76009064ab235b77ed48ee2 --evidence-root "$NEXT_MAJOR_EVIDENCE"
+```
+
+空缓存解析 48 包，默认 NewtonsoftJson 为 `10.0.16`。HTTP 写入和查询返回 201 与 200，独立 SQLite 读回相同记录，五个框架 DLL 实载摘要与新实物逐件一致。.NET 9 精确引用两个候选入口均报 `NU1202`。[四入口验收](../../docs/maintenance/next-major-preview-revision/receipt.md)
+
+### 2026-12-11 原冻结候选复验
+
+使用主仓 `e927ee9511411fc95e780aef9c7958cba392aef2` 的历史工具、SDK `10.0.404` 与共享框架 `10.0.15` 复跑原件。该提交记录的框架候选为 `377d7accb604d5b740a4bd9389e438a7d3a207dd`，源码树为 `10d7ade134382e12d07187c7901708cacdebca46`。沿用版本 `11.0.0-preview.1`。从保管方取得本轮五个主包及 `core-nupkg.sha256`。将 `NEXT_MAJOR_FEED` 指向五包目录，`NEXT_MAJOR_SHA256` 设为独立清单的绝对路径，`NEXT_MAJOR_EVIDENCE` 设为新的证据根目录。清单本身的 SHA-256 为 `5df412d2716035243443e8b0e385467d91a5dbcd1236a7c71f73e581528588f8`。
 
 ```sh
 shasum -a 256 "$NEXT_MAJOR_SHA256"

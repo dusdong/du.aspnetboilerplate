@@ -155,10 +155,10 @@ class R2Run(R0Run):
         build = [self.dotnet, "build", project, "--no-restore", "-c", "Release", "-f", tfm, *properties]
         return root, env, restore, build
 
-    def target_preflight(self, tfm, root, env):
-        version, _, _ = TARGETS[tfm]
+    def target_preflight(self, tfm, root, env, *, sdk_version=SDK, runtime_version=None):
+        version = runtime_version or TARGETS[tfm][0]
         _, sdk = self.command([self.dotnet, "--version"], root, f"{tfm}-sdk.log", extra_env=env)
-        require(sdk.read_text().strip() == SDK, f"{tfm} 消费目录没有选中 SDK {SDK}")
+        require(sdk.read_text().strip() == sdk_version, f"{tfm} 消费目录没有选中 SDK {sdk_version}")
         _, info = self.command([self.dotnet, "--info"], root, f"{tfm}-info.log", extra_env=env)
         require(re.search(r"(?im)^\s*Architecture:\s+arm64\s*$|^\s*体系结构[：:]\s+arm64\s*$", info.read_text())
                 or re.search(r"(?m)^\s*RID:\s+osx-arm64\s*$", info.read_text()), f"{tfm} dotnet --info 未确认 arm64")
@@ -190,11 +190,12 @@ class R2Run(R0Run):
             self.stage["evidence"].append(str((output / name).relative_to(self.evidence)))
         return check_output(output, tfm, candidate, packages)
 
-    def host_http(self, tfm, root, output, env):
+    def host_http(self, tfm, root, output, env, *, runtime_version=None):
         dll = output / "MinimalBackend.dll"
         trace = {"DOTNET_HOST_TRACE": "1", "DOTNET_HOST_TRACEFILE": str(root / "dotnet-host-trace.log"),
                  "COREHOST_TRACE": "1", "COREHOST_TRACEFILE": str(root / "corehost-trace.log")}
-        argv = [str(self.dotnet), str(dll)]
+        framework = ["exec", "--fx-version", runtime_version] if runtime_version else []
+        argv = [str(self.dotnet), *framework, str(dll)]
         log_path = self.evidence_file(f"{tfm}-host.log")
         result = self.evidence_file(f"{tfm}-http.json")
         process_record = {"argv": argv, "cwd": str(root), "log": log_path.name, "exitCode": None,

@@ -22,6 +22,7 @@ SPEC.loader.exec_module(r5)
 sys.path.insert(0, str(ROOT / "eng"))
 from next_major_archive import ARCHIVE
 from next_major_public import FRAMEWORK
+from next_major_runtime import RUNTIME, SDK, check_shared_paths
 from r3_template_upgrade_sql import CATALOG
 from verify import VerificationError
 
@@ -36,8 +37,20 @@ sha = r5.sha
 r5.LABEL = "du.next11.samples"
 
 
+def candidate_shared(loaded, role, dotnet):
+    asp = "Microsoft.AspNetCore." + ("Hosting" if role == "Web.Host" else "Identity")
+    shared = {}
+    for name, family in (("System.Private.CoreLib", "Microsoft.NETCore.App"), ("System.Text.Json", "Microsoft.NETCore.App"),
+                         (asp, "Microsoft.AspNetCore.App")):
+        matches = [row for row in loaded["assemblies"] if row["name"] == name and row["isDefaultContext"]]
+        require(len(matches) == 1, f"{role} 应唯一实载 {name}")
+        shared[name] = matches[0]
+        check_shared_paths(((name, family, matches[0]["path"]),), dotnet)
+    return shared
+
+
 class Upgrade(r5.Replay):
-    def __init__(self, directory, stage):
+    def __init__(self, directory, stage, dotnet=None):
         self.directory = directory
         self.private = directory / "work"
         if stage in ("baseline", "install-public"):
@@ -45,6 +58,8 @@ class Upgrade(r5.Replay):
         evidence = directory / stage
         evidence.mkdir()
         super().__init__(self.private, evidence)
+        self.dotnet = str(Path(dotnet or shutil.which("dotnet")).resolve())
+        self.baseline_dotnet = self.dotnet if stage == "baseline" else None
         self.name = "sts-next11-" + self.run_id
         self.database = "sts_next11_" + self.run_id
         self.volume = self.name + "-data"
@@ -53,6 +68,7 @@ class Upgrade(r5.Replay):
             state = read(directory / "baseline/state.json")
             for field in ("run_id", "name", "database", "volume", "keys", "cid", "sql_port", "initial"):
                 setattr(self, field, state[field])
+            self.baseline_dotnet = state.get("baselineDotnet", str(Path(shutil.which("dotnet")).resolve()))
             require(re.fullmatch(r"[0-9a-f]{12}", self.run_id)
                     and self.name == "sts-next11-" + self.run_id and self.database == "sts_next11_" + self.run_id
                     and self.volume == self.name + "-data", "专属运行身份不符")
@@ -61,7 +77,9 @@ class Upgrade(r5.Replay):
             self.volume_created = True
             self.hook = self.work / "observer/bin/Release/net10.0/Observer.dll"
         write(evidence / "environment.json", {"stage": stage, "platform": platform.platform(),
-              "python": platform.python_version(), "sdk": r5.SDK, "runtime": r5.RUNTIME, "sqlImage": r5.IMAGE,
+              "python": platform.python_version(), "sdk": r5.SDK if stage == "baseline" else SDK,
+              "runtime": r5.RUNTIME if stage == "baseline" else RUNTIME,
+              "dotnet": self.dotnet, "baselineDotnet": self.baseline_dotnet, "baselineRuntime": r5.RUNTIME, "sqlImage": r5.IMAGE,
               "samples": r5.INPUT["samplesCommit"]})
 
     def sql(self, name, database, query, *, private=False, check=True):
@@ -87,13 +105,16 @@ SELECT Id,TenantId,UserName FROM dbo.AbpUsers WHERE UserName IN ({selected}) AND
         write(self.evidence / (label + "-snapshot.json"), record)
         return record
 
+    def launch(self, role, publish):
+        return super().launch(role, publish, dotnet=self.baseline_dotnet)
+
     def migrate_role(self, publish, providers, *, old):
         folder = self.evidence / "Migrator"
         folder.mkdir(exist_ok=True)
         if old:
             self.migrate(publish, providers)
             return
-        process = self.migrator = self.launch("Migrator", publish)
+        process = self.migrator = super().launch("Migrator", publish, dotnet=self.dotnet, runtime=RUNTIME)
         try:
             code = process.wait(timeout=180)
         except subprocess.TimeoutExpired:
@@ -117,7 +138,7 @@ SELECT Id,TenantId,UserName FROM dbo.AbpUsers WHERE UserName IN ({selected}) AND
     def match_candidate(self, role, publish, providers, pid):
         loaded = read(self.evidence / role / "loaded.json")
         require(loaded["pid"] == pid, f"{role} 实载 PID 不符")
-        allowed_published_only = {"AutoMapper.Collection"}
+        allowed_published_only = {"AutoMapper.Collection", "Microsoft.Bcl.Cryptography"}
         if role == "Migrator":
             allowed_published_only.update(("Abp.AutoMapper", "AutoMapper"))
         result = {}
@@ -132,14 +153,10 @@ SELECT Id,TenantId,UserName FROM dbo.AbpUsers WHERE UserName IN ({selected}) AND
                     and Path(row["path"]).resolve() == publish / expected["path"] and row["sha256"] == expected["sha256"],
                     f"{role} 实载 {name} 与发布文件不符")
             result[name] = expected | {"status": "loaded", "observed": row}
-        shared = {row["name"]: Path(row["path"]).parts[-3:-1] for row in loaded["assemblies"]}
-        asp = "Hosting" if role == "Web.Host" else "Identity"
-        require(shared.get("System.Private.CoreLib") == ("Microsoft.NETCore.App", r5.RUNTIME)
-                and shared.get("Microsoft.AspNetCore." + asp) == ("Microsoft.AspNetCore.App", r5.RUNTIME),
-                f"{role} 共享框架实载不符")
-        write(self.evidence / role / "load-reconciliation.json", {"pid": pid, "assemblies": result})
+        shared = candidate_shared(loaded, role, self.dotnet)
+        write(self.evidence / role / "load-reconciliation.json", {"pid": pid, "assemblies": result, "shared": shared})
 
-    def launch_host(self, publish, searches):
+    def launch_host(self, publish, searches, *, old):
         self.assert_owner()
         folder = self.evidence / "Web.Host"
         with socket.socket() as listener:
@@ -161,7 +178,8 @@ SELECT Id,TenantId,UserName FROM dbo.AbpUsers WHERE UserName IN ({selected}) AND
             "R3_TEMPLATE_OBSERVER_REQUESTS": str(folder / "sql.jsonl"),
             "R3_TEMPLATE_OBSERVER_SEARCHES": json.dumps(searches),
         }
-        command = ["dotnet", "exec", "--fx-version", r5.RUNTIME, ENTRY_PATH + "Web.Host.dll"]
+        dotnet, runtime = (self.baseline_dotnet, r5.RUNTIME) if old else (self.dotnet, RUNTIME)
+        command = [dotnet, "exec", "--fx-version", runtime, ENTRY_PATH + "Web.Host.dll"]
         with (self.work / "Web.Host.log").open("wb") as log:
             self.host = subprocess.Popen(command, cwd=publish, env=self.env | values,
                                          stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL)
@@ -187,7 +205,7 @@ SELECT Id,TenantId,UserName FROM dbo.AbpUsers WHERE UserName IN ({selected}) AND
                            f"WHERE TenantId {tenant} AND UserName=N'admin' AND IsDeleted=0; "
                            "IF @@ROWCOUNT<>1 THROW 51001,'Expected one isolated admin',1;")
         self.sql("rotate-admin", self.database, "\n".join([*updates, "COMMIT;"]), private=True)
-        self.launch_host(publish, searches)
+        self.launch_host(publish, searches, old=old)
         try:
             def ready():
                 require(self.host.poll() is None, f"Host 启动失败 {self.host.returncode}")
@@ -340,7 +358,7 @@ def baseline(replay, index):
     rollback_host = replay.work / "rollback-Web.Host/publish"
     shutil.copytree(old["Web.Host"][0], rollback_host)
     require(r5.published_files(rollback_host) == old["Web.Host"][3], "封存回切 Host 副本摘要不符")
-    replay.build_observer()
+    replay.build_observer(dotnet=replay.baseline_dotnet)
     replay.start_sql()
     replay.create_database()
     replay.migrate_role(*old["Migrator"][:2], old=True)
@@ -352,7 +370,8 @@ def baseline(replay, index):
         require(r5.published_files(original) == full and all(sha(p) == expected for p, expected in records.items()),
                 f"旧 {role} 保管原件发生变化")
     write(replay.evidence / "state.json", {key: getattr(replay, key)
-          for key in ("run_id", "name", "database", "volume", "keys", "cid", "sql_port", "initial")})
+          for key in ("run_id", "name", "database", "volume", "keys", "cid", "sql_port", "initial")}
+          | {"baselineDotnet": replay.baseline_dotnet})
     print(f"旧应用和备份恢复已通过，专属 SQL 实例 {replay.cid} 等待候选")
 
 
@@ -408,7 +427,7 @@ def install_public(replay):
     stage = replay.evidence
     builds = build_candidates(replay, None, None, FRAMEWORK, stage / "build", public=True)
     replay.reset_evidence(stage)
-    replay.build_observer()
+    replay.build_observer(sdk=SDK, dotnet=replay.dotnet)
     replay.start_sql()
     replay.create_database()
     replay.migrate_role(*builds["Migrator"], old=False)
@@ -451,6 +470,8 @@ def main():
     install.add_argument("--run", type=Path, required=True)
     end = stage.add_parser("cleanup")
     end.add_argument("--run", type=Path, required=True)
+    for command in (old, new, install):
+        command.add_argument("--dotnet", type=Path, default=shutil.which("dotnet"))
     args = parser.parse_args()
     if args.stage == "upgrade":
         local = (args.feed, args.checksums, args.candidate_commit)
@@ -458,7 +479,7 @@ def main():
             parser.error("公开升级与三个本地候选取件参数只能择一使用")
     os.umask(0o077)
     name = f"upgrade-{args.attempt}" if args.stage == "upgrade" else args.stage
-    replay = Upgrade(args.run.resolve(), name)
+    replay = Upgrade(args.run.resolve(), name, getattr(args, "dotnet", None))
     evidence = replay.evidence
     code = 0
     try:

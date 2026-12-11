@@ -40,6 +40,8 @@ internal static class Program
                 RuntimeInformation.RuntimeIdentifier,
                 processArchitectureName = RuntimeInformation.ProcessArchitecture.ToString(),
                 coreRuntimePath = typeof(object).Assembly.Location,
+                systemTextJsonPath = typeof(JsonSerializer).Assembly.Location,
+                aspNetCoreRuntimePath = typeof(Microsoft.AspNetCore.Hosting.IWebHost).Assembly.Location,
                 processId = Environment.ProcessId
             }
         };

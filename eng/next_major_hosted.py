@@ -24,7 +24,7 @@ WORKFLOW = "publish-next-major-preview.yml"
 WORKFLOW_PATH = f".github/workflows/{WORKFLOW}"
 ENVIRONMENT = "nuget-r5"
 TAG = f"v{public.VERSION}"
-INVENTORY_SHA = "6bb5c9544c653d44349dd1a8ea619834ad4f69722f4b35b6c7f9824dce8f4dd8"
+INVENTORY_SHA = "06b005f0655d1f2b3776c3de047da12c78257f7842b6c7b124f5e56ceba0cda2"
 WRITE_GATE = "登录后复核写入条件"
 MODE = "PREVIEW_MODE"
 DISPATCH_PATH = f"actions/workflows/{WORKFLOW}/dispatches"
@@ -411,6 +411,9 @@ class Ledger:
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
+    login = commands.add_parser("check-login", help="回读指定工作流提交的仅登录运行和上传跳过状态")
+    login.add_argument("--workflow-commit", required=True)
+    login.add_argument("--login-run", required=True)
     for action in ("check-head", "prepare", "check-write", "push"):
         commands.add_parser(action)
     plan = commands.add_parser("plan", help="根据固定发行输入输出供维护者核准的单件授权底稿")
@@ -431,6 +434,13 @@ def main():
     args = parser.parse_args()
     try:
         release = Release()
+        if args.command == "check-login":
+            head = oidc.commit_sha(args.workflow_commit)
+            oidc.require_login(args.login_run, head, release.batch, check_head=True)
+            release.head(head)
+            print(json.dumps(release.identity | {"workflowCommit": head, "loginRun": args.login_run,
+                                                 "runAttempt": 1}, ensure_ascii=False))
+            return 0
         if args.command == "plan":
             selected = {key: getattr(args, arg) for arg, key in INPUTS.items() if arg not in ("intent", "archive")}
             require(args.retry_of is None or valid_intent(args.retry_of), "原意向 ID 不合法")
