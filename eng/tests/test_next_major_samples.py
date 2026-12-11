@@ -88,10 +88,14 @@ class SamplesLoadReconciliationTests(unittest.TestCase):
         self.pid = 3719
         self.selected = {name: {"path": name + ".dll", "sha256": self.digest}
                          for name in ("Abp", "Abp.AutoMapper", "AutoMapper", "AutoMapper.Collection")}
+        shared = Path(self.replay.dotnet).parent / "shared"
         self.runtime = [
-            self.loaded("System.Private.CoreLib", Path("/shared/Microsoft.NETCore.App") / replay.r5.RUNTIME / "System.Private.CoreLib.dll"),
+            self.loaded("System.Private.CoreLib",
+                        shared / "Microsoft.NETCore.App" / replay.RUNTIME / "System.Private.CoreLib.dll"),
+            self.loaded("System.Text.Json",
+                        shared / "Microsoft.NETCore.App" / replay.RUNTIME / "System.Text.Json.dll"),
             self.loaded("Microsoft.AspNetCore.Identity",
-                        Path("/shared/Microsoft.AspNetCore.App") / replay.r5.RUNTIME / "Microsoft.AspNetCore.Identity.dll"),
+                        shared / "Microsoft.AspNetCore.App" / replay.RUNTIME / "Microsoft.AspNetCore.Identity.dll"),
         ]
 
     def loaded(self, name, path, digest=None):
@@ -120,6 +124,11 @@ class SamplesLoadReconciliationTests(unittest.TestCase):
         mapping = self.loaded("AutoMapper", self.publish / "AutoMapper.dll", "b" * 64)
         with self.assertRaisesRegex(ValueError, "实载 AutoMapper 与发布文件不符"):
             self.reconcile(abp, mapping)
+
+    def test_rejects_old_shared_runtime_observation(self):
+        self.runtime[1]["path"] = self.runtime[1]["path"].replace(replay.RUNTIME, replay.r5.RUNTIME)
+        with self.assertRaisesRegex(replay.VerificationError, "System.Text.Json 实载共享框架"):
+            self.reconcile(self.loaded("Abp", self.publish / "Abp.dll"))
 
 
 class SamplesRollbackStateTests(unittest.TestCase):

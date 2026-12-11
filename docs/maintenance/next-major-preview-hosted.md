@@ -4,10 +4,12 @@
 
 ## 授权与交付
 
+`48739203306/1` 是原冻结批次在 `e9b017ca` 的成功回执。接收修订批次时，复核同一策略、工作流、环境和十一包权限，在最终获准的 `main` 上以新清单再跑 `login-only` 并确认上传跳过。提交、清单及回执一并列入第二段授权，随后执行 2.3。[依赖修订交付清单](../../openspec/changes/remediate-next-major-preview-dependencies/tasks.md)
+
 | 阶段 | 操作与授权范围 | 交接证据 |
 | --- | --- | --- |
 | 2.1 Git 交付 | 已将发行准备合入 `dusdong/du.aspnetboilerplate` 的 `main`，并回读该提交的推送回归。 | [交付回读](#21-交付回读)登记工作流引入提交、合并提交、CI、六个 gitlink 和冻结摘要。 |
-| 2.2 仅登录 | 已授权以现有策略触发 `login-only`。操作者需要 Actions 写权限派发、读权限回读。有策略或环境变动需求时按所需字段另行核准。 | 分别保留本次 run 的 OIDC 结果、上传跳过记录，以及账号、owner、scope 和包名规则对十一 ID 的覆盖证据。 |
+| 2.2 账号策略及仅登录 | 已按授权创建并核对本批专用策略，在核准的 `main` 提交运行 `login-only`。有策略或环境变动需求时按所需字段另行核准。 | [复验回读](#22-首次仅登录及复验)登记 OIDC、上传跳过及账号权限覆盖。 |
 | 2.3 与 3.1–3.2 公开写入 | 待核准公开发行。GitHub 操作者需要目标仓库 Contents 写权限建立附注 tag、管理草稿及附件、更新放行标签，并用 Actions 写权限派发单件。NuGet 策略须覆盖这十一包的新版本和符号提交。 | 核准的批次与审计处置、附注 tag 对象及目标、草稿和 22 个附件、单件意向与首次运行、受理和公开验真结果。 |
 | 4.1–4.3 消费与公开 | 签后件齐备后可匿名验收。通过全批核验后，按公开授权，用 Contents 写权限清理草稿暂存件并公开 prerelease 及校验附件。 | 空缓存公开消费、回切和独立复核。匿名回读最终 tag、Release、校验附件及安装链接。 |
 
@@ -47,7 +49,11 @@ GitHub 的 `nuget-r5` 环境部署规则和 NuGet 账号中的受信任发布策
 
 同次 GitHub API 的 `display_title` 为 `"Next major preview NuGet login-only "`，引号内末尾有一个空格，发行工具会拒绝该标题。已修复工作流，使分隔空格仅随非空上传意向生成，运行身份仍逐字段精确核对。
 
-2.2 待在修复后获核准的 `main` 提交上复验实际策略匹配与逐包权限。将新完整 SHA 设置为 `workflow_sha`，用下列命令或等效 Actions 页面字段运行仅登录。保存 run、attempt 1、环境、账号、六 gitlink、冻结清单摘要、登录结论和上传跳过的步骤记录。记录每个 ID 的 owner、scope 与包名 glob，另附账号可见证据。有策略或环境变更需求时按所需字段另行核准。工作流在 OIDC 交换前后分别读回 `main`。
+2026-12-11，账号 `dusdong` 新建的 `next-major-preview-release` 在刷新后的 Trusted Publishing 页面显示为 Active。Package Owner 与 Repository Owner 均为 `dusdong`，发布方为 GitHub Actions，仓库为 `du.aspnetboilerplate`（GitHub ID `1469580541`），Workflow 为 `publish-next-major-preview.yml`，Environment 为 `nuget-r5`。唯一 scope 为 `Push only new package versions`（`package:pushversion`），包名规则逐条列出[冻结清单](next-major-preview-inventory.json)的十一 ID，全部为精确匹配。登录后的 Manage Packages 为每个 ID 提供现有版本管理入口，显示 0 个暂存组、0 个未列出包，未见本批待处理上传。NuGet Gallery 对同一包的符号上传也接受该 scope，实际提交与公开符号验证属于 3.2。[NuGet Trusted Publishing](https://www.nuget.org/account/trustedpublishing) · [包管理页面](https://www.nuget.org/account/Packages) · [NuGet 符号上传授权](https://github.com/NuGet/NuGetGallery/blob/c6744b62beab29a0704829fab6084d5cc760a143/src/NuGetGallery/Controllers/ApiController.cs#L434-L467)
+
+复验在 `main@e9b017ca0d7a3b670dfc0f52f0dfa5853631156c` 执行，工作流 blob 为 `a9edd40f90e23a578f34a6198cf7d8c47e649665`。运行 `48739203306/1` 由 `dusdong` 派发，环境为 `nuget-r5`。交换前后两次提交、六个 gitlink 与冻结身份核对均通过，OIDC 交换及凭据非空检查成功，上传步骤为 `skipped`。GitHub 返回的标题精确为 `Next major preview NuGet login-only`，通过发行工具 `require_login` 的真实运行身份检查。[复验运行](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/48739203306/job/149826986629)
+
+如需在新核准提交复验，将其完整 SHA 设置为 `workflow_sha`，记录 run、attempt 1、环境、账号、六个 gitlink、冻结清单摘要、登录结论、上传步骤和账号权限。
 
 ```sh
 gh workflow run publish-next-major-preview.yml --repo dusdong/du.aspnetboilerplate \

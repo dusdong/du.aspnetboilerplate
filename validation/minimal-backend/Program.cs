@@ -178,7 +178,8 @@ public sealed class RecordService(
                 pid = Environment.ProcessId,
                 framework = RuntimeInformation.FrameworkDescription,
                 netCore = typeof(object).Assembly.Location,
-                aspNetCore = typeof(WebApplication).Assembly.Location
+                aspNetCore = typeof(WebApplication).Assembly.Location,
+                systemTextJson = typeof(JsonSerializer).Assembly.Location
             },
             sqliteVersion = SQLitePCL.raw.sqlite3_libversion().utf8_to_string(),
             sqliteAssembly = Identify(typeof(SqliteConnection).Assembly),

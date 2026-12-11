@@ -69,6 +69,10 @@ Windows 运行 `48696492933/1` 的构建仍有 239 条历史警告。其还原�
 - **消费组合的差异。** Samples Web.Host 由 `Microsoft.IdentityModel.Tokens` 引入 `Microsoft.Bcl.Cryptography 10.0.2`。当前公告同样覆盖到 `10.0.15`，修复版为 `10.0.16`。四图的 NuGet 包节点不含 `System.Text.Json`，共享运行时仍须单独判断。冻结消费基线的 .NET `10.0.15` 落入两则共享运行时公告，修复版均为 `10.0.16`。公开消费需记录目标实际解析包和实载共享运行时，处置证据当前待补。[GHSA-jhxf-6qff-p2jg](https://github.com/advisories/GHSA-jhxf-6qff-p2jg) · [GHSA-mr7c-36pq-2g89](https://github.com/advisories/GHSA-mr7c-36pq-2g89)
 - **历史噪声和已审处置。** Windows 告警中的 `Microsoft.Build.Tasks.Git 8.0.0` 属于构建侧，未出现在四份消费图。其他 Windows 告警的 `NuGet.Packaging`、`NuGet.Protocol`、`SharpCompress`、`Snappier`、`Pkcs` 的被告警版本和 `Xml` 的被告警版本均未在四图命中。上游 `AutoMapper 14.0.0` 仍命中三则公告，实际两份映射包与已有回补证据中的签后实物一致，按同 DLL 保留既有结论及实际低栈未观测的边界。[既有同 DLL 审查](r5-public-patch-review.md#逐项处置与四入口公告匹配)
 
+## 依赖修订安排
+
+上表保留框架 `377d7acc` 的取证结果。下一批提高框架声明的 NewtonsoftJson 下限，在实际引入 Bcl.Cryptography 的 Samples Host 修复消费选择，并在已修复的共享框架上重跑四入口。拟采用 SDK `10.0.405` 与共享框架 `10.0.16`，具体版本、命中清单和实载结果随新批交付。[修订设计与官方公告](../../openspec/changes/remediate-next-major-preview-dependencies/design.md) · [实施清单](../../openspec/changes/remediate-next-major-preview-dependencies/tasks.md)
+
 ## 回归记录
 
 macOS ARM64、Python 3.14.7。本轮在原工作树读实际冻结 ZIP，清单生成及逐字节比对通过。将临时副本中的 `Du.Abp` 换成实际同版本 C3 主包，既有核对器退出 1 并定位文件，补回冻结主包后退出 0。新增 5 项清单测试和原 24 项交接测试均通过，OpenSpec 全仓严格校验通过 18/18。操作及证据保存在本机 `.git/preview-prep-session/p1/`，包括有时间及退出码的命令记录、GitHub 和 NuGet 读取、审计匹配及验签输出。托管工作流准备、公开包和符号验收、账号验证按各任务后续执行。

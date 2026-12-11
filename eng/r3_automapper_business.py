@@ -124,6 +124,7 @@ class OriginalBusinessRun(R0Run):
     app = APP
     properties = ()
     target_framework = TFM
+    sdk = SDK
 
     def __init__(self, evidence, dotnet):
         self.repo, self.evidence, self.dotnet = ROOT, evidence, dotnet
@@ -152,7 +153,7 @@ class OriginalBusinessRun(R0Run):
         self.run_dotnet(["--info"], "dotnet-info.log")
         self.run_dotnet(["--version"], "sdk.log")
         sdk = (self.evidence / "sdk.log").read_text().strip()
-        require(sdk == SDK, f"映射消费验收要求 SDK {SDK}，实际 {sdk}")
+        require(sdk == self.sdk, f"映射消费验收要求 SDK {self.sdk}，实际 {sdk}")
         self.report["environment"]["sdk"] = sdk
         self.write_nuget_config()
 
@@ -189,13 +190,14 @@ class OriginalBusinessRun(R0Run):
         require(sha256(self.assets) == self.assets_sha, "Release 构建改写了原始还原图")
         self.evidence_file(f"consumer/bin/Release/{self.target_framework}/{self.app}.deps.json")
 
-    def run_probe(self, folder="process", arguments=(), reporter=None):
+    def run_probe(self, folder="process", arguments=(), reporter=None, *, runtime_version=None):
         reporter = reporter or self
         directory = reporter.evidence / folder
         directory.mkdir()
         result = reporter.evidence_file(f"{folder}/probe.json")
         log = reporter.evidence_file(f"{folder}/process.log")
-        argv = [str(arg) for arg in (self.dotnet, self.output / f"{self.app}.dll", result, *arguments)]
+        framework = ("exec", "--fx-version", runtime_version) if runtime_version else ()
+        argv = [str(arg) for arg in (self.dotnet, *framework, self.output / f"{self.app}.dll", result, *arguments)]
         record = {"argv": argv, "cwd": str(directory), "log": str(log), "timeoutSeconds": 60,
                   "exitCode": None, "timedOut": False, "environmentOverrides": self.env}
         reporter.stage["commands"].append(record)

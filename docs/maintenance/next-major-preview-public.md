@@ -1,10 +1,10 @@
 # 公开预发布 `11.0.0-preview.1` 安装与核验
 
-本指南适用于 .NET 10 单目标预发布版，框架源码固定为 `377d7accb604d5b740a4bd9389e438a7d3a207dd`，SimpleTaskSystem 固定为 `19de4d9f0c2caaeb69af31a52fe3633d37750c15`。预发布包和 tag 公开后即可执行下列安装与验收命令。现行稳定安装继续使用 R5 指南。[冻结逐件清单](next-major-preview-inventory.md) · [现行稳定安装](r5-public-install.md)
+本页是公开消费指南底稿。原批次的框架源码为 `377d7accb604d5b740a4bd9389e438a7d3a207dd`，SimpleTaskSystem 固定为 `19de4d9f0c2caaeb69af31a52fe3633d37750c15`。维护者将在修订批次复验后更新版本、源码、共享框架与清单。采用方应在对应附注 tag 公开后使用该 tag 内的指南。当前常规安装使用 R5 指南。[修订进度](../../openspec/changes/remediate-next-major-preview-dependencies/tasks.md) · [冻结逐件清单](next-major-preview-inventory.md) · [现行稳定安装](r5-public-install.md)
 
 ## 精确引用和普通克隆
 
-准备 Python 3.11 或以上。最小后端与映射的验收宿主使用 macOS ARM64、SDK `10.0.404`、.NET 与 ASP.NET Core `10.0.15`。Samples 使用同版 SDK 与共享框架，另需可运行 Linux/amd64 容器的 Docker，并按固定摘要取得 SQL Server 2022 Developer 镜像。按实际宿主记录还原、验签与运行结果。R5 的严格还原曾在 macOS 上因第三方包时间戳链失败。遇到该诊断时保留原始日志，相关维护包验签和第三方依赖的严格还原分别登记。[适配器分宿主证据](r5-adapter-strict-restore.md)
+准备 Python 3.11 或以上。原批次最小后端与映射的验收宿主使用 macOS ARM64、SDK `10.0.404`、.NET 与 ASP.NET Core `10.0.15`。原批次 Samples 使用同版 SDK 与共享框架，另需可运行 Linux/amd64 容器的 Docker，并按固定摘要取得 SQL Server 2022 Developer 镜像。按实际宿主记录还原、验签与运行结果。R5 的严格还原曾在 macOS 上因第三方包时间戳链失败。遇到该诊断时保留原始日志，相关维护包验签和第三方依赖的严格还原分别登记。[适配器分宿主证据](r5-adapter-strict-restore.md)
 
 等附注 tag 公开后，从固定 tag 取本指南与工具。符号源码核验、固定模板映射和 Samples 分别使用相应子模块的 Git 对象。
 

@@ -11,7 +11,12 @@ from zipfile import ZipFile
 from replay import ENTRY_PATH, MAPPING_PATH, ROOT, VERSION, require, r5, read, sha, write
 from next_major_archive import MAPPING_SHA256, checked_archive_bytes
 from next_major_public_consumer import RESTORE_FLAGS, assert_public_config, restore_log, restore_origin, verify_set
+from next_major_runtime import SDK, SDK_CONFIG
 from r2_packages import NUGET_SOURCE
+
+
+BCL_PACKAGE = "Microsoft.Bcl.Cryptography"
+BCL_FLOOR = "10.0.16"
 
 
 def candidate_feed(source, checksum, work, mapping, candidate_commit):
@@ -85,6 +90,14 @@ def export_samples(replay, folder, mapping, role):
             content = content.replace(old_fragment, f'Include="{name}" Version="{version}"')
         path.write_text(content, encoding="utf-8")
         pins[project] = {"beforeSha256": before, "afterSha256": sha(path), "exactPins": packages}
+    if role == "Web.Host":
+        project = ENTRY_PATH + role
+        path = project_dir / "src" / project / (project + ".csproj")
+        content = path.read_text(encoding="utf-8")
+        require(content.count("</Project>") == 1 and BCL_PACKAGE not in content, f"{project} 的密码学引用位置不唯一")
+        fragment = f'  <ItemGroup>\n    <PackageReference Include="{BCL_PACKAGE}" Version="{BCL_FLOOR}" />\n  </ItemGroup>\n'
+        path.write_text(content.replace("</Project>", fragment + "</Project>"), encoding="utf-8")
+        pins[project].update(afterSha256=sha(path), minimumVersions={BCL_PACKAGE: BCL_FLOOR})
     return project_dir, pins, sha(archive)
 
 
@@ -147,9 +160,15 @@ def asset_evidence(role, publish, packages, assets_path, feed, hashes, mapping):
         evidence[package_id] = {"version": version, "source": manifest["source"], "nupkgSha256": digest,
               "member": member, "publishPath": path, "sha256": member_digest, "dependencies": graph[key].get("dependencies", {})}
         loaded[assembly] = {"path": path, "sha256": member_digest}
-    for package_id in ("Microsoft.Data.SqlClient", "Microsoft.AspNetCore.Authentication.JwtBearer"):
-        if package_id.endswith("JwtBearer") and role != "Web.Host":
-            continue
+    providers = ("Microsoft.Data.SqlClient",)
+    if role == "Web.Host":
+        providers += ("Microsoft.AspNetCore.Authentication.JwtBearer", BCL_PACKAGE)
+        require(f"{BCL_PACKAGE}/{BCL_FLOOR}" in graph and
+                assets["project"]["frameworks"]["net10.0"]["dependencies"][BCL_PACKAGE]["version"] == f"[{BCL_FLOOR}, )",
+                f"{role} 未由入口声明并解析 {BCL_PACKAGE} {BCL_FLOOR}")
+    else:
+        require(not any(key.startswith(BCL_PACKAGE + "/") for key in graph), f"{role} 出现意外的 {BCL_PACKAGE}")
+    for package_id in providers:
         key, = [key for key in graph if key.startswith(package_id + "/")]
         if package_id.endswith("SqlClient"):
             member, = [name for name, details in graph[key]["runtimeTargets"].items()
@@ -158,14 +177,16 @@ def asset_evidence(role, publish, packages, assets_path, feed, hashes, mapping):
             output = member
         else:
             member, = [name for name in graph[key]["runtime"] if name.endswith("/" + package_id + ".dll")]
-            require(member in runtime[key]["runtime"], f"{role} JwtBearer 运行资产缺失")
+            require(member in runtime[key]["runtime"], f"{role} {package_id} 运行资产缺失")
             output = Path(member).name
         version = key.split("/")[1]
         nupkg = packages / package_id.lower() / version / f"{package_id.lower()}.{version}.nupkg"
         with ZipFile(nupkg) as archive:
             member_digest = hashlib.sha256(archive.read(member)).hexdigest()
         require(sha(publish / output) == member_digest, f"{role} {package_id} 发布资产不符")
-        evidence[package_id] = {"version": version, "nupkgSha256": sha(nupkg), "member": member,
+        provenance = read(nupkg.parent / ".nupkg.metadata")["source"]
+        require(provenance.rstrip("/") == NUGET_SOURCE.rstrip("/"), f"{role} {package_id} 还原源不符")
+        evidence[package_id] = {"version": version, "source": provenance, "nupkgSha256": sha(nupkg), "member": member,
                                "publishPath": output, "sha256": member_digest}
         loaded[package_id] = {"path": output, "sha256": member_digest}
     return evidence, loaded
@@ -209,7 +230,7 @@ def build_candidates(replay, source, checksum, candidate_commit, output, *, publ
             assert_public_config(config)
         shutil.copyfile(config, val / config.name)
         source_tree, pins, source_sha = export_samples(replay, folder, mapping, role)
-        write(source_tree / "global.json", {"sdk": {"version": r5.SDK, "rollForward": "disable"}})
+        write(source_tree / "global.json", SDK_CONFIG)
         write(val / "source.json", {"sourceArchiveSha256": source_sha, "pins": pins})
         packages = folder / "packages"
         require(not packages.exists(), f"{role} 包缓存不是全新")
@@ -227,8 +248,8 @@ def build_candidates(replay, source, checksum, candidate_commit, output, *, publ
         publish = folder / "publish"
         assets = source_tree / "src" / entry / "obj/project.assets.json"
         try:
-            require(replay.run(role + "-sdk", ["dotnet", "--version"], cwd=source_tree).stdout.strip() == r5.SDK, "SDK 不符")
-            replay.run(role + "-restore", ["dotnet", "restore", project, *flags, "--no-http-cache",
+            require(replay.run(role + "-sdk", [replay.dotnet, "--version"], cwd=source_tree).stdout.strip() == SDK, "SDK 不符")
+            replay.run(role + "-restore", [replay.dotnet, "restore", project, *flags, "--no-http-cache",
                        "--packages", str(packages), "--configfile", str(config), "-p:Configuration=Release",
                        *([*RESTORE_FLAGS, "--verbosity", "normal"] if public else
                          ["-p:RestoreFallbackFolders=", "-p:RestoreAdditionalProjectFallbackFolders=",
@@ -237,7 +258,7 @@ def build_candidates(replay, source, checksum, candidate_commit, output, *, publ
                 restore_log(replay.evidence / (role + "-restore.stdout"))
                 for project_assets in sorted((source_tree / "src").glob("*/obj/project.assets.json")):
                     restore_origin(read(project_assets), packages, config, projects=True)
-            replay.run(role + "-publish", ["dotnet", "publish", project, *flags, "-c", "Release", "-f", "net10.0",
+            replay.run(role + "-publish", [replay.dotnet, "publish", project, *flags, "-c", "Release", "-f", "net10.0",
                        "--no-restore", "--self-contained", "false", "-o", str(publish)], cwd=source_tree)
         finally:
             replay.env = env
