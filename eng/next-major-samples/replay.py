@@ -21,7 +21,9 @@ r5 = module_from_spec(SPEC)
 SPEC.loader.exec_module(r5)
 sys.path.insert(0, str(ROOT / "eng"))
 from next_major_archive import ARCHIVE
+from next_major_public import FRAMEWORK
 from r3_template_upgrade_sql import CATALOG
+from verify import VerificationError
 
 MAPPING_PATH = ARCHIVE / "candidate-mapping.json"
 ENTRY_PATH = r5.ENTRY_BASE
@@ -38,7 +40,7 @@ class Upgrade(r5.Replay):
     def __init__(self, directory, stage):
         self.directory = directory
         self.private = directory / "work"
-        if stage == "baseline":
+        if stage in ("baseline", "install-public"):
             self.private.mkdir(mode=0o700)
         evidence = directory / stage
         evidence.mkdir()
@@ -47,7 +49,7 @@ class Upgrade(r5.Replay):
         self.database = "sts_next11_" + self.run_id
         self.volume = self.name + "-data"
         self.keys = ["next11k1" + self.run_id, "next11k2" + self.run_id]
-        if stage != "baseline":
+        if stage not in ("baseline", "install-public"):
             state = read(directory / "baseline/state.json")
             for field in ("run_id", "name", "database", "volume", "keys", "cid", "sql_port", "initial"):
                 setattr(self, field, state[field])
@@ -368,8 +370,11 @@ def upgrade(replay, args):
     old = replay.work / "rollback-Web.Host/publish"
     old_record = read(replay.directory / "baseline/Web.Host/input/publish-full-readback.json")
     require(r5.published_files(old) == old_record, "回切 Host 发布副本不是原版")
-    candidate = build_candidates(replay, args.feed.resolve(), args.checksums.resolve(),
-                                 args.candidate_commit, stage / "build")
+    if args.public:
+        candidate = build_candidates(replay, None, None, FRAMEWORK, stage / "build", public=True)
+    else:
+        candidate = build_candidates(replay, args.feed.resolve(), args.checksums.resolve(),
+                                     args.candidate_commit, stage / "build")
     replay.reset_evidence(stage)
     replay.assert_owner()
     before = replay.snapshot("before-candidate")
@@ -391,10 +396,29 @@ def upgrade(replay, args):
     replay.host_role(old, providers, actions=[("read", 0), ("read", 1)], old=True)
     reverted = replay.snapshot("after-rollback")
     require(same_state(reverted, after, (*stable, "business")), "旧版回切后业务、历史或结构不符")
-    write(stage / "result.json", {"runId": replay.run_id, "candidateCommit": args.candidate_commit,
+    write(stage / "result.json", {"runId": replay.run_id, "candidateCommit": FRAMEWORK if args.public else args.candidate_commit,
           "database": reverted["database"], "baseline": original["business"], "candidate": after["business"],
           "rollback": reverted["business"], "migrationCount": len(reverted["migrations"]), "structureUnchanged": True,
           "rollbackRestoredBackup": False})
+
+
+def install_public(replay):
+    from build import build_candidates
+
+    stage = replay.evidence
+    builds = build_candidates(replay, None, None, FRAMEWORK, stage / "build", public=True)
+    replay.reset_evidence(stage)
+    replay.build_observer()
+    replay.start_sql()
+    replay.create_database()
+    replay.migrate_role(*builds["Migrator"], old=False)
+    replay.host_role(*builds["Web.Host"], actions=[("create", 0), ("anonymous", 0), ("read", 0)], old=False)
+    installed = replay.snapshot("public-install")
+    require(len(installed["business"]) == 1 and installed["business"][0][2] == replay.keys[0],
+            "新装专属库未读回唯一业务记录")
+    write(stage / "result.json", {"runId": replay.run_id, "frameworkCommit": FRAMEWORK,
+          "database": installed["database"], "migrationCount": len(installed["migrations"]),
+          "business": installed["business"]})
 
 
 def release_resources(replay, evidence):
@@ -418,13 +442,20 @@ def main():
     old.add_argument("--old-index", type=Path, required=True)
     new = stage.add_parser("upgrade")
     new.add_argument("--run", type=Path, required=True)
-    new.add_argument("--feed", type=Path, required=True)
-    new.add_argument("--checksums", type=Path, required=True)
-    new.add_argument("--candidate-commit", required=True)
+    new.add_argument("--feed", type=Path)
+    new.add_argument("--checksums", type=Path)
+    new.add_argument("--candidate-commit")
+    new.add_argument("--public", action="store_true", help="仅使用匿名已核实的 nuget.org 签后包")
     new.add_argument("--attempt", type=int, default=1, choices=range(1, 20))
+    install = stage.add_parser("install-public")
+    install.add_argument("--run", type=Path, required=True)
     end = stage.add_parser("cleanup")
     end.add_argument("--run", type=Path, required=True)
     args = parser.parse_args()
+    if args.stage == "upgrade":
+        local = (args.feed, args.checksums, args.candidate_commit)
+        if (args.public and any(local)) or (not args.public and not all(local)):
+            parser.error("公开升级与三个本地候选取件参数只能择一使用")
     os.umask(0o077)
     name = f"upgrade-{args.attempt}" if args.stage == "upgrade" else args.stage
     replay = Upgrade(args.run.resolve(), name)
@@ -435,7 +466,9 @@ def main():
             baseline(replay, args.old_index.resolve())
         if args.stage == "upgrade":
             upgrade(replay, args)
-    except r5.REPLAY_ERRORS as error:
+        if args.stage == "install-public":
+            install_public(replay)
+    except (*r5.REPLAY_ERRORS, VerificationError) as error:
         print(str(error), file=sys.stderr)
         (evidence / "failure.txt").write_text(str(error) + "\n", encoding="utf-8")
         code = 1
@@ -445,7 +478,7 @@ def main():
     finally:
         # 冷还原准备或发布失败时保留原库，便于排障后用新的工作副本重试。
         candidate_started = (evidence / "Migrator/sql.jsonl").exists() or replay.migrator is not None
-        if (args.stage == "baseline" and code or args.stage == "cleanup"
+        if (args.stage == "baseline" and code or args.stage in ("cleanup", "install-public")
                 or args.stage == "upgrade" and (not code or candidate_started)):
             try:
                 release_resources(replay, evidence / "cleanup")

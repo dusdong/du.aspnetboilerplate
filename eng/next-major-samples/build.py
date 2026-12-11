@@ -10,6 +10,8 @@ from zipfile import ZipFile
 
 from replay import ENTRY_PATH, MAPPING_PATH, ROOT, VERSION, require, r5, read, sha, write
 from next_major_archive import MAPPING_SHA256, checked_archive_bytes
+from next_major_public_consumer import RESTORE_FLAGS, assert_public_config, restore_log, restore_origin, verify_set
+from r2_packages import NUGET_SOURCE
 
 
 def candidate_feed(source, checksum, work, mapping, candidate_commit):
@@ -47,13 +49,15 @@ def config_file(path, feed, packages):
     root = ET.Element("configuration")
     sources = ET.SubElement(root, "packageSources")
     ET.SubElement(sources, "clear")
-    ET.SubElement(sources, "add", key="next-major-local", value=str(feed))
-    ET.SubElement(sources, "add", key="nuget.org", value="https://api.nuget.org/v3/index.json")
+    if feed is not None:
+        ET.SubElement(sources, "add", key="next-major-local", value=str(feed))
+    ET.SubElement(sources, "add", key="nuget.org", value=NUGET_SOURCE)
     ET.SubElement(ET.SubElement(root, "fallbackPackageFolders"), "clear")
     mapping = ET.SubElement(root, "packageSourceMapping")
-    local = ET.SubElement(mapping, "packageSource", key="next-major-local")
-    for name in packages:
-        ET.SubElement(local, "package", pattern=name)
+    if feed is not None:
+        local = ET.SubElement(mapping, "packageSource", key="next-major-local")
+        for name in packages:
+            ET.SubElement(local, "package", pattern=name)
     ET.SubElement(ET.SubElement(mapping, "packageSource", key="nuget.org"), "package", pattern="*")
     ET.indent(root)
     ET.ElementTree(root).write(path, encoding="utf-8", xml_declaration=True)
@@ -106,7 +110,7 @@ def asset_evidence(role, publish, packages, assets_path, feed, hashes, mapping):
         entry_mapping = mapping["candidatePackages" if is_candidate else "independentReuse"][package_id]
         version = entry_mapping["version"]
         require(key == f"{package_id}/{version}", f"{role} {package_id} 解析版本不符")
-        expected_source = str(feed) if is_candidate else entry_mapping["source"]
+        expected_source = str(feed) if is_candidate and feed is not None else NUGET_SOURCE
         directory = packages / package_id.lower() / version
         archive = directory / f"{package_id.lower()}.{version}.nupkg"
         digest = hashes[archive.name] if is_candidate else entry_mapping["archiveSha256"]
@@ -134,7 +138,8 @@ def asset_evidence(role, publish, packages, assets_path, feed, hashes, mapping):
                 require(maintained == entry_mapping["dependencies"], f"{role} {package_id} 的 .nuspec 内部边不符")
         path = Path(member).name
         assembly = Path(member).stem
-        require(assembly not in loaded and sha(publish / path) == member_digest, f"{role} {package_id} 发布字节不符")
+        require(assembly not in loaded and sha(directory / member) == sha(publish / path) == member_digest,
+                f"{role} {package_id} 编译缓存或发布字节不符")
         for dependency, exact in entry_mapping["dependencies"].items():
             observed = graph[key]["dependencies"][dependency]
             require(observed == exact or observed == exact[1:-1],
@@ -166,7 +171,7 @@ def asset_evidence(role, publish, packages, assets_path, feed, hashes, mapping):
     return evidence, loaded
 
 
-def build_candidates(replay, source, checksum, candidate_commit, output):
+def build_candidates(replay, source, checksum, candidate_commit, output, *, public=False):
     require(re.fullmatch(r"[0-9a-f]{40}", candidate_commit), "候选框架提交应为完整 Git 对象名")
     mapping_bytes = checked_archive_bytes(MAPPING_PATH, MAPPING_SHA256)
     mapping = json.loads(mapping_bytes)
@@ -174,14 +179,23 @@ def build_candidates(replay, source, checksum, candidate_commit, output):
             "计划中的候选版本或 Samples 提交不符")
     candidate_work = replay.work / output.parent.name
     candidate_work.mkdir()
-    feed, packages = candidate_feed(source, checksum, candidate_work, mapping, candidate_commit)
-    hashes = {filename: row["sha256"] for filename, row in packages.items()}
     replay.reset_evidence(output)
+    if public:
+        require(source is None and checksum is None, "公开模式只从 nuget.org 取件")
+        names = sorted(set(mapping["candidatePackages"]) | set(mapping["independentReuse"]))
+        receipts = verify_set(output / "verified-public", names)
+        feed = None
+        hashes = {f"{name.lower()}.{VERSION}.nupkg": receipts[name]["main"]["downloadSha256"]
+                  for name in mapping["candidatePackages"]}
+    else:
+        feed, packages = candidate_feed(source, checksum, candidate_work, mapping, candidate_commit)
+        hashes = {filename: row["sha256"] for filename, row in packages.items()}
+        write(output / "candidate-nuspec.json", packages)
+        shutil.copyfile(checksum, output / "candidate-original.sha256")
     write(output / "candidate.json", {"frameworkCommit": candidate_commit, "samplesCommit": mapping["baseSamplesCommit"],
-          "version": VERSION, "source": str(source), "sourceChecksumsSha256": sha(checksum),
-          "snapshotSha256": hashes, "candidateMappingSha256": MAPPING_SHA256})
-    write(output / "candidate-nuspec.json", packages)
-    shutil.copyfile(checksum, output / "candidate-original.sha256")
+          "version": VERSION, "source": NUGET_SOURCE if public else str(source),
+          "sourceChecksumsSha256": None if public else sha(checksum),
+          ("signedDownloadSha256" if public else "snapshotSha256"): hashes, "candidateMappingSha256": MAPPING_SHA256})
     (output / "candidate-mapping.json").write_bytes(mapping_bytes)
     result = {}
     for role in ("Migrator", "Web.Host"):
@@ -191,6 +205,8 @@ def build_candidates(replay, source, checksum, candidate_commit, output):
         val.mkdir()
         config = folder / "NuGet.Config"
         config_file(config, feed, mapping["candidatePackages"])
+        if public:
+            assert_public_config(config)
         shutil.copyfile(config, val / config.name)
         source_tree, pins, source_sha = export_samples(replay, folder, mapping, role)
         write(source_tree / "global.json", {"sdk": {"version": r5.SDK, "rollForward": "disable"}})
@@ -200,24 +216,31 @@ def build_candidates(replay, source, checksum, candidate_commit, output):
         env = replay.env
         replay.env = env | {"NUGET_PACKAGES": str(packages), "NUGET_HTTP_CACHE_PATH": str(folder / "http"),
                 "NUGET_PLUGINS_CACHE_PATH": str(folder / "plugins"), "NUGET_SCRATCH": str(folder / "scratch"),
-                "DOTNET_CLI_HOME": str(folder / "cli")}
+                "DOTNET_CLI_HOME": str(folder / "cli"), "TMPDIR": str(folder / "tmp"),
+                "DOTNET_CLI_UI_LANGUAGE": "en-US"}
+        (folder / "tmp").mkdir()
         write(val / "restore-environment.json", {key: replay.env[key] for key in
               ("NUGET_PACKAGES", "NUGET_HTTP_CACHE_PATH", "NUGET_PLUGINS_CACHE_PATH", "NUGET_SCRATCH", "DOTNET_CLI_HOME")})
         entry = ENTRY_PATH + role
         project = "src/" + entry + "/" + entry + ".csproj"
         flags = ["-p:R5Sample=true", "-p:R5SampleNet9=false", "--disable-build-servers"]
         publish = folder / "publish"
+        assets = source_tree / "src" / entry / "obj/project.assets.json"
         try:
             require(replay.run(role + "-sdk", ["dotnet", "--version"], cwd=source_tree).stdout.strip() == r5.SDK, "SDK 不符")
             replay.run(role + "-restore", ["dotnet", "restore", project, *flags, "--no-http-cache",
                        "--packages", str(packages), "--configfile", str(config), "-p:Configuration=Release",
-                       "-p:RestoreFallbackFolders=", "-p:RestoreAdditionalProjectFallbackFolders=",
-                       "-p:DisableImplicitNuGetFallbackFolder=true", "-p:NuGetAudit=false"], cwd=source_tree)
+                       *([*RESTORE_FLAGS, "--verbosity", "normal"] if public else
+                         ["-p:RestoreFallbackFolders=", "-p:RestoreAdditionalProjectFallbackFolders=",
+                          "-p:DisableImplicitNuGetFallbackFolder=true", "-p:NuGetAudit=false"])], cwd=source_tree)
+            if public:
+                restore_log(replay.evidence / (role + "-restore.stdout"))
+                for project_assets in sorted((source_tree / "src").glob("*/obj/project.assets.json")):
+                    restore_origin(read(project_assets), packages, config, projects=True)
             replay.run(role + "-publish", ["dotnet", "publish", project, *flags, "-c", "Release", "-f", "net10.0",
                        "--no-restore", "--self-contained", "false", "-o", str(publish)], cwd=source_tree)
         finally:
             replay.env = env
-        assets = source_tree / "src" / entry / "obj/project.assets.json"
         packages_record, loaded = asset_evidence(role, publish, packages, assets, feed, hashes, mapping)
         shutil.copyfile(assets, val / "project.assets.json")
         for filename in (entry + ".deps.json", entry + ".runtimeconfig.json"):

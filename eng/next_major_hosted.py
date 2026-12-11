@@ -1,0 +1,456 @@
+#!/usr/bin/env python3
+"""下一主版本预发布的单件托管上传、记账和接续。"""
+
+import argparse
+import fcntl
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import time
+from uuid import uuid4
+
+import next_major_public as public
+import r5_oidc as oidc
+from r4_public_release import timestamp
+from r5_public_release import write_durable_json
+from verify import ROOT, VerificationError, read_json, require, sha256
+
+
+WORKFLOW = "publish-next-major-preview.yml"
+WORKFLOW_PATH = f".github/workflows/{WORKFLOW}"
+ENVIRONMENT = "nuget-r5"
+TAG = f"v{public.VERSION}"
+INVENTORY_SHA = "6bb5c9544c653d44349dd1a8ea619834ad4f69722f4b35b6c7f9824dce8f4dd8"
+WRITE_GATE = "登录后复核写入条件"
+MODE = "PREVIEW_MODE"
+DISPATCH_PATH = f"actions/workflows/{WORKFLOW}/dispatches"
+REJECTED_DISPATCH = (400, 401, 403, 422)
+INPUTS = {
+    "workflow_commit": "workflowCommit", "tag_commit": "tagCommit", "tag_object": "tagObject",
+    "draft_id": "draftId", "asset_id": "assetId", "login_run": "loginRun",
+    "archive": "fileName", "intent": "intent",
+}
+
+
+class Release:
+    def __init__(self):
+        inventory = public.pinned_json(public.INVENTORY, INVENTORY_SHA)
+        public.preview_inputs()
+        self.links = inventory["gitlinks"]
+        self.items = {row["fileName"]: row for row in inventory["items"]}
+        self.batch = oidc.Batch(WORKFLOW, "Next major preview NuGet", TAG,
+                                {name: row["sha256"] for name, row in self.items.items()})
+        self.lengths = {name: row["bytes"] for name, row in self.items.items()}
+        self.identity = {
+            "schemaVersion": 1, "repository": oidc.REPO, "publisher": oidc.OWNER,
+            "workflow": WORKFLOW_PATH, "environment": ENVIRONMENT, "tag": TAG,
+            "version": public.VERSION, "manifestSha256": public.MANIFEST_SHA256,
+            "inventorySha256": INVENTORY_SHA, "batchSha256": public.ZIP_SHA256, "gitlinks": self.links,
+        }
+
+    def item(self, name):
+        require(name in self.items, "只接受本批逐件清单所列的主包和符号包")
+        return self.items[name]
+
+    def check_file(self, path, item):
+        require(path.name == item["fileName"] and path.is_file() and
+                path.stat().st_size == item["bytes"] and sha256(path) == item["sha256"],
+                f"{item['fileName']} 长度或 SHA-256 与冻结归档不符")
+
+    def head(self, expected):
+        expected = oidc.commit_sha(expected)
+        ref = oidc.github("git/ref/heads/main")["object"]
+        require(ref["type"] == "commit" and ref["sha"] == expected, "远端 main 已离开获核准的工作流提交")
+        oidc.check_gitlinks(expected, expected=self.links)
+        return expected
+
+    def release_tag(self, binding):
+        head, target, expected = (oidc.commit_sha(binding[key])
+                                  for key in ("workflowCommit", "tagCommit", "tagObject"))
+        require(oidc.check_tag(self.batch, target) == expected, "附注 tag 对象已改变")
+        oidc.check_gitlinks(target, expected=self.links)
+        if head != target:
+            relation = oidc.github(f"compare/{target}...{head}?per_page=1")
+            require(relation["merge_base_commit"]["sha"] == target and relation["status"] == "ahead",
+                    "获核准工作流提交须接续原附注 tag 的提交")
+            original = oidc.github(f"contents/{WORKFLOW_PATH}?ref={target}")
+            current = oidc.github(f"contents/{WORKFLOW_PATH}?ref={head}")
+            require(original["type"] == current["type"] == "file" and
+                    oidc.commit_sha(original["sha"]) == oidc.commit_sha(current["sha"]),
+                    "接续提交须保留原 tag 的工作流文件")
+
+    def draft(self, binding):
+        assets = oidc.draft_assets(binding["draftId"], self.batch, lengths=self.lengths, prerelease=True)
+        require(oidc.github_id(assets[binding["fileName"]]["id"]) == binding["assetId"], "草稿本件的附件 ID 已改变")
+        return assets
+
+    def fixed_fields(self, item, selected):
+        for key in ("draftId", "assetId", "loginRun"):
+            oidc.github_id(selected[key])
+            require(isinstance(selected[key], str), "工作流输入的 GitHub ID 须为字符串")
+        for key in ("workflowCommit", "tagCommit", "tagObject"):
+            oidc.commit_sha(selected[key])
+        return self.identity | {
+            "fileName": item["fileName"], "packageId": item["packageId"], "kind": item["kind"],
+            "uploadSha256": item["sha256"], "bytes": item["bytes"],
+        } | selected
+
+    def readback(self, item, directory):
+        return verify_public(item["packageId"], directory, symbols=item["kind"] == "snupkg")
+
+    def target_absent(self, item, result):
+        role = "symbols" if item["kind"] == "snupkg" else "main"
+        requests = result.get(role, {}).get("observations", [])
+        return result["status"] == "pending" and bool(requests) and requests[-1]["httpStatus"] == 404
+
+    def require_absent(self, item, result):
+        require(self.target_absent(item, result),
+                f"{item['fileName']} 尚未证实目标目前不可见，见公开回执：{result['status']}")
+
+    def gate(self, item, evidence):
+        for dependency in item["prerequisites"]:
+            name = dependency["packageId"]
+            result = verify_public(name, evidence / name, reuse=dependency["source"] == "reuse")
+            require(result["status"] == "verified" and result["version"] == dependency["version"],
+                    f"前序 {name} {dependency['version']} 尚未通过公开验签：{result['status']}")
+        self.require_absent(item, self.readback(item, evidence / "target"))
+
+    def runner_head(self):
+        env = os.environ
+        head = oidc.commit_sha(env["PREVIEW_WORKFLOW_COMMIT"])
+        require(env["GITHUB_REPOSITORY"] == oidc.REPO and env["GITHUB_REF"] == "refs/heads/main"
+                and env["GITHUB_EVENT_NAME"] == "workflow_dispatch" and env["GITHUB_RUN_ATTEMPT"] == "1"
+                and env["GITHUB_WORKFLOW_REF"] == f"{oidc.REPO}/{WORKFLOW_PATH}@refs/heads/main"
+                and oidc.commit_sha(env["GITHUB_SHA"]) == oidc.commit_sha(env["GITHUB_WORKFLOW_SHA"]) == head
+                and subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip() == head,
+                "检出提交、工作流来源或首次手动运行身份不符")
+        return self.head(head)
+
+    def runner_binding(self):
+        head = self.runner_head()
+        require(os.environ[MODE] == "publish", "当前运行未请求单件上传")
+        selected = {key: os.environ[f"PREVIEW_{arg.upper()}"] for arg, key in INPUTS.items()}
+        require(selected["workflowCommit"] == head and valid_intent(selected["intent"]),
+                "工作流提交或意向身份不符")
+        return self.fixed_fields(self.item(selected["fileName"]), selected) | {
+            "runId": oidc.github_id(os.environ["GITHUB_RUN_ID"]), "runAttempt": 1,
+        }
+
+    def runner(self, action):
+        if action == "check-head":
+            print(json.dumps(self.identity | {"workflowCommit": self.runner_head(),
+                                             "runId": oidc.github_id(os.environ["GITHUB_RUN_ID"]),
+                                             "runAttempt": 1}, ensure_ascii=False))
+            return 0
+        binding = self.runner_binding()
+        directory = Path(os.environ["RUNNER_TEMP"]) / "next-major-preview"
+        item = self.item(binding["fileName"])
+        path = directory / item["fileName"]
+        self.release_tag(binding)
+        if action == "prepare":
+            oidc.require_login(binding["loginRun"], binding["workflowCommit"], self.batch, check_head=True)
+            oidc.run_attempt(binding["runId"], oidc.run_title("publish", binding["intent"], self.batch),
+                             binding["workflowCommit"], await_identity=True, batch=self.batch)
+            for attempt in range(16):
+                assets = self.draft(binding)
+                if assets[path.name].get("label") == permit_label(binding):
+                    break
+                if attempt < 15:
+                    time.sleep(3)
+            else:
+                raise VerificationError("草稿附件未获当前运行及意向的单次放行")
+            directory.mkdir()
+            oidc.download_asset(directory, path.name, assets[path.name], self.batch)
+            self.check_file(path, item)
+            self.gate(item, directory / "gate")
+            self.head(binding["workflowCommit"])
+            write_durable_json(directory / "permit.json", binding)
+            print(json.dumps(binding, ensure_ascii=False))
+            return 0
+        self.check_file(path, item)
+        require(read_json(directory / "permit.json") == binding and
+                self.draft(binding)[path.name].get("label") == permit_label(binding),
+                "运行、实物或当前草稿附件的单次放行不匹配")
+        # 登录期间或依赖核验后发布目标可能已出现。
+        if action == "check-write":
+            self.require_absent(item, self.readback(item, directory / "before-push"))
+            self.head(binding["workflowCommit"])
+            write_durable_json(directory / "write-cleared.json", binding)
+            return 0
+        require(os.getenv("NUGET_API_KEY") and os.getenv("NUGET_SYMBOL_API_KEY"), "缺少临时 NuGet 凭据")
+        require(read_json(directory / "write-cleared.json") == binding, "缺少本次运行的登录后写入复核")
+        self.head(binding["workflowCommit"])
+        return oidc.push_archive(path, item["sha256"], once=True)
+
+
+def verify_public(name, directory, *, reuse=False, symbols=False):
+    opts = argparse.Namespace(action="verify-reuse" if reuse else "verify", package=name, work=directory,
+                              timeout=20, symbols=symbols)
+    status = public.run(opts)
+    result = read_json(directory / "receipt.json")
+    require(status == {"verified": 0, "failed": 1, "pending": 2}[result["status"]], "公开回执状态不匹配")
+    return result
+
+
+def valid_intent(ticket):
+    return isinstance(ticket, str) and re.fullmatch(r"[a-f0-9]{32}", ticket)
+
+
+def permit_label(binding):
+    identity = json.dumps(binding, sort_keys=True, separators=(",", ":")).encode()
+    digest = hashlib.sha256(identity).hexdigest()
+    return f"preview:{binding['runId']}:{binding['intent']}:{digest}"
+
+
+def checked_json(path, digest):
+    require(public.HEX_SHA256.fullmatch(digest) and sha256(path) == digest, f"{path.name} 独立 SHA-256 不匹配")
+    return read_json(path)
+
+
+def event_inputs(binding):
+    return {arg: binding[key] for arg, key in INPUTS.items()} | {"mode": "publish"}
+
+
+class Ledger:
+    def __init__(self, release, work):
+        self.release = release
+        self.work = work
+        self.path = work / "ledger.json"
+        self.state = read_json(self.path) if self.path.exists() else release.identity | {"attempts": {}}
+        require(all(self.state.get(k) == v for k, v in release.identity.items()), "账目属于其他发行批次")
+
+    def save(self):
+        write_durable_json(self.path, self.state)
+
+    def approved(self, args):
+        approval = checked_json(args.approval, args.approval_sha256)
+        row = self.release.item(approval["fileName"])
+        selected = {key: approval[key] for key in INPUTS.values() if key not in ("fileName", "intent")}
+        binding = self.release.fixed_fields(row, selected)
+        require(approval == binding | {"retryOf": approval["retryOf"]}
+                and (approval["retryOf"] is None or valid_intent(approval["retryOf"])),
+                "授权与目标版本、归档、冻结输入、账号或托管身份不一致")
+        return row, binding, approval["retryOf"]
+
+    def record_run(self, entry):
+        binding = entry["binding"]
+        if "runId" not in binding:
+            binding["runId"] = oidc.find_run(None, binding["intent"], self.release.batch)
+            self.save()
+        print(f"https://github.com/{oidc.REPO}/actions/runs/{binding['runId']}", flush=True)
+        return binding["runId"]
+
+    def submit(self, args):
+        row, binding, retry_of = self.approved(args)
+        name = row["fileName"]
+        attempts = self.state["attempts"]
+        history = attempts.get(name, [])
+        same_approval = next((entry for entry in history if entry["approvalSha256"] == args.approval_sha256), None)
+        if same_approval is not None:
+            print(f"已登记意向 {same_approval['binding']['intent']}，请执行 reconcile")
+            if not same_approval.get("dispatchRejection"):
+                self.record_run(same_approval)
+            return 2
+        if history:
+            prior = history[-1]
+            require(retry_of == prior["binding"]["intent"] and prior.get("status") == "retryable",
+                    f"{name} 原意向 {prior['binding']['intent']} 尚须查证或已受理，请执行 reconcile")
+        else:
+            require(retry_of is None, "该件尚无可接续的历史意向")
+        require(all(not entry.get("permitAttempted") or entry.get("runCompleted")
+                    for records in attempts.values() for entry in records),
+                "另有已尝试附件放行的托管上传尚无终态，请先按原意向执行 reconcile")
+        path = args.bundle / row["path"]
+        self.release.check_file(path, row)
+        self.release.head(binding["workflowCommit"])
+        self.release.release_tag(binding)
+        oidc.require_login(binding["loginRun"], binding["workflowCommit"], self.release.batch, check_head=True)
+        assets = self.release.draft(binding)
+        draft = {key: binding[key] for key in ("tagCommit", "tagObject", "draftId")}
+        draft["assetIds"] = {key: oidc.github_id(value["id"]) for key, value in assets.items()}
+        require(self.state.get("draft", draft) == draft, "既有 tag、草稿或附件身份已改变")
+        ticket = uuid4().hex
+        self.release.gate(row, self.work / f"gate-{ticket}")
+        self.release.head(binding["workflowCommit"])
+        entry = {"binding": binding | {"intent": ticket, "runAttempt": 1}, "retryOf": retry_of,
+                 "approvalSha256": args.approval_sha256, "createdAt": timestamp(),
+                 "receipt": f"receipt-{ticket}.json"}
+        self.state["draft"] = draft
+        attempts.setdefault(name, []).append(entry)
+        self.save()
+        print(f"已持久化意向 {ticket}，收据 {entry['receipt']}", flush=True)
+        try:
+            result = oidc.github(DISPATCH_PATH, method="POST", include_status=True,
+                                 data={"ref": "main", "inputs": event_inputs(entry["binding"])})
+        except oidc.GitHubHTTPError as error:
+            if error.status in REJECTED_DISPATCH:
+                entry["dispatchRejection"] = {"method": "POST", "endpoint": DISPATCH_PATH,
+                                              "httpStatus": error.status, "at": timestamp()}
+                self.save()
+            raise
+        entry["binding"]["runId"] = oidc.github_id(result.get("workflow_run_id"))
+        self.save()
+        run_id = self.record_run(entry)
+        oidc.run_attempt(run_id, oidc.run_title("publish", ticket, self.release.batch), binding["workflowCommit"],
+                         await_identity=True, batch=self.release.batch)
+        self.release.release_tag(binding)
+        self.release.draft(binding)
+        self.release.head(binding["workflowCommit"])
+        label = permit_label(entry["binding"])
+        # PATCH 的响应也可能丢失，先持久化可能已授予的放行。
+        entry["permitAttempted"] = True
+        self.save()
+        remote = oidc.github(f"releases/assets/{binding['assetId']}", method="PATCH", data={"label": label})
+        require(remote.get("label") == label and oidc.github_id(remote["id"]) == binding["assetId"],
+                "GitHub 附件单次放行回读不符")
+        return 0
+
+    def run_facts(self, entry):
+        binding = entry["binding"]
+        rejection = entry.get("dispatchRejection")
+        if rejection:
+            require(rejection["method"] == "POST" and rejection["endpoint"] == DISPATCH_PATH and
+                    rejection["httpStatus"] in REJECTED_DISPATCH and
+                    "runId" not in binding and not entry.get("permitAttempted"), "派发拒绝证据与意向不符")
+            return {"phase": "dispatch-rejected", "dispatchRejection": rejection}
+        run_id = self.record_run(entry)
+        permit_attempted = entry.get("permitAttempted")
+        expected = binding["workflowCommit"] if permit_attempted else None
+        run = oidc.run_attempt(run_id, oidc.run_title("publish", binding["intent"], self.release.batch),
+                               expected, batch=self.release.batch)
+        require(run.get("status") == "completed", "原托管运行尚未结束，继续查证原运行")
+        job = oidc.workflow_job(run_id)
+        steps = {step["name"]: step for step in job["steps"]}
+        push = steps.get(oidc.PUSH_STEP, {})
+        facts = {"runHead": run["head_sha"], "runConclusion": run["conclusion"],
+                 "jobConclusion": job.get("conclusion"), "pushStep": push}
+        job_skipped = job.get("conclusion") == "skipped" and all(
+            step["conclusion"] == "skipped" for step in steps.values()
+        )
+        if run["head_sha"] != binding["workflowCommit"]:
+            require(not permit_attempted and job_skipped, "运行 SHA 已漂移，尚无作业全部跳过且未放行的证据")
+            asset = self.release.draft(binding)[binding["fileName"]]
+            require(asset.get("label") != permit_label(binding), "漂移运行的附件出现绑定放行，须继续调查")
+            return facts | {"phase": "drift-skipped"}
+        if push.get("conclusion") == "success":
+            require(permit_attempted and all(steps.get(step, {}).get("conclusion") == "success" for step in
+                    (oidc.HEAD_STEP, oidc.PREPARE_STEP, oidc.CHECK_STEP, WRITE_GATE)),
+                    "上传缺少身份、实物、登录或写入条件复核")
+            return facts | {"phase": "push-succeeded"}
+        push_skipped = job_skipped or push.get("conclusion") == "skipped"
+        return facts | {"phase": "push-skipped" if push_skipped else "uncertain"}
+
+    def reconcile(self, args):
+        records = self.state["attempts"].get(args.archive, [])
+        require(records, "该件尚无可查证的托管意向")
+        entry = records[-1]
+        binding = entry["binding"]
+        facts = self.run_facts(entry)
+        accepted = facts["phase"] == "push-succeeded"
+        skipped = facts["phase"] in ("push-skipped", "drift-skipped", "dispatch-rejected")
+        reference = None
+        if args.proof:
+            require(not accepted and not skipped, "原运行已直接记录受理或跳过")
+            proof = checked_json(args.proof, args.proof_sha256)
+            outcome = proof["outcome"]
+            require(proof["binding"] == binding and (
+                (outcome == "confirmed" and proof["source"] in ("nuget.org-publisher", "nuget.org-support")) or
+                (outcome == "not-accepted" and proof["source"] == "nuget.org-support")),
+                "外部凭证与原运行、实物或权威来源不匹配")
+            original = (args.proof.parent / proof["reference"]).resolve()
+            require(original != args.proof.resolve() and original.is_file() and
+                    original.read_bytes().strip() and sha256(original) == proof["referenceSha256"],
+                    "缺少独立的原始脱敏证据或摘要不符")
+            require(all(other is entry or other.get("proofReferenceSha256") != proof["referenceSha256"]
+                        for history in self.state["attempts"].values() for other in history),
+                    "原始证据已用于另一上传意向")
+            reference = proof["referenceSha256"]
+            accepted = outcome == "confirmed"
+            skipped = outcome == "not-accepted"
+            require(entry.get("proofReferenceSha256") in (None, reference), "原运行已有不同的外部凭证")
+        receipt = self.work / entry["receipt"]
+        previous = read_json(receipt) if receipt.is_file() else None
+        if previous:
+            require(previous["binding"] == binding and all(previous.get(key) == value for key, value in facts.items()),
+                    "原运行回读与既有收据冲突")
+            if previous.get("proofReferenceSha256"):
+                require(reference is None or reference == previous["proofReferenceSha256"], "已有外部凭证与现有证据不符")
+                accepted = previous["outcome"] == "accepted"
+                skipped = previous["outcome"] == "not-accepted"
+                reference = previous["proofReferenceSha256"]
+        outcome = "accepted" if accepted else ("not-accepted" if skipped else "uncertain")
+        evidence = self.work / f"public-{binding['intent']}-{uuid4().hex}"
+        write_durable_json(receipt, facts | {"binding": binding,
+                                     "outcome": outcome, "proofReferenceSha256": reference,
+                                     "recordedAt": timestamp(), "publicReceipt": str(evidence / "receipt.json")})
+        was_verified = entry.get("status") == "verified"
+        entry.update(runCompleted="runId" in binding, status="pending", proofReferenceSha256=reference)
+        self.save()
+        row = self.release.item(args.archive)
+        result = self.release.readback(row, evidence)
+        status = "verified" if accepted and result["status"] == "verified" else "pending"
+        if result["status"] == "failed" or (result["status"] == "verified" and not accepted):
+            status = "conflict"
+        if skipped and self.release.target_absent(row, result):
+            status = "retryable"
+        if status == "verified":
+            entry["verifiedPublicReceipt"] = str(evidence / "receipt.json")
+        elif status == "pending" and was_verified:
+            status = "verified"
+        entry["status"] = status
+        self.save()
+        print(f"{args.archive} 原意向 {binding['intent']}，{facts['phase']}，受理状态 {outcome}，"
+              f"本次核对 {status}，收据 {receipt}")
+        return {"verified": 0, "retryable": 0, "conflict": 1, "pending": 2}[status]
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest="command", required=True)
+    for action in ("check-head", "prepare", "check-write", "push"):
+        commands.add_parser(action)
+    plan = commands.add_parser("plan", help="根据固定发行输入输出供维护者核准的单件授权底稿")
+    for arg in INPUTS:
+        if arg != "intent":
+            plan.add_argument("--" + arg.replace("_", "-"), required=True)
+    plan.add_argument("--retry-of")
+    submit = commands.add_parser("submit")
+    submit.add_argument("--work", type=Path, required=True)
+    submit.add_argument("--bundle", type=Path, required=True)
+    submit.add_argument("--approval", type=Path, required=True)
+    submit.add_argument("--approval-sha256", required=True)
+    reconcile = commands.add_parser("reconcile")
+    reconcile.add_argument("--work", type=Path, required=True)
+    reconcile.add_argument("--archive", required=True)
+    reconcile.add_argument("--proof", type=Path)
+    reconcile.add_argument("--proof-sha256")
+    args = parser.parse_args()
+    try:
+        release = Release()
+        if args.command == "plan":
+            selected = {key: getattr(args, arg) for arg, key in INPUTS.items() if arg not in ("intent", "archive")}
+            require(args.retry_of is None or valid_intent(args.retry_of), "原意向 ID 不合法")
+            approval = release.fixed_fields(release.item(args.archive), selected) | {"retryOf": args.retry_of}
+            print(json.dumps(approval, ensure_ascii=False, indent=2))
+            return 0
+        if args.command in ("submit", "reconcile"):
+            require(bool(getattr(args, "proof", None)) == bool(getattr(args, "proof_sha256", None)),
+                    "外部凭证须同时提供独立 SHA-256")
+            work = args.work.resolve()
+            work.mkdir(parents=True, exist_ok=True, mode=0o700)
+            with (work / "ledger.lock").open("a", encoding="utf-8") as lock:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                ledger = Ledger(release, work)
+                return getattr(ledger, args.command)(args)
+        return release.runner(args.command)
+    except (VerificationError, KeyError, TypeError, ValueError, OSError, subprocess.SubprocessError) as error:
+        print(f"预发布托管发行：{error}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
