@@ -71,7 +71,7 @@ dotnet test Abp.sln -c Release --no-build --no-restore -p:GeneratePackageOnBuild
 
 本机证据根为主仓 `.git/next11-20261211/`。普通克隆可以读取本页相邻的四份候选清单。复算原始日志、包和数据库取证需另取以下本机材料。不同批次之间禁止仅按版本号取件。
 
-归档后，仓内消费输入使用本目录的 [API 基线](core-baseline.json)、五份 `api-net10/` 文件和 [Samples 包映射](candidate-mapping.json)。保管方可分别交付 C3 主包、符号包及独立摘要。按所选入口准备公开依赖源、Samples 源码或旧版发布及数据库演练材料。[归档接续复验](../../deliver-next-major-core-source/receipt.md)
+归档后，仓内消费输入使用本目录的 [API 基线](core-baseline.json)、五份 `api-net10/` 文件和 [Samples 包映射](candidate-mapping.json)。保管方可分别交付 C3 主包、符号包及独立摘要。按所选入口准备公开依赖源、Samples 源码或旧版发布及数据库演练材料。[归档接续复验](../2026-12-11-deliver-next-major-core-source/receipt.md)
 
 | 范围 | 证据根下的路径 |
 | --- | --- |

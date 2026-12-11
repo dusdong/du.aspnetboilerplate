@@ -7,7 +7,7 @@
 > 证据范围：前两次对话中对固定源码、文档、OpenSpec、基线工具和工作流定义的只读审查。测试数字引用仓库已提交记录，本次文档整理未重新执行构建、测试、发包或修改远程仓库。\
 > 配套文档：[Du ASP.NET Boilerplate 文档组织与治理规范](du-abp-documentation-governance.md)。
 
-截至 **2026-12-11**，R0–R4 已完成，项目处于 R5 持续维护。完整框架公开基线为 `v10.5.4`，`v10.5.5` 单独发行映射引擎 `Du.AutoMapper 14.0.2`。新生产部署和常规维护以 .NET 10 LTS 为最低运行时。Samples 两代数据库连接和认证复验已归档。下一框架主版本 `11.0.0-preview.1` 本地候选已验收 **9/9**。框架 `dev` 已合入单目标源码，预发布批次按合入提交重制，公开发行另行决定。[本轮验收回执](../../openspec/changes/archive/2026-12-11-target-next-major-core-net10-only/receipt.md) · [批量派发](#下一主版本的批量派发) · [下一轮 R5 工作计划](#下一轮-r5-工作计划) · [归档任务](../../openspec/changes/archive/2026-12-08-verify-r5-samples-sqlclient-jwtbearer/tasks.md) · [运行时支持政策](r5-runtime-support-policy.md) · [阶段回顾](r0-r5-retrospective-2026-12-07.md) · [12 月 7 日交付与复审记录](r5-maintenance-review-2026-12-07.md)
+截至 **2026-12-11**，R0–R4 已完成，项目处于 R5 持续维护。完整框架公开基线为 `v10.5.4`，`v10.5.5` 单独发行映射引擎 `Du.AutoMapper 14.0.2`。新生产部署和常规维护以 .NET 10 LTS 为最低运行时。Samples 两代数据库连接和认证复验已归档。下一框架主版本 `11.0.0-preview.1` 本地候选已验收 **9/9**。框架源码已交付 **7/7**，预发布包重制和本地冻结已完成 **9/9**，公开发行另行决定。[本轮验收回执](../../openspec/changes/archive/2026-12-11-target-next-major-core-net10-only/receipt.md) · [批量派发](#下一主版本的批量派发) · [下一轮 R5 工作计划](#下一轮-r5-工作计划) · [归档任务](../../openspec/changes/archive/2026-12-08-verify-r5-samples-sqlclient-jwtbearer/tasks.md) · [运行时支持政策](r5-runtime-support-policy.md) · [阶段回顾](r0-r5-retrospective-2026-12-07.md) · [12 月 7 日交付与复审记录](r5-maintenance-review-2026-12-07.md)
 
 ## 1. 建议结论
 
@@ -342,18 +342,14 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 
 ##### 下一主版本的批量派发
 
-**原候选已归档，框架源码接入后按生产提交验收新批次。** 框架 `5bdb4228` 的 `11.0.0-preview.1`（C3）通过五核心、56 个调用方、最小后端和 Samples 同库升级及回切验收。历史主仓 `1b470dd8` 的框架指针为 `4ee958b9`，接入后为 [`377d7acc`](../../openspec/changes/deliver-next-major-core-source/receipt.md#生产提交)。原批次按[验收回执](../../openspec/changes/archive/2026-12-11-target-next-major-core-net10-only/receipt.md)、[逐件摘要](../../openspec/changes/archive/2026-12-11-target-next-major-core-net10-only/candidate-packages.json)和[回切指南](next-major-samples.md)复核。
+**2026-12-11 完成源码交付和本地待发冻结。** [原候选 C3](../../openspec/changes/archive/2026-12-11-target-next-major-core-net10-only/receipt.md) 保留为历史验收。正式重制批次使用框架 `377d7acc`，版本同为 `11.0.0-preview.1`，按生产提交和逐件摘要区分。
 
-| 工作 | 现在可以开始 | 交付前需取得的结果 |
-| --- | --- | --- |
-| [A · 归档与源码交付](../../openspec/changes/deliver-next-major-core-source/tasks.md) | 固定旧版和候选输入，修复活动目录迁走后的两条取件路径，准备框架 PR | 普通克隆可复跑，Windows x64 对应实际候选，框架远端可取，主仓仅推进框架 gitlink 并回读 CI |
-| [B · 预发布包准备](../../openspec/changes/prepare-next-major-preview-packages/tasks.md) | 用 C3 复现 DLL 与 PDB 中的本机路径，修正制包及逐文档取件验证 | 从最终生产提交制备十一对新归档，独立核对 Source Link，用同批实物复验消费和回切，交付清单及待发决定 |
+| 已完成范围 | 结果与复跑入口 |
+| --- | --- |
+| [源码交付 7/7](../../openspec/changes/archive/2026-12-11-deliver-next-major-core-source/receipt.md) | [PR #2](https://github.com/dusdong/aspnetboilerplate/pull/2) 合入维护仓 `dev`。Windows x64 和已有两个 ARM64 环境各 1,736 通过、7 跳过。协调仓 `e927ee95` 只推进框架指针，六个子模块实际回读和 R0 复验通过。历史主仓 `1b470dd8` 保留旧框架 `4ee958b9`。 |
+| [本地待发冻结 9/9](../../openspec/changes/archive/2026-12-11-prepare-next-major-preview-packages/receipt.md) | 11 对归档及 871 项 Source Link 实际取件均通过。[最小后端](../../validation/minimal-backend/README.md#下一主版本候选)、映射及 [Samples 升级与回切](next-major-samples.md) 均使用本批实物。原库回切保留 K1 和 K2。按[独立清单](../../openspec/changes/archive/2026-12-11-prepare-next-major-preview-packages/manifest.json)核对领取的材料。 |
 
-单目标核心的本地验收已经归档，普通克隆可用已核验的 C3 批次复跑最小后端与 Samples 两入口构建。[归档接续回执](../../openspec/changes/deliver-next-major-core-source/receipt.md#a1--归档与消费复验)
-
-**接续顺序。** A 的归档修复、框架源码准备和 B 的制包修正可同时进行。框架改动在同一候选树汇合后送 Windows x64 验证。框架接入提交确认可取后，主仓接入与新批次制包可并行。五核心实包通过后先跑最小后端，十一包齐备后并行验证映射、远端源码和 Samples。冻结前核对生产 SHA 与实际主仓 gitlink。
-
-**交付边界。** Windows ARM64 与 [GitHub Windows x64](../../openspec/changes/deliver-next-major-core-source/receipt.md#windows-x64) 已分别核实。新旧包即使同版本也按摘要分批。保留 C3 和旧线的实际取件入口，待有具体补丁需求时再决定维护分支。归档、远端写入和合并按下达范围执行。公开版本、tag、NuGet 上传、公开符号及签后安装另行安排。[源码接入设计](../../openspec/changes/deliver-next-major-core-source/design.md) · [预发布包验收](../../openspec/changes/prepare-next-major-preview-packages/design.md) · [公开发行规范](../../openspec/specs/public-package-release/spec.md)
+**后续决定。** 当前可进入公开预发布的决策和准备。公开版本、tag、发布流程、NuGet 上传、公开符号及签后消费仍需单独授权和验收。若版本或生产输入变化，须按新批次重制并复验受影响路径。现行公开安装仍按 `v10.5.4` 完整框架基线及后续单包记录执行。[公开发行规范](../../openspec/specs/public-package-release/spec.md)
 
 **R5 单独接续。** 整窗到期或收到整窗指令时，按[来源检查点](#r5-维护窗口与来源接续)并行核查三组。外部采用方可先交单入口材料。Angular、macOS 适配器、跨实例恢复和 R6 按[各自的证据或需求](#按证据或需求接续的事项)启动。本次排期沿用原回执和检查点。
 

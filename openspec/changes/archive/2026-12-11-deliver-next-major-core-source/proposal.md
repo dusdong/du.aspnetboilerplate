@@ -20,6 +20,6 @@
 
 ## Impact
 
-涉及协调仓 `eng/`、说明与规范，框架仓 `dusdong/aspnetboilerplate` 及其工作流。起点为主仓 `1b470dd8`、旧框架 `4ee958b9`、候选 `5bdb4228`、Samples `19de4d9f`。保留原有 .NET 10 最小后端与 Samples 两入口，旧目标仅复验既有兼容边界。实际远端分支、PR 检出树及接入 SHA 在执行时确认。[候选验收](../archive/2026-12-11-target-next-major-core-net10-only/receipt.md) · [维护来源](../../specs/maintenance-baseline/spec.md#requirement-维护来源可追溯)
+涉及协调仓 `eng/`、说明与规范，框架仓 `dusdong/aspnetboilerplate` 及其工作流。起点为主仓 `1b470dd8`、旧框架 `4ee958b9`、候选 `5bdb4228`、Samples `19de4d9f`。保留原有 .NET 10 最小后端与 Samples 两入口，旧目标仅复验既有兼容边界。实际远端分支、PR 检出树及接入 SHA 在执行时确认。[候选验收](../2026-12-11-target-next-major-core-net10-only/receipt.md) · [维护来源](../../../specs/maintenance-baseline/spec.md#requirement-维护来源可追溯)
 
-本变更不发行包。新符号和候选冻结可按[预发布包准备](../prepare-next-major-preview-packages/proposal.md)并行推进。
+本变更不发行包。新符号和候选冻结可按[预发布包准备](../2026-12-11-prepare-next-major-preview-packages/proposal.md)并行推进。

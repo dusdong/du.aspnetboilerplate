@@ -38,3 +38,30 @@ macOS ARM64 使用 SDK `10.0.404`，运行正例还需 .NET 与 ASP.NET Core 共
 同一项目从单一 nuget.org 源冷还原 `net9.0`，精确请求 `Du.Abp.AspNetCore [10.5.4]` 和 `Du.Abp.EntityFrameworkCore [10.5.1]`，逐件核对实际选出的五份签后旧包。再从独立缓存以 `net9.0` 精确引用同批候选，要求两个直接包均报 `NU1202`。另在隔离副本移除 `Du.Abp.AspNetCore → Du.Abp`，验证仍可还原到五个包，但包图检查退出 1 并定位缺边。整轮验收仅在上述检查均符合预期时退出 0。 [公开旧线包证据](../../docs/maintenance/r5-webhook-public-evidence/package-evidence.json)
 
 使用 `--old-only --evidence-root "$NEXT_MAJOR_EVIDENCE"` 可独立复核旧线还原。完整报告在各次新建的 `next-major-*/report.json`，其中保留阶段、实际命令和退出码。还原原图、程序集、产物、HTTP 及反例原件位于同一轮目录。
+
+### 2026-12-11 正式候选复验
+
+从主仓 `e927ee9511411fc95e780aef9c7958cba392aef2` 验收。该提交记录的框架候选为 `377d7accb604d5b740a4bd9389e438a7d3a207dd`，源码树为 `10d7ade134382e12d07187c7901708cacdebca46`。沿用版本 `11.0.0-preview.1`。从保管方取得本轮五个主包及 `core-nupkg.sha256`。将 `NEXT_MAJOR_FEED` 指向五包目录，`NEXT_MAJOR_SHA256` 设为独立清单的绝对路径，`NEXT_MAJOR_EVIDENCE` 设为新的证据根目录。清单本身的 SHA-256 为 `5df412d2716035243443e8b0e385467d91a5dbcd1236a7c71f73e581528588f8`。
+
+```sh
+shasum -a 256 "$NEXT_MAJOR_SHA256"
+(cd "$NEXT_MAJOR_FEED" && shasum -a 256 -c "$NEXT_MAJOR_SHA256")
+NEXT_MAJOR_COMMIT=377d7accb604d5b740a4bd9389e438a7d3a207dd
+python3 -B eng/verify_next_major_consumer.py \
+  --candidate-feed "$NEXT_MAJOR_FEED" \
+  --candidate-sha256 "$NEXT_MAJOR_SHA256" \
+  --candidate-commit "$NEXT_MAJOR_COMMIT" \
+  --evidence-root "$NEXT_MAJOR_EVIDENCE"
+```
+
+| 主包 ID | `11.0.0-preview.1` 主包 SHA-256 |
+| --- | --- |
+| `Du.Abp` | `489d23267703a4ada112333ced5be4fb1e31e6caf0f3e229ef98175e93b620c4` |
+| `Du.Abp.Web.Common` | `427001233b7d7423d8b2f30fef974b6d84da010889a55d20c450baaa1a0dc914` |
+| `Du.Abp.AspNetCore` | `1ea06787bd019fae6161d15785b333cc042dedd32567254dd53e79a7ba0bdf1a` |
+| `Du.Abp.EntityFramework.Common` | `c30747705de4b00ff5e320d3b844f6d74fca04a37ada3054fb2d60a3c2b24a69` |
+| `Du.Abp.EntityFrameworkCore` | `da3ad94bfa8c74739fdb6a475b546f6fb73b347cd4e1eb8952e24ef94922f83b` |
+
+macOS 27.2.1 ARM64 上，SDK `10.0.404` 与 .NET、ASP.NET Core `10.0.15` 完成全部 14 个阶段，退出 0。`net10.0` 从空缓存解析 48 包，实载五份框架 DLL，与制包清单、归档成员、还原缓存及构建输出逐件一致。HTTP 写入返回 201，活动 SQLite 事务与提交事件对应。另一请求使用新的 DI 作用域、工作单元和 DbContext，返回 200，独立只读 SQLite 查询核对到同一条记录。旧目标从公开源解析 66 包并通过签后对照，从候选源还原时两个直接包均报 `NU1202`。删去 ASP.NET Core 到核心的直连后五包仍可还原，包图校验退出 1 并定位缺边。
+
+交接包含 `independent.json`、同轮 `net10.0-http.json` 及 `next-major-*/report.json` 指向的原始证据。独立回执登记生产提交、源码树、五包及实载摘要和 SQLite 查询结果。本节结论对应本地最小后端验收。整套预发布候选的其他验证见 [预发布包准备任务](../../openspec/changes/archive/2026-12-11-prepare-next-major-preview-packages/tasks.md)。

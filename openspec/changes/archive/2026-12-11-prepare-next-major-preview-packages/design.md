@@ -2,7 +2,7 @@
 
 ## Context
 
-[本地候选](../archive/2026-12-11-target-next-major-core-net10-only/receipt.md)固定框架 `5bdb422883a63aed919891085c4962d29868be1c` 和 Samples `19de4d9f`。框架的 `nupkg/next-major-candidate.targets` 已设置 `ContinuousIntegrationBuild=true`。现有 `inspect-next-major.cs` 核对 CodeView 标识，但未检查记录中的 PDB 路径。`pack-next-major.py` 的 `verify_sources` 只核对匹配到本地 `src/` 的部分文档，未命中映射或嵌入的记录会跳过。原始 11 份 DLL 和 11 份 PDB 都能检出本机目录。
+[本地候选](../2026-12-11-target-next-major-core-net10-only/receipt.md)固定框架 `5bdb422883a63aed919891085c4962d29868be1c` 和 Samples `19de4d9f`。框架的 `nupkg/next-major-candidate.targets` 已设置 `ContinuousIntegrationBuild=true`。现有 `inspect-next-major.cs` 核对 CodeView 标识，但未检查记录中的 PDB 路径。`pack-next-major.py` 的 `verify_sources` 只核对匹配到本地 `src/` 的部分文档，未命中映射或嵌入的记录会跳过。原始 11 份 DLL 和 11 份 PDB 都能检出本机目录。
 
 ## Goals / Non-Goals
 
@@ -13,8 +13,8 @@
 1. **先修制包，再固定生产提交。** 仅在显式制包入口排查源根、编译器路径映射及调试路径实际求值。用不同绝对根目录试制，分别解析 PE CodeView、Portable PDB 文档和 Source Link 键。允许逻辑源根及相对文件名，拒绝 Windows 盘符、UNC、本机用户或构建目录等泄露。直接替换已生成二进制会破坏调试配对和摘要，采用重新编译制包。
 2. **完整对账源码记录。** 按每个 PDB 的文档表枚举，列出仓内来源、嵌入和生成记录。按文档声明的散列算法核实实际字节。嵌入的记录从 PDB 提取，非嵌入的生成文件需可由接收者核实来源和内容，否则补齐嵌入或映射。外部源码从包内 Source Link 解析到 `dusdong/aspnetboilerplate` 的固定 SHA，按实际 URL 独立下载并比较，拒绝分支漂移和错配。允许按地址和摘要去重，保留逐包对应关系。C3 的 871 项仅供比较。
 3. **版本与实物分开登记。** 框架和两个消费工具目前固定 `11.0.0-preview.1`。本轮沿用该本地预发布号，按独立目录、生产 SHA、树、映射及清单摘要区分新旧批次。禁止覆盖 C3 或复用旧缓存。若需更换公开版本，先统一变更制包入口、引用范围、说明及工具，再重新生产验收。
-4. **源码交付与制包并行准备。** 工作流和路径修正可在[源码交付](../deliver-next-major-core-source/design.md)的框架 PR 一起验。正式批次从主仓拟接入且远端可取的生产提交干净检出，核实 `origin`、分支及完整 SHA。若合入导致生产 SHA 改变，即使源码树相同也重制，最终以主仓 gitlink 对账。预演与本地诊断无需等待远端。
-5. **按同批实物核验消费者。** 五核心和六个配套模块沿用[精确映射](../archive/2026-12-11-target-next-major-core-net10-only/candidate-mapping.json)。两独立包 `Du.AutoMapper 14.0.1`、`Du.AutoMapper.Collection 11.0.1` 沿用签后件。五核心齐备可先跑最小后端。十一包齐备后，映射业务、Samples 和远端源码核对可并行。比对包内、发布及实载 DLL，按实际状态单列仅发布的成员。沿用旧线原件及同输入的历史对照，重制后必须重新取得新实物的消费证据。
+4. **源码交付与制包并行准备。** 工作流和路径修正可在[源码交付](../2026-12-11-deliver-next-major-core-source/design.md)的框架 PR 一起验。正式批次从主仓拟接入且远端可取的生产提交干净检出，核实 `origin`、分支及完整 SHA。若合入导致生产 SHA 改变，即使源码树相同也重制，最终以主仓 gitlink 对账。预演与本地诊断无需等待远端。
+5. **按同批实物核验消费者。** 五核心和六个配套模块沿用[精确映射](../2026-12-11-target-next-major-core-net10-only/candidate-mapping.json)。两独立包 `Du.AutoMapper 14.0.1`、`Du.AutoMapper.Collection 11.0.1` 沿用签后件。五核心齐备可先跑最小后端。十一包齐备后，映射业务、Samples 和远端源码核对可并行。比对包内、发布及实载 DLL，按实际状态单列仅发布的成员。沿用旧线原件及同输入的历史对照，重制后必须重新取得新实物的消费证据。
 
 ## Risks / Trade-offs
 
@@ -24,4 +24,4 @@
 
 ## Migration Plan
 
-先封存旧应用并实测恢复点，按[迁移指南](../../../docs/maintenance/next-major-samples.md)在隔离库完成 K1、K2 和旧版回切。若原库不兼容，则在另一隔离库实际恢复并交代 K2 去向，原库保留到对账完成。新批次未通过时保留 C3 的本地结论和现行公开安装入口，禁止把 C3 直接当作待发件。交接包含新旧摘要对照、取件位置、实测限制及未执行项，不把原始包或私密日志加入主仓。
+先封存旧应用并实测恢复点，按[迁移指南](../../../../docs/maintenance/next-major-samples.md)在隔离库完成 K1、K2 和旧版回切。若原库不兼容，则在另一隔离库实际恢复并交代 K2 去向，原库保留到对账完成。新批次未通过时保留 C3 的本地结论和现行公开安装入口，禁止把 C3 直接当作待发件。交接包含新旧摘要对照、取件位置、实测限制及未执行项，不把原始包或私密日志加入主仓。

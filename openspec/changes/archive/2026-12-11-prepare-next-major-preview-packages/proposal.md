@@ -20,6 +20,6 @@
 
 ## Impact
 
-涉及框架 `nupkg/`、主仓消费工具及指南。沿用五核心与六个配套模块范围、Samples `19de4d9f`、`Du.AutoMapper 14.0.1` 和 `Du.AutoMapper.Collection 11.0.1`。候选以实际测试的 .NET 10 组合为限。最终生产 SHA、树、批次摘要和远端可取性待实测。[本地候选](../archive/2026-12-11-target-next-major-core-net10-only/receipt.md) · [源码交付](../deliver-next-major-core-source/proposal.md)
+涉及框架 `nupkg/`、主仓消费工具及指南。沿用五核心与六个配套模块范围、Samples `19de4d9f`、`Du.AutoMapper 14.0.1` 和 `Du.AutoMapper.Collection 11.0.1`。候选以实际测试的 .NET 10 组合为限。最终生产 SHA、树、批次摘要和远端可取性待实测。[本地候选](../2026-12-11-target-next-major-core-net10-only/receipt.md) · [源码交付](../2026-12-11-deliver-next-major-core-source/proposal.md)
 
 本变更止于本地待发交接。公开版本、tag、上传、签后消费、公开符号服务和生产部署另行决定。

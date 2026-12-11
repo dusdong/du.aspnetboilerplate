@@ -2,7 +2,7 @@
 
 ## 当前支持路线
 
-R5 从 2026-12-08 起以 .NET 10 LTS 为新生产部署和常规维护的最低运行时。.NET 9 按历史迁移和恢复需要取证。`10.5.x` 履行既有 TFM 和源码兼容承诺。下一框架主版本的五个核心已完成 `net10.0` 单目标本地候选验收。框架 `dev` 已合入 `377d7acc`，预发布包按该生产提交独立核验。旧线保留可复现的补丁起点，长期并行维护按实际需求决定。[候选回执](../../openspec/changes/archive/2026-12-11-target-next-major-core-net10-only/receipt.md) · [批量安排](du-abp-maintenance-plan.md#下一主版本的批量派发) · [运行时支持政策](r5-runtime-support-policy.md) · [下一轮 R5 工作计划](du-abp-maintenance-plan.md#下一轮-r5-工作计划)
+R5 从 2026-12-08 起以 .NET 10 LTS 为新生产部署和常规维护的最低运行时。.NET 9 按历史迁移和恢复需要取证。`10.5.x` 履行既有 TFM 和源码兼容承诺。下一框架主版本的五个核心已完成 `net10.0` 单目标本地候选验收。框架 `dev` 已合入 `377d7acc`，预发布包按该生产提交独立核验并[本地冻结](../../openspec/changes/archive/2026-12-11-prepare-next-major-preview-packages/receipt.md)。公开发行另行决定。旧线保留可复现的补丁起点，长期并行维护按实际需求决定。[候选回执](../../openspec/changes/archive/2026-12-11-target-next-major-core-net10-only/receipt.md) · [批量安排](du-abp-maintenance-plan.md#下一主版本的批量派发) · [运行时支持政策](r5-runtime-support-policy.md) · [下一轮 R5 工作计划](du-abp-maintenance-plan.md#下一轮-r5-工作计划)
 
 ## R5 历史回顾（含 2026-12-05 维护窗口）
 

@@ -1,0 +1,391 @@
+{
+  "previous": "5bdb422883a63aed919891085c4962d29868be1c",
+  "production": "377d7accb604d5b740a4bd9389e438a7d3a207dd",
+  "packages": {
+    "Du.Abp": {
+      "documents": 519,
+      "sourceLink": 519,
+      "embedded": 0,
+      "generated": 0,
+      "sameDocumentPathAfterNormalizationAndDigest": true,
+      "sameIdentity": true,
+      "sameResources": true,
+      "sameDependencies": true,
+      "sameTargetFramework": true,
+      "nupkg": {
+        "before": {
+          "length": 408662,
+          "sha256": "e80608d3da4c43074b32fd7c78cc1fb0ed1b0430a9f5bd147e233af6fecb77fc"
+        },
+        "after": {
+          "length": 408564,
+          "sha256": "489d23267703a4ada112333ced5be4fb1e31e6caf0f3e229ef98175e93b620c4"
+        },
+        "beforeMemberSha256": "c793f97593168fbf5d5d70f1763ae13543359def448d5d3aa339a2e460e7ba8f",
+        "afterMemberSha256": "98a705f8a2d511c770a8166a274555e112a7fa4d2089d55946caf8d769f6d1e5"
+      },
+      "snupkg": {
+        "before": {
+          "length": 140233,
+          "sha256": "814dde20c7dc5ba1b2da92de43e97ec2ebaef685278cbc9ea143f7db9d54205c"
+        },
+        "after": {
+          "length": 140429,
+          "sha256": "049e9f0b50e1495301ecc82aa9908c4be2321c6707c8a674825470438406a488"
+        },
+        "beforeMemberSha256": "2cd64a4e285b3d43e45e5ef967ae6c8da4946051770eb0943b2d6f6c7df1b61b",
+        "afterMemberSha256": "4b73d1d347ff4ff998fb349f9ffdab487a2821a56e24a7ffdfc2f6b14ce5d0f1"
+      }
+    },
+    "Du.Abp.Web.Common": {
+      "documents": 69,
+      "sourceLink": 69,
+      "embedded": 0,
+      "generated": 0,
+      "sameDocumentPathAfterNormalizationAndDigest": true,
+      "sameIdentity": true,
+      "sameResources": true,
+      "sameDependencies": true,
+      "sameTargetFramework": true,
+      "nupkg": {
+        "before": {
+          "length": 54846,
+          "sha256": "0cfb11793e3d09ad98adb7abff6de54cfe7b788054c3d6e1b1d7af1e8e7f3302"
+        },
+        "after": {
+          "length": 54745,
+          "sha256": "427001233b7d7423d8b2f30fef974b6d84da010889a55d20c450baaa1a0dc914"
+        },
+        "beforeMemberSha256": "cb1a2579385a214f8f54cd9cc054736dfbb350ebdb466c9822e46d7141348233",
+        "afterMemberSha256": "5ec550c3ae412183b281097bf6d0f96ce995ebd8923f89bff4cc60ae9d538693"
+      },
+      "snupkg": {
+        "before": {
+          "length": 24214,
+          "sha256": "d8bab02a6290b78ab69d616191597164b85494e5cc6f75776e2f76b7992c1d07"
+        },
+        "after": {
+          "length": 24092,
+          "sha256": "9b155a2a6d2bc46f1705138dd894d31f3c52fddf1461dd6c00c64d547e80fb53"
+        },
+        "beforeMemberSha256": "f53f87f0e81a929d74f79a2847a87dd82c62e1117e6345c102fe4a7cc7f26ed7",
+        "afterMemberSha256": "4eda2adbdc47e34e31f4891f11cc173574093bd4a2d0308fb20c55633bcda89f"
+      }
+    },
+    "Du.Abp.AspNetCore": {
+      "documents": 98,
+      "sourceLink": 98,
+      "embedded": 0,
+      "generated": 0,
+      "sameDocumentPathAfterNormalizationAndDigest": true,
+      "sameIdentity": true,
+      "sameResources": true,
+      "sameDependencies": true,
+      "sameTargetFramework": true,
+      "nupkg": {
+        "before": {
+          "length": 68642,
+          "sha256": "f541d62ff75523b1894a13865430698aaae6320063c577ff3ecd07c027864c10"
+        },
+        "after": {
+          "length": 68542,
+          "sha256": "1ea06787bd019fae6161d15785b333cc042dedd32567254dd53e79a7ba0bdf1a"
+        },
+        "beforeMemberSha256": "585e7a2330542129d5506eefff9e7406904136478f48de6309de6aec520c2160",
+        "afterMemberSha256": "e8dec6ae8ef254dbc6d262b2c26f3ad9e663e73cdd2aecf33dcf03a8ad6e2337"
+      },
+      "snupkg": {
+        "before": {
+          "length": 37099,
+          "sha256": "86065de9aed211d23ff2b16a2ba999e38d7410560749d47dc20de85bbecb2d2c"
+        },
+        "after": {
+          "length": 36904,
+          "sha256": "3d7ae400b0116cca65b910c4e0be2b93dda6f9bcf85185a668631d1514f0c02a"
+        },
+        "beforeMemberSha256": "f51d0f2d5e7ef3a1c36b9794dfbb4cbd26ef4310b3da6b2d67445cff66f36e0e",
+        "afterMemberSha256": "75effbcc70adb1ea2e50198ee629887b128fbea6b7ca77cb5501715327dfe24a"
+      }
+    },
+    "Du.Abp.EntityFramework.Common": {
+      "documents": 5,
+      "sourceLink": 5,
+      "embedded": 0,
+      "generated": 0,
+      "sameDocumentPathAfterNormalizationAndDigest": true,
+      "sameIdentity": true,
+      "sameResources": true,
+      "sameDependencies": true,
+      "sameTargetFramework": true,
+      "nupkg": {
+        "before": {
+          "length": 14642,
+          "sha256": "c5d731232f22b2f8df4c9af71d168aa143304cbf728ea9fa1f706a2d319f0932"
+        },
+        "after": {
+          "length": 14545,
+          "sha256": "c30747705de4b00ff5e320d3b844f6d74fca04a37ada3054fb2d60a3c2b24a69"
+        },
+        "beforeMemberSha256": "afb02a8ebe112a33c2b731f2226f3d3e1d4e47236258658497d433172c457282",
+        "afterMemberSha256": "21d5a1ad1c84f7276589920c31265e7bac0408149f6c489790ec9072944065bb"
+      },
+      "snupkg": {
+        "before": {
+          "length": 11034,
+          "sha256": "502b153015f4a02465fe5a9330641f1cb6a9cd6d4c16a03ed5ff455fb2256586"
+        },
+        "after": {
+          "length": 10917,
+          "sha256": "df3f4b61ef79d4c6118d4e4e51940b263167f57209257b6fc40ab5858d6d981b"
+        },
+        "beforeMemberSha256": "8c60cae1350536bce97a4d84a13c9e31f42afafb4423280323689d02b1cc544f",
+        "afterMemberSha256": "1a601a8760a2077c2fd2fd8cb5b0462cb538c1c8cc58647461c9ca0b840a05bd"
+      }
+    },
+    "Du.Abp.EntityFrameworkCore": {
+      "documents": 39,
+      "sourceLink": 39,
+      "embedded": 0,
+      "generated": 0,
+      "sameDocumentPathAfterNormalizationAndDigest": true,
+      "sameIdentity": true,
+      "sameResources": true,
+      "sameDependencies": true,
+      "sameTargetFramework": true,
+      "nupkg": {
+        "before": {
+          "length": 57024,
+          "sha256": "3c9c767031df56f30e10ab4a26dafa603d184ecca4b8945039307cc1765125d7"
+        },
+        "after": {
+          "length": 56923,
+          "sha256": "da3ad94bfa8c74739fdb6a475b546f6fb73b347cd4e1eb8952e24ef94922f83b"
+        },
+        "beforeMemberSha256": "9f57d64e1780f61a0e5dba5cd94074d59997b39d700f9e817bf243262e4341ca",
+        "afterMemberSha256": "e948cb93d46ed70f99cc56928335f8cb0c7d2a19858adaafd131fbcdbf8b326a"
+      },
+      "snupkg": {
+        "before": {
+          "length": 22519,
+          "sha256": "122da23ae0912303cc6b294054b1af3f79ffc22824db78b43dd4b92b1c659362"
+        },
+        "after": {
+          "length": 22388,
+          "sha256": "d55c7fd3657d0ed94e890435907626cecec3d6cedbacefd25caf12ce3d840ac0"
+        },
+        "beforeMemberSha256": "80453059f01ac37d03105c010941b105f59b6a9939282266bf54c36b00494934",
+        "afterMemberSha256": "7a2cbb1b3a85271049fbbff91168cabf033e079be686847922a82f3cde8e6677"
+      }
+    },
+    "Du.Abp.AutoMapper": {
+      "documents": 13,
+      "sourceLink": 13,
+      "embedded": 0,
+      "generated": 0,
+      "sameDocumentPathAfterNormalizationAndDigest": true,
+      "sameIdentity": true,
+      "sameResources": true,
+      "sameDependencies": true,
+      "sameTargetFramework": true,
+      "nupkg": {
+        "before": {
+          "length": 17940,
+          "sha256": "762cd415091579e2f4f8856259da1da9730bba03d1f0e5d1e65e0fbf704e8ac8"
+        },
+        "after": {
+          "length": 17845,
+          "sha256": "b0f3f0f903fb5a9630e5885eee9ea132a6a92773979f3321e7e0d457ca7cab8b"
+        },
+        "beforeMemberSha256": "d53f8be0019825c25f0a87550cff2805c1ddaee96aa23e99e8b1a7eb7396f2ed",
+        "afterMemberSha256": "52de027fa957ca803b7c3be186ddb2663fff1b83d765fc9a110c50b03e3c50e1"
+      },
+      "snupkg": {
+        "before": {
+          "length": 11982,
+          "sha256": "422d013aa8dbca8df31fe9f6cc4cfadad4c1cd94cb107f4c408ec2e794d833ca"
+        },
+        "after": {
+          "length": 11866,
+          "sha256": "e3928c7c8dee091659d78ef97e29fbeaa0e6650623f401494e673376d0dae132"
+        },
+        "beforeMemberSha256": "9dabc8e218e1daa7c14dd1f51d6eb62875a26d4c767d3117bc72d6a81be2269b",
+        "afterMemberSha256": "f3f4f05015f4887b8b4ae9e2b9c9cef60e812a5675c37f24adce3ab3b4e5a803"
+      }
+    },
+    "Du.Abp.Castle.Log4Net": {
+      "documents": 3,
+      "sourceLink": 3,
+      "embedded": 0,
+      "generated": 0,
+      "sameDocumentPathAfterNormalizationAndDigest": true,
+      "sameIdentity": true,
+      "sameResources": true,
+      "sameDependencies": true,
+      "sameTargetFramework": true,
+      "nupkg": {
+        "before": {
+          "length": 12767,
+          "sha256": "4cffc62a4f00d1f721c1b00a81a330653717a64490c89af1da443d42bee610b3"
+        },
+        "after": {
+          "length": 12681,
+          "sha256": "8a73bc94ad5fb4fe3e7a489afa09860c5c73334e43dcbd91600065e65dcce3cd"
+        },
+        "beforeMemberSha256": "e38e6b346521a5cd6abbee59e42a23e2bfa25a853de47797681163093ee70799",
+        "afterMemberSha256": "d89c5c8c67cf52c224b171d62c4c625e7ce2b328e4245e0ace93dbab28c04e22"
+      },
+      "snupkg": {
+        "before": {
+          "length": 10529,
+          "sha256": "0957bd1a9d6e81e1034c53bacc75cb43ebef76c98ab91127d040df0bada1b4a2"
+        },
+        "after": {
+          "length": 10420,
+          "sha256": "086d467ba8194571af6481a6369a97dec827c3dfeaf1b4050bac64fc71545070"
+        },
+        "beforeMemberSha256": "9ea7cf6cf70eabeb7693d3ac6d3c6b3d17cb958ce3e2c03ba607842043387362",
+        "afterMemberSha256": "40610d556c78aca7af4ba1ee8445800a62ab45a54f5257cd509a431383cec1f3"
+      }
+    },
+    "Du.Abp.AspNetCore.SignalR": {
+      "documents": 8,
+      "sourceLink": 8,
+      "embedded": 0,
+      "generated": 0,
+      "sameDocumentPathAfterNormalizationAndDigest": true,
+      "sameIdentity": true,
+      "sameResources": true,
+      "sameDependencies": true,
+      "sameTargetFramework": true,
+      "nupkg": {
+        "before": {
+          "length": 17671,
+          "sha256": "a27bb39330d42288bbfa11589b97ab99b0b05c1cd82024230333d6e01be06fef"
+        },
+        "after": {
+          "length": 17575,
+          "sha256": "65336cd51d761ce47fddd76daee384599f2f5513fda78f830bcb5b0ecae74ccc"
+        },
+        "beforeMemberSha256": "046e3fa7c2679b59b9459b49d5ce9d05353c64fd118d40a5868db364c8142fd3",
+        "afterMemberSha256": "38a98c12341da67bb59e62f97ed706eb41fafd6fc5e83d550a2562c47bedbb55"
+      },
+      "snupkg": {
+        "before": {
+          "length": 15808,
+          "sha256": "ce577065286f07a323498a887bfabe5724c82ff7da6bf97b2e0b4e2a52e31a56"
+        },
+        "after": {
+          "length": 15681,
+          "sha256": "f016f1116af16f84e333ce869f2cea1525a8ce69ccb8c08c7bb9601e5745d792"
+        },
+        "beforeMemberSha256": "be30a448081705f29411d74b6b17f847785b496826a8403daea334d280381cad",
+        "afterMemberSha256": "b2a36370a253d4a1db8e2b0214b2cfadf621d298a80a4c7eaddf8f8fcffe38d6"
+      }
+    },
+    "Du.Abp.Zero.Common": {
+      "documents": 83,
+      "sourceLink": 83,
+      "embedded": 0,
+      "generated": 0,
+      "sameDocumentPathAfterNormalizationAndDigest": true,
+      "sameIdentity": true,
+      "sameResources": true,
+      "sameDependencies": true,
+      "sameTargetFramework": true,
+      "nupkg": {
+        "before": {
+          "length": 148226,
+          "sha256": "e4d2eba7e099852be874f28e8ed0a3b542fea2af2b656963ca739f12a51febfa"
+        },
+        "after": {
+          "length": 148134,
+          "sha256": "6a4fcd88a69295823cfd1cffbb75e05e8104c3e7730b7d714f0342046bedbc58"
+        },
+        "beforeMemberSha256": "4746051f591749c3e6eab99b27773b4ff9f785cc28139313c0676a8bdd9808e3",
+        "afterMemberSha256": "546bfeec45979144fdf58e742997dcbcf4723d473e572052379054cd42a0c1a4"
+      },
+      "snupkg": {
+        "before": {
+          "length": 42399,
+          "sha256": "7759fa20f82bdf9c500e0a30d2fce4effd62352bb2352588c93f79457d3fc47a"
+        },
+        "after": {
+          "length": 42339,
+          "sha256": "5aadedbe957de8c55c2b381463c617b41176be93719898eb66e5e87479c5be3d"
+        },
+        "beforeMemberSha256": "22e355bcb754814e207309a0ff9d5eabeb8af65715152b5b6baa195c073bf2be",
+        "afterMemberSha256": "c1daca3eca1e20abdb66c94eebd7c4d0d841e700495040de6a02b7ad969a29ab"
+      }
+    },
+    "Du.Abp.ZeroCore": {
+      "documents": 21,
+      "sourceLink": 21,
+      "embedded": 0,
+      "generated": 0,
+      "sameDocumentPathAfterNormalizationAndDigest": true,
+      "sameIdentity": true,
+      "sameResources": true,
+      "sameDependencies": true,
+      "sameTargetFramework": true,
+      "nupkg": {
+        "before": {
+          "length": 159311,
+          "sha256": "c156b47425733db8bf247122e7f4b07afe47860b6ada950019b04f1f3234b3ad"
+        },
+        "after": {
+          "length": 159204,
+          "sha256": "a731c2717992b68ceeccebece3b6cf88bd2919d99afec9eab8c04957af179b9c"
+        },
+        "beforeMemberSha256": "a776078c055c303340063df2d166b68bbd79bbce380b8dd914fbb7e04ad72b6d",
+        "afterMemberSha256": "65a7531d24a8fa881bb5a848e194ac28d13f4c616552230f0426b99f6b43b0bd"
+      },
+      "snupkg": {
+        "before": {
+          "length": 37408,
+          "sha256": "187a0dba005c5468e841ff2be0ad7c5708bf72ae558ab3b4054135dee4850bb1"
+        },
+        "after": {
+          "length": 37405,
+          "sha256": "effc301d521d4b60fa7597d5f300b70a03d7377b44018b919b5e5eb39cd92010"
+        },
+        "beforeMemberSha256": "f11dcc667e218a01f84f4d2712494ea6cb233c52f28394dc0cd8cd89c6123c4a",
+        "afterMemberSha256": "eb3defac42a7a1a948f6345370a0509f488e61c7dc4257acf9866748c55538c8"
+      }
+    },
+    "Du.Abp.ZeroCore.EntityFrameworkCore": {
+      "documents": 13,
+      "sourceLink": 13,
+      "embedded": 0,
+      "generated": 0,
+      "sameDocumentPathAfterNormalizationAndDigest": true,
+      "sameIdentity": true,
+      "sameResources": true,
+      "sameDependencies": true,
+      "sameTargetFramework": true,
+      "nupkg": {
+        "before": {
+          "length": 42732,
+          "sha256": "be2ca25081c8895d5ab50964e3e8d5070fe8fe6c14a36388aa477f7c4fb90b98"
+        },
+        "after": {
+          "length": 42631,
+          "sha256": "9c875667afd9d107ae23ec06f00137c5ead0e9de14cdfdda403595ab84341c35"
+        },
+        "beforeMemberSha256": "b112af15abc512437e18d62104f54db0afa4f259d114efb8523bfa1726f7bf11",
+        "afterMemberSha256": "f0b3baff8bc9706472eb1f64d283ddb482746f88b6b395cdd4aec6da838a887a"
+      },
+      "snupkg": {
+        "before": {
+          "length": 19395,
+          "sha256": "03f87a9d8123b40f5d7d9cf01263300e61b19442106523e2e0a6f8b19b2ea2cd"
+        },
+        "after": {
+          "length": 19304,
+          "sha256": "33cd820a4ef11de51f9ecf0c91eaf4f9d30482dba0ec5288e2b0d43be977d201"
+        },
+        "beforeMemberSha256": "61ccf7e3ed4e02a2eb8dd4630b80ce52a61ab491b5521abc5ec926f6063e5737",
+        "afterMemberSha256": "18786dcaf058ea88224d156b6d3ad78d6b87e4bcd14f7ea182b6a91c85582d66"
+      }
+    }
+  }
+}
