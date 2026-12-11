@@ -20,3 +20,30 @@
 普通克隆的定向 Python 回归 18/18，维护 Python 全套 616/616，均无失败、加载错误或跳过。定向与全仓 OpenSpec 严格校验退出 0。对 23 份关联文档核对 942 个本地链接及 457 个锚点，差异与新增文件检查通过。
 
 [最小后端复跑](../../../validation/minimal-backend/README.md#下一主版本候选) · [Samples 取件与演练](../../../docs/maintenance/next-major-samples.md#固定组合复跑)
+
+## 发行线和恢复点
+
+2026-12-11 由 GitHub 仓库、分支 API 和 Git 远端头交叉确认。协调仓 `dusdong/du.aspnetboilerplate` 独立维护，默认 `main`。框架 `dusdong/aspnetboilerplate` 分叉自 `aspnetboilerplate/aspnetboilerplate`，默认 `dev`。开工时两目标分支均未开启保护，框架允许合并提交，Windows 工作流已启用。框架 `master` 停在 `3c9aecf3303658fe7cf6d6b8e9ca34cf65f2102a`，为旧 `dev` 的祖先，左右独有计数 0 与 4,896。本轮保留 `master`，按实际补丁需求从下述旧提交分支。
+
+从远端普通克隆检出协调仓 `1b470dd823cc10b1dd905abc63fbf953ea56a86f`，六个 gitlink 与开工记录一致。用 `git submodule update --init --no-recommend-shallow -- aspnetboilerplate` 取得 `4ee958b9747dbff17030aa470a15750d5b513d2c`，树 `77cd3c4491201f412e7c57e0bff5c2eb8b8aa2b7`。在 macOS ARM64 的独立目录用 SDK `10.0.404` 和 `dotnet msbuild <项目> -nologo -getProperty:TargetFrameworks` 对五个核心分别得到 `net9.0;net10.0`。新建 `net9.0` 项目直接引用该检出的 `src/Abp/Abp.csproj`，用 `dotnet restore Old.csproj -p:GeneratePackageOnBuild=false --force --packages "$PWD/packages10" --no-http-cache` 退出 0，资产中 `Abp/10.5.1` 为 `project`，实际框架为 `.NETCoreApp,Version=v9.0`。先前默认 SDK 11 的还原单列，不计入 SDK 10 结论。首次读取框架远端头连接超时，重新读取及独立克隆成功。此处是源码恢复点，公开签后包分别以历史库存中的生产提交为准。
+
+原候选 `5bdb4228` 保留在框架提交链中。前三个提交为五核心与调用方迁移 `de0009d7`、宿主文件名规则与缓存边界测试 `12771994`、Windows 测试回环代理配置 `5bdb4228`。后续仅变更显式制包目录、构建说明和根 README。符号路径与逐文档取件见[独立复验](../prepare-next-major-preview-packages/receipt.md)。`8c222877` 将 MIT 许可链接修正为仓内实际的 `LICENSE.md` 并补充 Windows 工件回读方法。`c51034ad` 仅明确了制包检出须与 Git blob 同字节。
+
+## Windows x64
+
+框架维护仓 [PR #2](https://github.com/dusdong/aspnetboilerplate/pull/2) 从 `codex/net10-next11` 指向 `dev`。每个工作流运行都分别比对 PR 头、GitHub 合并测试提交的双亲和被测树，下载当次工件复算 ZIP 长度与 SHA-256，再核对 `input.log`、`assemblies.log`、三阶段日志和原始 TRX。
+
+| 运行及尝试 | PR 头 | 实际检出 | 源码树 | 结果 |
+| --- | --- | --- | --- | --- |
+| [48695368024 / 1](https://github.com/dusdong/aspnetboilerplate/actions/runs/48695368024) | `8c2228778d15e0b9628cf207c0b502ac949ba32e` | `4ecde06d1995c110a9cea3c8be05d22874952ea0` | `7786cf9e24fd824347e9e410fb72d6980c55c245` | 1,736 通过，7 跳过，0 失败 |
+| [48696492933 / 1](https://github.com/dusdong/aspnetboilerplate/actions/runs/48696492933) | `c51034ad66ce2a289b57c858fb32aa0af69b34f8` | `ae14651032b5cb68d69063c75b2a168b18331cbd` | `10d7ade134382e12d07187c7901708cacdebca46` | 1,736 通过，7 跳过，0 失败 |
+
+两次均为 Windows x64，SDK `10.0.404`、.NET 和 ASP.NET Core `10.0.15`。默认解还原、Release 构建和测试均成功。两次构建各 239 条警告、0 错误，包含既有包审计、重复引用和平台分析警告。未在本轮调整第三方版本。每次按 18 份 TRX 的完整用例名、参数、重复次数、结果和跳过理由对照[既有 ARM64 记录](../archive/2026-12-11-target-next-major-core-net10-only/candidate-tests.json)及两端原始 TRX，无新增或丢失用例。核心测试 1,121 通过，ASP.NET Core 171 通过，EF Core 85 通过，包含 22 个查询过滤用例。Module Zero 四个批量更新用例均命中并通过。核心既有 Castle 和资源本地化两项跳过、Demo 五项 OData 跳过不变。`Abp.MailKit.Tests` 无活动用例，计为零。
+
+[逐项目结果、工件与 DLL 摘要](windows-x64.json)分别对应两次真实运行。取件时从相应运行的 `windows-release-1` 核对 ZIP 摘要，原始材料本地位于 `.git/next11-delivery-20261211/A2/run-<运行号>-1/`。两次均为初次尝试，第二次由制包指南变更触发。
+
+## 生产提交
+
+2026-12-11 按最终 PR 头匹配后，以合并提交 [377d7acc](https://github.com/dusdong/aspnetboilerplate/commit/377d7accb604d5b740a4bd9389e438a7d3a207dd) 接入维护仓 `dev`。双亲为 `4ee958b9` 与 `c51034ad`，实际树 `10d7ade134382e12d07187c7901708cacdebca46`，与最终 PR 的 Windows 检出树相同。由协调仓 `.gitmodules` 指定的 HTTPS 地址独立克隆 `dev`，以 `git merge-base --is-ancestor` 和 `git show -s --format='%H %T %P'` 确认旧版、C3、PR 头和生产提交均可取。C3 树仍为 `89228ba17dc188a37c2c6159df55cb201d9eaec1`。生产目录在制包前工作树干净，使用 `core.autocrlf=false`、`core.eol=lf`。
+
+预发布生产提交固定为 `377d7accb604d5b740a4bd9389e438a7d3a207dd`。即使树相同，PR 头和合并测试提交均不能用作该批包的生产 SHA。

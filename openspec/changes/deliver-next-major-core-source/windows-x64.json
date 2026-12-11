@@ -1,0 +1,468 @@
+[
+  {
+    "run": {
+      "conclusion": "success",
+      "created_at": "2026-12-11T02:05:22Z",
+      "event": "pull_request",
+      "head_branch": "codex/net10-next11",
+      "head_repository": "dusdong/aspnetboilerplate",
+      "head_sha": "8c2228778d15e0b9628cf207c0b502ac949ba32e",
+      "html_url": "https://github.com/dusdong/aspnetboilerplate/actions/runs/48695368024",
+      "id": 48695368024,
+      "run_attempt": 1,
+      "status": "completed",
+      "updated_at": "2026-12-11T02:09:30Z"
+    },
+    "artifact": {
+      "digest": "sha256:59f4f5ad2258e400078edd7b1215d7670c70af3fe00ab7b034a8f28c15259d71",
+      "expired": false,
+      "id": 16479181001,
+      "name": "windows-release-1",
+      "size_in_bytes": 414587
+    },
+    "checkout": "4ecde06d1995c110a9cea3c8be05d22874952ea0",
+    "tree": "7786cf9e24fd824347e9e410fb72d6980c55c245",
+    "runner": "Windows/X64",
+    "sdk": "10.0.404",
+    "runtime": "10.0.15",
+    "assemblySha256": {
+      "Abp": "16443F8160483DC5F0F9D8C6093F7760046FA8F2A84A01900963AC821FA3459F",
+      "Abp.AspNetCore": "1CC4B13509AB9AC9DDF9CE25720B0AAFB724EEAE6A3B7207D462CE200310A23F",
+      "Abp.EntityFramework.Common": "B5A1115C7982D6D932AA6B5A31176956062BAEA2D8AD79CB27B3C9AF055D4F46",
+      "Abp.EntityFrameworkCore": "21482502DF80188CDE6AD50937D9AD02ED2C7357DB3F19575D200E2672B399E4",
+      "Abp.Web.Common": "75D6C93BD9A39E9962EEA1D7DCF6BC7732D3970C94C4B81AFC14758D62E7B8AC"
+    },
+    "projects": {
+      "Abp.AspNetCore.Tests": {
+        "counts": {
+          "Passed": 171
+        },
+        "skips": [],
+        "armWindows": "427116138766f7fad439814b1d874d9273fc3577ae3d8c7dfe0f0fc0f4aceeab",
+        "armMac": "10e8196c5708d5a2f93f79894c133854ea317d86fce0844aec4fb8e07859245e",
+        "x64Windows": "b14e2df0aed3e61ed8f0eb62a628d1eeb9611cee80cc02fbe0f4c037b0bb56a7"
+      },
+      "Abp.AutoMapper.Tests": {
+        "counts": {
+          "Passed": 16
+        },
+        "skips": [],
+        "armWindows": "6e3a5afcccd63cc9e8bb6c49fa73e5ae354ba69465730ac91b1a1d080a116635",
+        "armMac": "4f359203bc59d1492fdde851b028e80566103a854c2e6654a4e6337e547b8e4f",
+        "x64Windows": "d721946a188415a30ecc1c8280c2daac903c38d52c5cbf142623b06da1ac1c28"
+      },
+      "Abp.BlobStoring.Azure.Tests": {
+        "counts": {
+          "Passed": 8
+        },
+        "skips": [],
+        "armWindows": "9cb454332569d38fea536c2b73ebd00c599c71e1fb8f156b11c91156700e29e0",
+        "armMac": "b5b1778238de8fb63f51709e0203224ea9c59e60680c7093e2f5e560e705efb9",
+        "x64Windows": "84f89527af9816fa1d7e1b87c74a379a2973515a8ccceba658970968ca4b6b44"
+      },
+      "Abp.BlobStoring.FileSystem.Tests": {
+        "counts": {
+          "Passed": 24
+        },
+        "skips": [],
+        "armWindows": "213dcf794d32d3507156a75d3f10356370b509c366cdb8029746ccdb24d4e703",
+        "armMac": "de5d19c4ff19c4118b8d3fcf0d3cc13d8b15ddb9170cc418ac5e776ab6c6ea1a",
+        "x64Windows": "befb5b7327040096a5fcf55e34ed60283fa3c122884f019f54c1e305ebb8ef23"
+      },
+      "Abp.BlobStoring.Tests": {
+        "counts": {
+          "Passed": 9
+        },
+        "skips": [],
+        "armWindows": "c7888a072e7fd1c0097f0810c018775be1b3434b8c4171d1db7f553ac8acc2df",
+        "armMac": "32e9273e377bd77b2c853cac670f51383fa4acb5b11c7aec1caa1260abe46d87",
+        "x64Windows": "dd17944520b111cdc91dc7db09756bb4b2b1638c9dee43d60438a6827f45c276"
+      },
+      "Abp.Castle.Log4Net.Tests": {
+        "counts": {
+          "Passed": 1
+        },
+        "skips": [],
+        "armWindows": "28752172d7588f0523ceb77eb0059ca1b83e1c97cda2379ba5c12e89fc376562",
+        "armMac": "82d4d06cd4078fafa4e94cc79f8e02f517cdb8d8b923bbd223ca30f8a1d09928",
+        "x64Windows": "729b7f208c50dc0a62fd2c0feebd2022617f10f92f3d9326b5e534e23ec784ad"
+      },
+      "Abp.Dapper.Tests": {
+        "counts": {
+          "Passed": 3
+        },
+        "skips": [],
+        "armWindows": "a7cded18ccf708530b232a84547edc253e96198f519728b1ecdc37a9c5adf3e6",
+        "armMac": "0b469106406e545f4b517003b4fb0e56114d27b0e1509a58be95f9101f7f4c82",
+        "x64Windows": "e43c2b5e87292d58373c3f72d842f29a9854274f304ea21c0c8b553e985511be"
+      },
+      "Abp.EntityFrameworkCore.Dapper.Tests": {
+        "counts": {
+          "Passed": 18
+        },
+        "skips": [],
+        "armWindows": "4f671506678c3ed866a675cf2d8c26cc62995c23fcecb84277341290f4c7a47f",
+        "armMac": "4094011b16e6219ca0c5ffb4cad7dedb61e27a79b30d53e673003aa31c86247c",
+        "x64Windows": "88ae469e671ee8028f575cbe7348838ce22916f8df72a797002bc7c78d56be10"
+      },
+      "Abp.EntityFrameworkCore.Tests": {
+        "counts": {
+          "Passed": 85
+        },
+        "skips": [],
+        "armWindows": "97268d097341c5de3ecb9d21f1022f926d2182cd757718cebfae3d2268d319b0",
+        "armMac": "14ceddb83091ffab37702b579556a407d3af8f7a3a5298c8a153fa6bfda83297",
+        "x64Windows": "bd1aa4e72df713cb5d13299ec3bde50df9ce9ce9608affeb50b40c75d0335416"
+      },
+      "Abp.MailKit.Tests": {
+        "counts": {},
+        "skips": [],
+        "armWindows": "61ae6efba0d80cca45314988783debb49f00191dd76356c938f8a92ece0f8c8d",
+        "armMac": "90906e851985df80595f8ddb21f1cd6ce2d517b9558c0aa9107059f4905b75ec",
+        "x64Windows": "f3bce2ec2b44faccb936cea01cf8ca9ae06a23a4a807ad3c6ce10e7f82918810"
+      },
+      "Abp.MemoryDb.Tests": {
+        "counts": {
+          "Passed": 2
+        },
+        "skips": [],
+        "armWindows": "21456e2235351876786805ce3b5f6a37961018ce0c85b71f3b6f3169d08e4ed3",
+        "armMac": "ae90329b87257e50fd38ed515687abf19e2fdb73b8e79a1475a4bd26177f1132",
+        "x64Windows": "bf8cfe91c62875b313d9cc190d3eac18a4bf82fdccfd7a3be376cd6871ad7494"
+      },
+      "Abp.Quartz.Tests": {
+        "counts": {
+          "Passed": 1
+        },
+        "skips": [],
+        "armWindows": "c70cce4a35b7067530ac870362e682d5bb1e3d83501954960fca44579ea856dd",
+        "armMac": "12ffd992f7ac2d04c6c200f47973df7777f3308629893526d0382010645d1150",
+        "x64Windows": "ba4ed280bd1b4e320bfd61310e442a920747c12dabd43bcfcc98c2c62d70901c"
+      },
+      "Abp.RedisCache.Tests": {
+        "counts": {
+          "Passed": 8
+        },
+        "skips": [],
+        "armWindows": "243ba99269d3d290c852e85910c9d364e95c9d9d904d52d5724786bc770ad5d9",
+        "armMac": "7cfd79a7252d1a575617593a751c9d04dd04078f9f99138f765ed0795c3a762f",
+        "x64Windows": "beb2a98c90c8f60c29f9759ccb433dd2691981fff6a508b765dee99b57418158"
+      },
+      "Abp.TestBase.Tests": {
+        "counts": {
+          "Passed": 18
+        },
+        "skips": [],
+        "armWindows": "97ffc20b7558756ea6288572aa7d49b40a5eaeeb1d549267fed8964616dfdf30",
+        "armMac": "144a49df9e5388a959776d038c720ec4c52e752471c4a6c1fa28d1bfd0d99327",
+        "x64Windows": "dc3f781f78f1decc6906e247e34f895d1d9b60b0ec8953826e91901ebb76adb1"
+      },
+      "Abp.Tests": {
+        "counts": {
+          "Passed": 1121,
+          "NotExecuted": 2
+        },
+        "skips": [
+          [
+            "Abp.Tests.Localization.ResourceFileLocalizationSource_Tests.Test_GetAllStrings",
+            "Waiting for https://github.com/aspnetboilerplate/aspnetboilerplate/issues/1995"
+          ],
+          [
+            "Abp.Tests.Dependency.Unicode_Naming_Tests.Castle_Should_Register_Unicode_Names_In_Conventions",
+            "This test is failing because Castle Windsor does not support it"
+          ]
+        ],
+        "armWindows": "3ded153af05e36917fbf1295ee9c8c66f815387d03ae6b3e38d5847cb7d5f35d",
+        "armMac": "0d21a3cf9ff1eedd1f58bc041c69eccebdfbd2e6bfdb399c039ae57c19bbc198",
+        "x64Windows": "25cb9a696059afc3548fee6fee85427252249ae97daddd591712ff01df3ff789"
+      },
+      "Abp.Web.Common.Tests": {
+        "counts": {
+          "Passed": 15
+        },
+        "skips": [],
+        "armWindows": "e8da84ab19b4d778b9054c736840ebae8302174336b818dde2293987c545e122",
+        "armMac": "b2e489109dfe0ea866aa9357ac392ff7b0ae2340640426a2609bbe5097fc1049",
+        "x64Windows": "1bd25621ab7f3d934db19846d9248d8fee442aeeb561e722023e6a965b1a9b24"
+      },
+      "Abp.ZeroCore.Tests": {
+        "counts": {
+          "Passed": 168
+        },
+        "skips": [],
+        "armWindows": "77f915d3fd099fed839befc77fb76474d186ce1f832acbd253ecee68b6031375",
+        "armMac": "fc796d3eae5bb379e498cde33c7b69404b603717eb32965913bc40bc0ec8a95d",
+        "x64Windows": "ae6e3d598e30bbb36b5b683b543556450b87674e3049925d2aa994dee8565de6"
+      },
+      "AbpAspNetCoreDemo.Tests": {
+        "counts": {
+          "Passed": 68,
+          "NotExecuted": 5
+        },
+        "skips": [
+          [
+            "AbpAspNetCoreDemo.IntegrationTests.Tests.AbpODataDtoControllerTests.AbpODataDtoController_Create_Test",
+            "OData does not support System.Text.Json."
+          ],
+          [
+            "AbpAspNetCoreDemo.IntegrationTests.Tests.AbpODataDtoControllerTests.AbpODataDtoController_GetAll_Permission_Test",
+            "OData does not support System.Text.Json."
+          ],
+          [
+            "AbpAspNetCoreDemo.IntegrationTests.Tests.AbpODataDtoControllerTests.AbpODataDtoController_Get_Test",
+            "OData does not support System.Text.Json."
+          ],
+          [
+            "AbpAspNetCoreDemo.IntegrationTests.Tests.AbpODataDtoControllerTests.AbpODataDtoController_Update_Test",
+            "OData does not support System.Text.Json."
+          ],
+          [
+            "AbpAspNetCoreDemo.IntegrationTests.Tests.AbpODataDtoControllerTests.AbpODataDtoController_Delete_Test",
+            "OData does not support System.Text.Json."
+          ]
+        ],
+        "armWindows": "c20ec9ef9bc6996bdc191a8c64c473555bfb22a88412a52ba29ce3af4b030b55",
+        "armMac": "71981e46b2021e2590adf3be203ca66349fc891d3854fdef61ba8bb66abf4dd2",
+        "x64Windows": "b0524ce1561df29f29efe4cfa8cce79ee4454974312a21927430537554631373"
+      }
+    },
+    "totals": {
+      "Passed": 1736,
+      "NotExecuted": 7
+    },
+    "differences": {}
+  },
+  {
+    "run": {
+      "conclusion": "success",
+      "created_at": "2026-12-11T02:13:58Z",
+      "event": "pull_request",
+      "head_branch": "codex/net10-next11",
+      "head_repository": "dusdong/aspnetboilerplate",
+      "head_sha": "c51034ad66ce2a289b57c858fb32aa0af69b34f8",
+      "html_url": "https://github.com/dusdong/aspnetboilerplate/actions/runs/48696492933",
+      "id": 48696492933,
+      "run_attempt": 1,
+      "status": "completed",
+      "updated_at": "2026-12-11T02:18:37Z"
+    },
+    "artifact": {
+      "digest": "sha256:7be5404369043dc16a493e91deeb5078cd55cf4d0772a5bb09863c1c9eb5dfec",
+      "expired": false,
+      "id": 16479192371,
+      "name": "windows-release-1",
+      "size_in_bytes": 415329
+    },
+    "checkout": "ae14651032b5cb68d69063c75b2a168b18331cbd",
+    "tree": "10d7ade134382e12d07187c7901708cacdebca46",
+    "runner": "Windows/X64",
+    "sdk": "10.0.404",
+    "runtime": "10.0.15",
+    "assemblySha256": {
+      "Abp": "46927FCEE8CF3F67848834D6434622731645D354BFCAC71C795EA3D4780D2AA8",
+      "Abp.AspNetCore": "233A904F52A5F84CA6A2D8F76A2F4A99CF22AC6D2058A4729D0A7A0962FADDE7",
+      "Abp.EntityFramework.Common": "EDB24E23E4F8CC0F7D4A9DF43E3A1D3CD30A63B36A19475A4DCBD26A4F6F0BFD",
+      "Abp.EntityFrameworkCore": "999C599846F420E48A75D509619E42EFF0EFFF75A8D9494C947C1364D22B5A73",
+      "Abp.Web.Common": "7F3C7892F8F4498F27A1A3EBD68A438DAE7FB0B450E51AA59994FF44BAEEF84D"
+    },
+    "projects": {
+      "Abp.AspNetCore.Tests": {
+        "counts": {
+          "Passed": 171
+        },
+        "skips": [],
+        "armWindows": "427116138766f7fad439814b1d874d9273fc3577ae3d8c7dfe0f0fc0f4aceeab",
+        "armMac": "10e8196c5708d5a2f93f79894c133854ea317d86fce0844aec4fb8e07859245e",
+        "x64Windows": "20419aea26377ab55b563cc53a590ac589e48d4342f341639781ffd28779ee31"
+      },
+      "Abp.AutoMapper.Tests": {
+        "counts": {
+          "Passed": 16
+        },
+        "skips": [],
+        "armWindows": "6e3a5afcccd63cc9e8bb6c49fa73e5ae354ba69465730ac91b1a1d080a116635",
+        "armMac": "4f359203bc59d1492fdde851b028e80566103a854c2e6654a4e6337e547b8e4f",
+        "x64Windows": "87382adb5e17ce59a11fb41d627616cd100a6cab0c7cba821b3e7142c5ac6eac"
+      },
+      "Abp.BlobStoring.Azure.Tests": {
+        "counts": {
+          "Passed": 8
+        },
+        "skips": [],
+        "armWindows": "9cb454332569d38fea536c2b73ebd00c599c71e1fb8f156b11c91156700e29e0",
+        "armMac": "b5b1778238de8fb63f51709e0203224ea9c59e60680c7093e2f5e560e705efb9",
+        "x64Windows": "226030da43bb432fb9e4dc259221095e5e0c22f157314292f09f1b2a8edead01"
+      },
+      "Abp.BlobStoring.FileSystem.Tests": {
+        "counts": {
+          "Passed": 24
+        },
+        "skips": [],
+        "armWindows": "213dcf794d32d3507156a75d3f10356370b509c366cdb8029746ccdb24d4e703",
+        "armMac": "de5d19c4ff19c4118b8d3fcf0d3cc13d8b15ddb9170cc418ac5e776ab6c6ea1a",
+        "x64Windows": "a36396adef19f7f816b5d2738af9a128d536976e76cff0a4a74088e340aca3a8"
+      },
+      "Abp.BlobStoring.Tests": {
+        "counts": {
+          "Passed": 9
+        },
+        "skips": [],
+        "armWindows": "c7888a072e7fd1c0097f0810c018775be1b3434b8c4171d1db7f553ac8acc2df",
+        "armMac": "32e9273e377bd77b2c853cac670f51383fa4acb5b11c7aec1caa1260abe46d87",
+        "x64Windows": "d86bb05aec40e0f00771125b2b87f18c4f757e760d58b00fa6181912ec3d8b66"
+      },
+      "Abp.Castle.Log4Net.Tests": {
+        "counts": {
+          "Passed": 1
+        },
+        "skips": [],
+        "armWindows": "28752172d7588f0523ceb77eb0059ca1b83e1c97cda2379ba5c12e89fc376562",
+        "armMac": "82d4d06cd4078fafa4e94cc79f8e02f517cdb8d8b923bbd223ca30f8a1d09928",
+        "x64Windows": "4152d844030690220581450c94630ed1e2d7ecf83aae43c4147c52d7c37c0476"
+      },
+      "Abp.Dapper.Tests": {
+        "counts": {
+          "Passed": 3
+        },
+        "skips": [],
+        "armWindows": "a7cded18ccf708530b232a84547edc253e96198f519728b1ecdc37a9c5adf3e6",
+        "armMac": "0b469106406e545f4b517003b4fb0e56114d27b0e1509a58be95f9101f7f4c82",
+        "x64Windows": "b77f3130e1f6c87d962370cee55697724ced01dac2439e75520409e89feac64b"
+      },
+      "Abp.EntityFrameworkCore.Dapper.Tests": {
+        "counts": {
+          "Passed": 18
+        },
+        "skips": [],
+        "armWindows": "4f671506678c3ed866a675cf2d8c26cc62995c23fcecb84277341290f4c7a47f",
+        "armMac": "4094011b16e6219ca0c5ffb4cad7dedb61e27a79b30d53e673003aa31c86247c",
+        "x64Windows": "12265d06bed1c08ce78494c1a4dc0dd72cb1b02e64247e41a7c8f5f5b2ccd51c"
+      },
+      "Abp.EntityFrameworkCore.Tests": {
+        "counts": {
+          "Passed": 85
+        },
+        "skips": [],
+        "armWindows": "97268d097341c5de3ecb9d21f1022f926d2182cd757718cebfae3d2268d319b0",
+        "armMac": "14ceddb83091ffab37702b579556a407d3af8f7a3a5298c8a153fa6bfda83297",
+        "x64Windows": "faeab4bc9b6b35bc871f052ec23bba46e5ad3f69d0f39be8f4c31a594a821607"
+      },
+      "Abp.MailKit.Tests": {
+        "counts": {},
+        "skips": [],
+        "armWindows": "61ae6efba0d80cca45314988783debb49f00191dd76356c938f8a92ece0f8c8d",
+        "armMac": "90906e851985df80595f8ddb21f1cd6ce2d517b9558c0aa9107059f4905b75ec",
+        "x64Windows": "d5c6973923df7f83fd0f09bced471fe9b3459f9b89981d4c75507feb4ffac5c6"
+      },
+      "Abp.MemoryDb.Tests": {
+        "counts": {
+          "Passed": 2
+        },
+        "skips": [],
+        "armWindows": "21456e2235351876786805ce3b5f6a37961018ce0c85b71f3b6f3169d08e4ed3",
+        "armMac": "ae90329b87257e50fd38ed515687abf19e2fdb73b8e79a1475a4bd26177f1132",
+        "x64Windows": "153c55cf6add15a693d54aa2de4305f3ce510a285ff62d7153f7a8e755ae88da"
+      },
+      "Abp.Quartz.Tests": {
+        "counts": {
+          "Passed": 1
+        },
+        "skips": [],
+        "armWindows": "c70cce4a35b7067530ac870362e682d5bb1e3d83501954960fca44579ea856dd",
+        "armMac": "12ffd992f7ac2d04c6c200f47973df7777f3308629893526d0382010645d1150",
+        "x64Windows": "37955c53f00bbd007dc1c053eae3db6e2a5ba0f22c31d5c200afb740ee00ff73"
+      },
+      "Abp.RedisCache.Tests": {
+        "counts": {
+          "Passed": 8
+        },
+        "skips": [],
+        "armWindows": "243ba99269d3d290c852e85910c9d364e95c9d9d904d52d5724786bc770ad5d9",
+        "armMac": "7cfd79a7252d1a575617593a751c9d04dd04078f9f99138f765ed0795c3a762f",
+        "x64Windows": "f87a1ba263ae9c7bd7a983d3c2fee496c5747a017df1d7449e4ae154649bcbb4"
+      },
+      "Abp.TestBase.Tests": {
+        "counts": {
+          "Passed": 18
+        },
+        "skips": [],
+        "armWindows": "97ffc20b7558756ea6288572aa7d49b40a5eaeeb1d549267fed8964616dfdf30",
+        "armMac": "144a49df9e5388a959776d038c720ec4c52e752471c4a6c1fa28d1bfd0d99327",
+        "x64Windows": "946d767e4edf0d75e4e179653f63415cac3628c23ed59648113677287e8cf47f"
+      },
+      "Abp.Tests": {
+        "counts": {
+          "Passed": 1121,
+          "NotExecuted": 2
+        },
+        "skips": [
+          [
+            "Abp.Tests.Localization.ResourceFileLocalizationSource_Tests.Test_GetAllStrings",
+            "Waiting for https://github.com/aspnetboilerplate/aspnetboilerplate/issues/1995"
+          ],
+          [
+            "Abp.Tests.Dependency.Unicode_Naming_Tests.Castle_Should_Register_Unicode_Names_In_Conventions",
+            "This test is failing because Castle Windsor does not support it"
+          ]
+        ],
+        "armWindows": "3ded153af05e36917fbf1295ee9c8c66f815387d03ae6b3e38d5847cb7d5f35d",
+        "armMac": "0d21a3cf9ff1eedd1f58bc041c69eccebdfbd2e6bfdb399c039ae57c19bbc198",
+        "x64Windows": "a702c9ae8f206c71a1a982fb399b64b3ef9bc76682f7cbe5f3f8d5fcd205e206"
+      },
+      "Abp.Web.Common.Tests": {
+        "counts": {
+          "Passed": 15
+        },
+        "skips": [],
+        "armWindows": "e8da84ab19b4d778b9054c736840ebae8302174336b818dde2293987c545e122",
+        "armMac": "b2e489109dfe0ea866aa9357ac392ff7b0ae2340640426a2609bbe5097fc1049",
+        "x64Windows": "3ef1147f15f6ad7d90806b68e176524e103b1c873030ab27cdad617dc68c3a79"
+      },
+      "Abp.ZeroCore.Tests": {
+        "counts": {
+          "Passed": 168
+        },
+        "skips": [],
+        "armWindows": "77f915d3fd099fed839befc77fb76474d186ce1f832acbd253ecee68b6031375",
+        "armMac": "fc796d3eae5bb379e498cde33c7b69404b603717eb32965913bc40bc0ec8a95d",
+        "x64Windows": "e900cef603ca8452ad5e353d53a74c0f8003e5473e5610ea1a944d893fa90e26"
+      },
+      "AbpAspNetCoreDemo.Tests": {
+        "counts": {
+          "Passed": 68,
+          "NotExecuted": 5
+        },
+        "skips": [
+          [
+            "AbpAspNetCoreDemo.IntegrationTests.Tests.AbpODataDtoControllerTests.AbpODataDtoController_Create_Test",
+            "OData does not support System.Text.Json."
+          ],
+          [
+            "AbpAspNetCoreDemo.IntegrationTests.Tests.AbpODataDtoControllerTests.AbpODataDtoController_Delete_Test",
+            "OData does not support System.Text.Json."
+          ],
+          [
+            "AbpAspNetCoreDemo.IntegrationTests.Tests.AbpODataDtoControllerTests.AbpODataDtoController_Get_Test",
+            "OData does not support System.Text.Json."
+          ],
+          [
+            "AbpAspNetCoreDemo.IntegrationTests.Tests.AbpODataDtoControllerTests.AbpODataDtoController_GetAll_Permission_Test",
+            "OData does not support System.Text.Json."
+          ],
+          [
+            "AbpAspNetCoreDemo.IntegrationTests.Tests.AbpODataDtoControllerTests.AbpODataDtoController_Update_Test",
+            "OData does not support System.Text.Json."
+          ]
+        ],
+        "armWindows": "c20ec9ef9bc6996bdc191a8c64c473555bfb22a88412a52ba29ce3af4b030b55",
+        "armMac": "71981e46b2021e2590adf3be203ca66349fc891d3854fdef61ba8bb66abf4dd2",
+        "x64Windows": "11da596121907137ab1ed7309f2e7fe4da281b7eeb18dcbce64af3873349b5b7"
+      }
+    },
+    "totals": {
+      "Passed": 1736,
+      "NotExecuted": 7
+    },
+    "differences": {}
+  }
+]

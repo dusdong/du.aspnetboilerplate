@@ -4,7 +4,7 @@
 
 ## 当前阶段
 
-项目处于 **R5 持续维护**。新生产部署和常规维护以 **.NET 10 LTS** 为最低运行时。当前维护的应用已无 .NET 9 部署。现行 `10.5.x` 延续已发布包的目标框架承诺。下一主版本 `11.0.0-preview.1` 的五个核心已在本地通过 `net10.0` 单目标验收，尚未公开发行。[源码交付与预发布包准备](docs/maintenance/du-abp-maintenance-plan.md#下一主版本的批量派发) · [运行时支持政策](docs/maintenance/r5-runtime-support-policy.md) · [下一轮 R5 工作计划](docs/maintenance/du-abp-maintenance-plan.md#下一轮-r5-工作计划)
+项目处于 **R5 持续维护**。新生产部署和常规维护以 **.NET 10 LTS** 为最低运行时。当前维护的应用已无 .NET 9 部署。现行 `10.5.x` 延续已发布包的目标框架承诺。下一主版本 `11.0.0-preview.1` 的五个核心已在框架 `dev` 接入 `net10.0` 单目标源码，尚未公开发行。[源码交付与预发布包准备](docs/maintenance/du-abp-maintenance-plan.md#下一主版本的批量派发) · [运行时支持政策](docs/maintenance/r5-runtime-support-policy.md) · [下一轮 R5 工作计划](docs/maintenance/du-abp-maintenance-plan.md#下一轮-r5-工作计划)
 
 ## 公开发行
 
