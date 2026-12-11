@@ -1,6 +1,6 @@
 ## Context
 
-框架 `377d7acc`、Samples `19de4d9f` 和主仓 `e9b017ca` 是比较起点。四份冻结图中，最小后端与 Host 解析到 NewtonsoftJson `10.0.15`，仅 Host 经 `Microsoft.IdentityModel.Tokens` 解析到 Bcl.Cryptography `10.0.2`。映射探针与 Migrator 的图均无这两项命中。四图都没有 System.Text.Json 包节点，共享框架另按实载判断。[冻结图与公告](../../../docs/maintenance/next-major-preview-inventory.md#相关依赖审计)
+框架 `377d7acc`、Samples `19de4d9f` 和主仓 `e9b017ca` 是比较起点。四份冻结图中，最小后端与 Host 解析到 NewtonsoftJson `10.0.15`，仅 Host 经 `Microsoft.IdentityModel.Tokens` 解析到 Bcl.Cryptography `10.0.2`。映射探针与 Migrator 的图均无这两项命中。四图都没有 System.Text.Json 包节点，共享框架另按实载判断。[冻结图与公告](../../../../docs/maintenance/next-major-preview-inventory.md#相关依赖审计)
 
 ## Goals / Non-Goals
 
@@ -24,9 +24,9 @@ NewtonsoftJson 和 Bcl.Cryptography 在 10.0 服务线的首个修复版是 `10.
 
 ### 用最终提交重制并保留两个可区分的批次
 
-框架变更先按 PR/CI 验证并交付到指定来源，再从可远端取件的最终提交制包。复用既有制包与交接流程，在独立位置保留新 ZIP、manifest、逐件 SHA-256、生成环境及来源。核对包身份、核心 API/资源及依赖、PDB 路径映射、Source Link 的生产提交与源码，以及沿用的两个签后映射包。`10.5.x` 原版应用和数据备份作为隔离演练的回切输入。[既有冻结回执](../archive/2026-12-11-prepare-next-major-preview-packages/receipt.md)
+框架变更先按 PR/CI 验证并交付到指定来源，再从可远端取件的最终提交制包。复用既有制包与交接流程，在独立位置保留新 ZIP、manifest、逐件 SHA-256、生成环境及来源。核对包身份、核心 API/资源及依赖、PDB 路径映射、Source Link 的生产提交与源码，以及沿用的两个签后映射包。`10.5.x` 原版应用和数据备份作为隔离演练的回切输入。[既有冻结回执](../2026-12-11-prepare-next-major-preview-packages/receipt.md)
 
-协调仓按新批次更新清单生成、交接核对、托管放行、公开消费和附件底稿中固定的提交、摘要及运行时，旧归档仍可从固定提交复算。先让普通克隆以新批次通过、旧批次误投失败，再将核实可取的子仓提交接入主仓。最终 `main` 的获准工作流 SHA 在合入后登记，记录六个 gitlink、新摘要及 `login-only` run/attempt。若追加回执提交推动 `main`，采用发行手册的提交变化处理规则。[发行手册](../../../docs/maintenance/next-major-preview-hosted.md)
+协调仓按新批次更新清单生成、交接核对、托管放行、公开消费和附件底稿中固定的提交、摘要及运行时，旧归档仍可从固定提交复算。先让普通克隆以新批次通过、旧批次误投失败，再将核实可取的子仓提交接入主仓。最终 `main` 的获准工作流 SHA 在合入后登记，记录六个 gitlink、新摘要及 `login-only` run/attempt。若追加回执提交推动 `main`，采用发行手册的提交变化处理规则。[发行手册](../../../../docs/maintenance/next-major-preview-hosted.md)
 
 ## Risks / Trade-offs
 
@@ -36,4 +36,4 @@ NewtonsoftJson 和 Bcl.Cryptography 在 10.0 服务线的首个修复版是 `10.
 
 ## Migration Plan
 
-版本核清、依赖溯源和工具固定值盘点可并行。版本确认后，框架与消费环境可并行修复，在最终来源提交和十一对实物确定后汇合。以同一批次并行验收四图与实载、最小后端与映射、隔离 SQL 升级回切及托管错件拒绝。独立接收通过后交付新仅登录回执和第二段授权所需的固定参数。[实施清单](tasks.md) · [公开阶段](../publish-next-major-preview/tasks.md)
+版本核清、依赖溯源和工具固定值盘点可并行。版本确认后，框架与消费环境可并行修复，在最终来源提交和十一对实物确定后汇合。以同一批次并行验收四图与实载、最小后端与映射、隔离 SQL 升级回切及托管错件拒绝。独立接收通过后交付新仅登录回执和第二段授权所需的固定参数。[实施清单](tasks.md) · [公开阶段](../2026-12-11-publish-next-major-preview/tasks.md)

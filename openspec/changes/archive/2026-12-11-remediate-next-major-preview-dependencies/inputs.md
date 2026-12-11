@@ -2,11 +2,11 @@
 
 ## 发行版本
 
-**2026-12-11（北京时间）确认沿用 `11.0.0-preview.1`。** 拟用协调仓 tag 为 `v11.0.0-preview.1`。后续制包和复验使用新生产提交和新摘要。旧批 `377d7acc` 的 ZIP、清单和成员摘要作为比较输入。首次获准公开写入前按发行任务 2.3 再查占用、意向、tag 和草稿。[旧批冻结回执](../archive/2026-12-11-prepare-next-major-preview-packages/receipt.md) · [公开发行任务](../publish-next-major-preview/tasks.md)
+**2026-12-11（北京时间）确认沿用 `11.0.0-preview.1`。** 拟用协调仓 tag 为 `v11.0.0-preview.1`。后续制包和复验使用新生产提交和新摘要。旧批 `377d7acc` 的 ZIP、清单和成员摘要作为比较输入。首次获准公开写入前按发行任务 2.3 再查占用、意向、tag 和草稿。[旧批冻结回执](../2026-12-11-prepare-next-major-preview-packages/receipt.md) · [公开发行任务](../2026-12-11-publish-next-major-preview/tasks.md)
 
 | 2026-12-11 读回范围 | 结果 |
 | --- | --- |
-| NuGet 公开端点 | 对清单中十一 ID 逐一读全球 Flat Container 索引，HTTP 200 且目标版本缺席。nuget.org 的十一条旧版 API 精确查询均返回 HTTP 404。主 API 域名的首次读取在本机返回区域重定向，结论采用全球索引和精确查询。[逐件 ID](../../../docs/maintenance/next-major-preview-inventory.json) |
+| NuGet 公开端点 | 对清单中十一 ID 逐一读全球 Flat Container 索引，HTTP 200 且目标版本缺席。nuget.org 的十一条旧版 API 精确查询均返回 HTTP 404。主 API 域名的首次读取在本机返回区域重定向，结论采用全球索引和精确查询。[逐件 ID](../../../../docs/maintenance/next-major-preview-inventory.json) |
 | NuGet 发布账号 | 在现有 Edge 的 `dusdong` 会话读 Manage Packages。十三个已发行包包含本批十一 ID，管理入口显示最新为 `10.5.1` 或 `10.5.4`，暂存组和未列出均为 0。所查账号页面未见目标版本或待处理、验证中、已受理提示。后台受理流水不在普通页面可见范围内。[账号页面](https://www.nuget.org/account/Packages) |
 | 托管运行与本地意向 | 认证读取专用工作流只见 `48735614027/1`、`48739203306/1` 两次仅登录。两次上传步骤均为 `skipped`。复读两次原派发命令和本地冻结、托管准备目录内的 `ledger.json`，匹配该批身份的账目均来自演练目录，未见正式上传意向。[失败的仅登录](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/48735614027) · [成功的仅登录](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/48739203306) |
 | tag、Release 与附件 | 协调仓本地及协调仓、框架仓的认证精确 ref 查询均未见同版 tag。协调仓认证列举含草稿可见范围的 Release，只有五条稳定版，无同版草稿或其附件。按 tag 查 Release 返回 HTTP 404。 |
@@ -14,7 +14,7 @@
 
 ## 旧批四图及实载
 
-以框架 `377d7accb604d5b740a4bd9389e438a7d3a207dd`、Samples `19de4d9f0c2caaeb69af31a52fe3633d37750c15` 为比较基线。从旧批真实 `Du.Abp.AspNetCore` 主包重读唯一 `net10.0` 依赖组，NewtonsoftJson 直接下限为 `10.0.15`。用 NuGet 全球公告索引的基础页和更新页重新匹配四份原始 `project.assets.json`，水位均为 `2026-12-11T05:33:20.636857Z`，基础页 675 个 ID，更新页 0 个 ID。[旧批审计入口](../../../docs/maintenance/next-major-preview-inventory.md#相关依赖审计) · [NuGet 区间匹配器](../../../eng/match_r5_nuget_consumer_graphs.py)
+以框架 `377d7accb604d5b740a4bd9389e438a7d3a207dd`、Samples `19de4d9f0c2caaeb69af31a52fe3633d37750c15` 为比较基线。从旧批真实 `Du.Abp.AspNetCore` 主包重读唯一 `net10.0` 依赖组，NewtonsoftJson 直接下限为 `10.0.15`。用 NuGet 全球公告索引的基础页和更新页重新匹配四份原始 `project.assets.json`，水位均为 `2026-12-11T05:33:20.636857Z`，基础页 675 个 ID，更新页 0 个 ID。[旧批审计入口](../../../../docs/maintenance/next-major-preview-inventory.md#相关依赖审计) · [NuGet 区间匹配器](../../../../eng/match_r5_nuget_consumer_graphs.py)
 
 | 冻结入口 | 解析包数 | 实际命中及链路 | 进程实载回执 |
 | --- | ---: | --- | --- |
@@ -23,7 +23,7 @@
 | Samples Web.Host | 94 | `Web.Core → Du.Abp.AspNetCore → Microsoft.AspNetCore.Mvc.NewtonsoftJson 10.0.15`。另一条为 `Web.Core → JwtBearer 10.0.15 → IdentityModel.Protocols.OpenIdConnect 8.19.2 → IdentityModel.Protocols 8.19.2 → IdentityModel.Tokens 8.19.2 → Microsoft.Bcl.Cryptography 10.0.2`。 | PID 93733，CoreLib、`System.Text.Json.dll`、`Microsoft.AspNetCore.Hosting.dll` 的共享目录均为 `10.0.15`。 |
 | Samples Migrator | 66 | 零命中 | PID 93475，CoreLib、`System.Text.Json.dll`、`Microsoft.AspNetCore.Identity.dll` 的共享目录均为 `10.0.15`。 |
 
-两项命中均选择了相应包的 `lib/net10.0` 运行资产。四图均无 `System.Text.Json` NuGet 包节点。Windows 还原警告另见历史回执。两个沿用映射包继续采用已验签的 `Du.AutoMapper 14.0.1`、`Du.AutoMapper.Collection 11.0.1`。[Windows 基线](../archive/2026-12-11-deliver-next-major-core-source/receipt.md#windows-x64) · [映射包同 DLL 审查](../../../docs/maintenance/r5-public-patch-review.md#逐项处置与四入口公告匹配)
+两项命中均选择了相应包的 `lib/net10.0` 运行资产。四图均无 `System.Text.Json` NuGet 包节点。Windows 还原警告另见历史回执。两个沿用映射包继续采用已验签的 `Du.AutoMapper 14.0.1`、`Du.AutoMapper.Collection 11.0.1`。[Windows 基线](../2026-12-11-deliver-next-major-core-source/receipt.md#windows-x64) · [映射包同 DLL 审查](../../../../docs/maintenance/r5-public-patch-review.md#逐项处置与四入口公告匹配)
 
 ## 官方修复与隔离工具链
 
