@@ -1,5 +1,5 @@
 name: 下一主版本预发布 NuGet
-run-name: Next major preview NuGet ${{ inputs.mode }} ${{ inputs.intent }}
+run-name: ${{ format('Next major preview NuGet {0}{1}', inputs.mode, inputs.intent && format(' {0}', inputs.intent) || '') }}
 
 on:
   workflow_dispatch:

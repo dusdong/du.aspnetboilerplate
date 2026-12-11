@@ -28,7 +28,7 @@ GitHub 的 `nuget-r5` 环境部署规则和 NuGet 账号中的受信任发布策
 | `aspnetboilerplate-samples` | `19de4d9f0c2caaeb69af31a52fe3633d37750c15` |
 | `module-zero-core-template` | `91dffff659ce485207874b7f74af7e726d79d412` |
 
-冻结 ZIP、独立清单及逐件清单的 SHA-256 分别为 `9ad1d1c1ea2c5b6df22a9d4bbaa3c965dd0ab3a3414246913f82d465144cd13f`、`e380b491f75a3c9c445ba16d2a02c495588bd7263da197b1fd368a577da548fd`、`6bb5c9544c653d44349dd1a8ea619834ad4f69722f4b35b6c7f9824dce8f4dd8`。拟用 tag 的目标取本轮仅文档收口合入后通过推送 CI 的 `main` 完整提交。届时须复算该提交的工作流 blob、六个 gitlink 和冻结清单摘要，再把完整 SHA 用作 2.2 的 `workflow_commit`，并在获准执行 2.3 时核对附注 tag 实际目标。[冻结批次核对](next-major-preview-inventory.md#取件和复算)
+冻结 ZIP、独立清单及逐件清单的 SHA-256 分别为 `9ad1d1c1ea2c5b6df22a9d4bbaa3c965dd0ab3a3414246913f82d465144cd13f`、`e380b491f75a3c9c445ba16d2a02c495588bd7263da197b1fd368a577da548fd`、`6bb5c9544c653d44349dd1a8ea619834ad4f69722f4b35b6c7f9824dce8f4dd8`。仅文档收口提交 `7ec743969b971e55ad0a40aa636c92a6aaf26c4b` 通过推送 CI，是首次 2.2 核验的输入。工作流标题修复交付后，取通过推送 CI 且获核准的新 `main` 完整提交作为复验输入，复算工作流 blob、六个 gitlink 和冻结清单摘要。执行获准的 2.3 时，按另行核准的提交核对附注 tag 的实际目标。[冻结批次核对](next-major-preview-inventory.md#取件和复算) · [原收口 CI](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/48734380159)
 
 ## 账号及仅登录
 
@@ -41,7 +41,13 @@ GitHub 的 `nuget-r5` 环境部署规则和 NuGet 账号中的受信任发布策
 
 策略字段及范围以登录会话内实际页面为准。仅登录成功证明账号能用该运行的工作流身份换取临时凭据。对每个包的写权限在账号中单独核对。[NuGet Trusted Publishing](https://learn.microsoft.com/en-us/nuget/nuget-org/trusted-publishing) · [GitHub Actions 环境](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments)
 
-2.2 待执行。用已交付并实际核验的收口 `main` 完整 SHA 设置 `workflow_sha`。在目标仓库执行下列仅登录命令或用 Actions 页面以相同字段触发。保存 run、attempt 1、环境、账号、六 gitlink、冻结清单摘要、登录结论和上传跳过的步骤记录。记录每个 ID 的 owner、scope 与包名 glob，另附账号可见证据，如需变更策略或环境则记录所需字段和复核办法。工作流在 OIDC 交换前后分别读回 `main`。
+### 2.2 首次仅登录及复验
+
+2026-12-11，原核验提交 `7ec743969b971e55ad0a40aa636c92a6aaf26c4b` 的 `48735614027/1` 在 `nuget-r5` 成功检出并核对六个 gitlink，OIDC 交换返回 HTTP 401 `Workflow mismatch`，上传步骤为 `skipped`。NuGet 响应列出的四条历史 GitHub Actions 策略分别是 `r5-mapping-patch`、`r5-app-view-release`、`r5-webhook-outbound-release` 和 `r5-standalone-mapper-release`，四条的工作流文件均与本次入口不匹配。GitHub 环境部署分支规则允许 `main`。[原运行及作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/48735614027/job/149815204819)
+
+同次 GitHub API 的 `display_title` 为 `"Next major preview NuGet login-only "`，引号内末尾有一个空格，发行工具会拒绝该标题。已修复工作流，使分隔空格仅随非空上传意向生成，运行身份仍逐字段精确核对。
+
+2.2 待在修复后获核准的 `main` 提交上复验实际策略匹配与逐包权限。将新完整 SHA 设置为 `workflow_sha`，用下列命令或等效 Actions 页面字段运行仅登录。保存 run、attempt 1、环境、账号、六 gitlink、冻结清单摘要、登录结论和上传跳过的步骤记录。记录每个 ID 的 owner、scope 与包名 glob，另附账号可见证据。有策略或环境变更需求时按所需字段另行核准。工作流在 OIDC 交换前后分别读回 `main`。
 
 ```sh
 gh workflow run publish-next-major-preview.yml --repo dusdong/du.aspnetboilerplate \
