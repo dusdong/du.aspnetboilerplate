@@ -62,7 +62,7 @@ python3 -B eng/verify_preview_handoff.py --repo "$PWD" --bundle "$bundle" \
 | GitHub 权限与环境 | 认证的仓库 GET 显示当前账号有 admin/push，Actions 已启用，默认工作流令牌权限为 read。可见环境仅 `nuget-r5`，部署策略仅列 `main` 分支。该结果覆盖读取时的 GitHub 账号与仓库配置。 |
 | NuGet 账号 | 匿名核对只覆盖公开读权限。十一包写权限、受信任发布账号和策略对拟建工作流与环境的绑定、已提交但未公开的上传状态，都待在对应账号中核实。截至本次查询尚无该工作流的实际权限或仅登录结果。 |
 
-版本、tag、运行、草稿的空结果限于本次查询条件和时间。公开操作前按发行设计重读。[GitHub Release 列表权限](https://docs.github.com/en/rest/releases/releases#list-releases) · [NuGet Trusted Publishing](https://learn.microsoft.com/en-us/nuget/nuget-org/trusted-publishing) · [变更设计](../../openspec/changes/publish-next-major-preview/design.md)
+版本、tag、运行、草稿的空结果限于本次查询条件和时间。公开操作前按发行设计重读。[GitHub Release 列表权限](https://docs.github.com/en/rest/releases/releases#list-releases) · [NuGet Trusted Publishing](https://learn.microsoft.com/en-us/nuget/nuget-org/trusted-publishing) · [变更设计](../../openspec/changes/archive/2026-12-11-publish-next-major-preview/design.md)
 
 ## 相关依赖审计
 
@@ -85,4 +85,4 @@ Windows 运行 `48696492933/1` 的构建仍有 239 条历史警告。其还原�
 
 ## 回归记录
 
-原批次及其 C3 反例仍可按[历史回执](../../openspec/changes/archive/2026-12-11-prepare-next-major-preview-packages/receipt.md)复验。修订批次另行核对同版本旧 ZIP、逐件归档、独立摘要、逐件清单、生产与工作流身份和旧仅登录回执。下一步在合入后的最终主仓提交复跑推送验证与仅登录。[修订交付清单](../../openspec/changes/remediate-next-major-preview-dependencies/tasks.md)
+原批次及其 C3 反例仍可按[历史回执](../../openspec/changes/archive/2026-12-11-prepare-next-major-preview-packages/receipt.md)复验。修订批次另行核对同版本旧 ZIP、逐件归档、独立摘要、逐件清单、生产与工作流身份和旧仅登录回执。修订批次在正式发行提交复跑推送验证与仅登录，随后以同一批次完成公开发行。[公开回执](next-major-preview-release.md) · [修订交付清单](../../openspec/changes/archive/2026-12-11-remediate-next-major-preview-dependencies/tasks.md)

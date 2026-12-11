@@ -10,6 +10,8 @@
 
 `SimpleTaskSystem` 是本轮 Angular 19 消费样例，固定 `Angular 19.2.1`、`abp-ng2-module 12.1.0` 与 `abp-web-resources 6.1.0`。同一前端已分别连接原版 .NET 8 和公开 R5 的 .NET 10 后端，验证任务接续与备份恢复。[迁移验收](#simpletasksystem-r5-公开包采用) · [样例说明](../../aspnetboilerplate-samples/SimpleTaskSystem/README.md#angular-19-维护入口)
 
+`SimpleTaskSystem` 也以框架预发布 `v11.0.0-preview.1` 实跑两入口的公开源还原、空库安装，以及隔离 SQL 的备份恢复和原库回切。[预发布 Samples 命令](https://github.com/dusdong/du.aspnetboilerplate/blob/v11.0.0-preview.1/docs/maintenance/next-major-preview-public.md#samples-空库安装与隔离-sql-升级回切) · [公开发行回执](../maintenance/next-major-preview-release.md)
+
 `MultipleDbContextEfCoreDemo` 已用 R5 公开包完成 SQL Server 双库实测。Person 和 Course 分别由正常仓储提交至 Default 和 Second，迁移、种子及业务记录在同库重跑后保持一致。Samples 已推送双库验证入口，8 项 OpenSpec 任务已归档。[双库实测与复跑](#45-r5-公开包双库实测) · [双库交付与复核](#双库交付与复核) · [稳定规范](../../openspec/specs/core-package-consumption/spec.md#requirement-r5-多-dbcontext-样例使用可追溯的公开包) · [归档任务](../../openspec/changes/archive/2026-12-01-validate-r5-sample-multiple-dbcontext/tasks.md)
 
 `InterceptionDemo` 在 Samples `aae33d2c` 上用原版 ABP 9.0.0 和公开 R5 v10.5.4 各通过十七例，覆盖默认计时、同代理并发、目标任务取消、审计和工作单元生命周期。Samples `948320f5` 将双版本公开复跑收为一个命令，默认分支手动作业已用该命令通过双侧十七例。[工作单元生命周期](#默认计时与工作单元生命周期) · [双版本命令与手动 CI](#拦截器双版本手动-ci) · [十五例与审计范围](#int-07-审计与默认计时组合) · [取消传播](#int-06-目标任务取消传播) · [重叠调用](#int-08-并发隔离)

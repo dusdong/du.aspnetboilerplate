@@ -1,6 +1,6 @@
 # 修订批次实施与验收
 
-实施进度 **8/8**。修订批次已从普通克隆独立复核并合入主仓。发行只读核对按当前 `main` 完整 SHA 回读推送 CI、六个 gitlink 和实际仅登录。公开发行待维护者单独核准。[设计](design.md) · [修订冻结回执](../../../docs/maintenance/next-major-preview-revision/receipt.md) · [公开发行任务](../publish-next-major-preview/tasks.md)
+实施进度 **8/8**。修订批次已从普通克隆独立复核并合入主仓。待发交接时按拟核准的 `main` 完整 SHA 回读推送 CI、六个 gitlink 和实际仅登录。维护者后来单独核准同一修订批次，已完成公开预发布。[设计](design.md) · [修订冻结回执](../../../../docs/maintenance/next-major-preview-revision/receipt.md) · [公开发行任务](../2026-12-11-publish-next-major-preview/tasks.md)
 
 ## 1. 固定版本与审计输入
 
@@ -14,7 +14,7 @@
 - [x] 2.1 修订框架 NewtonsoftJson 依赖下限、SDK 固定值及受影响的构建、测试与制包步骤。用试制包证明无覆盖的默认消费能解出修复版本，旧下限反例能被识别。交付框架 PR 和实际 Windows x64 CI，按影响复验原生入口并登记既有跳过。
 - [x] 2.2 修复 Samples Host 密码学传递版本，交付普通克隆可复现的源码或消费配置。修订适用的共享框架启动、实载取证与映射探针断言，保留原依赖闭包对照。用受影响旧运行时的观察副本验证核对失败，记录适用入口和原因。
 
-[框架 PR #3](https://github.com/dusdong/aspnetboilerplate/pull/3) 的试制包使最小后端默认解析 NewtonsoftJson `10.0.16`。[Windows x64 第二次运行](https://github.com/dusdong/aspnetboilerplate/actions/runs/48745782749/attempts/2) 与 macOS ARM64 串行回归各为 1,736 通过、7 项既有跳过。试制 Samples 的 94 包 Host 图解析 Bcl.Cryptography `10.0.16`，66 包 Migrator 图无此包。四入口均实载 `10.0.16`，从 `10.0.15` 取得的运行观察均被候选检查拒绝。最终生产提交与四入口业务证据在第 3 组登记。[最小后端入口](../../../validation/minimal-backend/README.md#下一主版本候选) · [Samples 固定组合](../../../docs/maintenance/next-major-samples.md#固定组合复跑)
+[框架 PR #3](https://github.com/dusdong/aspnetboilerplate/pull/3) 的试制包使最小后端默认解析 NewtonsoftJson `10.0.16`。[Windows x64 第二次运行](https://github.com/dusdong/aspnetboilerplate/actions/runs/48745782749/attempts/2) 与 macOS ARM64 串行回归各为 1,736 通过、7 项既有跳过。试制 Samples 的 94 包 Host 图解析 Bcl.Cryptography `10.0.16`，66 包 Migrator 图无此包。四入口均实载 `10.0.16`，从 `10.0.15` 取得的运行观察均被候选检查拒绝。最终生产提交与四入口业务证据在第 3 组登记。[最小后端入口](../../../../validation/minimal-backend/README.md#下一主版本候选) · [Samples 固定组合](../../../../docs/maintenance/next-major-samples.md#固定组合复跑)
 
 ## 3. 重制、消费与托管准备
 
@@ -26,4 +26,4 @@
 
 - [x] 4.1 普通克隆独立复核 3.2 与 3.3，执行定向及全套维护回归、严格规范与链接检查。按授权交付主仓并回读推送 CI、六个 gitlink 和各来源提交可取性。复核生效策略仍覆盖目标工作流、环境和十一 ID，在最终获准 `main` 上重新 `login-only` 并确认上传跳过。交付版本、生产 SHA、主仓及工作流 SHA、ZIP 和清单摘要、权限与新 run/attempt，供维护者单独核准发行 2.3–4.3。
 
-[普通克隆独立复验、主仓 PR #2 和仅登录结果](../../../docs/maintenance/next-major-preview-revision/receipt.md#集成交接与待发状态) · [按当前主仓提交验证](../../../docs/maintenance/next-major-preview-hosted.md#按当前-main-核对待发交接)
+[普通克隆独立复验、主仓 PR #2 和仅登录结果](../../../../docs/maintenance/next-major-preview-revision/receipt.md#集成交接与待发状态) · [按当前主仓提交验证](../../../../docs/maintenance/next-major-preview-hosted.md#按当前-main-核对待发交接)

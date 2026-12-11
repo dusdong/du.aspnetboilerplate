@@ -7,7 +7,7 @@
 > 证据范围：前两次对话中对固定源码、文档、OpenSpec、基线工具和工作流定义的只读审查。测试数字引用仓库已提交记录，本次文档整理未重新执行构建、测试、发包或修改远程仓库。\
 > 配套文档：[Du ASP.NET Boilerplate 文档组织与治理规范](du-abp-documentation-governance.md)。
 
-截至 **2026-12-11**，R0–R4 已完成，项目处于 R5 持续维护。完整框架公开基线为 `v10.5.4`，`v10.5.5` 单独发行映射引擎 `Du.AutoMapper 14.0.2`。新生产部署和常规维护以 .NET 10 LTS 为最低运行时。Samples 两代数据库连接和认证复验已归档。下一框架主版本 `11.0.0-preview.1` 本地候选已验收 **9/9**。框架源码已交付 **7/7**，预发布包重制和本地冻结已完成 **9/9**，公开预发布已完成规划，实施进度 **0/11**。[公开发行任务](../../openspec/changes/publish-next-major-preview/tasks.md) · [本轮验收回执](../../openspec/changes/archive/2026-12-11-target-next-major-core-net10-only/receipt.md) · [批量派发](#下一主版本的批量派发) · [下一轮 R5 工作计划](#下一轮-r5-工作计划) · [归档任务](../../openspec/changes/archive/2026-12-08-verify-r5-samples-sqlclient-jwtbearer/tasks.md) · [运行时支持政策](r5-runtime-support-policy.md) · [阶段回顾](r0-r5-retrospective-2026-12-07.md) · [12 月 7 日交付与复审记录](r5-maintenance-review-2026-12-07.md)
+截至 **2026-12-11**，R0–R4 已完成，项目处于 R5 持续维护。完整框架公开基线为 `v10.5.4`，`v10.5.5` 单独发行映射引擎 `Du.AutoMapper 14.0.2`。新生产部署和常规维护以 .NET 10 LTS 为最低运行时。Samples 两代数据库连接和认证复验已归档。下一框架主版本 `11.0.0-preview.1` 已公开，发行验收 **11/11**，依赖修订 **8/8**。[发行回执](next-major-preview-release.md) · [本轮验收回执](../../openspec/changes/archive/2026-12-11-target-next-major-core-net10-only/receipt.md) · [批量派发](#下一主版本的批量派发) · [下一轮 R5 工作计划](#下一轮-r5-工作计划) · [归档任务](../../openspec/changes/archive/2026-12-08-verify-r5-samples-sqlclient-jwtbearer/tasks.md) · [运行时支持政策](r5-runtime-support-policy.md) · [阶段回顾](r0-r5-retrospective-2026-12-07.md) · [12 月 7 日交付与复审记录](r5-maintenance-review-2026-12-07.md)
 
 ## 1. 建议结论
 
@@ -351,18 +351,17 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 
 ##### 首个单目标预发布版的发行安排
 
-发行准备已完成 5/11。框架原冻结批次在消费审计中命中两个依赖和共享运行时。修订批次已重制并通过独立复验，经主仓 PR #2 合入，待维护者核准公开发行。2026-12-11 13:47–13:51（北京时间），NuGet 三处索引及 GitHub 认证读取均未看到本批公开版本、tag、工作流运行或草稿。执行公开动作前按实际状态重查。[冻结逐件清单与观测](next-major-preview-inventory.md#公开版本和托管发行观测) · [任务与验收条件](../../openspec/changes/publish-next-major-preview/tasks.md)
+`v11.0.0-preview.1` 已于 2026-12-11 公开。附注 tag 与实际托管工作流都落在 `ba05ec3d`，框架生产提交为 `42f4ecca`。GitHub 已匿名核对 Release、校验附件及稳定 Latest。[发行回执](next-major-preview-release.md) · [逐件上传与匿名回读](next-major-preview-package-readback.json)
 
-| 下达时点 | 可并行或接续的工作 | 可验收的交付 |
-| --- | --- | --- |
-| 1.1–1.3 已完成 | 冻结逐件清单供托管放行与公开核验共用。实物断网演练覆盖错件、中断和 `main` 前移，旧公开版本已实跑验签与符号 | [冻结逐件清单](next-major-preview-inventory.md) · [托管演练](next-major-preview-hosted.md#断网演练) · [旧公开对照及附件底稿](next-major-preview-public.md#校验附件) |
-| 2.1 已完成 | 普通克隆演练与独立复审通过，预发布工具和指南随 `789d50db` 合入 `main`，两条推送回归的实际检出均已回读 | 工作流引入提交、合并提交、工作流 blob、六 gitlink 与冻结摘要均已登记。修订批次的 tag 目标待最终工作流提交通过 CI、仅登录并获准后登记。[交付回读](next-major-preview-hosted.md#21-交付回读) |
-| 2.2 已完成 | `next-major-preview-release` 策略已在发布账号中回读为 Active，精确覆盖十一包。核准提交 `e9b017ca` 的仅登录成功，上传跳过 | [账号策略、十一包权限和首次尝试回执](next-major-preview-hosted.md#22-首次仅登录及复验) |
-| 依赖修订 8/8 | 十一对修订实物、四入口冷还原、原库回切和托管错批已独立复验。主仓合入后回读 CI 和仅登录，上传跳过 | [修订批次交接](next-major-preview-revision/receipt.md#集成交接与待发状态) · [修订任务](../../openspec/changes/remediate-next-major-preview-dependencies/tasks.md) |
-| 2.3–3.2 待发行授权 | 按拟核准的当前主仓 SHA 核对修订实物、审计处置、实际 CI 和仅登录，再按第二段授权固定附注 tag 与草稿并逐件上传 | 十一份可信签后主包、十一份官方 PDB 与逐件收据。已验主包可放行相应后继和自己的符号。[依赖审计](next-major-preview-inventory.md#相关依赖审计) · [中断接续](next-major-preview-hosted.md#中断和接续) |
-| 4.1–4.3 待签后件可取 | 五核心齐备先跑最小后端与 `net9.0` 对照。映射等适配器和依赖齐备，Samples 依各入口的依赖闭包执行 | 普通克隆精确安装，隔离库升级与回切。全批验真和消费通过后按授权公开预发布说明与校验附件。[公开安装与核验](next-major-preview-public.md) |
+| 已完成阶段 | 结果与复跑 |
+| --- | --- |
+| 1.1–2.2 发行准备 | 冻结逐件清单、托管放行及断网演练已交付，专用策略覆盖十一包。同次正式发行提交的仅登录已通过，上传跳过。[托管发行手册](next-major-preview-hosted.md#23-修订批次-tag-与草稿) |
+| 依赖修订 8/8 | 十一对修订实物、四入口冷还原、原库回切及托管错批已独立复验。[修订批次交接](next-major-preview-revision/receipt.md#集成交接与待发状态) · [修订任务](../../openspec/changes/archive/2026-12-11-remediate-next-major-preview-dependencies/tasks.md) |
+| 2.3–3.2 托管发行 | 十一主包与十一符号各由一次托管运行受理。十一份签后主包和十一份公开 PDB 均通过验真。[逐件上传与回读](next-major-preview-package-readback.json) |
+| 4.1–4.3 公开消费与交付 | 仅用公开源完成最小后端、`net9.0` 对照、映射、Samples 空库安装和隔离 SQL 升级回切。独立复核后从原草稿公开校验附件。[公开安装与核验](next-major-preview-public.md) · [任务与验收条件](../../openspec/changes/archive/2026-12-11-publish-next-major-preview/tasks.md) |
 
-冻结 ZIP 与清单摘要、工作流 SHA、实际 tag 目标、逐件权限和托管签后摘要在发行记录中分别登记。修订批次沿用 `11.0.0-preview.1`。取得公开批准后，按 2.3 重新核实十一包版本、待处理上传、既有意向和分发记录。4.1–4.2 用公开签后件再核实际解析包和实载运行时。常规安装继续使用 `v10.5.4` 完整框架及后续单包说明。后续预发布或稳定版由实际采用反馈决定。[逐件放行与接续](../../openspec/changes/publish-next-major-preview/design.md) · [稳定版安装](r5-public-install.md#webhook-出站保护安装)
+常规安装继续使用 `v10.5.4` 完整框架及后续单包说明。后续预发布或稳定版由采用反馈决定。[稳定版安装](r5-public-install.md#webhook-出站保护安装)
+
 
 **R5 单独接续。** 整窗到期或收到整窗指令时，按[来源检查点](#r5-维护窗口与来源接续)并行核查三组。外部采用方可先交单入口材料。Angular、macOS 适配器、跨实例恢复和 R6 按[各自的证据或需求](#按证据或需求接续的事项)启动。本次排期沿用原回执和检查点。
 

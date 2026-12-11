@@ -4,7 +4,7 @@
 
 ## 授权与交付
 
-当前待发批次冻结于框架 `42f4ecca481971d0d76009064ab235b77ed48ee2`。主仓制包输入为 `0d2c39ca28f4000bce499c43e49d9421f1f9e3e9`。以待核准的当前完整 `main` SHA 回读通过的推送 CI 和仅登录，核对同一批次的 ZIP、独立清单、逐件清单和六个 gitlink。[取件和复算](next-major-preview-inventory.md#取件和复算)
+本次发行批次冻结于框架 `42f4ecca481971d0d76009064ab235b77ed48ee2`。主仓制包输入为 `0d2c39ca28f4000bce499c43e49d9421f1f9e3e9`。以待核准的当前完整 `main` SHA 回读通过的推送 CI 和仅登录，核对同一批次的 ZIP、独立清单、逐件清单和六个 gitlink。[取件和复算](next-major-preview-inventory.md#取件和复算)
 
 `48739203306/1` 是原冻结批次在 `e9b017ca` 的历史回执。修订批次在主仓 PR #2 的合并提交已复核生效策略、工作流、环境和十一包权限，首次仅登录 `48754525744/1` 通过，上传跳过。后继提交的回执按当前 `main` 重取。提交、清单及仅登录回执一并列入第二段授权，随后执行 2.3。[修订批次集成交接](next-major-preview-revision/receipt.md#集成交接与待发状态)
 
@@ -12,7 +12,7 @@
 | --- | --- | --- |
 | 2.1 Git 交付 | 已将发行准备合入 `dusdong/du.aspnetboilerplate` 的 `main`，并回读该提交的推送回归。 | [交付回读](#21-交付回读)登记工作流引入提交、合并提交、CI、六个 gitlink 和冻结摘要。 |
 | 2.2 账号策略及仅登录 | 已按授权创建并核对本批专用策略，在核准的 `main` 提交运行 `login-only`。有策略或环境变动需求时按所需字段另行核准。 | [复验回读](#22-首次仅登录及复验)登记 OIDC、上传跳过及账号权限覆盖。 |
-| 2.3 与 3.1–3.2 公开写入 | 待核准公开发行。GitHub 操作者需要目标仓库 Contents 写权限建立附注 tag、管理草稿及附件、更新放行标签，并用 Actions 写权限派发单件。NuGet 策略须覆盖这十一包的新版本和符号提交。 | 核准的批次与审计处置、附注 tag 对象及目标、草稿和 22 个附件、单件意向与首次运行、受理和公开验真结果。 |
+| 2.3 与 3.1–3.2 公开写入 | 已按本批核准范围执行。GitHub 操作者需要目标仓库 Contents 写权限建立附注 tag、管理草稿及附件、更新放行标签，并用 Actions 写权限派发单件。NuGet 策略须覆盖这十一包的新版本和符号提交。 | 核准的批次与审计处置、附注 tag 对象及目标、草稿和 22 个附件、单件意向与首次运行、受理和公开验真结果。 |
 | 4.1–4.3 消费与公开 | 签后件齐备后可匿名验收。通过全批核验后，按公开授权，用 Contents 写权限清理草稿暂存件并公开 prerelease 及校验附件。 | 空缓存公开消费、回切和独立复核。匿名回读最终 tag、Release、校验附件及安装链接。 |
 
 GitHub 的 `nuget-r5` 环境部署规则和 NuGet 账号中的受信任发布策略分别核对。每个阶段保留实际授权范围和足以重验的结果。[GitHub Actions 派发权限](https://docs.github.com/en/rest/actions/workflows#create-a-workflow-dispatch-event) · [草稿及附件操作](https://docs.github.com/en/rest/releases/assets#update-a-release-asset)
@@ -96,6 +96,22 @@ python3 -B eng/next_major_hosted.py check-login \
 
 核对同一完整 SHA 的推送 CI 已通过且运行结论为 `success`，登录作业的 OIDC 交换、凭据检查和登录后提交复核均为 `success`，上传为 `skipped`。将完整 SHA、工作流 blob、六个 gitlink、三份摘要及 run、attempt、job 一起交给维护者核准。若 `main` 前移，以新完整 SHA 的推送 CI 和重新派发的仅登录验收为准。
 
+### 2.3 修订批次 tag 与草稿
+
+2026-12-11，维护者核准将修订批次用于 `11.0.0-preview.1`。发行工作流位于协调仓 `ba05ec3d68cf5bba66db9b72a087303b14271794`，Git blob 为 `f8bdaa594f29f320f7d4bbf9d1d76afc05a6e7c7`。同一提交的维护工具推送回归通过，仅登录 `48755470286/1` 的作业 `149881678211` 在 `nuget-r5` 通过 OIDC，上传步骤跳过。六个 gitlink、ZIP、独立 manifest 与逐件清单均与修订交接一致。[推送回归](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/48754915462) · [仅登录作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/48755470286/job/149881678211) · [修订取件及依赖审计](next-major-preview-revision/receipt.md)
+
+写入前，NuGet 官方全球和区域 V3 与 Gallery V2 的十一份版本表一致，均无目标版，十一份 V2 精确查询为 HTTP 404。登录的 `dusdong` 账号可管理十一包，未列出包为零，账号页面未见目标版本或待处理上传。专用策略 `next-major-preview-release` 生效，`package:pushversion` 与十一条精确包名、仓库、工作流和环境相符。GitHub 当时仅见已终止的仅登录运行，同版 tag、草稿和单件意向均无记录。[NuGet 包管理](https://www.nuget.org/account/Packages) · [受信任发布策略](https://www.nuget.org/account/trustedpublishing)
+
+附注 tag 对象为 `26ff4153e93a532564f7ce5c2f632fc2ad5e79a0`，剥离目标为同一核准提交 `ba05ec3d68cf5bba66db9b72a087303b14271794`。Release ID `477979244` 回读为 `draft=true`、`prerelease=true`。该草稿的十一份主包和十一份符号包均按[逐件清单](next-major-preview-inventory.json)核对附件 ID、长度、GitHub SHA-256 与重新下载的实际字节。稳定 Latest 在写入前后均为 `v10.5.4`（Release ID `467126422`）。此时 NuGet 上传待 3.1–3.2，GitHub Release 的公开待 4.3。[附注 tag 对象](https://api.github.com/repos/dusdong/du.aspnetboilerplate/git/tags/26ff4153e93a532564f7ce5c2f632fc2ad5e79a0) · [稳定 Latest](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.5.4)
+
+获权限的维护者可从普通克隆重新读取草稿附件 ID 与整件摘要。附件名和摘要取自固定清单，后续单件计划使用这次查询返回的 ID。
+
+```sh
+repo=dusdong/du.aspnetboilerplate
+gh api "repos/$repo/releases/477979244" \
+  --jq '{id,tag_name,draft,prerelease,assets:[.assets[] | {id,name,size,digest,state}]}'
+```
+
 ## 准备单件并提交
 
 公开发行获准后，按[修订批次取件回执](next-major-preview-inventory.md#取件和复算)验证实际 ZIP、冻结清单及全部实物。令 `bundle` 指向验收后的 `preview-42f4ecca/`。将意向、授权、收据与公开结果存到发行者可持久保存和交接的目录。整个批次由同一份 `ledger.json` 记账并锁定本地并行操作。接续发布者使用同一目录的最新状态。
@@ -128,6 +144,14 @@ python3 -B eng/next_major_hosted.py reconcile --work "$ledger_dir" --archive "$a
 3. `reconcile` 会记录 GitHub 派发 POST 明确拒绝、上传步骤明确跳过，或派发时 SHA 漂移且已证实同一意向的作业全部跳过、附件未曾尝试放行且无对应放行标签。取得上述证据且匿名探测本件目标确切返回 404，才可用 `plan --retry-of 原意向ID` 生成新的绑定。进入上传步骤后报告失败、冲突、取消或断线时，只有原运行经 NuGet 支持证实未受理，且重新通过目标、前序和身份核对，才允许产生新意向。继续沿用原草稿、附件和 tag。旧 GitHub 运行的重跑不能使用旧放行。
 4. 当 `main` 在仅登录或首件后前移，旧批准 SHA 的发布停止。按原运行收齐受理与公开证据。若维护者核准当前新 SHA，确认它接续原 tag 目标、工作流文件相同、六 gitlink 一致、原 tag 对象及草稿附件未变，并为新 SHA 重新核验仅登录及逐件授权。对有旧意向的件按第 3 项处置，其余件使用新 SHA 的获准意向。附注 tag 保留原对象和提交。
 5. 需要外部证据时，将原意向的完整 `binding` 从账目原样复制到核对文件，并填写 `outcome`、`source`、`reference`、`referenceSha256`。参考文件是独立脱敏的原始 NuGet 凭证。确认受理用 `confirmed`，来源为 `nuget.org-support` 或 `nuget.org-publisher`。确认未受理用 `not-accepted`，来源为 `nuget.org-support`。在 `reconcile` 附 `--proof FILE --proof-sha256 SHA256`，再按该件真实公开回读结果登记。404、短时限流、重复版本响应和本地收据缺失均保留为原意向的查证依据。
+
+## 3.1–3.2 托管上传与公开回读
+
+2026-12-11，北京时间 18:06:55–19:26:01，按冻结 nuspec 的直接前序分批放行。十一份主包和十一份符号包均由固定工作流的首次托管运行分别上传，11 件主包收到 HTTP 201，11 件符号包收到 HTTP 201，NuGet CLI 均退出 0。每次指派意向与附件完成绑定后才放行。需要公开前序的后继包和符号包均在前序验签及冻结对账通过后放行。[逐件机器回执](next-major-preview-package-readback.json) · [首件托管作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/48760437522/job/149898651369) · [末件托管作业](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/48772893786/job/149941310553)
+
+最后一件于 20:05:58 完成匿名核验。十一份签后归档均通过官方 nuget.org 仓库验签，签名所有者为 `dusdong`。除新加的签名成员外，归档中每个成员与冻结版逐字节相等。十一份公开 PDB 均用签后 DLL 的调试标识从符号服务取回，并核对 PDB SHA-256 和固定生产提交。公开 PDB 的 Source Link 指向原生产提交，关联冻结时的 871 条源码取件核验记录。两个沿用映射包按固定独立签后摘要匿名复验。[逐件机器回执](next-major-preview-package-readback.json) · [公开复跑指南](next-major-preview-public.md#主包与调试符号)
+
+有 22 件产生过待公开回读，逐件共 545 次待查记录，随后均由同一上传意向续查通过。取件等待、实际请求地址和每件上传与下载摘要见机器回执。独立复核和公开消费已完成。维护者核准后，从原草稿移除本批 22 件暂存归档并公开校验附件，原始实物和账目按批次保管。[公开回执](next-major-preview-release.md)。
 
 ## 断网演练
 
