@@ -6,10 +6,10 @@ from collections import Counter
 import hashlib
 import json
 from pathlib import Path
-from urllib.parse import urlsplit
 import re
 import subprocess
 import sys
+from urllib.parse import quote
 from xml.etree import ElementTree
 from zipfile import BadZipFile, ZipFile
 
@@ -105,9 +105,13 @@ def archive_path(name, kind):
     return f"{folder}/{name}.{VERSION}.{kind}"
 
 
+def archive_member_path(name, kind):
+    return f"lib/{TARGET}/{name.removeprefix('Du.')}.{KINDS[kind][1]}"
+
+
 def check_archive(path, name, kind, commit, dependencies):
     label = path.name
-    member = f"lib/{TARGET}/{name.removeprefix('Du.')}.{KINDS[kind][1]}"
+    member = archive_member_path(name, kind)
     try:
         with ZipFile(path) as package:
             names = package.namelist()
@@ -156,7 +160,8 @@ def check_source_link(report, commit, archives, members):
             require(proof[kind]["sha256"] == archives[archive_path(name, kind)]["sha256"]
                     and proof[kind]["name"] == Path(archive_path(name, kind)).name,
                     f"{label} {kind} 与本批归档不符")
-            require(proof[asset]["sha256"] == members[name][kind], f"{label} {asset} 摘要不符")
+            require(proof[asset].get("path") == archive_member_path(name, kind)
+                    and proof[asset]["sha256"] == members[name][kind], f"{label} {asset} 成员路径或摘要不符")
         require(proof["issues"] == [], f"{label} 仍有问题")
         documents = proof["documents"]
         require(isinstance(documents, list) and documents, f"{label} 缺少逐文档回执")
@@ -170,13 +175,21 @@ def check_source_link(report, commit, archives, members):
             hash_length = {"sha1": 40, "sha256": 64}.get(document.get("algorithm"), 0)
             require(hash_length and hex_digest(document.get("hash"), hash_length),
                     f"{label} 文档行 {row} 源文件摘要无效")
-            if document["source"] == "sourceLink":
-                url = urlsplit(document["url"])
-                require(document.get("verifiedBy") in {"https", "httpsCache"}
-                        and url.scheme == "https" and url.netloc == "raw.githubusercontent.com"
-                        and url.path.startswith(f"/dusdong/aspnetboilerplate/{commit}/src/")
-                        and not url.query and not url.fragment,
-                        f"{label} 文档行 {row} URL 未指向生产提交")
+            source = document["source"]
+            logical_name = document.get("name")
+            prefix = f"/_generated/{name.removeprefix('Du.')}/" if source == "generated" else "/_/src/"
+            require(isinstance(logical_name, str) and logical_name.startswith(prefix)
+                    and all(segment not in (".", "..") and re.fullmatch(r"[A-Za-z0-9._ -]+", segment)
+                            for segment in logical_name.removeprefix(prefix).split("/")),
+                    f"{label} 文档行 {row} 逻辑路径无效")
+            if source == "sourceLink":
+                path = quote(logical_name.removeprefix("/_/"), safe="/")
+                expected = f"https://raw.githubusercontent.com/dusdong/aspnetboilerplate/{commit}/{path}"
+                require(document.get("url") == expected and document.get("verifiedBy") in {"https", "httpsCache"},
+                        f"{label} 文档行 {row} URL 与该文档的生产提交路径或远端核实方式不符")
+            else:
+                require("url" not in document and "verifiedBy" not in document,
+                        f"{label} 文档行 {row} 非远端来源携带远端核实字段")
             rows.add(row)
             observed[document["source"]] += 1
         require(rows == set(range(1, len(documents) + 1)), f"{label} 文档行不连续")

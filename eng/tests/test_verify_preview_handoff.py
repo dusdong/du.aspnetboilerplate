@@ -116,7 +116,7 @@ class PreviewHandoffTests(unittest.TestCase):
             link_packages[name] = {
                 "issues": [], "documents": [{
                     "row": 1, "source": "sourceLink", "status": "verified", "verifiedBy": "https",
-                    "algorithm": "sha256", "hash": "e" * 64,
+                    "algorithm": "sha256", "hash": "e" * 64, "name": "/_/src/File.cs",
                     "url": f"https://raw.githubusercontent.com/dusdong/aspnetboilerplate/{COMMIT}/src/File.cs"
                 }],
                 "counts": {"documents": 1, "verified": 1, "failed": 0, "pending": 0,
@@ -129,7 +129,10 @@ class PreviewHandoffTests(unittest.TestCase):
                 record = handoff.descriptor(path)
                 self.manifest["archives"][relative] = record
                 link_packages[name][kind] = {"name": path.name, "sha256": record["sha256"]}
-                link_packages[name][asset] = {"sha256": sha((name + kind).encode())}
+                link_packages[name][asset] = {
+                    "path": f"lib/net10.0/{name.removeprefix('Du.')}.{asset}",
+                    "sha256": sha((name + kind).encode()),
+                }
             main_bytes[name] = link_packages[name]["nupkg"]["sha256"]
             dlls[name] = link_packages[name]["dll"]["sha256"]
         self.write_receipt("source-link", {
@@ -306,6 +309,86 @@ class PreviewHandoffTests(unittest.TestCase):
         with self.assertRaisesRegex(handoff.HandoffError, r"Source Link Du.Abp 文档行 1 URL"):
             self.check()
 
+
+    def test_source_link_url_cannot_name_another_document_in_same_commit(self):
+        report = self.read_receipt("source-link")
+        document = report["packages"][ORDINARY]["documents"][0]
+        document["url"] = document["url"].replace("File.cs", "Other.cs")
+        self.write_receipt("source-link", report)
+        with self.assertRaisesRegex(handoff.HandoffError, r"Source Link Du.Abp 文档行 1 URL"):
+            self.check()
+
+    def test_source_link_requires_canonical_document_name(self):
+        report = self.read_receipt("source-link")
+        document = report["packages"][ORDINARY]["documents"][0]
+        invalid_names = {
+            "empty": "",
+            "outside_src": "/_/test/File.cs",
+            "empty_suffix": "/_/src/",
+            "empty_component": "/_/src/Folder//File.cs",
+            "parent_component": "/_/src/Folder/../File.cs",
+            "current_component": "/_/src/./File.cs",
+            "backslash": r"/_/src/Folder\File.cs",
+            "encoded_parent": "/_/src/%2e%2e/File.cs",
+            "control": "/_/src/File\n.cs",
+        }
+        for case, value in invalid_names.items():
+            with self.subTest(case=case):
+                document["name"] = value
+                self.write_receipt("source-link", report)
+                with self.assertRaisesRegex(handoff.HandoffError, r"Source Link Du.Abp 文档行 1 逻辑路径"):
+                    self.check()
+
+    def test_source_link_requires_exact_quoted_url(self):
+        report = self.read_receipt("source-link")
+        document = report["packages"][ORDINARY]["documents"][0]
+        document["name"] = "/_/src/Folder Name/File.cs"
+        correct = document["url"].replace("File.cs", "Folder%20Name/File.cs")
+        document["url"] = correct
+        self.write_receipt("source-link", report)
+        self.assertEqual(self.check(), COMMIT)
+        invalid_urls = {
+            "raw_space": correct.replace("%20", " "),
+            "fragment": correct + "#",
+            "query": correct + "?",
+            "prefix_whitespace": " " + correct,
+            "path_tab": correct.replace("Folder", "Fol\tder"),
+            "relative_components": correct.replace("Folder%20Name/", "Other/../Folder%20Name/"),
+            "escaped_segment_separator": correct.replace("Name/", "Name%2f"),
+            "empty": "",
+            "missing": None,
+        }
+        for case, value in invalid_urls.items():
+            with self.subTest(case=case):
+                if value is None:
+                    del document["url"]
+                else:
+                    document["url"] = value
+                self.write_receipt("source-link", report)
+                with self.assertRaisesRegex(handoff.HandoffError, r"Source Link Du.Abp 文档行 1 URL"):
+                    self.check()
+
+    def test_embedded_document_cannot_carry_remote_receipt_fields(self):
+        report = self.read_receipt("source-link")
+        proof = report["packages"][ORDINARY]
+        proof["documents"][0]["source"] = "embedded"
+        for counts in (proof["counts"], report["counts"]):
+            counts["sourceLink"] -= 1
+            counts["embedded"] += 1
+        self.write_receipt("source-link", report)
+        with self.assertRaisesRegex(handoff.HandoffError, r"Source Link Du.Abp 文档行 1 非远端"):
+            self.check()
+        for field in ("url", "verifiedBy"):
+            del proof["documents"][0][field]
+        self.write_receipt("source-link", report)
+        self.assertEqual(self.check(), COMMIT)
+
+    def test_source_link_asset_path_must_match_the_archive_member(self):
+        report = self.read_receipt("source-link")
+        report["packages"][ORDINARY]["pdb"]["path"] = "lib/net10.0/Other.pdb"
+        self.write_receipt("source-link", report)
+        with self.assertRaisesRegex(handoff.HandoffError, r"Source Link Du.Abp pdb 成员"):
+            self.check()
 
     def test_source_link_pending_document_cannot_count_as_success(self):
         report = self.read_receipt("source-link")
