@@ -1,0 +1,383 @@
+#!/usr/bin/env python3
+"""从普通主仓克隆离线核对下一主版本预发布批次及实测回执。"""
+
+import argparse
+from collections import Counter
+import hashlib
+import json
+from pathlib import Path
+from urllib.parse import urlsplit
+import re
+import subprocess
+import sys
+from xml.etree import ElementTree
+from zipfile import BadZipFile, ZipFile
+
+VERSION = "11.0.0-preview.1"
+TARGET = "net10.0"
+REPOSITORY = "https://github.com/dusdong/aspnetboilerplate.git"
+SAMPLES = "19de4d9f0c2caaeb69af31a52fe3633d37750c15"
+CORE = {"Du.Abp", "Du.Abp.Web.Common", "Du.Abp.AspNetCore",
+        "Du.Abp.EntityFramework.Common", "Du.Abp.EntityFrameworkCore"}
+PACKAGES = CORE | {"Du.Abp.AutoMapper", "Du.Abp.AspNetCore.SignalR", "Du.Abp.Castle.Log4Net",
+                   "Du.Abp.Zero.Common", "Du.Abp.ZeroCore", "Du.Abp.ZeroCore.EntityFrameworkCore"}
+MAPPING_PROBE = {"Du.Abp", "Du.Abp.AutoMapper", "Du.Abp.Zero.Common", "Du.Abp.ZeroCore"}
+REUSE = {"Du.AutoMapper": "14.0.1", "Du.AutoMapper.Collection": "11.0.1"}
+RECEIPTS = {"minimal-backend", "mapping", "samples", "source-link"}
+MAPPING_PATH = ("openspec/changes/archive/2026-12-11-target-next-major-core-net10-only/"
+                "candidate-mapping.json")
+KINDS = {"nupkg": ("feed", "dll"), "snupkg": ("symbols", "pdb")}
+
+
+class HandoffError(RuntimeError):
+    pass
+
+
+def require(condition, message):
+    if not condition:
+        raise HandoffError(message)
+
+
+def hex_digest(value, length):
+    return isinstance(value, str) and re.fullmatch(rf"[0-9a-f]{{{length}}}", value)
+
+
+def exact_keys(data, keys, label):
+    require(isinstance(data, dict), f"{label} 应为对象")
+    missing, unexpected = keys - data.keys(), data.keys() - keys
+    require(not missing and not unexpected,
+            f"{label} 集合不符，缺少 {sorted(missing)}，额外 {sorted(unexpected)}")
+
+
+def read_json(data, label):
+    def unique(pairs):
+        result = dict(pairs)
+        require(len(result) == len(pairs), f"{label} 存在重复 JSON 键")
+        return result
+
+    try:
+        document = json.loads(data, object_pairs_hook=unique)
+    except (ValueError, UnicodeError) as error:
+        raise HandoffError(f"{label} 无法解析 JSON") from error
+    require(isinstance(document, dict), f"{label} 应为 JSON 对象")
+    return document
+
+
+def bundle_file(root, relative):
+    path = root / relative
+    require(path.is_file() and path.resolve() == path, f"{relative} 文件缺失、失效或使用符号链接")
+    return path
+
+
+def descriptor(path):
+    with path.open("rb") as stream:
+        digest = hashlib.file_digest(stream, "sha256").hexdigest()
+    return {"bytes": path.stat().st_size, "sha256": digest}
+
+
+def check_file(root, relative, expected):
+    path = bundle_file(root, relative)
+    exact_keys(expected, {"bytes", "sha256"}, relative)
+    actual = descriptor(path)
+    require(type(expected["bytes"]) is int and expected["bytes"] > 0 and hex_digest(expected["sha256"], 64),
+            f"{relative} 清单长度或 SHA-256 无效")
+    require(actual["bytes"] == expected["bytes"], f"{relative} 长度不符")
+    require(actual["sha256"] == expected["sha256"], f"{relative} SHA-256 不符")
+    return path
+
+
+def git(repo, *args):
+    result = subprocess.run(["git", "--no-replace-objects", "-C", str(repo), *args],
+                            capture_output=True, check=False)
+    require(result.returncode == 0, f"Git 对象无法读取（{args[0]}）")
+    return result.stdout
+
+
+def archived_mapping(repo, commit):
+    try:
+        return git(repo, "show", f"{commit}:{MAPPING_PATH}")
+    except HandoffError as error:
+        raise HandoffError(f"主仓提交缺少归档映射 {MAPPING_PATH}") from error
+
+
+def archive_path(name, kind):
+    folder, _ = KINDS[kind]
+    return f"{folder}/{name}.{VERSION}.{kind}"
+
+
+def check_archive(path, name, kind, commit, dependencies):
+    label = path.name
+    member = f"lib/{TARGET}/{name.removeprefix('Du.')}.{KINDS[kind][1]}"
+    try:
+        with ZipFile(path) as package:
+            names = package.namelist()
+            require(len(names) == len({entry.casefold() for entry in names}), f"{label} ZIP 成员重名")
+            specs = [entry for entry in names if entry.lower().endswith(".nuspec")]
+            require(specs == [f"{name}.nuspec"], f"{label} nuspec 文件不符")
+            metadata = ElementTree.fromstring(package.read(specs[0])).find("{*}metadata")
+            require(metadata is not None, f"{label} 缺少 nuspec metadata")
+            for key, expected in (("id", name), ("version", VERSION)):
+                nodes = metadata.findall(f"{{*}}{key}")
+                require(len(nodes) == 1 and nodes[0].text == expected, f"{label} nuspec {key} 不符")
+            repositories = metadata.findall("{*}repository")
+            require(len(repositories) == 1 and repositories[0].get("type") == "git"
+                    and repositories[0].get("url") == REPOSITORY
+                    and repositories[0].get("commit") == commit, f"{label} nuspec 生产仓库或提交不符")
+            groups = metadata.findall("{*}dependencies/{*}group")
+            require(len(groups) == 1 and groups[0].get("targetFramework") == TARGET,
+                    f"{label} nuspec 依赖目标不符")
+            selected = {}
+            for dependency in groups[0]:
+                identity = dependency.get("id", "").casefold()
+                require(identity and identity not in selected, f"{label} nuspec 依赖重复或缺少 ID")
+                selected[identity] = dependency.get("version")
+            managed = {key: value for key, value in selected.items()
+                       if key.startswith(("du.abp", "abp", "du.automapper", "automapper"))}
+            require(managed == {key.casefold(): value for key, value in dependencies.items()},
+                    f"{label} nuspec 框架或映射依赖与固定映射不符")
+            binaries = {entry for entry in names if entry.lower().endswith((".dll", ".pdb"))}
+            require(binaries == {member}, f"{label} 目标成员不符，预期 {member}")
+            return hashlib.sha256(package.read(member)).hexdigest()
+    except HandoffError:
+        raise
+    except (BadZipFile, ElementTree.ParseError, RuntimeError, OSError) as error:
+        raise HandoffError(f"{label} 无法读取实包身份") from error
+
+
+def check_source_link(report, commit, archives, members):
+    require(type(report.get("schema")) is int and report["schema"] == 1
+            and report.get("commit") == commit and report.get("version") == VERSION,
+            "Source Link 回执版本或生产提交不符")
+    exact_keys(report.get("packages"), PACKAGES, "Source Link 包覆盖")
+    total = Counter()
+    for name, proof in report["packages"].items():
+        label = f"Source Link {name}"
+        for kind, (_, asset) in KINDS.items():
+            require(proof[kind]["sha256"] == archives[archive_path(name, kind)]["sha256"]
+                    and proof[kind]["name"] == Path(archive_path(name, kind)).name,
+                    f"{label} {kind} 与本批归档不符")
+            require(proof[asset]["sha256"] == members[name][kind], f"{label} {asset} 摘要不符")
+        require(proof["issues"] == [], f"{label} 仍有问题")
+        documents = proof["documents"]
+        require(isinstance(documents, list) and documents, f"{label} 缺少逐文档回执")
+        observed = Counter()
+        rows = set()
+        for document in documents:
+            row = document["row"]
+            require(type(row) is int and row > 0 and row not in rows
+                    and document.get("source") in {"sourceLink", "embedded", "generated"}
+                    and document.get("status") == "verified", f"{label} 文档行 {row!r} 无有效核实结果")
+            hash_length = {"sha1": 40, "sha256": 64}.get(document.get("algorithm"), 0)
+            require(hash_length and hex_digest(document.get("hash"), hash_length),
+                    f"{label} 文档行 {row} 源文件摘要无效")
+            if document["source"] == "sourceLink":
+                url = urlsplit(document["url"])
+                require(document.get("verifiedBy") in {"https", "httpsCache"}
+                        and url.scheme == "https" and url.netloc == "raw.githubusercontent.com"
+                        and url.path.startswith(f"/dusdong/aspnetboilerplate/{commit}/src/")
+                        and not url.query and not url.fragment,
+                        f"{label} 文档行 {row} URL 未指向生产提交")
+            rows.add(row)
+            observed[document["source"]] += 1
+        require(rows == set(range(1, len(documents) + 1)), f"{label} 文档行不连续")
+        counts = {source: observed[source] for source in ("sourceLink", "embedded", "generated")}
+        counts.update(documents=len(documents), verified=len(documents), failed=0, pending=0)
+        require(proof["counts"] == counts, f"{label} 文档总数不符")
+        total.update(counts)
+    require(report["counts"] == dict(total) and total["sourceLink"] > 0, "Source Link 批次文档总数不符")
+
+
+def check_minimal(report, commit, tree, archives, members):
+    require(report.get("commit") == commit and report.get("tree") == tree, "最小后端回执生产身份不符")
+    exact_keys(report.get("frameworkAssemblies"), CORE, "最小后端实载覆盖")
+    for name, entry in report["frameworkAssemblies"].items():
+        require(entry["archiveSha256"] == archives[archive_path(name, "nupkg")]["sha256"]
+                and entry["dllSha256"] == members[name]["nupkg"], f"最小后端 {name} 实耗包或实载摘要不符")
+    record = report["record"]
+    post, get = (report["httpObservation"][key] for key in ("post", "get"))
+    active, committed = post["active"], post["committed"]
+    identity = ("request", "unitId", "transactionId")
+    require(active["transactional"] is True and active["connectionOpen"] is True
+            and committed["transactionCleared"] is True and committed["eventName"] == "Completed"
+            and all(active[key] and active[key] == committed[key] for key in identity)
+            and all(post[key] and get[key] and post[key] != get[key]
+                    for key in ("request", "scope", "unitId", "contextId"))
+            and get["records"] == [record] and get["moduleInitialized"] is True,
+            "最小后端 SQLite 事务或跨请求唯一读回不符")
+    negative = report["negativeCases"]
+    require(report["postStatus"] == 201 and report["getStatus"] == 200
+            and len(report["directDatabaseRow"]) == 2
+            and report["directDatabaseRow"][0].casefold() == record["id"].casefold()
+            and report["directDatabaseRow"][1] == record["value"]
+            and negative["net9"]["restoreExitCode"] == 1
+            and {value["libraryId"] for value in negative["net9"]["reasons"] if value["code"] == "NU1202"}
+            == {"Du.Abp.AspNetCore", "Du.Abp.EntityFrameworkCore"}
+            and negative["missingEdge"]["restoreExitCode"] == 0
+            and negative["missingEdge"]["restoreGraph"]["exitCode"] == 1,
+            "最小后端缺少 HTTP、独立 SQLite 读回或目标及缺边负例结果")
+
+
+def check_mapping(report, commit, tree, mapping_digest, archives, members, reuse):
+    source, business, consumed = (report[key] for key in ("source", "business", "consumed"))
+    require(source["commit"] == commit and source["tree"] == tree and source["mappingSha256"] == mapping_digest,
+            "映射回执生产身份或输入映射不符")
+    require(business["scenarios"] == dict.fromkeys(("user", "collection", "projection"), "passed")
+            and business["configuration"]["bootstrapped"] is True
+            and business["user"] == dict.fromkeys(("targetRetained", "rolesRetained", "roleMemberRetained"), True)
+            and business["collection"] == dict.fromkeys(
+                ("targetRetained", "matchingItemRetained", "newItemCreated", "oldItemRemoved"), True)
+            and business["projection"]["provider"] == "Microsoft.EntityFrameworkCore.Sqlite"
+            and hex_digest(business["projection"]["sqlSha256"], 64) and business["projection"]["rowCount"] == 3,
+            "映射业务回执缺少配置、对象、集合或 SQLite 投影")
+    exact_keys(consumed, MAPPING_PROBE | REUSE.keys(), "映射实耗包覆盖")
+    loaded = {entry["Name"]: entry["Sha256"] for entry in business["assemblies"]}
+    reused_dlls = {}
+    for name, entry in consumed.items():
+        expected = (VERSION, archives[archive_path(name, "nupkg")]["sha256"]) if name in MAPPING_PROBE else (
+            REUSE[name], reuse[name]["archiveSha256"])
+        require((entry["version"], entry["sha256"]) == expected, f"映射 {name} 实耗包不符")
+        digest = loaded.get(name.removeprefix("Du."))
+        if name in MAPPING_PROBE:
+            require(digest == members[name]["nupkg"], f"映射 {name} 实载程序集摘要不符")
+        else:
+            require(hex_digest(digest, 64), f"映射 {name} 缺少实载程序集摘要")
+            reused_dlls[name] = digest
+    return reused_dlls
+
+
+def check_samples(report, commit, archives, members, reuse, reused_dlls):
+    require(report["framework"] == commit and report["samples"] == SAMPLES and report["version"] == VERSION,
+            "Samples 回执框架或样本源码身份不符")
+    hosts = report["hosts"]
+    exact_keys(hosts, {"old", "restored", "candidate", "rollback"}, "Samples 业务入口")
+    actions = {role: [(row["action"], row["status"]) for row in result["actions"]]
+               for role, result in hosts.items()}
+    require(actions == {"old": [("create", 200), ("read", 200)], "restored": [("read", 200)],
+                        "candidate": [("anonymous", 401), ("read", 200), ("create", 200), ("read", 200)],
+                        "rollback": [("read", 200), ("read", 200)]}, "Samples K1、K2 或 401/200 回执缺失")
+    keys = {role: [(row["key"], row["id"], row["tenantId"])
+                   for row in result["actions"] if row["action"] == "read"]
+            for role, result in hosts.items()}
+    original = hosts["old"]["database"]["databaseGuid"]
+    require(keys["old"] == keys["restored"] == keys["candidate"][:1]
+            and keys["candidate"] == keys["rollback"] and len(set(keys["rollback"])) == 2
+            and hosts["candidate"]["database"]["databaseGuid"] == hosts["rollback"]["database"]["databaseGuid"]
+            == original and hosts["restored"]["database"]["databaseGuid"] != original
+            and hex_digest(report["backupSha256"], 64) and len(report["migrationHistory"]) == 29,
+            "Samples 恢复点、原库或业务键对账不符")
+    exact_keys(report["schema"], {"columns", "keys", "indexes", "foreignKeys"}, "Samples SQL 目录结构")
+    require(all(hex_digest(digest, 64) for digest in report["schema"].values())
+            and len({row["migrationId"] for row in report["migrationHistory"]}) == 29
+            and {row["productVersion"] for row in report["migrationHistory"]} == {"10.0.15"},
+            "Samples SQL 目录结构摘要或迁移记录不符")
+    resource_names = {"hostExited", "migratorExited", "containerRemoved", "volumeRemoved", "privateWorkRemoved"}
+    require(report["resources"] == dict.fromkeys(resource_names, True), "Samples 隔离资源回收回执不完整")
+    exact_keys(report["entries"], {"Web.Host", "Migrator"}, "Samples 发布入口")
+    for role, names in (("Web.Host", PACKAGES), ("Migrator", PACKAGES - {
+            "Du.Abp.AspNetCore", "Du.Abp.AspNetCore.SignalR", "Du.Abp.Web.Common"})):
+        entries = report["entries"][role]["packages"]
+        providers = {"Microsoft.Data.SqlClient": "6.1.7"}
+        if role == "Web.Host":
+            providers["Microsoft.AspNetCore.Authentication.JwtBearer"] = "10.0.15"
+        exact_keys(entries, names | REUSE.keys() | providers.keys(), f"Samples {role} 实耗包覆盖")
+        for name, version in providers.items():
+            entry = entries[name]
+            require(entry["version"] == version and entry["status"] == "loaded"
+                    and hex_digest(entry["dllSha256"], 64), f"Samples {role} {name} 实载证据不符")
+        published_only = {"Du.AutoMapper.Collection"}
+        if role == "Migrator":
+            published_only.update(("Du.AutoMapper", "Du.Abp.AutoMapper"))
+        for name in names | REUSE.keys():
+            entry = entries[name]
+            if name in names:
+                expected = VERSION, archives[archive_path(name, "nupkg")]["sha256"], members[name]["nupkg"]
+            else:
+                expected = REUSE[name], reuse[name]["archiveSha256"], reused_dlls[name]
+            require((entry["version"], entry["nupkgSha256"], entry["dllSha256"]) == expected,
+                    f"Samples {role} {name} 实耗包或程序集摘要不符")
+            expected_status = "published-only" if name in published_only else "loaded"
+            require(entry["status"] == expected_status, f"Samples {role} {name} 加载状态不符")
+
+
+def verify(repo, root, approved):
+    require(hex_digest(approved, 64), "须提供独立取得的 64 位小写清单 SHA-256")
+    root = root.resolve()
+    manifest_bytes = bundle_file(root, "manifest.json").read_bytes()
+    require(hashlib.sha256(manifest_bytes).hexdigest() == approved, "manifest.json 独立 SHA-256 不符")
+    manifest = read_json(manifest_bytes, "manifest.json")
+    require(type(manifest.get("schema")) is int and manifest["schema"] == 1
+            and manifest.get("version") == VERSION, "清单格式或候选版本不符")
+    main, commit, tree = (manifest[key] for key in ("mainCommit", "frameworkCommit", "frameworkTree"))
+    require(all(hex_digest(value, 40) for value in (main, commit, tree)), "清单 Git 身份须为完整 SHA")
+    require(git(repo, "cat-file", "-t", main) == b"commit\n", "主仓 SHA 应为 Git 提交")
+    for path, expected in (("aspnetboilerplate", commit), ("aspnetboilerplate-samples", SAMPLES)):
+        entry = f"160000 commit {expected}\t{path}\n".encode()
+        require(git(repo, "ls-tree", main, "--", path) == entry, f"主仓 {path} 实际 gitlink 不符")
+    mapping_ref = manifest["mapping"]
+    require(mapping_ref["gitPath"] == MAPPING_PATH, f"清单映射 Git 路径应为 {MAPPING_PATH}")
+    mapping_file = check_file(root, "mapping.json", mapping_ref["file"])
+    mapping_bytes = mapping_file.read_bytes()
+    require(mapping_bytes == archived_mapping(repo, main), "交接映射与主仓提交实际内容不符")
+    mapping = read_json(mapping_bytes, "mapping.json")
+    require(mapping["plannedVersion"] == VERSION and mapping["baseSamplesCommit"] == SAMPLES, "固定映射身份不符")
+    packages, reuse = mapping["candidatePackages"], mapping["independentReuse"]
+    exact_keys(packages, PACKAGES, "固定映射框架包")
+    exact_keys(reuse, REUSE.keys(), "固定映射独立包")
+    for name, version in REUSE.items():
+        require(reuse[name]["version"] == version and hex_digest(reuse[name]["archiveSha256"], 64),
+                f"固定映射独立包 {name} 版本或摘要无效")
+    archives = manifest["archives"]
+    exact_keys(archives, {archive_path(name, kind) for name in PACKAGES for kind in KINDS}, "归档清单")
+    for kind, (folder, _) in KINDS.items():
+        directory = root / folder
+        if directory.is_dir():
+            unexpected = {entry.name for entry in directory.iterdir()
+                          if entry.suffix.lower() in {".nupkg", ".snupkg"}
+                          and f"{folder}/{entry.name}" not in archives}
+            require(not unexpected, f"{folder} 多出归档 {sorted(unexpected)}")
+    members = {}
+    for name in sorted(PACKAGES):
+        members[name] = {}
+        row = packages[name]
+        require(row["version"] == VERSION and row["target"] == TARGET, f"固定映射 {name} 版本或目标不符")
+        for kind in KINDS:
+            relative = archive_path(name, kind)
+            path = check_file(root, relative, archives[relative])
+            members[name][kind] = check_archive(path, name, kind, commit, row["dependencies"])
+    exact_keys(manifest["receipts"], RECEIPTS, "交接回执")
+    reports = {}
+    for role, expected in manifest["receipts"].items():
+        path = check_file(root, f"evidence/{role}.json", expected)
+        reports[role] = read_json(path.read_bytes(), f"{role} 回执")
+    role = "source-link"
+    try:
+        check_source_link(reports[role], commit, archives, members)
+        role = "minimal-backend"
+        check_minimal(reports[role], commit, tree, archives, members)
+        role = "mapping"
+        reused_dlls = check_mapping(reports[role], commit, tree, mapping_ref["file"]["sha256"],
+                                    archives, members, reuse)
+        role = "samples"
+        check_samples(reports[role], commit, archives, members, reuse, reused_dlls)
+    except (KeyError, TypeError, AttributeError, ValueError) as error:
+        raise HandoffError(f"{role} 回执字段缺失或类型无效 {error}") from error
+    return commit
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--repo", type=Path, default=Path.cwd(), help="可读取清单所列主仓提交的普通克隆")
+    parser.add_argument("--bundle", type=Path, required=True, help="包含 manifest.json 的交接目录")
+    parser.add_argument("--manifest-sha256", required=True, help="从独立渠道取得的 manifest.json SHA-256")
+    args = parser.parse_args()
+    try:
+        commit = verify(args.repo, args.bundle, args.manifest_sha256)
+    except (HandoffError, OSError, KeyError, TypeError, AttributeError) as error:
+        print(f"交接核对失败：{error}", file=sys.stderr)
+        return 1
+    print(f"交接核对通过：{commit}，11 份主包、11 份符号包、4 类回执")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
