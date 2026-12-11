@@ -6,12 +6,29 @@
 
 | 阶段 | 操作与授权范围 | 交接证据 |
 | --- | --- | --- |
-| 2.1 Git 交付 | 已授权向 `dusdong/du.aspnetboilerplate` 的 `main` 交付发行准备。操作者须有仓库写权限并满足实际分支规则。 | 记录远端 `main` 完整提交、推送 CI 的检出 SHA 及结果。拟用 tag 目标为获核准的同一正式提交。登记[六个 gitlink、冻结 ZIP、清单及逐件清单摘要](next-major-preview-inventory.md)。 |
+| 2.1 Git 交付 | 已将发行准备合入 `dusdong/du.aspnetboilerplate` 的 `main`，并回读该提交的推送回归。 | [交付回读](#21-交付回读)登记工作流引入提交、合并提交、CI、六个 gitlink 和冻结摘要。 |
 | 2.2 仅登录 | 已授权以现有策略触发 `login-only`。操作者需要 Actions 写权限派发、读权限回读。有策略或环境变动需求时按所需字段另行核准。 | 分别保留本次 run 的 OIDC 结果、上传跳过记录，以及账号、owner、scope 和包名规则对十一 ID 的覆盖证据。 |
 | 2.3 与 3.1–3.2 公开写入 | 待核准公开发行。GitHub 操作者需要目标仓库 Contents 写权限建立附注 tag、管理草稿及附件、更新放行标签，并用 Actions 写权限派发单件。NuGet 策略须覆盖这十一包的新版本和符号提交。 | 核准的批次与审计处置、附注 tag 对象及目标、草稿和 22 个附件、单件意向与首次运行、受理和公开验真结果。 |
 | 4.1–4.3 消费与公开 | 签后件齐备后可匿名验收。通过全批核验后，按公开授权，用 Contents 写权限清理草稿暂存件并公开 prerelease 及校验附件。 | 空缓存公开消费、回切和独立复核。匿名回读最终 tag、Release、校验附件及安装链接。 |
 
 GitHub 的 `nuget-r5` 环境部署规则和 NuGet 账号中的受信任发布策略分别核对。每个阶段保留实际授权范围和足以重验的结果。[GitHub Actions 派发权限](https://docs.github.com/en/rest/actions/workflows#create-a-workflow-dispatch-event) · [草稿及附件操作](https://docs.github.com/en/rest/releases/assets#update-a-release-asset)
+
+### 2.1 交付回读
+
+2026-12-11，工作流由 `1db0d58f35940508fa150c1775dd5a0018918e50` 引入，经 PR #1 合入 `main@789d50db1df7c4c509475ae865f7bb756be6c1bb`。合并树 `59298fcc694dcb4e508b72850d0cfb3774e5bf79` 与普通克隆的本地验收树逐字节一致，工作流 Git blob 为 `52f5fb0146bc0c3f853467832ab8512e23c78962`。普通克隆复算十一对归档与四类回执，macOS 和 Ubuntu 24.04 amd64 的断网演练各通过 11 项。[PR #1](https://github.com/dusdong/du.aspnetboilerplate/pull/1) · [固定工作流](https://github.com/dusdong/du.aspnetboilerplate/blob/789d50db1df7c4c509475ae865f7bb756be6c1bb/.github/workflows/publish-next-major-preview.yml)
+
+两条实际 `push` CI 均在首次运行中检出该合并提交。维护工具通过 CONF-01 49/49 和全套 650/650，R5 匿名回归三组共 54/54。[维护工具回归](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/48733352564/job/149807726966) · [R5 匿名回归](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/48733352514/job/149807726683)
+
+| 子模块 | 合并树回读的 gitlink |
+| --- | --- |
+| `AutoMapper` | `c83883c944a898cbaca4a86f1da5a9312dbadddf` |
+| `AutoMapper.Collection` | `d22aaf58469d760502864fbb6f575b6505dd8334` |
+| `abp-ng2-module` | `24adbe2222c0965c3957cc6b45a59f8eb1dd6001` |
+| `aspnetboilerplate` | `377d7accb604d5b740a4bd9389e438a7d3a207dd` |
+| `aspnetboilerplate-samples` | `19de4d9f0c2caaeb69af31a52fe3633d37750c15` |
+| `module-zero-core-template` | `91dffff659ce485207874b7f74af7e726d79d412` |
+
+冻结 ZIP、独立清单及逐件清单的 SHA-256 分别为 `9ad1d1c1ea2c5b6df22a9d4bbaa3c965dd0ab3a3414246913f82d465144cd13f`、`e380b491f75a3c9c445ba16d2a02c495588bd7263da197b1fd368a577da548fd`、`6bb5c9544c653d44349dd1a8ea619834ad4f69722f4b35b6c7f9824dce8f4dd8`。拟用 tag 的目标取本轮仅文档收口合入后通过推送 CI 的 `main` 完整提交。届时须复算该提交的工作流 blob、六个 gitlink 和冻结清单摘要，再把完整 SHA 用作 2.2 的 `workflow_commit`，并在获准执行 2.3 时核对附注 tag 实际目标。[冻结批次核对](next-major-preview-inventory.md#取件和复算)
 
 ## 账号及仅登录
 
@@ -24,7 +41,7 @@ GitHub 的 `nuget-r5` 环境部署规则和 NuGet 账号中的受信任发布策
 
 策略字段及范围以登录会话内实际页面为准。仅登录成功证明账号能用该运行的工作流身份换取临时凭据。对每个包的写权限在账号中单独核对。[NuGet Trusted Publishing](https://learn.microsoft.com/en-us/nuget/nuget-org/trusted-publishing) · [GitHub Actions 环境](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments)
 
-2.1 回读完成后，令 `workflow_sha` 为已交付并实际核验的 `main` 完整 SHA。在目标仓库执行下列仅登录命令或用 Actions 页面以相同字段触发。保存 run、attempt 1、环境、账号、六 gitlink、冻结清单摘要、登录结论和上传跳过的步骤记录。记录每个 ID 的 owner、scope 与包名 glob 另附账号可见证据。工作流在 OIDC 交换前后分别读回 `main`。
+2.2 待执行。用已交付并实际核验的收口 `main` 完整 SHA 设置 `workflow_sha`。在目标仓库执行下列仅登录命令或用 Actions 页面以相同字段触发。保存 run、attempt 1、环境、账号、六 gitlink、冻结清单摘要、登录结论和上传跳过的步骤记录。记录每个 ID 的 owner、scope 与包名 glob，另附账号可见证据，如需变更策略或环境则记录所需字段和复核办法。工作流在 OIDC 交换前后分别读回 `main`。
 
 ```sh
 gh workflow run publish-next-major-preview.yml --repo dusdong/du.aspnetboilerplate \
