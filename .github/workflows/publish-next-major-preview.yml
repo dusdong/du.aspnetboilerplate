@@ -1,0 +1,132 @@
+name: 下一主版本预发布 NuGet
+run-name: Next major preview NuGet ${{ inputs.mode }} ${{ inputs.intent }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 仅登录验证或单件上传
+        type: choice
+        options: [login-only, publish]
+        required: true
+      workflow_commit:
+        description: 已核准的当前 main 完整 SHA
+        type: string
+        required: true
+      tag_commit:
+        description: 附注 tag 的固定目标提交
+        type: string
+      tag_object:
+        description: 固定附注 tag 对象 SHA
+        type: string
+      archive:
+        description: 冻结清单中的一个归档文件名
+        type: string
+      draft_id:
+        description: 预发布草稿 ID
+        type: string
+      asset_id:
+        description: 该件冻结附件 ID
+        type: string
+      intent:
+        description: 本次单件上传意向 ID
+        type: string
+      login_run:
+        description: 相同工作流提交已成功的仅登录运行 ID
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: nuget-r5
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: >-
+      github.repository == 'dusdong/du.aspnetboilerplate' &&
+      github.ref == 'refs/heads/main' && github.run_attempt == '1' &&
+      github.sha == inputs.workflow_commit &&
+      ((inputs.mode == 'login-only' && !inputs.archive && !inputs.draft_id && !inputs.asset_id &&
+        !inputs.intent && !inputs.login_run && !inputs.tag_commit && !inputs.tag_object) ||
+       (inputs.mode == 'publish' && inputs.archive && inputs.draft_id && inputs.asset_id &&
+        inputs.intent && inputs.login_run && inputs.tag_commit && inputs.tag_object))
+    environment: nuget-r5
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      actions: read
+      # 草稿及私有草稿附件要求可写仓库身份。
+      contents: write
+      id-token: write
+    env:
+      PREVIEW_MODE: ${{ inputs.mode }}
+      PREVIEW_WORKFLOW_COMMIT: ${{ inputs.workflow_commit }}
+      PREVIEW_TAG_COMMIT: ${{ inputs.tag_commit }}
+      PREVIEW_TAG_OBJECT: ${{ inputs.tag_object }}
+      PREVIEW_ARCHIVE: ${{ inputs.archive }}
+      PREVIEW_DRAFT_ID: ${{ inputs.draft_id }}
+      PREVIEW_ASSET_ID: ${{ inputs.asset_id }}
+      PREVIEW_INTENT: ${{ inputs.intent }}
+      PREVIEW_LOGIN_RUN: ${{ inputs.login_run }}
+    steps:
+      - name: 检出本次运行的主仓提交
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: 核对工作流提交和生产 gitlink
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B eng/next_major_hosted.py check-head
+
+      - name: 准备 NuGet CLI
+        if: inputs.mode == 'publish'
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        env:
+          DOTNET_INSTALL_DIR: ${{ runner.temp }}/next-major-preview-dotnet
+        with:
+          dotnet-version: '10.0.404'
+          skip-lts-prepass: true
+
+      - name: 取符号核验所需的框架源码
+        if: inputs.mode == 'publish' && endsWith(inputs.archive, '.snupkg')
+        run: git -c core.autocrlf=false submodule update --init --depth=1 -- aspnetboilerplate
+
+      - name: 核对单件放行和冻结实物
+        if: inputs.mode == 'publish'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B eng/next_major_hosted.py prepare
+
+      - name: 交换 NuGet OIDC 凭据
+        id: nuget
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1
+        with:
+          user: dusdong
+
+      - name: 核对 OIDC 登录
+        env:
+          NUGET_API_KEY: ${{ steps.nuget.outputs.NUGET_API_KEY }}
+        run: test -n "$NUGET_API_KEY"
+
+      - name: 仅登录运行复核 main
+        if: inputs.mode == 'login-only'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B eng/next_major_hosted.py check-head
+
+      - name: 登录后复核写入条件
+        if: inputs.mode == 'publish'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B eng/next_major_hosted.py check-write
+
+      - name: 上传单个冻结归档
+        if: inputs.mode == 'publish'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUGET_API_KEY: ${{ steps.nuget.outputs.NUGET_API_KEY }}
+          NUGET_SYMBOL_API_KEY: ${{ steps.nuget.outputs.NUGET_API_KEY }}
+        run: python3 -B eng/next_major_hosted.py push

@@ -1,0 +1,77 @@
+# `11.0.0-preview.1` 托管发行操作手册
+
+使用协调仓 [预发布工作流](../../.github/workflows/publish-next-major-preview.yml) 逐件提交十一主十一符号。主包按[冻结清单的直接前序](next-major-preview-inventory.md)放行，符号以自己的签后主包通过核验为前序。全批使用同一附注 tag、草稿和本地持久账目。公开包、PDB、消费者及预发布说明的验收参见[公开核验指南](next-major-preview-public.md)。
+
+## 授权与交付
+
+| 阶段 | 操作与授权范围 | 交接证据 |
+| --- | --- | --- |
+| 2.1 Git 交付 | 已授权向 `dusdong/du.aspnetboilerplate` 的 `main` 交付发行准备。操作者须有仓库写权限并满足实际分支规则。 | 记录远端 `main` 完整提交、推送 CI 的检出 SHA 及结果。拟用 tag 目标为获核准的同一正式提交。登记[六个 gitlink、冻结 ZIP、清单及逐件清单摘要](next-major-preview-inventory.md)。 |
+| 2.2 仅登录 | 已授权以现有策略触发 `login-only`。操作者需要 Actions 写权限派发、读权限回读。有策略或环境变动需求时按所需字段另行核准。 | 分别保留本次 run 的 OIDC 结果、上传跳过记录，以及账号、owner、scope 和包名规则对十一 ID 的覆盖证据。 |
+| 2.3 与 3.1–3.2 公开写入 | 待核准公开发行。GitHub 操作者需要目标仓库 Contents 写权限建立附注 tag、管理草稿及附件、更新放行标签，并用 Actions 写权限派发单件。NuGet 策略须覆盖这十一包的新版本和符号提交。 | 核准的批次与审计处置、附注 tag 对象及目标、草稿和 22 个附件、单件意向与首次运行、受理和公开验真结果。 |
+| 4.1–4.3 消费与公开 | 签后件齐备后可匿名验收。通过全批核验后，按公开授权，用 Contents 写权限清理草稿暂存件并公开 prerelease 及校验附件。 | 空缓存公开消费、回切和独立复核。匿名回读最终 tag、Release、校验附件及安装链接。 |
+
+GitHub 的 `nuget-r5` 环境部署规则和 NuGet 账号中的受信任发布策略分别核对。每个阶段保留实际授权范围和足以重验的结果。[GitHub Actions 派发权限](https://docs.github.com/en/rest/actions/workflows#create-a-workflow-dispatch-event) · [草稿及附件操作](https://docs.github.com/en/rest/releases/assets#update-a-release-asset)
+
+## 账号及仅登录
+
+| 核对项 | 工作流实际要求 |
+| --- | --- |
+| GitHub 仓库与分支 | `dusdong/du.aspnetboilerplate` 的 `main`，手动触发，首次尝试。最终获核准的完整 SHA 同时用于工作流执行和检出。 |
+| NuGet Trusted Publishing | 发布账号和预期所有者均为 `dusdong`。Repository Owner 填 `dusdong`，Repository 填 `du.aspnetboilerplate`，Workflow File 填 `publish-next-major-preview.yml`，Environment 填 `nuget-r5`。 |
+| GitHub 环境和并行规则 | `nuget-r5` 环境允许 `main` 部署，与 R5 使用同一串行组。作业有 `actions: read`、`contents: write`（读取草稿附件）和 `id-token: write`。操作账号须能触发和读取运行、读取草稿并更新该次附件放行。 |
+| NuGet 范围 | 在登录后的账号内核对策略确实生效。记录策略实际 owner、允许发布现有包新版本的 scope、各 scope 下实际包名 glob，并逐个对照[逐件清单](next-major-preview-inventory.json)中的十一包 ID、包所有者、符号权限及可见待处理上传。两件独立映射包只匿名读取。 |
+
+策略字段及范围以登录会话内实际页面为准。仅登录成功证明账号能用该运行的工作流身份换取临时凭据。对每个包的写权限在账号中单独核对。[NuGet Trusted Publishing](https://learn.microsoft.com/en-us/nuget/nuget-org/trusted-publishing) · [GitHub Actions 环境](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments)
+
+2.1 回读完成后，令 `workflow_sha` 为已交付并实际核验的 `main` 完整 SHA。在目标仓库执行下列仅登录命令或用 Actions 页面以相同字段触发。保存 run、attempt 1、环境、账号、六 gitlink、冻结清单摘要、登录结论和上传跳过的步骤记录。记录每个 ID 的 owner、scope 与包名 glob 另附账号可见证据。工作流在 OIDC 交换前后分别读回 `main`。
+
+```sh
+gh workflow run publish-next-major-preview.yml --repo dusdong/du.aspnetboilerplate \
+  --ref main -f mode=login-only -f workflow_commit="$workflow_sha"
+gh api --hostname github.com "repos/dusdong/du.aspnetboilerplate/actions/runs/$login_run/attempts/1/jobs"
+```
+
+## 准备单件并提交
+
+公开发行获准后，按[取件回执](../../openspec/changes/archive/2026-12-11-prepare-next-major-preview-packages/receipt.md#普通克隆取件)验证实际 ZIP、冻结清单及全部实物。令 `bundle` 指向验收后的 `preview-377d7acc/`。将意向、授权、收据与公开结果存到发行者可持久保存和交接的目录。整个批次由同一份 `ledger.json` 记账并锁定本地并行操作。接续发布者使用同一目录的最新状态。
+
+公开写入前重查版本、已提交但未公开的文件、目标 tag、草稿和相关依赖的审计处置。确认附注 `v11.0.0-preview.1` 的 tag 对象 SHA 与其实际目标提交。正式提交含本工作流，安装指南由固定 tag 取得。暂存到同一草稿的附件应恰为 22 件冻结归档，并标记为 prerelease。核对每件附件 ID、长度和 GitHub SHA-256。取值 `asset_id` 是当前 `archive` 的附件 ID，`draft_id` 是同一发行草稿的 ID。单件授权底稿包含仓库、账号、tag 及对象、GitHub 运行基点、冻结清单及批次、全部六个 gitlink 和本件的长度与 SHA-256。
+
+```sh
+archive=Du.Abp.11.0.0-preview.1.nupkg
+python3 -B eng/next_major_hosted.py plan --archive "$archive" \
+  --workflow-commit "$workflow_sha" --tag-commit "$tag_sha" --tag-object "$tag_object" \
+  --draft-id "$draft_id" --asset-id "$asset_id" --login-run "$login_run" > "$approval"
+```
+
+已有发行授权覆盖整批时，可按已核准的范围自动为每件生成绑定参数和授权文件摘要 `approval_sha`，并保存对应整批核准记录。仅覆盖部分实物或操作的授权按实际范围执行。每件依次执行一次提交和回读。
+
+```sh
+python3 -B eng/next_major_hosted.py submit --work "$ledger_dir" --bundle "$bundle" \
+  --approval "$approval" --approval-sha256 "$approval_sha"
+python3 -B eng/next_major_hosted.py reconcile --work "$ledger_dir" --archive "$archive"
+```
+
+提交方和托管作业都用公开核验器重新下载和验签前序。框架前序按 `verify` 检查签名及冻结成员，沿用两包按 `verify-reuse` 检查独立冻结签后摘要。准备阶段解析 `11.0.0-preview.1` 固定清单并逐件核对全部草稿附件元数据。runner 实际下载本件，并核对长度和字节。意向在派发前持久化，派发后把附件标签绑定到该意向、唯一 run ID、attempt 1、tag 对象、草稿、工作流 SHA 及归档摘要。登录后回读写入条件，主包使用 `--no-symbols`，符号单独核准和上传。
+
+`submit` 成功表示派发及附件放行完成。请按真实 run 和 `reconcile` 回读 NuGet 受理及公开结果。GitHub 的受理步骤、NuGet HTTP 阶段及退出码留在原运行日志中，公开核验证据另存于本地账目。保存原始摘要、工作流日志、`ledger.json`、`receipt-*.json`、`gate-*/` 与 `public-*/`。有符号读回需按[公开指南](next-major-preview-public.md#精确引用和普通克隆)取得相应框架 Git 对象。候选准备需 Python 3.11+、已认证的 GitHub CLI 和可用的 .NET 10 SDK。Ubuntu 24.04 runner 以普通浅检出读取主仓工作流与冻结资料，并从 GitHub 树 API 核对全部六个 gitlink。仅登录使用 runner 的 Python 和 Git。主包作业另外安装 SDK `10.0.404`。符号作业使用同版 SDK，并初始化固定 `aspnetboilerplate` 子模块，以便目标 PDB 已经可见时复验生产 Source Link。
+
+## 中断和接续
+
+1. 派发响应丢失时按持久意向的标题、工作流、分支、目标仓库和首次尝试定位唯一运行，记录批准 SHA 和实际运行 SHA。重复执行原授权只返回原运行或保留待查意向。所有重启先用 `reconcile`。仍无可靠终态时保留原意向，并用可取得的原 ID 检查 GitHub 与 NuGet 账号的实际状态。找不到运行、读取 404 或超时均保留待查。未尝试附件放行的孤立意向只暂停该件，其他件仍须各自满足直接前序和公开核验条件。尝试附件放行后须先回读该运行终态，再派发后续件。
+2. 成功上传仍可能暂时得到主包 404 或暂无 PDB。保存原 run 和受理收据并继续匿名回读该件。`reconcile` 退出 2 表示待查或待索引，退出 1 表示冲突或执行失败，退出 0 表示已公开核实或明确可重新发起，按输出和收据的状态区分。已公开字节相同但归属不明时，先补原运行的明确受理证据。
+3. `reconcile` 会记录 GitHub 派发 POST 明确拒绝、上传步骤明确跳过，或派发时 SHA 漂移且已证实同一意向的作业全部跳过、附件未曾尝试放行且无对应放行标签。取得上述证据且匿名探测本件目标确切返回 404，才可用 `plan --retry-of 原意向ID` 生成新的绑定。进入上传步骤后报告失败、冲突、取消或断线时，只有原运行经 NuGet 支持证实未受理，且重新通过目标、前序和身份核对，才允许产生新意向。继续沿用原草稿、附件和 tag。旧 GitHub 运行的重跑不能使用旧放行。
+4. 当 `main` 在仅登录或首件后前移，旧批准 SHA 的发布停止。按原运行收齐受理与公开证据。若维护者核准当前新 SHA，确认它接续原 tag 目标、工作流文件相同、六 gitlink 一致、原 tag 对象及草稿附件未变，并为新 SHA 重新核验仅登录及逐件授权。对有旧意向的件按第 3 项处置，其余件使用新 SHA 的获准意向。附注 tag 保留原对象和提交。
+5. 需要外部证据时，将原意向的完整 `binding` 从账目原样复制到核对文件，并填写 `outcome`、`source`、`reference`、`referenceSha256`。参考文件是独立脱敏的原始 NuGet 凭证。确认受理用 `confirmed`，来源为 `nuget.org-support` 或 `nuget.org-publisher`。确认未受理用 `not-accepted`，来源为 `nuget.org-support`。在 `reconcile` 附 `--proof FILE --proof-sha256 SHA256`，再按该件真实公开回读结果登记。404、短时限流、重复版本响应和本地收据缺失均保留为原意向的查证依据。
+
+## 断网演练
+
+从工作树根目录取当前冻结目录、实际同版本 C3 主包及两份公开沿用包，令 `out` 为新目录。测试用受控 GitHub、NuGet 服务、仓库签名和 SDK 上传响应；冻结归档、签后逐成员比较、Portable PDB 标识与 Source Link 校验走正式代码。两份沿用包沿用字节通过固定摘要核验。真实仓库签名正例参见[公开核验指南](next-major-preview-public.md#校验附件)。在 macOS 可用下列系统断网命令，其他系统使用等效的出站隔离。
+
+```sh
+/usr/bin/sandbox-exec -p '(version 1) (allow default) (deny network*)' \
+  python3 -B eng/tests/rehearse_next_major_hosted.py \
+  --bundle "$bundle" --c3 "$c3_core_nupkg" \
+  --reuse "$signed_engine" "$signed_collection" --evidence "$out" -v
+```

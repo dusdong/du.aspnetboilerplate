@@ -94,9 +94,9 @@ NUGET_HTTP_STATUS = {
 
 
 class GitHubHTTPError(VerificationError):
-    def __init__(self, status, endpoint):
+    def __init__(self, status, endpoint, method="GET"):
         self.status = status
-        super().__init__(f"GitHub API GET {endpoint} 返回 HTTP {status}")
+        super().__init__(f"GitHub API {method} {endpoint} 返回 HTTP {status}")
 
 
 def github(endpoint, *, data=None, method="GET", download=None, timeout=45, include_status=False):
@@ -115,11 +115,11 @@ def github(endpoint, *, data=None, method="GET", download=None, timeout=45, incl
             response = re.split(rb"\r?\n\r?\n", result.stdout, maxsplit=1)
             status_line = re.match(rb"HTTP/[0-9]+(?:\.[0-9]+)? ([1-5][0-9]{2})(?: [^\r\n]*)?\r?\n",
                                    result.stdout)
-            require(len(response) == 2 and status_line, f"GitHub API GET {endpoint} 缺少有效 HTTP 响应")
+            require(len(response) == 2 and status_line, f"GitHub API {method} {endpoint} 缺少有效 HTTP 响应")
             status = int(status_line[1])
             if status != 200:
-                raise GitHubHTTPError(status, endpoint)
-            require(result.returncode == 0, f"GitHub API 操作失败 GET {endpoint}")
+                raise GitHubHTTPError(status, endpoint, method)
+            require(result.returncode == 0, f"GitHub API 操作失败 {method} {endpoint}")
             return json.loads(response[1])
         require(result.returncode == 0, f"GitHub API 操作失败 {method} {endpoint}")
         return json.loads(result.stdout)
@@ -140,8 +140,10 @@ def commit_sha(value):
     return value
 
 
-def check_gitlinks(commit, batch=APP_VIEW):
-    expected = HOSTED_GITLINKS[batch.workflow]
+def check_gitlinks(commit, batch=APP_VIEW, *, expected=None):
+    strict = expected is not None
+    if not strict:
+        expected = HOSTED_GITLINKS[batch.workflow]
     commit = commit_sha(commit)
     source = github(f"git/commits/{commit}")
     require(source["sha"] == commit, "GitHub 提交回读身份不符")
@@ -149,7 +151,7 @@ def check_gitlinks(commit, batch=APP_VIEW):
     tree = github(f"git/trees/{tree_sha}")
     require(tree["sha"] == tree_sha and tree["truncated"] is False, "GitHub 提交树回读不完整")
     links = {row["path"]: row["sha"] for row in tree["tree"] if row["mode"] == "160000"
-             and row["type"] == "commit" and row["path"] in expected}
+             and row["type"] == "commit" and (strict or row["path"] in expected)}
     require(links == expected, "提交的生产 gitlink 与冻结批次不符")
 
 
@@ -181,20 +183,23 @@ def check_main_head(head, batch):
     return head
 
 
-def draft_assets(draft_id, batch=MAPPING):
+def draft_assets(draft_id, batch=MAPPING, *, lengths=None, prerelease=False):
     draft_id = github_id(draft_id)
     release = github(f"releases/{draft_id}")
     require(str(release.get("id")) == draft_id and release.get("tag_name") == batch.tag and release.get("draft") is True,
             f"需要目标仓库 {batch.tag} 的 Release 草稿")
+    if prerelease:
+        require(release.get("prerelease") is True, "草稿须标记为预发布")
     assets = {row["name"]: row for row in release["assets"]}
     require(len(release["assets"]) == len(batch.archives) and assets.keys() == batch.archives.keys(),
             f"草稿附件须恰好包含 {len(batch.archives)} 份冻结归档")
+    if lengths is None and batch in PINNED_WORKFLOWS:
+        lengths = {name: row["length"] for name, row in HOSTED_INPUTS[batch.workflow]["archives"].items()}
     for name, digest in batch.archives.items():
         row = assets[name]
         github_id(row["id"])
-        if batch in PINNED_WORKFLOWS:
-            require(row.get("size") == HOSTED_INPUTS[batch.workflow]["archives"][name]["length"],
-                    f"草稿附件长度不匹配：{name}")
+        if lengths is not None:
+            require(row.get("size") == lengths[name], f"草稿附件长度不匹配：{name}")
         require(row["state"] == "uploaded" and row["digest"] == f"sha256:{digest}",
                 f"GitHub 草稿附件状态或 SHA-256 不匹配：{name}")
     require(len({str(row["id"]) for row in assets.values()}) == len(assets), "草稿附件 ID 重复")
@@ -222,6 +227,8 @@ def run_attempt(run_id, title, head, *, await_identity=False, batch=MAPPING):
         "path": f".github/workflows/{batch.workflow}", "head_sha": head, "display_title": title,
         "repository.full_name": REPO, "head_repository.full_name": REPO,
     }
+    if head is None:
+        del expected["head_sha"]
     endpoint = f"actions/runs/{run_id}/attempts/1"
     attempts = 5 if await_identity else 1
     for attempt in range(1, attempts + 1):
@@ -245,6 +252,8 @@ def run_attempt(run_id, title, head, *, await_identity=False, batch=MAPPING):
             differences = [f"{field}={'missing' if actual.get(field) in (None, '') else 'mismatch'}"
                            for field, value in expected.items() if actual.get(field) != value]
             if not differences:
+                if head is None:
+                    commit_sha(run.get("head_sha"))
                 return run
             detail = ", ".join(differences)
         if attempt < attempts:
@@ -254,20 +263,24 @@ def run_attempt(run_id, title, head, *, await_identity=False, batch=MAPPING):
     raise VerificationError(f"GitHub 运行 {run_id} 与固定工作流、主仓提交或上传意向不匹配：{detail}")
 
 
-def job_steps(run_id):
+def workflow_job(run_id):
     jobs = github(f"actions/runs/{github_id(run_id)}/attempts/1/jobs")["jobs"]
     require(len(jobs) == 1 and jobs[0]["name"] == JOB and jobs[0]["status"] == "completed",
             "GitHub 发布作业尚未取得唯一的终态记录")
-    return {step["name"]: step for step in jobs[0]["steps"]}
+    return jobs[0]
 
 
-def require_login(run_id, head, batch=MAPPING):
+def job_steps(run_id):
+    return {step["name"]: step for step in workflow_job(run_id)["steps"]}
+
+
+def require_login(run_id, head, batch=MAPPING, *, check_head=False):
     run = run_attempt(run_id, run_title("login-only", batch=batch), head, batch=batch)
     require(run["status"] == "completed" and run["conclusion"] == "success", "指定提交尚无成功的 OIDC 验证")
     steps = job_steps(run_id)
     require(steps.get(CHECK_STEP, {}).get("conclusion") == "success"
             and steps.get(PUSH_STEP, {}).get("conclusion") == "skipped", "登录验证须完成交换且跳过上传")
-    if batch.workflow in HOSTED_GITLINKS:
+    if check_head or batch.workflow in HOSTED_GITLINKS:
         require(steps.get(HEAD_STEP, {}).get("conclusion") == "success", "登录运行未核对工作流提交和生产 gitlink")
 
 
@@ -289,7 +302,8 @@ def dispatch(archive, remote, ticket, batch=MAPPING):
 
 def find_run(head, ticket, batch):
     title = run_title("publish", ticket, batch)
-    result = github(f"actions/workflows/{batch.workflow}/runs?branch=main&event=workflow_dispatch&head_sha={head}&per_page=100")
+    filters = f"&head_sha={head}" if head is not None else ""
+    result = github(f"actions/workflows/{batch.workflow}/runs?branch=main&event=workflow_dispatch{filters}&per_page=100")
     matches = [row["id"] for row in result["workflow_runs"] if row.get("display_title") == title]
     require(result["total_count"] <= 100 and len(matches) == 1,
             "待查派发尚无唯一运行回读，请保留原意向")
@@ -422,15 +436,19 @@ def push_runner(batch=MAPPING):
     if batch.workflow in HOSTED_GITLINKS:
         permit = json.loads((path.parent / "verified-permit.json").read_text(encoding="utf-8"))
         require(permit == runner_identity(path), "归档的本次运行放行不匹配")
+    return push_archive(path, batch.archives[path.name], once=batch.workflow in HOSTED_GITLINKS)
+
+
+def push_archive(path, digest, *, once):
     config = path.parent / "NuGet.Config"
     # 单次放行随首次启动 CLI 消耗。运行中断后由发布者按原意向查证。
-    with config.open("x" if batch.workflow in HOSTED_GITLINKS else "w", encoding="utf-8") as stream:
+    with config.open("x" if once else "w", encoding="utf-8") as stream:
         stream.write('<configuration><packageSources><clear /></packageSources></configuration>\n')
     command = ["dotnet", "nuget", "push", str(path), "--source", NUGET_SOURCE, "--configfile", str(config),
                "--force-english-output"]
     if path.suffix == ".nupkg":
         command.append("--no-symbols")
-    print(f"开始 NuGet 提交 {path.name} SHA-256 {batch.archives[path.name]}", flush=True)
+    print(f"开始 NuGet 提交 {path.name} SHA-256 {digest}", flush=True)
     result = subprocess.run(command, cwd=path.parent, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
                             encoding="utf-8", errors="replace")
     report_nuget_requests(result.stdout)

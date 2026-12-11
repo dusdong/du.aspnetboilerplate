@@ -7,7 +7,7 @@
 > 证据范围：前两次对话中对固定源码、文档、OpenSpec、基线工具和工作流定义的只读审查。测试数字引用仓库已提交记录，本次文档整理未重新执行构建、测试、发包或修改远程仓库。\
 > 配套文档：[Du ASP.NET Boilerplate 文档组织与治理规范](du-abp-documentation-governance.md)。
 
-截至 **2026-12-11**，R0–R4 已完成，项目处于 R5 持续维护。完整框架公开基线为 `v10.5.4`，`v10.5.5` 单独发行映射引擎 `Du.AutoMapper 14.0.2`。新生产部署和常规维护以 .NET 10 LTS 为最低运行时。Samples 两代数据库连接和认证复验已归档。下一框架主版本 `11.0.0-preview.1` 本地候选已验收 **9/9**。框架源码已交付 **7/7**，预发布包重制和本地冻结已完成 **9/9**，公开发行另行决定。[本轮验收回执](../../openspec/changes/archive/2026-12-11-target-next-major-core-net10-only/receipt.md) · [批量派发](#下一主版本的批量派发) · [下一轮 R5 工作计划](#下一轮-r5-工作计划) · [归档任务](../../openspec/changes/archive/2026-12-08-verify-r5-samples-sqlclient-jwtbearer/tasks.md) · [运行时支持政策](r5-runtime-support-policy.md) · [阶段回顾](r0-r5-retrospective-2026-12-07.md) · [12 月 7 日交付与复审记录](r5-maintenance-review-2026-12-07.md)
+截至 **2026-12-11**，R0–R4 已完成，项目处于 R5 持续维护。完整框架公开基线为 `v10.5.4`，`v10.5.5` 单独发行映射引擎 `Du.AutoMapper 14.0.2`。新生产部署和常规维护以 .NET 10 LTS 为最低运行时。Samples 两代数据库连接和认证复验已归档。下一框架主版本 `11.0.0-preview.1` 本地候选已验收 **9/9**。框架源码已交付 **7/7**，预发布包重制和本地冻结已完成 **9/9**，公开预发布已完成规划，实施进度 **0/11**。[公开发行任务](../../openspec/changes/publish-next-major-preview/tasks.md) · [本轮验收回执](../../openspec/changes/archive/2026-12-11-target-next-major-core-net10-only/receipt.md) · [批量派发](#下一主版本的批量派发) · [下一轮 R5 工作计划](#下一轮-r5-工作计划) · [归档任务](../../openspec/changes/archive/2026-12-08-verify-r5-samples-sqlclient-jwtbearer/tasks.md) · [运行时支持政策](r5-runtime-support-policy.md) · [阶段回顾](r0-r5-retrospective-2026-12-07.md) · [12 月 7 日交付与复审记录](r5-maintenance-review-2026-12-07.md)
 
 ## 1. 建议结论
 
@@ -349,7 +349,18 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 | [源码交付 7/7](../../openspec/changes/archive/2026-12-11-deliver-next-major-core-source/receipt.md) | [PR #2](https://github.com/dusdong/aspnetboilerplate/pull/2) 合入维护仓 `dev`。Windows x64 和已有两个 ARM64 环境各 1,736 通过、7 跳过。协调仓 `e927ee95` 只推进框架指针，六个子模块实际回读和 R0 复验通过。历史主仓 `1b470dd8` 保留旧框架 `4ee958b9`。 |
 | [本地待发冻结 9/9](../../openspec/changes/archive/2026-12-11-prepare-next-major-preview-packages/receipt.md) | 11 对归档及 871 项 Source Link 实际取件均通过。[最小后端](../../validation/minimal-backend/README.md#下一主版本候选)、映射及 [Samples 升级与回切](next-major-samples.md) 均使用本批实物。原库回切保留 K1 和 K2。按[独立清单](../../openspec/changes/archive/2026-12-11-prepare-next-major-preview-packages/manifest.json)核对领取的材料。 |
 
-**后续决定。** 当前可进入公开预发布的决策和准备。公开版本、tag、发布流程、NuGet 上传、公开符号及签后消费仍需单独授权和验收。若版本或生产输入变化，须按新批次重制并复验受影响路径。现行公开安装仍按 `v10.5.4` 完整框架基线及后续单包记录执行。[公开发行规范](../../openspec/specs/public-package-release/spec.md)
+##### 首个单目标预发布版的发行安排
+
+本轮拟用生产提交 `377d7acc` 的冻结实物发布 `11.0.0-preview.1`。当前状态为本地待发。2026-12-11 13:47–13:51（北京时间），NuGet 三处索引及 GitHub 认证读取均未看到本批公开版本、tag、工作流运行或草稿。执行公开动作前按实际状态重查。[冻结逐件清单与观测](next-major-preview-inventory.md#公开版本和托管发行观测) · [任务与验收条件](../../openspec/changes/publish-next-major-preview/tasks.md)
+
+| 下达时点 | 可并行或接续的工作 | 可验收的交付 |
+| --- | --- | --- |
+| 1.1–1.3 已完成 | 冻结逐件清单供托管放行与公开核验共用。实物断网演练覆盖错件、中断和 `main` 前移，旧公开版本已实跑验签与符号 | [冻结逐件清单](next-major-preview-inventory.md) · [托管演练](next-major-preview-hosted.md#断网演练) · [旧公开对照及附件底稿](next-major-preview-public.md#校验附件) |
+| 2.1 正在集成 | 本地整合和普通克隆演练后，按 Git 授权交付，回读实际推送 CI 的检出 SHA 及结果 | 正式工作流提交与拟用 tag 目标待 Git 交付确认，六 gitlink 与两份清单按冻结输入核对。[交付与权限](next-major-preview-hosted.md#授权与交付) |
+| 2.2–3.2 待执行 | 对十一包核对 owner、scope、名称规则，独立记录仅登录。公开放行时先登记依赖审计处置，再按授权固定附注 tag 与草稿并逐件上传 | 十一份可信签后主包、十一份官方 PDB 与逐件收据。已验主包可放行相应后继和自己的符号。[依赖审计](next-major-preview-inventory.md#相关依赖审计) · [中断接续](next-major-preview-hosted.md#中断和接续) |
+| 4.1–4.3 待签后件可取 | 五核心齐备先跑最小后端与 `net9.0` 对照。映射等适配器和依赖齐备，Samples 依各入口的依赖闭包执行 | 普通克隆精确安装，隔离库升级与回切。全批验真和消费通过后按授权公开预发布说明与校验附件。[公开安装与核验](next-major-preview-public.md) |
+
+冻结 ZIP 与清单摘要、工作流 SHA、实际 tag 目标、逐件权限和托管签后摘要在发行记录中分别登记。公开放行决定待维护者评估冻结的 NewtonsoftJson、Bcl.Cryptography 与共享运行时公告，4.1–4.2 再核实际解析包和实载运行时。常规安装继续使用 `v10.5.4` 完整框架及后续单包说明。后续预发布或稳定版由实际采用反馈决定。[逐件放行与接续](../../openspec/changes/publish-next-major-preview/design.md) · [稳定版安装](r5-public-install.md#webhook-出站保护安装)
 
 **R5 单独接续。** 整窗到期或收到整窗指令时，按[来源检查点](#r5-维护窗口与来源接续)并行核查三组。外部采用方可先交单入口材料。Angular、macOS 适配器、跨实例恢复和 R6 按[各自的证据或需求](#按证据或需求接续的事项)启动。本次排期沿用原回执和检查点。
 
