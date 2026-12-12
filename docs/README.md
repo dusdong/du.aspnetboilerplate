@@ -6,6 +6,7 @@
 
 | 任务 | 入口 |
 | --- | --- |
+| 规划 AbpCore 原库增强与新增模块的归属，以及 Zero 模板、Utilities 的独立闭源发行 | [三个源码仓、Plastic 的 34 项归属与 NuGet 迁移规划](maintenance/abpcore-zero-nuget-plan.md) · [本机候选与宿主验收](maintenance/abpcore-zero-nuget-run.md) · [OpenSpec](../openspec/changes/archive/2026-12-12-split-abpcore-and-package-zero/proposal.md) |
 | 决定新装使用哪个运行时、旧宿主如何迁移，以及哪些变更要复跑 .NET 9 | [R5 运行时支持政策](maintenance/r5-runtime-support-policy.md) |
 | 核实下一主版本源码交付和预发布包冻结 | [批量验收](maintenance/du-abp-maintenance-plan.md#下一主版本的批量派发) · [冻结清单](../openspec/changes/archive/2026-12-11-prepare-next-major-preview-packages/manifest.json) · [归档修复与跨仓接入](../openspec/changes/archive/2026-12-11-deliver-next-major-core-source/receipt.md) · [符号、源码取件与实包复验](../openspec/changes/archive/2026-12-11-prepare-next-major-preview-packages/receipt.md) |
 | 修复预发布消费依赖、核对运行时并重新冻结 | [四入口审计](maintenance/next-major-preview-inventory.md#相关依赖审计) · [八项修订任务](../openspec/changes/archive/2026-12-11-remediate-next-major-preview-dependencies/tasks.md) |
