@@ -24,4 +24,4 @@ Zero 已能从 Rider 启动真实后端，但资源健康和控制台输出还�
 
 ## Impact
 
-拟面向 net10.0 的经典 aspnetboilerplate、私有 Zero 模板及 Plastic 后端。新增经典仓生产的 `Du.Abp.Serilog`、`Du.Abp.OpenTelemetry` 候选，涉及 Castle、Serilog、OpenTelemetry、SqlClient、EF Core 和织入依赖。新版本、可公开范围及平台支持待验证。保留既有五扩展、19 包、历史 Log4Net 独立宿主和无 Aspire 路径。以上为提案阶段范围，实施进展见[实测回执](receipt.md)和[维护指南](../../../docs/maintenance/framework-observability.md)。
+拟面向 net10.0 的经典 aspnetboilerplate、私有 Zero 模板及 Plastic 后端。新增经典仓生产的 `Du.Abp.Serilog`、`Du.Abp.OpenTelemetry` 候选，涉及 Castle、Serilog、OpenTelemetry、SqlClient、EF Core 和织入依赖。新版本、可公开范围及平台支持待验证。保留既有五扩展、19 包、历史 Log4Net 独立宿主和无 Aspire 路径。以上为提案阶段范围，实施进展见[实测回执](receipt.md)和[维护指南](../../../../docs/maintenance/framework-observability.md)。

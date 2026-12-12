@@ -2,7 +2,7 @@
 
 ## Context
 
-[动机与范围](proposal.md)。2026-12-12 只读核对主仓 dc74a391、经典仓 17724930、模板 a1f3c66b。AbpCore 源码 8b8cef1b 下两目录共 24 份文件，制包点 5ebc8296 在两工程各增加一次条件导入，原十二项制包入口已包含两者。Plastic 当前参考为聚合仓 04406571、后端实际检出 977c6af6，保留子仓偏差，区别于[历史验收输入](../../../docs/maintenance/abpcore-zero-nuget-plan.md)。设计阶段未构建、未运行、未确认公开权。后续验证见[实测回执](receipt.md)。
+[动机与范围](proposal.md)。2026-12-12 只读核对主仓 dc74a391、经典仓 17724930、模板 a1f3c66b。AbpCore 源码 8b8cef1b 下两目录共 24 份文件，制包点 5ebc8296 在两工程各增加一次条件导入，原十二项制包入口已包含两者。Plastic 当前参考为聚合仓 04406571、后端实际检出 977c6af6，保留子仓偏差，区别于[历史验收输入](../../../../docs/maintenance/abpcore-zero-nuget-plan.md)。设计阶段未构建、未运行、未确认公开权。后续验证见[实测回执](receipt.md)。
 
 ## Goals / Non-Goals
 
@@ -57,4 +57,4 @@
 
 ## Risks / Trade-offs
 
-字段收紧会降低旧日志细节，记录差异并验证旧查询依赖。启动时配置错误直接报错，运行中断连不拖垮 API。仅查看控制台不能验证关联，须按[运行增量](specs/zero-template-runtime/spec.md)查 Dashboard。若来源、包闭包、字段安全或宿主回归失败，停止切换，按[维护指南](../../../docs/maintenance/framework-observability.md)恢复旧线。
+字段收紧会降低旧日志细节，记录差异并验证旧查询依赖。启动时配置错误直接报错，运行中断连不拖垮 API。仅查看控制台不能验证关联，须按[运行增量](specs/zero-template-runtime/spec.md)查 Dashboard。若来源、包闭包、字段安全或宿主回归失败，停止切换，按[维护指南](../../../../docs/maintenance/framework-observability.md)恢复旧线。

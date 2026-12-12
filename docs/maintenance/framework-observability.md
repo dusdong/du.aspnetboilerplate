@@ -8,7 +8,7 @@
 | 新模板独立运行 | 默认 Log4Net，无导出。显式回退用 `ZeroLogging=Log4Net` 和 `OpenTelemetry__IsEnabled=false` 后重启 | Source 增加两个工程，Du 用 21 包。仅 Web.Host 引入两模块 |
 | 开发 Source、隔离 Source | Serilog 文件和本轮 Dashboard 三信号 | AddProject，核对实际源码、PID 和服务实例 |
 | 隔离 Du | 同上 | AddExecutable 显式注入，按私有模板 `packaging/README.md` 核对发布目录和批次指纹 |
-| Plastic 兼容副本 | 沿用原调用和配置键，HTTP/Protobuf 分信号路径 | 不叠加 ServiceDefaults。只实测回环接收端与合成配置，身份顺序差异见[兼容回执](../../openspec/changes/integrate-framework-observability-modules/receipt.md#p7a-plastic-双线兼容与切回) |
+| Plastic 兼容副本 | 沿用原调用和配置键，HTTP/Protobuf 分信号路径 | 不叠加 ServiceDefaults。只实测回环接收端与合成配置，身份顺序差异见[兼容回执](../../openspec/changes/archive/2026-12-12-integrate-framework-observability-modules/receipt.md#p7a-plastic-双线兼容与切回) |
 
 ## 从请求查三种信号
 
@@ -52,10 +52,10 @@
 | `src/Abp.Serilog` | `Du.Abp.Serilog` | `Abp.Serilog`，源码 8b8cef1b，制包 5ebc8296 |
 | `src/Abp.OpenTelemetry` | `Du.Abp.OpenTelemetry` | `Abp.OpenTelemetry`，源码 8b8cef1b，制包 5ebc8296 |
 
-两项新修复均只在经典仓独立实现中维护。宿主选择日志设施并在认证后接入身份，AppHost 只提供本轮连接与认证。两项均保留 DLL 和公共类型名，制包与限制见经典仓 `nupkg/observability.md`。Du 用 `0.2.0-preview.obs1`，Plastic 原栈用 `0.2.0-preview.obs1orig`。旧实现未获公开接收授权，禁止复制。新版源码已交付，包仅供本机验证。预发布依赖、许可及符号路径仍限制外发。[来源审查](../../openspec/changes/integrate-framework-observability-modules/source-review.md) · [归属清单](abpcore-zero-nuget-plan.md#34-个-abpcore-工程的归属)
+两项新修复均只在经典仓独立实现中维护。宿主选择日志设施并在认证后接入身份，AppHost 只提供本轮连接与认证。两项均保留 DLL 和公共类型名，制包与限制见经典仓 `nupkg/observability.md`。Du 用 `0.2.0-preview.obs1`，Plastic 原栈用 `0.2.0-preview.obs1orig`。旧实现未获公开接收授权，禁止复制。新版源码已交付，包仅供本机验证。预发布依赖、许可及符号路径仍限制外发。[来源审查](../../openspec/changes/archive/2026-12-12-integrate-framework-observability-modules/source-review.md) · [归属清单](abpcore-zero-nuget-plan.md#34-个-abpcore-工程的归属)
 
 ## 回退与证据
 
 新批次不通过时停止切换，恢复原清单、版本、配置和独立缓存。模板按原六层、五扩展、八集成共 19 个本机包重建，核对发布摘要与七步结果。按[候选独立发布与回退](zero-workspace.md#候选独立发布与回退)将两份备份分别恢复到新实例，再核对原业务键、迁移和旧宿主加载。Plastic 按[原栈和 Du 对照](abpcore-zero-nuget-run.md)恢复。保留失败批次的脱敏记录。
 
-[提案](../../openspec/changes/integrate-framework-observability-modules/proposal.md) · [来源与设计](../../openspec/changes/integrate-framework-observability-modules/design.md) · [实施与验收任务](../../openspec/changes/integrate-framework-observability-modules/tasks.md) · [分阶段实测与例外](../../openspec/changes/integrate-framework-observability-modules/receipt.md)
+[稳定规范](../../openspec/specs/framework-observability/spec.md) · [提案](../../openspec/changes/archive/2026-12-12-integrate-framework-observability-modules/proposal.md) · [来源与设计](../../openspec/changes/archive/2026-12-12-integrate-framework-observability-modules/design.md) · [实施与验收任务](../../openspec/changes/archive/2026-12-12-integrate-framework-observability-modules/tasks.md) · [分阶段实测与例外](../../openspec/changes/archive/2026-12-12-integrate-framework-observability-modules/receipt.md)
