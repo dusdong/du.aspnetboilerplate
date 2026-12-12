@@ -11,7 +11,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 TEMPLATE = "https://github.com/dusdong/abpzero.template.git"
 UTILITIES = "https://github.com/dusdong/abpzero.utilities.git"
-REVISION = "a1f3c66b1b34df31990db76598ec45ae56ed977a"
+REVISION = "1c24e41b56b5c8c5dec4cad20a29ba6c478b93e4"
 
 
 def git(directory, *args):
@@ -81,6 +81,7 @@ def main():
         print(f"私有工作区未就绪，已保留原有目录。{exc}", file=sys.stderr)
         return 1
     print(f"本地候选版本 {config['candidate']}")
+    print(f"可观测性本机候选版本 {config['observabilityCandidate']}")
     return 0
 
 

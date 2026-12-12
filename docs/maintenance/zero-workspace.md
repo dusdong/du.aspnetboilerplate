@@ -7,16 +7,29 @@
 | 复验源码、Du 包与恢复 | [初始化](#初始化)后按[源码验证](#从源码验证真实宿主)和[切换至 Du 包](#重建并切换至-du-包)执行 | [原组合验收](../../openspec/changes/archive/2026-12-12-integrate-private-zero-workspace/receipt.md)。脚本自行启动并关闭服务 |
 | 持续运行后端，在 Rider 调试登录和用户查询 | [Aspire 开发](#aspire-开发) | 模板 `a1f3c66b` 已通过[源码调试和隔离验收](../../openspec/changes/archive/2026-12-12-add-zero-aspire-development/receipt.md) |
 
+## 可观测性本机候选
+
+下文初始化固定模板 `1c24e41b`，其清单按 `committed` 校验经典子模块 `161aa6d1` 与主仓 gitlink。取件与验证见私有模板 `docs/observability-source.md`、`packaging/README.md` 和[候选回执](../../openspec/changes/integrate-framework-observability-modules/receipt.md)。主树源码直接校验并引用协调仓经典子模块的两个工程，独立导出需另备同级经典源码，均用上游底座 10.5.1。缺件会失败。Du 的 `0.2.0-preview.obs1` 使用 21 个本机包，只有 Web.Host 引用新增两包。编排使用本轮 Dashboard 认证与动态回环 gRPC。独立运行可用 `ZeroLogging=Log4Net`、`OpenTelemetry__IsEnabled=false` 回退。原 19 包入口和旧配置保留。
+
+已有本地候选差异时不要重跑初始化。按私有模板 `docs/aspire-development.md` 核对开发前提后，选择一种启动方式。隔离 Source 在协调仓根目录执行下列命令，已启动时直接[查询信号](framework-observability.md#从请求查三种信号)。开发 Source 用 Rider 打开 `.private/abpzero.template/AbpZeroTemplate.slnx`，使用 Debug、AppHost 的 http 配置。旧组合请另在主仓 `dc74a391` 的干净目录运行当时的初始化脚本，取得模板 `a1f3c66b`，经典仓为 `17724930`。
+
+```sh
+cd .private/abpzero.template && dotnet build AbpZeroTemplate.AppHost -c Debug && ZERO_MODE=Isolated python3 -B AbpZeroTemplate.AppHost/run.py
+```
+
+2026-12-12 已在 macOS ARM64 分别验证开发 Source、隔离 Source 和隔离 Du。开发模式在 Rider 命中两处断点后，以同一实例重启复查原账号和遥测。复验时按模板 `docs/observability-source.md` 的 Dashboard 步骤验收。七步中健康和 Swagger 不计入业务量，新实例预期新增五次请求和五个耗时样本。只轮询健康端点后两项应保持不变。还需用登录和授权查询各自的 TraceId 核对唯一完成日志及服务端到 SQL 的父子关系。
+
 ## 初始化
 
 从协调仓根目录执行，事先为 GitHub 和 Forgejo 配置 Git 访问权限。默认路径需要 GitHub 模板读取权及原 Forgejo AbpCore 的 SSH 读取权。选装时另需 Utilities 读取权。使用本机 Git 凭据管理，不把凭据放入 URL 或工作区文件。
 
 ```sh
+git submodule update --init -- aspnetboilerplate
 python3 -B eng/zero_workspace.py
 python3 -B eng/zero_workspace.py --utilities
 ```
 
-只跑模板时执行第一行即可。新检出固定在指定提交，开发时可从相应私仓创建工作分支。[初始化入口](../../eng/zero_workspace.py)锁定模板提交，模板内的 `eng/zero-workspace.json` 锁定其余输入。版本更新须先验证子仓提交可取和实际宿主，再更新对应上层记录。
+在干净主仓只跑新版源码时执行前两行即可，最后一行仅供选装。新检出固定在指定提交，开发时可从相应私仓创建工作分支。[初始化入口](../../eng/zero_workspace.py)锁定模板提交，模板内的 `eng/zero-workspace.json` 锁定其余输入。版本更新须先验证子仓提交可取和实际宿主，再更新对应上层记录。
 
 | 本地独立仓 | 来源和用途 |
 | --- | --- |
@@ -28,7 +41,9 @@ python3 -B eng/zero_workspace.py --utilities
 
 ## Aspire 开发
 
-首次初始化后，先阅读私有模板内的 `docs/aspire-development.md`，核对本机 Docker Unix socket、SQL Server Developer 许可、已有镜像和端口。实测环境为 macOS ARM64、SDK 11.0.100、目标 `net10.0`、Aspire 17.0.0。下方独立发布使用另一套 SDK。
+本机候选的编排入口通过 Castle 使用 Serilog，独立运行默认保留 Log4Net。参见[三信号排查](framework-observability.md#从请求查三种信号)。以下是旧线对照。2026-12-12 在模板 `a1f3c66b` 的 Development/Source 检查中，控制台能查到 Web.Host PID 和启动输出，Dashboard 与未限定资源的 `aspire otel` 均查到 0 条结构化日志、0 条追踪，面板无指标。
+
+完成初始化后，先阅读私有模板内的 `docs/aspire-development.md`，核对本机 Docker Unix socket、SQL Server Developer 许可、已有镜像和端口。实测环境为 macOS ARM64、SDK 11.0.100、目标 `net10.0`、Aspire 17.0.0。下方独立发布使用另一套 SDK。
 
 在主仓根目录运行以下命令构建模板。子 Shell 结束后，当前终端仍在主仓根目录。
 
@@ -40,13 +55,15 @@ python3 -B eng/zero_workspace.py --utilities
 )
 ```
 
-在 Rider 打开该解决方案，选择 `AbpZeroTemplate.AppHost` 的 `http` 配置并 Debug。等待迁移成功和宿主健康后，可在模板根执行 `python3 -uB validation/aspire/web.py zero-dev-local --debug` 触发登录和用户查询断点。脚本会向专用开发库写入合成用户，重启保留数据。
+在 Rider 打开该解决方案，选择 `AbpZeroTemplate.AppHost` 的 `http` 配置并 Debug。七步脚本每次都会在开发库新增并保留合成租户管理员账号。只需验证 API 时优先用下文隔离模式。需要调试默认开发实例时，等待迁移成功和宿主健康后，在模板根执行 `python3 -uB validation/aspire/web.py zero-dev-local --debug` 触发登录和用户查询断点。
 
 也可在模板根用 `aspire run --apphost AbpZeroTemplate.AppHost/AbpZeroTemplate.AppHost.csproj` 启动。默认 API 使用回环端口 48371。同路径已有实例时再次调用 CLI 可能停止原会话。并行验收请在模板根用 `ZERO_MODE=Isolated python3 -B AbpZeroTemplate.AppHost/run.py`。按模板指南核对本次运行标识后再定向清理。Du 模式另需已验证的双入口发布批次及预先保存的可信摘要。
 
 初始化脚本只用于准备或复核固定版本，会拒绝本地改动或其他提交。日常调试直接使用当前模板。复核锁定组合请另用干净目录。详见[稳定规范](../../openspec/specs/zero-template-runtime/spec.md)、[技术设计](../../openspec/changes/archive/2026-12-12-add-zero-aspire-development/design.md)与[实测范围和回退](../../openspec/changes/archive/2026-12-12-add-zero-aspire-development/receipt.md)。
 
 ## 从源码验证真实宿主
+
+下方两节以主仓 `dc74a391` 初始化后的固定旧版为例。新版沿用源码验证命令，包与恢复按[候选独立发布与回退](#候选独立发布与回退)执行。
 
 本轮环境为 macOS ARM64、Python 3.11 以上、.NET SDK 10.0.103、Docker 本地运行时。先查阅模板仓 `MIGRATION.md` 和 `validation/runtime/README.md`，确认允许使用相关组件和本机的 SQL Server Developer、Redis 镜像。请从主仓根目录执行下列命令，每次使用新的受限目录。脚本会短暂启动独立的 SQL Server、Redis 和真实后端，完成验证后停止，备份和回执留在该目录。
 
@@ -111,3 +128,15 @@ python3 -B "$root/.private/abpzero.utilities/validation/Optional/verify.py" \
 ```
 
 所有构建输入、包、缓存、运行回执和备份均按私有材料管理。仅源码验证需要原 AbpCore 检出参与模板编译。纯包消费时，真实入口从专用缓存和包源独立还原。
+
+## 候选独立发布与回退
+
+沿用源码验证的准备条件和新目录变量。下方为上文构建行，在新版模板根目录执行一次即可。脚本从协调仓经典子模块按摘要提取白名单，单独检出的模板需追加 `--classic "$classic"` 指定真实绝对路径。
+
+```sh
+python3 -B validation/runtime/build-source.py "$run/runtime" --template "$(git rev-parse HEAD)"
+```
+
+新版 Source 的 Web.Host 和 Migrator 分别还原 16 和 8 个工程。按私有模板 `packaging/README.md` 的可观测性候选流程，将版本换成 `observabilityCandidate`，核实两份新增归档并使用独立 21 包目录发布。准备装载钩子，按上文执行 source、du、recovery 三轮。第三轮将源码备份恢复到新实例，保留 Du 备份。
+
+切回旧线时另建空目录，按模板 `validation/runtime/README.md` 从原提交和原清单重建 14 和 8 个工程，并在空缓存用原 19 包和原配置重新发布。用新版验证脚本的 `rollback-source` 和 `rollback-du` 分别恢复两份候选备份，复核旧迁移器、Log4Net、七步和原业务键。见[模板恢复回执](../../openspec/changes/integrate-framework-observability-modules/receipt.md#p7b-模板独立发布和回退)。

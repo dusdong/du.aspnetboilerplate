@@ -10,7 +10,7 @@
 | GitHub `dusdong/aspnetboilerplate` | 原库补丁、具备公开条件的新模块。同库内保留独立项目 | 可单独安装的 `Du.Abp.*`，包名变化保留原 DLL 与类型身份 |
 | 私有 Zero 模板仓 | 模板领域、契约、应用层、EF、Web 入口和 Migrator | 六个私有 `Du.Abp.ZeroTemplate.*` 库；原厂组件以官方二进制依赖 |
 | 私有 Utilities 仓 | 可选产品工具、附件、预览、ETL 和审计 | 按组件发布私有 NuGet，只需客户端的应用可单独还原 |
-| 原 AbpCore 仓 | 保留既有产品线和未完成公开交接的源码 | 暂作本机候选的部分生产方，每项新归属验收后移交 |
+| 原 AbpCore 仓 | 保留既有产品线和未完成公开交接的源码 | 保留旧产品固定输入及未交接模块的生产入口。下列两项可观测性扩展的旧版仅供恢复 |
 
 **目前需要在 GitHub 新建的仓库数为零。** 维护方若今后选择 GitHub 托管闭源产品，才需要决定两个私仓迁移或镜像的主源与访问范围。默认的公开主仓检出只关联公开子仓。依赖方向为 Plastic → Utilities → Zero 模板 → 公共框架；每个组件只引用实际需要的下层。经典开源的 `Abp.Zero.Common` 与商业模板和原厂组件分别登记。
 
@@ -42,7 +42,8 @@ Zero 的两条 Plastic 候选都从 `e5b1c9b9e820792d5a2007fbaabda0caea1e24e2` �
 | --- | --- | --- |
 | 经典原库、派生及历史兼容线，4 项 | `Abp.Dapper`、`Abp.AutoMapper`、`DapperExtensions`、`Abp.Web.Api` | Dapper 补丁回经典仓。Plastic 专用映射适配器保留原 DLL，单列包 ID 与引擎范围。独立第三方派生库保留来源和程序集，传统 Web API 等实际 Windows/net48 采用方 |
 | 首批通用扩展，4 项 | `Abp.Extension`、`Abp.Web.Extension`、`Abp.SqlSugar`、`Abp.Infrastructure` | 各自为可选包。可公开源码进入经典仓；CommonHelper 等有独立权利条件的实现保留私有生产来源。依赖这项私有实现的包不能声明已通过纯公共源安装 |
-| Plastic 业务入口追加的公共候选，7 项 | `Abp.OpenTelemetry`、`Abp.Serilog`、`Abp.Storage.Abstractions`、`Abp.Storage.Local`、`Abp.Storage.Minio`、`Abp.Storage`、`Abp.Nopi` | 先按固定输入本机制包。BlobStoring 和当前 Storage 的容器、URL 及私有读取契约分别验证。NPOI 沿用 Plastic 的组织许可与平台验收约定 |
+| Plastic 追加候选中的可观测性模块，2 项 | `Abp.OpenTelemetry`、`Abp.Serilog` | 旧版按本页固定输入恢复。新版源码已交付经典仓，只从两个独立工程制备本机候选，未公开发包。原七项历史范围不变。[逐项来源与阻断条件](framework-observability.md) |
+| Plastic 业务入口其余追加候选，5 项 | `Abp.Storage.Abstractions`、`Abp.Storage.Local`、`Abp.Storage.Minio`、`Abp.Storage`、`Abp.Nopi` | 先按固定输入本机制包。BlobStoring 和当前 Storage 的容器、URL 及私有读取契约分别验证。NPOI 沿用 Plastic 的组织许可与平台验收约定 |
 | 后续可选公共候选，4 项 | `Abp.Console`、`Abp.Message`、`Abp.Message.EasyNetQ`、`Abp.Message.RabbitMQ` | 随采用方复验目标框架。EasyNetQ 原有包标识和程序集名不同，交接时分别登记 |
 | 冻结旧线，2 项 | `Abp.Monitor.Profiler`、`Abp.WebApiPlus` | 使用旧 .NET Framework；由实际旧宿主决定是否移入历史线 |
 | 私有 Utilities 同族，9 项 | `Abp.Utilities.Attachment`、`Abp.Utilities.FileViewer`、`Abp.Utilities.WebService`、`Abp.Utilities.WebClient`、`Abp.Utilities.Image`、`Abp.Utilities.ExcelCake`、`Abp.Utilities.Pay`、`Abp.Utilities.JPush`、`Abp.Utilities.Sms.Interface` | 前四项在 Plastic Host 图中。附件与预览需保留私有文件读取和归档文件名处理；WebService 使用模板用户/租户类型。按组件声明依赖 |
