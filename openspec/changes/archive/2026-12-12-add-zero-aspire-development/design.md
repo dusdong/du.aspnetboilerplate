@@ -2,7 +2,7 @@
 
 ## Context
 
-动机见[提案](proposal.md)，验收边界见[运行规范增量](specs/zero-template-runtime/spec.md)。以下取自 2026-12-12 主工作树与[上次交付记录](../archive/2026-12-12-integrate-private-zero-workspace/receipt.md)。这些提交用于对照，未包含 Aspire。
+动机见[提案](proposal.md)，验收边界见[运行规范增量](specs/zero-template-runtime/spec.md)。以下取自 2026-12-12 主工作树与[上次交付记录](../2026-12-12-integrate-private-zero-workspace/receipt.md)。这些提交用于对照，未包含 Aspire。
 
 | 输入 | 规划起点 | 约束 |
 | --- | --- | --- |
@@ -84,4 +84,4 @@ SQL Server Developer 和 Redis 在本机 Docker 运行。按许可与历史输�
 
 按[实施清单](tasks.md)先完成私仓源码调试，再验证隔离与 Du，最后更新主仓固定值。保留 `0.2.0-preview.delivery1` 与原始记录。新一轮源码备份恢复到第三个独立库，用源码宿主核对业务键，候选库保留至比对完成。不能用切换应用版本代替数据恢复。
 
-任一阶段不通过时，停止本轮 AppHost，保留开发卷、失败信息和必要备份。按[工作区指南](../../../docs/maintenance/zero-workspace.md)在干净、独立的验收目录用旧固定组合复跑。集成后若需回退，恢复主仓上次可取的模板锁定值并同步指南，保留原私仓提交。开发库重置需另行明确指定受管实例，列明影响并确认后执行，禁止全局清理。
+任一阶段不通过时，停止本轮 AppHost，保留开发卷、失败信息和必要备份。按[工作区指南](../../../../docs/maintenance/zero-workspace.md)在干净、独立的验收目录用旧固定组合复跑。集成后若需回退，恢复主仓上次可取的模板锁定值并同步指南，保留原私仓提交。开发库重置需另行明确指定受管实例，列明影响并确认后执行，禁止全局清理。

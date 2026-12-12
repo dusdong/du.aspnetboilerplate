@@ -5,7 +5,7 @@
 | 用途 | 从哪里开始 | 当前状态 |
 | --- | --- | --- |
 | 复验源码、Du 包与恢复 | [初始化](#初始化)后按[源码验证](#从源码验证真实宿主)和[切换至 Du 包](#重建并切换至-du-包)执行 | [原组合验收](../../openspec/changes/archive/2026-12-12-integrate-private-zero-workspace/receipt.md)。脚本自行启动并关闭服务 |
-| 持续运行后端，在 Rider 调试登录和用户查询 | [Aspire 开发](#aspire-开发) | 模板 `a1f3c66b` 已通过[源码调试和隔离验收](../../openspec/changes/add-zero-aspire-development/receipt.md) |
+| 持续运行后端，在 Rider 调试登录和用户查询 | [Aspire 开发](#aspire-开发) | 模板 `a1f3c66b` 已通过[源码调试和隔离验收](../../openspec/changes/archive/2026-12-12-add-zero-aspire-development/receipt.md) |
 
 ## 初始化
 
@@ -44,7 +44,7 @@ python3 -B eng/zero_workspace.py --utilities
 
 也可在模板根用 `aspire run --apphost AbpZeroTemplate.AppHost/AbpZeroTemplate.AppHost.csproj` 启动。默认 API 使用回环端口 48371。同路径已有实例时再次调用 CLI 可能停止原会话。并行验收请在模板根用 `ZERO_MODE=Isolated python3 -B AbpZeroTemplate.AppHost/run.py`。按模板指南核对本次运行标识后再定向清理。Du 模式另需已验证的双入口发布批次及预先保存的可信摘要。
 
-初始化脚本只用于准备或复核固定版本，会拒绝本地改动或其他提交。日常调试直接使用当前模板。复核锁定组合请另用干净目录。详见[技术设计](../../openspec/changes/add-zero-aspire-development/design.md)与[实测范围和回退](../../openspec/changes/add-zero-aspire-development/receipt.md)。
+初始化脚本只用于准备或复核固定版本，会拒绝本地改动或其他提交。日常调试直接使用当前模板。复核锁定组合请另用干净目录。详见[稳定规范](../../openspec/specs/zero-template-runtime/spec.md)、[技术设计](../../openspec/changes/archive/2026-12-12-add-zero-aspire-development/design.md)与[实测范围和回退](../../openspec/changes/archive/2026-12-12-add-zero-aspire-development/receipt.md)。
 
 ## 从源码验证真实宿主
 

@@ -2,7 +2,7 @@
 
 ## Why
 
-[现有验收](../archive/2026-12-12-integrate-private-zero-workspace/receipt.md)已经从源码和 Du 包启动真实后端，但每次验证后会关停进程。开发者需要在 Rider 中一次启动可持续调试的环境，让登录和授权查询命中当前模板源码，并能在隔离环境复现同一条请求链。
+[现有验收](../2026-12-12-integrate-private-zero-workspace/receipt.md)已经从源码和 Du 包启动真实后端，但每次验证后会关停进程。开发者需要在 Rider 中一次启动可持续调试的环境，让登录和授权查询命中当前模板源码，并能在隔离环境复现同一条请求链。
 
 ## What Changes
 
@@ -24,7 +24,7 @@
 ## Impact
 
 - **私仓**负责启动工程、开发配置、测试与操作指南。源码仍取同级 AbpCore 的五个项目。Du 使用现有经典框架集成包、扩展及六层模板包，单独记录候选批次。工具依赖只属于开发入口。
-- **主仓**维护 [工作区指南](../../../docs/maintenance/zero-workspace.md)、本变更与组合版本。六个公开子模块、公开构建、CI、NuGet 身份和原厂授权保持原状。无需新增仓库、私有 gitlink、Utilities 或业务产品。
+- **主仓**维护 [工作区指南](../../../../docs/maintenance/zero-workspace.md)、本变更与组合版本。六个公开子模块、公开构建、CI、NuGet 身份和原厂授权保持原状。无需新增仓库、私有 gitlink、Utilities 或业务产品。
 - **范围**限经典 ASP.NET Boilerplate 后端本机开发。不涉及前端、MVC、MAUI、生产部署、远端发布或仓库可见性。Aspire 17 与 `net10.0`、SQL Server/Redis 集成及 Rider 联调能力需通过 P0 和 P5 实测。
 
 [技术设计](design.md) · [验收场景](specs/zero-template-runtime/spec.md) · [分阶段实施清单](tasks.md)
