@@ -2,7 +2,7 @@
 
 ## Why
 
-维护者需要从当前主仓独立运行私有 Zero 模板，摆脱对产品工作树和开发机缓存的依赖。[上轮复验](../../../docs/maintenance/abpcore-zero-nuget-run.md#zero-1051-独立复验)覆盖了源码构建、包消费夹具和迁移器早退，尚缺同一版本真实 Web.Host 在新库上的登录与授权证据。
+维护者需要从当前主仓独立运行私有 Zero 模板，摆脱对产品工作树和开发机缓存的依赖。[上轮复验](../../../../docs/maintenance/abpcore-zero-nuget-run.md#zero-1051-独立复验)覆盖了源码构建、包消费夹具和迁移器早退，尚缺同一版本真实 Web.Host 在新库上的登录与授权证据。
 
 ## What Changes
 

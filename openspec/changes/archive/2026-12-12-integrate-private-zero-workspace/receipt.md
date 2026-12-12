@@ -1,6 +1,6 @@
 # 私有 Zero 组合交付记录
 
-2026-12-12 在主 worktree 验证。公开检出和实际维护操作见[复跑指南](../../../docs/maintenance/zero-workspace.md)。历史交接保留原始对象，旧产品仍按原 gitlink 取件。本轮不更改协调仓可见性、公开 CI 或 NuGet 发行。
+2026-12-12 在主 worktree 验证。公开检出和实际维护操作见[复跑指南](../../../../docs/maintenance/zero-workspace.md)。历史交接保留原始对象，旧产品仍按原 gitlink 取件。本轮不更改协调仓可见性、公开 CI 或 NuGet 发行。
 
 ## 主源和版本映射
 
@@ -53,3 +53,19 @@
 每个宿主跟踪到含入口的 32 个 DLL，每次迁移器进程为 21 个。两个批次均核对了源码与 Du 的备份摘要、恢复时使用的备份、宿主摘要、SQL 读回及独立容器身份。12 个临时数据库和缓存容器均已移除。组合清单见本机 `verified-combination.json`，可在批次根目录用 `python3 -B verify-run.py` 配合指向批次的 `ZRUN` 环境变量重新校验。只保留必要的包、产物、发布目录、原始图和回执，重新执行还原须用新目录。
 
 主仓 `python3 -E -S -B eng/tests/run_verify_maintenance_python_tests.py` 的 CONF-01 为 49/49，全套为 671/671，无跳过。主仓与涉及子仓执行差异及空白检查，`openspec-cn validate --all --strict --no-interactive` 通过 21 项。
+
+## 远端无补丁复验
+
+2026-12-12 从 GitHub [主仓交付提交 `9babb0b`](https://github.com/dusdong/du.aspnetboilerplate/commit/9babb0bdd4229cd3b1e96b184491d52f46ad9fe7) 全新浅克隆，检出六个公开子模块。执行 `git ls-tree 9babb0bdd4229cd3b1e96b184491d52f46ad9fe7 -- aspnetboilerplate` 返回 `160000 commit 17724930b205d27ae6ef86a69da29a01635f2ceb`，与模板清单及实际检出一致。浅克隆另从同一 GitHub 仓取得八包依赖的历史提交 `4ee958b`。全程未复制本地补丁、未借用相邻仓对象库。运行组合以这个交付提交为准。
+
+按[复跑指南](../../../../docs/maintenance/zero-workspace.md)先初始化模板和 AbpCore，使用 `0.2.0-preview.delivery1` 在新目录重建。源码、Du 两轮启动时均未检出 Utilities。Du 库验收完成后才执行两次带 `--utilities` 的初始化，并从另一个目录制备选装包。所有十个检出最终均无文件差异。
+
+| 项目 | 远端复验结果 |
+| --- | --- |
+| 生产输入 | 七个已交付文件及 201 个框架构建输入摘要与上轮一致，模板生产导出 8,940 个文件逐一匹配新提交。八个集成包、五个扩展包、六个模板包全部重建，五包消费者还原 97 包，产品映射 2/2 和 Hangfire 9/9 通过 |
+| 入口和反例 | 源码 Host 与 Migrator 分别为 14 和 8 项目。Du 分别还原 199 和 115 个包，零项目引用，发布 DLL 核对 33 和 22 个。六次迁移器进程各 21 个装载项，Host 32 个，装载文件与预期摘要一致。缺包和错源被拒绝，重复提供方从十项降至零，八个显式装载项及资源快测通过 |
+| 数据与 HTTP | 源码、Du、源码备份恢复的 Host PID 分别为 28724、47816、56052。每轮 53 条迁移、三项健康、Redis 独立读回、275 条 Swagger 路径，匿名会话和受限查询为 200/401，登录、会话、唯一用户查询均为 200。两份备份摘要通过，另库恢复后宿主与原业务键一致。六个本轮容器已移除 |
+| 选装 | 客户端 107 包，无模板层，设置切换通过。服务端 136 包，含五层，用户及租户契约与中文资源通过。两个独立缓存中的 14 和 21 个相关 DLL 均与归档相符 |
+| 主仓回归 | 远端交付版本执行 `python3 -E -S -B eng/tests/run_verify_maintenance_python_tests.py` 全套 663/663，无跳过，含八项 Zero 初始化测试。与之前工作树的 671 项相比，少的八项均为未交付的 10.6 测试。GitHub Actions 的 [R0 基线](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/48929363886)、[维护工具](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/48929363943)及 [R5 匿名回归](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/48929364043) 均通过 |
+
+本轮私有证据单独保存在主工作树 `.private/runs/zero-delivery/`，见 `verified.json` 中的提交组合和文件摘要。原始回执和备份位于该目录的 `clone/.private/runs/delivery1/`。此前工作树覆盖和旧版本仅用于历史对照。

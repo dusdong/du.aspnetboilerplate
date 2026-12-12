@@ -1,6 +1,6 @@
 # 在主仓中运行私有 Zero 后端
 
-主仓保留[六个公开子模块](../README.md#子模块分工)和匿名递归检出。私有代码由有权访问的维护者按需检出，位于主仓忽略的 `.private/`。普通克隆、公开构建和 CI 都无需私有访问权。本轮的版本、旧地址取件与验证结果见[交付记录](../../openspec/changes/integrate-private-zero-workspace/receipt.md)。
+主仓保留[六个公开子模块](../README.md#子模块分工)和匿名递归检出。私有代码由有权访问的维护者按需检出，位于主仓忽略的 `.private/`。普通克隆、公开构建和 CI 都无需私有访问权。本轮的版本、旧地址取件与验证结果见[交付记录](../../openspec/changes/archive/2026-12-12-integrate-private-zero-workspace/receipt.md)。
 
 ## 初始化
 
