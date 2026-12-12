@@ -1,0 +1,88 @@
+# 在主仓中运行私有 Zero 后端
+
+主仓保留[六个公开子模块](../README.md#子模块分工)和匿名递归检出。私有代码由有权访问的维护者按需检出，位于主仓忽略的 `.private/`。普通克隆、公开构建和 CI 都无需私有访问权。本轮的版本、旧地址取件与验证结果见[交付记录](../../openspec/changes/integrate-private-zero-workspace/receipt.md)。
+
+## 初始化
+
+从协调仓根目录执行，事先为 GitHub 和 Forgejo 配置 Git 访问权限。默认路径需要 GitHub 模板读取权及原 Forgejo AbpCore 的 SSH 读取权。选装时另需 Utilities 读取权。使用本机 Git 凭据管理，不把凭据放入 URL 或工作区文件。
+
+```sh
+python3 -B eng/zero_workspace.py
+python3 -B eng/zero_workspace.py --utilities
+```
+
+只跑模板时执行第一行即可。新检出固定在指定提交，开发时可从相应私仓创建工作分支。[初始化入口](../../eng/zero_workspace.py)锁定模板提交，模板内的 `eng/zero-workspace.json` 锁定其余输入。版本更新须先验证子仓提交可取和实际宿主，再更新对应上层记录。
+
+| 本地独立仓 | 来源和用途 |
+| --- | --- |
+| `.private/abpzero.template` | [模板私仓](https://github.com/dusdong/abpzero.template) 的维护提交，含 Web.Host、Migrator、六层制包及运行验证 |
+| `.private/AbpCore` | 原私有仓，和模板同级。源码对照取清单的 `source`，制包按 `pack` 读取独立 Git 对象 |
+| `.private/abpzero.utilities` | [Utilities 私仓](https://github.com/dusdong/abpzero.utilities) 的按需组件，只在选装时取得 |
+
+只复用来源、推送目标、提交都正确且未修改的独立仓。拒绝符号链接、来源不符、不同版本、未提交和未跟踪的文件。失败时保留已完成的仓和本地文件。缺权或缺对象时先核对访问身份和上层锁定值，再重试。若目录被占用，在该仓查看 `git status --short`、`git remote -v` 和 `git rev-parse HEAD`，将需要保留的目录完整移到另一处受保护路径后重试。不要强制检出或清理产品工作树。
+
+## 从源码验证真实宿主
+
+本轮环境为 macOS ARM64、Python 3.11 以上、.NET SDK 10.0.103、Docker 本地运行时。先查阅模板仓 `MIGRATION.md` 和 `validation/runtime/README.md`，确认允许使用相关组件和本机的 SQL Server Developer、Redis 镜像。每次使用新的受限目录。下列命令会短暂启动独立的 SQL Server、Redis 和真实后端，完成验证后停止，备份和回执留在该目录。
+
+```sh
+umask 077
+root="$PWD"
+mkdir -p "$root/.private/runs"
+run="$(mktemp -d "$root/.private/runs/zero.XXXXXXXX")"
+template="$root/.private/abpzero.template"
+(
+  set -eu
+  cd "$template"
+  python3 -B validation/runtime/build-source.py "$run/runtime" --template "$(git rev-parse HEAD)"
+  project="$PWD/scripts/ZeroLoadedAssemblies/ZeroLoadedAssemblies.csproj"
+  (cd "$run/runtime" && dotnet build "$project" -c Release -o "$run/du/hook" --artifacts-path "$run/du/build-hook")
+  python3 -B validation/runtime/verify.py "$run/runtime" source --hook "$run/du/hook/ZeroLoadedAssemblies.dll"
+)
+```
+
+验收使用专用新库和合成账号，只开放本机回环访问。实际部署要重新注入环境配置、许可与密钥。令牌加密口令改从 `ZERO_TOKEN_PASSPHRASE` 获取，原常量可能已被内联，旧消费方需要重新编译。轮换后按应用流程重新签发相关令牌。
+
+## 重建并切换至 Du 包
+
+从主仓根目录完成子模块初始化。模板清单中的 `candidate` 指定本轮独立批次。下列命令沿用上一步的 `root`、`template` 和 `run`，配置后在同一终端执行经典仓制包命令。复建时使用新的验收目录。
+
+```sh
+git submodule update --init --recursive
+classic="$root/aspnetboilerplate"
+abpcore="$root/.private/AbpCore"
+manifest="$template/eng/zero-workspace.json"
+version="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["candidate"])' "$manifest")"
+(
+  set -eu
+  cd "$classic"
+  expected="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["classic"])' "$manifest")"
+  test "$(git rev-parse HEAD)" = "$expected"
+  integrations="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["integrations"])' "$manifest")"
+  git cat-file -e "$integrations^{commit}" 2>/dev/null || git fetch --no-tags --depth=1 origin "$integrations"
+  mkdir -p "$run/tmp" "$run/feed"
+  export TMPDIR="$run/tmp"
+  python3 -B nupkg/pack-zero-extensions.py --abpcore "$abpcore" --artifacts "$run/framework" --output "$run/feed" --version "$version" --test
+  python3 -B nupkg/pack-zero-integrations.py --output "$run/feed"
+)
+```
+
+1. 在干净的经典框架输入上按 `aspnetboilerplate/nupkg/zero-extensions.md` 备齐五个扩展与八个集成包。经典仓使用 SDK 10.0.405。主仓已固定清单中 `classic` 对应的完整提交。使用上方命令核对实际检出，并在浅克隆缺少历史对象时按完整 SHA 补取。不要将其他开发中的框架版本混入构建。
+2. 从模板仓按 `packaging/README.md` 使用该批独立的 `$run/feed` 制备六层，分别发布并校验两个入口。使用同一新候选版本贯穿五项扩展、六层和选装组件。八个集成包保留原版本。不得混合旧批次、覆盖已有包或把私有包上传公共源。
+3. 保留源码备份并使用同一个 `run` 执行下列两次验证。最后一步把源码备份恢复到另一个独立实例，复查相同用户与迁移清单。按模板说明把装载记录和包内 DLL 摘要关联。
+
+```sh
+python3 -B "$template/validation/runtime/verify.py" "$run/runtime" du --hook "$run/du/hook/ZeroLoadedAssemblies.dll"
+python3 -B "$template/validation/runtime/verify.py" "$run/runtime" recovery --hook "$run/du/hook/ZeroLoadedAssemblies.dll"
+```
+
+选装时先完成带 `--utilities` 的初始化，按 Utilities 仓 README 的选装段落执行。若要保持原 19 包源不变，先将它们复制到该批独立目录。以下命令中的 `version` 由本批五项扩展与模板实际版本确定。
+
+```sh
+mkdir "$run/optional-feed"
+cp "$run"/feed/*.nupkg "$run/optional-feed/"
+python3 -B "$root/.private/abpzero.utilities/validation/Optional/verify.py" \
+  "$template" "$run/optional-feed" "$run/optional" --version "$version"
+```
+
+所有构建输入、包、缓存、运行回执和备份均按私有材料管理。仅源码验证需要原 AbpCore 检出参与模板编译。纯包消费时，真实入口从专用缓存和包源独立还原。
