@@ -1,6 +1,11 @@
 # 在主仓中运行私有 Zero 后端
 
-主仓保留[六个公开子模块](../README.md#子模块分工)和匿名递归检出。私有代码由有权访问的维护者按需检出，位于主仓忽略的 `.private/`。普通克隆、公开构建和 CI 都无需私有访问权。本轮的版本、旧地址取件与验证结果见[交付记录](../../openspec/changes/archive/2026-12-12-integrate-private-zero-workspace/receipt.md)。
+有访问权的维护者可以在主仓忽略的 `.private/` 中运行私有模板。主仓保留[六个公开子模块](../README.md#子模块分工)和匿名递归检出。普通克隆、公开构建和 CI 都无需私有访问权。
+
+| 用途 | 从哪里开始 | 当前状态 |
+| --- | --- | --- |
+| 复验源码、Du 包与恢复 | [初始化](#初始化)后按[源码验证](#从源码验证真实宿主)和[切换至 Du 包](#重建并切换至-du-包)执行 | [原组合验收](../../openspec/changes/archive/2026-12-12-integrate-private-zero-workspace/receipt.md)。脚本自行启动并关闭服务 |
+| 持续运行后端，在 Rider 调试登录和用户查询 | [Aspire 开发](#aspire-开发) | 模板 `a1f3c66b` 已通过[源码调试和隔离验收](../../openspec/changes/add-zero-aspire-development/receipt.md) |
 
 ## 初始化
 
@@ -21,9 +26,29 @@ python3 -B eng/zero_workspace.py --utilities
 
 只复用来源、推送目标、提交都正确且未修改的独立仓。拒绝符号链接、来源不符、不同版本、未提交和未跟踪的文件。失败时保留已完成的仓和本地文件。缺权或缺对象时先核对访问身份和上层锁定值，再重试。若目录被占用，在该仓查看 `git status --short`、`git remote -v` 和 `git rev-parse HEAD`，将需要保留的目录完整移到另一处受保护路径后重试。不要强制检出或清理产品工作树。
 
+## Aspire 开发
+
+首次初始化后，先阅读私有模板内的 `docs/aspire-development.md`，核对本机 Docker Unix socket、SQL Server Developer 许可、已有镜像和端口。实测环境为 macOS ARM64、SDK 11.0.100、目标 `net10.0`、Aspire 17.0.0。下方独立发布使用另一套 SDK。
+
+在主仓根目录运行以下命令构建模板。子 Shell 结束后，当前终端仍在主仓根目录。
+
+```sh
+(
+  set -eu
+  cd .private/abpzero.template
+  dotnet build AbpZeroTemplate.slnx -c Debug -m:1 -nr:false
+)
+```
+
+在 Rider 打开该解决方案，选择 `AbpZeroTemplate.AppHost` 的 `http` 配置并 Debug。等待迁移成功和宿主健康后，可在模板根执行 `python3 -uB validation/aspire/web.py zero-dev-local --debug` 触发登录和用户查询断点。脚本会向专用开发库写入合成用户，重启保留数据。
+
+也可在模板根用 `aspire run --apphost AbpZeroTemplate.AppHost/AbpZeroTemplate.AppHost.csproj` 启动。默认 API 使用回环端口 48371。同路径已有实例时再次调用 CLI 可能停止原会话。并行验收请在模板根用 `ZERO_MODE=Isolated python3 -B AbpZeroTemplate.AppHost/run.py`。按模板指南核对本次运行标识后再定向清理。Du 模式另需已验证的双入口发布批次及预先保存的可信摘要。
+
+初始化脚本只用于准备或复核固定版本，会拒绝本地改动或其他提交。日常调试直接使用当前模板。复核锁定组合请另用干净目录。详见[技术设计](../../openspec/changes/add-zero-aspire-development/design.md)与[实测范围和回退](../../openspec/changes/add-zero-aspire-development/receipt.md)。
+
 ## 从源码验证真实宿主
 
-本轮环境为 macOS ARM64、Python 3.11 以上、.NET SDK 10.0.103、Docker 本地运行时。先查阅模板仓 `MIGRATION.md` 和 `validation/runtime/README.md`，确认允许使用相关组件和本机的 SQL Server Developer、Redis 镜像。每次使用新的受限目录。下列命令会短暂启动独立的 SQL Server、Redis 和真实后端，完成验证后停止，备份和回执留在该目录。
+本轮环境为 macOS ARM64、Python 3.11 以上、.NET SDK 10.0.103、Docker 本地运行时。先查阅模板仓 `MIGRATION.md` 和 `validation/runtime/README.md`，确认允许使用相关组件和本机的 SQL Server Developer、Redis 镜像。请从主仓根目录执行下列命令，每次使用新的受限目录。脚本会短暂启动独立的 SQL Server、Redis 和真实后端，完成验证后停止，备份和回执留在该目录。
 
 ```sh
 umask 077
