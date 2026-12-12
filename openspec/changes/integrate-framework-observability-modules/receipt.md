@@ -1,6 +1,6 @@
 # 框架可观测性本机验收
 
-下文按当时输入记录各阶段结论。当前采用 P5b 子进程返修批次、P6 第二次返修后复验及 P7 两组恢复结果。[使用指南](../../../docs/maintenance/framework-observability.md) · [交付状态](#p8a-交付前复核)
+下文按当时输入记录各阶段结论。当前采用 P5b 子进程返修批次、P6 第二次返修后复验及 P7 两组恢复结果。[使用指南](../../../docs/maintenance/framework-observability.md) · [交付状态](#p8b-固定组合与交付)
 
 ## P0 固定对照
 
@@ -134,3 +134,13 @@ SDK 11.0.100 下主工作树 Debug 构建、13 组合成清理检查、6 组无�
 - **源码与制包**。两模块均排除未经授权的原件。新版唯一维护和生产来源分列于[归属表](../../../docs/maintenance/framework-observability.md#由谁维护)。比对 P5a 两线工程、制包输入、四个 nupkg 和四个符号包，以及模板锁定的两个 Du 包。复核 P0 原 19 包、P5b rider-child 的 28 项及绝对目录指纹。P7b 新包报告与该批逐字一致。P6、P7 后增补的说明、验证脚本和测试不构成已交付版本。
 - **复验**。模板取件 14 项、源码导出 3 项、回退 4 项通过。首次直接用主树验证离线镜像批次，因期望 nuget.org 提前拒绝。改用该批已记录镜像来源的验证副本，六项拒绝测试通过。未更改正式源或已验包。主树及干净主仓 HEAD 仅叠加本变更文档与 OpenSpec 后分别严格通过 22 和 21 项。
 - **9.1 待办**。主仓 dc74a391 仍记录经典仓 17724930，私有模板固定 a1f3c66b，源码清单仍为 candidate。旧基线相符，尚无包含本轮变更的可取提交。获授权后须分别验证经典子仓及私有模板的新提交可取，按新提交重核取件、摘要、批次和消费，切换 committed，更新协调仓固定组合并用 git ls-tree 核实实际 gitlink。保留旧版取件和恢复路径。未获 Git 交付、私有原件公开接收或发包授权。P5a 的预发布依赖、许可和符号限制及 P7 的平台与环境例外仍适用。
+
+## P8b 固定组合与交付
+
+2026-12-12，macOS ARM64。主仓 `47f7fd6d20ee4ba4eb2055bfc9c0cfd35d660026` 固定以下组合。上文 P8a 的待办已在该组合复核。
+
+- 经典仓 dev `161aa6d1e7571c53e266f5e023b75fd26cf33ceb` 接收独立实现。Abp.Serilog 和 Abp.OpenTelemetry 分别只在经典仓同名工程维护，旧版取件及恢复见[逐项归属](../../../docs/maintenance/framework-observability.md#由谁维护)。不接收原私有实现。
+- 私有模板 master `1c24e41b56b5c8c5dec4cad20a29ba6c478b93e4` 清单的 classic 与主仓 gitlink 相同，模式 committed。依次按 GitHub 指定来源独立浅取两仓及主仓，核对远端引用、导出文件与 `git ls-tree HEAD aspnetboilerplate`。其余五个 gitlink 未变。回退取主仓 dc74a391、模板 a1f3c66b 和经典仓 17724930，按 P7b 恢复。
+- 在主仓运行 `python3 -B eng/zero_workspace.py` 复核现有检出，初始化测试 8 项通过。模板按[源码指南](../../../docs/maintenance/zero-workspace.md#候选独立发布与回退)用本机镜像复验。独立取件两个工程 Release 构建通过，取件、导出和回退测试分别通过 15、3 和 4 项，含提交内容不符拒绝。SDK 10.0.103 下以真实模板提交和经典提交在新目录运行 build-source.py，Web.Host 为 16 工程、198 包，Migrator 为 8 工程、108 包。只有前者发布两个新 DLL。
+- 两线 P5a 制包输入逐件与经典仓远端导出相同，沿用原始归档和版本。SDK 10.0.405 用新提交的 verify-observability.py 在空缓存分别合装。首次镜像缺 Du.Abp.AspNetCore 和 Du.Abp，NU1101。补齐已验消费缓存中的固定底座与 Web.Common 后，两线均通过。模板保留 P5b 子进程返修批次的 21 包、28 件摘要和原目录指纹，复核通过，原镜像验证副本的六项拒绝通过。模板宿主输入相同，差异限于清单、文档和验收脚本。未重新制包、签发或把历史产物记为新构建。
+- 私有证据 ObsP8b 下的 ship、pre、consume、retry、preM、post、build、check 和对应日志记录命令、输入、首错与复验。临时核查脚本首次构造路径类型错误，修正后通过。有效复验均退出 0。该组合的主工作树与远端普通导出运行 `openspec-cn validate --all --strict --no-interactive` 分别通过 22 和 21 项。沿用 P6、P7 的运行证据，本步未重跑 Rider、服务、数据库恢复或 Plastic，未扩展平台范围。源码已交付，本机候选仍受 P5a 许可、预发布依赖及符号路径限制，未授权公开发包，未部署。
