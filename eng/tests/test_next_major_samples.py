@@ -124,6 +124,24 @@ class SamplesCandidateFeedTests(unittest.TestCase):
                 self.assertEqual(set(record["signedDownloadSha256"]),
                                  {f"{name.lower()}.{version}.nupkg" for name in mapping["candidatePackages"]})
 
+    def test_public_build_rechecks_archived_mapping_before_export(self):
+        version = replay.FRAMEWORK_10_6
+        run = replay.Upgrade(self.root, "install-public")
+        old = self.root / "openspec/changes/align-framework-runtime-version-lines/candidate-mapping.json"
+        old.parent.mkdir(parents=True)
+        old.write_bytes((build.ROOT / build.FRAMEWORK_10_6_ARCHIVE_MAPPING).read_bytes())
+        archive = self.root / build.FRAMEWORK_10_6_ARCHIVE_MAPPING
+        archive.parent.mkdir(parents=True)
+        # 公开清单从真实仓库核准，单独验证 Samples 复制映射时的取件边界。
+        with patch.object(build, "ROOT", self.root), patch.object(build, "verify_set") as verify:
+            for content, reason in ((None, "归档输入缺失"), (b"{}", "归档输入 SHA-256 不符")):
+                if content is not None:
+                    archive.write_bytes(content)
+                with self.subTest(reason=reason), self.assertRaisesRegex(ValueError, reason):
+                    build.build_candidates(run, None, None, None, run.evidence / "build",
+                                           public=True, release_version=version)
+            verify.assert_not_called()
+
     def test_public_upgrade_passes_cli_version_to_candidate_build_before_migration(self):
         run = replay.Upgrade(self.root, "baseline")
         (self.root / "restored").mkdir()

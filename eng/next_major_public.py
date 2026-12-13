@@ -13,13 +13,13 @@ from xml.etree import ElementTree as ET
 from zipfile import BadZipFile, ZipFile
 
 from inventory_next_major_preview import FRAMEWORK, MANIFEST_PATH, MANIFEST_SHA256, ZIP_SHA256
-from next_major_archive import ARCHIVE, MAPPING_SHA256
+from next_major_archive import ARCHIVE, FRAMEWORK_10_6_ARCHIVE_MAPPING, MAPPING_SHA256
 from next_major_runtime import SDK_CONFIG
 from r4_public_release import (Dotnet, HEX_SHA256, NuGet, SIGNATURE, SYMBOLS, member_digests, timestamp,
                                write_json)
 from r2_packages import NUGET_SOURCE
 from verify import ROOT, VerificationError, read_json, require, sha256
-from verify_preview_handoff import FRAMEWORK_10_6, FRAMEWORK_10_6_MAPPING, PACKAGES, VERSION
+from verify_preview_handoff import FRAMEWORK_10_6, PACKAGES, VERSION
 
 DOCS = ROOT / "docs/maintenance"
 FROZEN_MEMBERS = DOCS / "next-major-preview-frozen-members.json"
@@ -93,7 +93,7 @@ def framework_10_6_inputs():
     manifest = pinned_json(FRAMEWORK_10_6_ROOT / "manifest.json", inventory["manifest"]["sha256"])
     members = pinned_json(FRAMEWORK_10_6_ROOT / "members.json", inventory["membersSha256"])
     summary = pinned_json(FRAMEWORK_10_6_ROOT / "source-link-summary.json", inventory["sourceLinkSummarySha256"])
-    mapping = pinned_json(ROOT / FRAMEWORK_10_6_MAPPING, inventory["mapping"]["file"]["sha256"])
+    mapping = pinned_json(ROOT / FRAMEWORK_10_6_ARCHIVE_MAPPING, inventory["mapping"]["file"]["sha256"])
     require(summary["commit"] == inventory["frameworkCommit"]
             and summary["proofSha256"] == inventory["receipts"]["source-link"]["sha256"]
             and mapping["independentReuse"] == inventory["independentReuse"]

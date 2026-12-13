@@ -9,6 +9,7 @@ from zipfile import ZipFile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+import verify_preview_handoff as handoff
 import next_major_public as public
 import next_major_public_consumer as consumer
 from next_major_public_consumer import assert_public_config, restore_origin
@@ -16,6 +17,35 @@ from verify import VerificationError, sha256
 
 
 class PublicPreviewTests(unittest.TestCase):
+    def test_archived_mapping_matches_frozen_manifest_with_original_git_path(self):
+        inventory, _, _ = public.release_inputs(public.FRAMEWORK_10_6)
+        manifest = public.read_json(public.FRAMEWORK_10_6_ROOT / "manifest.json")
+        self.assertEqual(manifest["mainCommit"], "bd0fea6cd4ec4724dc45858b3192003f613a4986")
+        self.assertEqual(manifest["mapping"]["gitPath"], handoff.FRAMEWORK_10_6_MAPPING)
+        self.assertEqual(manifest["mapping"], inventory["mapping"])
+        archive = public.ROOT / public.FRAMEWORK_10_6_ARCHIVE_MAPPING
+        self.assertEqual(sha256(archive), manifest["mapping"]["file"]["sha256"])
+
+    def test_public_mapping_requires_archive_even_with_correct_old_copy(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        relative = ("openspec/changes/archive/2026-12-13-align-framework-runtime-version-lines/"
+                    "candidate-mapping.json")
+        content = (public.ROOT / relative).read_bytes()
+        old = root / handoff.FRAMEWORK_10_6_MAPPING
+        old.parent.mkdir(parents=True)
+        old.write_bytes(content)
+        archive = root / relative
+        archive.parent.mkdir(parents=True)
+        with patch.object(public, "ROOT", root):
+            with self.assertRaises(FileNotFoundError) as error:
+                public.release_inputs(public.FRAMEWORK_10_6)
+            self.assertEqual(Path(error.exception.filename), archive)
+            archive.write_bytes(content + b"\n")
+            with self.assertRaisesRegex(VerificationError, "candidate-mapping.json SHA-256"):
+                public.release_inputs(public.FRAMEWORK_10_6)
+            archive.write_bytes(content)
+            self.assertEqual(public.release_inputs(public.FRAMEWORK_10_6)[0]["version"], public.FRAMEWORK_10_6)
+
     def test_symbol_inspector_is_read_from_selected_production_commit(self):
         inventory, _, _ = public.framework_10_6_inputs()
         for version, expected in ((public.FRAMEWORK_10_6, inventory["frameworkCommit"]),

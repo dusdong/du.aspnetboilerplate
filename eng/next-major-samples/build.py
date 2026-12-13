@@ -9,8 +9,8 @@ import xml.etree.ElementTree as ET
 from zipfile import ZipFile
 
 from replay import ENTRY_PATH, MAPPING_PATH, ROOT, VERSION, require, r5, read, sha, write
-from next_major_archive import MAPPING_SHA256, checked_archive_bytes
-from next_major_public import FRAMEWORK_10_6, FRAMEWORK_10_6_MAPPING, release_inputs
+from next_major_archive import FRAMEWORK_10_6_ARCHIVE_MAPPING, MAPPING_SHA256, checked_archive_bytes
+from next_major_public import FRAMEWORK_10_6, release_inputs
 from next_major_public_consumer import RESTORE_FLAGS, assert_public_config, restore_log, restore_origin, verify_set
 from next_major_runtime import SDK, SDK_CONFIG
 from r2_packages import NUGET_SOURCE
@@ -215,7 +215,7 @@ def build_candidates(replay, source, checksum, candidate_commit, output, *, publ
         candidate_commit = inventory["frameworkCommit"]
         if version == FRAMEWORK_10_6:
             mapping_digest = PRODUCTION_MAPPING_SHA256
-            mapping_bytes = checked_archive_bytes(ROOT / FRAMEWORK_10_6_MAPPING, mapping_digest)
+            mapping_bytes = checked_archive_bytes(ROOT / FRAMEWORK_10_6_ARCHIVE_MAPPING, mapping_digest)
     elif production_candidate is not None:
         require(source is None and checksum is None and candidate_commit is None,
                 "正式候选目录不能与其他候选取件参数并用")
