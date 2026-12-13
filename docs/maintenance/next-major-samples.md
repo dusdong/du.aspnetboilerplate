@@ -2,6 +2,8 @@
 
 ## 10.6.0-preview.1 正式候选
 
+以下命令用于文件源。复核 nuget.org 实物请用[公开安装与回切](framework-10.6-preview-public.md#公开冷还原与新装)，结果见[本批回执](framework-10.6-preview-release.md)。
+
 固定样例为 `19de4d9f0c2caaeb69af31a52fe3633d37750c15`。准备两套独立宿主和固定摘要的 SQL Server 镜像。旧宿主使用 SDK `10.0.404` 及两套 `10.0.15` 共享框架，候选使用 SDK `10.0.405` 及两套 `10.0.16` 共享框架。升级起点使用已登记的 `v10.5.4` 两份 .NET 10 发布原件。[复跑环境和旧发布物取件](#固定组合复跑)
 
 使用经典仓 `d557e857` 的[正式批次](../../openspec/changes/align-framework-runtime-version-lines/integrated-packages.md)，同号首轮 `1d0df7d3` 仅供追溯。从候选保管方取得正式归档根目录 `official`，其中包含 `modules/manifest.json`、`modules/candidate-mapping.json`、`feed/`、`symbols/` 及两份逐件摘要。在已初始化固定 Samples 子模块的主仓根目录运行以下命令。`install_run` 和 `upgrade_run` 分别指向执行者控制的、尚不存在的绝对路径。

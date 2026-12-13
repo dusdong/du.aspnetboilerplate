@@ -7,7 +7,7 @@
 > 证据范围：前两次对话中对固定源码、文档、OpenSpec、基线工具和工作流定义的只读审查。测试数字引用仓库已提交记录，本次文档整理未重新执行构建、测试、发包或修改远程仓库。\
 > 配套文档：[Du ASP.NET Boilerplate 文档组织与治理规范](du-abp-documentation-governance.md)。
 
-截至 **2026-12-13**，R0–R4 已完成，项目处于 R5 持续维护。完整框架公开基线为 `v10.5.4`，`v10.5.5` 单独发行映射引擎 `Du.AutoMapper 14.0.2`。新生产部署和常规维护以 .NET 10 LTS 为最低运行时。Samples 两代数据库连接和认证复验已归档。历史 .NET 10 批次 `11.0.0-preview.1` 完成发行验收 **11/11** 和依赖修订 **8/8** 后已撤回。[逐包撤回记录](framework-preview-withdrawal.md)[候选 `10.6.0-preview.1`](r5-runtime-support-policy.md#复核本地候选) 已在本地冻结，只支持 .NET 10，尚未公开。11.x 预留给 .NET 11，短期无发行计划。[发行回执](next-major-preview-release.md) · [本轮验收回执](../../openspec/changes/archive/2026-12-11-target-next-major-core-net10-only/receipt.md) · [批量派发](#下一主版本的批量派发) · [下一轮 R5 工作计划](#下一轮-r5-工作计划) · [归档任务](../../openspec/changes/archive/2026-12-08-verify-r5-samples-sqlclient-jwtbearer/tasks.md) · [运行时支持政策](r5-runtime-support-policy.md) · [阶段回顾](r0-r5-retrospective-2026-12-07.md) · [12 月 7 日交付与复审记录](r5-maintenance-review-2026-12-07.md)
+截至 **2026-12-13**，R0–R4 已完成，项目处于 R5 持续维护。完整框架公开基线为 `v10.5.4`，`v10.5.5` 单独发行映射引擎 `Du.AutoMapper 14.0.2`。新生产部署和常规维护以 .NET 10 LTS 为最低运行时。Samples 两代数据库连接和认证复验已归档。历史 .NET 10 批次 `11.0.0-preview.1` 完成发行验收 **11/11** 和依赖修订 **8/8** 后已撤回。[逐包撤回记录](framework-preview-withdrawal.md) · [`10.6.0-preview.1`](framework-10.6-preview-release.md) 只支持 .NET 10，NuGet 包及符号与 GitHub 预发布均已公开。11.x 预留给 .NET 11，短期无发行计划。[历史 11 批发行回执](next-major-preview-release.md) · [本轮验收回执](../../openspec/changes/archive/2026-12-11-target-next-major-core-net10-only/receipt.md) · [批量派发](#下一主版本的批量派发) · [下一轮 R5 工作计划](#下一轮-r5-工作计划) · [归档任务](../../openspec/changes/archive/2026-12-08-verify-r5-samples-sqlclient-jwtbearer/tasks.md) · [运行时支持政策](r5-runtime-support-policy.md) · [阶段回顾](r0-r5-retrospective-2026-12-07.md) · [12 月 7 日交付与复审记录](r5-maintenance-review-2026-12-07.md)
 
 ## 1. 建议结论
 
@@ -342,7 +342,7 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 
 ##### 10.6 单目标交付
 
-旧预发布已撤回。按稳定组合审查依赖修订的影响，从已验 .NET 10 源码为十一款框架包重新制包。针对新批次验证 `net9.0` 旧组合可还原、新组合报 `NU1202`，以及 `net10.0` Host／Migrator 实包升级和回切。新候选公开并有真实应用回执后再决定稳定版验收。R5 事件与维护窗口沿原检查点推进。[实施提案](../../openspec/changes/align-framework-runtime-version-lines/proposal.md) · [待办及验收](../../openspec/changes/align-framework-runtime-version-lines/tasks.md) · [撤回记录](framework-preview-withdrawal.md)
+旧预发布已撤回。十一款包重制后已完成[公开源验证](framework-10.6-preview-release.md)，覆盖 `net9.0` 旧组合可还原、新组合报 `NU1202`，以及 `net10.0` Host／Migrator 实包升级和回切。取得具名应用回执后再决定下一预发布或稳定版验收。R5 事件与维护窗口沿原检查点推进。[实施提案](../../openspec/changes/align-framework-runtime-version-lines/proposal.md) · [待办及验收](../../openspec/changes/align-framework-runtime-version-lines/tasks.md) · [撤回记录](framework-preview-withdrawal.md)
 
 ##### 下一主版本的批量派发
 

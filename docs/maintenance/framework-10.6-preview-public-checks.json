@@ -1,0 +1,1149 @@
+{
+  "schema": 1,
+  "title": "Du ASP.NET Boilerplate 10.6.0-preview.1 · .NET 10 预发布",
+  "binding": {
+    "repository": "dusdong/du.aspnetboilerplate",
+    "publisher": "dusdong",
+    "workflow": ".github/workflows/publish-next-major-preview.yml",
+    "environment": "nuget-r5",
+    "version": "10.6.0-preview.1",
+    "manifestSha256": "88c7935e0fb9578d2c0d409d3830caeda11816f883482c71d1f1d51e29f1cc99",
+    "inventorySha256": "b04290aaa3cb11f4cedc76d7f7ce7f1bc54aa41d5a7906c936168f808cc038cd",
+    "batchSha256": "2bb259a4a8c0bd675fe04b68bf5189185f2d4afdb607255581bb1455348be20d",
+    "gitlinks": {
+      "AutoMapper": "c83883c944a898cbaca4a86f1da5a9312dbadddf",
+      "AutoMapper.Collection": "d22aaf58469d760502864fbb6f575b6505dd8334",
+      "abp-ng2-module": "24adbe2222c0965c3957cc6b45a59f8eb1dd6001",
+      "aspnetboilerplate": "d557e85701b4570b96ac25cd262fb4a79ea5beb9",
+      "aspnetboilerplate-samples": "19de4d9f0c2caaeb69af31a52fe3633d37750c15",
+      "module-zero-core-template": "91dffff659ce485207874b7f74af7e726d79d412"
+    },
+    "workflowCommit": "571f274e2b3ed1928091c3753a2506cba7099d82",
+    "loginRun": "49053871896",
+    "tag": "v10.6.0-preview.1",
+    "tagCommit": "571f274e2b3ed1928091c3753a2506cba7099d82",
+    "tagObject": "64837385aaa3573bd7606058d623330a0f5d1869",
+    "draftId": "480012814"
+  },
+  "workflowBlob": "11866502a1a805135dc91502c1e0e80586089a1c",
+  "loginAttempt": 1,
+  "loginUpload": "skipped",
+  "beforePublication": {
+    "draft": true,
+    "prerelease": true,
+    "latest": "v10.5.4",
+    "latestId": 467126422
+  },
+  "targetFramework": "net10.0",
+  "freeze": {
+    "frozenMainCommit": "bd0fea6cd4ec4724dc45858b3192003f613a4986",
+    "frameworkTree": "a9190553243f3e533fb2c09b1d4420afa3bb986c",
+    "membersSha256": "a34a4a3580d9bec271d94e2cb4943089661c9552999487c63913116efc7d0ae9",
+    "sourceLinkSummarySha256": "8e5351d317d20944287cdb14a19df571db3e64b6dcf0f36388d0403f149b1d1d"
+  },
+  "mappingSha256": "8af071f5c2c85f339e80750d29238a0333ddcd569660aa0221fd9f4b3e6c87bf",
+  "uploads": [
+    {
+      "fileName": "Du.Abp.10.6.0-preview.1.nupkg",
+      "bytes": 408594,
+      "uploadSha256": "367b899368cf6b14147ee0daa7928c85bce0753c45b2fedfa6f1cb337776884c",
+      "runId": "49055195004",
+      "runAttempt": 1,
+      "job": "https://github.com/dusdong/du.aspnetboilerplate/actions/runs/49055195004/job/150893432136",
+      "pushCompletedAt": "2026-12-13T02:13:56Z",
+      "httpStatus": 201,
+      "cliExit": 0,
+      "pendingReads": 3,
+      "verifiedPrerequisites": {}
+    },
+    {
+      "fileName": "Du.Abp.AspNetCore.SignalR.10.6.0-preview.1.nupkg",
+      "bytes": 17612,
+      "uploadSha256": "b41ccb9dd0857fe385aaadc7e0fb264afe1b6d2e5f43fbe625a58b217aea333f",
+      "runId": "49055841722",
+      "runAttempt": 1,
+      "job": "https://github.com/dusdong/du.aspnetboilerplate/actions/runs/49055841722/job/150895590622",
+      "pushCompletedAt": "2026-12-13T02:21:18Z",
+      "httpStatus": 201,
+      "cliExit": 0,
+      "pendingReads": 2,
+      "verifiedPrerequisites": {
+        "Du.Abp": "0fe2ec10981f7bb136abb2d21ee14a4a85d880be9fabf74e16ad1b2afe21e605"
+      }
+    },
+    {
+      "fileName": "Du.Abp.AutoMapper.10.6.0-preview.1.nupkg",
+      "bytes": 17873,
+      "uploadSha256": "83d631c2849d2e2a4d8f235bcea95feeaefa6283583e8f3b77dd35fd88d32554",
+      "runId": "49055969444",
+      "runAttempt": 1,
+      "job": "https://github.com/dusdong/du.aspnetboilerplate/actions/runs/49055969444/job/150895999406",
+      "pushCompletedAt": "2026-12-13T02:22:54Z",
+      "httpStatus": 201,
+      "cliExit": 0,
+      "pendingReads": 6,
+      "verifiedPrerequisites": {
+        "Du.Abp": "0fe2ec10981f7bb136abb2d21ee14a4a85d880be9fabf74e16ad1b2afe21e605",
+        "Du.AutoMapper": "e93025f85ccbf1c68738fd2a14a741ec62b482ea8f9a825b019b7b13d1345bd4",
+        "Du.AutoMapper.Collection": "1a18668579da5051d6df46d7c7b00afd3186ab50a41df3bd5a91a64db2532004"
+      }
+    },
+    {
+      "fileName": "Du.Abp.Castle.Log4Net.10.6.0-preview.1.nupkg",
+      "bytes": 12709,
+      "uploadSha256": "9b20c826bcd2cce224aac93fd34a4f6ced5a6879c05b38f0a13aef1081f530e5",
+      "runId": "49056090531",
+      "runAttempt": 1,
+      "job": "https://github.com/dusdong/du.aspnetboilerplate/actions/runs/49056090531/job/150896401354",
+      "pushCompletedAt": "2026-12-13T02:24:16Z",
+      "httpStatus": 201,
+      "cliExit": 0,
+      "pendingReads": 5,
+      "verifiedPrerequisites": {
+        "Du.Abp": "0fe2ec10981f7bb136abb2d21ee14a4a85d880be9fabf74e16ad1b2afe21e605"
+      }
+    },
+    {
+      "fileName": "Du.Abp.EntityFramework.Common.10.6.0-preview.1.nupkg",
+      "bytes": 14576,
+      "uploadSha256": "45fff6f9fe42ee5dcf9ddb3efa351b21f923911c298aa93fc904b6c9559b9027",
+      "runId": "49056222654",
+      "runAttempt": 1,
+      "job": "https://github.com/dusdong/du.aspnetboilerplate/actions/runs/49056222654/job/150896844250",
+      "pushCompletedAt": "2026-12-13T02:25:46Z",
+      "httpStatus": 201,
+      "cliExit": 0,
+      "pendingReads": 4,
+      "verifiedPrerequisites": {
+        "Du.Abp": "0fe2ec10981f7bb136abb2d21ee14a4a85d880be9fabf74e16ad1b2afe21e605"
+      }
+    },
+    {
+      "fileName": "Du.Abp.Web.Common.10.6.0-preview.1.nupkg",
+      "bytes": 54778,
+      "uploadSha256": "d7e17c3bb90c234f2559b31a38bec2d2fa37ef8d61977efa50b61d381dbaa168",
+      "runId": "49056350614",
+      "runAttempt": 1,
+      "job": "https://github.com/dusdong/du.aspnetboilerplate/actions/runs/49056350614/job/150897259624",
+      "pushCompletedAt": "2026-12-13T02:27:14Z",
+      "httpStatus": 201,
+      "cliExit": 0,
+      "pendingReads": 5,
+      "verifiedPrerequisites": {
+        "Du.Abp": "0fe2ec10981f7bb136abb2d21ee14a4a85d880be9fabf74e16ad1b2afe21e605"
+      }
+    },
+    {
+      "fileName": "Du.Abp.Zero.Common.10.6.0-preview.1.nupkg",
+      "bytes": 148164,
+      "uploadSha256": "ca7b7054cfc435a484d19f8ec54f3b3e6c72fc6e9e2c571df1da9b0f1d7aa8a6",
+      "runId": "49056480769",
+      "runAttempt": 1,
+      "job": "https://github.com/dusdong/du.aspnetboilerplate/actions/runs/49056480769/job/150897694147",
+      "pushCompletedAt": "2026-12-13T02:28:39Z",
+      "httpStatus": 201,
+      "cliExit": 0,
+      "pendingReads": 5,
+      "verifiedPrerequisites": {
+        "Du.Abp": "0fe2ec10981f7bb136abb2d21ee14a4a85d880be9fabf74e16ad1b2afe21e605"
+      }
+    },
+    {
+      "fileName": "Du.Abp.10.6.0-preview.1.snupkg",
+      "bytes": 140435,
+      "uploadSha256": "7d867089d91414c61fdca73a9d3e68468df53fade7fe86c9053f5ede5ab9f3db",
+      "runId": "49056587365",
+      "runAttempt": 1,
+      "job": "https://github.com/dusdong/du.aspnetboilerplate/actions/runs/49056587365/job/150898055422",
+      "pushCompletedAt": "2026-12-13T02:30:03Z",
+      "httpStatus": 201,
+      "cliExit": 0,
+      "pendingReads": 17,
+      "verifiedPrerequisites": {
+        "Du.Abp": "0fe2ec10981f7bb136abb2d21ee14a4a85d880be9fabf74e16ad1b2afe21e605"
+      }
+    },
+    {
+      "fileName": "Du.Abp.AspNetCore.SignalR.10.6.0-preview.1.snupkg",
+      "bytes": 15699,
+      "uploadSha256": "e58c5bfc0c1a35d58bd11fde4985e8df4916258d18b163c8bd93a904bb4b837f",
+      "runId": "49056729368",
+      "runAttempt": 1,
+      "job": "https://github.com/dusdong/du.aspnetboilerplate/actions/runs/49056729368/job/150898502987",
+      "pushCompletedAt": "2026-12-13T02:31:34Z",
+      "httpStatus": 201,
+      "cliExit": 0,
+      "pendingReads": 17,
+      "verifiedPrerequisites": {
+        "Du.Abp.AspNetCore.SignalR": "286b585745b722ba662495b7722c76ff24245ff93ac5780767f86f79328d394e"
+      }
+    },
+    {
+      "fileName": "Du.Abp.EntityFrameworkCore.10.6.0-preview.1.nupkg",
+      "bytes": 56955,
+      "uploadSha256": "a6eec329b10bd96679ecaadccab050f8447e7de1366dfa19e8bd71f0ffef24c0",
+      "runId": "49057142857",
+      "runAttempt": 1,
+      "job": "https://github.com/dusdong/du.aspnetboilerplate/actions/runs/49057142857/job/150899870687",
+      "pushCompletedAt": "2026-12-13T02:36:05Z",
+      "httpStatus": 201,
+      "cliExit": 0,
+      "pendingReads": 5,
+      "verifiedPrerequisites": {
+        "Du.Abp.EntityFramework.Common": "5f1a55c117e61491f2672a4364e84f9a4389fb45d3f6b0f143780ee5cd10299d"
+      }
+    },
+    {
+      "fileName": "Du.Abp.AutoMapper.10.6.0-preview.1.snupkg",
+      "bytes": 11889,
+      "uploadSha256": "be4c12e0218125985f5dac0e3327f8927ba1044d8ecf3d57494fc113fb583750",
+      "runId": "49057250608",
+      "runAttempt": 1,
+      "job": "https://github.com/dusdong/du.aspnetboilerplate/actions/runs/49057250608/job/150900222443",
+      "pushCompletedAt": "2026-12-13T02:37:35Z",
+      "httpStatus": 201,
+      "cliExit": 0,
+      "pendingReads": 18,
+      "verifiedPrerequisites": {
+        "Du.Abp.AutoMapper": "09434165f5858e1e169acb26837e98640dab1df080a96c7ec54781f1ba89f7b7"
+      }
+    },
+    {
+      "fileName": "Du.Abp.Castle.Log4Net.10.6.0-preview.1.snupkg",
+      "bytes": 10438,
+      "uploadSha256": "37a1e368b001471fb75453f367905c08adaf5373b12e07ecf8b544a4015a5b21",
+      "runId": "49057382621",
+      "runAttempt": 1,
+      "job": "https://github.com/dusdong/du.aspnetboilerplate/actions/runs/49057382621/job/150900663547",
+      "pushCompletedAt": "2026-12-13T02:39:11Z",
+      "httpStatus": 201,
+      "cliExit": 0,
+      "pendingReads": 18,
+      "verifiedPrerequisites": {
+        "Du.Abp.Castle.Log4Net": "250047a33dc2c4b54f7c41b626ad4e6845c53ac670182d28f222edeb4a5417fb"
+      }
+    },
+    {
+      "fileName": "Du.Abp.AspNetCore.10.6.0-preview.1.nupkg",
+      "bytes": 68580,
+      "uploadSha256": "d903c85c0ab5682730e724345451642389b3968e3a458d355bb697765883fb54",
+      "runId": "49057528124",
+      "runAttempt": 1,
+      "job": "https://github.com/dusdong/du.aspnetboilerplate/actions/runs/49057528124/job/150901142814",
+      "pushCompletedAt": "2026-12-13T02:40:50Z",
+      "httpStatus": 201,
+      "cliExit": 0,
+      "pendingReads": 3,
+      "verifiedPrerequisites": {
+        "Du.Abp": "0fe2ec10981f7bb136abb2d21ee14a4a85d880be9fabf74e16ad1b2afe21e605",
+        "Du.Abp.Web.Common": "896a54d4aa85d03ef3204cbd4b88cc812a36caa2191bffc51cca845cd75fd642"
+      }
+    },
+    {
+      "fileName": "Du.Abp.ZeroCore.10.6.0-preview.1.nupkg",
+      "bytes": 159236,
+      "uploadSha256": "e2611829b3c4738a7bb30e67cac847a73076192e95487fda1b9ba07399d3e3ae",
+      "runId": "49057661325",
+      "runAttempt": 1,
+      "job": "https://github.com/dusdong/du.aspnetboilerplate/actions/runs/49057661325/job/150901563020",
+      "pushCompletedAt": "2026-12-13T02:42:14Z",
+      "httpStatus": 201,
+      "cliExit": 0,
+      "pendingReads": 2,
+      "verifiedPrerequisites": {
+        "Du.Abp.Zero.Common": "8a24b866458142baa0c52c6ed50fce1973174279c12642884ac349a9350428f0"
+      }
+    },
+    {
+      "fileName": "Du.Abp.EntityFramework.Common.10.6.0-preview.1.snupkg",
+      "bytes": 10940,
+      "uploadSha256": "fb4c3b7cd537d95588957bf97ce698611d318ff19a090ec5c41e4b12f92fc9a6",
+      "runId": "49057797257",
+      "runAttempt": 1,
+      "job": "https://github.com/dusdong/du.aspnetboilerplate/actions/runs/49057797257/job/150901999555",
+      "pushCompletedAt": "2026-12-13T02:44:01Z",
+      "httpStatus": 201,
+      "cliExit": 0,
+      "pendingReads": 1,
+      "verifiedPrerequisites": {
+        "Du.Abp.EntityFramework.Common": "5f1a55c117e61491f2672a4364e84f9a4389fb45d3f6b0f143780ee5cd10299d"
+      }
+    },
+    {
+      "fileName": "Du.Abp.Web.Common.10.6.0-preview.1.snupkg",
+      "bytes": 24105,
+      "uploadSha256": "97f1e5ed8515884e700864193f62b0b42697cb0ec65049de4df9883bee51385b",
+      "runId": "49057942746",
+      "runAttempt": 1,
+      "job": "https://github.com/dusdong/du.aspnetboilerplate/actions/runs/49057942746/job/150902472499",
+      "pushCompletedAt": "2026-12-13T02:45:45Z",
+      "httpStatus": 201,
+      "cliExit": 0,
+      "pendingReads": 1,
+      "verifiedPrerequisites": {
+        "Du.Abp.Web.Common": "896a54d4aa85d03ef3204cbd4b88cc812a36caa2191bffc51cca845cd75fd642"
+      }
+    },
+    {
+      "fileName": "Du.Abp.Zero.Common.10.6.0-preview.1.snupkg",
+      "bytes": 42359,
+      "uploadSha256": "c682c4891ff81363ee28d719d1e2c7376e00b8bc01782d3a1b29a4821d859af5",
+      "runId": "49058086245",
+      "runAttempt": 1,
+      "job": "https://github.com/dusdong/du.aspnetboilerplate/actions/runs/49058086245/job/150902924455",
+      "pushCompletedAt": "2026-12-13T02:47:25Z",
+      "httpStatus": 201,
+      "cliExit": 0,
+      "pendingReads": 3,
+      "verifiedPrerequisites": {
+        "Du.Abp.Zero.Common": "8a24b866458142baa0c52c6ed50fce1973174279c12642884ac349a9350428f0"
+      }
+    },
+    {
+      "fileName": "Du.Abp.ZeroCore.10.6.0-preview.1.snupkg",
+      "bytes": 37415,
+      "uploadSha256": "a9e0003ff32bdef39b4780665b28d88086b92a3e28e9a2b07b42ec6d5bb53ac9",
+      "runId": "49058242458",
+      "runAttempt": 1,
+      "job": "https://github.com/dusdong/du.aspnetboilerplate/actions/runs/49058242458/job/150903440339",
+      "pushCompletedAt": "2026-12-13T02:49:00Z",
+      "httpStatus": 201,
+      "cliExit": 0,
+      "pendingReads": 2,
+      "verifiedPrerequisites": {
+        "Du.Abp.ZeroCore": "a027931aa62ff62017bdbc6c7d795a9ffd0dc76eede55cd57c746eff89fd80aa"
+      }
+    },
+    {
+      "fileName": "Du.Abp.ZeroCore.EntityFrameworkCore.10.6.0-preview.1.nupkg",
+      "bytes": 42663,
+      "uploadSha256": "e5c1cbbd3ec0b5d059246f011c9d1886a2779c6b889a55f4b43f479c1b1176c4",
+      "runId": "49058364704",
+      "runAttempt": 1,
+      "job": "https://github.com/dusdong/du.aspnetboilerplate/actions/runs/49058364704/job/150903845511",
+      "pushCompletedAt": "2026-12-13T02:50:23Z",
+      "httpStatus": 201,
+      "cliExit": 0,
+      "pendingReads": 3,
+      "verifiedPrerequisites": {
+        "Du.Abp.EntityFrameworkCore": "9a0f2ef89b5651dceef848dfc4b86c77a0b478555b0187c78bc30288e87afe94",
+        "Du.Abp.ZeroCore": "a027931aa62ff62017bdbc6c7d795a9ffd0dc76eede55cd57c746eff89fd80aa"
+      }
+    },
+    {
+      "fileName": "Du.Abp.AspNetCore.10.6.0-preview.1.snupkg",
+      "bytes": 36919,
+      "uploadSha256": "19f34108e60ab16a51d1632a659040f072740adbcca7efd0a911d5358e861c17",
+      "runId": "49058494734",
+      "runAttempt": 1,
+      "job": "https://github.com/dusdong/du.aspnetboilerplate/actions/runs/49058494734/job/150904252242",
+      "pushCompletedAt": "2026-12-13T02:52:04Z",
+      "httpStatus": 201,
+      "cliExit": 0,
+      "pendingReads": 20,
+      "verifiedPrerequisites": {
+        "Du.Abp.AspNetCore": "b434b8879c60c67d59b61c322bd8ede3359d78b3776707ca1abd1d0df843aca3"
+      }
+    },
+    {
+      "fileName": "Du.Abp.EntityFrameworkCore.10.6.0-preview.1.snupkg",
+      "bytes": 22410,
+      "uploadSha256": "87ac3da167ad77a5d675ddb4b09bca4da16cf7d12a1150558179a26d67561fa0",
+      "runId": "49058622736",
+      "runAttempt": 1,
+      "job": "https://github.com/dusdong/du.aspnetboilerplate/actions/runs/49058622736/job/150904665275",
+      "pushCompletedAt": "2026-12-13T02:53:34Z",
+      "httpStatus": 201,
+      "cliExit": 0,
+      "pendingReads": 20,
+      "verifiedPrerequisites": {
+        "Du.Abp.EntityFrameworkCore": "9a0f2ef89b5651dceef848dfc4b86c77a0b478555b0187c78bc30288e87afe94"
+      }
+    },
+    {
+      "fileName": "Du.Abp.ZeroCore.EntityFrameworkCore.10.6.0-preview.1.snupkg",
+      "bytes": 19322,
+      "uploadSha256": "50959012f0ba62743c8a807515cf0f642ccc8915c0ea69ad6583a8b706645fc0",
+      "runId": "49059082548",
+      "runAttempt": 1,
+      "job": "https://github.com/dusdong/du.aspnetboilerplate/actions/runs/49059082548/job/150906144488",
+      "pushCompletedAt": "2026-12-13T02:59:15Z",
+      "httpStatus": 201,
+      "cliExit": 0,
+      "pendingReads": 6,
+      "verifiedPrerequisites": {
+        "Du.Abp.ZeroCore.EntityFrameworkCore": "8ef4340a014fb1eb3213e4d8848315e521014d6a7634a874344d72dd6a870f54"
+      }
+    }
+  ],
+  "framework": [
+    {
+      "packageId": "Du.Abp",
+      "version": "10.6.0-preview.1",
+      "recordedAt": "2026-12-13T03:53:38.008107+00:00",
+      "status": "verified",
+      "main": {
+        "downloadSha256": "0fe2ec10981f7bb136abb2d21ee14a4a85d880be9fabf74e16ad1b2afe21e605",
+        "repository": {
+          "type": "git",
+          "url": "https://github.com/dusdong/aspnetboilerplate.git",
+          "branch": "refs/heads/codex/10-6-integrated-preview",
+          "commit": "d557e85701b4570b96ac25cd262fb4a79ea5beb9"
+        },
+        "signature": {
+          "repository": "https://api.nuget.org/v3/index.json",
+          "certificateSha256": "1f4b311d9acc115c8dc8018b5a49e00fce6da8e2855f9f014ca6f34570bc482d",
+          "timestampCertificateSha256": "2da09da7f4131f9fe72db6c5e6e9c9656755af043f1ea742cc0d2120e141ebfc",
+          "timestampUtc": "2026-12-13T02:15:38+00:00",
+          "owners": [
+            "dusdong"
+          ]
+        },
+        "uploadSha256": "367b899368cf6b14147ee0daa7928c85bce0753c45b2fedfa6f1cb337776884c",
+        "signatureMemberSha256": "a49814709c7bae51e382e74c3866cd71eda97af5aa3705edaeb353d6350acbf5",
+        "memberListSha256": "29261f3b32ac2aa7c60d006bd23e654d15a9a93f350f592c72680eae7c48d9c5"
+      },
+      "symbols": {
+        "archiveSha256": "7d867089d91414c61fdca73a9d3e68468df53fade7fe86c9053f5ede5ab9f3db",
+        "dllSha256": "e48a46d6b610983db911fa70f43aeb5c9043b2236c57915546242efe3819d3a2",
+        "pdbSha256": "87a2899047d32605da74a33a76454c9d2fc43617715e04c9fafb6fc646399594",
+        "debug": {
+          "name": "Abp.pdb",
+          "guid": "4B3B6B133534FAEABB98E4738AFC1E47",
+          "stamp": 1271620304,
+          "age": 1,
+          "checksum": "SHA256:136B3B4B3435EAFABB98E4738AFC1E47D062CB4B1FD6849126A403380EE911B2"
+        },
+        "sourceLink": {
+          "productionCommit": "d557e85701b4570b96ac25cd262fb4a79ea5beb9",
+          "frozenSourceReportSha256": "8e5351d317d20944287cdb14a19df571db3e64b6dcf0f36388d0403f149b1d1d",
+          "documentsVerifiedAtFreeze": 519
+        },
+        "url": "https://symbols.nuget.org/download/symbols/abp.pdb/4b3b6b133534faeabb98e4738afc1e47FFFFFFFF/abp.pdb"
+      }
+    },
+    {
+      "packageId": "Du.Abp.AspNetCore",
+      "version": "10.6.0-preview.1",
+      "recordedAt": "2026-12-13T03:53:58.523650+00:00",
+      "status": "verified",
+      "main": {
+        "downloadSha256": "b434b8879c60c67d59b61c322bd8ede3359d78b3776707ca1abd1d0df843aca3",
+        "repository": {
+          "type": "git",
+          "url": "https://github.com/dusdong/aspnetboilerplate.git",
+          "branch": "refs/heads/codex/10-6-integrated-preview",
+          "commit": "d557e85701b4570b96ac25cd262fb4a79ea5beb9"
+        },
+        "signature": {
+          "repository": "https://api.nuget.org/v3/index.json",
+          "certificateSha256": "1f4b311d9acc115c8dc8018b5a49e00fce6da8e2855f9f014ca6f34570bc482d",
+          "timestampCertificateSha256": "2da09da7f4131f9fe72db6c5e6e9c9656755af043f1ea742cc0d2120e141ebfc",
+          "timestampUtc": "2026-12-13T02:41:58+00:00",
+          "owners": [
+            "dusdong"
+          ]
+        },
+        "uploadSha256": "d903c85c0ab5682730e724345451642389b3968e3a458d355bb697765883fb54",
+        "signatureMemberSha256": "dbda1c309fcf3e7fd6837d75c5b9ec642d47f87c66452dda31c70bf258aa4e6a",
+        "memberListSha256": "a82cf324bc8476ef585bbe85bb14cbf660849eb88c208f61a90bd88a547b6535"
+      },
+      "symbols": {
+        "archiveSha256": "19f34108e60ab16a51d1632a659040f072740adbcca7efd0a911d5358e861c17",
+        "dllSha256": "5d68f14a87691fa9991f041c9da4e5e9e91ac8d421c31f37b4fa8c47ef285d17",
+        "pdbSha256": "03adad27dc6c82cb1d9482f083110d86e5efb52dcf996fde7c8650105cb51a8e",
+        "debug": {
+          "name": "Abp.AspNetCore.pdb",
+          "guid": "E30336759A58C540E2149A12152E58F8",
+          "stamp": 1985643483,
+          "age": 1,
+          "checksum": "SHA256:753603E3589A40C5E2149A12152E58F8DB835A764EF23605E5FD405F9AA446CF"
+        },
+        "sourceLink": {
+          "productionCommit": "d557e85701b4570b96ac25cd262fb4a79ea5beb9",
+          "frozenSourceReportSha256": "8e5351d317d20944287cdb14a19df571db3e64b6dcf0f36388d0403f149b1d1d",
+          "documentsVerifiedAtFreeze": 98
+        },
+        "url": "https://symbols.nuget.org/download/symbols/abp.aspnetcore.pdb/e30336759a58c540e2149a12152e58f8FFFFFFFF/abp.aspnetcore.pdb"
+      }
+    },
+    {
+      "packageId": "Du.Abp.AspNetCore.SignalR",
+      "version": "10.6.0-preview.1",
+      "recordedAt": "2026-12-13T03:53:38.013833+00:00",
+      "status": "verified",
+      "main": {
+        "downloadSha256": "286b585745b722ba662495b7722c76ff24245ff93ac5780767f86f79328d394e",
+        "repository": {
+          "type": "git",
+          "url": "https://github.com/dusdong/aspnetboilerplate.git",
+          "branch": "refs/heads/codex/10-6-integrated-preview",
+          "commit": "d557e85701b4570b96ac25cd262fb4a79ea5beb9"
+        },
+        "signature": {
+          "repository": "https://api.nuget.org/v3/index.json",
+          "certificateSha256": "1f4b311d9acc115c8dc8018b5a49e00fce6da8e2855f9f014ca6f34570bc482d",
+          "timestampCertificateSha256": "2da09da7f4131f9fe72db6c5e6e9c9656755af043f1ea742cc0d2120e141ebfc",
+          "timestampUtc": "2026-12-13T02:22:03+00:00",
+          "owners": [
+            "dusdong"
+          ]
+        },
+        "uploadSha256": "b41ccb9dd0857fe385aaadc7e0fb264afe1b6d2e5f43fbe625a58b217aea333f",
+        "signatureMemberSha256": "275a4f8d54d7058b56df1c05f6174abea46c24418aac623dd528972a5da9bbdd",
+        "memberListSha256": "e4f5238805e5a39eb6f27525aee7b0fc2a480b41fd0e1b1468f73fdf6c507b0c"
+      },
+      "symbols": {
+        "archiveSha256": "e58c5bfc0c1a35d58bd11fde4985e8df4916258d18b163c8bd93a904bb4b837f",
+        "dllSha256": "307538191c5e75daaa522ceacaa0893f0df689667fbd276c629b35ddd90c4d16",
+        "pdbSha256": "15d0c5d38301ad4f8316ae9e38e2a41de20baefd61863d7e95b4b1589f2379ce",
+        "debug": {
+          "name": "Abp.AspNetCore.SignalR.pdb",
+          "guid": "8E506C6E1E603213573088D926777B7D",
+          "stamp": 2974031563,
+          "age": 1,
+          "checksum": "SHA256:6E6C508E601E1332573088D926777B7DCB1E44B14083D61C825F380591E5D1E0"
+        },
+        "sourceLink": {
+          "productionCommit": "d557e85701b4570b96ac25cd262fb4a79ea5beb9",
+          "frozenSourceReportSha256": "8e5351d317d20944287cdb14a19df571db3e64b6dcf0f36388d0403f149b1d1d",
+          "documentsVerifiedAtFreeze": 8
+        },
+        "url": "https://symbols.nuget.org/download/symbols/abp.aspnetcore.signalr.pdb/8e506c6e1e603213573088d926777b7dFFFFFFFF/abp.aspnetcore.signalr.pdb"
+      }
+    },
+    {
+      "packageId": "Du.Abp.AutoMapper",
+      "version": "10.6.0-preview.1",
+      "recordedAt": "2026-12-13T03:53:38.008876+00:00",
+      "status": "verified",
+      "main": {
+        "downloadSha256": "09434165f5858e1e169acb26837e98640dab1df080a96c7ec54781f1ba89f7b7",
+        "repository": {
+          "type": "git",
+          "url": "https://github.com/dusdong/aspnetboilerplate.git",
+          "branch": "refs/heads/codex/10-6-integrated-preview",
+          "commit": "d557e85701b4570b96ac25cd262fb4a79ea5beb9"
+        },
+        "signature": {
+          "repository": "https://api.nuget.org/v3/index.json",
+          "certificateSha256": "1f4b311d9acc115c8dc8018b5a49e00fce6da8e2855f9f014ca6f34570bc482d",
+          "timestampCertificateSha256": "2da09da7f4131f9fe72db6c5e6e9c9656755af043f1ea742cc0d2120e141ebfc",
+          "timestampUtc": "2026-12-13T02:23:46+00:00",
+          "owners": [
+            "dusdong"
+          ]
+        },
+        "uploadSha256": "83d631c2849d2e2a4d8f235bcea95feeaefa6283583e8f3b77dd35fd88d32554",
+        "signatureMemberSha256": "2658c805ccf7e32baee729405dacaf0e61b13dec0a2bc7fc8fcd8ec4bbed8427",
+        "memberListSha256": "befbe6b766660f00faae2b0e1b75907c133396a432286bda6bdd2cd1c3ede4c6"
+      },
+      "symbols": {
+        "archiveSha256": "be4c12e0218125985f5dac0e3327f8927ba1044d8ecf3d57494fc113fb583750",
+        "dllSha256": "79cfb611deae17becaf8b4b9f0e539855f43be22b969995b008010226076d5d0",
+        "pdbSha256": "d3afe858c89201c1ac2d83f6c9150b00d998628ae403fc1686d74bea09a6915a",
+        "debug": {
+          "name": "Abp.AutoMapper.pdb",
+          "guid": "AEC40FD853194E0283D5A1DE66AC5BA0",
+          "stamp": 1354185133,
+          "age": 1,
+          "checksum": "SHA256:D80FC4AE1953024E83D5A1DE66AC5BA0AD39B7500EE4E7671C711D4757493AFC"
+        },
+        "sourceLink": {
+          "productionCommit": "d557e85701b4570b96ac25cd262fb4a79ea5beb9",
+          "frozenSourceReportSha256": "8e5351d317d20944287cdb14a19df571db3e64b6dcf0f36388d0403f149b1d1d",
+          "documentsVerifiedAtFreeze": 13
+        },
+        "url": "https://symbols.nuget.org/download/symbols/abp.automapper.pdb/aec40fd853194e0283d5a1de66ac5ba0FFFFFFFF/abp.automapper.pdb"
+      }
+    },
+    {
+      "packageId": "Du.Abp.Castle.Log4Net",
+      "version": "10.6.0-preview.1",
+      "recordedAt": "2026-12-13T03:53:49.108826+00:00",
+      "status": "verified",
+      "main": {
+        "downloadSha256": "250047a33dc2c4b54f7c41b626ad4e6845c53ac670182d28f222edeb4a5417fb",
+        "repository": {
+          "type": "git",
+          "url": "https://github.com/dusdong/aspnetboilerplate.git",
+          "branch": "refs/heads/codex/10-6-integrated-preview",
+          "commit": "d557e85701b4570b96ac25cd262fb4a79ea5beb9"
+        },
+        "signature": {
+          "repository": "https://api.nuget.org/v3/index.json",
+          "certificateSha256": "1f4b311d9acc115c8dc8018b5a49e00fce6da8e2855f9f014ca6f34570bc482d",
+          "timestampCertificateSha256": "2da09da7f4131f9fe72db6c5e6e9c9656755af043f1ea742cc0d2120e141ebfc",
+          "timestampUtc": "2026-12-13T02:26:00+00:00",
+          "owners": [
+            "dusdong"
+          ]
+        },
+        "uploadSha256": "9b20c826bcd2cce224aac93fd34a4f6ced5a6879c05b38f0a13aef1081f530e5",
+        "signatureMemberSha256": "0c4e4e8b497f741d198df511a374620bb8fee42fa6bd4029f081d24cd202e5b6",
+        "memberListSha256": "3f2e5afba87ca157b412f8602b8fbe2de97ad1a60cd78e9b2e07ffa007f061de"
+      },
+      "symbols": {
+        "archiveSha256": "37a1e368b001471fb75453f367905c08adaf5373b12e07ecf8b544a4015a5b21",
+        "dllSha256": "f3df29c9327d06fa2a012169ef8176d4230ede0d368a09651b9bf1f27a1e1565",
+        "pdbSha256": "a0bbfb27b9868d049504c665b213045585e57d713a6541ccf7de51805ab17f55",
+        "debug": {
+          "name": "Abp.Castle.Log4Net.pdb",
+          "guid": "6C07E53C74AE2ABF8F268E83FF83460A",
+          "stamp": 3548577376,
+          "age": 1,
+          "checksum": "SHA256:3CE5076CAE74BF2A8F268E83FF83460A60FE82D346D267D1A232BE212D52A164"
+        },
+        "sourceLink": {
+          "productionCommit": "d557e85701b4570b96ac25cd262fb4a79ea5beb9",
+          "frozenSourceReportSha256": "8e5351d317d20944287cdb14a19df571db3e64b6dcf0f36388d0403f149b1d1d",
+          "documentsVerifiedAtFreeze": 3
+        },
+        "url": "https://symbols.nuget.org/download/symbols/abp.castle.log4net.pdb/6c07e53c74ae2abf8f268e83ff83460aFFFFFFFF/abp.castle.log4net.pdb"
+      }
+    },
+    {
+      "packageId": "Du.Abp.EntityFramework.Common",
+      "version": "10.6.0-preview.1",
+      "recordedAt": "2026-12-13T03:53:49.424523+00:00",
+      "status": "verified",
+      "main": {
+        "downloadSha256": "5f1a55c117e61491f2672a4364e84f9a4389fb45d3f6b0f143780ee5cd10299d",
+        "repository": {
+          "type": "git",
+          "url": "https://github.com/dusdong/aspnetboilerplate.git",
+          "branch": "refs/heads/codex/10-6-integrated-preview",
+          "commit": "d557e85701b4570b96ac25cd262fb4a79ea5beb9"
+        },
+        "signature": {
+          "repository": "https://api.nuget.org/v3/index.json",
+          "certificateSha256": "1f4b311d9acc115c8dc8018b5a49e00fce6da8e2855f9f014ca6f34570bc482d",
+          "timestampCertificateSha256": "2da09da7f4131f9fe72db6c5e6e9c9656755af043f1ea742cc0d2120e141ebfc",
+          "timestampUtc": "2026-12-13T02:28:02+00:00",
+          "owners": [
+            "dusdong"
+          ]
+        },
+        "uploadSha256": "45fff6f9fe42ee5dcf9ddb3efa351b21f923911c298aa93fc904b6c9559b9027",
+        "signatureMemberSha256": "5bb552efb2e0a9c8b7f7fc6d2412749a8499264c45a8d2084dda7c4ee93a8467",
+        "memberListSha256": "e59e869a390c7c91e34c9d715d39d11f18d00affbf81f19af1a45cb55ecec517"
+      },
+      "symbols": {
+        "archiveSha256": "fb4c3b7cd537d95588957bf97ce698611d318ff19a090ec5c41e4b12f92fc9a6",
+        "dllSha256": "7107b32b7d683fb079207bc41cbc291d0b94c824940ec8bc0271db20fb2e229a",
+        "pdbSha256": "9338075b023b8985faed0e9999ce1f1922dd49ecad79c4d7fdd7e4a86d3c9a19",
+        "debug": {
+          "name": "Abp.EntityFramework.Common.pdb",
+          "guid": "F36B5652AB4503D5765C58345B30083A",
+          "stamp": 2907351182,
+          "age": 1,
+          "checksum": "SHA256:52566BF345ABD503765C58345B30083A8EA84AADEA4416BCA47A9498D4F9B8F4"
+        },
+        "sourceLink": {
+          "productionCommit": "d557e85701b4570b96ac25cd262fb4a79ea5beb9",
+          "frozenSourceReportSha256": "8e5351d317d20944287cdb14a19df571db3e64b6dcf0f36388d0403f149b1d1d",
+          "documentsVerifiedAtFreeze": 5
+        },
+        "url": "https://symbols.nuget.org/download/symbols/abp.entityframework.common.pdb/f36b5652ab4503d5765c58345b30083aFFFFFFFF/abp.entityframework.common.pdb"
+      }
+    },
+    {
+      "packageId": "Du.Abp.EntityFrameworkCore",
+      "version": "10.6.0-preview.1",
+      "recordedAt": "2026-12-13T03:54:07.112481+00:00",
+      "status": "verified",
+      "main": {
+        "downloadSha256": "9a0f2ef89b5651dceef848dfc4b86c77a0b478555b0187c78bc30288e87afe94",
+        "repository": {
+          "type": "git",
+          "url": "https://github.com/dusdong/aspnetboilerplate.git",
+          "branch": "refs/heads/codex/10-6-integrated-preview",
+          "commit": "d557e85701b4570b96ac25cd262fb4a79ea5beb9"
+        },
+        "signature": {
+          "repository": "https://api.nuget.org/v3/index.json",
+          "certificateSha256": "1f4b311d9acc115c8dc8018b5a49e00fce6da8e2855f9f014ca6f34570bc482d",
+          "timestampCertificateSha256": "2da09da7f4131f9fe72db6c5e6e9c9656755af043f1ea742cc0d2120e141ebfc",
+          "timestampUtc": "2026-12-13T02:40:40+00:00",
+          "owners": [
+            "dusdong"
+          ]
+        },
+        "uploadSha256": "a6eec329b10bd96679ecaadccab050f8447e7de1366dfa19e8bd71f0ffef24c0",
+        "signatureMemberSha256": "513ea80bef060511d8439d285d92991fb9a7f13e56550967bbbc063b585e70e0",
+        "memberListSha256": "46d8cf2165de637c0f9dfc79bc3cb3062e11a72f815e1431efff1aedf058ca86"
+      },
+      "symbols": {
+        "archiveSha256": "87ac3da167ad77a5d675ddb4b09bca4da16cf7d12a1150558179a26d67561fa0",
+        "dllSha256": "8a47a21a4dedba9d4da77a39832992b0050548661346a4f772c965167ad2499d",
+        "pdbSha256": "e0e3cfa6d6edc58a5d6ed3a09ece1a7322e8ad1fcd735bcfb3ae844fe167ab16",
+        "debug": {
+          "name": "Abp.EntityFrameworkCore.pdb",
+          "guid": "D82833442D5CD47515AD59158626A084",
+          "stamp": 2924725801,
+          "age": 1,
+          "checksum": "SHA256:443328D85C2D75D415AD59158626A08429C653AEFB7458D009E9A8B3F92B5FED"
+        },
+        "sourceLink": {
+          "productionCommit": "d557e85701b4570b96ac25cd262fb4a79ea5beb9",
+          "frozenSourceReportSha256": "8e5351d317d20944287cdb14a19df571db3e64b6dcf0f36388d0403f149b1d1d",
+          "documentsVerifiedAtFreeze": 39
+        },
+        "url": "https://symbols.nuget.org/download/symbols/abp.entityframeworkcore.pdb/d82833442d5cd47515ad59158626a084FFFFFFFF/abp.entityframeworkcore.pdb"
+      }
+    },
+    {
+      "packageId": "Du.Abp.Web.Common",
+      "version": "10.6.0-preview.1",
+      "recordedAt": "2026-12-13T03:53:49.524994+00:00",
+      "status": "verified",
+      "main": {
+        "downloadSha256": "896a54d4aa85d03ef3204cbd4b88cc812a36caa2191bffc51cca845cd75fd642",
+        "repository": {
+          "type": "git",
+          "url": "https://github.com/dusdong/aspnetboilerplate.git",
+          "branch": "refs/heads/codex/10-6-integrated-preview",
+          "commit": "d557e85701b4570b96ac25cd262fb4a79ea5beb9"
+        },
+        "signature": {
+          "repository": "https://api.nuget.org/v3/index.json",
+          "certificateSha256": "1f4b311d9acc115c8dc8018b5a49e00fce6da8e2855f9f014ca6f34570bc482d",
+          "timestampCertificateSha256": "2da09da7f4131f9fe72db6c5e6e9c9656755af043f1ea742cc0d2120e141ebfc",
+          "timestampUtc": "2026-12-13T02:34:50+00:00",
+          "owners": [
+            "dusdong"
+          ]
+        },
+        "uploadSha256": "d7e17c3bb90c234f2559b31a38bec2d2fa37ef8d61977efa50b61d381dbaa168",
+        "signatureMemberSha256": "96237b2dbb32156b3606b3d1d4809db6e992b48b40b62a39656ed3b800d19547",
+        "memberListSha256": "221c410a0e0ea0645b5b7d8a980811337e4c6460687e0724992b82ae197840cf"
+      },
+      "symbols": {
+        "archiveSha256": "97f1e5ed8515884e700864193f62b0b42697cb0ec65049de4df9883bee51385b",
+        "dllSha256": "c859591302bb5189c36247ef25325ff50f3f9ccfcb08a44cbe187e4d176e6aed",
+        "pdbSha256": "2b78a3daacbce8cd14147d8366774124fb437df31dbbf2ac070164a15d22fc7b",
+        "debug": {
+          "name": "Abp.Web.Common.pdb",
+          "guid": "2144C5FD275AEA805C9A06F558617905",
+          "stamp": 3838581157,
+          "age": 1,
+          "checksum": "SHA256:FDC544215A2780EA5C9A06F558617905A519CCE4E76233C9E43918523ECC5D37"
+        },
+        "sourceLink": {
+          "productionCommit": "d557e85701b4570b96ac25cd262fb4a79ea5beb9",
+          "frozenSourceReportSha256": "8e5351d317d20944287cdb14a19df571db3e64b6dcf0f36388d0403f149b1d1d",
+          "documentsVerifiedAtFreeze": 69
+        },
+        "url": "https://symbols.nuget.org/download/symbols/abp.web.common.pdb/2144c5fd275aea805c9a06f558617905FFFFFFFF/abp.web.common.pdb"
+      }
+    },
+    {
+      "packageId": "Du.Abp.Zero.Common",
+      "version": "10.6.0-preview.1",
+      "recordedAt": "2026-12-13T03:53:57.864798+00:00",
+      "status": "verified",
+      "main": {
+        "downloadSha256": "8a24b866458142baa0c52c6ed50fce1973174279c12642884ac349a9350428f0",
+        "repository": {
+          "type": "git",
+          "url": "https://github.com/dusdong/aspnetboilerplate.git",
+          "branch": "refs/heads/codex/10-6-integrated-preview",
+          "commit": "d557e85701b4570b96ac25cd262fb4a79ea5beb9"
+        },
+        "signature": {
+          "repository": "https://api.nuget.org/v3/index.json",
+          "certificateSha256": "1f4b311d9acc115c8dc8018b5a49e00fce6da8e2855f9f014ca6f34570bc482d",
+          "timestampCertificateSha256": "2da09da7f4131f9fe72db6c5e6e9c9656755af043f1ea742cc0d2120e141ebfc",
+          "timestampUtc": "2026-12-13T02:32:50+00:00",
+          "owners": [
+            "dusdong"
+          ]
+        },
+        "uploadSha256": "ca7b7054cfc435a484d19f8ec54f3b3e6c72fc6e9e2c571df1da9b0f1d7aa8a6",
+        "signatureMemberSha256": "fe5685980b5b87e5aa29a90bd61ee2d884246859d8d35cd3f267052427c7e85e",
+        "memberListSha256": "73016f408dc7d84dd0c112ce8f17817400e3028831b02fc325e6dbd7c17299f1"
+      },
+      "symbols": {
+        "archiveSha256": "c682c4891ff81363ee28d719d1e2c7376e00b8bc01782d3a1b29a4821d859af5",
+        "dllSha256": "ef7cd699b750f1c8629e0aa8d8f2a5fb9b23ed8fddca343c28862a87ed6b2086",
+        "pdbSha256": "f7b4e404e998002d43fb9c64f5e66c931f98c1b1deb76dc5e6f2a7f55293c5c1",
+        "debug": {
+          "name": "Abp.Zero.Common.pdb",
+          "guid": "7A0F5D42FFC01C74F810D3198516960B",
+          "stamp": 1340268448,
+          "age": 1,
+          "checksum": "SHA256:425D0F7AC0FF741CF810D3198516960BA0DFE24F509D8976BF83DAAAAF2A1B71"
+        },
+        "sourceLink": {
+          "productionCommit": "d557e85701b4570b96ac25cd262fb4a79ea5beb9",
+          "frozenSourceReportSha256": "8e5351d317d20944287cdb14a19df571db3e64b6dcf0f36388d0403f149b1d1d",
+          "documentsVerifiedAtFreeze": 83
+        },
+        "url": "https://symbols.nuget.org/download/symbols/abp.zero.common.pdb/7a0f5d42ffc01c74f810d3198516960bFFFFFFFF/abp.zero.common.pdb"
+      }
+    },
+    {
+      "packageId": "Du.Abp.ZeroCore",
+      "version": "10.6.0-preview.1",
+      "recordedAt": "2026-12-13T03:53:58.429589+00:00",
+      "status": "verified",
+      "main": {
+        "downloadSha256": "a027931aa62ff62017bdbc6c7d795a9ffd0dc76eede55cd57c746eff89fd80aa",
+        "repository": {
+          "type": "git",
+          "url": "https://github.com/dusdong/aspnetboilerplate.git",
+          "branch": "refs/heads/codex/10-6-integrated-preview",
+          "commit": "d557e85701b4570b96ac25cd262fb4a79ea5beb9"
+        },
+        "signature": {
+          "repository": "https://api.nuget.org/v3/index.json",
+          "certificateSha256": "1f4b311d9acc115c8dc8018b5a49e00fce6da8e2855f9f014ca6f34570bc482d",
+          "timestampCertificateSha256": "2da09da7f4131f9fe72db6c5e6e9c9656755af043f1ea742cc0d2120e141ebfc",
+          "timestampUtc": "2026-12-13T02:42:43+00:00",
+          "owners": [
+            "dusdong"
+          ]
+        },
+        "uploadSha256": "e2611829b3c4738a7bb30e67cac847a73076192e95487fda1b9ba07399d3e3ae",
+        "signatureMemberSha256": "29ff74cbae81abdd554ec4ec6eecccbf588b4e42b3d4b6a979207196302b821c",
+        "memberListSha256": "3510b9ee0d2bf21227825ea2720fe781c7e481888bb9b57811f13f1f58954c4d"
+      },
+      "symbols": {
+        "archiveSha256": "a9e0003ff32bdef39b4780665b28d88086b92a3e28e9a2b07b42ec6d5bb53ac9",
+        "dllSha256": "457a8c7f1e2f3975e7b9d4634209d1cfa2e8d08ed148e047cceaccc3fbca2356",
+        "pdbSha256": "958cead1392f5700d82345693953d0ca6059709f53a316f87ce4166b3f25afe4",
+        "debug": {
+          "name": "Abp.ZeroCore.pdb",
+          "guid": "A928F7C35368FFEA258B0D32424494A8",
+          "stamp": 3387585527,
+          "age": 1,
+          "checksum": "SHA256:C3F728A96853EAFF258B0D32424494A8F773EAC947769B575CA2367F6F25D2F4"
+        },
+        "sourceLink": {
+          "productionCommit": "d557e85701b4570b96ac25cd262fb4a79ea5beb9",
+          "frozenSourceReportSha256": "8e5351d317d20944287cdb14a19df571db3e64b6dcf0f36388d0403f149b1d1d",
+          "documentsVerifiedAtFreeze": 21
+        },
+        "url": "https://symbols.nuget.org/download/symbols/abp.zerocore.pdb/a928f7c35368ffea258b0d32424494a8FFFFFFFF/abp.zerocore.pdb"
+      }
+    },
+    {
+      "packageId": "Du.Abp.ZeroCore.EntityFrameworkCore",
+      "version": "10.6.0-preview.1",
+      "recordedAt": "2026-12-13T03:54:07.689369+00:00",
+      "status": "verified",
+      "main": {
+        "downloadSha256": "8ef4340a014fb1eb3213e4d8848315e521014d6a7634a874344d72dd6a870f54",
+        "repository": {
+          "type": "git",
+          "url": "https://github.com/dusdong/aspnetboilerplate.git",
+          "branch": "refs/heads/codex/10-6-integrated-preview",
+          "commit": "d557e85701b4570b96ac25cd262fb4a79ea5beb9"
+        },
+        "signature": {
+          "repository": "https://api.nuget.org/v3/index.json",
+          "certificateSha256": "1f4b311d9acc115c8dc8018b5a49e00fce6da8e2855f9f014ca6f34570bc482d",
+          "timestampCertificateSha256": "2da09da7f4131f9fe72db6c5e6e9c9656755af043f1ea742cc0d2120e141ebfc",
+          "timestampUtc": "2026-12-13T02:51:21+00:00",
+          "owners": [
+            "dusdong"
+          ]
+        },
+        "uploadSha256": "e5c1cbbd3ec0b5d059246f011c9d1886a2779c6b889a55f4b43f479c1b1176c4",
+        "signatureMemberSha256": "7295fc17623141250270d2e5fd1d553d84aad7837d4a2144ec04b8bc7db377fa",
+        "memberListSha256": "491f200d24a0e6da3cf72400370bc64e4fdd03d286864bc264ba66cd8a0f6912"
+      },
+      "symbols": {
+        "archiveSha256": "50959012f0ba62743c8a807515cf0f642ccc8915c0ea69ad6583a8b706645fc0",
+        "dllSha256": "e5a56ca3d967916d20c68e92982871fc9c5be05a05176f0f27475d4775be2500",
+        "pdbSha256": "c4b5dc78dacfe9bb564d3066e542600325f6c7cbcf65ad1d60f6f28e0dfe9698",
+        "debug": {
+          "name": "Abp.ZeroCore.EntityFrameworkCore.pdb",
+          "guid": "25D08F46AC4ADE978CCA71D812621553",
+          "stamp": 2956710372,
+          "age": 1,
+          "checksum": "SHA256:468FD0254AAC97DE8CCA71D812621553E4D13BB0EAAE675907C4673F59CC1A9D"
+        },
+        "sourceLink": {
+          "productionCommit": "d557e85701b4570b96ac25cd262fb4a79ea5beb9",
+          "frozenSourceReportSha256": "8e5351d317d20944287cdb14a19df571db3e64b6dcf0f36388d0403f149b1d1d",
+          "documentsVerifiedAtFreeze": 13
+        },
+        "url": "https://symbols.nuget.org/download/symbols/abp.zerocore.entityframeworkcore.pdb/25d08f46ac4ade978cca71d812621553FFFFFFFF/abp.zerocore.entityframeworkcore.pdb"
+      }
+    }
+  ],
+  "reuse": [
+    {
+      "packageId": "Du.AutoMapper",
+      "version": "14.0.1",
+      "recordedAt": "2026-12-13T03:54:07.897839+00:00",
+      "status": "verified",
+      "main": {
+        "downloadSha256": "e93025f85ccbf1c68738fd2a14a741ec62b482ea8f9a825b019b7b13d1345bd4",
+        "repository": {
+          "type": "git",
+          "url": "https://github.com/dusdong/AutoMapper.git",
+          "commit": "54f6277af80783e5d07e896f75df0dcc0c4b4502"
+        },
+        "signature": {
+          "repository": "https://api.nuget.org/v3/index.json",
+          "certificateSha256": "1f4b311d9acc115c8dc8018b5a49e00fce6da8e2855f9f014ca6f34570bc482d",
+          "timestampCertificateSha256": "2da09da7f4131f9fe72db6c5e6e9c9656755af043f1ea742cc0d2120e141ebfc",
+          "timestampUtc": "2026-11-26T23:50:18+00:00",
+          "owners": [
+            "dusdong"
+          ]
+        }
+      }
+    },
+    {
+      "packageId": "Du.AutoMapper.Collection",
+      "version": "11.0.1",
+      "recordedAt": "2026-12-13T03:54:09.640052+00:00",
+      "status": "verified",
+      "main": {
+        "downloadSha256": "1a18668579da5051d6df46d7c7b00afd3186ab50a41df3bd5a91a64db2532004",
+        "repository": {
+          "type": "git",
+          "url": "https://github.com/dusdong/AutoMapper.Collection.git",
+          "branch": "refs/heads/maintenance/v11",
+          "commit": "306b49d7a59b7335a61d8116e1ab2f623a04740e"
+        },
+        "signature": {
+          "repository": "https://api.nuget.org/v3/index.json",
+          "certificateSha256": "1f4b311d9acc115c8dc8018b5a49e00fce6da8e2855f9f014ca6f34570bc482d",
+          "timestampCertificateSha256": "2da09da7f4131f9fe72db6c5e6e9c9656755af043f1ea742cc0d2120e141ebfc",
+          "timestampUtc": "2026-11-26T23:55:49+00:00",
+          "owners": [
+            "dusdong"
+          ]
+        }
+      }
+    }
+  ],
+  "verification": "从官方源独立复取主包并验签，十一份框架包除仓库签名外逐成员匹配冻结集合与摘要。公开 PDB 与冻结字节、DLL 调试标识和生产提交映射相符。871 项源码取件在冻结时完成。沿用包核对签后摘要及生产仓库。",
+  "consumer": {
+    "date": "2026-12-13",
+    "platform": "osx-arm64",
+    "sdk": "10.0.405",
+    "runtime": "10.0.16",
+    "oldSdk": "10.0.404",
+    "oldRuntime": "10.0.15",
+    "source": "https://api.nuget.org/v3/index.json",
+    "samples": "19de4d9f0c2caaeb69af31a52fe3633d37750c15",
+    "backend": {
+      "http": [
+        201,
+        200
+      ],
+      "sqliteRows": 1,
+      "frameworkDlls": 5,
+      "net9Stable": true,
+      "net9Preview": [
+        "NU1202",
+        "NU1202"
+      ]
+    },
+    "mapping": {
+      "configuration": true,
+      "update": true,
+      "collection": true,
+      "projection": true
+    },
+    "newInstall": {
+      "swagger": 200,
+      "create": 200,
+      "anonymous": 401,
+      "authorized": 200,
+      "migrations": 29,
+      "sqlMatches": 1
+    },
+    "warning": "Web.Core 单独还原 Microsoft.Bcl.Cryptography 10.0.2 触发 NU1903。Web.Host 最终图直接下限和解析版本为 10.0.16，实测仅发布。",
+    "rollback": {
+      "restored": [
+        "K1"
+      ],
+      "originalAfterRollback": [
+        "K1",
+        "K2"
+      ],
+      "migrationCount": 29,
+      "schemaUnchanged": true,
+      "independentSql": true
+    },
+    "audit": {
+      "versions": {
+        "exact": {
+          "Du.Abp": "10.6.0-preview.1",
+          "Du.Abp.AspNetCore": "10.6.0-preview.1",
+          "Du.Abp.AutoMapper": "10.6.0-preview.1",
+          "Du.Abp.EntityFramework.Common": "10.6.0-preview.1",
+          "Du.Abp.EntityFrameworkCore": "10.6.0-preview.1",
+          "Du.Abp.Web.Common": "10.6.0-preview.1",
+          "Du.AutoMapper": "14.0.1",
+          "Du.AutoMapper.Collection": "11.0.1"
+        },
+        "minimal": {
+          "Du.Abp": "10.6.0-preview.1",
+          "Du.Abp.AspNetCore": "10.6.0-preview.1",
+          "Du.Abp.EntityFramework.Common": "10.6.0-preview.1",
+          "Du.Abp.EntityFrameworkCore": "10.6.0-preview.1",
+          "Du.Abp.Web.Common": "10.6.0-preview.1"
+        },
+        "mapping": {
+          "Du.Abp": "10.6.0-preview.1",
+          "Du.Abp.AutoMapper": "10.6.0-preview.1",
+          "Du.Abp.Zero.Common": "10.6.0-preview.1",
+          "Du.Abp.ZeroCore": "10.6.0-preview.1",
+          "Du.AutoMapper": "14.0.1",
+          "Du.AutoMapper.Collection": "11.0.1"
+        },
+        "negative": {
+          "Du.Abp.AspNetCore": "10.6.0-preview.1",
+          "Du.Abp.EntityFrameworkCore": "10.6.0-preview.1"
+        }
+      },
+      "decisions": {
+        "CVE-2026-128145": "outside-range",
+        "CVE-2026-133292": "outside-range",
+        "GHSA-6vhm-j9h7-f9gh": "backport-confirmed-with-identical-engine",
+        "GHSA-gpwp-5797-mjff": "backport-confirmed-with-identical-engine-low-stack-not-observed",
+        "GHSA-rvv3-g6hj-g44x": "backport-confirmed-with-identical-engine"
+      },
+      "graphs": [
+        {
+          "entry": "minimal-backend",
+          "packageCount": 48,
+          "actualMatchCount": 0,
+          "upstreamMatchCount": 0,
+          "sha256": "e586a9025f1ed1112ff6cbb091fe9ccfa1b5882c802c27d66cdad04a0f2ab8f4"
+        },
+        {
+          "entry": "mapping",
+          "packageCount": 46,
+          "actualMatchCount": 0,
+          "upstreamMatchCount": 3,
+          "sha256": "b9aff2602764b44eaba1c1b708c65d38cca13957e884677c0523459b78af8de8"
+        },
+        {
+          "entry": "Web.Host",
+          "packageCount": 94,
+          "actualMatchCount": 0,
+          "upstreamMatchCount": 3,
+          "sha256": "83ffbe3236a781669049ea47eda1a883374b6edbaf18174fac993687fcb7647f"
+        },
+        {
+          "entry": "Migrator",
+          "packageCount": 66,
+          "actualMatchCount": 0,
+          "upstreamMatchCount": 3,
+          "sha256": "d74d618e6290cc610918d38369ce9b7fd83d9a0b0069d9326196938f78cae90c"
+        }
+      ],
+      "engineDllSha256": "1d752c32c70cff281afc3bee951abdf763b0910ba74be6a4772854149fe75bd0",
+      "sharedRuntimeIntervals": 191,
+      "advisoryInputsSha256": "946dc8a2ee1e0589642e00e5e66ce63606aa701228ba804425fad2b3373f0729",
+      "collectedUtc": "2026-12-13T00:38:36.556073+00:00",
+      "indexSha256": "863eddb169aa05d82c596a28d3bb9be2b26da5aeeb1006b3cebe4926a8446e7d",
+      "pages": [
+        {
+          "sha256": "ad82956479bc88a63abd6eed6acfd05e16de211a57d02f403296bf6cd9f5650a",
+          "updated": "2026-12-12T05:31:20.5555232Z",
+          "name": "base"
+        },
+        {
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "updated": "2026-12-12T05:31:20.5555232Z",
+          "name": "update"
+        }
+      ]
+    },
+    "shared": {
+      "minimal-backend": {
+        "Microsoft.AspNetCore.App": {
+          "member": "Microsoft.AspNetCore.dll",
+          "sha256": "0a7588b94213be7e3c710200d61aa7544b9d5c0d32b2a305ac39206b7be231ea",
+          "version": "10.0.16"
+        },
+        "Microsoft.NETCore.App": {
+          "member": "System.Private.CoreLib.dll",
+          "sha256": "7e4e3f8857a5c46cda47e19303c3fb2a801711a65bbb764e00180847bebe7194",
+          "version": "10.0.16"
+        }
+      },
+      "mapping": {
+        "Microsoft.AspNetCore.App": {
+          "member": "Microsoft.AspNetCore.Hosting.Abstractions.dll",
+          "sha256": "d534d0ea78351314687c40e1e4ed3d1ee51effe0ef9c6dd7952951eddb68c461",
+          "version": "10.0.16"
+        },
+        "Microsoft.NETCore.App": {
+          "member": "System.Private.CoreLib.dll",
+          "sha256": "7e4e3f8857a5c46cda47e19303c3fb2a801711a65bbb764e00180847bebe7194",
+          "version": "10.0.16"
+        }
+      },
+      "Web.Host": {
+        "Microsoft.AspNetCore.App": {
+          "member": "Microsoft.AspNetCore.Hosting.dll",
+          "sha256": "c76910b5ecd40ea476de74ebbfa804144d5f80b10459230b2d2a6aeac7c0c562",
+          "version": "10.0.16"
+        },
+        "Microsoft.NETCore.App": {
+          "member": "System.Text.Json.dll",
+          "sha256": "44fb862fd6ebac6ffc1813066b515f1c20064a1d0f8e3b137789b787039e4b34",
+          "version": "10.0.16"
+        }
+      },
+      "Migrator": {
+        "Microsoft.AspNetCore.App": {
+          "member": "Microsoft.AspNetCore.Identity.dll",
+          "sha256": "0cff31b1a9de66579fff817513a23a86f52d487fde52e709c1394f6864099e14",
+          "version": "10.0.16"
+        },
+        "Microsoft.NETCore.App": {
+          "member": "System.Text.Json.dll",
+          "sha256": "44fb862fd6ebac6ffc1813066b515f1c20064a1d0f8e3b137789b787039e4b34",
+          "version": "10.0.16"
+        }
+      }
+    },
+    "newAssemblyStates": {
+      "Web.Host": {
+        "SimpleTaskSystem.Web.Host": "loaded",
+        "Abp": "loaded",
+        "Abp.AspNetCore": "loaded",
+        "Abp.AspNetCore.SignalR": "loaded",
+        "Abp.AutoMapper": "loaded",
+        "Abp.Castle.Log4Net": "loaded",
+        "Abp.EntityFramework.Common": "loaded",
+        "Abp.EntityFrameworkCore": "loaded",
+        "Abp.Web.Common": "loaded",
+        "Abp.Zero.Common": "loaded",
+        "Abp.ZeroCore": "loaded",
+        "Abp.ZeroCore.EntityFrameworkCore": "loaded",
+        "AutoMapper": "loaded",
+        "AutoMapper.Collection": "published-only",
+        "Microsoft.Data.SqlClient": "loaded",
+        "Microsoft.AspNetCore.Authentication.JwtBearer": "loaded",
+        "Microsoft.Bcl.Cryptography": "published-only"
+      },
+      "Migrator": {
+        "SimpleTaskSystem.Migrator": "loaded",
+        "Abp": "loaded",
+        "Abp.AutoMapper": "published-only",
+        "Abp.Castle.Log4Net": "loaded",
+        "Abp.EntityFramework.Common": "loaded",
+        "Abp.EntityFrameworkCore": "loaded",
+        "Abp.Zero.Common": "loaded",
+        "Abp.ZeroCore": "loaded",
+        "Abp.ZeroCore.EntityFrameworkCore": "loaded",
+        "AutoMapper": "published-only",
+        "AutoMapper.Collection": "published-only",
+        "Microsoft.Data.SqlClient": "loaded"
+      }
+    },
+    "scope": "四入口分别从空缓存还原。公告结论限当次候选最终图与共享框架。上游 AutoMapper 命中按同字节引擎回补证据处理，未观测实际 CLR 低栈触发。旧运行时仅供隔离回切。"
+  }
+}

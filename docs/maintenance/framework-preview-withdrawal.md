@@ -1,6 +1,6 @@
 # 撤回历史框架预发布 `11.0.0-preview.1`
 
-该批十一款框架包实际面向 .NET 10。版本线调整后，10.x 承载 .NET 10，11.x 预留给未来的 .NET 11，短期无 .NET 11 发行计划。常规安装使用 `v10.5.4` 完整框架组合。`10.6.0-preview.1` 已完成正式制包，供隔离验收，公开发行待后续确认。[稳定安装](r5-public-install.md#webhook-出站保护安装) · [版本选择与迁移](r5-runtime-support-policy.md)
+该批十一款框架包实际面向 .NET 10。版本线调整后，10.x 承载 .NET 10，11.x 预留给未来的 .NET 11，短期无 .NET 11 发行计划。常规安装使用 `v10.5.4` 完整框架组合。[`10.6.0-preview.1`](framework-10.6-preview-release.md) 已公开预发布，仅供隔离试用。[稳定安装](r5-public-install.md#webhook-出站保护安装) · [版本选择与迁移](r5-runtime-support-policy.md)
 
 ## GitHub 撤回结果
 
@@ -35,4 +35,4 @@
 - 历史组首轮访问区域镜像 `nuget.azure.cn`，其中 `Du.Abp.AspNetCore`、`Du.Abp.ZeroCore` 和 `Du.Abp.ZeroCore.EntityFrameworkCore` 的版本索引缺少该精确版本，因 `NU1102` 退出 1。同轮官方全球 FlatContainer 对三件均返回该精确版本。重试使用进程专用环回 TCP 隧道到官方全球 CDN，保留 `api.nuget.org` 域名及 TLS 校验，成功后关闭隧道。
 - 数据卷原始证据位于 `/Volumes/程序开发/Framework_abp/.duabp-10.6-withdraw.zOkLfK`。所有者操作与回读见 `owner-actions.jsonl`，匿名官网和全球索引见 `public-metadata-20261211143925130851.json`，下载见 `downloads-20261211143728236759/packages.json`，两组成功的还原命令、日志和逐包摘要见 `restore-preview-20261211143917069019/` 与 `restore-stable-20261211143254796990/`。区域镜像和全球 FlatContainer 对照见 `flatcontainer-route-readback.json`，首轮失败日志见 `restore-preview-20261211143728234296/restore.log`，隧道终态见 `global-route.json`。
 
-已经安装此预发布的应用，先封存两入口的发布物、依赖图与可恢复备份，在隔离环境按实际直接引用固定到稳定组合的逐包版本，核对旧 Host、数据库及升级期间写入。新候选公开后，可选用 10.6 的精确版本重新验收。[存量接续和受保护回退](r5-public-install.md#存量接续和受保护回退)
+已经安装此预发布的应用，先封存两入口的发布物、依赖图与可恢复备份，在隔离环境按实际直接引用固定到稳定组合的逐包版本，核对旧 Host、数据库及升级期间写入。如需在 .NET 10 上试用新预发布，可按[精确版本表](framework-10.6-preview-public.md#选定版本)显式降版并重新验收。[存量接续和受保护回退](r5-public-install.md#存量接续和受保护回退)

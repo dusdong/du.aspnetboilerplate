@@ -12,7 +12,7 @@
 
 `SimpleTaskSystem` 也以框架预发布 `v11.0.0-preview.1` 实跑两入口的公开源还原、空库安装，以及隔离 SQL 的备份恢复和原库回切。[预发布 Samples 命令](https://github.com/dusdong/du.aspnetboilerplate/blob/ba05ec3d68cf5bba66db9b72a087303b14271794/docs/maintenance/next-major-preview-public.md#samples-空库安装与隔离-sql-升级回切) · [公开发行回执](../maintenance/next-major-preview-release.md)
 
-`10.6.0-preview.1` 的正式候选已在隔离 SQL Server 上验证空库安装、从 `v10.5.4` 直接接续、升级前备份的另库恢复，以及封存旧 Host 在原库读回两笔业务记录。[候选复跑命令](../maintenance/next-major-samples.md#1060-preview1-正式候选) · [验收回执](../../openspec/changes/align-framework-runtime-version-lines/samples-receipt.md)
+`10.6.0-preview.1` 从 nuget.org 冷还原后已在隔离 SQL Server 上验证空库安装、从 `v10.5.4` 直接接续、升级前备份的另库恢复，以及封存旧 Host 在原库读回两笔业务记录。[公开复跑命令](../maintenance/framework-10.6-preview-public.md#公开冷还原与新装) · [公开验收](../maintenance/framework-10.6-preview-release.md) · [本地候选复跑](../maintenance/next-major-samples.md#1060-preview1-正式候选)
 
 `MultipleDbContextEfCoreDemo` 已用 R5 公开包完成 SQL Server 双库实测。Person 和 Course 分别由正常仓储提交至 Default 和 Second，迁移、种子及业务记录在同库重跑后保持一致。Samples 已推送双库验证入口，8 项 OpenSpec 任务已归档。[双库实测与复跑](#45-r5-公开包双库实测) · [双库交付与复核](#双库交付与复核) · [稳定规范](../../openspec/specs/core-package-consumption/spec.md#requirement-r5-多-dbcontext-样例使用可追溯的公开包) · [归档任务](../../openspec/changes/archive/2026-12-01-validate-r5-sample-multiple-dbcontext/tasks.md)
 

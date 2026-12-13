@@ -23,6 +23,8 @@ python3 eng/verify.py --profile r2 \
 
 ## 10.6 正式制包批次
 
+从 nuget.org 验证 `10.6.0-preview.1` 时，按[固定指南](../../docs/maintenance/framework-10.6-preview-public.md#公开冷还原与新装)运行 `backend` 冷还原，结果见[公开验收回执](../../docs/maintenance/framework-10.6-preview-release.md)。以下命令用于文件源。
+
 从[正式制包回执](../../openspec/changes/align-framework-runtime-version-lines/integrated-packages.md)取得 `10.6.0-preview.1` 的 `feed/`、`symbols/`、`modules/manifest.json`、`modules/candidate-mapping.json` 和两类归档摘要清单。用含 SDK `10.0.405` 和两套 `10.0.16` 共享框架的 dotnet 在主仓根目录运行。
 
 ```sh

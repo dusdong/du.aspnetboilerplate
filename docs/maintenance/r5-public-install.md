@@ -17,7 +17,7 @@
 
 准备 Bash、Python 3、curl、tar、Go 版 `sqlcmd` 以及 .NET SDK `10.0.404`。该 SDK 包含 .NET 和 ASP.NET Core `10.0.15` 共享运行时。准备独立的 SQL Server 测试实例，以及有权创建数据库、执行模板迁移和访问新库的 SQL 登录。在终端启动 `bash`，并在同一会话中依次执行命令。Host 使用环回端口 `5008`，占用时将下文的 `host_port` 改为其他空闲端口。[.NET 10 下载](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) · [sqlcmd 安装](https://learn.microsoft.com/sql/tools/sqlcmd/sqlcmd-download-install)
 
-仍依赖 `net9.0` 的旧应用应固定在本指南列出的 10.5.x 逐包组合。计划中的 10.6 只支持 .NET 10。历史 `11.0.0-preview.1` 已下架并弃用，仍可按精确版本还原。曾采用该批的应用可按本指南显式切回完整稳定组合。[版本选择与迁移](r5-runtime-support-policy.md#从已有组合迁移到-106) · [撤回记录](framework-preview-withdrawal.md)
+仍依赖 `net9.0` 的旧应用应固定在本指南列出的 10.5.x 逐包组合。[10.6 预发布](framework-10.6-preview-release.md)只支持 .NET 10，仅供隔离试用。历史 `11.0.0-preview.1` 已下架并弃用，仍可按精确版本还原。曾采用该批的应用可按本指南显式切回完整稳定组合。[版本选择与迁移](r5-runtime-support-policy.md#从已有组合迁移到-106) · [撤回记录](framework-preview-withdrawal.md)
 
 ## Samples 数据库和认证复验
 
