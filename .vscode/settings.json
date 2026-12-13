@@ -1,0 +1,16 @@
+{
+    "git.scanRepositories": ["abpzero.template", "AbpCore", "abpzero.utilities"],
+    "explorer.excludeGitIgnore": false,
+    "files.exclude": {
+        "**/bin": true,
+        "**/obj": true,
+        ".private": true,
+        ".local-runs": true,
+        ".local-release": true
+    },
+    "files.watcherExclude": {
+        "**/.private/**": true,
+        "**/.local-runs/**": true,
+        "**/.local-release/**": true
+    }
+}

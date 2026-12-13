@@ -41,6 +41,8 @@ git submodule update --init --recursive
 
 子模块地址见 [`.gitmodules`](.gitmodules)。各组件的职责及如何核对指定主仓提交的 gitlink，见[项目文档](docs/README.md)。
 
+维护者可在仓库根目录运行 `python3 -B eng/zero_workspace.py --status` 查看各仓的分支和文件改动。该命令只读本地工作树。私仓按需取得，见[Zero 工作区指南](docs/maintenance/zero-workspace.md)。
+
 ## 历次维护交付
 
 12 月 6 日的四批维护成果已一次推送至 `main`。适配器离线回执的四个新增 Python 用例在本地及托管 CI 均通过，回归变更已在本地归档。macOS 对两个代表包的同字节验签均退出 1，两版经典 ABP 映射适配器仍待采用方逐版指定目标宿主。[实测结果与到件条件](docs/maintenance/r5-adapter-follow-up.md)

@@ -1,6 +1,6 @@
 # Zero 请求排查与框架可观测性
 
-先确认启动的是哪一套 Web.Host。[当前验收组合](../../openspec/changes/archive/2026-12-13-validate-zero-template-on-framework-10-6/integration.md)为主仓 `c85a05da`、经典仓 `311742f3` 和私有模板 `70c84baa`。历史基线为主仓 `44ef0ab8`、经典仓 `d557e857` 和模板 `aec35f3b`。Rider 断点沿用主仓 `47f7fd6d`、经典仓 `161aa6d1` 和模板 `1c24e41b` 的证据。从干净主仓按[初始化](zero-workspace.md#初始化)准备经典子模块与私有仓。经典仓的两项工程和模板源码清单必须匹配，详见[候选启动](zero-workspace.md#可观测性本机候选)。
+先确认启动的是哪一套 Web.Host。[10.6 试用验收组合](../../openspec/changes/archive/2026-12-13-validate-zero-template-on-framework-10-6/integration.md)为主仓 `c85a05da`、经典仓 `311742f3` 和私有模板 `70c84baa`。历史基线为主仓 `44ef0ab8`、经典仓 `d557e857` 和模板 `aec35f3b`。Rider 断点沿用主仓 `47f7fd6d`、经典仓 `161aa6d1` 和模板 `1c24e41b` 的证据。当前[初始化](zero-workspace.md#初始化)固定经典仓 `311742f3` 和模板 `9785de6c`，三个私仓与经典仓同级。经典仓的两项工程和模板源码清单必须匹配，详见[候选启动](zero-workspace.md#可观测性本机候选)。
 
 | 运行方式 | 日志与导出 | 取件与核对 |
 | --- | --- | --- |
@@ -14,7 +14,7 @@
 
 以下以本机候选的隔离 Source 为例。**已有候选工作树不要重跑初始化**，脚本会拒绝模板的本地差异。先按私有模板 `docs/aspire-development.md` 核对 SDK、Docker、镜像、许可和端口，再选择对应入口。
 
-- 协调仓内，确认 `.private/abpzero.template` 与经典子模块均为上述固定提交，`.private/AbpCore` 为 8b8cef1b。进入模板根目录，按下方步骤构建和启动。
+- 协调仓内，确认 `abpzero.template` 为 `9785de6c`、经典子模块为 `311742f3`，`AbpCore` 为 8b8cef1b。进入模板根目录，按下方步骤构建和启动。
 - 独立候选副本，先按模板 `docs/observability-source.md` 的“独立取件”和“在隔离副本运行”准备同级源码，完成副本内的构建、检查和启动后直接从第 2 步继续。
 - 仅复验原版时，另用主仓 dc74a391 的干净目录按[初始化](zero-workspace.md#初始化)和[原版启动说明](zero-workspace.md#aspire-开发)操作。原版只查控制台和文件，不适用下方三信号验收。
 

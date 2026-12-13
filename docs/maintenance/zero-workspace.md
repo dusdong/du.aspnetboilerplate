@@ -1,6 +1,6 @@
 # 在主仓中运行私有 Zero 后端
 
-有访问权的维护者可以在主仓忽略的 `.private/` 中运行私有模板。主仓保留[六个公开子模块](../README.md#子模块分工)和匿名递归检出。普通克隆、公开构建和 CI 都无需私有访问权。
+授权维护者可以在主仓根目录直接浏览、搜索和运行三个独立私仓的源码。主仓保留[六个公开子模块](../README.md#子模块分工)和匿名递归检出。普通克隆、公开构建和 CI 都无需私有访问权。
 
 | 用途 | 从哪里开始 | 当前状态 |
 | --- | --- | --- |
@@ -10,14 +10,36 @@
 
 下方 Du 命令沿用 10.5.x 底座。公开预发布后的[私有模板 10.6 试用](zero-framework-10.6-trial.md)在 macOS ARM64 通过，见[应用验收回执](../../openspec/changes/archive/2026-12-13-validate-zero-template-on-framework-10-6/application-receipt.md)。按模板 `packaging/README.md` 的 10.6 段选择 `trialCandidate`，显式传 `ZERO_DU_VERSION=0.2.0-preview.z106.1`、`ZERO_DU_BATCH` 和封存的 `ZERO_DU_SHA256`，编排另设批次外空目录 `ZERO_DU_RECEIPTS`。切回旧批先取消试用版本和回执目录变量，恢复旧目录与指纹。新装和 21→21 回切按模板 `validation/runtime/README.md` 的 `trial.py` 和 `crossover.py` 执行。下文的 `rollback-du` 只回原 19 包。
 
-## 可观测性本机候选
+## 查看各仓进度
 
-下文初始化固定模板 `70c84baa`，其清单按 `committed` 校验经典子模块 `311742f3` 与主仓 gitlink。此前模板 `aec35f3b` 与经典仓 `d557e857` 的 17 项源码摘要保持不变。取件与验证见私有模板 `docs/observability-source.md`、`packaging/README.md` 和[候选回执](../../openspec/changes/archive/2026-12-12-integrate-framework-observability-modules/receipt.md)。主树源码直接校验并引用协调仓经典子模块的两个工程，独立导出需另备同级经典源码，均用上游底座 10.5.1。缺件会失败。Du 的 `0.2.0-preview.obs1` 使用 21 个本机包，只有 Web.Host 引用新增两包。编排使用本轮 Dashboard 认证与动态回环 gRPC。独立运行可用 `ZeroLogging=Log4Net`、`OpenTelemetry__IsEnabled=false` 回退。原 19 包入口和旧配置保留。
-
-已有本地候选差异时不要重跑初始化。按私有模板 `docs/aspire-development.md` 核对开发前提后，选择一种启动方式。隔离 Source 在协调仓根目录执行下列命令，已启动时直接[查询信号](framework-observability.md#从请求查三种信号)。开发 Source 用 Rider 打开 `.private/abpzero.template/AbpZeroTemplate.slnx`，使用 Debug、AppHost 的 http 配置。旧组合请另在主仓 `dc74a391` 的干净目录运行当时的初始化脚本，取得模板 `a1f3c66b`，经典仓为 `17724930`。
+在主仓根目录执行。第一行查看主仓、六个公开子模块与三个私仓的分支、改动项数和文件列表。后两行查看模板工作树和暂存区的具体差异。
 
 ```sh
-cd .private/abpzero.template && dotnet build AbpZeroTemplate.AppHost -c Debug && ZERO_MODE=Isolated python3 -B AbpZeroTemplate.AppHost/run.py
+python3 -B eng/zero_workspace.py --status
+git -C abpzero.template diff
+git -C abpzero.template diff --cached
+```
+
+查询不会取件或重置文件。每仓独立计数，子模块在主仓可另占一项。新增文件看 `??` 行。主仓自身的 Git 面板只显示其负责的文件，私仓的提交与推送在各自仓内进行。分仓清单仅供本地使用。
+
+- VS Code 打开主仓目录。[工作区配置](../../.vscode/settings.json)显式扫描三个私仓，使用[搜索规则](../../.rgignore)进入源码目录，保留各仓内部忽略项。
+- Rider 打开 `abpzero.template/AbpZeroTemplate.slnx`。在版本控制目录映射中可分别查看 Git 根。本机已配置主仓目录和模板解决方案，其他设备按实际检出添加根目录。迁移后先重新还原并构建，避免沿用含旧路径的生成文件。
+- 新批次、缓存和验证输出放在主仓 `.local-runs/` 下的独占目录。历史 `.private/runs/` 的批次指纹和回执依赖原绝对路径，保留原位，禁止重签或覆盖。
+
+## 从旧目录迁移
+
+从旧版本升级时先结束使用旧路径的进程，检查三仓的 HEAD、暂存和未提交文件。确认主仓已采用新的忽略规则且目标不存在。把 `.private/` 下的 `abpzero.template`、`AbpCore` 和已选装的 `abpzero.utilities` 连同各自的 `.git` 原样移至主仓根目录，保留原权限。用上面的状态命令复查。如需回退，在目标空闲时将完整仓库移回原位，配套恢复相应脚本及配置。保留新旧两处运行材料。
+
+初始化脚本检测到旧检出时会停止。已迁移且有本地修改时直接开发，勿重跑初始化。新检出固定模板 `9785de6c`，配套的观测校验、源码导出和 Du 批次脚本支持根目录布局。旧模板 `70c84baa` 的历史复验请使用当时的主仓版本和指南。
+
+## 可观测性本机候选
+
+下文初始化固定模板 `9785de6c`，其清单按 `committed` 校验经典子模块 `311742f3` 与主仓 gitlink。此前模板 `aec35f3b` 与经典仓 `d557e857` 的 17 项源码摘要保持不变。取件与验证见私有模板 `docs/observability-source.md`、`packaging/README.md` 和[候选回执](../../openspec/changes/archive/2026-12-12-integrate-framework-observability-modules/receipt.md)。主树源码直接校验并引用协调仓经典子模块的两个工程，独立导出需另备同级经典源码，均用上游底座 10.5.1。缺件会失败。Du 的 `0.2.0-preview.obs1` 使用 21 个本机包，只有 Web.Host 引用新增两包。编排使用本轮 Dashboard 认证与动态回环 gRPC。独立运行可用 `ZeroLogging=Log4Net`、`OpenTelemetry__IsEnabled=false` 回退。原 19 包入口和旧配置保留。
+
+已有本地候选差异时不要重跑初始化。按私有模板 `docs/aspire-development.md` 核对开发前提后，选择一种启动方式。隔离 Source 在协调仓根目录执行下列命令，已启动时直接[查询信号](framework-observability.md#从请求查三种信号)。开发 Source 用 Rider 打开 `abpzero.template/AbpZeroTemplate.slnx`，使用 Debug、AppHost 的 http 配置。旧组合请另在主仓 `dc74a391` 的干净目录运行当时的初始化脚本，取得模板 `a1f3c66b`，经典仓为 `17724930`。
+
+```sh
+cd abpzero.template && dotnet build AbpZeroTemplate.AppHost -c Debug && ZERO_MODE=Isolated python3 -B AbpZeroTemplate.AppHost/run.py
 ```
 
 [本轮接入范围](../../openspec/changes/archive/2026-12-13-align-framework-runtime-version-lines/zero-integration.md)与历史运行结果分别记录。2026-12-12 已在 macOS ARM64 分别验证开发 Source、隔离 Source 和隔离 Du。开发模式在 Rider 命中两处断点后，以同一实例重启复查原账号和遥测。复验时按模板 `docs/observability-source.md` 的 Dashboard 步骤验收。七步中健康和 Swagger 不计入业务量，新实例预期新增五次请求和五个耗时样本。只轮询健康端点后两项应保持不变。还需用登录和授权查询各自的 TraceId 核对唯一完成日志及服务端到 SQL 的父子关系。
@@ -36,9 +58,9 @@ python3 -B eng/zero_workspace.py --utilities
 
 | 本地独立仓 | 来源和用途 |
 | --- | --- |
-| `.private/abpzero.template` | [模板私仓](https://github.com/dusdong/abpzero.template) 的维护提交，含 Web.Host、Migrator、六层制包及运行验证 |
-| `.private/AbpCore` | 原私有仓，和模板同级。源码对照取清单的 `source`，制包按 `pack` 读取独立 Git 对象 |
-| `.private/abpzero.utilities` | [Utilities 私仓](https://github.com/dusdong/abpzero.utilities) 的按需组件，只在选装时取得 |
+| `abpzero.template` | [模板私仓](https://github.com/dusdong/abpzero.template) 的维护提交，含 Web.Host、Migrator、六层制包及运行验证 |
+| `AbpCore` | 原私有仓，和模板同级。源码对照取清单的 `source`，制包按 `pack` 读取独立 Git 对象 |
+| `abpzero.utilities` | [Utilities 私仓](https://github.com/dusdong/abpzero.utilities) 的按需组件，只在选装时取得 |
 
 只复用来源、推送目标、提交都正确且未修改的独立仓。拒绝符号链接、来源不符、不同版本、未提交和未跟踪的文件。失败时保留已完成的仓和本地文件。缺权或缺对象时先核对访问身份和上层锁定值，再重试。若目录被占用，在该仓查看 `git status --short`、`git remote -v` 和 `git rev-parse HEAD`，将需要保留的目录完整移到另一处受保护路径后重试。不要强制检出或清理产品工作树。
 
@@ -53,7 +75,7 @@ python3 -B eng/zero_workspace.py --utilities
 ```sh
 (
   set -eu
-  cd .private/abpzero.template
+  cd abpzero.template
   dotnet build AbpZeroTemplate.slnx -c Debug -m:1 -nr:false
 )
 ```
@@ -66,7 +88,7 @@ python3 -B eng/zero_workspace.py --utilities
 
 ## 从源码验证真实宿主
 
-下方两节以主仓 `dc74a391` 初始化后的固定旧版为例。新版沿用源码验证命令，包与恢复按[候选独立发布与回退](#候选独立发布与回退)执行。
+下方两节仅在主仓 `dc74a391` 初始化后的独立旧版目录执行，保留当时的 `.private/` 路径。当前目录请使用[可观测性本机候选](#可观测性本机候选)中的入口。新版沿用源码验证命令，包与恢复按[候选独立发布与回退](#候选独立发布与回退)执行。
 
 本轮环境为 macOS ARM64、Python 3.11 以上、.NET SDK 10.0.103、Docker 本地运行时。先查阅模板仓 `MIGRATION.md` 和 `validation/runtime/README.md`，确认允许使用相关组件和本机的 SQL Server Developer、Redis 镜像。请从主仓根目录执行下列命令，每次使用新的受限目录。脚本会短暂启动独立的 SQL Server、Redis 和真实后端，完成验证后停止，备份和回执留在该目录。
 

@@ -1,0 +1,4 @@
+# 主仓不跟踪私仓，但本地搜索应进入各自的 Git 工作树。
+!/AbpCore/
+!/abpzero.template/
+!/abpzero.utilities/

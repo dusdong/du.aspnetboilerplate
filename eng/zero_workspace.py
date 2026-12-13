@@ -1,4 +1,4 @@
-"""在当前主仓内按固定提交准备私有 Zero 工作区，默认不取可选工具。"""
+"""查看各仓进度，或按固定提交准备私有 Zero 工作区。"""
 import argparse
 import json
 from pathlib import Path
@@ -11,12 +11,28 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 TEMPLATE = "https://github.com/dusdong/abpzero.template.git"
 UTILITIES = "https://github.com/dusdong/abpzero.utilities.git"
-REVISION = "70c84baab9e80a99274f4923fd52525c2361838b"
+REVISION = "9785de6cb93c20332a121b6d1767b0c9706bbe75"
+PRIVATE_REPOS = ("abpzero.template", "AbpCore", "abpzero.utilities")
 
 
 def git(directory, *args):
     return subprocess.run(["git", "-C", directory, *args], check=True, text=True,
                           stdout=subprocess.PIPE).stdout.strip()
+
+
+def show_status(root):
+    entries = git(root, "ls-files", "--stage", "-z").split("\0")
+    modules = [row.split("\t", 1)[1] for row in entries if row.startswith("160000 ")]
+    for path in (root, *(root / name for name in modules + list(PRIVATE_REPOS))):
+        if path.is_symlink() or not (path / ".git").exists():
+            print(f"[{path.name}] 未检出或不是独立工作树")
+            continue
+        status = git(path, "--no-optional-locks", "-c", "core.quotePath=false",
+                     "status", "--short", "--branch", "--untracked-files=all")
+        branch, *files = status.splitlines()
+        print(f"[{path.name}] {branch.removeprefix('## ')}  {len(files)} 项变更")
+        for line in files:
+            print("  " + line)
 
 
 def require_commit(repo, revision):
@@ -42,9 +58,10 @@ def checkout(path, origin, revision):
         if git(path, "rev-parse", "HEAD") != revision:
             raise ValueError(f"{path} 已检出其他版本，请先核对本地进度")
     else:
-        with tempfile.TemporaryDirectory(dir=path.parent) as tmp:
+        with tempfile.TemporaryDirectory(dir=path.parent / ".local-runs") as tmp:
             clone = Path(tmp) / "repo"
             git(path.parent, "clone", "--quiet", "--no-checkout", "--", origin, str(clone))
+            clone.chmod(0o700)
             require_commit(clone, revision)
             git(clone, "checkout", "--quiet", "--detach", revision)
             if path.exists() or path.is_symlink():
@@ -54,28 +71,39 @@ def checkout(path, origin, revision):
 
 
 def prepare(root, include_utilities, template=TEMPLATE, revision=REVISION, utilities=UTILITIES):
-    private = root / ".private"
-    paths = [".private/" + name for name in ("abpzero.template", "AbpCore", "abpzero.utilities")]
-    if private.is_symlink() or git(root, "check-ignore", "--", *paths).splitlines() != paths:
-        raise ValueError("私有目录必须在主仓内且由主仓忽略")
-    private.mkdir(mode=0o700, exist_ok=True)
-    repo = private / "abpzero.template"
+    legacy = root / ".private"
+    runs = root / ".local-runs"
+    paths = [*PRIVATE_REPOS, runs.name, legacy.name]
+    if any((root / name).is_symlink() for name in paths):
+        raise ValueError("主仓工作区目录不能是符号链接")
+    if any((legacy / name).exists() or (legacy / name).is_symlink() for name in PRIVATE_REPOS):
+        raise ValueError("检测到旧检出，请先按工作区指南迁移 .private 下的私仓")
+    directories = [name + "/" for name in paths]
+    if git(root, "check-ignore", "--", *directories).splitlines() != directories:
+        raise ValueError("主仓必须忽略私仓和运行目录")
+    runs.mkdir(mode=0o700, exist_ok=True)
+    repo = root / "abpzero.template"
     checkout(repo, template, revision)
     config = json.loads(git(repo, "show", "HEAD:eng/zero-workspace.json"))
     require_commit(repo, config["sourceBaseline"])
     core = config["abpCore"]
-    checkout(private / "AbpCore", core["origin"], core["source"])
-    require_commit(private / "AbpCore", core["pack"])
+    checkout(root / "AbpCore", core["origin"], core["source"])
+    require_commit(root / "AbpCore", core["pack"])
     if include_utilities:
-        checkout(private / "abpzero.utilities", utilities, config["utilities"])
+        checkout(root / "abpzero.utilities", utilities, config["utilities"])
     return config
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--utilities", action="store_true", help="同时检出可选 Utilities")
+    action = parser.add_mutually_exclusive_group()
+    action.add_argument("--utilities", action="store_true", help="同时检出可选 Utilities")
+    action.add_argument("--status", action="store_true", help="只读列出主仓、子模块和私仓的本地改动")
     args = parser.parse_args()
     try:
+        if args.status:
+            show_status(ROOT)
+            return 0
         config = prepare(ROOT, args.utilities)
     except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as exc:
         print(f"私有工作区未就绪，已保留原有目录。{exc}", file=sys.stderr)

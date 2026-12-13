@@ -8,6 +8,7 @@
 
 ## 主仓与子仓
 
+- 日常进度和收尾在主仓执行 `python3 -B eng/zero_workspace.py --status`，分开说明主仓、公开子模块和已检出私仓的改动。主仓 Git 忽略的 `abpzero.template/`、`AbpCore/`、`abpzero.utilities/` 是独立仓，各自在仓内核对差异。私仓文件清单仅供本地查看。
 - 主仓维护版本组合、OpenSpec、跨仓兼容指南与验收证据。源码、组件内回归和组件构建说明放在对应子仓。Web Resources 源码与经典框架同仓。各组件入口见[项目文档](docs/README.md)。
 - 涉及子模块交付时，先核对子仓改动、验收输入及提交身份。按授权交付子仓提交，确认该提交可从 `.gitmodules` 指定的仓库取得，再交付指向它的主仓 gitlink。记录主仓提交和子仓提交，用 `git ls-tree` 核对指定主仓提交实际记录的 gitlink。[维护基线规范](openspec/specs/maintenance-baseline/spec.md) · [R1 gitlink 交付实例](docs/maintenance/r1-efcore-query-filter.md#git-接入)
 

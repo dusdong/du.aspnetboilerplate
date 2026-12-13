@@ -1,6 +1,9 @@
 """仅用临时 Git 仓复验私有检出、幂等性和失败时的文件保全。"""
+from contextlib import redirect_stdout
+from io import StringIO
 import json
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -25,12 +28,12 @@ class WorkspaceTests(unittest.TestCase):
         self.home = Path(folder.name)
         self.root, self.source, self.core, self.utils = [
             self.home / name for name in ("main", "template", "framework", "tools")]
-        self.private = self.root / ".private"
-        self.template = self.private / "abpzero.template"
+        self.legacy = self.root / ".private"
+        self.template = self.root / "abpzero.template"
         for repo in (self.root, self.source, self.core, self.utils):
             workspace.git(self.home, "init", "--quiet", str(repo))
             (repo / "file").write_text("initial")
-        (self.root / ".gitignore").write_text("/.private/\n")
+        (self.root / ".gitignore").write_bytes((workspace.ROOT / ".gitignore").read_bytes())
         commit(self.root)
         core = commit(self.core)
         (self.source / "eng").mkdir()
@@ -44,12 +47,14 @@ class WorkspaceTests(unittest.TestCase):
 
     def test_reuse_and_add_utilities(self):
         self.load()
-        self.assertFalse((self.private / "abpzero.utilities").exists())
-        self.assertTrue((self.private / "AbpCore/file").is_file())
+        self.assertFalse((self.root / "abpzero.utilities").exists())
+        self.assertTrue((self.root / "AbpCore/file").is_file())
+        self.assertFalse(self.legacy.exists())
+        self.assertTrue((self.root / ".local-runs").is_dir())
         before = workspace.git(self.template, "rev-parse", "HEAD")
         config = self.load(True)
         self.assertEqual(workspace.git(self.template, "rev-parse", "HEAD"), before)
-        self.assertEqual(workspace.git(self.private / "abpzero.utilities", "rev-parse", "HEAD"),
+        self.assertEqual(workspace.git(self.root / "abpzero.utilities", "rev-parse", "HEAD"),
                          config["utilities"])
         self.assertEqual(workspace.git(self.root, "status", "--porcelain"), "")
 
@@ -63,7 +68,8 @@ class WorkspaceTests(unittest.TestCase):
             call.side_effect = deny
             with self.assertRaises(subprocess.CalledProcessError):
                 self.load()
-        self.assertEqual(list(self.private.iterdir()), [])
+        self.assertFalse(self.template.exists())
+        self.assertEqual(list((self.root / ".local-runs").iterdir()), [])
 
     def test_wrong_object_and_existing_version(self):
         self.rev = "0" * 40
@@ -92,10 +98,57 @@ class WorkspaceTests(unittest.TestCase):
         self.assertEqual(workspace.git(self.template, "remote", "get-url", "--push", "origin"), str(self.core))
 
     def test_partial_ignore(self):
-        (self.root / ".gitignore").write_text("/.private/abpzero.template\n")
+        (self.root / ".gitignore").write_text("/abpzero.template/\n")
         with self.assertRaisesRegex(ValueError, "主仓"):
             self.load()
-        self.assertFalse(self.private.exists())
+        self.assertFalse(self.template.exists())
+
+    def test_legacy_checkout_blocks_clone_but_runs_do_not(self):
+        old = self.legacy / "AbpCore"
+        old.mkdir(parents=True)
+        (old / "file").write_text("edited")
+        with self.assertRaisesRegex(ValueError, "迁移"):
+            self.load()
+        self.assertFalse(self.template.exists())
+        self.assertEqual((old / "file").read_text(), "edited")
+        old.rename(self.legacy / "runs")
+        self.load()
+        self.assertEqual((self.legacy / "runs/file").read_text(), "edited")
+
+    def test_status_lists_separate_roots(self):
+        self.load()
+        module = self.root / "public"
+        workspace.git(self.root, "clone", "-q", str(self.core), str(module))
+        workspace.git(self.root, "update-index", "--add", "--cacheinfo", "160000",
+                      workspace.git(module, "rev-parse", "HEAD"), "public")
+        (module / "file").write_text("edited")
+        (self.template / "file").write_text("edited")
+        (self.template / "new").write_text("local")
+        report = StringIO()
+        with redirect_stdout(report):
+            workspace.show_status(self.root)
+        text = report.getvalue()
+        for name in ("main", "public", "AbpCore", "abpzero.template", "abpzero.utilities"):
+            self.assertIn(f"[{name}]", text)
+        self.assertIn("2 项变更\n   M file\n  ?? new", text)
+        self.assertFalse((self.root / "abpzero.utilities").exists())
+
+    @unittest.skipUnless(shutil.which("rg"), "未安装 ripgrep")
+    def test_search_enters_repos_but_skips_artifacts(self):
+        self.load(True)
+        shutil.copyfile(workspace.ROOT / ".rgignore", self.root / ".rgignore")
+        for name in workspace.PRIVATE_REPOS:
+            repo = self.root / name
+            (repo / ".gitignore").write_text("obj/\n")
+            (repo / "obj").mkdir()
+            (repo / "obj/cache").touch()
+        (self.root / ".local-runs/receipt").touch()
+        files = subprocess.check_output(["rg", "--files", "--hidden", "-g", "!.git"],
+                                        cwd=self.root, text=True).splitlines()
+        for name in workspace.PRIVATE_REPOS:
+            self.assertIn(f"{name}/file", files)
+            self.assertNotIn(f"{name}/obj/cache", files)
+        self.assertNotIn(".local-runs/receipt", files)
 
     def test_dirty_inputs(self):
         self.load()
@@ -109,8 +162,12 @@ class WorkspaceTests(unittest.TestCase):
             if name == "untracked":
                 path.unlink()
 
-    def test_private_root_link(self):
-        self.private.symlink_to(self.home, target_is_directory=True)
-        with self.assertRaisesRegex(ValueError, "主仓"):
-            self.load()
-        self.assertFalse((self.home / "abpzero.template").exists())
+    def test_root_links(self):
+        for name in (".private", ".local-runs", *workspace.PRIVATE_REPOS):
+            with self.subTest(name=name):
+                path = self.root / name
+                path.symlink_to(self.home, target_is_directory=True)
+                with self.assertRaisesRegex(ValueError, "主仓"):
+                    self.load()
+                path.unlink()
+                self.assertFalse(self.template.exists())

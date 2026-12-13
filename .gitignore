@@ -1,1 +1,7 @@
+/.local-runs/
 /.private/
+/AbpCore/
+/abpzero.template/
+/abpzero.utilities/
+bin/
+obj/
