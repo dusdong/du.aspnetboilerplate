@@ -60,13 +60,14 @@ def verified_main(name, version, source):
 
 def release_items(root, manifest):
     archives = manifest["archives"]
+    candidate_version = manifest.get("version", handoff.VERSION)
     reports = json.loads((root / "evidence/source-link.json").read_bytes())["packages"]
     names = {name.casefold(): name for name in handoff.PACKAGES | handoff.REUSE.keys()}
     items = []
     for name in sorted(handoff.PACKAGES):
         dependency_sets = []
         for kind, (_, asset) in handoff.KINDS.items():
-            relative = handoff.archive_path(name, kind)
+            relative = handoff.archive_path(name, kind, candidate_version)
             nuspec_digest, dependencies = nuspec_dependencies(root / relative, name)
             dependency_sets.append(dependencies)
             prerequisites = []
@@ -75,17 +76,17 @@ def release_items(root, manifest):
                     referenced = names.get(dependency["id"].casefold())
                     if referenced is None:
                         continue
-                    version = handoff.REUSE.get(referenced, handoff.VERSION)
+                    version = handoff.REUSE.get(referenced, candidate_version)
                     handoff.require(dependency["version"] == f"[{version}]",
                                     f"{relative} 对 {referenced} 缺少核准的精确版本")
                     source = "reuse" if referenced in handoff.REUSE else "batch"
                     prerequisites.append(verified_main(referenced, version, source))
             else:
-                prerequisites.append(verified_main(name, handoff.VERSION, "batch"))
+                prerequisites.append(verified_main(name, candidate_version, "batch"))
             items.append({
                 "fileName": Path(relative).name,
                 "packageId": name,
-                "version": handoff.VERSION,
+                "version": candidate_version,
                 "kind": kind,
                 "path": relative,
                 **archives[relative],
@@ -111,52 +112,62 @@ def release_items(root, manifest):
     return items, waves
 
 
-def inventory(repo, archive_path):
+def inventory(repo, archive_path, *, version=handoff.VERSION, manifest_path=MANIFEST_PATH,
+              manifest_sha256=MANIFEST_SHA256, zip_sha256=ZIP_SHA256):
     archive_bytes = archive_path.read_bytes()
     zip_file = {"sha256": hashlib.sha256(archive_bytes).hexdigest(), "bytes": len(archive_bytes)}
-    handoff.require(zip_file["sha256"] == ZIP_SHA256, "冻结 ZIP SHA-256 不符")
-    approved = (repo / MANIFEST_PATH).read_bytes()
-    handoff.require(hashlib.sha256(approved).hexdigest() == MANIFEST_SHA256, "独立修订清单 SHA-256 不符")
-    manifest = handoff.read_json(approved, MANIFEST_PATH)
+    handoff.require(zip_file["sha256"] == zip_sha256, "冻结 ZIP SHA-256 不符")
+    approved = (repo / manifest_path).read_bytes()
+    handoff.require(hashlib.sha256(approved).hexdigest() == manifest_sha256, "独立修订清单 SHA-256 不符")
+    manifest = handoff.read_json(approved, manifest_path)
     archives = manifest["archives"]
+    framework = manifest["frameworkCommit"] if version == handoff.FRAMEWORK_10_6 else FRAMEWORK
+    handoff.require(handoff.hex_digest(framework, 40), "框架生产提交无效")
+    bundle = f"preview-{framework[:8]}"
     bundle_paths = set(archives) | {"manifest.json", "mapping.json"} | {
-        f"evidence/{role}.json" for role in handoff.RECEIPTS
+        f"evidence/{role}.json" for role in manifest["receipts"]
     }
-    expected = {f"{BUNDLE}/{path}" for path in bundle_paths} | {
+    expected = {f"{bundle}/{path}" for path in bundle_paths} | {
         "checksums/core-nupkg.sha256", "checksums/nupkg.sha256", "checksums/snupkg.sha256"
     }
+    for path in bundle_paths:
+        parts = Path(path).parts
+        handoff.require(parts and not Path(path).is_absolute() and ".." not in parts and "\\" not in path,
+                        "冻结 ZIP 含无法使用的相对路径")
     with ZipFile(BytesIO(archive_bytes)) as archive, TemporaryDirectory(prefix="next-major-preview-") as extracted:
         names = archive.namelist()
         handoff.require(len(names) == len(expected) and set(names) == expected, "冻结 ZIP 文件集合不符")
-        handoff.require(archive.read(f"{BUNDLE}/manifest.json") == approved, "ZIP 内清单与独立归档清单不符")
+        handoff.require(archive.read(f"{bundle}/manifest.json") == approved, "ZIP 内清单与独立归档清单不符")
         archive.extractall(extracted)
-        root = Path(extracted) / BUNDLE
-        handoff.require(handoff.verify(repo, root, MANIFEST_SHA256) == FRAMEWORK, "框架生产提交不符")
+        root = Path(extracted) / bundle
+        handoff.require(handoff.verify(repo, root, manifest_sha256, version=version) == framework, "框架生产提交不符")
         for kind, (directory, _) in handoff.KINDS.items():
             members = {path: record for path, record in archives.items() if path.startswith(f"{directory}/")}
             check_checksums(archive, members, f"checksums/{kind}.sha256")
-        core = {path: archives[path] for path in (handoff.archive_path(name, "nupkg") for name in handoff.CORE)}
+        core = {path: archives[path] for path in (handoff.archive_path(name, "nupkg", version) for name in handoff.CORE)}
         check_checksums(archive, core, "checksums/core-nupkg.sha256")
         items, waves = release_items(root, manifest)
         mapping = json.loads((root / "mapping.json").read_bytes())
 
-    links = links_at(repo, BASELINE)
-    handoff.require(links == links_at(repo, manifest["mainCommit"]), "协调仓冻结接入与基线的 gitlink 不同")
+    before = links_at(repo, BASELINE)
+    links = links_at(repo, manifest["mainCommit"])
+    expected_links = before | {"aspnetboilerplate": framework} if version == handoff.FRAMEWORK_10_6 else before
+    handoff.require(links == expected_links, "协调仓冻结接入与批准的 gitlink 不同")
     return {
         "schema": 1,
-        "version": handoff.VERSION,
+        "version": version,
         "targetFramework": handoff.TARGET,
         "nugetSource": "https://api.nuget.org/v3/index.json",
         "releaseRepository": "dusdong/du.aspnetboilerplate",
-        "releaseTag": f"v{handoff.VERSION}",
+        "releaseTag": f"v{version}",
         "coordinationBaseline": BASELINE,
         "frozenMainCommit": manifest["mainCommit"],
         "frameworkRepository": handoff.REPOSITORY,
         "frameworkCommit": manifest["frameworkCommit"],
         "frameworkTree": manifest["frameworkTree"],
         "gitlinks": links,
-        "zip": {"fileName": ZIP_NAME, "bundle": BUNDLE, **zip_file},
-        "manifest": {"path": MANIFEST_PATH, "bytes": len(approved), "sha256": MANIFEST_SHA256},
+        "zip": {"fileName": f"Du.Abp-{version}-{framework[:8]}.zip", "bundle": bundle, **zip_file},
+        "manifest": {"path": str(manifest_path), "bytes": len(approved), "sha256": manifest_sha256},
         "receipts": manifest["receipts"],
         "mapping": manifest["mapping"],
         "independentReuse": mapping["independentReuse"],
@@ -169,9 +180,20 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo", type=Path, default=Path.cwd(), help="包含冻结归档提交的协调仓克隆")
     parser.add_argument("--zip", type=Path, required=True, help="另行取得的原始冻结 ZIP")
+    parser.add_argument("--version", choices=(handoff.VERSION, handoff.FRAMEWORK_10_6), default=handoff.VERSION)
+    parser.add_argument("--manifest", type=Path, help="10.6 的独立清单副本")
+    parser.add_argument("--manifest-sha256", help="独立取得的 10.6 清单摘要")
+    parser.add_argument("--zip-sha256", help="独立取得的 10.6 归档摘要")
     args = parser.parse_args()
     try:
-        result = inventory(args.repo, args.zip)
+        supplied = (args.manifest, args.manifest_sha256, args.zip_sha256)
+        if args.version == handoff.FRAMEWORK_10_6:
+            handoff.require(all(supplied), "10.6 复算须提供独立清单及两个摘要")
+            result = inventory(args.repo, args.zip, version=args.version, manifest_path=args.manifest,
+                               manifest_sha256=args.manifest_sha256, zip_sha256=args.zip_sha256)
+        else:
+            handoff.require(not any(supplied), "历史批次使用其固定清单和摘要")
+            result = inventory(args.repo, args.zip)
     except (handoff.HandoffError, OSError, BadZipFile, KeyError, TypeError, ValueError,
             AttributeError, ElementTree.ParseError) as error:
         print(f"冻结批次清单生成失败：{error}", file=sys.stderr)

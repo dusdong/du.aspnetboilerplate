@@ -4,7 +4,7 @@
 
 ## 当前阶段
 
-项目处于 **R5 持续维护**。新生产部署和常规维护以 **.NET 10 LTS** 为最低运行时。当前维护的应用已无 .NET 9 部署。现行 `10.5.x` 延续已发布包的目标框架承诺。下一主版本的首个 `net10.0` 单目标预发布已公开。[运行时支持政策](docs/maintenance/r5-runtime-support-policy.md) · [下一轮 R5 工作计划](docs/maintenance/du-abp-maintenance-plan.md#下一轮-r5-工作计划)
+项目处于 **R5 持续维护**。当前生产使用 `v10.5.4` 完整框架组合。**10.x 面向 .NET 10**，`10.5.x` 是最后一个保留既有 .NET 9 资产的系列；计划中的 `10.6.0-preview.1` 起，十一款框架包只提供 `net10.0`。 **11.x 预留给 .NET 11，短期无发行计划。** [运行时支持政策](docs/maintenance/r5-runtime-support-policy.md) · [下一轮 R5 工作计划](docs/maintenance/du-abp-maintenance-plan.md#下一轮-r5-工作计划)
 
 ## 公开发行
 
@@ -14,7 +14,7 @@
 
 **当前框架包组 `v10.5.4`** 修复 Webhook 默认发送路径（#7221），沿用旧 AngularJS 应用视图保护（#7223）。nuget.org 提供八个新维护包和五个沿用包。全新安装使用 `net10.0`，存量应用可参照已实测的 `net9.0 → net10.0` 同库接续和受保护回退。[发行说明](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.5.4) · [固定新库安装指南](https://github.com/dusdong/du.aspnetboilerplate/blob/cfb78d3f6dda8b209ad1f86193cfabb06c227a0f/docs/maintenance/r5-public-install.md#webhook-出站保护安装) · [公开包与符号校验清单](https://github.com/dusdong/du.aspnetboilerplate/releases/download/v10.5.4/R5-WEBHOOK-PACKAGE-CHECKSUMS.json)
 
-**框架预发布 `v11.0.0-preview.1`** 在 nuget.org 提供十一款 `net10.0` 框架包和调试符号。公开源实测覆盖最小后端、映射及 SimpleTaskSystem 的空库安装、升级和原库回切。[发行说明](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v11.0.0-preview.1) · [固定安装与核验](https://github.com/dusdong/du.aspnetboilerplate/blob/v11.0.0-preview.1/docs/maintenance/next-major-preview-public.md) · [校验附件](https://github.com/dusdong/du.aspnetboilerplate/releases/download/v11.0.0-preview.1/next-major-preview-public-checks.json)
+**历史预发布 `11.0.0-preview.1` 已撤回。** GitHub Release 和远端 tag 已删除，NuGet 官网显示十一款框架包均已下架并弃用。历史精确版本仍可还原，新装使用稳定组合。[逐包撤回记录](docs/maintenance/framework-preview-withdrawal.md) · [稳定安装](docs/maintenance/r5-public-install.md#webhook-出站保护安装)
 
 前一公开版 `v10.5.3` 通过 `Du.Abp.AspNetCore 10.5.2` 回补 #7223，默认关闭旧 AngularJS 应用视图加载，显式启用时限制在配置目录内。其余十二个维护包沿用映射补丁组合。公开源实测覆盖 `net10.0` 新装、`net9.0 → net10.0` 同库接续及独立消费者新装。[NuGet 包](https://www.nuget.org/packages/Du.Abp.AspNetCore/10.5.2) · [发行说明](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.5.3) · [新库安装指南](docs/maintenance/r5-public-install.md#应用视图保护单包安装) · [包与符号校验清单](https://github.com/dusdong/du.aspnetboilerplate/releases/download/v10.5.3/R5-APP-VIEW-PACKAGE-CHECKSUMS.json)
 

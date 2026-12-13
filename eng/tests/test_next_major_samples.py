@@ -2,6 +2,8 @@
 
 from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
+import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -29,15 +31,16 @@ class SamplesCandidateFeedTests(unittest.TestCase):
 
     def create_feed(self, *, wrong_commit=None):
         rows = []
+        version = self.mapping["plannedVersion"]
         for package in self.mapping["candidatePackages"]:
-            source = self.source / f"{package}.{build.VERSION}.nupkg"
+            source = self.source / f"{package}.{version}.nupkg"
             commit = "b" * 40 if package == wrong_commit else self.commit
             with ZipFile(source, "w") as content:
                 content.writestr(f"{package}.nuspec", f"""
 <package xmlns="http://schemas.microsoft.com/packaging/2013/05/nuspec.xsd">
   <metadata>
     <id>{package}</id>
-    <version>{build.VERSION}</version>
+    <version>{version}</version>
     <repository type="git" url="https://example.invalid/framework" commit="{commit}" />
   </metadata>
 </package>
@@ -58,6 +61,13 @@ class SamplesCandidateFeedTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, r"Du\.Abp\.11.*repository\.commit"):
             build.candidate_feed(self.source, self.checksum, self.root, self.mapping, self.commit)
 
+    def test_candidate_feed_uses_mapping_version_for_archive_names_and_nuspec(self):
+        self.mapping["plannedVersion"] = "10.6.0-preview.1"
+        self.create_feed()
+        _, packages = build.candidate_feed(self.source, self.checksum, self.root, self.mapping, self.commit)
+        self.assertEqual({row["version"] for row in packages.values()}, {"10.6.0-preview.1"})
+        self.assertEqual(len(packages), 11)
+
     def test_missing_archive_mapping_is_rejected_even_with_old_location_present(self):
         archive = self.root / "openspec/changes/archive" / replay.ARCHIVE.name
         archive.mkdir(parents=True)
@@ -67,6 +77,27 @@ class SamplesCandidateFeedTests(unittest.TestCase):
         with patch.object(build, "MAPPING_PATH", archive / build.MAPPING_PATH.name):
             with self.assertRaisesRegex(ValueError, r"归档输入缺失：.*archive/.*/candidate-mapping\.json"):
                 build.build_candidates(None, self.source, self.checksum, self.commit, self.root / "build")
+
+    def test_production_install_rejects_missing_manifest_before_export(self):
+        command = [sys.executable, "-B", str(TOOLS / "replay.py"), "install",
+                   "--run", str(self.root), "--production-candidate", str(self.source)]
+        result = subprocess.run(command, capture_output=True, text=True, check=False)
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("modules/manifest.json", result.stderr)
+        self.assertFalse((self.root / "install/build").exists())
+        self.assertFalse((self.root / "work").exists())
+
+    def test_upgrade_rejects_production_directory_with_other_sources(self):
+        command = [sys.executable, "-B", str(TOOLS / "replay.py"), "upgrade",
+                   "--run", str(self.root), "--production-candidate", str(self.source)]
+        options = {"public": ["--public"], "legacy": ["--feed", str(self.source), "--checksums",
+                   str(self.checksum), "--candidate-commit", self.commit]}
+        for label, extra in options.items():
+            with self.subTest(mode=label):
+                result = subprocess.run([*command, *extra], capture_output=True, text=True, check=False)
+                self.assertEqual(result.returncode, 2, result.stderr)
+                self.assertIn("只能择一使用", result.stderr)
+                self.assertFalse((self.root / "upgrade-1").exists())
 
     def test_replaced_archive_mapping_is_rejected_before_reading_feed(self):
         mapping = self.root / build.MAPPING_PATH.name

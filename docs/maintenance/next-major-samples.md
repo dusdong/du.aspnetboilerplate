@@ -1,4 +1,30 @@
-# SimpleTaskSystem 从 10.5.x .NET 10 升级到下一主版本并回切
+# SimpleTaskSystem 候选新装、升级与回切
+
+## 10.6.0-preview.1 正式候选
+
+固定样例为 `19de4d9f0c2caaeb69af31a52fe3633d37750c15`。准备两套独立宿主和固定摘要的 SQL Server 镜像。旧宿主使用 SDK `10.0.404` 及两套 `10.0.15` 共享框架，候选使用 SDK `10.0.405` 及两套 `10.0.16` 共享框架。升级起点使用已登记的 `v10.5.4` 两份 .NET 10 发布原件。[复跑环境和旧发布物取件](#固定组合复跑)
+
+使用经典仓 `d557e857` 的[正式批次](../../openspec/changes/align-framework-runtime-version-lines/integrated-packages.md)，同号首轮 `1d0df7d3` 仅供追溯。从候选保管方取得正式归档根目录 `official`，其中包含 `modules/manifest.json`、`modules/candidate-mapping.json`、`feed/`、`symbols/` 及两份逐件摘要。在已初始化固定 Samples 子模块的主仓根目录运行以下命令。`install_run` 和 `upgrade_run` 分别指向执行者控制的、尚不存在的绝对路径。
+
+```sh
+mkdir -m 700 "$install_run"
+python3 -B eng/next-major-samples/replay.py install --run "$install_run" \
+  --dotnet "$candidate_dotnet" --production-candidate "$official"
+
+mkdir -m 700 "$upgrade_run"
+python3 -B eng/next-major-samples/replay.py baseline --run "$upgrade_run" \
+  --dotnet "$baseline_dotnet" --old-index "$old_pickup_index"
+python3 -B eng/next-major-samples/replay.py upgrade --run "$upgrade_run" \
+  --dotnet "$candidate_dotnet" --production-candidate "$official"
+```
+
+两个候选命令均复核正式制包清单和十一对归档，再按固定 Samples 拓扑导出源码。从正式批文件源还原精确的框架包，其余依赖通过 nuget.org 还原。每轮的 Migrator 与 Web.Host 各用独立空缓存发布。Host 项目声明 `Microsoft.Bcl.Cryptography` 下限 `10.0.16`。升级过程在原隔离库验证新入口读回 K1、写入 K2，以及旧 Host 接回原库后的读数。升级前备份恢复到另库，核对其时间点可读的 K1。
+
+若升级在候选 Migrator 启动前失败，可修正原因，在同一基线目录用新的 `--attempt` 值重试。取消升级时，在原基线目录执行 `replay.py cleanup --run "$upgrade_run"`。候选新装或执行后的升级会清理本轮专属进程、容器、卷及私有工作副本，留存业务、包图、发布资产和合成库备份。[本批命令与实测回执](../../openspec/changes/align-framework-runtime-version-lines/integrated-consumption.md)
+
+制备 10.6 交接时，将 `upgrade_run` 设为本轮证据根下的 `upgrade/`，将同根 `reconciled.json` 传给 `make_preview_handoff.py --samples`。保留全部尝试及备份。工具要求恰有一次退出 0 的 `upgrade-*`，并核对生产清单、基线、备份和两入口的还原图、实载及结果摘要。
+
+## 历史 11.0.0-preview.1 演练
 
 本演练使用固定的 SimpleTaskSystem `19de4d9f0c2caaeb69af31a52fe3633d37750c15`，起点为 R5 `v10.5.4` 组合中的两份 .NET 10 发布物。本轮沿用 `11.0.0-preview.1`，修订框架生产提交为 `42f4ecca481971d0d76009064ab235b77ed48ee2`。历史 B2 与 C3 可按固定输入复跑。 [起点发布物与独立摘要](../../openspec/changes/archive/2026-12-08-verify-r5-samples-preflight-handoff/receipt.md#同轮独立摘要) · [C3 历史回执](../../openspec/changes/archive/2026-12-11-target-next-major-core-net10-only/receipt.md)
 

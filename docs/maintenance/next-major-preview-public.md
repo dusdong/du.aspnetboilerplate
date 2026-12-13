@@ -1,17 +1,17 @@
-# 公开预发布 `11.0.0-preview.1` 安装与核验
+# 历史预发布 `11.0.0-preview.1` 安装与核验
 
-本批 `11.0.0-preview.1` 已公开。框架生产提交为 `42f4ecca481971d0d76009064ab235b77ed48ee2`，SimpleTaskSystem 固定在 `19de4d9f0c2caaeb69af31a52fe3633d37750c15`。采用方从公开附注 tag 取得固定指南，从 nuget.org 下载精确版本。当前常规安装使用 R5 指南。[发行说明](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v11.0.0-preview.1) · [固定安装与核验](https://github.com/dusdong/du.aspnetboilerplate/blob/v11.0.0-preview.1/docs/maintenance/next-major-preview-public.md) · [修订批次](next-major-preview-revision/receipt.md) · [冻结逐件清单](next-major-preview-inventory.md) · [现行稳定安装](r5-public-install.md)
+本页保留原批次的实测方法。其框架生产提交为 `42f4ecca481971d0d76009064ab235b77ed48ee2`，SimpleTaskSystem 为 `19de4d9f0c2caaeb69af31a52fe3633d37750c15`。原 GitHub Release 与 tag 已撤下，十一款框架包已下架并弃用，仍可按原提交和精确包版本复现。当前生产使用 `v10.5.4` 完整组合。[撤回记录](framework-preview-withdrawal.md) · [历史发行回执](next-major-preview-release.md) · [现行稳定安装](r5-public-install.md)
 
 ## 精确引用和普通克隆
 
 准备 Python 3.11 或以上。修订批次最小后端、映射和 Samples 使用 macOS ARM64、SDK `10.0.405` 与 .NET、ASP.NET Core `10.0.16`。令本批 SDK 的绝对路径所在目录位于 PATH 首位。Samples 同库回切另外沿用旧版取件记录的 SDK `10.0.404` 与共享框架 `10.0.15`，并使用可运行 Linux/amd64 容器的 Docker 与固定摘要的 SQL Server 2022 Developer 镜像。按实际宿主记录还原、验签与运行结果。若出现第三方依赖时间戳链失败，保留原始日志，分别登记维护包验签和第三方依赖的严格还原。[适配器分宿主证据](r5-adapter-strict-restore.md)
 
-从公开附注 tag 取已验收的指南与工具。符号源码核验、固定模板映射和 Samples 分别使用相应子模块的 Git 对象。
+从原 tag 指向的提交取已验收的指南与工具。符号源码核验、固定模板映射和 Samples 分别使用相应子模块的 Git 对象。
 
 ```sh
 git -c core.autocrlf=false clone https://github.com/dusdong/du.aspnetboilerplate.git
 cd du.aspnetboilerplate
-git -c core.autocrlf=false checkout --detach v11.0.0-preview.1
+git -c core.autocrlf=false checkout --detach ba05ec3d68cf5bba66db9b72a087303b14271794
 git -c core.autocrlf=false submodule update --init aspnetboilerplate aspnetboilerplate-samples module-zero-core-template
 mkdir -m 700 preview-evidence
 ```
@@ -77,6 +77,8 @@ python3 -B eng/next_major_public_consumer.py mapping --work preview-evidence/map
 
 ## Samples 空库安装与隔离 SQL 升级回切
 
+10.6.0-preview.1 正式候选的文件源验收使用新的取件入口。[10.6 样例命令和回执](next-major-samples.md#1060-preview1-正式候选)
+
 按固定摘要取得演练使用的 SQL Server 镜像。本工具接受 Developer 版许可并为每轮创建专属本机容器、数据卷和测试库。
 
 ```sh
@@ -100,7 +102,7 @@ python3 -B eng/next-major-samples/replay.py upgrade --run preview-evidence/upgra
 
 ## 校验附件
 
-[下载公开校验附件](https://github.com/dusdong/du.aspnetboilerplate/releases/download/v11.0.0-preview.1/next-major-preview-public-checks.json)。匿名下载 SHA-256 为 `507d08df075383747594f33f7582ab08aab19f5c86245d96dc94d7c3675dc792`。可与[仓内同字节副本](next-major-preview-public-checks.json)对比。十一份签后主包与十一份公开 PDB 已完成实际下载、验签和冻结对账，消费证据与独立复核均已登记。[发行回执](next-major-preview-release.md) · [逐件上传与匿名回读](next-major-preview-package-readback.json)
+原 Release 附件已随 Release 撤下。发行时匿名下载的 SHA-256 为 `507d08df075383747594f33f7582ab08aab19f5c86245d96dc94d7c3675dc792`。可与[仓内同字节副本](next-major-preview-public-checks.json)对比。十一份签后主包与十一份公开 PDB 已完成实际下载、验签和冻结对账，消费证据与独立复核均已登记。[发行回执](next-major-preview-release.md) · [逐件上传与匿名回读](next-major-preview-package-readback.json)
 
 本轮 macOS ARM64 使用 `10.0.405`，四个候选入口实际解析 48、46、94、66 包，按 NuGet 全球公告水位 `2026-12-11T05:33:20.636857Z` 均无匹配项。最小后端与 Samples Web.Host 选择 `Microsoft.AspNetCore.Mvc.NewtonsoftJson 10.0.16`，后者同时选择并发布 `Microsoft.Bcl.Cryptography 10.0.16`，本轮 Host 探针未触发该程序集的实载。四入口分别实载 .NET 与 ASP.NET Core `10.0.16`。本机默认 V3 地址曾重定向到尚未同步的区域镜像，本轮通过官方全球端点完成原域名与 TLS 校验，还原源仍为 `https://api.nuget.org/v3/index.json`。[依赖修订结果](next-major-preview-inventory.md#依赖修订结果)
 

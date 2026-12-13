@@ -17,6 +17,8 @@
 
 准备 Bash、Python 3、curl、tar、Go 版 `sqlcmd` 以及 .NET SDK `10.0.404`。该 SDK 包含 .NET 和 ASP.NET Core `10.0.15` 共享运行时。准备独立的 SQL Server 测试实例，以及有权创建数据库、执行模板迁移和访问新库的 SQL 登录。在终端启动 `bash`，并在同一会话中依次执行命令。Host 使用环回端口 `5008`，占用时将下文的 `host_port` 改为其他空闲端口。[.NET 10 下载](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) · [sqlcmd 安装](https://learn.microsoft.com/sql/tools/sqlcmd/sqlcmd-download-install)
 
+仍依赖 `net9.0` 的旧应用应固定在本指南列出的 10.5.x 逐包组合。计划中的 10.6 只支持 .NET 10。历史 `11.0.0-preview.1` 已下架并弃用，仍可按精确版本还原。曾采用该批的应用可按本指南显式切回完整稳定组合。[版本选择与迁移](r5-runtime-support-policy.md#从已有组合迁移到-106) · [撤回记录](framework-preview-withdrawal.md)
+
 ## Samples 数据库和认证复验
 
 正式部署前，按变更影响选择实际应用的 Migrator 或 Web.Host。对固定 SimpleTaskSystem 的公开 R5 双入口，取得同轮 `net10.0` 发布物和原包，将保管索引中的路径改为本机位置。从主仓根目录使用下列命令，用专属实例和新库复验迁移及受保护查询。完整准备条件和输出说明见脚本指南。[B 取件和准备](../../eng/r5-samples-runtime/README.md)

@@ -1,6 +1,8 @@
 # `11.0.0-preview.1` 托管发行操作手册
 
-使用协调仓 [预发布工作流](../../.github/workflows/publish-next-major-preview.yml) 逐件提交十一主十一符号。主包按[冻结清单的直接前序](next-major-preview-inventory.md)放行，符号以自己的签后主包通过核验为前序。全批使用同一附注 tag、草稿和本地持久账目。公开包、PDB、消费者及预发布说明的验收参见[公开核验指南](next-major-preview-public.md)。
+本页记录历史发行操作与结果。该预发布已撤回，历史工作流按已提交版本复算。10.6 候选的当前进度与本地托管验收另有回执。[逐平台撤回](framework-preview-withdrawal.md) · [历史工作流](https://github.com/dusdong/du.aspnetboilerplate/blob/ba05ec3d68cf5bba66db9b72a087303b14271794/.github/workflows/publish-next-major-preview.yml) · [10.6 候选核对](../../openspec/changes/align-framework-runtime-version-lines/freeze-receipt.md)
+
+历史流程逐件提交十一份主包和十一份符号包。主包按冻结清单的直接前序放行，符号以自己的签后主包通过核验为前序。全批使用同一附注 tag、草稿和本地持久账目。[历史冻结清单](next-major-preview-inventory.md) · [历史公开核验](next-major-preview-public.md)
 
 ## 授权与交付
 

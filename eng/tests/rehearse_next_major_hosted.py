@@ -25,11 +25,6 @@ from r4_public_release import SIGNATURE
 from verify import ROOT, read_json, sha256
 
 
-MAIN = f"Du.Abp.{public.VERSION}.nupkg"
-SYMBOLS = MAIN.removesuffix(".nupkg") + ".snupkg"
-DOWNSTREAM = f"Du.Abp.Web.Common.{public.VERSION}.nupkg"
-SIBLING = f"Du.Abp.AspNetCore.SignalR.{public.VERSION}.nupkg"
-ADAPTER = f"Du.Abp.AutoMapper.{public.VERSION}.nupkg"
 ADVANCED = "1" * 40
 TAG_OBJECT = "2" * 40
 SIGNATURE_BYTES = b"offline rehearsal signature"
@@ -39,7 +34,7 @@ DRAFT = "200"
 class Services:
     def __init__(self, case):
         self.case = case
-        self.release = hosted.Release()
+        self.release = hosted.Release(case.version)
         self.head = case.checkout_commit
         self.tag_object = TAG_OBJECT
         self.gitlinks = self.release.links.copy()
@@ -89,16 +84,18 @@ class Services:
             return {"sha": "3" * 40, "truncated": False,
                     "tree": [{"path": path, "sha": commit, "mode": "160000", "type": "commit"}
                              for path, commit in self.gitlinks.items()]}
-        if endpoint == f"git/ref/tags/{hosted.TAG}":
+        if endpoint == f"git/ref/tags/{self.release.batch.tag}":
             return {"object": {"sha": self.tag_object, "type": "tag"}}
         if endpoint == f"git/tags/{self.tag_object}":
-            return {"tag": hosted.TAG, "object": {"sha": self.case.checkout_commit, "type": "commit"}}
+            return {"tag": self.release.batch.tag, "object": {"sha": self.case.checkout_commit, "type": "commit"}}
+        if endpoint == f"compare/{self.release.frozen_main}...{self.case.checkout_commit}?per_page=1":
+            return {"status": "ahead", "merge_base_commit": {"sha": self.release.frozen_main}}
         if endpoint == f"compare/{self.case.checkout_commit}...{ADVANCED}?per_page=1":
             return {"status": "ahead", "merge_base_commit": {"sha": self.case.checkout_commit}}
         if endpoint.startswith(f"contents/{hosted.WORKFLOW_PATH}?ref="):
             return {"type": "file", "sha": "4" * 40}
         if endpoint == f"releases/{DRAFT}":
-            return {"id": DRAFT, "tag_name": hosted.TAG, "draft": True, "prerelease": True,
+            return {"id": DRAFT, "tag_name": self.release.batch.tag, "draft": True, "prerelease": True,
                     "assets": list(self.assets.values())}
         if endpoint.startswith("releases/assets/"):
             row = next(row for row in self.assets.values() if row["id"] == endpoint.split("/")[-1])
@@ -149,7 +146,7 @@ class Services:
                 signed.writestr(item, original.read(item))
             signed.writestr(SIGNATURE, SIGNATURE_BYTES)
         package = self.release.items[name]["packageId"]
-        self.observations[public.package_url(package, public.VERSION)] = data.getvalue()
+        self.observations[public.package_url(package, self.case.version)] = data.getvalue()
 
     def expose_symbol(self):
         frozen = self.case.bundle / self.release.items[SYMBOLS]["path"]
@@ -217,7 +214,7 @@ class HostedTests(unittest.TestCase):
 
     def cli(self, *args):
         print("命令", " ".join(map(str, args)), flush=True)
-        with patch.object(sys, "argv", ["eng/next_major_hosted.py", *map(str, args)]):
+        with patch.object(sys, "argv", ["eng/next_major_hosted.py", "--release-version", self.version, *map(str, args)]):
             status = hosted.main()
         print(f"退出码 {status}", flush=True)
         return status
@@ -225,7 +222,8 @@ class HostedTests(unittest.TestCase):
     def ledger(self):
         return hosted.Ledger(self.services.release, self.work)
 
-    def submit(self, name=MAIN, *, label="first", head=None, retry=None, bundle=None):
+    def submit(self, name=None, *, label="first", head=None, retry=None, bundle=None):
+        name = name or MAIN
         if head is None:
             head = self.checkout_commit
         approval = self.directory / f"{label}-{name}.json"
@@ -235,7 +233,7 @@ class HostedTests(unittest.TestCase):
         if retry:
             opts += ["--retry-of", retry]
         if not approval.is_file():
-            cli = ["eng/next_major_hosted.py", "plan", *opts]
+            cli = ["eng/next_major_hosted.py", "--release-version", self.version, "plan", *opts]
             with approval.open("w", encoding="utf-8") as output, patch.object(sys, "argv", cli), patch("sys.stdout", output):
                 self.assertEqual(hosted.main(), 0)
         return self.cli("submit", "--work", self.work, "--bundle", bundle or self.bundle,
@@ -262,8 +260,18 @@ class HostedTests(unittest.TestCase):
             hosted.WRITE_GATE: "failure" if conclusion == "skipped" else "success", oidc.PUSH_STEP: conclusion,
         }
 
-    def reconcile(self, name=MAIN, *extra):
-        return self.cli("reconcile", "--work", self.work, "--archive", name, *extra)
+    def reconcile(self, name=None, *extra):
+        return self.cli("reconcile", "--work", self.work, "--archive", name or MAIN, *extra)
+
+    def test_plan_rejects_archive_from_other_version_before_remote_access(self):
+        other_version = public.VERSION if self.version == public.FRAMEWORK_10_6 else public.FRAMEWORK_10_6
+        self.assertEqual(self.cli(
+            "plan", "--archive", f"Du.Abp.{other_version}.nupkg",
+            "--workflow-commit", self.checkout_commit, "--tag-commit", self.checkout_commit,
+            "--tag-object", TAG_OBJECT, "--draft-id", DRAFT, "--asset-id", "301",
+            "--login-run", "100",
+        ), 1)
+        self.assertFalse(self.services.events.exists())
 
     def test_real_frozen_gate_rejects_c3_wrong_sha_dependencies_and_early_symbols(self):
         copied = self.directory / "input"
@@ -458,11 +466,11 @@ class HostedTests(unittest.TestCase):
         for file, (name, row) in zip(self.reuse, read_json(public.INVENTORY)["independentReuse"].items(), strict=True):
             self.assertEqual(sha256(file), row["archiveSha256"])
             self.services.observations[public.package_url(name, row["version"])] = file.read_bytes()
-        self.services.observations[public.package_url("Du.Abp.AutoMapper", public.VERSION)] = 429
+        self.services.observations[public.package_url("Du.Abp.AutoMapper", self.version)] = 429
         self.assertEqual(self.submit(ADAPTER), 1)
         self.services.expose_main(ADAPTER)
         self.assertEqual(self.submit(ADAPTER), 1)
-        self.services.observations.pop(public.package_url("Du.Abp.AutoMapper", public.VERSION))
+        self.services.observations.pop(public.package_url("Du.Abp.AutoMapper", self.version))
         self.assertEqual(self.submit(ADAPTER), 0)
         self.assertEqual(self.runner("500", "prepare"), 0)
         self.services.expose_main(ADAPTER)
@@ -471,23 +479,36 @@ class HostedTests(unittest.TestCase):
 
 
 def main():
+    global MAIN, SYMBOLS, DOWNSTREAM, SIBLING, ADAPTER
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--release-version", choices=(public.VERSION, public.FRAMEWORK_10_6), default=public.VERSION)
     parser.add_argument("--bundle", type=Path, required=True)
     parser.add_argument("--c3", type=Path, required=True)
     parser.add_argument("--reuse", type=Path, nargs=2, required=True)
     parser.add_argument("--evidence", type=Path, required=True)
     args, unit_args = parser.parse_known_args()
-    for name, value in vars(args).items():
+    version = HostedTests.version = args.release_version
+    MAIN = f"Du.Abp.{version}.nupkg"
+    SYMBOLS = f"Du.Abp.{version}.snupkg"
+    DOWNSTREAM = f"Du.Abp.Web.Common.{version}.nupkg"
+    SIBLING = f"Du.Abp.AspNetCore.SignalR.{version}.nupkg"
+    ADAPTER = f"Du.Abp.AutoMapper.{version}.nupkg"
+    for name in ("bundle", "c3", "reuse", "evidence"):
+        value = getattr(args, name)
         setattr(HostedTests, name, [path.resolve() for path in value] if isinstance(value, list) else value.resolve())
     HostedTests.checkout_commit = oidc.commit_sha(
         subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip())
     HostedTests.evidence.mkdir()
-    release = hosted.Release()
+    release = hosted.Release(version)
     for row in release.items.values():
         release.check_file(HostedTests.bundle / row["path"], row)
+    production = version == public.FRAMEWORK_10_6
+    workflow_text = (ROOT / hosted.WORKFLOW_PATH).read_text() if production else subprocess.check_output(
+        ["git", "show", f"f4a9235e730344ac08d2b2a816c574c25437213e:{hosted.WORKFLOW_PATH}"],
+        cwd=ROOT, text=True)
     workflow = json.loads(subprocess.check_output(
-        ["ruby", "-ryaml", "-rjson", "-e", "puts JSON.generate(YAML.load_file(ARGV.fetch(0)))",
-         str(ROOT / hosted.WORKFLOW_PATH)], text=True))
+        ["ruby", "-ryaml", "-rjson", "-e", "puts JSON.generate(YAML.safe_load(STDIN.read))"],
+        input=workflow_text, text=True))
     job = workflow["jobs"][oidc.JOB]
     assert job["environment"] == hosted.ENVIRONMENT and job["permissions"]["id-token"] == "write"
     assert workflow["concurrency"] == {"group": hosted.ENVIRONMENT, "cancel-in-progress": False}
@@ -501,7 +522,8 @@ def main():
     assert list(steps).index(symbols_step) < list(steps).index(oidc.PREPARE_STEP)
     for step, entry in ((oidc.HEAD_STEP, "check-head"), (oidc.PREPARE_STEP, "prepare"),
                         (hosted.WRITE_GATE, "check-write"), (oidc.PUSH_STEP, "push")):
-        assert steps[step]["run"] == f"python3 -B eng/next_major_hosted.py {entry}"
+        options = f"--release-version {version} " if production else ""
+        assert steps[step]["run"] == f"python3 -B eng/next_major_hosted.py {options}{entry}"
         if entry != "check-head":
             assert steps[step]["if"] == "inputs.mode == 'publish'"
     unittest.main(argv=[sys.argv[0], *unit_args])

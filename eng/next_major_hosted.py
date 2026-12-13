@@ -37,19 +37,28 @@ INPUTS = {
 
 
 class Release:
-    def __init__(self):
-        inventory = public.pinned_json(public.INVENTORY, INVENTORY_SHA)
-        public.preview_inputs()
+    def __init__(self, version=public.VERSION):
+        self.version = version
+        if version == public.FRAMEWORK_10_6:
+            inventory, _, _ = public.framework_10_6_inputs()
+            inventory_sha = sha256(public.FRAMEWORK_10_6_ROOT / "inventory.json")
+            self.frozen_main = inventory["frozenMainCommit"]
+        else:
+            inventory = public.pinned_json(public.INVENTORY, INVENTORY_SHA)
+            public.preview_inputs()
+            inventory_sha = INVENTORY_SHA
+            self.frozen_main = None
+        tag = f"v{version}"
         self.links = inventory["gitlinks"]
         self.items = {row["fileName"]: row for row in inventory["items"]}
-        self.batch = oidc.Batch(WORKFLOW, "Next major preview NuGet", TAG,
+        self.batch = oidc.Batch(WORKFLOW, "Next major preview NuGet", tag,
                                 {name: row["sha256"] for name, row in self.items.items()})
         self.lengths = {name: row["bytes"] for name, row in self.items.items()}
         self.identity = {
             "schemaVersion": 1, "repository": oidc.REPO, "publisher": oidc.OWNER,
-            "workflow": WORKFLOW_PATH, "environment": ENVIRONMENT, "tag": TAG,
-            "version": public.VERSION, "manifestSha256": public.MANIFEST_SHA256,
-            "inventorySha256": INVENTORY_SHA, "batchSha256": public.ZIP_SHA256, "gitlinks": self.links,
+            "workflow": WORKFLOW_PATH, "environment": ENVIRONMENT, "tag": tag,
+            "version": version, "manifestSha256": inventory["manifest"]["sha256"],
+            "inventorySha256": inventory_sha, "batchSha256": inventory["zip"]["sha256"], "gitlinks": self.links,
         }
 
     def item(self, name):
@@ -72,6 +81,10 @@ class Release:
         head, target, expected = (oidc.commit_sha(binding[key])
                                   for key in ("workflowCommit", "tagCommit", "tagObject"))
         require(oidc.check_tag(self.batch, target) == expected, "附注 tag 对象已改变")
+        if self.frozen_main is not None and target != self.frozen_main:
+            relation = oidc.github(f"compare/{self.frozen_main}...{target}?per_page=1")
+            require(relation["merge_base_commit"]["sha"] == self.frozen_main and relation["status"] == "ahead",
+                    "附注 tag 须接续候选 Git 接入提交")
         oidc.check_gitlinks(target, expected=self.links)
         if head != target:
             relation = oidc.github(f"compare/{target}...{head}?per_page=1")
@@ -99,8 +112,13 @@ class Release:
             "uploadSha256": item["sha256"], "bytes": item["bytes"],
         } | selected
 
+    def verify_public(self, name, directory, **options):
+        if self.version == public.FRAMEWORK_10_6:
+            options["release_version"] = self.version
+        return verify_public(name, directory, **options)
+
     def readback(self, item, directory):
-        return verify_public(item["packageId"], directory, symbols=item["kind"] == "snupkg")
+        return self.verify_public(item["packageId"], directory, symbols=item["kind"] == "snupkg")
 
     def target_absent(self, item, result):
         role = "symbols" if item["kind"] == "snupkg" else "main"
@@ -114,7 +132,7 @@ class Release:
     def gate(self, item, evidence):
         for dependency in item["prerequisites"]:
             name = dependency["packageId"]
-            result = verify_public(name, evidence / name, reuse=dependency["source"] == "reuse")
+            result = self.verify_public(name, evidence / name, reuse=dependency["source"] == "reuse")
             require(result["status"] == "verified" and result["version"] == dependency["version"],
                     f"前序 {name} {dependency['version']} 尚未通过公开验签：{result['status']}")
         self.require_absent(item, self.readback(item, evidence / "target"))
@@ -187,9 +205,9 @@ class Release:
         return oidc.push_archive(path, item["sha256"], once=True)
 
 
-def verify_public(name, directory, *, reuse=False, symbols=False):
+def verify_public(name, directory, *, reuse=False, symbols=False, release_version=public.VERSION):
     opts = argparse.Namespace(action="verify-reuse" if reuse else "verify", package=name, work=directory,
-                              timeout=20, symbols=symbols)
+                              timeout=20, symbols=symbols, release_version=release_version)
     status = public.run(opts)
     result = read_json(directory / "receipt.json")
     require(status == {"verified": 0, "failed": 1, "pending": 2}[result["status"]], "公开回执状态不匹配")
@@ -410,6 +428,7 @@ class Ledger:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--release-version", choices=(public.VERSION, public.FRAMEWORK_10_6), default=public.VERSION)
     commands = parser.add_subparsers(dest="command", required=True)
     login = commands.add_parser("check-login", help="回读指定工作流提交的仅登录运行和上传跳过状态")
     login.add_argument("--workflow-commit", required=True)
@@ -433,7 +452,7 @@ def main():
     reconcile.add_argument("--proof-sha256")
     args = parser.parse_args()
     try:
-        release = Release()
+        release = Release(args.release_version)
         if args.command == "check-login":
             head = oidc.commit_sha(args.workflow_commit)
             oidc.require_login(args.login_run, head, release.batch, check_head=True)

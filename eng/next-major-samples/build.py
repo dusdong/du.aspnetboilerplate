@@ -13,6 +13,7 @@ from next_major_archive import MAPPING_SHA256, checked_archive_bytes
 from next_major_public_consumer import RESTORE_FLAGS, assert_public_config, restore_log, restore_origin, verify_set
 from next_major_runtime import SDK, SDK_CONFIG
 from r2_packages import NUGET_SOURCE
+from verify_next_major_consumer import PRODUCTION_MAPPING_SHA256, read_production_candidate
 
 
 BCL_PACKAGE = "Microsoft.Bcl.Cryptography"
@@ -20,13 +21,14 @@ BCL_FLOOR = "10.0.16"
 
 
 def candidate_feed(source, checksum, work, mapping, candidate_commit):
+    version_pin = mapping["plannedVersion"]
     rows = {}
     for line in checksum.read_text(encoding="ascii").splitlines():
         digest, name = line.split(maxsplit=1)
         name = Path(name.lstrip("*")).name
         require(re.fullmatch(r"[0-9a-f]{64}", digest) and name not in rows, "候选摘要重复或无效")
         rows[name] = digest
-    expected = {f"{package}.{VERSION}.nupkg".lower() for package in mapping["candidatePackages"]}
+    expected = {f"{package}.{version_pin}.nupkg".lower() for package in mapping["candidatePackages"]}
     require(len(rows) == 11 and {name.lower() for name in rows} == expected, "候选源的 11 个包与映射不符")
     require({path.name for path in source.glob("*.nupkg")} == rows.keys(), "候选源与摘要清单的文件集合不符")
     feed = work / "candidate-feed"
@@ -41,7 +43,7 @@ def candidate_feed(source, checksum, work, mapping, candidate_commit):
         package_id = metadata.findtext("{*}id")
         version = metadata.findtext("{*}version")
         repository = metadata.find("{*}repository")
-        require(package_id in mapping["candidatePackages"] and version == VERSION
+        require(package_id in mapping["candidatePackages"] and version == version_pin
                 and name.lower() == f"{package_id}.{version}.nupkg".lower()
                 and repository is not None and repository.attrib.get("commit") == candidate_commit,
                 f"{name} 的包身份或 .nuspec repository.commit 与候选提交不符")
@@ -83,13 +85,17 @@ def export_samples(replay, folder, mapping, role):
         path = project_dir / "src" / project / (project + ".csproj")
         content = path.read_text(encoding="utf-8")
         before = sha(path)
-        for name, version in packages.items():
-            old = mapping["candidatePackages"][name]["currentVersion"]
+        exact_pins = {}
+        for name in packages:
+            package = mapping["candidatePackages"][name]
+            old = package["currentVersion"]
+            version = f"[{package['version']}]"
             old_fragment = f'Include="{name}" Version="[{old}]"'
             require(content.count(old_fragment) == 1, f"{project} 的 {name} 引用位置不唯一")
             content = content.replace(old_fragment, f'Include="{name}" Version="{version}"')
+            exact_pins[name] = version
         path.write_text(content, encoding="utf-8")
-        pins[project] = {"beforeSha256": before, "afterSha256": sha(path), "exactPins": packages}
+        pins[project] = {"beforeSha256": before, "afterSha256": sha(path), "exactPins": exact_pins}
     if role == "Web.Host":
         project = ENTRY_PATH + role
         path = project_dir / "src" / project / (project + ".csproj")
@@ -192,21 +198,43 @@ def asset_evidence(role, publish, packages, assets_path, feed, hashes, mapping):
     return evidence, loaded
 
 
-def build_candidates(replay, source, checksum, candidate_commit, output, *, public=False):
+def build_candidates(replay, source, checksum, candidate_commit, output, *, public=False, production_candidate=None):
+    topology_bytes = checked_archive_bytes(MAPPING_PATH, MAPPING_SHA256)
+    if production_candidate is not None:
+        require(not public and source is None and checksum is None and candidate_commit is None,
+                "正式候选目录不能与其他候选取件参数并用")
+        production = read_production_candidate(production_candidate)
+        source = production_candidate / "feed"
+        checksum = production_candidate / "nupkg.sha256"
+        candidate_commit = production["source"]["commit"]
+        version = production["source"]["version"]
+        mapping_digest = PRODUCTION_MAPPING_SHA256
+        mapping_bytes = checked_archive_bytes(production_candidate / "modules/candidate-mapping.json", mapping_digest)
+    else:
+        production = None
+        version = VERSION
+        mapping_digest = MAPPING_SHA256
+        mapping_bytes = topology_bytes
     require(re.fullmatch(r"[0-9a-f]{40}", candidate_commit), "候选框架提交应为完整 Git 对象名")
-    mapping_bytes = checked_archive_bytes(MAPPING_PATH, MAPPING_SHA256)
     mapping = json.loads(mapping_bytes)
-    require(mapping["plannedVersion"] == VERSION and mapping["baseSamplesCommit"] == r5.INPUT["samplesCommit"],
+    if production is not None:
+        # 正式制包映射固定包身份。样例源码及引用位置沿用已冻结的 Samples 拓扑。
+        topology = json.loads(topology_bytes)
+        mapping.update(baseSamplesCommit=topology["baseSamplesCommit"], samples=topology["samples"])
+    require(mapping["plannedVersion"] == version and mapping["baseSamplesCommit"] == r5.INPUT["samplesCommit"],
             "计划中的候选版本或 Samples 提交不符")
     candidate_work = replay.work / output.parent.name
     candidate_work.mkdir()
     replay.reset_evidence(output)
+    if production is not None:
+        write(output / "production-input.json", production)
+        (output / "samples-topology.json").write_bytes(topology_bytes)
     if public:
         require(source is None and checksum is None, "公开模式只从 nuget.org 取件")
         names = sorted(set(mapping["candidatePackages"]) | set(mapping["independentReuse"]))
         receipts = verify_set(output / "verified-public", names)
         feed = None
-        hashes = {f"{name.lower()}.{VERSION}.nupkg": receipts[name]["main"]["downloadSha256"]
+        hashes = {f"{name.lower()}.{version}.nupkg": receipts[name]["main"]["downloadSha256"]
                   for name in mapping["candidatePackages"]}
     else:
         feed, packages = candidate_feed(source, checksum, candidate_work, mapping, candidate_commit)
@@ -214,9 +242,10 @@ def build_candidates(replay, source, checksum, candidate_commit, output, *, publ
         write(output / "candidate-nuspec.json", packages)
         shutil.copyfile(checksum, output / "candidate-original.sha256")
     write(output / "candidate.json", {"frameworkCommit": candidate_commit, "samplesCommit": mapping["baseSamplesCommit"],
-          "version": VERSION, "source": NUGET_SOURCE if public else str(source),
+          "version": version, "source": NUGET_SOURCE if public else str(source),
           "sourceChecksumsSha256": None if public else sha(checksum),
-          ("signedDownloadSha256" if public else "snapshotSha256"): hashes, "candidateMappingSha256": MAPPING_SHA256})
+          ("signedDownloadSha256" if public else "snapshotSha256"): hashes, "candidateMappingSha256": mapping_digest,
+          "samplesTopologySha256": MAPPING_SHA256})
     (output / "candidate-mapping.json").write_bytes(mapping_bytes)
     result = {}
     for role in ("Migrator", "Web.Host"):

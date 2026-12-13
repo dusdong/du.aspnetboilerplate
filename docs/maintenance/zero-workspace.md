@@ -4,13 +4,13 @@
 
 | 用途 | 从哪里开始 | 当前状态 |
 | --- | --- | --- |
-| 在 Rider 调试登录和用户查询 | [启动本机候选](#可观测性本机候选) · [核对日志、追踪与指标](framework-observability.md#从请求查三种信号) | [固定组合](../../openspec/changes/archive/2026-12-12-integrate-framework-observability-modules/receipt.md#p8b-固定组合与交付)为模板 `1c24e41b` 和经典仓 `161aa6d1`。已有此组合无需重新初始化 |
+| 在 Rider 调试登录和用户查询 | [启动本机候选](#可观测性本机候选) · [核对日志、追踪与指标](framework-observability.md#从请求查三种信号) | [上一组合](../../openspec/changes/archive/2026-12-12-integrate-framework-observability-modules/receipt.md#p8b-固定组合与交付)为模板 `1c24e41b` 和经典仓 `161aa6d1`。在主仓 `47f7fd6d` 可复核该组合 |
 | 复验源码、Du 包与恢复 | [候选独立发布与回退](#候选独立发布与回退) | [三种编排模式实测](../../openspec/changes/archive/2026-12-12-integrate-framework-observability-modules/receipt.md#p6-第二次返修后复验)沿用验收批次，21 包仅供本机验证 |
 | 旧版对照与恢复 | [源码验证](#从源码验证真实宿主) · [原 19 包](#重建并切换至-du-包) · [Aspire 开发](#aspire-开发) | [早期工作区验收](../../openspec/changes/archive/2026-12-12-integrate-private-zero-workspace/receipt.md)初验模板 `cb3bceee`，后固定 `71281965`。回退主仓 `dc74a391` 对应模板 `a1f3c66b`，见[旧版 Aspire 源码调试记录](../../openspec/changes/archive/2026-12-12-add-zero-aspire-development/receipt.md) |
 
 ## 可观测性本机候选
 
-下文初始化固定模板 `1c24e41b`，其清单按 `committed` 校验经典子模块 `161aa6d1` 与主仓 gitlink。取件与验证见私有模板 `docs/observability-source.md`、`packaging/README.md` 和[候选回执](../../openspec/changes/archive/2026-12-12-integrate-framework-observability-modules/receipt.md)。主树源码直接校验并引用协调仓经典子模块的两个工程，独立导出需另备同级经典源码，均用上游底座 10.5.1。缺件会失败。Du 的 `0.2.0-preview.obs1` 使用 21 个本机包，只有 Web.Host 引用新增两包。编排使用本轮 Dashboard 认证与动态回环 gRPC。独立运行可用 `ZeroLogging=Log4Net`、`OpenTelemetry__IsEnabled=false` 回退。原 19 包入口和旧配置保留。
+下文初始化固定模板 `aec35f3b`，其清单按 `committed` 校验经典子模块 `d557e857` 与主仓 gitlink。取件与验证见私有模板 `docs/observability-source.md`、`packaging/README.md` 和[候选回执](../../openspec/changes/archive/2026-12-12-integrate-framework-observability-modules/receipt.md)。主树源码直接校验并引用协调仓经典子模块的两个工程，独立导出需另备同级经典源码，均用上游底座 10.5.1。缺件会失败。Du 的 `0.2.0-preview.obs1` 使用 21 个本机包，只有 Web.Host 引用新增两包。编排使用本轮 Dashboard 认证与动态回环 gRPC。独立运行可用 `ZeroLogging=Log4Net`、`OpenTelemetry__IsEnabled=false` 回退。原 19 包入口和旧配置保留。
 
 已有本地候选差异时不要重跑初始化。按私有模板 `docs/aspire-development.md` 核对开发前提后，选择一种启动方式。隔离 Source 在协调仓根目录执行下列命令，已启动时直接[查询信号](framework-observability.md#从请求查三种信号)。开发 Source 用 Rider 打开 `.private/abpzero.template/AbpZeroTemplate.slnx`，使用 Debug、AppHost 的 http 配置。旧组合请另在主仓 `dc74a391` 的干净目录运行当时的初始化脚本，取得模板 `a1f3c66b`，经典仓为 `17724930`。
 
@@ -18,7 +18,7 @@
 cd .private/abpzero.template && dotnet build AbpZeroTemplate.AppHost -c Debug && ZERO_MODE=Isolated python3 -B AbpZeroTemplate.AppHost/run.py
 ```
 
-2026-12-12 已在 macOS ARM64 分别验证开发 Source、隔离 Source 和隔离 Du。开发模式在 Rider 命中两处断点后，以同一实例重启复查原账号和遥测。复验时按模板 `docs/observability-source.md` 的 Dashboard 步骤验收。七步中健康和 Swagger 不计入业务量，新实例预期新增五次请求和五个耗时样本。只轮询健康端点后两项应保持不变。还需用登录和授权查询各自的 TraceId 核对唯一完成日志及服务端到 SQL 的父子关系。
+[本轮接入范围](../../openspec/changes/align-framework-runtime-version-lines/zero-integration.md)与历史运行结果分别记录。2026-12-12 已在 macOS ARM64 分别验证开发 Source、隔离 Source 和隔离 Du。开发模式在 Rider 命中两处断点后，以同一实例重启复查原账号和遥测。复验时按模板 `docs/observability-source.md` 的 Dashboard 步骤验收。七步中健康和 Swagger 不计入业务量，新实例预期新增五次请求和五个耗时样本。只轮询健康端点后两项应保持不变。还需用登录和授权查询各自的 TraceId 核对唯一完成日志及服务端到 SQL 的父子关系。
 
 ## 初始化
 

@@ -19,7 +19,7 @@ from r4_public_release import (Dotnet, HEX_SHA256, NuGet, SIGNATURE, SYMBOLS, me
                                write_json)
 from r2_packages import NUGET_SOURCE
 from verify import ROOT, VerificationError, read_json, require, sha256
-from verify_preview_handoff import PACKAGES, VERSION
+from verify_preview_handoff import FRAMEWORK_10_6, PACKAGES, VERSION
 
 DOCS = ROOT / "docs/maintenance"
 FROZEN_MEMBERS = DOCS / "next-major-preview-frozen-members.json"
@@ -27,6 +27,7 @@ FROZEN_MEMBERS_SHA = "d98503f873ba9049878a45bca688ca338ef4847a94fc75acc73bb2fbc3
 INVENTORY = DOCS / "next-major-preview-inventory.json"
 SOURCE_REPORT = (ROOT / MANIFEST_PATH).with_name("source-link-summary.json")
 SOURCE_REPORT_SHA = "1314f2c8b86037cf8075367519fcc34f89d790e7f190835051366205e50fc1fb"
+FRAMEWORK_10_6_ROOT = DOCS / "framework-10.6-preview"
 FLAT = "https://api.nuget.org/v3-flatcontainer"
 GLOBAL_NUGET_CDN = "https://apiprod-mscdn.azureedge.net"
 OWNER = "dusdong"
@@ -83,6 +84,34 @@ def preview_inputs():
             require(main["sha256"] == row["sha256"] and main["members"][row["asset"]["path"]] ==
                     row["asset"]["sha256"] and main["members"][f"{row['packageId']}.nuspec"] == row["nuspecSha256"],
                     f"{row['path']} 冻结成员不符")
+    return inventory, items, members
+
+
+def framework_10_6_inputs():
+    inventory = read_json(FRAMEWORK_10_6_ROOT / "inventory.json")
+    manifest = pinned_json(FRAMEWORK_10_6_ROOT / "manifest.json", inventory["manifest"]["sha256"])
+    members = pinned_json(FRAMEWORK_10_6_ROOT / "members.json", inventory["membersSha256"])
+    require((inventory["version"], manifest["version"], inventory["nugetSource"]) ==
+            (FRAMEWORK_10_6, FRAMEWORK_10_6, NUGET_SOURCE)
+            and inventory["frameworkCommit"] == manifest["frameworkCommit"]
+            and inventory["frozenMainCommit"] == manifest["mainCommit"]
+            and inventory["gitlinks"]["aspnetboilerplate"] == manifest["frameworkCommit"],
+            "10.6 发行清单身份不符")
+    items = {(row["packageId"], row["kind"]): row for row in inventory["items"]}
+    require(len(inventory["items"]) == len(items) == 22 and
+            set(items) == {(name, kind) for name in PACKAGES for kind in ("nupkg", "snupkg")}, "冻结清单成员不符")
+    for (name, kind), row in items.items():
+        folder = "feed" if kind == "nupkg" else "symbols"
+        filename = f"{name}.{FRAMEWORK_10_6}.{kind}"
+        require(row["fileName"] == filename and row["path"] == f"{folder}/{filename}"
+                and row["version"] == FRAMEWORK_10_6, "10.6 逐件清单文件身份不符")
+        expected = manifest["archives"][row["path"]]
+        require(all(row[key] == expected[key] for key in ("bytes", "sha256")), f"{filename} 冻结归档身份不符")
+        if kind == "nupkg":
+            main = members[row["path"]]
+            require(main["sha256"] == row["sha256"] and main["members"][row["asset"]["path"]] ==
+                    row["asset"]["sha256"] and main["members"][f"{name}.nuspec"] == row["nuspecSha256"],
+                    f"{filename} 冻结成员不符")
     return inventory, items, members
 
 
@@ -165,7 +194,7 @@ def verify_symbols(client, dotnet, work, archive, asset, expected_sha, record):
     return dll, pdb
 
 
-def verify_source_link(dotnet, work, dll, pdb, name):
+def verify_source_link(dotnet, work, dll, pdb, name, *, version=VERSION, inventory=None):
     # 生产提交的检查器验证从公开 PDB 读出的完整路径映射和文档元数据。
     framework = ROOT / "aspnetboilerplate"
     path = "nupkg/inspect-next-major.cs"
@@ -184,13 +213,22 @@ def verify_source_link(dotnet, work, dll, pdb, name):
                 "-p:RestoreConfigFile=" + str(symbols / "NuGet.Config")], work / "source-inspector-build.log")
     inspection = json.loads(dotnet.run([symbols / "bin/Release/net10.0/SourceInspector.dll", dll, pdb],
                                        work / "source-inspection.log"))
-    proof = pinned_json(SOURCE_REPORT, SOURCE_REPORT_SHA)
-    count = proof["packages"][name]
+    if version == FRAMEWORK_10_6:
+        digest = inventory["sourceLinkSummarySha256"]
+        proof = pinned_json(FRAMEWORK_10_6_ROOT / "source-link-summary.json", digest)
+        require(proof["proofSha256"] == inventory["receipts"]["source-link"]["sha256"],
+                "Source Link 汇总与冻结原件不符")
+        commit = inventory["frameworkCommit"]
+        count = proof["packages"][name]
+    else:
+        digest, commit = SOURCE_REPORT_SHA, FRAMEWORK
+        proof = pinned_json(SOURCE_REPORT, digest)
+        count = proof["packages"][name]
     maps = inspection["sourceLink"]["documents"]
-    prefix = f"https://raw.githubusercontent.com/dusdong/aspnetboilerplate/{FRAMEWORK}/"
+    prefix = f"https://raw.githubusercontent.com/dusdong/aspnetboilerplate/{commit}/"
     require(inspection["assembly"]["name"] == name.removeprefix("Du.") and
             inspection["target"] == ".NETCoreApp,Version=v10.0" and not inspection["issues"] and
-            inspection["pdb"]["Path"] == pdb.name and proof["commit"] == FRAMEWORK and
+            inspection["pdb"]["Path"] == pdb.name and proof["commit"] == commit and
             len(inspection["documents"]) == count["documents"] == count["verified"] == count["sourceLink"] and
             count["documents"] > 0 and not (count["failed"] or count["pending"]),
             f"{name} 公开 PDB 元数据和生产源码回执不符")
@@ -202,7 +240,7 @@ def verify_source_link(dotnet, work, dll, pdb, name):
                 (key in maps or any(pattern.endswith("*") and key.startswith(pattern[:-1]) for pattern in maps)),
                 f"公开 PDB 文档缺少生产源码链接：{key}")
     # 相同 PDB 字节将实际 871 项 HTTPS 取件回执绑定到本次公开件。
-    return {"productionCommit": FRAMEWORK, "frozenSourceReportSha256": SOURCE_REPORT_SHA,
+    return {"productionCommit": commit, "frozenSourceReportSha256": digest,
             "documentsVerifiedAtFreeze": count["verified"]}
 
 
@@ -211,10 +249,21 @@ def preview_identity(name, version=VERSION):
             "frameworkCommit": FRAMEWORK, "nugetSource": NUGET_SOURCE, "packageId": name, "version": version}
 
 
-def receipt_identity(receipt, name, *, symbols=False):
-    require(all(receipt.get(k) == v for k, v in preview_identity(name).items()) and
+def framework_10_6_identity(name, inventory):
+    return {"schema": 1, "releaseVersion": FRAMEWORK_10_6, "manifestSha256": inventory["manifest"]["sha256"],
+            "frameworkCommit": inventory["frameworkCommit"], "nugetSource": NUGET_SOURCE,
+            "packageId": name, "version": FRAMEWORK_10_6}
+
+
+def receipt_identity(receipt, name, *, symbols=False, release_inputs=None):
+    if release_inputs is None:
+        _, items, _ = preview_inputs()
+        identity = preview_identity(name)
+    else:
+        inventory, items, _ = release_inputs
+        identity = framework_10_6_identity(name, inventory)
+    require(all(receipt.get(k) == v for k, v in identity.items()) and
             receipt.get("status") == "verified", f"{name} 回执的批次、包、版本或验收状态不符")
-    _, items, _ = preview_inputs()
     main = receipt["main"]
     require(main["uploadSha256"] == items[name, "nupkg"]["sha256"] and
             HEX_SHA256.fullmatch(main["downloadSha256"]) and main["downloadSha256"] != main["uploadSha256"],
@@ -225,8 +274,8 @@ def receipt_identity(receipt, name, *, symbols=False):
                 pdb["pdbSha256"] == items[name, "snupkg"]["asset"]["sha256"], f"{name} 公开 PDB 回执不符")
 
 
-def recheck(previous, result, name, symbols):
-    receipt_identity(previous, name, symbols=symbols)
+def recheck(previous, result, name, symbols, *, release_inputs=None):
+    receipt_identity(previous, name, symbols=symbols, release_inputs=release_inputs)
     for key in ("uploadSha256", "downloadSha256", "signatureMemberSha256", "memberListSha256", "repository"):
         require(previous["main"][key] == result["main"][key], f"{name} 回执与实取主包不符：{key}")
     if symbols:
@@ -241,14 +290,18 @@ def run(options):
     name = getattr(options, "package", OLD_NAME)
     old = options.action == "old-control"
     reuse = options.action == "verify-reuse"
-    version = OLD_VERSION if old else VERSION
+    release = getattr(options, "release_version", VERSION)
+    release_inputs = framework_10_6_inputs() if release == FRAMEWORK_10_6 and not old else None
+    version = OLD_VERSION if old else release
     result = ({"schema": 1, "control": "old-public", "packageId": name, "version": version,
                "nugetSource": NUGET_SOURCE, "sourceCommit": OLD_COMMIT} if old else preview_identity(name))
+    if release_inputs:
+        result = framework_10_6_identity(name, release_inputs[0])
     result["recordedAt"] = timestamp()
     try:
         previous = read_json(options.receipt) if options.action == "check-receipt" else None
         if previous is not None:
-            receipt_identity(previous, name, symbols=options.symbols)
+            receipt_identity(previous, name, symbols=options.symbols, release_inputs=release_inputs)
         dotnet = Dotnet(work, sdk_config=SDK_CONFIG)
         if old:
             path = options.frozen_main
@@ -263,7 +316,7 @@ def run(options):
             symbol = result["symbols"] = {"archiveSha256": OLD_SYMBOL}
             verify_symbols(client, dotnet, work, archive, asset, OLD_PDB, symbol)
         else:
-            inventory, items, members = preview_inputs()
+            inventory, items, members = release_inputs or preview_inputs()
             if reuse:
                 item = inventory["independentReuse"][name]
                 result["version"] = item["version"]
@@ -272,7 +325,8 @@ def run(options):
             else:
                 item = items[name, "nupkg"]
                 main = result["main"] = {"uploadSha256": item["sha256"]}
-                expected_repo = {"commit": FRAMEWORK, "url": inventory["frameworkRepository"], "type": "git"}
+                expected_repo = {"commit": inventory["frameworkCommit"], "url": inventory["frameworkRepository"],
+                                 "type": "git"}
                 archive = verify_main(client, dotnet, work, name, version, main, repository=expected_repo,
                                       members=members[item["path"]]["members"])
                 if options.symbols:
@@ -280,9 +334,13 @@ def run(options):
                     symbol = result["symbols"] = {"archiveSha256": symbol_item["sha256"]}
                     dll, pdb = verify_symbols(client, dotnet, work, archive, item["asset"]["path"],
                                               symbol_item["asset"]["sha256"], symbol)
-                    symbol["sourceLink"] = verify_source_link(dotnet, work, dll, pdb, name)
+                    if release_inputs:
+                        symbol["sourceLink"] = verify_source_link(dotnet, work, dll, pdb, name,
+                                                                  version=version, inventory=inventory)
+                    else:
+                        symbol["sourceLink"] = verify_source_link(dotnet, work, dll, pdb, name)
                 if previous is not None:
-                    recheck(previous, result, name, options.symbols)
+                    recheck(previous, result, name, options.symbols, release_inputs=release_inputs)
     except (Pending, TimeoutError, HTTPException, URLError, subprocess.TimeoutExpired) as err:
         result.update(status="pending", reason=str(err))
     except (VerificationError, OSError, ValueError, KeyError, TypeError, AttributeError, ET.ParseError,
@@ -297,6 +355,7 @@ def run(options):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--release-version", choices=(VERSION, FRAMEWORK_10_6), default=VERSION)
     commands = parser.add_subparsers(dest="action", required=True)
     for action in ("verify", "check-receipt", "verify-reuse", "old-control"):
         cmd = commands.add_parser(action)

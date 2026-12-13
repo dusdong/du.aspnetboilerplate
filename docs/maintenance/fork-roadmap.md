@@ -2,7 +2,7 @@
 
 ## 当前支持路线
 
-R5 从 2026-12-08 起以 .NET 10 LTS 为新生产部署和常规维护的最低运行时。.NET 9 按历史迁移和恢复需要取证。`10.5.x` 履行既有 TFM 和源码兼容承诺。下一框架主版本的五个核心已完成 `net10.0` 单目标本地候选验收。框架 `dev` 已合入 `377d7acc`，预发布包按该生产提交独立核验并[本地冻结](../../openspec/changes/archive/2026-12-11-prepare-next-major-preview-packages/receipt.md)。公开发行另行决定。旧线保留可复现的补丁起点，长期并行维护按实际需求决定。[候选回执](../../openspec/changes/archive/2026-12-11-target-next-major-core-net10-only/receipt.md) · [批量安排](du-abp-maintenance-plan.md#下一主版本的批量派发) · [运行时支持政策](r5-runtime-support-policy.md) · [下一轮 R5 工作计划](du-abp-maintenance-plan.md#下一轮-r5-工作计划)
+R5 的 .NET 10 框架沿 10.x 发行。当前稳定组合为 `v10.5.4`。`10.6.0` 系列从首个预发布起仅面向 `net10.0`。11.x 预留给 .NET 11，短期无发行排期。此前编号为 `11.0.0-preview.1` 的 .NET 10 批次已撤回。[运行时支持政策](r5-runtime-support-policy.md) · [撤回记录](framework-preview-withdrawal.md) · [下一轮 R5 工作计划](du-abp-maintenance-plan.md#下一轮-r5-工作计划)
 
 ## R5 历史回顾（含 2026-12-05 维护窗口）
 
@@ -439,7 +439,7 @@ CVE-2026-56158 的部署适用性沿 `2026-11-30T23:05:28Z` 的独立服务参�
 - [ ] `Du.` 仅作为本项目 NuGet PackageId 前缀，没有进入框架代码命名空间。
 - [ ] 既有 AssemblyName 与 RootNamespace 未因包名映射而变化。
 - [ ] 包映射完整，内部依赖一致，消费者无意外混装。
-- [ ] 分别登记部署宿主、各包 TFM、依赖和公共 API 变化。对移除已承诺 TFM 的候选，核对新主版本的迁移说明及消费验收。[维护包的兼容承诺](r5-runtime-support-policy.md#维护包的兼容承诺)
+- [ ] 分别登记部署宿主、各包 TFM、依赖和公共 API 变化。对移除已承诺 TFM 的候选，核对新主版本或 10.6 一次性切换的迁移说明、旧目标还原对照及实际消费验收。[维护包的兼容承诺](r5-runtime-support-policy.md#维护包的兼容承诺)
 - [ ] 当前上游重要修复逐项有适用性结论。
 - [ ] 候选 SHA 的 Release 构建、关键回归和必要平台验证完成。
 - [ ] 实际包的安装与升级步骤可以按文档复现。

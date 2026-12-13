@@ -7,7 +7,7 @@
 > 证据范围：前两次对话中对固定源码、文档、OpenSpec、基线工具和工作流定义的只读审查。测试数字引用仓库已提交记录，本次文档整理未重新执行构建、测试、发包或修改远程仓库。\
 > 配套文档：[Du ASP.NET Boilerplate 文档组织与治理规范](du-abp-documentation-governance.md)。
 
-截至 **2026-12-11**，R0–R4 已完成，项目处于 R5 持续维护。完整框架公开基线为 `v10.5.4`，`v10.5.5` 单独发行映射引擎 `Du.AutoMapper 14.0.2`。新生产部署和常规维护以 .NET 10 LTS 为最低运行时。Samples 两代数据库连接和认证复验已归档。下一框架主版本 `11.0.0-preview.1` 已公开，发行验收 **11/11**，依赖修订 **8/8**。[发行回执](next-major-preview-release.md) · [本轮验收回执](../../openspec/changes/archive/2026-12-11-target-next-major-core-net10-only/receipt.md) · [批量派发](#下一主版本的批量派发) · [下一轮 R5 工作计划](#下一轮-r5-工作计划) · [归档任务](../../openspec/changes/archive/2026-12-08-verify-r5-samples-sqlclient-jwtbearer/tasks.md) · [运行时支持政策](r5-runtime-support-policy.md) · [阶段回顾](r0-r5-retrospective-2026-12-07.md) · [12 月 7 日交付与复审记录](r5-maintenance-review-2026-12-07.md)
+截至 **2026-12-11**，R0–R4 已完成，项目处于 R5 持续维护。完整框架公开基线为 `v10.5.4`，`v10.5.5` 单独发行映射引擎 `Du.AutoMapper 14.0.2`。新生产部署和常规维护以 .NET 10 LTS 为最低运行时。Samples 两代数据库连接和认证复验已归档。历史 .NET 10 批次 `11.0.0-preview.1` 完成发行验收 **11/11** 和依赖修订 **8/8** 后已撤回。[逐包撤回记录](framework-preview-withdrawal.md)下一候选计划为 `10.6.0-preview.1`，只支持 .NET 10。11.x 预留给 .NET 11，短期无发行计划。[发行回执](next-major-preview-release.md) · [本轮验收回执](../../openspec/changes/archive/2026-12-11-target-next-major-core-net10-only/receipt.md) · [批量派发](#下一主版本的批量派发) · [下一轮 R5 工作计划](#下一轮-r5-工作计划) · [归档任务](../../openspec/changes/archive/2026-12-08-verify-r5-samples-sqlclient-jwtbearer/tasks.md) · [运行时支持政策](r5-runtime-support-policy.md) · [阶段回顾](r0-r5-retrospective-2026-12-07.md) · [12 月 7 日交付与复审记录](r5-maintenance-review-2026-12-07.md)
 
 ## 1. 建议结论
 
@@ -340,6 +340,10 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 
 从 2026-12-08 起，新部署与常规维护以 .NET 10 LTS 为最低运行时。新功能、依赖调整和补丁优先验证受影响的 .NET 10 消费入口。旧版迁移、回退及具名旧应用按触发条件复验，已发布包的兼容门禁继续执行。[运行时支持政策](r5-runtime-support-policy.md)
 
+##### 10.6 单目标交付
+
+旧预发布已撤回。按稳定组合审查依赖修订的影响，从已验 .NET 10 源码为十一款框架包重新制包。针对新批次验证 `net9.0` 旧组合可还原、新组合报 `NU1202`，以及 `net10.0` Host／Migrator 实包升级和回切。新候选公开并有真实应用回执后再决定稳定版验收。R5 事件与维护窗口沿原检查点推进。[实施提案](../../openspec/changes/align-framework-runtime-version-lines/proposal.md) · [待办及验收](../../openspec/changes/align-framework-runtime-version-lines/tasks.md) · [撤回记录](framework-preview-withdrawal.md)
+
 ##### 下一主版本的批量派发
 
 **2026-12-11 完成源码交付和本地待发冻结。** [原候选 C3](../../openspec/changes/archive/2026-12-11-target-next-major-core-net10-only/receipt.md) 保留为历史验收。正式重制批次使用框架 `377d7acc`，版本同为 `11.0.0-preview.1`，按生产提交和逐件摘要区分。
@@ -360,7 +364,7 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 | 2.3–3.2 托管发行 | 十一主包与十一符号各由一次托管运行受理。十一份签后主包和十一份公开 PDB 均通过验真。[逐件上传与回读](next-major-preview-package-readback.json) |
 | 4.1–4.3 公开消费与交付 | 仅用公开源完成最小后端、`net9.0` 对照、映射、Samples 空库安装和隔离 SQL 升级回切。独立复核后从原草稿公开校验附件。[公开安装与核验](next-major-preview-public.md) · [任务与验收条件](../../openspec/changes/archive/2026-12-11-publish-next-major-preview/tasks.md) |
 
-常规安装继续使用 `v10.5.4` 完整框架及后续单包说明。后续预发布或稳定版由采用反馈决定。[稳定版安装](r5-public-install.md#webhook-出站保护安装)
+以上为旧编号的历史发行过程。现在按[撤回记录](framework-preview-withdrawal.md)核对状态，常规安装使用 `v10.5.4` 完整框架及后续单包说明。[稳定版安装](r5-public-install.md#webhook-出站保护安装)
 
 
 **R5 单独接续。** 整窗到期或收到整窗指令时，按[来源检查点](#r5-维护窗口与来源接续)并行核查三组。外部采用方可先交单入口材料。Angular、macOS 适配器、跨实例恢复和 R6 按[各自的证据或需求](#按证据或需求接续的事项)启动。本次排期沿用原回执和检查点。
@@ -375,7 +379,7 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 | A · .NET 9 迁移源端 | 一次性封存。入口实载 `9.0.10`，SqlClient `5.1.6`，Host 另实载 JwtBearer `9.0.10`。 | 改动涉及旧材料时先做离线复核。迁移、回退和具名旧应用的运行路径受影响时，再按封存条件取件并复验进程。[封存与复跑](../../eng/r5-samples-runtime/README.md#一次性封存-net-9-源端) |
 | C · 离线交接 | 普通克隆断网复核两代 170 件。通用同名 DLL 与跨代 Host 记录各使整批退出 `1`，其余 17 项保持可核，恢复后 19 项逐字节一致。 | 取得两代脱敏原件和独立摘要后，按回执重算。[离线命令](../../eng/r5-samples-runtime/README.md#普通克隆离线核对) · [请求与迁移记录损坏的复验结果](../../openspec/changes/archive/2026-12-08-verify-r5-samples-sqlclient-jwtbearer/receipt.md#host-请求与迁移行号诊断) |
 
-固定模板 `2e953687` 按新装指南将六个应用项目从 `net9.0` 切换到 `net10.0`，两入口均从 nuget.org 冷还原并构建成功。本次 SDK 为 `10.0.404`，可用共享框架补丁为 `10.0.15`。部署采用当时受支持的服务补丁。现行 `10.5.x` 的旧 TFM 兼容承诺继续按包执行，下一框架主版本的五个核心包单独立项。[新装与 TFM 实证](../../openspec/changes/archive/2026-12-08-verify-r5-samples-sqlclient-jwtbearer/receipt.md#新装和维护政策复核)
+固定模板 `2e953687` 按新装指南将六个应用项目从 `net9.0` 切换到 `net10.0`，两入口均从 nuget.org 冷还原并构建成功。本次 SDK 为 `10.0.404`，可用共享框架补丁为 `10.0.15`。部署采用当时受支持的服务补丁。现行 `10.5.x` 的旧 TFM 兼容承诺继续按包执行，当时另行立项的单目标核心已用于历史 .NET 10 预发布。[新装与 TFM 实证](../../openspec/changes/archive/2026-12-08-verify-r5-samples-sqlclient-jwtbearer/receipt.md#新装和维护政策复核)
 
 这批材料用于固定 Samples 的定向业务复验。外部应用可随到件先核单入口或同角色的两代图，两代 Host／Migrator、宿主、隔离库、可恢复备份及业务键到齐后启动该应用现场迁移。整窗到期或收到明确整窗指令时，可并行下达上游、公告与部署、采用反馈三包。其余具名事项沿本节的既有触发条件单独排期。[归档任务](../../openspec/changes/archive/2026-12-08-verify-r5-samples-sqlclient-jwtbearer/tasks.md) · [采用方现场准备](r5-site-runtime-migration.md#实际采用方的准备记录) · [维护窗口接续点](r5-manual-window-2026-12-07.md#来源与接续)
 

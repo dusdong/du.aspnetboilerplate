@@ -6,6 +6,16 @@
 
 2026-12-08，维护者确认其当前维护的应用中已无 .NET 9 部署。公开包使用者的宿主版本没有完整统计。常规维护以 .NET 10 应用为验收对象，旧版材料用于已登记的迁移和恢复。
 
+## 框架版本怎么选
+
+| 版本线 | 状态与适用范围 |
+| --- | --- |
+| `10.5.x` | 最后一个保留既有 `net9.0` 资产的系列，各包继续履行原目标承诺。当前完整框架稳定组合是 `v10.5.4`。[逐包安装版本](r5-public-install.md#webhook-出站保护安装) |
+| 从 `10.6.0` 系列起的 10.x | 只支持 .NET 10。正式生产候选 `10.6.0-preview.1` 已制包，尚未公开发行。五个核心和六个配套框架包都只提供 `net10.0`。[候选实物与四入口核对](../../openspec/changes/align-framework-runtime-version-lines/freeze-receipt.md) |
+| 11.x | 预留给未来的 .NET 11。短期无 .NET 11 版本发布计划。曾公开的 `11.0.0-preview.1` 实际仅面向 .NET 10，已撤回，仍可按精确版本还原。[撤回结果与历史材料](framework-preview-withdrawal.md) |
+
+此编号规则适用于随框架发行的十一款 `Du.Abp*` 包，包括经典适配器 `Du.Abp.AutoMapper`。独立引擎 `Du.AutoMapper`、`Du.AutoMapper.Collection` 和 npm 包使用各自的版本。
+
 ## 新装、迁移和回退
 
 | 场景 | 采用方和维护者的做法 |
@@ -20,11 +30,13 @@
 
 `v10.5.4` 组合的 13 个签后主包中，5 个同时提供 `net9.0`、`net10.0` 的 DLL，6 个只提供 `net9.0`，另外 2 个映射包只提供 `net8.0`。采用方在 .NET 10 上可能选中这些已有资产，实际成员由入口的还原图、发布文件和进程证据确定。`v10.5.5` 单独发行的 `Du.AutoMapper 14.0.2` 按其直接消费者、适配器和 Collection 的依赖约束独立评估。[13 包签后成员](r5-webhook-public-evidence/package-evidence.json) · [独立引擎发行](r5-public-release.md#automapper-4604-独立引擎公开发行)
 
-已发行的 `10.5.x` 包及其锁定的依赖组合可继续用于迁移与恢复。后续维护补丁保留各包已承诺的目标框架（TFM），核验包与程序集身份、`Abp` / `Abp.*` 公共 API、既有源码调用及代表性消费者。**移除已承诺的 TFM 属于破坏性变更**，须在相应组件的新主版本中另立 OpenSpec，逐包列出受影响的直接和传递消费者、替代版本、迁移与回退路径，再用候选包验证。[首批源码引用兼容规范](../../openspec/specs/runtime-migration/spec.md#requirement-同仓既有源码引用可继续使用-net-9) · [发行门禁](fork-roadmap.md#52-发布审查清单)
+移除已承诺的 TFM 属于破坏性变更。10.x 在 **10.6.0 系列**做一次明确切换，从首个预发布起对全部十一款框架包生效。10.5.x 后续补丁仍履行逐包原承诺。其他移除已承诺 TFM 的变更沿用新主版本立项、逐包评估及迁移验证规则。[现行规范与本次修订提案](../../openspec/changes/align-framework-runtime-version-lines/proposal.md) · [发行检查](fork-roadmap.md#52-发布审查清单)
 
-## 下一框架主版本
+## 从已有组合迁移到 10.6
 
-下一主版本本地候选 `11.0.0-preview.1` 的五个核心包仅提供 `net10.0`。当前采用 .NET 10 的应用可在隔离副本核对新包、模块和数据兼容性。仍有旧目标的外部应用可以沿用 `10.5.x`，选用新核心前须升级引用它的中间模块和应用项目。其他框架模块按实际依赖重建，独立映射引擎和 Collection 各自决定发行节奏。框架源码已接入，预发布候选已在隔离环境实测并[本地冻结](../../openspec/changes/archive/2026-12-11-prepare-next-major-preview-packages/receipt.md#普通克隆取件)。公开源安装另行验收，旧应用仍可按原发行记录取件。公开框架基线仍为 `v10.5.4`。[本轮的验收范围](du-abp-maintenance-plan.md#下一主版本的批量派发) · [候选范围与实测](../../openspec/changes/archive/2026-12-11-target-next-major-core-net10-only/receipt.md) · [盘点与引用范围](../../openspec/changes/archive/2026-12-11-target-next-major-core-net10-only/inventory.md) · [单目标核心提案](../../openspec/changes/archive/2026-12-11-target-next-major-core-net10-only/proposal.md) · [源码影响与回切方案](../../openspec/changes/archive/2026-12-11-target-next-major-core-net10-only/design.md)
+- **应用仍须运行 .NET 9。** 在项目文件或生效的 `Directory.Packages.props` 中对实际直接引用使用确切范围。以 `v10.5.4` 完整组合作例，`Du.Abp.AspNetCore` 为 `[10.5.4]`，`Du.Abp.EntityFrameworkCore` 为 `[10.5.1]`。保留锁文件、两入口的还原图及可恢复发布物；允许跨次版本更新的引用可能选到缺少兼容资产的 10.6。[稳定组合安装指南](r5-public-install.md#固定模板及引用) · [离线预检](r5-site-runtime-migration.md#预检一个入口的还原图)
+- **应用已经运行 .NET 10。** 当前生产使用稳定组合。10.6 候选公开后，在隔离副本将框架直接引用统一固定到该候选，同时核对中间模块。若曾采用历史 11.x 编号的预发布，需显式切到较低的 10.6 版本。用新还原图核实框架没有混批，并按独立映射包原有约束选取引擎和 Collection。
+- **现场验收与回切。** 保存旧 Host、Migrator 及可实际恢复的备份。候选升级前后各核对一个同租户业务键，用旧 Host 回切原隔离库，以独立 SQL 读回两次写入。恢复升级前备份时单列恢复点以后的写入及保全方式。发布号、签后包和业务结果须属于同一批。[10.6 Samples 实测与复跑](next-major-samples.md#1060-preview1-正式候选)
 
 ## 回归怎样选入口
 

@@ -51,6 +51,45 @@ def package(path, package_id, kind, commit, dependencies):
         archive.writestr(f"lib/net10.0/{package_id.removeprefix('Du.')}.{member_type}", package_id + kind)
 
 
+class AdvisoryBindingTests(unittest.TestCase):
+    def setUp(self):
+        self.digest = "d" * 64
+        self.engine = {"Du.AutoMapper": "e" * 64}
+        shared = {name: {"version": "10.0.16", "sha256": "f" * 64}
+                  for name in ("Microsoft.NETCore.App", "Microsoft.AspNetCore.App")}
+        entries = {role: {"assetsSha256": str(i) * 64, "shared": shared, "actualMatches": []}
+                   for i, role in enumerate(sorted(handoff.AUDIT_ENTRIES))}
+        self.audit = {
+            "productionManifestSha256": self.digest, "version": handoff.FRAMEWORK_10_6,
+            "target": "net10.0", "entries": entries, "unresolved": [], "engineDllSha256": self.engine["Du.AutoMapper"],
+        }
+        self.reports = {"advisories": self.audit, "samples": {"entries": {}}}
+        for role, entry in entries.items():
+            target = self.reports if role in ("minimal-backend", "mapping") else self.reports["samples"]["entries"]
+            target[role] = {"assetsSha256": entry["assetsSha256"]}
+
+    def check(self):
+        handoff.check_advisories(self.reports, handoff.FRAMEWORK_10_6, self.engine, self.digest)
+
+    def test_missing_or_other_production_manifest(self):
+        del self.audit["productionManifestSha256"]
+        with self.assertRaisesRegex(handoff.HandoffError, "制包清单"):
+            self.check()
+        self.audit["productionManifestSha256"] = "a" * 64
+        with self.assertRaisesRegex(handoff.HandoffError, "制包清单"):
+            self.check()
+
+    def test_each_graph_bound_to_consumption(self):
+        self.check()
+        for role, entry in self.audit["entries"].items():
+            with self.subTest(role=role):
+                original = entry["assetsSha256"]
+                entry["assetsSha256"] = "b" * 64
+                with self.assertRaisesRegex(handoff.HandoffError, role + " 公告回执与消费图摘要不符"):
+                    self.check()
+                entry["assetsSha256"] = original
+
+
 class PreviewHandoffTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -420,7 +459,7 @@ class PreviewHandoffTests(unittest.TestCase):
                               "--repo", self.repo, "--bundle", self.bundle,
                               "--manifest-sha256", approved], capture_output=True, text=True, timeout=15)
         self.assertEqual(run.returncode, 1)
-        self.assertIn("与当前待发批次不符", run.stderr)
+        self.assertIn("与历史批次不符", run.stderr)
 
 
 def backend_observation():

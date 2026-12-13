@@ -21,6 +21,19 @@ python3 eng/verify.py --profile r2 \
 
 本机已验组合、精确输入和原始证据位置见 [R2 核心候选包消费验收](../../docs/maintenance/r2-core-package-consumption.md)。
 
+## 10.6 正式制包批次
+
+从[正式制包回执](../../openspec/changes/align-framework-runtime-version-lines/integrated-packages.md)取得 `10.6.0-preview.1` 的 `feed/`、`symbols/`、`modules/manifest.json`、`modules/candidate-mapping.json` 和两类归档摘要清单。用含 SDK `10.0.405` 和两套 `10.0.16` 共享框架的 dotnet 在主仓根目录运行。
+
+```sh
+python3 -B eng/verify_next_major_consumer.py \
+  --dotnet "$candidate_dotnet" \
+  --production-candidate "$official" \
+  --evidence-root "$consumer_evidence"
+```
+
+当前工具锁定经典仓 `d557e857` 的正式清单，拒绝同号首轮 `1d0df7d3`。工具核对生产模式、候选映射、十一对归档及清单，然后用独立空缓存跑同一最小后端、同一 `net9.0` 项目的新旧包对照及候选五条精确边。分开核对已还原的包图时，用 `--check-candidate-graph <project.assets.json> --candidate-version 10.6.0-preview.1`。映射探针的复算命令、真实 HTTP 和 SQLite 读数见[正式消费回执](../../openspec/changes/align-framework-runtime-version-lines/integrated-consumption.md)。
+
 ## 下一主版本候选
 
 从已核准的制包批次取得五个 `11.0.0-preview.1` 核心主包、独立提供的五项 SHA-256 清单和包内登记的框架生产提交。清单使用 `sha256sum` 格式。普通主仓克隆随附固定的 API 基线及五份 API 文件，工具先核对基线和各文件的摘要，再用候选源取件。候选包另行提供。在主仓根目录执行，证据根目录需能容纳独立缓存、还原资产、构建输出与运行日志。[归档基线](../../openspec/changes/archive/2026-12-11-target-next-major-core-net10-only/core-baseline.json) · [C3 取件说明](../../openspec/changes/archive/2026-12-11-target-next-major-core-net10-only/receipt.md#取件与复核)
