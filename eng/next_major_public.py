@@ -19,7 +19,7 @@ from r4_public_release import (Dotnet, HEX_SHA256, NuGet, SIGNATURE, SYMBOLS, me
                                write_json)
 from r2_packages import NUGET_SOURCE
 from verify import ROOT, VerificationError, read_json, require, sha256
-from verify_preview_handoff import FRAMEWORK_10_6, PACKAGES, VERSION
+from verify_preview_handoff import FRAMEWORK_10_6, FRAMEWORK_10_6_MAPPING, PACKAGES, VERSION
 
 DOCS = ROOT / "docs/maintenance"
 FROZEN_MEMBERS = DOCS / "next-major-preview-frozen-members.json"
@@ -28,6 +28,7 @@ INVENTORY = DOCS / "next-major-preview-inventory.json"
 SOURCE_REPORT = (ROOT / MANIFEST_PATH).with_name("source-link-summary.json")
 SOURCE_REPORT_SHA = "1314f2c8b86037cf8075367519fcc34f89d790e7f190835051366205e50fc1fb"
 FRAMEWORK_10_6_ROOT = DOCS / "framework-10.6-preview"
+INVENTORY_10_6_SHA = "b04290aaa3cb11f4cedc76d7f7ce7f1bc54aa41d5a7906c936168f808cc038cd"
 FLAT = "https://api.nuget.org/v3-flatcontainer"
 GLOBAL_NUGET_CDN = "https://apiprod-mscdn.azureedge.net"
 OWNER = "dusdong"
@@ -88,9 +89,15 @@ def preview_inputs():
 
 
 def framework_10_6_inputs():
-    inventory = read_json(FRAMEWORK_10_6_ROOT / "inventory.json")
+    inventory = pinned_json(FRAMEWORK_10_6_ROOT / "inventory.json", INVENTORY_10_6_SHA)
     manifest = pinned_json(FRAMEWORK_10_6_ROOT / "manifest.json", inventory["manifest"]["sha256"])
     members = pinned_json(FRAMEWORK_10_6_ROOT / "members.json", inventory["membersSha256"])
+    summary = pinned_json(FRAMEWORK_10_6_ROOT / "source-link-summary.json", inventory["sourceLinkSummarySha256"])
+    mapping = pinned_json(ROOT / FRAMEWORK_10_6_MAPPING, inventory["mapping"]["file"]["sha256"])
+    require(summary["commit"] == inventory["frameworkCommit"]
+            and summary["proofSha256"] == inventory["receipts"]["source-link"]["sha256"]
+            and mapping["independentReuse"] == inventory["independentReuse"]
+            and mapping["plannedVersion"] == FRAMEWORK_10_6, "10.6 生产映射或源码凭据不符")
     require((inventory["version"], manifest["version"], inventory["nugetSource"]) ==
             (FRAMEWORK_10_6, FRAMEWORK_10_6, NUGET_SOURCE)
             and inventory["frameworkCommit"] == manifest["frameworkCommit"]
@@ -113,6 +120,13 @@ def framework_10_6_inputs():
                     row["asset"]["sha256"] and main["members"][f"{name}.nuspec"] == row["nuspecSha256"],
                     f"{filename} 冻结成员不符")
     return inventory, items, members
+
+
+def release_inputs(version):
+    if version == FRAMEWORK_10_6:
+        return framework_10_6_inputs()
+    require(version == VERSION, f"未登记的公开批次 {version}")
+    return preview_inputs()
 
 
 def package_url(name, version):
@@ -372,7 +386,7 @@ def main():
                 cmd.add_argument("--receipt", type=Path, required=True)
     try:
         return run(parser.parse_args())
-    except OSError as err:
+    except (OSError, VerificationError, ValueError, KeyError) as err:
         print(str(err), file=sys.stderr)
         return 1
 

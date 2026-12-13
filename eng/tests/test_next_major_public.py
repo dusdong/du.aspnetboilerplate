@@ -10,8 +10,9 @@ from zipfile import ZipFile
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import next_major_public as public
+import next_major_public_consumer as consumer
 from next_major_public_consumer import assert_public_config, restore_origin
-from verify import VerificationError
+from verify import VerificationError, sha256
 
 
 class PublicPreviewTests(unittest.TestCase):
@@ -67,3 +68,74 @@ class PublicPreviewTests(unittest.TestCase):
                       "path": f"du.abp/{public.VERSION}", "type": "package"}}}
         with self.assertRaisesRegex(VerificationError, "并非从 nuget.org 下载"):
             restore_origin(assets, cache, config)
+
+
+class PublicConsumerTests(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        self.version = public.FRAMEWORK_10_6
+        self.inputs = public.framework_10_6_inputs()
+
+    def test_consumes_selected_signed_archive_and_rejects_wrong_commit_or_bytes(self):
+        name = "Du.Abp"
+        inventory, items, _ = self.inputs
+        upload = items[name, "nupkg"]["sha256"]
+        folder = self.root / name
+        folder.mkdir()
+        path = folder / f"{name}.{self.version}.nupkg"
+        path.write_bytes(b"test archive")
+        receipt = public.framework_10_6_identity(name, inventory) | {
+            "status": "verified", "main": {"uploadSha256": upload, "downloadSha256": public.sha256(path)}}
+        with patch.object(public, "run", return_value=0) as verifier:
+            public.write_json(folder / "receipt.json", receipt)
+            self.assertEqual(consumer.verify_set(self.root, [name], version=self.version)[name], receipt)
+            self.assertEqual(verifier.call_args.args[0].release_version, self.version)
+            path.write_bytes(b"changed")
+            with self.assertRaisesRegex(VerificationError, "签后摘要"):
+                consumer.verify_set(self.root, [name], version=self.version)
+            public.write_json(folder / "receipt.json", receipt | {"frameworkCommit": public.FRAMEWORK})
+            with self.assertRaisesRegex(VerificationError, "批次"):
+                consumer.verify_set(self.root, [name], version=self.version)
+
+    def test_reused_package_with_same_digest_still_requires_selected_release(self):
+        name = "Du.AutoMapper"
+        item = self.inputs[0]["independentReuse"][name]
+        folder = self.root / name
+        folder.mkdir()
+        receipt = public.preview_identity(name, item["version"]) | {
+            "status": "verified", "main": {"downloadSha256": item["archiveSha256"]}}
+        public.write_json(folder / "receipt.json", receipt)
+        with patch.object(public, "run", return_value=0), self.assertRaisesRegex(VerificationError, "沿用签后回执"):
+            consumer.verify_set(self.root, [name], version=self.version)
+
+    def test_all_four_production_documents_are_pinned(self):
+        for name in ("inventory.json", "manifest.json", "members.json", "source-link-summary.json"):
+            path = public.FRAMEWORK_10_6_ROOT / name
+            with self.subTest(path=path.name), patch.object(public, "sha256",
+                    side_effect=lambda file: "0" * 64 if file == path else sha256(file)):
+                with self.assertRaisesRegex(VerificationError, path.name):
+                    public.release_inputs(self.version)
+
+    def test_backend_and_mapping_use_selected_version_for_restore_and_build(self):
+        for version in (self.version, public.VERSION):
+            with self.subTest(version=version):
+                root = self.root / version
+                root.mkdir()
+                mapping = consumer.Mapping(root, Path(sys.executable), version)
+                for prop, package in (("Adapter", "Du.Abp.AutoMapper"), ("Zero", "Du.Abp.ZeroCore")):
+                    self.assertEqual(mapping.direct[package], version)
+                    self.assertIn(f"-p:{prop}Version={version}", mapping.properties)
+                backend = consumer.Backend(root, Path(sys.executable))
+                backend.version = version
+                for target in ("net9.0", "net10.0"):
+                    _, _, restore, build = backend.isolated_consumer(
+                        target, None, dict.fromkeys(consumer.EDGES, version), target)
+                    for cmd in (restore, build):
+                        for entry in ("AspNetCore", "EntityFrameworkCore"):
+                            self.assertIn(f"-p:{entry}PackageVersion={version}", cmd)
+
+    def test_restore_rejects_mirror_even_after_official_request(self):
+        log = self.root / "restore.log"
+        log.write_text("GET https://api.nuget.org/test.nupkg\nOK https://nuget.org.invalid/test.nupkg\n")
+        with self.assertRaisesRegex(VerificationError, "非官方来源"):
+            consumer.restore_log(log)

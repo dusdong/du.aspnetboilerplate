@@ -2,6 +2,7 @@
 
 from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
+import os
 import subprocess
 import sys
 import tempfile
@@ -98,6 +99,52 @@ class SamplesCandidateFeedTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 2, result.stderr)
                 self.assertIn("只能择一使用", result.stderr)
                 self.assertFalse((self.root / "upgrade-1").exists())
+
+    def test_public_build_uses_selected_mapping_and_original_samples_topology(self):
+        for version in (replay.FRAMEWORK_10_6, replay.VERSION):
+            directory = self.root / version
+            directory.mkdir()
+            run = replay.Upgrade(directory, "install-public")
+            output = run.evidence / "build"
+            inventory, _, _ = build.release_inputs(version)
+            names = set(self.mapping["candidatePackages"]) | set(self.mapping["independentReuse"])
+            receipts = {name: {"main": {"downloadSha256": "a" * 64}} for name in names}
+            with self.subTest(version=version), patch.object(build, "verify_set", return_value=receipts) as verify, \
+                    patch.object(build, "export_samples", side_effect=InterruptedError) as export:
+                with self.assertRaises(InterruptedError):
+                    build.build_candidates(run, None, None, None, output, public=True, release_version=version)
+                verify.assert_called_once_with(output / "verified-public", sorted(names), version=version)
+                mapping = export.call_args.args[2]
+                self.assertEqual(mapping["samples"], self.mapping["samples"])
+                self.assertEqual({row["version"] for row in mapping["candidatePackages"].values()}, {version})
+                record = build.read(output / "candidate.json")
+                self.assertEqual(record["frameworkCommit"], inventory["frameworkCommit"])
+                self.assertEqual(record["candidateMappingSha256"], build.sha(output / "candidate-mapping.json"))
+                self.assertEqual(record["samplesTopologySha256"], build.MAPPING_SHA256)
+                self.assertEqual(set(record["signedDownloadSha256"]),
+                                 {f"{name.lower()}.{version}.nupkg" for name in mapping["candidatePackages"]})
+
+    def test_public_upgrade_passes_cli_version_to_candidate_build_before_migration(self):
+        run = replay.Upgrade(self.root, "baseline")
+        (self.root / "restored").mkdir()
+        (self.root / "restored/backup.json").write_text("{}")
+        args = ["replay.py", "upgrade", "--public", "--run", str(self.root),
+                "--release-version", replay.FRAMEWORK_10_6]
+        with patch.object(os, "umask"), patch.object(sys, "argv", args), patch.object(replay, "Upgrade", return_value=run), \
+                patch.object(replay, "read", return_value={}), patch.object(replay.r5, "published_files", return_value={}), \
+                patch.dict("sys.modules", {"build": build}), \
+                patch.object(build, "build_candidates", side_effect=ValueError("取件待查")) as prepare:
+            self.assertEqual(replay.main(), 1)
+            self.assertTrue(prepare.call_args.kwargs["public"])
+            self.assertEqual(prepare.call_args.kwargs["release_version"], replay.FRAMEWORK_10_6)
+
+    def test_upgrade_rejects_public_version_for_local_input(self):
+        result = subprocess.run([sys.executable, "-B", str(TOOLS / "replay.py"), "upgrade",
+                                 "--run", str(self.root), "--production-candidate", str(self.source),
+                                 "--release-version", replay.FRAMEWORK_10_6], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("只能用于 --public", result.stderr)
+        self.assertFalse((self.root / "upgrade-1").exists())
 
     def test_replaced_archive_mapping_is_rejected_before_reading_feed(self):
         mapping = self.root / build.MAPPING_PATH.name

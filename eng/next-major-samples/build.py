@@ -10,6 +10,7 @@ from zipfile import ZipFile
 
 from replay import ENTRY_PATH, MAPPING_PATH, ROOT, VERSION, require, r5, read, sha, write
 from next_major_archive import MAPPING_SHA256, checked_archive_bytes
+from next_major_public import FRAMEWORK_10_6, FRAMEWORK_10_6_MAPPING, release_inputs
 from next_major_public_consumer import RESTORE_FLAGS, assert_public_config, restore_log, restore_origin, verify_set
 from next_major_runtime import SDK, SDK_CONFIG
 from r2_packages import NUGET_SOURCE
@@ -198,10 +199,25 @@ def asset_evidence(role, publish, packages, assets_path, feed, hashes, mapping):
     return evidence, loaded
 
 
-def build_candidates(replay, source, checksum, candidate_commit, output, *, public=False, production_candidate=None):
+def build_candidates(replay, source, checksum, candidate_commit, output, *, public=False,
+                     production_candidate=None, release_version=None):
     topology_bytes = checked_archive_bytes(MAPPING_PATH, MAPPING_SHA256)
-    if production_candidate is not None:
-        require(not public and source is None and checksum is None and candidate_commit is None,
+    require(public or release_version is None, "公开批次只能用于公开模式")
+    production = None
+    version = VERSION
+    mapping_digest = MAPPING_SHA256
+    mapping_bytes = topology_bytes
+    if public:
+        require(source is None and checksum is None and candidate_commit is None and production_candidate is None,
+                "公开模式只从 nuget.org 取件，框架提交由冻结清单确定")
+        version = release_version or VERSION
+        inventory, _, _ = release_inputs(version)
+        candidate_commit = inventory["frameworkCommit"]
+        if version == FRAMEWORK_10_6:
+            mapping_digest = PRODUCTION_MAPPING_SHA256
+            mapping_bytes = checked_archive_bytes(ROOT / FRAMEWORK_10_6_MAPPING, mapping_digest)
+    elif production_candidate is not None:
+        require(source is None and checksum is None and candidate_commit is None,
                 "正式候选目录不能与其他候选取件参数并用")
         production = read_production_candidate(production_candidate)
         source = production_candidate / "feed"
@@ -210,14 +226,9 @@ def build_candidates(replay, source, checksum, candidate_commit, output, *, publ
         version = production["source"]["version"]
         mapping_digest = PRODUCTION_MAPPING_SHA256
         mapping_bytes = checked_archive_bytes(production_candidate / "modules/candidate-mapping.json", mapping_digest)
-    else:
-        production = None
-        version = VERSION
-        mapping_digest = MAPPING_SHA256
-        mapping_bytes = topology_bytes
     require(re.fullmatch(r"[0-9a-f]{40}", candidate_commit), "候选框架提交应为完整 Git 对象名")
     mapping = json.loads(mapping_bytes)
-    if production is not None:
+    if version == FRAMEWORK_10_6:
         # 正式制包映射固定包身份。样例源码及引用位置沿用已冻结的 Samples 拓扑。
         topology = json.loads(topology_bytes)
         mapping.update(baseSamplesCommit=topology["baseSamplesCommit"], samples=topology["samples"])
@@ -228,11 +239,11 @@ def build_candidates(replay, source, checksum, candidate_commit, output, *, publ
     replay.reset_evidence(output)
     if production is not None:
         write(output / "production-input.json", production)
+    if version == FRAMEWORK_10_6:
         (output / "samples-topology.json").write_bytes(topology_bytes)
     if public:
-        require(source is None and checksum is None, "公开模式只从 nuget.org 取件")
         names = sorted(set(mapping["candidatePackages"]) | set(mapping["independentReuse"]))
-        receipts = verify_set(output / "verified-public", names)
+        receipts = verify_set(output / "verified-public", names, version=version)
         feed = None
         hashes = {f"{name.lower()}.{version}.nupkg": receipts[name]["main"]["downloadSha256"]
                   for name in mapping["candidatePackages"]}

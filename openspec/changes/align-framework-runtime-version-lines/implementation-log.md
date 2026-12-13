@@ -208,3 +208,29 @@ b525f92b334189b31b6df734a304e311e6bbbe7de64c68a039d90915b0f72d36  openspec/chang
 续作原文
 
 主对话已完成 P5 独立复审，提交前候选通过。请在同一原工作树完成用户已明确授权的主仓本地冻结提交。先核实 main@bd0fea6、暂存空、候选差异、两子仓与六指针。按 apply 实际任务位置仅勾选 2.3、3.3 并链接本轮接入及冻结回执，保留 4.1、4.2 开放，确认 8/10。仅显式暂存 P5 已验工具/测试/指南、四份核验文件、两份新增 Zero 回执、zero-integration 追加、integrated-freeze、tasks 和主对话已更新的 implementation-log.md。不要改实施记录。检查暂存范围、格式、OpenSpec，中文提交到主仓本地 main。不得推送主仓、合并、调度、发布、部署、归档、转派或改动子仓和用户差异。提交后运行 bash .git/align-10.6.kO2GBz6O/freeze/replay.sh postcommit 按真实新 HEAD 全禁网复验交接、清单和托管；核对 git ls-tree、严格校验和工作区终态。保留 E/freeze 原始输出，不为写入提交自身 SHA 再修改已提交文件。报告命令、退出、提交、验收与资源，交接后停写并最终答复。
+
+## 2026-12-13 公开预发布 4.1
+
+用户授权 4.1，范围限 10.6.0-preview.1 集成冻结批次的十一对归档、签后验收、公开安装核验与 GitHub 预发布。4.2、合并、部署及归档排除。沿用 E。以下新建实施者均显式传入 `model="gpt-6.3-astra", reasoning_effort="medium", fork_turns="none"`。主对话开工复核六个 gitlink 及实际检出与冻结一致，经典两份原文档差异 SHA-256 仍为 17fae8912026c21fd67d3c582652ba56aa0e890f1880041770daa8503b0458c6，主仓暂存空，原代理均已停写。ZIP 与四个核验文件独立摘要均匹配，远端主仓仍在 a2d5d547，无目标 tag。
+
+### R1 公开消费工具和固定指南
+
+派发原文
+
+唯一目标工作树 /Volumes/程序开发/Framework_abp/du.aspnetboilerplate。实施 align-framework-runtime-version-lines 4.1 的第一包 R1，仅本地公开消费工具、固定指南与测试。开工 main@3ca3a1e43a253f4ade626140e36342e5dfe5b4da，父 bd0fea6c，origin/main a2d5d547，暂存空。经典 gitlink 及 detached HEAD d557e857，两份原有文档差异保留。私有模板 aec35f3b 不碰。必读 AGENTS.md、openspec/config.yaml、上述 change 的 proposal/design/tasks/specs、integrated-{freeze,consumption,packages,audit}、相关稳定 public-package-release 与 core-package-consumption 规范、docs/maintenance/next-major-preview-{public,hosted}.md、eng/next_major_public{,_consumer}.py、verify_next_major_consumer.py、next-major-samples/{build,replay}.py 及测试。修复最小后端、net9 对照、映射和 Samples 公开新装、升级回切入口只认历史 11 的问题，显式选 10.6，使用已提交四份核验文件、生产映射、签后验证及原 Samples 拓扑，拒绝错批及非官方来源，兼容历史，补充正反例。加入可随 tag 固定的中文公开安装核验指南，明确精确版本、仅 net10.0、稳定回切及预发布条件，未实发不宣称可用。不要改冻结实物、摘要、原件、依赖、工作流或旧历史。E=.git/align-10.6.kO2GBz6O，证据在 E/public/r1 新目录。先核环境并选择 SDK 10.0.405（E 的同级 .git/preview-revision-session/a/dotnet）及原 10.0.404，默认 dotnet 是 11。验证实际入口、版本传递、被拒混批、真实公开旧版/沿用包可取与可验，按需复用同批证据，运行针对性及维护全套、严格 OpenSpec、差异检查。磁盘紧张，不做无关全量构建；真实 10.6 签后消费在发布后另验。主对话独写 implementation-log.md。禁止转派、换建工作树、改子仓或他人修改、暂存提交推送、登录派发、发包、部署、归档。交接实际差异、验证命令与退出、异常、证据路径及资源状态，交接后停写并最终答复。
+
+用户另明确授权将两次已验提交和 4.1 必需的工具、指南与回执提交并快进推送 GitHub 主仓 main，不合并、不强推。用户已核实既有 NuGet 专用策略仍生效，覆盖原十一包的版本推送。策略以本次新 SHA 的仅登录和逐件实际结果复验。
+
+/root/publictools106 创建仅回报 task_name，模型、强度和继承实际值未回报。停写后主对话复核 E/public/r1 的源码变更及快照、旧还原 66 包、两沿用件、混批拒绝与 404、41 项定向、12 项演练、689 项维护回归。固定页时效及核验文件测试待修。
+
+返修原文
+
+R1 主复审发现固定指南开头写着“当前仅为本地候选”“尚未完成公开发行”，发布后固定 tag 不再改写，用户会读到过期状态。请将固定页改为按发布条件和实物判断的长期适用文字，不提前宣称已发布；当前进度由 docs/README.md 和后续主分支回执承担。区分公开新装和另需旧发布物的回切。另请让 test_all_four_production_documents_are_pinned 显式检查四个约定文件名，避免同目录后续增加合法的回读 JSON 导致误报或 glob 零匹配。仅修这两点，复跑对应测试、指南和差异检查，保留首轮证据，再交接停写。原限制不变，不提交不推送。
+
+R1 返修通过。主对话复核两项修正、11 项测试及指南检查与快照，R1 受跟踪工具及文档差异 SHA-256 为 bd01994975a26c826d2060396d002883acf4bdb04c2e28a5da1861e561488d50。未发布的 10.6 取件为 pending，未计入公开消费。R2 开工分支和 HEAD 未变，暂存空。
+
+### R2 主仓交付与仅登录
+
+派发原文
+
+唯一目标工作树 /Volumes/程序开发/Framework_abp/du.aspnetboilerplate。你只实施 4.1 R2 主仓交付与仅登录。main@3ca3a1e43a253f4ade626140e36342e5dfe5b4da，父 bd0fea6c，已核远端 origin GitHub dusdong/du.aspnetboilerplate main@a2d5d547，暂存空。未提交的 R1 八文件及主对话记录已验；经典 gitlink/HEAD d557e857，两份独立文档差异不动，模板 aec35f3b 不动。必读 AGENTS.md、openspec/changes/align-framework-runtime-version-lines 的 design/tasks、integrated-freeze、occupancy、实施记录末段，public-package-release 及 release-candidate-verification 稳定规范，docs/maintenance/next-major-preview-hosted.md 历史步骤、当前 .github/workflows/publish-next-major-preview.yml、eng/next_major_hosted.py、r5_oidc.py。用户已明确授权 4.1、两次已验提交与 4.1 必需的提交和快进推送，确认 NuGet 既有策略 next-major-preview-release 及十一包范围有效、无旧件外发或待处理。E=.git/align-10.6.kO2GBz6O，先核 E/public/r1/{snapshot.sha256,review/snapshot.sha256}（后者覆盖两文件）、E/freeze/acceptance.txt、四核验文件和 ZIP、Git 远端/身份、范围及安全；仅显式暂存 R1 的 docs/README.md、docs/maintenance/framework-10.6-preview-public.md、eng/next_major_public{,_consumer}.py、eng/next-major-samples/{build,replay}.py、eng/tests/test_next_major_{public,samples}.py 和主对话已更新的 implementation-log.md，检查、严格校验、中文提交。确认累计仅本任务且远端仍是基线再普通快进推送 GitHub main，禁止强推及合并。核对同一提交的真实推送 CI、六指针、工作流 blob 和 nuget-r5 环境，确认通过再按当前工作流仅派发一次 login-only，核对 OIDC 与上传跳过，用 eng/next_major_hosted.py --release-version 10.6.0-preview.1 check-login 真实复验。若有失败先诊断，普通修复要有证据和验证，不降门槛，不改策略/权限。保留 E/public/r2 下命令、目录、退出、必要原始输出和脱敏交接，不持久化凭据。不要写实施记录或勾选任务，不得转派、建换工作树、涉及其他子仓、创建 tag/草稿、上传、发布或部署。报告终态、阻塞和证据，完成后停写并最终答复。

@@ -8,7 +8,6 @@ import shutil
 import sys
 from types import SimpleNamespace
 from urllib.parse import urlsplit
-from zipfile import ZipFile
 from xml.etree import ElementTree as ET
 
 import next_major_public as public
@@ -27,23 +26,29 @@ RESTORE_FLAGS = ("-p:RestoreFallbackFolders=", "-p:RestoreAdditionalProjectFallb
                  "-p:RestoreAdditionalProjectSources=")
 
 
-def verify_set(work, names, *, timeout=20):
-    inventory, items, _ = public.preview_inputs()
+def verify_set(work, names, *, version=VERSION, timeout=20):
+    inputs = public.release_inputs(version)
+    inventory, _, _ = inputs
+    production = version == public.FRAMEWORK_10_6
     reuse = inventory["independentReuse"]
     receipts = {}
     for name in names:
         archive = work / name
         code = public.run(SimpleNamespace(action="verify-reuse" if name in reuse else "verify", work=archive,
-                                          timeout=timeout, package=name, symbols=False))
+                                          timeout=timeout, package=name, symbols=False,
+                                          release_version=version))
         require(code == 0, f"{name} 公开签后件尚未核实，详见 {archive / 'receipt.json'}")
         result = read_json(archive / "receipt.json")
         if name in reuse:
-            require((result["version"], result["main"]["downloadSha256"]) ==
-                    (reuse[name]["version"], reuse[name]["archiveSha256"]), f"{name} 沿用签后回执不符")
+            identity = (public.framework_10_6_identity(name, inventory) if production
+                        else public.preview_identity(name))
+            identity.update(version=reuse[name]["version"], status="verified")
+            require(all(result.get(k) == v for k, v in identity.items()) and
+                    result["main"]["downloadSha256"] == reuse[name]["archiveSha256"], f"{name} 沿用签后回执不符")
         else:
-            public.receipt_identity(result, name)
-            require(result["main"]["uploadSha256"] == items[name, "nupkg"]["sha256"],
-                    f"{name} 归属与冻结清单不符")
+            public.receipt_identity(result, name, release_inputs=inputs if production else None)
+        require(sha256(archive / f"{name}.{result['version']}.nupkg") == result["main"]["downloadSha256"],
+                f"{name} 实取文件与签后摘要不符")
         receipts[name] = result
     return receipts
 
@@ -113,14 +118,14 @@ class Backend(NextMajorRun):
         return assets, log, code
 
     def old_target_negative(self, feed, candidate):
-        root, env, restore, _ = self.isolated_consumer(OLD_TARGET, None, dict.fromkeys(EDGES, VERSION),
+        root, env, restore, _ = self.isolated_consumer(OLD_TARGET, None, dict.fromkeys(EDGES, self.version),
                                                        "public-net9-negative")
         data, log, code = self.restore_assets(OLD_TARGET, root, env, restore, expected=(1,))
-        errors = check_incompatibility(data, log.read_text())
+        errors = check_incompatibility(data, log.read_text(), self.version)
         cache = Path(env["NUGET_PACKAGES"])
         for name in candidate["entries"]:
-            folder = cache / name.lower() / VERSION
-            require(sha256(folder / f"{name.lower()}.{VERSION}.nupkg") ==
+            folder = cache / name.lower() / self.version
+            require(sha256(folder / f"{name.lower()}.{self.version}.nupkg") ==
                     candidate["packages"][name]["package"]["sha256"] and
                     read_json(folder / ".nupkg.metadata")["source"] == NUGET_SOURCE,
                     f"{name} 负例未取得已核对的同字节签后包")
@@ -132,15 +137,16 @@ class Backend(NextMajorRun):
             self.step("old-restore", self.old_restore)
             if not old_only:
                 proof = self.evidence / "verified-public"
-                receipts = self.step("public-archives", verify_set, proof, EDGES)
-                archives = {name: proof / name / f"{name}.{VERSION}.nupkg" for name in EDGES}
+                receipts = self.step("public-archives", verify_set, proof, EDGES, version=self.version)
+                archives = {name: proof / name / f"{name}.{self.version}.nupkg" for name in EDGES}
                 self.report["inputs"]["approvedCandidateSha256"] = {
                     name: receipts[name]["main"]["downloadSha256"] for name in EDGES}
                 checked_archive_bytes(API_BASELINE, API_BASELINE_SHA256)
                 baseline = read_json(API_BASELINE)
                 self.step("tools", self.build_metadata_tool)
-                candidate = self.step("candidate-archives", self.candidate_archives, archives, public.FRAMEWORK, baseline)
-                root, env, restore, build = self.isolated_consumer(NEW_TARGET, None, dict.fromkeys(EDGES, VERSION),
+                candidate = self.step("candidate-archives", self.candidate_archives, archives,
+                                      receipts["Du.Abp"]["frameworkCommit"], baseline)
+                root, env, restore, build = self.isolated_consumer(NEW_TARGET, None, dict.fromkeys(EDGES, self.version),
                                                                     "public-net10")
                 self.step("candidate-sdk", self.target_preflight, NEW_TARGET, root, self.sdk_env(root, env),
                           sdk_version=SDK, runtime_version=RUNTIME)
@@ -153,7 +159,7 @@ class Backend(NextMajorRun):
                                          runtime_version=RUNTIME)
                 self.step("candidate-runtime", check_backend_runtime, queried, output, NEW_TARGET, candidate, packages,
                           graph, self.dotnet, pid)
-                self.report["targets"]["public-net10"] = {"version": VERSION, "source": NUGET_SOURCE,
+                self.report["targets"]["public-net10"] = {"version": self.version, "source": NUGET_SOURCE,
                                                           "resolvedPackages": len(packages), "pid": pid}
                 self.step("old-target-negative", self.old_target_negative, None, candidate)
         except ERRORS as error:
@@ -181,14 +187,21 @@ class Mapping(OriginalBusinessRun):
     profile = "next-major-public-mapping"
     target_framework = NEW_TARGET
     sdk = SDK
-    direct = {"Du.Abp.AutoMapper": VERSION, "Du.Abp.ZeroCore": VERSION, "Microsoft.EntityFrameworkCore.Sqlite": "10.0.15"}
-    properties = ("-p:TargetFramework=net10.0", "-p:SqliteVersion=10.0.15",
-                  "-p:AdapterPackage=Du.Abp.AutoMapper", f"-p:AdapterVersion={VERSION}",
-                  "-p:ZeroPackage=Du.Abp.ZeroCore", f"-p:ZeroVersion={VERSION}", *RESTORE_FLAGS)
+
+    def __init__(self, evidence, dotnet, version=VERSION):
+        super().__init__(evidence, dotnet)
+        self.version = version
+        self.direct = {"Du.Abp.AutoMapper": version, "Du.Abp.ZeroCore": version,
+                       "Microsoft.EntityFrameworkCore.Sqlite": "10.0.15"}
+        self.properties = ("-p:TargetFramework=net10.0", "-p:SqliteVersion=10.0.15",
+                           "-p:AdapterPackage=Du.Abp.AutoMapper", f"-p:AdapterVersion={version}",
+                           "-p:ZeroPackage=Du.Abp.ZeroCore", f"-p:ZeroVersion={version}", *RESTORE_FLAGS)
 
     def inputs(self):
-        self.receipts = verify_set(self.evidence / "verified-public", MAPPING_NAMES)
+        self.receipts = verify_set(self.evidence / "verified-public", MAPPING_NAMES, version=self.version)
         super().inputs()
+        self.report["inputs"].update(candidateVersion=self.version,
+                                     frameworkCommit=self.receipts["Du.Abp"]["frameworkCommit"])
         assert_public_config(self.work / "NuGet.Config")
         self.env.update(DOTNET_CLI_UI_LANGUAGE="en-US")
 
@@ -234,6 +247,7 @@ class Mapping(OriginalBusinessRun):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("consumer", choices=("backend", "old-backend", "mapping"))
+    parser.add_argument("--release-version", choices=(VERSION, public.FRAMEWORK_10_6), default=VERSION)
     parser.add_argument("--work", required=True, type=Path)
     parser.add_argument("--dotnet", type=Path, default=shutil.which("dotnet"))
     args = parser.parse_args()
@@ -243,8 +257,10 @@ def main():
         dotnet = args.dotnet.resolve()
         require(dotnet.samefile(shutil.which("dotnet")), "匿名验签与消费者需使用 PATH 中同一个 dotnet")
         if args.consumer == "mapping":
-            return Mapping(work, dotnet).execute()
-        return Backend(work, dotnet).execute(args.consumer == "old-backend")
+            return Mapping(work, dotnet, args.release_version).execute()
+        backend = Backend(work, dotnet)
+        backend.version = args.release_version
+        return backend.execute(args.consumer == "old-backend")
     except ERRORS as error:
         print(error, file=sys.stderr)
         return 1

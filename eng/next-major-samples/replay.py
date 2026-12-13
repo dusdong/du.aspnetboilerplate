@@ -21,7 +21,7 @@ r5 = module_from_spec(SPEC)
 SPEC.loader.exec_module(r5)
 sys.path.insert(0, str(ROOT / "eng"))
 from next_major_archive import ARCHIVE
-from next_major_public import FRAMEWORK
+from next_major_public import FRAMEWORK_10_6, VERSION
 from next_major_runtime import RUNTIME, SDK, check_shared_paths
 from r3_template_upgrade_sql import CATALOG
 from verify import VerificationError
@@ -30,7 +30,6 @@ MAPPING_PATH = ARCHIVE / "candidate-mapping.json"
 ENTRY_PATH = r5.ENTRY_BASE
 ROLES = ("Migrator", "Web.Host")
 FRESH_STAGES = ("baseline", "install", "install-public")
-VERSION = "11.0.0-preview.1"
 require = r5.require
 read = r5.read
 write = r5.write
@@ -390,8 +389,9 @@ def upgrade(replay, args):
     old = replay.work / "rollback-Web.Host/publish"
     old_record = read(replay.directory / "baseline/Web.Host/input/publish-full-readback.json")
     require(r5.published_files(old) == old_record, "回切 Host 发布副本不是原版")
-    candidate = build_candidates(replay, args.feed, args.checksums, FRAMEWORK if args.public else args.candidate_commit,
-                                 stage / "build", public=args.public, production_candidate=args.production_candidate)
+    candidate = build_candidates(replay, args.feed, args.checksums, args.candidate_commit,
+                                 stage / "build", public=args.public, production_candidate=args.production_candidate,
+                                 release_version=args.release_version)
     candidate_input = read(stage / "build/candidate.json")
     replay.reset_evidence(stage)
     replay.assert_owner()
@@ -420,13 +420,13 @@ def upgrade(replay, args):
           "rollbackRestoredBackup": False})
 
 
-def install_candidate(replay, production_candidate=None):
+def install_candidate(replay, production_candidate=None, release_version=None):
     from build import build_candidates
 
     stage = replay.evidence
     public = production_candidate is None
-    builds = build_candidates(replay, None, None, FRAMEWORK if public else None, stage / "build",
-                              public=public, production_candidate=production_candidate)
+    builds = build_candidates(replay, None, None, None, stage / "build",
+                              public=public, production_candidate=production_candidate, release_version=release_version)
     candidate_input = read(stage / "build/candidate.json")
     replay.reset_evidence(stage)
     replay.build_observer(sdk=SDK, dotnet=replay.dotnet)
@@ -474,6 +474,8 @@ def main():
     install.add_argument("--production-candidate", type=Path, required=True, help="正式候选归档根目录")
     public_install = stage.add_parser("install-public")
     public_install.add_argument("--run", type=Path, required=True)
+    for command in (new, public_install):
+        command.add_argument("--release-version", choices=(VERSION, FRAMEWORK_10_6))
     end = stage.add_parser("cleanup")
     end.add_argument("--run", type=Path, required=True)
     for command in (old, new, install, public_install):
@@ -484,6 +486,8 @@ def main():
         modes = (args.public, args.production_candidate is not None, all(local))
         if sum(modes) != 1 or (any(local) and not all(local)):
             parser.error("公开升级、正式候选目录和三个历史候选取件参数只能择一使用")
+        if args.release_version and not args.public:
+            parser.error("--release-version 只能用于 --public 升级")
         if all(local):
             args.feed, args.checksums = args.feed.resolve(), args.checksums.resolve()
     if getattr(args, "production_candidate", None) is not None:
@@ -499,7 +503,8 @@ def main():
         if args.stage == "upgrade":
             upgrade(replay, args)
         if args.stage in ("install", "install-public"):
-            install_candidate(replay, getattr(args, "production_candidate", None))
+            install_candidate(replay, getattr(args, "production_candidate", None),
+                              getattr(args, "release_version", None))
     except (*r5.REPLAY_ERRORS, VerificationError) as error:
         print(str(error), file=sys.stderr)
         (evidence / "failure.txt").write_text(str(error) + "\n", encoding="utf-8")
