@@ -1,4 +1,4 @@
-"""查看各仓进度，或按固定提交准备私有 Zero 工作区。"""
+"""查看公开仓进度，兼容旧版独立检出的 Zero 初始化。"""
 import argparse
 import json
 from pathlib import Path
@@ -23,7 +23,9 @@ def git(directory, *args):
 def show_status(root):
     entries = git(root, "ls-files", "--stage", "-z").split("\0")
     modules = [row.split("\t", 1)[1] for row in entries if row.startswith("160000 ")]
-    for path in (root, *(root / name for name in modules + list(PRIVATE_REPOS))):
+    if any((root / name).is_dir() for name in PRIVATE_REPOS):
+        modules.extend(PRIVATE_REPOS)
+    for path in (root, *(root / name for name in modules)):
         if path.is_symlink() or not (path / ".git").exists():
             print(f"[{path.name}] 未检出或不是独立工作树")
             continue
@@ -71,6 +73,8 @@ def checkout(path, origin, revision):
 
 
 def prepare(root, include_utilities, template=TEMPLATE, revision=REVISION, utilities=UTILITIES):
+    if git(root, "rev-parse", "--show-superproject-working-tree"):
+        raise ValueError("此发行仓已接入上层仓库，请在开发仓根目录初始化，避免重复检出")
     legacy = root / ".private"
     runs = root / ".local-runs"
     paths = [*PRIVATE_REPOS, runs.name, legacy.name]
@@ -98,7 +102,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     action = parser.add_mutually_exclusive_group()
     action.add_argument("--utilities", action="store_true", help="同时检出可选 Utilities")
-    action.add_argument("--status", action="store_true", help="只读列出主仓、子模块和私仓的本地改动")
+    action.add_argument("--status", action="store_true", help="只读列出本仓、子模块和已有旧版检出的改动")
     args = parser.parse_args()
     try:
         if args.status:

@@ -103,6 +103,15 @@ class WorkspaceTests(unittest.TestCase):
             self.load()
         self.assertFalse(self.template.exists())
 
+    def test_nested_release_rejects_duplicate_checkout(self):
+        workspace.git(self.home, "init", "-q")
+        workspace.git(self.home, "update-index", "--add", "--cacheinfo", "160000",
+                      workspace.git(self.root, "rev-parse", "HEAD"), self.root.name)
+        with self.assertRaisesRegex(ValueError, "开发仓"):
+            self.load()
+        self.assertFalse(self.template.exists())
+        self.assertFalse((self.root / ".local-runs").exists())
+
     def test_legacy_checkout_blocks_clone_but_runs_do_not(self):
         old = self.legacy / "AbpCore"
         old.mkdir(parents=True)

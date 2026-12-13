@@ -1,5 +1,5 @@
 {
-    "git.scanRepositories": ["abpzero.template", "AbpCore", "abpzero.utilities"],
+    "git.scanRepositories": ["aspnetboilerplate", "aspnetboilerplate-samples", "module-zero-core-template", "abp-ng2-module", "AutoMapper", "AutoMapper.Collection"],
     "explorer.excludeGitIgnore": false,
     "files.exclude": {
         "**/bin": true,

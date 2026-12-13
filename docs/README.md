@@ -6,7 +6,7 @@
 
 | 任务 | 入口 |
 | --- | --- |
-| 在主仓内按需检出私有 Zero 模板、运行真实后端或选装 Utilities | [工作区与复跑指南](maintenance/zero-workspace.md) · [主源映射与验收记录](../openspec/changes/archive/2026-12-12-integrate-private-zero-workspace/receipt.md) |
+| 在私有开发仓检出 Zero 模板、运行真实后端或选装 Utilities | [工作区与复跑指南](maintenance/zero-workspace.md) · [主源映射与验收记录](../openspec/changes/archive/2026-12-12-integrate-private-zero-workspace/receipt.md) |
 | 复核首个具名应用的隔离试用与下一预发布验收方向 | [4.2 验收决定](../openspec/changes/archive/2026-12-13-align-framework-runtime-version-lines/tasks.md#42-验收决定) · [应用验收回执](../openspec/changes/archive/2026-12-13-validate-zero-template-on-framework-10-6/application-receipt.md) · [私有 AbpZeroTemplate 与 10.6](maintenance/zero-framework-10.6-trial.md) |
 | 用 Aspire 启动私有 Zero 后端并在 Rider 调试 | [开发入口](maintenance/zero-workspace.md#aspire-开发) · [验收与回退](../openspec/changes/archive/2026-12-12-add-zero-aspire-development/receipt.md) |
 | 从 Zero 请求查日志、追踪和指标，核对候选与回退 | [框架可观测性指南](maintenance/framework-observability.md) |

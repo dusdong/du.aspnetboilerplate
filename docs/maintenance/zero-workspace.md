@@ -1,6 +1,6 @@
-# 在主仓中运行私有 Zero 后端
+# 在开发仓中运行私有 Zero 后端
 
-授权维护者可以在主仓根目录直接浏览、搜索和运行三个独立私仓的源码。主仓保留[六个公开子模块](../README.md#子模块分工)和匿名递归检出。普通克隆、公开构建和 CI 都无需私有访问权。
+授权维护者从私有开发仓打开工作区。发行仓与三个私有组件同级，发行仓保留[六个公开子模块](../README.md#子模块分工)和匿名递归检出。普通克隆、公开构建和 CI 都无需私有访问权。
 
 | 用途 | 从哪里开始 | 当前状态 |
 | --- | --- | --- |
@@ -12,31 +12,26 @@
 
 ## 查看各仓进度
 
-在主仓根目录执行。第一行查看主仓、六个公开子模块与三个私仓的分支、改动项数和文件列表。后两行查看模板工作树和暂存区的具体差异。
+在私有开发仓根目录执行。第一条命令只读列出开发仓、三个私有子模块、发行仓及其六个子模块，按仓显示分支、提交与改动。第二条核对版本和来源，不重置工作树。发行仓内的同名脚本仅展示本层进度和已有的旧检出。
 
 ```sh
 python3 -B eng/zero_workspace.py --status
+python3 -B eng/zero_workspace.py --check
 git -C abpzero.template diff
 git -C abpzero.template diff --cached
 ```
 
-查询不会取件或重置文件。每仓独立计数，子模块在主仓可另占一项。新增文件看 `??` 行。主仓自身的 Git 面板只显示其负责的文件，私仓的提交与推送在各自仓内进行。分仓清单仅供本地使用。
-
-- VS Code 打开主仓目录。[工作区配置](../../.vscode/settings.json)显式扫描三个私仓，使用[搜索规则](../../.rgignore)进入源码目录，保留各仓内部忽略项。
-- Rider 打开 `abpzero.template/AbpZeroTemplate.slnx`。在版本控制目录映射中可分别查看 Git 根。本机已配置主仓目录和模板解决方案，其他设备按实际检出添加根目录。迁移后先重新还原并构建，避免沿用含旧路径的生成文件。
-- 新批次、缓存和验证输出放在主仓 `.local-runs/` 下的独占目录。历史 `.private/runs/` 的批次指纹和回执依赖原绝对路径，保留原位，禁止重签或覆盖。
+VS Code 打开开发仓，Rider 打开模板解决方案并映射各 Git 根。新批次写入开发仓的 `.local-runs/`。已封存的历史批次只按原绝对路径和原指纹复验，不得重签或覆盖。
 
 ## 从旧目录迁移
 
-从旧版本升级时先结束使用旧路径的进程，检查三仓的 HEAD、暂存和未提交文件。确认主仓已采用新的忽略规则且目标不存在。把 `.private/` 下的 `abpzero.template`、`AbpCore` 和已选装的 `abpzero.utilities` 连同各自的 `.git` 原样移至主仓根目录，保留原权限。用上面的状态命令复查。如需回退，在目标空闲时将完整仓库移回原位，配套恢复相应脚本及配置。保留新旧两处运行材料。
-
-初始化脚本检测到旧检出时会停止。已迁移且有本地修改时直接开发，勿重跑初始化。新检出固定模板 `9785de6c`，配套的观测校验、源码导出和 Du 批次脚本支持根目录布局。旧模板 `70c84baa` 的历史复验请使用当时的主仓版本和指南。
+先停止使用旧路径的进程，备份各仓本地改动、未跟踪文件与历史材料。保留发行仓的六个原有子模块，把三个私仓连同各自 Git 历史移至与发行仓同级的空闲位置，按开发仓的版本组合核对。已迁移工作树有改动时只查看状态和校验版本，先重新还原构建。回退使用迁移前保留的组合，避免覆盖在途工作。
 
 ## 可观测性本机候选
 
-下文初始化固定模板 `9785de6c`，其清单按 `committed` 校验经典子模块 `311742f3` 与主仓 gitlink。此前模板 `aec35f3b` 与经典仓 `d557e857` 的 17 项源码摘要保持不变。取件与验证见私有模板 `docs/observability-source.md`、`packaging/README.md` 和[候选回执](../../openspec/changes/archive/2026-12-12-integrate-framework-observability-modules/receipt.md)。主树源码直接校验并引用协调仓经典子模块的两个工程，独立导出需另备同级经典源码，均用上游底座 10.5.1。缺件会失败。Du 的 `0.2.0-preview.obs1` 使用 21 个本机包，只有 Web.Host 引用新增两包。编排使用本轮 Dashboard 认证与动态回环 gRPC。独立运行可用 `ZeroLogging=Log4Net`、`OpenTelemetry__IsEnabled=false` 回退。原 19 包入口和旧配置保留。
+旧版独立初始化固定模板 `9785de6c`。当前版本由开发仓 gitlink 指定，模板清单按 `committed` 校验经典子模块 `311742f3` 与主仓 gitlink。此前模板 `aec35f3b` 与经典仓 `d557e857` 的 17 项源码摘要保持不变。取件与验证见私有模板 `docs/observability-source.md`、`packaging/README.md` 和[候选回执](../../openspec/changes/archive/2026-12-12-integrate-framework-observability-modules/receipt.md)。开发仓从发行仓的经典子模块引用并校验两个工程，独立导出需另备同级经典源码，均用上游底座 10.5.1。缺件会失败。Du 的 `0.2.0-preview.obs1` 使用 21 个本机包，只有 Web.Host 引用新增两包。编排使用本轮 Dashboard 认证与动态回环 gRPC。独立运行可用 `ZeroLogging=Log4Net`、`OpenTelemetry__IsEnabled=false` 回退。原 19 包入口和旧配置保留。
 
-已有本地候选差异时不要重跑初始化。按私有模板 `docs/aspire-development.md` 核对开发前提后，选择一种启动方式。隔离 Source 在协调仓根目录执行下列命令，已启动时直接[查询信号](framework-observability.md#从请求查三种信号)。开发 Source 用 Rider 打开 `abpzero.template/AbpZeroTemplate.slnx`，使用 Debug、AppHost 的 http 配置。旧组合请另在主仓 `dc74a391` 的干净目录运行当时的初始化脚本，取得模板 `a1f3c66b`，经典仓为 `17724930`。
+已有本地候选差异时不要重跑初始化。按私有模板 `docs/aspire-development.md` 核对开发前提后，选择一种启动方式。隔离 Source 在私有开发仓根目录执行下列命令，已启动时直接[查询信号](framework-observability.md#从请求查三种信号)。开发 Source 用 Rider 打开 `abpzero.template/AbpZeroTemplate.slnx`，使用 Debug、AppHost 的 http 配置。旧组合请另在主仓 `dc74a391` 的干净目录运行当时的初始化脚本，取得模板 `a1f3c66b`，经典仓为 `17724930`。
 
 ```sh
 cd abpzero.template && dotnet build AbpZeroTemplate.AppHost -c Debug && ZERO_MODE=Isolated python3 -B AbpZeroTemplate.AppHost/run.py
@@ -46,7 +41,13 @@ cd abpzero.template && dotnet build AbpZeroTemplate.AppHost -c Debug && ZERO_MOD
 
 ## 初始化
 
-从协调仓根目录执行，事先为 GitHub 和 Forgejo 配置 Git 访问权限。默认路径需要 GitHub 模板读取权及原 Forgejo AbpCore 的 SSH 读取权。选装时另需 Utilities 读取权。使用本机 Git 凭据管理，不把凭据放入 URL 或工作区文件。
+从干净的私有开发仓根目录运行 `python3 -B eng/zero_workspace.py`，选装 Utilities 时追加 `--utilities`。也可通过 Git 递归克隆整个开发仓。开发仓固定发行仓及私有子模块的提交，发行仓固定六个公开组件。模板位于 `abpzero.template/`，经典源码位于 `du.aspnetboilerplate/aspnetboilerplate/`。缺少私仓权限时仍可独立使用发行仓。
+
+### 旧版独立检出
+
+以下用法仅供尚未接入外层开发仓的旧工作区。嵌套的发行仓拒绝重复初始化。
+
+从独立发行仓根目录执行，事先为 GitHub 和 Forgejo 配置 Git 访问权限。默认路径需要 GitHub 模板读取权及原 Forgejo AbpCore 的 SSH 读取权。选装时另需 Utilities 读取权。使用本机 Git 凭据管理，不把凭据放入 URL 或工作区文件。
 
 ```sh
 git submodule update --init -- aspnetboilerplate

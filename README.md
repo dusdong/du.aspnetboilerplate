@@ -41,7 +41,7 @@ git submodule update --init --recursive
 
 子模块地址见 [`.gitmodules`](.gitmodules)。各组件的职责及如何核对指定主仓提交的 gitlink，见[项目文档](docs/README.md)。
 
-维护者可在仓库根目录运行 `python3 -B eng/zero_workspace.py --status` 查看各仓的分支和文件改动。该命令只读本地工作树。私仓按需取得，见[Zero 工作区指南](docs/maintenance/zero-workspace.md)。
+本仓独立维护六个公开子模块。在本仓运行 `python3 -B eng/zero_workspace.py --status` 可查看公开组合的本地进度。授权维护者在外层私有开发仓运行同名命令查看完整进度，见 [Zero 工作区指南](docs/maintenance/zero-workspace.md)。
 
 ## 历次维护交付
 
