@@ -22,7 +22,7 @@
 ## 4. 公开预发布与采用
 
 - [x] 4.1 发行获准后按冻结清单逐件发布 10.6 预发布并回读签后主包与公开 PDB；从官方源冷还原并复验代表性消费和回切，再更新公开安装入口、精确版本与预发布状态。见[NuGet 与 GitHub 预发布回执](../../../docs/maintenance/framework-10.6-preview-release.md)。
-- [ ] 4.2 发布后按具名应用的 Host／Migrator、隔离库和业务键记录试用结果；据此登记下一预发布或 10.6 稳定版的验收决定。
+- [ ] 4.2 核对[私有 AbpZeroTemplate 试用](../validate-zero-template-on-framework-10-6/tasks.md)提交的脱敏回执（双入口、隔离库、业务键与回切），登记下一预发布或 10.6 稳定版的验收决定及理由。失败或缺证保持开放，决定不授权发行。
 
 ## Workflow follow-up
 

@@ -42,4 +42,10 @@
 
 以主仓接入提交生成并独立验证交接 ZIP，绑定六个 gitlink、经典提交与树、映射、十一对摘要、Source Link 和消费回执。复算逐件清单并登记 `docs/maintenance/framework-10.6-preview/inventory.json`。显式选择 10.6 断网运行 `eng/tests/rehearse_next_major_hosted.py`，验证正常计划、模拟派发和回读，拒绝混入旧批、错摘要、错误依赖、提前上传符号及指针漂移。历史 11 批另按原件复算。通过后另作主仓本地冻结提交，区分包内接入提交和最终工作流提交。
 
-本轮不推主仓、不发布。真实仅登录与上传跳过回执、公开派发、签后回读及具名应用试用按 4.1、4.2 另行授权验收。
+上述步骤记录最初的本地冻结范围。当时仅登录和上传跳过回执、公开派发及签后回读留给 4.1，具名应用试用留给 4.2。
+
+### 公开后的采用决定
+
+4.1 已按[公开回执](../../../docs/maintenance/framework-10.6-preview-release.md)完成。此前 Zero 验收使用旧 Du 包，Samples 的升级与回切只证明样例路径。4.2 待验，由[独立子变更](../validate-zero-template-on-framework-10-6/tasks.md)先验证私有 AbpZeroTemplate，按[试用指南](../../../docs/maintenance/zero-framework-10.6-trial.md)交付脱敏回执。应用验收不等待版本决定。
+
+父变更只核对回执范围、失败与未验项，在 4.2 登记进入下一预发布或 10.6 稳定版验收的选择、理由和剩余门禁。必验失败或缺证时保留开放状态。该决定不授权发行或生产切换。

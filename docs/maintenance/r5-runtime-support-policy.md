@@ -64,7 +64,7 @@ CHECK
 
 2026-12-13 在 macOS ARM64 用 SDK `10.0.405`、共享框架 `10.0.16` 验过 SQLite 最小后端、映射探针和 SQL Server 2022 Samples 双入口。旧目标精确引用候选报 `NU1202`，旧组合成功。ZIP 用于核验签前包和回执。重跑消费还需取同批 `official` 生产目录、旧版发布物及隔离数据库。[最小后端与映射结果、失败和复跑命令](../../openspec/changes/align-framework-runtime-version-lines/integrated-consumption.md) · [Samples 复跑](next-major-samples.md#1060-preview1-正式候选) · [四图公告](../../openspec/changes/align-framework-runtime-version-lines/integrated-audit.md)
 
-Windows x64 仅有[源码验收](../../openspec/changes/align-framework-runtime-version-lines/source-integration.md)。Windows 和 Linux 未执行本批完整消费，公开源签后还原及具名应用试用待验。
+Windows x64 仅有[源码验收](../../openspec/changes/align-framework-runtime-version-lines/source-integration.md)。Windows 和 Linux 未执行本批完整消费。macOS ARM64 已通过 [4.1 公开源签后消费](framework-10.6-preview-release.md)。[4.2 私有 AbpZeroTemplate 试用](zero-framework-10.6-trial.md)待验。
 
 ## 回归怎样选入口
 

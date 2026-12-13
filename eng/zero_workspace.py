@@ -11,7 +11,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 TEMPLATE = "https://github.com/dusdong/abpzero.template.git"
 UTILITIES = "https://github.com/dusdong/abpzero.utilities.git"
-REVISION = "aec35f3bc3afe5421db4868a841b28ebb84a7e3e"
+REVISION = "af4764b9ba7296b68e6d233abb65758b0d6be07a"
 
 
 def git(directory, *args):
