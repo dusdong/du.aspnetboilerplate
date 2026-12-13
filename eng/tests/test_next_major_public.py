@@ -4,6 +4,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 from zipfile import ZipFile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -14,6 +15,16 @@ from verify import VerificationError
 
 
 class PublicPreviewTests(unittest.TestCase):
+    def test_symbol_inspector_is_read_from_selected_production_commit(self):
+        inventory, _, _ = public.framework_10_6_inputs()
+        for version, expected in ((public.FRAMEWORK_10_6, inventory["frameworkCommit"]),
+                                  (public.VERSION, public.FRAMEWORK)):
+            with self.subTest(version=version), patch.object(public.subprocess, "check_output",
+                                                             side_effect=FileNotFoundError) as git:
+                with self.assertRaises(FileNotFoundError):
+                    public.verify_source_link(None, None, None, None, "Du.Abp", version=version, inventory=inventory)
+                self.assertEqual(git.call_args.args[0][-1], f"{expected}:nupkg/inspect-next-major.cs")
+
     def test_rejects_verified_old_release_receipt(self):
         old = {"schema": 1, "packageId": "Du.AutoMapper", "version": "14.0.2", "status": "verified"}
         with self.assertRaisesRegex(VerificationError, "批次、包、版本"):

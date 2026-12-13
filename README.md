@@ -4,7 +4,7 @@
 
 ## 当前阶段
 
-项目处于 **R5 持续维护**。当前生产使用 `v10.5.4` 完整框架组合。**10.x 面向 .NET 10**，`10.5.x` 是最后一个保留既有 .NET 9 资产的系列；计划中的 `10.6.0-preview.1` 起，十一款框架包只提供 `net10.0`。 **11.x 预留给 .NET 11，短期无发行计划。** [运行时支持政策](docs/maintenance/r5-runtime-support-policy.md) · [下一轮 R5 工作计划](docs/maintenance/du-abp-maintenance-plan.md#下一轮-r5-工作计划)
+项目处于 **R5 持续维护**。当前生产使用 `v10.5.4` 完整框架组合。**10.x 面向 .NET 10**，`10.5.x` 是最后一个保留既有 .NET 9 资产的系列；[本地冻结候选 `10.6.0-preview.1`](docs/maintenance/r5-runtime-support-policy.md#复核本地候选) 尚未公开，十一款框架包只提供 `net10.0`。 **11.x 预留给 .NET 11，短期无发行计划。** [运行时支持政策](docs/maintenance/r5-runtime-support-policy.md) · [下一轮 R5 工作计划](docs/maintenance/du-abp-maintenance-plan.md#下一轮-r5-工作计划)
 
 ## 公开发行
 

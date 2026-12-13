@@ -1,0 +1,116 @@
+{
+  "commit": "d557e85701b4570b96ac25cd262fb4a79ea5beb9",
+  "counts": {
+    "documents": 871,
+    "embedded": 0,
+    "failed": 0,
+    "generated": 0,
+    "pending": 0,
+    "sourceLink": 871,
+    "verified": 871
+  },
+  "packages": {
+    "Du.Abp": {
+      "documents": 519,
+      "embedded": 0,
+      "failed": 0,
+      "generated": 0,
+      "pending": 0,
+      "sourceLink": 519,
+      "verified": 519
+    },
+    "Du.Abp.AspNetCore": {
+      "documents": 98,
+      "embedded": 0,
+      "failed": 0,
+      "generated": 0,
+      "pending": 0,
+      "sourceLink": 98,
+      "verified": 98
+    },
+    "Du.Abp.AspNetCore.SignalR": {
+      "documents": 8,
+      "embedded": 0,
+      "failed": 0,
+      "generated": 0,
+      "pending": 0,
+      "sourceLink": 8,
+      "verified": 8
+    },
+    "Du.Abp.AutoMapper": {
+      "documents": 13,
+      "embedded": 0,
+      "failed": 0,
+      "generated": 0,
+      "pending": 0,
+      "sourceLink": 13,
+      "verified": 13
+    },
+    "Du.Abp.Castle.Log4Net": {
+      "documents": 3,
+      "embedded": 0,
+      "failed": 0,
+      "generated": 0,
+      "pending": 0,
+      "sourceLink": 3,
+      "verified": 3
+    },
+    "Du.Abp.EntityFramework.Common": {
+      "documents": 5,
+      "embedded": 0,
+      "failed": 0,
+      "generated": 0,
+      "pending": 0,
+      "sourceLink": 5,
+      "verified": 5
+    },
+    "Du.Abp.EntityFrameworkCore": {
+      "documents": 39,
+      "embedded": 0,
+      "failed": 0,
+      "generated": 0,
+      "pending": 0,
+      "sourceLink": 39,
+      "verified": 39
+    },
+    "Du.Abp.Web.Common": {
+      "documents": 69,
+      "embedded": 0,
+      "failed": 0,
+      "generated": 0,
+      "pending": 0,
+      "sourceLink": 69,
+      "verified": 69
+    },
+    "Du.Abp.Zero.Common": {
+      "documents": 83,
+      "embedded": 0,
+      "failed": 0,
+      "generated": 0,
+      "pending": 0,
+      "sourceLink": 83,
+      "verified": 83
+    },
+    "Du.Abp.ZeroCore": {
+      "documents": 21,
+      "embedded": 0,
+      "failed": 0,
+      "generated": 0,
+      "pending": 0,
+      "sourceLink": 21,
+      "verified": 21
+    },
+    "Du.Abp.ZeroCore.EntityFrameworkCore": {
+      "documents": 13,
+      "embedded": 0,
+      "failed": 0,
+      "generated": 0,
+      "pending": 0,
+      "sourceLink": 13,
+      "verified": 13
+    }
+  },
+  "proofSha256": "1b43359f2b61baa94ebc9bdc86a07d91a817686875d176efafa7e1fb110a494b",
+  "schema": 1,
+  "version": "10.6.0-preview.1"
+}

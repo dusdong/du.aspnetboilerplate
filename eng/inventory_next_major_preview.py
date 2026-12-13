@@ -15,6 +15,7 @@ import verify_preview_handoff as handoff
 
 
 BASELINE = "0d2c39ca28f4000bce499c43e49d9421f1f9e3e9"
+FRAMEWORK_10_6_BASELINE = "a2d5d547c0893a36a3905e3b081a037aeece9816"
 FRAMEWORK = "42f4ecca481971d0d76009064ab235b77ed48ee2"
 BUNDLE = f"preview-{FRAMEWORK[:8]}"
 ZIP_NAME = f"Du.Abp-{handoff.VERSION}-{FRAMEWORK[:8]}.zip"
@@ -112,6 +113,27 @@ def release_items(root, manifest):
     return items, waves
 
 
+def hosted_digests(root, manifest, items):
+    """从已核验的 ZIP 重建托管回读所用的两份独立文件摘要。"""
+    members = {}
+    for item in items:
+        if item["kind"] == "nupkg":
+            with ZipFile(root / item["path"]) as package:
+                files = {entry.filename: hashlib.sha256(package.read(entry)).hexdigest()
+                         for entry in package.infolist() if not entry.is_dir()}
+            members[item["path"]] = {"sha256": item["sha256"], "members": files}
+    proof = json.loads((root / "evidence/source-link.json").read_bytes())
+    summary = {key: proof[key] for key in ("schema", "version", "commit", "counts")}
+    summary["proofSha256"] = manifest["receipts"]["source-link"]["sha256"]
+    summary["packages"] = {name: row["counts"] for name, row in proof["packages"].items()}
+
+    def digest(document):
+        content = json.dumps(document, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
+        return hashlib.sha256(content.encode()).hexdigest()
+
+    return {"membersSha256": digest(members), "sourceLinkSummarySha256": digest(summary)}
+
+
 def inventory(repo, archive_path, *, version=handoff.VERSION, manifest_path=MANIFEST_PATH,
               manifest_sha256=MANIFEST_SHA256, zip_sha256=ZIP_SHA256):
     archive_bytes = archive_path.read_bytes()
@@ -148,10 +170,13 @@ def inventory(repo, archive_path, *, version=handoff.VERSION, manifest_path=MANI
         check_checksums(archive, core, "checksums/core-nupkg.sha256")
         items, waves = release_items(root, manifest)
         mapping = json.loads((root / "mapping.json").read_bytes())
+        production = version == handoff.FRAMEWORK_10_6
+        digests = hosted_digests(root, manifest, items) if production else {}
 
-    before = links_at(repo, BASELINE)
+    baseline = FRAMEWORK_10_6_BASELINE if production else BASELINE
+    before = links_at(repo, baseline)
     links = links_at(repo, manifest["mainCommit"])
-    expected_links = before | {"aspnetboilerplate": framework} if version == handoff.FRAMEWORK_10_6 else before
+    expected_links = before | {"aspnetboilerplate": framework} if production else before
     handoff.require(links == expected_links, "协调仓冻结接入与批准的 gitlink 不同")
     return {
         "schema": 1,
@@ -160,7 +185,8 @@ def inventory(repo, archive_path, *, version=handoff.VERSION, manifest_path=MANI
         "nugetSource": "https://api.nuget.org/v3/index.json",
         "releaseRepository": "dusdong/du.aspnetboilerplate",
         "releaseTag": f"v{version}",
-        "coordinationBaseline": BASELINE,
+        "coordinationBaseline": baseline,
+        **digests,
         "frozenMainCommit": manifest["mainCommit"],
         "frameworkRepository": handoff.REPOSITORY,
         "frameworkCommit": manifest["frameworkCommit"],

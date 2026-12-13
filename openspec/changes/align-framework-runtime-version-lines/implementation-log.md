@@ -178,3 +178,33 @@ b525f92b334189b31b6df734a304e311e6bbbe7de64c68a039d90915b0f72d36  openspec/chang
 派发原文
 
 唯一工作树 /Volumes/程序开发/Framework_abp/du.aspnetboilerplate。实施 P4a。主仓 main@a2d5d547 版本线任务的全部前包在原工作树，暂存空，gitlink 161aa6d1；经典 detached@d557e85701b4570b96ac25cd262fb4a79ea5beb9 已在 GitHub 专用分支，独立两处用户文档不动。私有模板 .private/abpzero.template master@1c24e41b 干净。读 AGENTS.md、openspec/changes/align-framework-runtime-version-lines 的 design/tasks、occupancy、source-integration、integrated-*.md 和 implementation-log 当前记录、相关稳定规范、docs/maintenance/zero-workspace.md、framework-observability.md、归档可观测性 receipt P8b、eng/zero_workspace.py、模板 eng/zero-workspace.json 和 docs/observability-source.md。用户授权在现有私有模板工作目录从当前 HEAD 建新的 codex 专用分支提交并仅推 GitHub origin dusdong/abpzero.template，确认仍私有、身份范围与可取性，不动 master、不改 Forgejo。仅更新 classic 锁和相应文档，保持 committed，核对 17 项原件及独立包。先确认经典和模板两提交在指定来源可取，再同步主仓 REVISION 和指南（保留原组合），授权在原主仓 main 作一次本地接入提交，含新经典 gitlink、模板锁及已有版本线任务代码、测试、工作流、政策、OpenSpec 与证据，逐项审核并显式暂存，仅本任务。E=.git/align-10.6.kO2GBz6O，开工状态见 opening.txt、pre-zero.diff 及在途回执。实施记录由主对话独写，保留当前文件，不推主仓。提交前确认没有密钥、私有原件、大日志、无关文件。新建简明 change/zero-integration.md 记录可取性和范围，提交后追加实际主仓 SHA 和验证交后包。核对 git ls-tree 六个指针，执行真实初始化复验、取件、源码锁与对应测试、严格校验和差异检查。完整运行验收、冻结、任务勾选由后包负责，不虚报。仅用现有工作目录，不新建或换工作树、不转派、不合并、不发包、不调 CI、不归档、不动原件或他人资源。保留 E/zero-pin/ 证据，报告输入、实际差异、命令、退出、首败、未验和资源终态，停写并最终交接。
+
+代理 /root/pin106 仅回报 task_name，实际模型、强度及继承未回报。已停写，主仓本地 bd0fea6，模板 aec35f3b。独立读两份浅取对象及私有性、清单、主仓六指针、新映射、测试与源码核对结果，范围符合授权，P4a 通过。可选缓存 rm -f 清理被自动审查拒绝，未执行，E/zero-pin 留作复算。P4b 起点 diff SHA-256 7abbccfa7de953c193eff6c140aca1b397014a147a48464f2474f40b0257d563。
+
+### P4b Zero 独立双入口及恢复
+
+派发原文
+
+唯一工作树 /Volumes/程序开发/Framework_abp/du.aspnetboilerplate，主仓 main@bd0fea6，经典 gitlink 及 detached HEAD=d557e857（两处独立用户文档修改不动），私有 .private/abpzero.template codex/10-6-classic-pin@aec35f3b 干净，AbpCore 8b8cef1b。主仓暂存空，仅有上一包 zero-integration.md 追加和本记录。只实施 P4b 独立宿主及恢复回归。必读 AGENTS、openspec/changes/align-framework-runtime-version-lines 下 design、tasks、zero-integration，zero-template-runtime、zero-binary-consumption 和 framework-observability 稳定规范、docs/maintenance/zero-workspace、可观测性归档 P7/P8b、模板 validation/runtime/README、packaging/README、相关真实脚本。核对路径、SDK、21 包批次、磁盘/镜像和隔离条件。在 .private/runs/ 下全新专属目录，以真实接入组合独立构建验证 Source，独立 Du 发布复验、恢复源码备份至另一实例，跑三轮双入口 SQL/Redis、迁移、七步业务、装载、备份、Log4Net 回退与导出关闭。复用已核实不变的 .private/runs/zero-aspire/ObsP5b/rider-child 的 21 包及可信摘要、mirror，独立批次与 10.6 十一包不得混用。可依据输入摘要复用不变的 Du 双入口发布物到独立目录，明确复用范围。资源只限新建本包专属回环容器/卷、合成库和进程，保留备份与日志；不碰原 10 容器、原用户开发实例和生产，不改机器配置，不操作其他任务。严禁泄露口令、令牌、私有内容。只将脱敏交接写入 change/zero-runtime.md，记录可恢复私有证据路径、命令、输入、初败与最终结果和资源终态。后续 Aspire 包另验；不改其他代码/记录或勾选，不转派、写 Git、新建切换工作树、发布、部署或上传。证据自查后停写并最终交接。
+
+代理 /root/runtime106 创建只回报 task_name，模型、强度和继承实际值未回报。已停写。独立复查 .private/runs/P4b106 的备份 SHA-256、三轮 HTTP、53 条迁移、恢复用户、日志及容器前后清单，Du 复用同批。P4b 通过。P4c 起点主仓 diff SHA-256 2bf74eeb7719269dd772b7fa1599425a98f83714af3bcf17505f340edb176fc8，新增 zero-runtime.md。
+
+### P4c Aspire 三模式及可观测性
+
+派发原文
+
+唯一工作树 /Volumes/程序开发/Framework_abp/du.aspnetboilerplate，主仓 main@bd0fea6，经典 gitlink 及 detached HEAD d557e857（两处独立文档修改不动），私有 .private/abpzero.template codex/10-6-classic-pin@aec35f3b 干净，AbpCore 8b8cef1b。主仓暂存空，已有记录、zero-integration 追加和 zero-runtime.md。只实施 P4c。本轮按 openspec/changes/align-framework-runtime-version-lines 的 design、tasks、zero-integration、zero-runtime 和 zero-template-runtime、framework-observability 规范，复验真实 Aspire 开发 Source（专属全新实例）、隔离 Source 与隔离 Du。读 AGENTS、docs/maintenance/{zero-workspace,framework-observability}.md、2026-12-12-integrate-framework-observability-modules 归档回执 P6 第二次返修、私有模板 docs/aspire-development 与 observability-source、validation/aspire 和 AppHost 真实入口。复用 .private/runs/zero-aspire/ObsP6/final 的成功方法及 ObsP5b/rider-child 的已验 21 包发布物和可信摘要，不动旧件。先核对资源、镜像、端口、SDK、磁盘（数据卷约 4.4 GiB）、既有会话，再用直启 run.py 等独立入口核对三模式进程/SQL/Redis 归属、迁移、七步 API、Dashboard 三信号、登录与查询完成事件和服务端至 SQL 父链、五次业务计数及四次健康不增加。Rider 断点在源码与配置未变范围内沿用历史，区分本轮实跑，不操作用户 IDE。只创建专属新资源与合成数据，开工 10 原容器禁动，禁用已有开发实例或连接生产，避免 CLI 停别的会话，严禁记录或回传口令、Dashboard 登录链接、令牌或环境。运行后定向安全回收本包进程、容器、卷及专用临时实例，保留脱敏原始证据至 .private/runs/ 下全新专属目录。仅新增 change/zero-aspire.md 简洁交接，说明输入、命令、退出、初败、证据、未验和资源终态，不改其他文件、勾选、Git 写入或切换新建工作树、转派、发包或部署。自查后停写并最终答复。
+
+代理 /root/aspire106 仅回报 task_name，实际模型、强度及继承未回报。已停写。主对话检查 .private/runs/zero-aspire/P4c106 三轮记录、六条追踪与指标及 end，53 项迁移、三种模式通过，10 个原容器在运行。P4c 通过。P5 起点 diff SHA-256 fdc8d6ed11d6195df4c15e0a330d1a7b1cbb8009bf80fddd8f627f1a1efeb183，另含两份新增 Zero 回执。
+
+### P5 交接冻结与离线托管
+
+派发原文
+
+唯一工作树 /Volumes/程序开发/Framework_abp/du.aspnetboilerplate，主仓 main@bd0fea6cd4ec4724dc45858b3192003f613a4986，gitlink 与经典 detached HEAD=d557e857，后者两处无关文档修改不碰。私有模板 aec35f3b；暂存空，主仓已有实施记录、zero-integration 追加及 zero-runtime/zero-aspire 两回执。你负责最后整包 P5（2.3/3.3）实现和自验，先不提交。读 AGENTS.md、openspec/changes/align-framework-runtime-version-lines 规划、增量、freeze-receipt、全部新回执，相关稳定规范、eng/{make_preview_handoff,verify_preview_handoff,inventory_next_major_preview,next_major_hosted,next_major_public}.py、工作流和测试。E=.git/align-10.6.kO2GBz6O，输入为 E/packages/official、新 HTTPS report-first、E/consumer/reconciled.json 与 next-major-s8w_ail0、E/samples/reconciled.json、E/audit/advisories/review.json。旧 ../.duabp-10.6-freeze.dqi5bo/seal.py 等只读参考。在 E/freeze 新目录用真实接入提交封装并独立复核可交接 ZIP、外置摘要、五类证据、六 gitlink、逐件与 Git 来源，交付 docs/maintenance/framework-10.6-preview/ 下四个核验文件。注意路径脱敏和可复跑性。按 design 运行 10.6 正常入口全部断网托管演练与历史/同号错批、摘要、次序、依赖及指针等反例，核实原 11 按原提交复算，修复遇到的真实问题并加定向回归。真实写入一律禁止，系统级断网隔离，不要调用在线派发、登录、tag 或发布。同步必要的指南、索引与当前候选状态，保留历史和 v10.5.4 稳定退路，写 change/integrated-freeze.md 指明实际命令、输入、失败、范围及最终复核路径。运行仓库 Python 维护全套、严格 OpenSpec 和差异检查，报告结果。暂不勾 2.3/3.3，待主对话复审后交回你完成本地主仓冻结提交。不得转派、新建切换工作树、修改历史原件、暂存提交推送、改子仓、调 CI、发包部署归档；主对话独写 implementation-log.md。完整交接证据位置、未验、资源终态，停写并最终答复。
+
+代理 /root/freeze106 创建仅回报 task_name，模型、强度和继承实际值未回报。已停写。主对话独立复查 P5 的源码与差异，重算 ZIP、四个核验文件、22 件原件及成员、5 份回执和 6 个 gitlink。首次路径检查把公开源码 Authorization/Users 路径当作本机用户目录，按实际路径复核均为源码相对路径或 GitHub 地址。全禁网重跑 10.6 逐件清单与仓内副本一致，历史 11 原工具、现工具和仓内清单一致。断网托管两批各 12 项、9 个反例和维护回归 CONF-01 49、全套 681 通过。P5 提交前候选通过，主仓 main@bd0fea6 暂存空，工作树差异与已交接内容一致。冻结提交身份、提交后复核和最终资源清单见 E/freeze/acceptance.txt 及 postcommit-* 原件。
+
+续作原文
+
+主对话已完成 P5 独立复审，提交前候选通过。请在同一原工作树完成用户已明确授权的主仓本地冻结提交。先核实 main@bd0fea6、暂存空、候选差异、两子仓与六指针。按 apply 实际任务位置仅勾选 2.3、3.3 并链接本轮接入及冻结回执，保留 4.1、4.2 开放，确认 8/10。仅显式暂存 P5 已验工具/测试/指南、四份核验文件、两份新增 Zero 回执、zero-integration 追加、integrated-freeze、tasks 和主对话已更新的 implementation-log.md。不要改实施记录。检查暂存范围、格式、OpenSpec，中文提交到主仓本地 main。不得推送主仓、合并、调度、发布、部署、归档、转派或改动子仓和用户差异。提交后运行 bash .git/align-10.6.kO2GBz6O/freeze/replay.sh postcommit 按真实新 HEAD 全禁网复验交接、清单和托管；核对 git ls-tree、严格校验和工作区终态。保留 E/freeze 原始输出，不为写入提交自身 SHA 再修改已提交文件。报告命令、退出、提交、验收与资源，交接后停写并最终答复。

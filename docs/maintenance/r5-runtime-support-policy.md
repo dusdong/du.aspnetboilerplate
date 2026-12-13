@@ -11,7 +11,7 @@
 | 版本线 | 状态与适用范围 |
 | --- | --- |
 | `10.5.x` | 最后一个保留既有 `net9.0` 资产的系列，各包继续履行原目标承诺。当前完整框架稳定组合是 `v10.5.4`。[逐包安装版本](r5-public-install.md#webhook-出站保护安装) |
-| 从 `10.6.0` 系列起的 10.x | 只支持 .NET 10。正式生产候选 `10.6.0-preview.1` 已制包，尚未公开发行。五个核心和六个配套框架包都只提供 `net10.0`。[候选实物与四入口核对](../../openspec/changes/align-framework-runtime-version-lines/freeze-receipt.md) |
+| 从 `10.6.0` 系列起的 10.x | 只支持 .NET 10。正式生产候选 `10.6.0-preview.1` 已在本地冻结，尚未公开发行。五个核心和六个配套框架包都只提供 `net10.0`。[候选实物与四入口核对](../../openspec/changes/align-framework-runtime-version-lines/integrated-freeze.md) |
 | 11.x | 预留给未来的 .NET 11。短期无 .NET 11 版本发布计划。曾公开的 `11.0.0-preview.1` 实际仅面向 .NET 10，已撤回，仍可按精确版本还原。[撤回结果与历史材料](framework-preview-withdrawal.md) |
 
 此编号规则适用于随框架发行的十一款 `Du.Abp*` 包，包括经典适配器 `Du.Abp.AutoMapper`。独立引擎 `Du.AutoMapper`、`Du.AutoMapper.Collection` 和 npm 包使用各自的版本。
@@ -37,6 +37,34 @@
 - **应用仍须运行 .NET 9。** 在项目文件或生效的 `Directory.Packages.props` 中对实际直接引用使用确切范围。以 `v10.5.4` 完整组合作例，`Du.Abp.AspNetCore` 为 `[10.5.4]`，`Du.Abp.EntityFrameworkCore` 为 `[10.5.1]`。保留锁文件、两入口的还原图及可恢复发布物；允许跨次版本更新的引用可能选到缺少兼容资产的 10.6。[稳定组合安装指南](r5-public-install.md#固定模板及引用) · [离线预检](r5-site-runtime-migration.md#预检一个入口的还原图)
 - **应用已经运行 .NET 10。** 当前生产使用稳定组合。10.6 候选公开后，在隔离副本将框架直接引用统一固定到该候选，同时核对中间模块。若曾采用历史 11.x 编号的预发布，需显式切到较低的 10.6 版本。用新还原图核实框架没有混批，并按独立映射包原有约束选取引擎和 Collection。
 - **现场验收与回切。** 保存旧 Host、Migrator 及可实际恢复的备份。候选升级前后各核对一个同租户业务键，用旧 Host 回切原隔离库，以独立 SQL 读回两次写入。恢复升级前备份时单列恢复点以后的写入及保全方式。发布号、签后包和业务结果须属于同一批。[10.6 Samples 实测与复跑](next-major-samples.md#1060-preview1-正式候选)
+
+### 复核本地候选
+
+向保管方分别领取 `Du.Abp-10.6.0-preview.1-d557e857.zip` 与外置摘要，先对照[冻结回执](../../openspec/changes/align-framework-runtime-version-lines/integrated-freeze.md)确认来源。核对使用含接入提交 `bd0fea6c` 和父提交的主仓、含 `d557e857` 的经典子仓及[四份核验文件](framework-10.6-preview/)。同版本首轮 `1d0df7d3` 不可替代本批。在主仓根目录执行，`zip` 为收到的 ZIP 路径。
+
+```sh
+set -eu
+pins=docs/maintenance/framework-10.6-preview
+out=$(mktemp -d)
+python3 -B eng/inventory_next_major_preview.py --repo "$PWD" --version 10.6.0-preview.1 \
+  --zip "$zip" --manifest "$pins/manifest.json" \
+  --manifest-sha256 88c7935e0fb9578d2c0d409d3830caeda11816f883482c71d1f1d51e29f1cc99 \
+  --zip-sha256 2bb259a4a8c0bd675fe04b68bf5189185f2d4afdb607255581bb1455348be20d > "$out/inventory.json"
+cmp "$out/inventory.json" "$pins/inventory.json"
+python3 -B - "$pins" <<'CHECK'
+import hashlib, json, sys
+from pathlib import Path
+pins = Path(sys.argv[1])
+inventory = json.loads((pins / "inventory.json").read_bytes())
+for file, key in (("members.json", "membersSha256"), ("source-link-summary.json", "sourceLinkSummarySha256")):
+    if hashlib.sha256((pins / file).read_bytes()).hexdigest() != inventory[key]:
+        raise SystemExit(file + " 摘要不符")
+CHECK
+```
+
+2026-12-13 在 macOS ARM64 用 SDK `10.0.405`、共享框架 `10.0.16` 验过 SQLite 最小后端、映射探针和 SQL Server 2022 Samples 双入口。旧目标精确引用候选报 `NU1202`，旧组合成功。ZIP 用于核验签前包和回执。重跑消费还需取同批 `official` 生产目录、旧版发布物及隔离数据库。[最小后端与映射结果、失败和复跑命令](../../openspec/changes/align-framework-runtime-version-lines/integrated-consumption.md) · [Samples 复跑](next-major-samples.md#1060-preview1-正式候选) · [四图公告](../../openspec/changes/align-framework-runtime-version-lines/integrated-audit.md)
+
+Windows x64 仅有[源码验收](../../openspec/changes/align-framework-runtime-version-lines/source-integration.md)。Windows 和 Linux 未执行本批完整消费，公开源签后还原及具名应用试用待验。
 
 ## 回归怎样选入口
 

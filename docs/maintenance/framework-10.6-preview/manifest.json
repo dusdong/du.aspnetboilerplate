@@ -1,0 +1,150 @@
+{
+  "archives": {
+    "feed/Du.Abp.10.6.0-preview.1.nupkg": {
+      "bytes": 408594,
+      "sha256": "367b899368cf6b14147ee0daa7928c85bce0753c45b2fedfa6f1cb337776884c"
+    },
+    "feed/Du.Abp.AspNetCore.10.6.0-preview.1.nupkg": {
+      "bytes": 68580,
+      "sha256": "d903c85c0ab5682730e724345451642389b3968e3a458d355bb697765883fb54"
+    },
+    "feed/Du.Abp.AspNetCore.SignalR.10.6.0-preview.1.nupkg": {
+      "bytes": 17612,
+      "sha256": "b41ccb9dd0857fe385aaadc7e0fb264afe1b6d2e5f43fbe625a58b217aea333f"
+    },
+    "feed/Du.Abp.AutoMapper.10.6.0-preview.1.nupkg": {
+      "bytes": 17873,
+      "sha256": "83d631c2849d2e2a4d8f235bcea95feeaefa6283583e8f3b77dd35fd88d32554"
+    },
+    "feed/Du.Abp.Castle.Log4Net.10.6.0-preview.1.nupkg": {
+      "bytes": 12709,
+      "sha256": "9b20c826bcd2cce224aac93fd34a4f6ced5a6879c05b38f0a13aef1081f530e5"
+    },
+    "feed/Du.Abp.EntityFramework.Common.10.6.0-preview.1.nupkg": {
+      "bytes": 14576,
+      "sha256": "45fff6f9fe42ee5dcf9ddb3efa351b21f923911c298aa93fc904b6c9559b9027"
+    },
+    "feed/Du.Abp.EntityFrameworkCore.10.6.0-preview.1.nupkg": {
+      "bytes": 56955,
+      "sha256": "a6eec329b10bd96679ecaadccab050f8447e7de1366dfa19e8bd71f0ffef24c0"
+    },
+    "feed/Du.Abp.Web.Common.10.6.0-preview.1.nupkg": {
+      "bytes": 54778,
+      "sha256": "d7e17c3bb90c234f2559b31a38bec2d2fa37ef8d61977efa50b61d381dbaa168"
+    },
+    "feed/Du.Abp.Zero.Common.10.6.0-preview.1.nupkg": {
+      "bytes": 148164,
+      "sha256": "ca7b7054cfc435a484d19f8ec54f3b3e6c72fc6e9e2c571df1da9b0f1d7aa8a6"
+    },
+    "feed/Du.Abp.ZeroCore.10.6.0-preview.1.nupkg": {
+      "bytes": 159236,
+      "sha256": "e2611829b3c4738a7bb30e67cac847a73076192e95487fda1b9ba07399d3e3ae"
+    },
+    "feed/Du.Abp.ZeroCore.EntityFrameworkCore.10.6.0-preview.1.nupkg": {
+      "bytes": 42663,
+      "sha256": "e5c1cbbd3ec0b5d059246f011c9d1886a2779c6b889a55f4b43f479c1b1176c4"
+    },
+    "symbols/Du.Abp.10.6.0-preview.1.snupkg": {
+      "bytes": 140435,
+      "sha256": "7d867089d91414c61fdca73a9d3e68468df53fade7fe86c9053f5ede5ab9f3db"
+    },
+    "symbols/Du.Abp.AspNetCore.10.6.0-preview.1.snupkg": {
+      "bytes": 36919,
+      "sha256": "19f34108e60ab16a51d1632a659040f072740adbcca7efd0a911d5358e861c17"
+    },
+    "symbols/Du.Abp.AspNetCore.SignalR.10.6.0-preview.1.snupkg": {
+      "bytes": 15699,
+      "sha256": "e58c5bfc0c1a35d58bd11fde4985e8df4916258d18b163c8bd93a904bb4b837f"
+    },
+    "symbols/Du.Abp.AutoMapper.10.6.0-preview.1.snupkg": {
+      "bytes": 11889,
+      "sha256": "be4c12e0218125985f5dac0e3327f8927ba1044d8ecf3d57494fc113fb583750"
+    },
+    "symbols/Du.Abp.Castle.Log4Net.10.6.0-preview.1.snupkg": {
+      "bytes": 10438,
+      "sha256": "37a1e368b001471fb75453f367905c08adaf5373b12e07ecf8b544a4015a5b21"
+    },
+    "symbols/Du.Abp.EntityFramework.Common.10.6.0-preview.1.snupkg": {
+      "bytes": 10940,
+      "sha256": "fb4c3b7cd537d95588957bf97ce698611d318ff19a090ec5c41e4b12f92fc9a6"
+    },
+    "symbols/Du.Abp.EntityFrameworkCore.10.6.0-preview.1.snupkg": {
+      "bytes": 22410,
+      "sha256": "87ac3da167ad77a5d675ddb4b09bca4da16cf7d12a1150558179a26d67561fa0"
+    },
+    "symbols/Du.Abp.Web.Common.10.6.0-preview.1.snupkg": {
+      "bytes": 24105,
+      "sha256": "97f1e5ed8515884e700864193f62b0b42697cb0ec65049de4df9883bee51385b"
+    },
+    "symbols/Du.Abp.Zero.Common.10.6.0-preview.1.snupkg": {
+      "bytes": 42359,
+      "sha256": "c682c4891ff81363ee28d719d1e2c7376e00b8bc01782d3a1b29a4821d859af5"
+    },
+    "symbols/Du.Abp.ZeroCore.10.6.0-preview.1.snupkg": {
+      "bytes": 37415,
+      "sha256": "a9e0003ff32bdef39b4780665b28d88086b92a3e28e9a2b07b42ec6d5bb53ac9"
+    },
+    "symbols/Du.Abp.ZeroCore.EntityFrameworkCore.10.6.0-preview.1.snupkg": {
+      "bytes": 19322,
+      "sha256": "50959012f0ba62743c8a807515cf0f642ccc8915c0ea69ad6583a8b706645fc0"
+    }
+  },
+  "frameworkCommit": "d557e85701b4570b96ac25cd262fb4a79ea5beb9",
+  "frameworkTree": "a9190553243f3e533fb2c09b1d4420afa3bb986c",
+  "mainCommit": "bd0fea6cd4ec4724dc45858b3192003f613a4986",
+  "mapping": {
+    "file": {
+      "bytes": 5093,
+      "sha256": "8af071f5c2c85f339e80750d29238a0333ddcd569660aa0221fd9f4b3e6c87bf"
+    },
+    "gitPath": "openspec/changes/align-framework-runtime-version-lines/candidate-mapping.json"
+  },
+  "production": {
+    "branch": "refs/heads/codex/10-6-integrated-preview",
+    "commit": "d557e85701b4570b96ac25cd262fb4a79ea5beb9",
+    "coreBaselineSha256": "712342f36f0176fb1cb9e446d659e0273ee5968fa45dabe89fd734333ea45498",
+    "inputs": {
+      "LICENSE.md": "44d2bc08a6ab37f0239b5c4a7fcc8c8da153b34e7c7413e29b917e5eebe81418",
+      "global.json": "75ac2a5aef483d8bea93d9e39c4aa7645a609626987b8197a6864f676e8431c8",
+      "nupkg/README.next-major-package.md": "c649699d49c395febd1d24d6f493893f6a5209e9b6c683c21dcdf6ce42a98b31",
+      "nupkg/abp_nupkg.png": "79ca83a62039be42c787c60592f246ae23f776fe823e0596338c6c364bcf06ee",
+      "nupkg/inspect-next-major.cs": "a04757e1fba31db4b14f24946c018646c176f3150391255d496ca36925339c50",
+      "nupkg/next-major-candidate.targets": "e319dec6b55fb55371842a4f70e2ca0425be0d485db37d2d1c06ad5e3f79ce1f",
+      "nupkg/next_major_symbols.py": "53cb5910f9724d0bfff5dc9107ab32bd0327da4766f7839812137bc0e8a94d01",
+      "nupkg/pack-next-major.py": "4399da4b7e4aa2070f22b732aed9807c6d4b3bdd16c1077bf4e45a404a64806f"
+    },
+    "mappingSha256": "8af071f5c2c85f339e80750d29238a0333ddcd569660aa0221fd9f4b3e6c87bf",
+    "mode": "production",
+    "repository": "https://github.com/dusdong/aspnetboilerplate.git",
+    "sdk": "10.0.405",
+    "tfm": "net10.0",
+    "toolCommit": "d557e85701b4570b96ac25cd262fb4a79ea5beb9",
+    "tree": "a9190553243f3e533fb2c09b1d4420afa3bb986c",
+    "version": "10.6.0-preview.1"
+  },
+  "productionManifestSha256": "bd20ca868d69609fde23256828e05609da9a07cc824168b74b01f2b8c8108cf2",
+  "receipts": {
+    "advisories": {
+      "bytes": 92182,
+      "sha256": "946dc8a2ee1e0589642e00e5e66ce63606aa701228ba804425fad2b3373f0729"
+    },
+    "mapping": {
+      "bytes": 3315,
+      "sha256": "12f526480eb7108105e186578ebf70cf4790ee2e9b40259e73fac4857b79e388"
+    },
+    "minimal-backend": {
+      "bytes": 3107,
+      "sha256": "06d0718f5a368bcb4fc27b197c21e12a7a6aa5f6f681dbc02d38d197487e6a2d"
+    },
+    "samples": {
+      "bytes": 13799,
+      "sha256": "0a2fbf75c2164d56048d51aa6d83702a6b6af819f2511eef7f7937f9d61bebbb"
+    },
+    "source-link": {
+      "bytes": 463736,
+      "sha256": "1b43359f2b61baa94ebc9bdc86a07d91a817686875d176efafa7e1fb110a494b"
+    }
+  },
+  "schema": 1,
+  "version": "10.6.0-preview.1"
+}

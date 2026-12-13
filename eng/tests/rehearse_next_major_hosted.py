@@ -455,7 +455,8 @@ class HostedTests(unittest.TestCase):
         runner = self.directory / "runner-500" / "next-major-preview"
         receipt = read_json(runner / "before-push" / "receipt.json")
         self.assertEqual(receipt["status"], "verified")
-        self.assertEqual(receipt["symbols"]["sourceLink"]["productionCommit"], public.FRAMEWORK)
+        self.assertEqual(receipt["symbols"]["sourceLink"]["productionCommit"],
+                         self.services.release.links["aspnetboilerplate"])
         self.assertFalse((runner / "write-cleared.json").exists())
         self.assertEqual(self.runner("500", "push"), 1)
         self.assertEqual(self.services.pushes, [])
@@ -463,7 +464,8 @@ class HostedTests(unittest.TestCase):
     def test_reuse_verifies_both_exact_signed_inputs_and_conflicts_stop(self):
         self.services.expose_main(MAIN)
         self.assertEqual(self.submit(ADAPTER), 1)
-        for file, (name, row) in zip(self.reuse, read_json(public.INVENTORY)["independentReuse"].items(), strict=True):
+        inputs = public.framework_10_6_inputs if self.version == public.FRAMEWORK_10_6 else public.preview_inputs
+        for file, (name, row) in zip(self.reuse, inputs()[0]["independentReuse"].items(), strict=True):
             self.assertEqual(sha256(file), row["archiveSha256"])
             self.services.observations[public.package_url(name, row["version"])] = file.read_bytes()
         self.services.observations[public.package_url("Du.Abp.AutoMapper", self.version)] = 429

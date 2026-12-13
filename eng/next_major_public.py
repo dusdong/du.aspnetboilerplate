@@ -198,7 +198,8 @@ def verify_source_link(dotnet, work, dll, pdb, name, *, version=VERSION, invento
     # 生产提交的检查器验证从公开 PDB 读出的完整路径映射和文档元数据。
     framework = ROOT / "aspnetboilerplate"
     path = "nupkg/inspect-next-major.cs"
-    code = subprocess.check_output(["git", "-C", framework, "show", f"{FRAMEWORK}:{path}"])
+    commit = inventory["frameworkCommit"] if version == FRAMEWORK_10_6 else FRAMEWORK
+    code = subprocess.check_output(["git", "-C", framework, "show", f"{commit}:{path}"])
     symbols = work / "source-inspector"
     symbols.mkdir()
     (symbols / "Program.cs").write_bytes(code)
@@ -218,12 +219,10 @@ def verify_source_link(dotnet, work, dll, pdb, name, *, version=VERSION, invento
         proof = pinned_json(FRAMEWORK_10_6_ROOT / "source-link-summary.json", digest)
         require(proof["proofSha256"] == inventory["receipts"]["source-link"]["sha256"],
                 "Source Link 汇总与冻结原件不符")
-        commit = inventory["frameworkCommit"]
-        count = proof["packages"][name]
     else:
-        digest, commit = SOURCE_REPORT_SHA, FRAMEWORK
+        digest = SOURCE_REPORT_SHA
         proof = pinned_json(SOURCE_REPORT, digest)
-        count = proof["packages"][name]
+    count = proof["packages"][name]
     maps = inspection["sourceLink"]["documents"]
     prefix = f"https://raw.githubusercontent.com/dusdong/aspnetboilerplate/{commit}/"
     require(inspection["assembly"]["name"] == name.removeprefix("Du.") and
