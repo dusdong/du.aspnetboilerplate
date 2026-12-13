@@ -19,7 +19,7 @@
 
 主仓运行 `python3 -E -S -B eng/tests/run_verify_maintenance_python_tests.py`，CONF-01 定向 49/49，全套 689/689，失败、错误、跳过和加载错误均为 0，退出码 0。两个组分别计数。使用 Python 3.14.7、Git 2.55.0。根目录 SDK 为 11.0.100，NuGet 区间工具目录按 global.json 选定 10.0.404。OpenSpec 2.0.0 执行 `openspec-cn validate --all --strict --no-interactive`，23/23 通过。
 
-本地复用了[维护工作流](../../../.github/workflows/verify-maintenance-python.yml)的 Python 命令。工作流针对 main 推送，使用 macos-26、Python 3.12 和 .NET SDK 10.0.404。本轮为专用分支本机回归，未运行该 GitHub Actions 作业。
+本地复用了[维护工作流](../../../../.github/workflows/verify-maintenance-python.yml)的 Python 命令。工作流针对 main 推送，使用 macos-26、Python 3.12 和 .NET SDK 10.0.404。本轮为专用分支本机回归，未运行该 GitHub Actions 作业。
 
 ## 匿名递归检出
 

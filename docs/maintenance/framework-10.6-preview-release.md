@@ -1,12 +1,12 @@
 # 10.6.0-preview.1 公开验收回执
 
-2026-12-13，nuget.org 已受理十一份主包及十一份符号包。十一份签后主包及对应公开 PDB 均可匿名取得，四个入口的冷还原、业务验证及样例回切通过。[GitHub 预发布](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.6.0-preview.1)已公开，仅供 `net10.0` 隔离试用。生产和 .NET 9 继续使用 [v10.5.4 稳定组合](r5-public-install.md#webhook-出站保护安装)。[具名应用试用](../../openspec/changes/align-framework-runtime-version-lines/tasks.md)尚未执行。
+2026-12-13，nuget.org 已受理十一份主包及十一份符号包。十一份签后主包及对应公开 PDB 均可匿名取得，四个入口的冷还原、业务验证及样例回切通过。[GitHub 预发布](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.6.0-preview.1)已公开，仅供 `net10.0` 隔离试用。生产和 .NET 9 继续使用 [v10.5.4 稳定组合](r5-public-install.md#webhook-出站保护安装)。4.1 公开验收时尚未执行具名应用试用。后续隔离试用通过，见[4.2 验收决定](../../openspec/changes/archive/2026-12-13-align-framework-runtime-version-lines/tasks.md#42-验收决定)。
 
 [固定安装与核验指南](https://github.com/dusdong/du.aspnetboilerplate/blob/571f274e2b3ed1928091c3753a2506cba7099d82/docs/maintenance/framework-10.6-preview-public.md) · [公开校验附件](https://github.com/dusdong/du.aspnetboilerplate/releases/download/v10.6.0-preview.1/framework-10.6-preview-public-checks.json) · [同字节仓内副本](framework-10.6-preview-public-checks.json)（SHA-256 `e71d5c03ccbf8ce731e58e3d6f79edc698d1b034175f21a79dd39fec28aed244`）。文件中的 `beforePublication` 记录公开 GitHub Release 前的快照。
 
 ## 从冻结到公开取件
 
-- 附注 tag `v10.6.0-preview.1` 对象 `64837385aaa3573bd7606058d623330a0f5d1869` 指向主仓及工作流提交 `571f274e2b3ed1928091c3753a2506cba7099d82`。核对六个 gitlink、[冻结批次](../../openspec/changes/align-framework-runtime-version-lines/integrated-freeze.md)和[生产映射](../../openspec/changes/align-framework-runtime-version-lines/candidate-mapping.json)。经典仓为 `d557e857`，批次 SHA-256 为 `2bb259a4a8c0bd675fe04b68bf5189185f2d4afdb607255581bb1455348be20d`。同号首轮和历史 11 批未参与。
+- 附注 tag `v10.6.0-preview.1` 对象 `64837385aaa3573bd7606058d623330a0f5d1869` 指向主仓及工作流提交 `571f274e2b3ed1928091c3753a2506cba7099d82`。核对六个 gitlink、[冻结批次](../../openspec/changes/archive/2026-12-13-align-framework-runtime-version-lines/integrated-freeze.md)和[生产映射](../../openspec/changes/archive/2026-12-13-align-framework-runtime-version-lines/candidate-mapping.json)。经典仓为 `d557e857`，批次 SHA-256 为 `2bb259a4a8c0bd675fe04b68bf5189185f2d4afdb607255581bb1455348be20d`。同号首轮和历史 11 批未参与。
 - 维护者确认无同号待处理或旧件外发，发布者 `dusdong` 的 `next-major-preview-release` 有效，授权覆盖十一款确切包名和对应符号。核对公开占用、托管账目及草稿附件字节。[仅登录运行](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/49053871896)使用 `publish-next-major-preview.yml`、环境 `nuget-r5`，首次运行成功，上传跳过。
 - 北京时间 10:13:56 至 10:59:15，按冻结 nuspec 直接前序验签后放行后继主包，符号等对应主包核实后放行。22 次独立运行均为首次尝试，HTTP 201、CLI 退出 0。逐件作业、上传摘要、前序与待查次数见 `uploads`。索引延迟期间只续验，含 EntityFrameworkCore 符号先返回 404，至 11:34 全批核实，未重复提交。
 - 再次以固定指南的 `check-receipt --symbols` 和 `verify-reuse` 匿名复取。十一份主包均通过 nuget.org 仓库验签，除新增签名外成员集合和字节一致。按 DLL 调试标识取得的 PDB 与冻结摘要、Source Link 生产提交一致。871 项源码取件沿用冻结时同字节 PDB 的记录。沿用签后 Du.AutoMapper 14.0.1 和 Du.AutoMapper.Collection 11.0.1。逐件结果见 `framework`、`reuse`。
@@ -40,7 +40,7 @@ Samples 固定 `19de4d9f`，使用 SQL Server 2022 Developer（linux/amd64 容�
 
 ## 公开前的公告范围和首次异常
 
-沿用[当日公告输入与回补证据](../../openspec/changes/align-framework-runtime-version-lines/integrated-audit.md)，对公开件四张最终图复算。实际 ID 命中均为零，映射和样例两入口各有三项上游 AutoMapper 命中，按同字节引擎回补处理，未观察到真实 CLR 低栈触发。实测共享框架在所查影响区间外。结论不覆盖旧运行时、SDK、其他平台或中间项目独用。
+沿用[当日公告输入与回补证据](../../openspec/changes/archive/2026-12-13-align-framework-runtime-version-lines/integrated-audit.md)，对公开件四张最终图复算。实际 ID 命中均为零，映射和样例两入口各有三项上游 AutoMapper 命中，按同字节引擎回补处理，未观察到真实 CLR 低栈触发。实测共享框架在所查影响区间外。结论不覆盖旧运行时、SDK、其他平台或中间项目独用。
 
 **Web.Core 单独还原**解析 Microsoft.Bcl.Cryptography `10.0.2`，触发 `NU1903`。Web.Host 直接约束下限和最终解析均为 `10.0.16`，该 DLL 随应用发布，未观察到加载。独用 Web.Core 仍需处理告警。
 

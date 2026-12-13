@@ -2,11 +2,11 @@
 
 ## Context
 
-规划时主仓 `44ef0ab8` 锁经典 `d557e857`，私有模板 `aec35f3b`，AbpCore `8b8cef1b`。[源码接入](../align-framework-runtime-version-lines/zero-integration.md)、[独立运行](../align-framework-runtime-version-lines/zero-runtime.md)及 [Aspire](../align-framework-runtime-version-lines/zero-aspire.md) 验过旧包和 Source。源码指针前进不会改变已封包的依赖。旧八集成仍来自 `4ee958b9` 的 net9.0 资产。
+规划时主仓 `44ef0ab8` 锁经典 `d557e857`，私有模板 `aec35f3b`，AbpCore `8b8cef1b`。[源码接入](../2026-12-13-align-framework-runtime-version-lines/zero-integration.md)、[独立运行](../2026-12-13-align-framework-runtime-version-lines/zero-runtime.md)及 [Aspire](../2026-12-13-align-framework-runtime-version-lines/zero-aspire.md) 验过旧包和 Source。源码指针前进不会改变已封包的依赖。旧八集成仍来自 `4ee958b9` 的 net9.0 资产。
 
 ## Goals / Non-Goals
 
-**Goals:** 用同一冻结批次证明双入口在公开底座上可独立发布、运行和保写回切。按[指南](../../../docs/maintenance/zero-framework-10.6-trial.md)记录精确边及复跑证据。
+**Goals:** 用同一冻结批次证明双入口在公开底座上可独立发布、运行和保写回切。按[指南](../../../../docs/maintenance/zero-framework-10.6-trial.md)记录精确边及复跑证据。
 
 **Non-Goals:** 不发布任何包，不试用生产数据，原计划不调整第三方版本。执行中仅获准在隔离 Du 试用中接受[两项传递补丁](template-packages.md)，第三方直接引用、原厂授权边界及独立产品不变。不用 Source 成功替代 Du，也不向其他平台推断结果。
 

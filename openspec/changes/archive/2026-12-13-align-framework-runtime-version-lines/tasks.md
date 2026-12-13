@@ -4,8 +4,8 @@
 
 ## 1. 旧预发布撤回
 
-- [x] 1.1 核对历史 Release、远端 tag 目标及校验附件摘要，撤下 GitHub Release、删除远端 tag，回读两者并核实稳定 Latest。见[撤回回执](../../../docs/maintenance/framework-preview-withdrawal.md)。
-- [x] 1.2 在 nuget.org 逐包下架并弃用十一款框架包的 `11.0.0-preview.1`，记录各 ID 的列出及弃用状态；按原版本核对精确还原，验证独立映射包和稳定组合仍可取得。见[逐包撤回和冷还原回执](../../../docs/maintenance/framework-preview-withdrawal.md#nuget-逐包状态)。
+- [x] 1.1 核对历史 Release、远端 tag 目标及校验附件摘要，撤下 GitHub Release、删除远端 tag，回读两者并核实稳定 Latest。见[撤回回执](../../../../docs/maintenance/framework-preview-withdrawal.md)。
+- [x] 1.2 在 nuget.org 逐包下架并弃用十一款框架包的 `11.0.0-preview.1`，记录各 ID 的列出及弃用状态；按原版本核对精确还原，验证独立映射包和稳定组合仍可取得。见[逐包撤回和冷还原回执](../../../../docs/maintenance/framework-preview-withdrawal.md#nuget-逐包状态)。
 
 ## 2. .NET 10 候选与制包
 
@@ -21,12 +21,14 @@
 
 ## 4. 公开预发布与采用
 
-- [x] 4.1 发行获准后按冻结清单逐件发布 10.6 预发布并回读签后主包与公开 PDB；从官方源冷还原并复验代表性消费和回切，再更新公开安装入口、精确版本与预发布状态。见[NuGet 与 GitHub 预发布回执](../../../docs/maintenance/framework-10.6-preview-release.md)。
-- [x] 4.2 核对[私有 AbpZeroTemplate 试用](../validate-zero-template-on-framework-10-6/tasks.md)提交的脱敏回执（双入口、隔离库、业务键与回切），登记下一预发布或 10.6 稳定版的验收决定及理由。失败或缺证保持开放，决定不授权发行。
+- [x] 4.1 发行获准后按冻结清单逐件发布 10.6 预发布并回读签后主包与公开 PDB；从官方源冷还原并复验代表性消费和回切，再更新公开安装入口、精确版本与预发布状态。见[NuGet 与 GitHub 预发布回执](../../../../docs/maintenance/framework-10.6-preview-release.md)。
+- [x] 4.2 核对[私有 AbpZeroTemplate 试用](../2026-12-13-validate-zero-template-on-framework-10-6/tasks.md)提交的脱敏回执（双入口、隔离库、业务键与回切），登记下一预发布或 10.6 稳定版的验收决定及理由。失败或缺证保持开放，决定不授权发行。
 
 ### 4.2 验收决定
 
-**2026-12-13，进入下一预发布验收。** 复核对象为私有 AbpZeroTemplate [7.2 应用验收回执](../validate-zero-template-on-framework-10-6/application-receipt.md)，文件 SHA-256 为 `9f3d7ef0f75d461d431d84f3d02ae6d8c6f7577f01a4e0aa21707be02af93bac`。输入提交和六指针见[7.1 取件回执](../validate-zero-template-on-framework-10-6/integration.md)。
+**2026-12-13，进入下一预发布验收。** 复核对象为私有 AbpZeroTemplate [7.2 应用验收回执](../2026-12-13-validate-zero-template-on-framework-10-6/application-receipt.md)，文件 SHA-256 为 `9f3d7ef0f75d461d431d84f3d02ae6d8c6f7577f01a4e0aa21707be02af93bac`。输入提交和六指针见[7.1 取件回执](../2026-12-13-validate-zero-template-on-framework-10-6/integration.md)。
+
+归档前的回执摘要对应主仓 `b14ab06cc92384d5a4ffa28e57ee5d56e7a4a00f` 的 `openspec/changes/validate-zero-template-on-framework-10-6/application-receipt.md`。归档副本仅调整相对链接，SHA-256 为 `ec64a2a00e2ad0f6007470f426e6e8ad2c3b608016a810e7dc9daf3ab3ca67b8`。
 
 - **复核结果。** macOS ARM64 本机隔离环境以公开签后 `10.6.0-preview.1` 和私有 `0.2.0-preview.z106.1` 验证 Web.Host、Migrator。已核对两入口的包图和实载、SQL Server 新装与重复迁移、Redis、授权业务写入及首次失败后的复验。旧 Host 和 SQL 在未还原的原库均读到同租户 K1、K2。升级前备份异库恢复仅有 K1，候选写入后备份异库恢复两键均在。
 - **理由与风险。** 具名应用的实包证据仅覆盖上述组合。Windows x64 的[源码验收](source-integration.md)无法证明该应用的实包行为。Windows 和 Linux 均缺本轮原生双入口消费与回切证据。隔离 Du 仅验证了 MVC NewtonsoftJson、JsonPatch 两项传递补丁从 10.0.15 到 10.0.16 的差异。新候选或依赖变化可能改变解析图和实载，现有证据不足以直接进入 10.6 稳定版验收。

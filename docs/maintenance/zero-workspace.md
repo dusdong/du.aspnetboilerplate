@@ -8,7 +8,7 @@
 | 复验源码、Du 包与恢复 | [候选独立发布与回退](#候选独立发布与回退) | [旧观测批三种编排模式](../../openspec/changes/archive/2026-12-12-integrate-framework-observability-modules/receipt.md#p6-第二次返修后复验)沿用验收批次，21 包仅供本机验证 |
 | 旧版对照与恢复 | [源码验证](#从源码验证真实宿主) · [原 19 包](#重建并切换至-du-包) · [Aspire 开发](#aspire-开发) | [早期工作区验收](../../openspec/changes/archive/2026-12-12-integrate-private-zero-workspace/receipt.md)初验模板 `cb3bceee`，后固定 `71281965`。回退主仓 `dc74a391` 对应模板 `a1f3c66b`，见[旧版 Aspire 源码调试记录](../../openspec/changes/archive/2026-12-12-add-zero-aspire-development/receipt.md) |
 
-下方 Du 命令沿用 10.5.x 底座。公开预发布后的[私有模板 10.6 试用](zero-framework-10.6-trial.md)在 macOS ARM64 通过，见[应用验收回执](../../openspec/changes/validate-zero-template-on-framework-10-6/application-receipt.md)。按模板 `packaging/README.md` 的 10.6 段选择 `trialCandidate`，显式传 `ZERO_DU_VERSION=0.2.0-preview.z106.1`、`ZERO_DU_BATCH` 和封存的 `ZERO_DU_SHA256`，编排另设批次外空目录 `ZERO_DU_RECEIPTS`。切回旧批先取消试用版本和回执目录变量，恢复旧目录与指纹。新装和 21→21 回切按模板 `validation/runtime/README.md` 的 `trial.py` 和 `crossover.py` 执行。下文的 `rollback-du` 只回原 19 包。
+下方 Du 命令沿用 10.5.x 底座。公开预发布后的[私有模板 10.6 试用](zero-framework-10.6-trial.md)在 macOS ARM64 通过，见[应用验收回执](../../openspec/changes/archive/2026-12-13-validate-zero-template-on-framework-10-6/application-receipt.md)。按模板 `packaging/README.md` 的 10.6 段选择 `trialCandidate`，显式传 `ZERO_DU_VERSION=0.2.0-preview.z106.1`、`ZERO_DU_BATCH` 和封存的 `ZERO_DU_SHA256`，编排另设批次外空目录 `ZERO_DU_RECEIPTS`。切回旧批先取消试用版本和回执目录变量，恢复旧目录与指纹。新装和 21→21 回切按模板 `validation/runtime/README.md` 的 `trial.py` 和 `crossover.py` 执行。下文的 `rollback-du` 只回原 19 包。
 
 ## 可观测性本机候选
 
@@ -20,7 +20,7 @@
 cd .private/abpzero.template && dotnet build AbpZeroTemplate.AppHost -c Debug && ZERO_MODE=Isolated python3 -B AbpZeroTemplate.AppHost/run.py
 ```
 
-[本轮接入范围](../../openspec/changes/align-framework-runtime-version-lines/zero-integration.md)与历史运行结果分别记录。2026-12-12 已在 macOS ARM64 分别验证开发 Source、隔离 Source 和隔离 Du。开发模式在 Rider 命中两处断点后，以同一实例重启复查原账号和遥测。复验时按模板 `docs/observability-source.md` 的 Dashboard 步骤验收。七步中健康和 Swagger 不计入业务量，新实例预期新增五次请求和五个耗时样本。只轮询健康端点后两项应保持不变。还需用登录和授权查询各自的 TraceId 核对唯一完成日志及服务端到 SQL 的父子关系。
+[本轮接入范围](../../openspec/changes/archive/2026-12-13-align-framework-runtime-version-lines/zero-integration.md)与历史运行结果分别记录。2026-12-12 已在 macOS ARM64 分别验证开发 Source、隔离 Source 和隔离 Du。开发模式在 Rider 命中两处断点后，以同一实例重启复查原账号和遥测。复验时按模板 `docs/observability-source.md` 的 Dashboard 步骤验收。七步中健康和 Swagger 不计入业务量，新实例预期新增五次请求和五个耗时样本。只轮询健康端点后两项应保持不变。还需用登录和授权查询各自的 TraceId 核对唯一完成日志及服务端到 SQL 的父子关系。
 
 ## 初始化
 

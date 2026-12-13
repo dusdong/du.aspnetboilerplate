@@ -6,7 +6,7 @@
 
 - 主仓 `ef66ec799d781da95ec3df5d47bc9f77dadde6a3` 的当前工具工作树。框架生产提交 `1d0df7d39cabdf131855e11c8a4301a1eb687016`，正式归档位于本机数据卷 `/Volumes/程序开发/Framework_abp/.duabp-10.6-packages.1YCvMa/official`。两轮分别核对生产清单及十一对实际归档，`modules/manifest.json` SHA-256 为 `5b876c1e0182b8c72bed9935a59d61c719b42dcaf2ad3a35a94a7d2686e39fd0`。[制包回执](package-build.md#正式归档及复算证据)
 - Samples 源码 `19de4d9f0c2caaeb69af31a52fe3633d37750c15`。正式制包映射提供 `10.6.0-preview.1` 包身份（SHA-256 `8af071f5c2c85f339e80750d29238a0333ddcd569660aa0221fd9f4b3e6c87bf`）。从固定历史拓扑取得引用位置及两入口包集合（SHA-256 `1f7ce6b060d3abfc32f5b05bb25f253482b2bf5cf5ec23bb4e0f6486c13701ae`），用正式版号写入本轮导出副本。
-- 旧版两入口来自主仓 Git 目录的 `r5-samples-preflight-handoff-20261208/C/取件索引.json`，索引 SHA-256 为 `f726ed891b534300dfee4a06471152df332215396cefe215ec997773a57d1ea0`。固定的旧版 `project.assets.json`、发布清单、包和入口 DLL 对照独立摘要。按原发布物生成单独封存的回切 Host 副本。[旧发布物取件与独立摘要](../archive/2026-12-08-verify-r5-samples-preflight-handoff/receipt.md#同轮独立摘要)
+- 旧版两入口来自主仓 Git 目录的 `r5-samples-preflight-handoff-20261208/C/取件索引.json`，索引 SHA-256 为 `f726ed891b534300dfee4a06471152df332215396cefe215ec997773a57d1ea0`。固定的旧版 `project.assets.json`、发布清单、包和入口 DLL 对照独立摘要。按原发布物生成单独封存的回切 Host 副本。[旧发布物取件与独立摘要](../2026-12-08-verify-r5-samples-preflight-handoff/receipt.md#同轮独立摘要)
 - 隔离的旧 SDK 根只提供 `10.0.404`、.NET 和 ASP.NET Core `10.0.15`。隔离的候选 SDK 根只提供 `10.0.405`、.NET 和 ASP.NET Core `10.0.16`。实际 `--list-sdks` 和 `--list-runtimes` 在 `dotnet-inputs.log` 中。
 
 以下从主仓根运行。`evidence` 为本机数据卷 `/Volumes/程序开发/Framework_abp/.duabp-10.6-samples.vwgRvT`，`official` 为上列正式归档，`old_pickup_index` 为已核实地址的旧发布物索引。实际用的隔离宿主路径分别为主仓 Git 目录的 `preview-publish-session/c/old-dotnet/dotnet` 和 `preview-revision-session/a/dotnet/dotnet`。在新的证据目录复跑时先建权限为 700 的 `install-final` 和 `upgrade` 目录。
@@ -20,7 +20,7 @@ python3 -B eng/next-major-samples/replay.py upgrade --run "$evidence/upgrade" \
   --dotnet "$candidate_dotnet" --production-candidate "$official" --attempt 2
 ```
 
-上列三次均退出 0。候选两轮分别保存于 `install-final/install/` 和 `upgrade/upgrade-2/`。结果、命令参数、工作目录和实际退出码分别见 `result.json`、`commands.jsonl`、`build/commands.jsonl`、`exit`。首次新装与升级均退出 1，诊断为 `'baseSamplesCommit'`。正式制包映射仅登记包身份，接入后从已校验拓扑读取 Samples 身份、项目路径和包集合。两次首次失败均发生在候选还原与迁移之前，新装清理工作副本，升级按原基线用 `--attempt 2` 重试。首次失败点见 `install/install/failure.txt` 和 `upgrade/upgrade-1/failure.txt`。[采用方复跑](../../../docs/maintenance/next-major-samples.md#1060-preview1-正式候选)
+上列三次均退出 0。候选两轮分别保存于 `install-final/install/` 和 `upgrade/upgrade-2/`。结果、命令参数、工作目录和实际退出码分别见 `result.json`、`commands.jsonl`、`build/commands.jsonl`、`exit`。首次新装与升级均退出 1，诊断为 `'baseSamplesCommit'`。正式制包映射仅登记包身份，接入后从已校验拓扑读取 Samples 身份、项目路径和包集合。两次首次失败均发生在候选还原与迁移之前，新装清理工作副本，升级按原基线用 `--attempt 2` 重试。首次失败点见 `install/install/failure.txt` 和 `upgrade/upgrade-1/failure.txt`。[采用方复跑](../../../../docs/maintenance/next-major-samples.md#1060-preview1-正式候选)
 
 ## 两入口还原及实载
 

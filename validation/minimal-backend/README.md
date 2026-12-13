@@ -25,7 +25,7 @@ python3 eng/verify.py --profile r2 \
 
 从 nuget.org 验证 `10.6.0-preview.1` 时，按[固定指南](../../docs/maintenance/framework-10.6-preview-public.md#公开冷还原与新装)运行 `backend` 冷还原，结果见[公开验收回执](../../docs/maintenance/framework-10.6-preview-release.md)。以下命令用于文件源。
 
-从[正式制包回执](../../openspec/changes/align-framework-runtime-version-lines/integrated-packages.md)取得 `10.6.0-preview.1` 的 `feed/`、`symbols/`、`modules/manifest.json`、`modules/candidate-mapping.json` 和两类归档摘要清单。用含 SDK `10.0.405` 和两套 `10.0.16` 共享框架的 dotnet 在主仓根目录运行。
+从[正式制包回执](../../openspec/changes/archive/2026-12-13-align-framework-runtime-version-lines/integrated-packages.md)取得 `10.6.0-preview.1` 的 `feed/`、`symbols/`、`modules/manifest.json`、`modules/candidate-mapping.json` 和两类归档摘要清单。用含 SDK `10.0.405` 和两套 `10.0.16` 共享框架的 dotnet 在主仓根目录运行。
 
 ```sh
 python3 -B eng/verify_next_major_consumer.py \
@@ -34,7 +34,7 @@ python3 -B eng/verify_next_major_consumer.py \
   --evidence-root "$consumer_evidence"
 ```
 
-当前工具锁定经典仓 `d557e857` 的正式清单，拒绝同号首轮 `1d0df7d3`。工具核对生产模式、候选映射、十一对归档及清单，然后用独立空缓存跑同一最小后端、同一 `net9.0` 项目的新旧包对照及候选五条精确边。分开核对已还原的包图时，用 `--check-candidate-graph <project.assets.json> --candidate-version 10.6.0-preview.1`。映射探针的复算命令、真实 HTTP 和 SQLite 读数见[正式消费回执](../../openspec/changes/align-framework-runtime-version-lines/integrated-consumption.md)。
+当前工具锁定经典仓 `d557e857` 的正式清单，拒绝同号首轮 `1d0df7d3`。工具核对生产模式、候选映射、十一对归档及清单，然后用独立空缓存跑同一最小后端、同一 `net9.0` 项目的新旧包对照及候选五条精确边。分开核对已还原的包图时，用 `--check-candidate-graph <project.assets.json> --candidate-version 10.6.0-preview.1`。映射探针的复算命令、真实 HTTP 和 SQLite 读数见[正式消费回执](../../openspec/changes/archive/2026-12-13-align-framework-runtime-version-lines/integrated-consumption.md)。
 
 ## 下一主版本候选
 

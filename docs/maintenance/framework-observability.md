@@ -1,6 +1,6 @@
 # Zero 请求排查与框架可观测性
 
-先确认启动的是哪一套 Web.Host。[当前验收组合](../../openspec/changes/validate-zero-template-on-framework-10-6/integration.md)为主仓 `c85a05da`、经典仓 `311742f3` 和私有模板 `70c84baa`。历史基线为主仓 `44ef0ab8`、经典仓 `d557e857` 和模板 `aec35f3b`。Rider 断点沿用主仓 `47f7fd6d`、经典仓 `161aa6d1` 和模板 `1c24e41b` 的证据。从干净主仓按[初始化](zero-workspace.md#初始化)准备经典子模块与私有仓。经典仓的两项工程和模板源码清单必须匹配，详见[候选启动](zero-workspace.md#可观测性本机候选)。
+先确认启动的是哪一套 Web.Host。[当前验收组合](../../openspec/changes/archive/2026-12-13-validate-zero-template-on-framework-10-6/integration.md)为主仓 `c85a05da`、经典仓 `311742f3` 和私有模板 `70c84baa`。历史基线为主仓 `44ef0ab8`、经典仓 `d557e857` 和模板 `aec35f3b`。Rider 断点沿用主仓 `47f7fd6d`、经典仓 `161aa6d1` 和模板 `1c24e41b` 的证据。从干净主仓按[初始化](zero-workspace.md#初始化)准备经典子模块与私有仓。经典仓的两项工程和模板源码清单必须匹配，详见[候选启动](zero-workspace.md#可观测性本机候选)。
 
 | 运行方式 | 日志与导出 | 取件与核对 |
 | --- | --- | --- |
@@ -56,7 +56,7 @@
 
 ## 回退与证据
 
-10.6 试用按[三组合实测](../../openspec/changes/validate-zero-template-on-framework-10-6/aspire.md)核对本轮 Dashboard 与文件，独立日志回退使用上表开关。应用回切另按[两代 21 包回执](../../openspec/changes/validate-zero-template-on-framework-10-6/rollback.md)核对旧 Host 原库读回及两个异库恢复点。
+10.6 试用按[三组合实测](../../openspec/changes/archive/2026-12-13-validate-zero-template-on-framework-10-6/aspire.md)核对本轮 Dashboard 与文件，独立日志回退使用上表开关。应用回切另按[两代 21 包回执](../../openspec/changes/archive/2026-12-13-validate-zero-template-on-framework-10-6/rollback.md)核对旧 Host 原库读回及两个异库恢复点。
 
 旧观测批次不通过时停止切换，恢复原清单、版本、配置和独立缓存。模板按原六层、五扩展、八集成共 19 个本机包重建，核对发布摘要与七步结果。按[候选独立发布与回退](zero-workspace.md#候选独立发布与回退)将两份备份分别恢复到新实例，再核对原业务键、迁移和旧宿主加载。Plastic 按[原栈和 Du 对照](abpcore-zero-nuget-run.md)恢复。保留失败批次的脱敏记录。
 

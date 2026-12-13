@@ -4,7 +4,7 @@
 
 ## 冻结与复算
 
-- 私包 21 件同版 `0.2.0-preview.z106.1`。模板 eng/zero-workspace.json 固定 eng/zero-trial.json 的 SHA-256 为 `e25c480d9515487ae0522b6bbb32a6b0ad73959337184ba0c86f9b94e38ecf49`。按内列模板基线、项目及工具摘要、经典回执、公开回执、逐包摘要和 Du 直接边复核。公开包按[签后报告](../../../docs/maintenance/framework-10.6-preview-public-checks.json)复算 11 件，应用排除公共映射适配器。
+- 私包 21 件同版 `0.2.0-preview.z106.1`。模板 eng/zero-workspace.json 固定 eng/zero-trial.json 的 SHA-256 为 `e25c480d9515487ae0522b6bbb32a6b0ad73959337184ba0c86f9b94e38ecf49`。按内列模板基线、项目及工具摘要、经典回执、公开回执、逐包摘要和 Du 直接边复核。公开包按[签后报告](../../../../docs/maintenance/framework-10.6-preview-public-checks.json)复算 11 件，应用排除公共映射适配器。
 - 首制六层全部 net10.0，逐包对照 P0，私有及框架直接边精确锁定，第三方直接声明未变。六层 ApiCompat 严格含参数名 6/6 通过。十五件复用同摘要前包结果。制包保留 CS0108、CS0114、CS8632、缺自述文件及工作负载提示。
 - 八项目各做 Source、旧 19、旧观测、试用四组 MSBuild 引用检查。首次断言错误要求 Core.Shared 有项目引用，核实该叶项目用原厂包后修正测试。源码锁测试 15 项，旧回退测试 4 项。旧 19 只重验选择夹具、项目引用及恢复条件，实际恢复范围见 [P0](baseline.md)。旧观测实物复查 1185 项及原指纹通过。
 

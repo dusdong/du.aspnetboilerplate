@@ -14,7 +14,7 @@
 | Migrator | 66 | 无 | 无 | 仅发布 |
 
 - 成品 Du.Abp.AspNetCore nuspec 下限为 10.0.16，两个入口按此解析。[NewtonsoftJson](https://github.com/advisories/GHSA-ffhp-5cmr-mj35) 与 [Bcl.Cryptography](https://github.com/advisories/GHSA-jhxf-6qff-p2jg) 在 10 线均影响 10.0.0 至 10.0.15。Web.Host 经 Web.Core、JwtBearer 10.0.15、OpenIdConnect、Protocols、Tokens 8.19.2 引入 Bcl.Cryptography，传递下限仍为 10.0.2，Host 直接声明提高到 10.0.16。对照[稳定线差异](dependency-baseline.md)，本轮不覆盖稳定线修复。
-- 三张含映射的图按原名 AutoMapper 14.0.0 各命中 GHSA-rvv3-g6hj-g44x、GHSA-6vhm-j9h7-f9gh、GHSA-gpwp-5797-mjff。实际引擎 SHA-256 均为 `1d752c32c70cff281afc3bee951abdf763b0910ba74be6a4772854149fe75bd0`，复用[同字节回补证据](../../../docs/maintenance/r5-public-patch-review.md)。受控低栈异常由测试注入，实际 CLR 低栈触发未观测。
+- 三张含映射的图按原名 AutoMapper 14.0.0 各命中 GHSA-rvv3-g6hj-g44x、GHSA-6vhm-j9h7-f9gh、GHSA-gpwp-5797-mjff。实际引擎 SHA-256 均为 `1d752c32c70cff281afc3bee951abdf763b0910ba74be6a4772854149fe75bd0`，复用[同字节回补证据](../../../../docs/maintenance/r5-public-patch-review.md)。受控低栈异常由测试注入，实际 CLR 低栈触发未观测。
 - 顺着分页链接取齐 [.NET Runtime](https://github.com/dotnet/runtime/security/advisories) 两页 107 条和 [ASP.NET Core](https://github.com/dotnet/aspnetcore/security/advisories) 一页 70 条。按未撤回的两个 Runtime.osx-arm64 产品筛出 94、97 条区间。四进程两套共享框架均实载 10.0.16，全部在区间外。SDK、其他 RID 和旧版基线进程未纳入结论。
 
 ## 复算与交接

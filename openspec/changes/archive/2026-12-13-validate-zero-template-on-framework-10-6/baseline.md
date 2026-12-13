@@ -1,11 +1,11 @@
 # P0 旧 Du 封存与同版恢复
 
-2026-12-13 上海，macOS ARM64，本机合成数据。[试用指南](../../../docs/maintenance/zero-framework-10.6-trial.md)的 P0 通过。仅封存旧 10.5.x 组合，未开始应用升级或跨版本回切。
+2026-12-13 上海，macOS ARM64，本机合成数据。[试用指南](../../../../docs/maintenance/zero-framework-10.6-trial.md)的 P0 通过。仅封存旧 10.5.x 组合，未开始应用升级或跨版本回切。
 
 ## 输入与取件差异
 
 - 主仓 `44ef0ab8` 的六个 gitlink 与实检及 4.1 冻结记录一致。经典 `d557e857` 的两处既有说明差异未进入构建。模板 `aec35f3b`、AbpCore `8b8cef1b` 按提交导出。模板清单 SHA-256 为 `7f210c7c6c3f61ef3936a32465d5f79f7dac0c49d79373bc44adf84706ee2ffa`。验证工具为此模板上的 P0 工作区改动。
-- 复用 [4.1 公开校验附件](../../../docs/maintenance/framework-10.6-preview-release.md)与原验签日志。复算附件、冻结清单、11 份签后正文及签名成员、对应 DLL 与公开 PDB 摘要，逐项核对 4.1 消费存件、仓库证书、验签结果及 Source Link 生产提交。871 项源码沿用相同 PDB 对应的冻结实证。未重新下载、联网验签或重跑公开消费。
+- 复用 [4.1 公开校验附件](../../../../docs/maintenance/framework-10.6-preview-release.md)与原验签日志。复算附件、冻结清单、11 份签后正文及签名成员、对应 DLL 与公开 PDB 摘要，逐项核对 4.1 消费存件、仓库证书、验签结果及 Source Link 生产提交。871 项源码沿用相同 PDB 对应的冻结实证。未重新下载、联网验签或重跑公开消费。
 - ObsP5b 的 29 行记录有 21 包可取且逐件吻合 P4b106，另 8 项未见于原路径。与历史 rider-child 28 项分列。未找到可核准的旧发布目录及备份，按原锁在新目录从空缓存发布，保留实际 nuget.org 依赖，不重制包。Host 221、Migrator 115 项均与原报告的包 ID、版本、归档摘要相符。两份 deps 和受检的 35、22 项程序集一致。入口 DLL 和 assets 摘要均与历史不同，按本次重建件独立封存。
 
 ## 同版实测
@@ -24,5 +24,5 @@ SDK 10.0.103，.NET 与 ASP.NET Core 10.0.16，SQL Server 2022 Developer 16.0.42
 
 ## 1.2 对照范围
 
-- [原 19 包](../archive/2026-12-12-integrate-framework-observability-modules/receipt.md#p7b-模板独立发布和回退)复查主仓 dc74a391 的模板锁 a1f3c66b 与经典 gitlink 17724930。沿用 P7b 原配置的 199/115 包、异库恢复、旧迁移器及 Host 41855 的 32 项装载、Log4Net、七步和标记结果。本地仅见部分历史记录，未据此宣称仍持有全套原件。rollback_input 及旧模式恢复条件保留，本次以原测试复核 19 包限制。
-- [Source](../align-framework-runtime-version-lines/zero-runtime.md)重做 committed 导出及两入口构建，16 工程 198 包、8 工程 108 包。运行输入与 P4b106 相同，复核其 audit.log 及回执。迁移器 7544、7901 各实载 21 项，Host 8040 与恢复 Host 14459 各 34 项，七步通过、原标记一致。恢复 SQL 与快照校验语义未改，新分支仅用于显式 Du 同版验证。两项历史运行均未重复启动。
+- [原 19 包](../2026-12-12-integrate-framework-observability-modules/receipt.md#p7b-模板独立发布和回退)复查主仓 dc74a391 的模板锁 a1f3c66b 与经典 gitlink 17724930。沿用 P7b 原配置的 199/115 包、异库恢复、旧迁移器及 Host 41855 的 32 项装载、Log4Net、七步和标记结果。本地仅见部分历史记录，未据此宣称仍持有全套原件。rollback_input 及旧模式恢复条件保留，本次以原测试复核 19 包限制。
+- [Source](../2026-12-13-align-framework-runtime-version-lines/zero-runtime.md)重做 committed 导出及两入口构建，16 工程 198 包、8 工程 108 包。运行输入与 P4b106 相同，复核其 audit.log 及回执。迁移器 7544、7901 各实载 21 项，Host 8040 与恢复 Host 14459 各 34 项，七步通过、原标记一致。恢复 SQL 与快照校验语义未改，新分支仅用于显式 Du 同版验证。两项历史运行均未重复启动。

@@ -27,7 +27,7 @@ Source 双入口 assets 均为 Abp 10.5.1，采用 AddProject 和经典源码两
 ## 选批与调试范围
 
 - 隔离 Du 显式绑定 [P2](template-packages.md) 的 0.2.0-preview.z106.1、原目录及指纹 `835a287489cd65a1c8806925e1333e7388f14d69c52761c6e688f70608c7cc33`，在批次外另设空回执目录。两轮均对照还原图、发布摘要和逐 PID 装载清单，Web.Host、Migrator 分别核 221、115 个还原包和 35、22 个发布程序集，实际命中 33、21 个受检项。两组进程均从本批原路径装载 Du.Abp/10.6.0-preview.1 对应的 Abp.dll。程序集版本仍为 10.5.1.0，包身份按冻结图和实际字节摘要核对。历史旧包结果不计入本次。
-- 开发 Source 调试路径未变。相对模板 1c24e41b，解决方案、http 配置、AppHost.cs、RiderTelemetry.cs、认证和查询代码无差异，DuBatch 的变化限于 Du。经典仓两观测工程相对 161aa6d1 无差异。合成 Rider 覆盖和拒绝测试通过。本轮未操作 IDE，断点仅沿用[历史 Rider 2026.3.1 证据](../archive/2026-12-12-integrate-framework-observability-modules/receipt.md#p6-第二次返修后复验)，未扩展到其他 IDE 或平台。
+- 开发 Source 调试路径未变。相对模板 1c24e41b，解决方案、http 配置、AppHost.cs、RiderTelemetry.cs、认证和查询代码无差异，DuBatch 的变化限于 Du。经典仓两观测工程相对 161aa6d1 无差异。合成 Rider 覆盖和拒绝测试通过。本轮未操作 IDE，断点仅沿用[历史 Rider 2026.3.1 证据](../2026-12-12-integrate-framework-observability-modules/receipt.md#p6-第二次返修后复验)，未扩展到其他 IDE 或平台。
 
 ## 独立回退与复算
 

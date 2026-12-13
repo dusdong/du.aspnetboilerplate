@@ -4,7 +4,7 @@
 
 ## 输入和执行
 
-主仓下私有目录 `.private/runs/P4b106/` 保存脚本和原始回执。以下脚本记录当次命令，重跑须另选空目录。模板入口见[独立验证指南](../../../docs/maintenance/zero-workspace.md#候选独立发布与回退)。
+主仓下私有目录 `.private/runs/P4b106/` 保存脚本和原始回执。以下脚本记录当次命令，重跑须另选空目录。模板入口见[独立验证指南](../../../../docs/maintenance/zero-workspace.md#候选独立发布与回退)。
 
 - `bash "$W/start"`（W 为上述目录的绝对路径）核对 ObsP5b/rider-child 原 28 件 SHA-256 和绝对目录指纹。在模板仓运行 `python3 -B validation/runtime/build-source.py "$W/runtime" --template "$(git rev-parse HEAD)" --source "$mirror"`，mirror 为 `.private/runs/zero-aspire/ObsP5b/mirror`。使用独立空缓存从当前提交导出并发布。Web.Host 16 工程、198 包，Migrator 8 工程、108 包。项目和包内容摘要与 ObsP8b 一致。保留编译器和工作负载警告，构建退出 0。
 - `bash "$W/retry"` 使用原批次 `scripts/verify-zero.py` 对 `rider-child/runs/batch` 执行 `--output`、`--feed`、`--version 0.2.0-preview.obs1` 和独立 `--receipt` 核验。Du 复用原 21 包、还原图和双入口发布物，未重新制包或编译 Du，未混入 10.6 十一包。Host 221 包、Migrator 115 包，同名冲突均为零。`new-packages.json` 与原回执逐字节一致，host、migrator、hook 复制到本批 du 下再用 `diff -qr` 核对。

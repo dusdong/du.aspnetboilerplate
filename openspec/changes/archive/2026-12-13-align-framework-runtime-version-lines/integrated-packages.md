@@ -25,7 +25,7 @@ for scope in core modules mapping; do
 done
 ```
 
-[候选映射](candidate-mapping.json) 的 SHA-256 为 `8af071f5c2c85f339e80750d29238a0333ddcd569660aa0221fd9f4b3e6c87bf`。其中 `baseFrameworkCommit` 保留历史基线，本批生产身份见 `source.json`。[五核心契约](../archive/2026-12-11-target-next-major-core-net10-only/core-baseline.json) 的 SHA-256 为 `712342f36f0176fb1cb9e446d659e0273ee5968fa45dabe89fd734333ea45498`。
+[候选映射](candidate-mapping.json) 的 SHA-256 为 `8af071f5c2c85f339e80750d29238a0333ddcd569660aa0221fd9f4b3e6c87bf`。其中 `baseFrameworkCommit` 保留历史基线，本批生产身份见 `source.json`。[五核心契约](../2026-12-11-target-next-major-core-net10-only/core-baseline.json) 的 SHA-256 为 `712342f36f0176fb1cb9e446d659e0273ee5968fa45dabe89fd734333ea45498`。
 
 ## 复核结果
 

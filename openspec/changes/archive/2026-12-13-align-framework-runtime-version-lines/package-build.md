@@ -10,7 +10,7 @@
 | 框架库源码 | `dev` 与现行 gitlink 均指向 `42f4ecca481971d0d76009064ab235b77ed48ee2`（树 `e1daddb1786d40ed124684405a061b9ae857facf`）。`src/` 和 `test/` 与该提交相同。包 nuspec 及 PDB Source Link 均记录此库源码身份。 |
 | 框架制包工具 | 原工作树内新修改的 Python、后置导入及包内说明。产物清单的 `source.mode` 为 `local-preflight`，`source.toolCommit` 为 null，`source.inputs` 逐文件列出实际 SHA-256。22 件实际 nuspec 均含本地预验标记。 |
 | 候选映射 | [candidate-mapping.json](candidate-mapping.json)，SHA-256 `8af071f5c2c85f339e80750d29238a0333ddcd569660aa0221fd9f4b3e6c87bf`。 |
-| 同目标兼容基线 | [core-baseline.json](../archive/2026-12-11-target-next-major-core-net10-only/core-baseline.json)，SHA-256 `712342f36f0176fb1cb9e446d659e0273ee5968fa45dabe89fd734333ea45498`。各基线 API 文件按该索引校验后用于比较。 |
+| 同目标兼容基线 | [core-baseline.json](../2026-12-11-target-next-major-core-net10-only/core-baseline.json)，SHA-256 `712342f36f0176fb1cb9e446d659e0273ee5968fa45dabe89fd734333ea45498`。各基线 API 文件按该索引校验后用于比较。 |
 
 实际变更为框架子仓的 `nupkg/pack-next-major.py`、`nupkg/next-major-candidate.targets`、`nupkg/next_major_symbols.py`、`nupkg/README.next-major-package.md`、`nupkg/README.next-major.md` 与 `doc/next-major-build.md`，以及协调仓本变更内的候选映射及本回执。历史批次按原提交、映射和实物复算。
 

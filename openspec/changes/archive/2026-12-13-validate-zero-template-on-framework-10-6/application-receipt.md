@@ -1,6 +1,6 @@
 # AbpZeroTemplate 10.6 应用验收回执
 
-**2026-12-13，macOS ARM64 隔离试用通过。** 私有 Web.Host 和 Migrator 以纯包方式使用公开签后 `10.6.0-preview.1` 和私有 `0.2.0-preview.z106.1`。旧 Host 在未还原的原库读到候选写入。生产仍用 `v10.5.4`。提交本回执时父变更 4.2 尚待复核，后续验收方向见[父变更 4.2 验收决定](../align-framework-runtime-version-lines/tasks.md#42-验收决定)。
+**2026-12-13，macOS ARM64 隔离试用通过。** 私有 Web.Host 和 Migrator 以纯包方式使用公开签后 `10.6.0-preview.1` 和私有 `0.2.0-preview.z106.1`。旧 Host 在未还原的原库读到候选写入。生产仍用 `v10.5.4`。提交本回执时父变更 4.2 尚待复核，后续验收方向见[父变更 4.2 验收决定](../2026-12-13-align-framework-runtime-version-lines/tasks.md#42-验收决定)。
 
 [7.1 取件回执](integration.md)固定主仓 `c85a05da`、经典 `311742f3`、模板 `70c84baa`、AbpCore `8b8cef1b`，核验六指针、匿名浅检出、17 项源码锁、两批指纹和主仓回归。各站按当时输入取证，最终接入未改变已验业务入口和包。环境为 net10.0、运行时 10.0.16、专属 SQL Server 2022 Developer、Redis 7.4 和合成数据。经典制包、独立消费、编排分别使用 SDK 10.0.405、10.0.103、11.0.100。
 
@@ -49,5 +49,5 @@
 开发 Source 重启保留卷和原用户，隔离 Source、隔离 Du 再启各用新库和新用户。Source 仍用 Abp 10.5.1，迁移器仅记录项目启动 PID。各轮登录和授权查询分别有唯一完成日志，TraceId、SpanId 与服务端跨度一致并接到 SQL 子跨度。请求数及耗时样本各增 5，四次健康请求跨导出周期后均未再增。错实例和错批拒绝。按模板验证脚本只读复核本轮 Dashboard，导出限经认证的本机回环。独立回退显式使用 `ZeroLogging=Log4Net` 和 `OpenTelemetry__IsEnabled=false`。
 
 - **首败与复验。** P0 正例和 P4 主流程首轮通过。P1 补齐镜像、隔离源映射，核实两条 System.Runtime 省略及叶项目引用后复验。P2 分开核对内容哈希和归档哈希，重新双冷还原，修正副本权限及复制范围后反例通过。P3 修正触发器和目录冲突，第四轮中断保全，第五轮通过。P5 CLI 小验无有效导出，改用 Dashboard 实收记录与认证浏览器交叉复核。各站详情见表内链接。
-- **复算顺序。** 先对[签后清单](../../../docs/maintenance/framework-10.6-preview-public-checks.json)、P0 封存件和 P1 经典回执，再按 P2 试用清单复核两批逐包摘要与原路径指纹。按双入口 verified-packages.json 对 P3 loaded.json 逐 PID 核路径和字节。按 P4 verified.json 对 B1、B2 摘要、恢复记录、各站授权查询和 SQL。按 P5 两轮 Du 回执的 assemblies 与 processes 差集复核上表，再查六轮信号和独立回退。7.2 只读复核各站索引和关键摘要，沿用原实跑结果。
-- **条件与边界。** 旧 19 包保留选批及恢复限制，实恢复沿用历史证据。独立 Source 重建后复用相同输入运行证据。调试路径未变，Rider 断点沿用历史验收。本轮未新验 IDE、Windows 或 Linux 原生宿主、其他数据库、线上环境或生产数据。临时资源按归属回收，受限原件留存。复验按[试用指南](../../../docs/maintenance/zero-framework-10.6-trial.md)分阶段进行。
+- **复算顺序。** 先对[签后清单](../../../../docs/maintenance/framework-10.6-preview-public-checks.json)、P0 封存件和 P1 经典回执，再按 P2 试用清单复核两批逐包摘要与原路径指纹。按双入口 verified-packages.json 对 P3 loaded.json 逐 PID 核路径和字节。按 P4 verified.json 对 B1、B2 摘要、恢复记录、各站授权查询和 SQL。按 P5 两轮 Du 回执的 assemblies 与 processes 差集复核上表，再查六轮信号和独立回退。7.2 只读复核各站索引和关键摘要，沿用原实跑结果。
+- **条件与边界。** 旧 19 包保留选批及恢复限制，实恢复沿用历史证据。独立 Source 重建后复用相同输入运行证据。调试路径未变，Rider 断点沿用历史验收。本轮未新验 IDE、Windows 或 Linux 原生宿主、其他数据库、线上环境或生产数据。临时资源按归属回收，受限原件留存。复验按[试用指南](../../../../docs/maintenance/zero-framework-10.6-trial.md)分阶段进行。

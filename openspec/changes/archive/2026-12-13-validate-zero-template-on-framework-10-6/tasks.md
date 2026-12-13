@@ -1,6 +1,6 @@
 # Tasks
 
-按[试用指南](../../../docs/maintenance/zero-framework-10.6-trial.md)串行推进。每项附实际输入、命令、首败与复验结果，缺证不勾选。
+按[试用指南](../../../../docs/maintenance/zero-framework-10.6-trial.md)串行推进。每项附实际输入、命令、首败与复验结果，缺证不勾选。
 
 ## 1. P0 主仓与私有模板封存
 

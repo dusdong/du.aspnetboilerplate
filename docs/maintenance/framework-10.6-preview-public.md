@@ -1,6 +1,6 @@
 # 10.6 预发布的公开安装与核验
 
-**仅在满足公开发行条件后试用 `10.6.0-preview.1`。** 核对本批 tag、预发布说明、十一份签后主包和对应的公开 PDB，并确认发行回执已记录四个入口的公开冷还原、业务验证及升级回切通过。若实物或回执不齐，请暂停试用。[本地冻结记录](../../openspec/changes/align-framework-runtime-version-lines/integrated-freeze.md)仅供核对签前输入。预发布不替代稳定 Latest，本指南的生产回切基线见 [v10.5.4 安装指南](r5-public-install.md#webhook-出站保护安装)。
+**仅在满足公开发行条件后试用 `10.6.0-preview.1`。** 核对本批 tag、预发布说明、十一份签后主包和对应的公开 PDB，并确认发行回执已记录四个入口的公开冷还原、业务验证及升级回切通过。若实物或回执不齐，请暂停试用。[本地冻结记录](../../openspec/changes/archive/2026-12-13-align-framework-runtime-version-lines/integrated-freeze.md)仅供核对签前输入。预发布不替代稳定 Latest，本指南的生产回切基线见 [v10.5.4 安装指南](r5-public-install.md#webhook-出站保护安装)。
 
 在隔离环境中，公开新装只需下列工具、公开源码和官方服务。升级回切演练还需封存的稳定版 Migrator、Web.Host 发布物及取件索引。
 
@@ -52,7 +52,7 @@ do
 done
 ```
 
-逐件查看 `receipt.json` 和验签日志。核对 [库存](framework-10.6-preview/inventory.json)、[交接清单](framework-10.6-preview/manifest.json)、[签前成员](framework-10.6-preview/members.json)、[源码取件汇总](framework-10.6-preview/source-link-summary.json) 以及[生产映射](../../openspec/changes/align-framework-runtime-version-lines/candidate-mapping.json)。生产提交为 `d557e85701b4570b96ac25cd262fb4a79ea5beb9`。签后包须通过 nuget.org 仓库验签，仅增加签名成员，PDB 须匹配 DLL 调试标识、冻结摘要及 Source Link。逐件工具退出 2 表示取件待查，退出 1 表示失败。复核时使用新目录，例如
+逐件查看 `receipt.json` 和验签日志。核对 [库存](framework-10.6-preview/inventory.json)、[交接清单](framework-10.6-preview/manifest.json)、[签前成员](framework-10.6-preview/members.json)、[源码取件汇总](framework-10.6-preview/source-link-summary.json) 以及[生产映射](../../openspec/changes/archive/2026-12-13-align-framework-runtime-version-lines/candidate-mapping.json)。生产提交为 `d557e85701b4570b96ac25cd262fb4a79ea5beb9`。签后包须通过 nuget.org 仓库验签，仅增加签名成员，PDB 须匹配 DLL 调试标识、冻结摘要及 Source Link。逐件工具退出 2 表示取件待查，退出 1 表示失败。复核时使用新目录，例如
 
 ```sh
 python3 -B eng/next_major_public.py --release-version "$v" check-receipt --package Du.Abp --symbols \

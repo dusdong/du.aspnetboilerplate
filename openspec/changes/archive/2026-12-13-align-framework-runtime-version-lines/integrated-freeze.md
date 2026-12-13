@@ -1,20 +1,20 @@
 # P5 10.6 集成批本地冻结与断网验收
 
-2026-12-13 上海，macOS ARM64，Python 3.14.7。签前候选 `10.6.0-preview.1` 仅供隔离验收。生产仍用 [`v10.5.4` 逐包组合](../../../docs/maintenance/r5-public-install.md#webhook-出站保护安装)。[首轮同号取件](freeze-receipt.md)与[历史 11](../../../docs/maintenance/next-major-preview-revision/receipt.md)保留原貌，均不得替代本批。
+2026-12-13 上海，macOS ARM64，Python 3.14.7。签前候选 `10.6.0-preview.1` 仅供隔离验收。生产仍用 [`v10.5.4` 逐包组合](../../../../docs/maintenance/r5-public-install.md#webhook-出站保护安装)。[首轮同号取件](freeze-receipt.md)与[历史 11](../../../../docs/maintenance/next-major-preview-revision/receipt.md)保留原貌，均不得替代本批。
 
 ## 输入与移交
 
 - ZIP 内固定主仓[接入提交](zero-integration.md) `bd0fea6cd4ec4724dc45858b3192003f613a4986`，其父为 `a2d5d547c0893a36a3905e3b081a037aeece9816`。六个 gitlink 与父提交相比仅经典仓变化，经典仓为 `d557e85701b4570b96ac25cd262fb4a79ea5beb9`，树 `a9190553243f3e533fb2c09b1d4420afa3bb986c`。映射与制包器来自对应 Git 对象。私有模板 `aec35f3b` 的[独立发布与恢复](zero-runtime.md)、[Aspire 与遥测](zero-aspire.md)另验，21 包与私有输入不入 ZIP。
 - [正式制包](integrated-packages.md)的生产清单 SHA-256 为 `bd20ca868d69609fde23256828e05609da9a07cc824168b74b01f2b8c8108cf2`。五核心与六模块各一对，主包按依赖分 1、6、3、1 四轮，符号等待各自主包核实。沿用签后引擎 14.0.1 和 Collection 11.0.1。五份回执分别覆盖[最小后端、映射、Samples](integrated-consumption.md)、[Source Link](integrated-packages.md)、[当日公告](integrated-audit.md)。
-- [接收方复算命令与适用范围](../../../docs/maintenance/r5-runtime-support-policy.md#复核本地候选)。本机证据根为主仓 `.git/align-10.6.kO2GBz6O/freeze/`，下称 `F`。保管方保留 `F/final/` 的 ZIP 与 `independent-checksums.json`，分别交接。外置摘要由本次封装产生，另用独立脚本和接收方入口复核。仓内只登记以下四个核验文件。
+- [接收方复算命令与适用范围](../../../../docs/maintenance/r5-runtime-support-policy.md#复核本地候选)。本机证据根为主仓 `.git/align-10.6.kO2GBz6O/freeze/`，下称 `F`。保管方保留 `F/final/` 的 ZIP 与 `independent-checksums.json`，分别交接。外置摘要由本次封装产生，另用独立脚本和接收方入口复核。仓内只登记以下四个核验文件。
 
 | 文件 | 字节 | SHA-256 |
 | --- | ---: | --- |
 | `Du.Abp-10.6.0-preview.1-d557e857.zip` | 1438656 | `2bb259a4a8c0bd675fe04b68bf5189185f2d4afdb607255581bb1455348be20d` |
-| [manifest.json](../../../docs/maintenance/framework-10.6-preview/manifest.json) | 6523 | `88c7935e0fb9578d2c0d409d3830caeda11816f883482c71d1f1d51e29f1cc99` |
-| [inventory.json](../../../docs/maintenance/framework-10.6-preview/inventory.json) | 33757 | `b04290aaa3cb11f4cedc76d7f7ce7f1bc54aa41d5a7906c936168f808cc038cd` |
-| [members.json](../../../docs/maintenance/framework-10.6-preview/members.json) | 11975 | `a34a4a3580d9bec271d94e2cb4943089661c9552999487c63913116efc7d0ae9` |
-| [source-link-summary.json](../../../docs/maintenance/framework-10.6-preview/source-link-summary.json) | 2427 | `8e5351d317d20944287cdb14a19df571db3e64b6dcf0f36388d0403f149b1d1d` |
+| [manifest.json](../../../../docs/maintenance/framework-10.6-preview/manifest.json) | 6523 | `88c7935e0fb9578d2c0d409d3830caeda11816f883482c71d1f1d51e29f1cc99` |
+| [inventory.json](../../../../docs/maintenance/framework-10.6-preview/inventory.json) | 33757 | `b04290aaa3cb11f4cedc76d7f7ce7f1bc54aa41d5a7906c936168f808cc038cd` |
+| [members.json](../../../../docs/maintenance/framework-10.6-preview/members.json) | 11975 | `a34a4a3580d9bec271d94e2cb4943089661c9552999487c63913116efc7d0ae9` |
+| [source-link-summary.json](../../../../docs/maintenance/framework-10.6-preview/source-link-summary.json) | 2427 | `8e5351d317d20944287cdb14a19df571db3e64b6dcf0f36388d0403f149b1d1d` |
 
 ## 封装和独立复算
 

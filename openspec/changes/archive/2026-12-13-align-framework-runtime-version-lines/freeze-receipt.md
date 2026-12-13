@@ -14,14 +14,14 @@
 | Samples Migrator | 66 | 图中无 | 图中无 | 0 / 3 |
 
 - CVE-2026-133292（NewtonsoftJson）和 CVE-2026-128145（Bcl.Cryptography）已有适用的源包区间。上述实际选择超出受影响版本上限。对照差异见[依赖基线](dependency-baseline.md)。[NewtonsoftJson 公告](https://github.com/dotnet/aspnetcore/security/advisories/GHSA-ffhp-5cmr-mj35) · [Bcl.Cryptography 公告](https://github.com/dotnet/runtime/security/advisories/GHSA-jhxf-6qff-p2jg)
-- 三个入口对原名 `AutoMapper 14.0.0` 命中 `GHSA-rvv3-g6hj-g44x`、`GHSA-6vhm-j9h7-f9gh`、`GHSA-gpwp-5797-mjff`。实际选择、实载或发布的是已有回补的 `Du.AutoMapper 14.0.1`，四图当轮同一 DLL 的 SHA-256 在 `advisories/review.json` 单独登记，逐字节对应此前的防护验证。既有证据对实际 CLR 低栈触发仍为未观测。[同字节防护回执](../../../docs/maintenance/r5-public-patch-review.md#逐项处置与四入口公告匹配)
+- 三个入口对原名 `AutoMapper 14.0.0` 命中 `GHSA-rvv3-g6hj-g44x`、`GHSA-6vhm-j9h7-f9gh`、`GHSA-gpwp-5797-mjff`。实际选择、实载或发布的是已有回补的 `Du.AutoMapper 14.0.1`，四图当轮同一 DLL 的 SHA-256 在 `advisories/review.json` 单独登记，逐字节对应此前的防护验证。既有证据对实际 CLR 低栈触发仍为未观测。[同字节防护回执](../../../../docs/maintenance/r5-public-patch-review.md#逐项处置与四入口公告匹配)
 - 从 .NET Runtime 与 ASP.NET Core 发布方取得全部公开公告页，筛出两个 `osx-arm64` 运行时产品的 191 条区间，实载 `10.0.16` 在每条范围之外。Windows、Linux 运行时产品及 SDK 单独适用，当前结论基于这四个实测进程。[.NET Runtime 公告](https://github.com/dotnet/runtime/security/advisories) · [ASP.NET Core 公告](https://github.com/dotnet/aspnetcore/security/advisories) · [NuGet VulnerabilityInfo](https://learn.microsoft.com/en-us/nuget/api/vulnerability-info) · [全球索引](https://apiprod-mscdn.azureedge.net/v3/vulnerabilities/index.json)
 
 该核对同时保有[最小后端、映射与旧目标对照](consumer-receipt.md)、[Samples 新装、同库升级及原库和备份回切](samples-receipt.md)的独立原件。当前范围是上述 macOS ARM64 消费和 SQL Server 组合。公开的 10.6 签后回读、其他宿主或实际部署继续按各自环境验收。
 
 ## 历史批次的独立复算
 
-按 `f4a9235` 的已提交工具和清单，对原 ZIP `Du.Abp-11.0.0-preview.1-42f4ecca.zip` 运行 `inventory_next_major_preview.py`。内部冻结主仓为 `0d2c39ca28f4000bce499c43e49d9421f1f9e3e9`，框架提交为 `42f4ecca481971d0d76009064ab235b77ed48ee2`。命令退出 0，重新生成的逐件清单与 `f4a9235:docs/maintenance/next-major-preview-inventory.json` 逐字节一致。以当前兼容入口再次复算，结果一致。[历史逐件清单](../../../docs/maintenance/next-major-preview-inventory.md) · [GitHub 与 NuGet 的实际撤回状态](../../../docs/maintenance/framework-preview-withdrawal.md)
+按 `f4a9235` 的已提交工具和清单，对原 ZIP `Du.Abp-11.0.0-preview.1-42f4ecca.zip` 运行 `inventory_next_major_preview.py`。内部冻结主仓为 `0d2c39ca28f4000bce499c43e49d9421f1f9e3e9`，框架提交为 `42f4ecca481971d0d76009064ab235b77ed48ee2`。命令退出 0，重新生成的逐件清单与 `f4a9235:docs/maintenance/next-major-preview-inventory.json` 逐字节一致。以当前兼容入口再次复算，结果一致。[历史逐件清单](../../../../docs/maintenance/next-major-preview-inventory.md) · [GitHub 与 NuGet 的实际撤回状态](../../../../docs/maintenance/framework-preview-withdrawal.md)
 
 ## 验收取件
 

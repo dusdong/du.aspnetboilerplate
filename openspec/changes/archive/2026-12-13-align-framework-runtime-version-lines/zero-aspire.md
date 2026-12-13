@@ -15,4 +15,4 @@
 
 主仓私有目录 `.private/runs/zero-aspire/P4c106/` 留存脚本、脱敏日志、退出码、实装清单及 `audit`、`end`。目录内 `python3 -B audit.py dev src du` 和 `python3 -B end.py` 均退出 0。逐轮确认 AppHost、Web.Host 退出、端口释放、容器与卷及实例目录移除，开发卷删除前核对所有权。原 10 个运行容器仍在运行。重跑须换新证据目录。
 
-本轮未操作 IDE。模板相对 `1c24e41b` 仅改源码锁和说明，经典仓两模块相对 `161aa6d1` 无差异。Rider 自动调试与断点仅沿用[历史验收](../archive/2026-12-12-integrate-framework-observability-modules/receipt.md#p6-第二次返修后复验)。独立发布和恢复见 [P4b](zero-runtime.md)。
+本轮未操作 IDE。模板相对 `1c24e41b` 仅改源码锁和说明，经典仓两模块相对 `161aa6d1` 无差异。Rider 自动调试与断点仅沿用[历史验收](../2026-12-12-integrate-framework-observability-modules/receipt.md#p6-第二次返修后复验)。独立发布和恢复见 [P4b](zero-runtime.md)。

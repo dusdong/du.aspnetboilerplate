@@ -4,7 +4,7 @@
 
 ## 输入与复算
 
-采用[试用指南](../../../docs/maintenance/zero-framework-10.6-trial.md)列出的八集成、五扩展和两观测。运行经典仓 nupkg/zero-extensions.md 的显式试用命令。经典导出固定 `d557e85701b4570b96ac25cd262fb4a79ea5beb9`，Abp.Extension 取自 AbpCore `5ebc829677101c51bbac55f7b17aa5a957d00017`，有别于 Source 的 `8b8cef1b`。工具取自本次工作区。模板 committed 检查在原 gitlink 下复核 17 项通过，保留上游 10.5.1。导出私仓属性文件仅改目标 Zero.Common 一条边，SHA-256 从 `c56a943a564a17c42fa3af6bb78d555563d63d4866cc05e867cd20a4c5ba160b` 到 `2ab72ba2353270846fd096af1b420806040eeddc9f082fed290f599850d03b6f`。
+采用[试用指南](../../../../docs/maintenance/zero-framework-10.6-trial.md)列出的八集成、五扩展和两观测。运行经典仓 nupkg/zero-extensions.md 的显式试用命令。经典导出固定 `d557e85701b4570b96ac25cd262fb4a79ea5beb9`，Abp.Extension 取自 AbpCore `5ebc829677101c51bbac55f7b17aa5a957d00017`，有别于 Source 的 `8b8cef1b`。工具取自本次工作区。模板 committed 检查在原 gitlink 下复核 17 项通过，保留上游 10.5.1。导出私仓属性文件仅改目标 Zero.Common 一条边，SHA-256 从 `c56a943a564a17c42fa3af6bb78d555563d63d4866cc05e867cd20a4c5ba160b` 到 `2ab72ba2353270846fd096af1b420806040eeddc9f082fed290f599850d03b6f`。
 
 本机 P1a 的 trial1/receipt.json SHA-256 为 `0ac262d9b2a88db40c194240c66a6123842c8c6fed8e28c0fbe5a153620228a4`。按 inputs 校验 inputs.json 中前后源文件和工具摘要，按 packages 核对 du 中 15 件、包内 DLL 与依赖，逐项对照 compare.json 的 P0 原件和 API 结果。公开底座取 P0 签后清单除公共适配器的 10 件。制包镜像和本轮消费者不代替 P2 官方冷还原。
 
