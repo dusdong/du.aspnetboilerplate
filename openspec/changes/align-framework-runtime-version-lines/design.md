@@ -46,6 +46,6 @@
 
 ### 公开后的采用决定
 
-4.1 已按[公开回执](../../../docs/maintenance/framework-10.6-preview-release.md)完成。此前 Zero 验收使用旧 Du 包，Samples 的升级与回切只证明样例路径。4.2 待验，由[独立子变更](../validate-zero-template-on-framework-10-6/tasks.md)先验证私有 AbpZeroTemplate，按[试用指南](../../../docs/maintenance/zero-framework-10.6-trial.md)交付脱敏回执。应用验收不等待版本决定。
+4.1 已按[公开回执](../../../docs/maintenance/framework-10.6-preview-release.md)完成。此前 Zero 验收使用旧 Du 包，Samples 的升级与回切只证明样例路径。私有 AbpZeroTemplate 按[试用指南](../../../docs/maintenance/zero-framework-10.6-trial.md)独立验证了签后底座，见[应用回执](../validate-zero-template-on-framework-10-6/application-receipt.md)。
 
-父变更只核对回执范围、失败与未验项，在 4.2 登记进入下一预发布或 10.6 稳定版验收的选择、理由和剩余门禁。必验失败或缺证时保留开放状态。该决定不授权发行或生产切换。
+[4.2 验收决定](tasks.md#42-验收决定)已核对回执范围、首败复验及未验项。具名应用仅在 macOS ARM64 完成双入口实包消费和回切，下一步选择预发布验收。后续候选变化按影响复验。必验失败或缺证时保留开放状态。该决定不授权发行或生产切换。

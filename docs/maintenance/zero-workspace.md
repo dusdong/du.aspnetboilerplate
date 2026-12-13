@@ -4,11 +4,11 @@
 
 | 用途 | 从哪里开始 | 当前状态 |
 | --- | --- | --- |
-| 在 Rider 调试登录和用户查询 | [启动本机候选](#可观测性本机候选) · [核对日志、追踪与指标](framework-observability.md#从请求查三种信号) | [上一组合](../../openspec/changes/archive/2026-12-12-integrate-framework-observability-modules/receipt.md#p8b-固定组合与交付)为模板 `1c24e41b` 和经典仓 `161aa6d1`。在主仓 `47f7fd6d` 可复核该组合 |
-| 复验源码、Du 包与恢复 | [候选独立发布与回退](#候选独立发布与回退) | [三种编排模式实测](../../openspec/changes/archive/2026-12-12-integrate-framework-observability-modules/receipt.md#p6-第二次返修后复验)沿用验收批次，21 包仅供本机验证 |
+| 在 Rider 调试登录和用户查询 | [启动本机候选](#可观测性本机候选) · [核对日志、追踪与指标](framework-observability.md#从请求查三种信号) | [历史调试组合](../../openspec/changes/archive/2026-12-12-integrate-framework-observability-modules/receipt.md#p8b-固定组合与交付)为模板 `1c24e41b` 和经典仓 `161aa6d1`。在主仓 `47f7fd6d` 可复核该组合 |
+| 复验源码、Du 包与恢复 | [候选独立发布与回退](#候选独立发布与回退) | [旧观测批三种编排模式](../../openspec/changes/archive/2026-12-12-integrate-framework-observability-modules/receipt.md#p6-第二次返修后复验)沿用验收批次，21 包仅供本机验证 |
 | 旧版对照与恢复 | [源码验证](#从源码验证真实宿主) · [原 19 包](#重建并切换至-du-包) · [Aspire 开发](#aspire-开发) | [早期工作区验收](../../openspec/changes/archive/2026-12-12-integrate-private-zero-workspace/receipt.md)初验模板 `cb3bceee`，后固定 `71281965`。回退主仓 `dc74a391` 对应模板 `a1f3c66b`，见[旧版 Aspire 源码调试记录](../../openspec/changes/archive/2026-12-12-add-zero-aspire-development/receipt.md) |
 
-下方 Du 命令沿用 10.5.x 底座。公开预发布后的[私有模板 10.6 试用](zero-framework-10.6-trial.md)已另制 21 包，完成独立消费、新装及跨代回切验证，三种编排模式已实测，最终验收待复核。
+下方 Du 命令沿用 10.5.x 底座。公开预发布后的[私有模板 10.6 试用](zero-framework-10.6-trial.md)在 macOS ARM64 通过，见[应用验收回执](../../openspec/changes/validate-zero-template-on-framework-10-6/application-receipt.md)。按模板 `packaging/README.md` 的 10.6 段选择 `trialCandidate`，显式传 `ZERO_DU_VERSION=0.2.0-preview.z106.1`、`ZERO_DU_BATCH` 和封存的 `ZERO_DU_SHA256`，编排另设批次外空目录 `ZERO_DU_RECEIPTS`。切回旧批先取消试用版本和回执目录变量，恢复旧目录与指纹。新装和 21→21 回切按模板 `validation/runtime/README.md` 的 `trial.py` 和 `crossover.py` 执行。下文的 `rollback-du` 只回原 19 包。
 
 ## 可观测性本机候选
 

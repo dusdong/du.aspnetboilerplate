@@ -1,6 +1,6 @@
 # Zero 请求排查与框架可观测性
 
-先确认启动的是哪一套 Web.Host。**当前源码组合为经典仓 d557e857 和私有模板 aec35f3b。** 上一组合为主仓 47f7fd6d、经典仓 161aa6d1 和模板 1c24e41b。 从干净主仓按[初始化](zero-workspace.md#初始化)准备经典子模块与私有仓。经典仓的两项工程和模板源码清单必须匹配，详见[候选启动](zero-workspace.md#可观测性本机候选)。
+先确认启动的是哪一套 Web.Host。[当前验收组合](../../openspec/changes/validate-zero-template-on-framework-10-6/integration.md)为主仓 `c85a05da`、经典仓 `311742f3` 和私有模板 `70c84baa`。历史基线为主仓 `44ef0ab8`、经典仓 `d557e857` 和模板 `aec35f3b`。Rider 断点沿用主仓 `47f7fd6d`、经典仓 `161aa6d1` 和模板 `1c24e41b` 的证据。从干净主仓按[初始化](zero-workspace.md#初始化)准备经典子模块与私有仓。经典仓的两项工程和模板源码清单必须匹配，详见[候选启动](zero-workspace.md#可观测性本机候选)。
 
 | 运行方式 | 日志与导出 | 取件与核对 |
 | --- | --- | --- |
@@ -52,10 +52,12 @@
 | `src/Abp.Serilog` | `Du.Abp.Serilog` | `Abp.Serilog`，源码 8b8cef1b，制包 5ebc8296 |
 | `src/Abp.OpenTelemetry` | `Du.Abp.OpenTelemetry` | `Abp.OpenTelemetry`，源码 8b8cef1b，制包 5ebc8296 |
 
-两项新修复均只在经典仓独立实现中维护。宿主选择日志设施并在认证后接入身份，AppHost 只提供本轮连接与认证。两项均保留 DLL 和公共类型名，制包与限制见经典仓 `nupkg/observability.md`。Du 用 `0.2.0-preview.obs1`，Plastic 原栈用 `0.2.0-preview.obs1orig`。旧实现未获公开接收授权，禁止复制。新版源码已交付，包仅供本机验证。预发布依赖、许可及符号路径仍限制外发。[来源审查](../../openspec/changes/archive/2026-12-12-integrate-framework-observability-modules/source-review.md) · [归属清单](abpcore-zero-nuget-plan.md#34-个-abpcore-工程的归属)
+两项新修复均只在经典仓独立实现中维护。宿主选择日志设施并在认证后接入身份，AppHost 只提供本轮连接与认证。两项均保留 DLL 和公共类型名，制包与限制见经典仓 `nupkg/observability.md`。旧观测 Du 用 `0.2.0-preview.obs1`，10.6 隔离 Du 用 `0.2.0-preview.z106.1`，Plastic 原栈用 `0.2.0-preview.obs1orig`。旧实现未获公开接收授权，禁止复制。新版源码已交付，包仅供本机验证。预发布依赖、许可及符号路径仍限制外发。[来源审查](../../openspec/changes/archive/2026-12-12-integrate-framework-observability-modules/source-review.md) · [归属清单](abpcore-zero-nuget-plan.md#34-个-abpcore-工程的归属)
 
 ## 回退与证据
 
-新批次不通过时停止切换，恢复原清单、版本、配置和独立缓存。模板按原六层、五扩展、八集成共 19 个本机包重建，核对发布摘要与七步结果。按[候选独立发布与回退](zero-workspace.md#候选独立发布与回退)将两份备份分别恢复到新实例，再核对原业务键、迁移和旧宿主加载。Plastic 按[原栈和 Du 对照](abpcore-zero-nuget-run.md)恢复。保留失败批次的脱敏记录。
+10.6 试用按[三组合实测](../../openspec/changes/validate-zero-template-on-framework-10-6/aspire.md)核对本轮 Dashboard 与文件，独立日志回退使用上表开关。应用回切另按[两代 21 包回执](../../openspec/changes/validate-zero-template-on-framework-10-6/rollback.md)核对旧 Host 原库读回及两个异库恢复点。
+
+旧观测批次不通过时停止切换，恢复原清单、版本、配置和独立缓存。模板按原六层、五扩展、八集成共 19 个本机包重建，核对发布摘要与七步结果。按[候选独立发布与回退](zero-workspace.md#候选独立发布与回退)将两份备份分别恢复到新实例，再核对原业务键、迁移和旧宿主加载。Plastic 按[原栈和 Du 对照](abpcore-zero-nuget-run.md)恢复。保留失败批次的脱敏记录。
 
 [稳定规范](../../openspec/specs/framework-observability/spec.md) · [提案](../../openspec/changes/archive/2026-12-12-integrate-framework-observability-modules/proposal.md) · [来源与设计](../../openspec/changes/archive/2026-12-12-integrate-framework-observability-modules/design.md) · [实施与验收任务](../../openspec/changes/archive/2026-12-12-integrate-framework-observability-modules/tasks.md) · [分阶段实测与例外](../../openspec/changes/archive/2026-12-12-integrate-framework-observability-modules/receipt.md)

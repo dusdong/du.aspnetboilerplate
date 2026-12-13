@@ -2,7 +2,7 @@
 
 ## Why
 
-[版本线变更](../align-framework-runtime-version-lines/tasks.md) 4.1 已完成公开消费。私有 AbpZeroTemplate 是 4.2 首个具名应用。它现有的 Du 批次仍锁定 10.5.x，历史 Source 及 Samples 回执无法回答升级后旧 Host 能否继续读到两代写入。
+[版本线变更](../align-framework-runtime-version-lines/tasks.md) 4.1 已完成公开消费。私有 AbpZeroTemplate 是 4.2 首个具名应用。试用前的 Du 批次仍锁定 10.5.x，历史 Source 及 Samples 回执无法回答升级后旧 Host 能否继续读到两代写入。
 
 ## What Changes
 
@@ -22,4 +22,4 @@
 
 ## Impact
 
-涉及经典子仓 `aspnetboilerplate` 的私用制包、私有模板及主仓取件与验收记录。以 macOS ARM64 为首验环境，实际 SDK、SQL Server、Redis、精确批号及可恢复旧件待 P0/P1 核准。生产仍用 `v10.5.4`。不外发、不部署，不改变公开模板、AbpCore、Plastic 产品、Utilities 或 Angular。版本决定留给父 4.2。见[开发准备指南](../../../docs/maintenance/zero-framework-10.6-trial.md)。
+涉及经典子仓 `aspnetboilerplate` 的私用制包、私有模板及主仓取件与验收记录。以 macOS ARM64 为首验环境，实际 SDK、SQL Server、Redis、精确批号及可恢复旧件见[应用回执](application-receipt.md)。生产仍用 `v10.5.4`。不外发、不部署，不改变公开模板、AbpCore、Plastic 产品、Utilities 或 Angular。版本决定留给父 4.2。见[试用指南](../../../docs/maintenance/zero-framework-10.6-trial.md)。

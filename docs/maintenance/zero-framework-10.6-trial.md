@@ -1,8 +1,8 @@
-# 私有 AbpZeroTemplate 的 10.6 试用准备
+# 私有 AbpZeroTemplate 的 10.6 试用与复验
 
-**[P0 旧版封存与同版恢复通过](../../openspec/changes/validate-zero-template-on-framework-10-6/baseline.md)，10.6 应用试用待验。** 生产沿用 [v10.5.4](r5-public-install.md)。[4.1 公开消费](framework-10.6-preview-release.md)已在 macOS ARM64 验过代表性入口和 Samples 回切。Windows x64 的源码验证、Linux 未做的完整消费均不能算作本应用覆盖。首验拟用 macOS ARM64，仅在授权的本机隔离环境，以公开签后 `10.6.0-preview.1` 验证私有 Web.Host 和 Migrator。正式结论只采 Du 纯包双入口。Source 单列兼容对照。
+**macOS ARM64 隔离试用通过。** [应用验收回执](../../openspec/changes/validate-zero-template-on-framework-10-6/application-receipt.md) · [分仓取件和六指针](../../openspec/changes/validate-zero-template-on-framework-10-6/integration.md) · [旧版封存和恢复](../../openspec/changes/validate-zero-template-on-framework-10-6/baseline.md)。 生产沿用 [v10.5.4](r5-public-install.md)。[4.1 公开消费](framework-10.6-preview-release.md)已在 macOS ARM64 验过代表性入口和 Samples 回切。Windows x64 的源码验证、Linux 未做的完整消费均不能算作本应用覆盖。本次仅在授权的本机隔离环境以公开签后 `10.6.0-preview.1` 验证私有 Web.Host 和 Migrator。正式结论只采 Du 纯包双入口。Source 单列兼容对照。
 
-[父变更 4.2](../../openspec/changes/align-framework-runtime-version-lines/tasks.md)负责版本决定。[子变更提案](../../openspec/changes/validate-zero-template-on-framework-10-6/proposal.md) · [设计](../../openspec/changes/validate-zero-template-on-framework-10-6/design.md) · [执行清单](../../openspec/changes/validate-zero-template-on-framework-10-6/tasks.md)负责应用验收。以下按依赖顺序执行，前一阶段未通过先处理缺口。现有[工作区命令](zero-workspace.md)用于基线复验。后续缺少的验证步骤须先开发，再登记实跑命令。
+[父变更 4.2](../../openspec/changes/align-framework-runtime-version-lines/tasks.md#42-验收决定) 已选择进入下一预发布验收，未授权新版本制包或发行。[子变更提案](../../openspec/changes/validate-zero-template-on-framework-10-6/proposal.md) · [设计](../../openspec/changes/validate-zero-template-on-framework-10-6/design.md) · [执行清单](../../openspec/changes/validate-zero-template-on-framework-10-6/tasks.md)负责应用验收。以下按依赖顺序执行，前一阶段未通过先处理缺口。现有[工作区命令](zero-workspace.md)用于基线复验。原件复验从模板 `packaging/README.md` 的 10.6 签后底座试用段开始。下文保留首制设计，复验不得重制同号包。
 
 ## P0 封存和复验旧输入
 
@@ -31,13 +31,13 @@
 | 经典仓两观测 `0.2.0-preview.obs1` | Serilog → AspNetCore。OpenTelemetry → Du.Abp。仅 Host 使用 |
 | 模板六层 `ZeroTemplate.*`，旧版 `0.2.0-preview.obs1` | Core.Shared → Zero.Common。Application.Shared → Web.Common。Core → ZeroCore.EntityFrameworkCore。Web.Core → AspNetCore、AspNetCore.SignalR。Application 和 EntityFrameworkCore 经 Core 等私有层间接到达 |
 
-拟为全部 21 个 ID 选同一未占用私有预发行版本，例如 `0.2.0-preview.z106.1`，先检查工具语法、库存和排序。每条私有依赖锁定方括号精确版本。为每次重制分配新版本和新目录，禁止覆盖旧批。候选与 Source 的输入分开保存。
+首制为全部 21 个 ID 选同一未占用私有预发行版本 `0.2.0-preview.z106.1`，先检查工具语法、库存和排序。每条私有依赖锁定方括号精确版本。为每次重制分配新版本和新目录，禁止覆盖旧批。候选与 Source 的输入分开保存。
 
 1. **固定试制输入。** 经典仓按 `global.json` 用 SDK 10.0.405，基于 `d557e857` 的 net10.0 工程另记工具和模板实际提交、树及导出摘要，不改公开 tag 或旧批。优先只在隔离导出中按白名单改 Du 依赖，保留 Source 原字节。
 2. **经典仓八集成与五扩展。** 在 `nupkg/pack-zero-integrations.py` 为新批单列 SOURCE、VERSION、BASE、项目引用转换和 net10.0 资产检查，保留 `4ee958b9` 的 net9.0 路径。同步 `pack-zero-extensions.py` 的 BASE、工程引用和包校验。五扩展中的 Abp.Extension 由脚本从 AbpCore `5ebc8296` 提取，源码对照另用 `8b8cef1b`。只在私有导出的 `eng/FrameworkExtensionCandidate.props` 中命中该工程的 Du.Abp.Zero.Common `[10.5.4]` 一处后替换为试用精确版本。记录原对象、文件前后摘要和差异，多匹配、漏匹配或其他变化均拒绝。保留私仓和其他消费者原样，按依赖编译重制，复验 API、映射和 Hangfire。
 3. **两观测包。** 同步 `build-observability.py` 的 VERSIONS 与 Web.Common 特例。`pack-observability.py` 旧 BASE 是 `17724930`，实际从脚本所在源码树复制工程、源码、targets 和工具。新分支按真实输入写 BASE、BATCH 和 inputs.json，分列复制前、改依赖后摘要，复验模块和包。其 `--source` 仅接单一本机镜像，预先核对镜像中框架包与公开签后摘要一致。镜像制包与签前实物均不能充当 P2 官方冷还原。
-4. **模板六层和入口。** 独立发布沿用 SDK 10.0.103 基线。更新 `ZeroTemplate.Packages.props`、四个直接引用层及双入口 Du 的 Log4Net 锁。`AbpZeroTemplate.Web.Host/AbpZeroTemplate.Web.Host.csproj` 现仅在 Du 包版本等于 `0.2.0-preview.obs1` 时启用 ZeroObservability，须显式支持试用批次，缺任一观测模块即失败。同步 `scripts/pack-zero.py` 的集成版本和 `scripts/zero_feed.py` 的 OBS_VERSION 分支。核对 `scripts/publish-zero.py` 传递的 ZeroTemplatePackageVersion，更新 `scripts/verify-zero.py` 中两处固定为 `0.1.0-preview.2` 的集成版本校验。保留 `packaging/ZeroTemplate.Du.Vendor.props` 对五个经典传递包的剪裁，原厂 AspNetZeroCore 及 Web 5.1.0 和许可不变，不升级第三方。
-5. **统一选批。** 在模板 `eng/zero-workspace.json` 另列试用输入，保留 candidate、observabilityCandidate 和旧 integrations。`AbpZeroTemplate.AppHost/du.py` 现按 19/21 个文件选版本。改为按明确批次、冻结清单摘要及逐件 ID、版本、来源和摘要选取，数量仅校验完整性。独立发布与编排共享判据，补 `test_obs_batch.py`、`test-zero-consumer.py`、`validation/aspire/du_negative.py`。旧调用只允许命中原锁。
+4. **模板六层和入口。** 独立发布沿用 SDK 10.0.103 基线。更新 `ZeroTemplate.Packages.props`、四个直接引用层及双入口 Du 的 Log4Net 锁。`AbpZeroTemplate.Web.Host/AbpZeroTemplate.Web.Host.csproj` 原先仅在 Du 包版本等于 `0.2.0-preview.obs1` 时启用 ZeroObservability，须显式支持试用批次，缺任一观测模块即失败。同步 `scripts/pack-zero.py` 的集成版本和 `scripts/zero_feed.py` 的 OBS_VERSION 分支。核对 `scripts/publish-zero.py` 传递的 ZeroTemplatePackageVersion，更新 `scripts/verify-zero.py` 中两处固定为 `0.1.0-preview.2` 的集成版本校验。保留 `packaging/ZeroTemplate.Du.Vendor.props` 对五个经典传递包的剪裁，原厂 AspNetZeroCore 及 Web 5.1.0 和许可不变，保持第三方直接引用，仅允许上文两项传递补丁。
+5. **统一选批。** 在模板 `eng/zero-workspace.json` 另列试用输入，保留 candidate、observabilityCandidate 和旧 integrations。`AbpZeroTemplate.AppHost/du.py` 原先按 19/21 个文件选版本。改为按明确批次、冻结清单摘要及逐件 ID、版本、来源和摘要选取，数量仅校验完整性。独立发布与编排共享判据，补 `test_obs_batch.py`、`test-zero-consumer.py`、`validation/aspire/du_negative.py`。旧调用只允许命中原锁。
 
 **接入时点。** 任何依赖新指针的验证前，须另获相应提交和推送授权。若观测工程等受锁文件有变，先核经典提交从登记来源可取，再更新模板 classic 与 17 项清单摘要，保留上游 10.5.1，确认模板提交可取。最后主仓按需接入 gitlink 和 `eng/zero_workspace.py` 的 REVISION。模板 `scripts/observability_source.py` 必须在主仓 HEAD 与经典检出一致时按 committed 复验，禁止绕过校验。无变化的锁沿用原值。
 
@@ -56,13 +56,13 @@
 
 ## P3 新装与权限边界
 
-仅用专属本地 SQL Server 2022 Developer、Redis 和合成数据。限定回环、实例、端口、库、账号、缓存前缀及生命周期。未知目标或非空未登记库须在写入前拒绝，核实零写入。权限不足、迁移失败或 Redis 不可用时 Host 不得就绪，保留退出状态、迁移进度及可能的部分写入。模拟仅验证分支，另在获准隔离实例实测负例并区分记录。不得探测生产。用 P2 原发布物新装一次，再重复迁移。分别记录 Migrator 和 Host 的 PID、启动路径、实载 DLL 来源与摘要，和 P2 对账。核对迁移 ID 集合、租户、宿主与租户种子管理员和授权关系，重复执行不得新增迁移或重复种子。记录 SQL 与 Redis 实际健康及读写。
+按模板 `validation/runtime/README.md` 运行 `trial.py`，对照[新装回执](../../openspec/changes/validate-zero-template-on-framework-10-6/install.md)。仅用专属本地 SQL Server 2022 Developer、Redis 和合成数据。限定回环、实例、端口、库、账号、缓存前缀及生命周期。未知目标或非空未登记库须在写入前拒绝，核实零写入。权限不足、迁移失败或 Redis 不可用时 Host 不得就绪，保留退出状态、迁移进度及可能的部分写入。模拟仅验证分支，另在获准隔离实例实测负例并区分记录。不得探测生产。用 P2 原发布物新装一次，再重复迁移。分别记录 Migrator 和 Host 的 PID、启动路径、实载 DLL 来源与摘要，和 P2 对账。核对迁移 ID 集合、租户、宿主与租户种子管理员和授权关系，重复执行不得新增迁移或重复种子。记录 SQL 与 Redis 实际健康及读写。
 
 按模板 `validation/runtime/verify.py` 对本次 PID 核验七步。健康 200、Swagger 200、匿名会话 200 且用户空、匿名用户列表 401、租户登录 200 且令牌可用、授权会话 200、授权用户名查询 200 且唯一命中。逐项对照 SQL 租户、用户 ID 和业务键。重置口令或二次验证未完成、错进程或错租户即失败。备份并登记校验结果。
 
 ## P4 旧 Du → 候选 → 旧 Du
 
-另建升级库，封存旧双入口先迁移并运行。每站记录数据库身份、迁移序列、种子、租户、写入前后 SQL 和授权查询。使用同一合成租户的受权管理员，从对应 Host 的 Swagger 确认 `UserAppService.CreateOrUpdateUser` 新增路径。禁发激活邮件和外部通知，阻断外联。先验证无权限请求被拒且无落库，再以不同唯一用户名写 K1、K2。夹具只准备身份，不能直接插入业务键。回读核对租户、ID、唯一性和有效状态。
+按同一说明运行 `crossover.py`，对照[回切回执](../../openspec/changes/validate-zero-template-on-framework-10-6/rollback.md)。另建升级库，封存旧双入口先迁移并运行。每站记录数据库身份、迁移序列、种子、租户、写入前后 SQL 和授权查询。使用同一合成租户的受权管理员，从对应 Host 的 Swagger 确认 `UserAppService.CreateOrUpdateUser` 新增路径。禁发激活邮件和外部通知，阻断外联。先验证无权限请求被拒且无落库，再以不同唯一用户名写 K1、K2。夹具只准备身份，不能直接插入业务键。回读核对租户、ID、唯一性和有效状态。
 
 | 顺序 | 操作和验收 | K1 | K2 |
 | --- | --- | --- | --- |
@@ -87,7 +87,7 @@
 
 按 P1 接入结果复核取件和历史锚点，用 `git ls-tree` 对照最终六指针。复验匿名递归检出无需私有权限，最终组合复跑受影响门禁。
 
-预定在子变更目录新增 `application-receipt.md`，由子任务 7.2 引用。每项填“待验、失败、通过”之一，缺材料保持待验，失败保留首败和复验。复算批次摘要、双入口实载、业务键和回退证据，全部必验通过且条件项注明触发依据及结果后才能判定应用通过。父变更在 `tasks.md` 的 4.2 下登记复核结果，核对回执摘要和适用范围后再填写选择，未决定时留空。
+子任务 7.2 已汇总[应用验收回执](../../openspec/changes/validate-zero-template-on-framework-10-6/application-receipt.md)。每项填“待验、失败、通过”之一，缺材料保持待验，失败保留首败和复验。复算批次摘要、双入口实载、业务键和回退证据，全部必验通过且条件项注明触发依据及结果后才能判定应用通过。父变更已在 4.2 登记回执摘要、适用范围、决定理由和后续门禁。
 
 | 记录 | 必填内容 |
 | --- | --- |

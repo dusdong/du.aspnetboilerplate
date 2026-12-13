@@ -2,13 +2,13 @@
 
 ## Context
 
-主仓 `44ef0ab8` 锁经典 `d557e857`，私有模板 `aec35f3b`，AbpCore `8b8cef1b`。[源码接入](../align-framework-runtime-version-lines/zero-integration.md)、[独立运行](../align-framework-runtime-version-lines/zero-runtime.md)及 [Aspire](../align-framework-runtime-version-lines/zero-aspire.md) 验过旧包和 Source。源码指针前进不会改变已封包的依赖。旧八集成仍来自 `4ee958b9` 的 net9.0 资产。
+规划时主仓 `44ef0ab8` 锁经典 `d557e857`，私有模板 `aec35f3b`，AbpCore `8b8cef1b`。[源码接入](../align-framework-runtime-version-lines/zero-integration.md)、[独立运行](../align-framework-runtime-version-lines/zero-runtime.md)及 [Aspire](../align-framework-runtime-version-lines/zero-aspire.md) 验过旧包和 Source。源码指针前进不会改变已封包的依赖。旧八集成仍来自 `4ee958b9` 的 net9.0 资产。
 
 ## Goals / Non-Goals
 
 **Goals:** 用同一冻结批次证明双入口在公开底座上可独立发布、运行和保写回切。按[指南](../../../docs/maintenance/zero-framework-10.6-trial.md)记录精确边及复跑证据。
 
-**Non-Goals:** 不发布任何包，不试用生产数据，不调整第三方版本、原厂授权边界或独立产品。不用 Source 成功替代 Du，也不向其他平台推断结果。
+**Non-Goals:** 不发布任何包，不试用生产数据，原计划不调整第三方版本。执行中仅获准在隔离 Du 试用中接受[两项传递补丁](template-packages.md)，第三方直接引用、原厂授权边界及独立产品不变。不用 Source 成功替代 Du，也不向其他平台推断结果。
 
 ## Decisions
 
@@ -19,7 +19,7 @@
 
 ## Risks / Trade-offs
 
-- 旧集成重新定向可能改变解析结果。逐边审查差异，遇第三方升级需求、原厂冲突或 API 破坏即停止，另行评估。
+- 旧集成重新定向可能改变解析结果。逐边审查差异，遇授权外第三方升级需求、原厂冲突或 API 破坏即停止，另行评估。
 - 新迁移可能破坏旧读写。先审迁移和备份可恢复性，破坏性变化未解决前不运行升级。失败保全数据库、日志、备份和两代发布物，禁止自动降库。
 - 真实业务数据和私有原件不得随证据外发。只在受限区保存复跑材料，主仓仅引用脱敏回执。
 

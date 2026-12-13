@@ -22,7 +22,16 @@
 ## 4. 公开预发布与采用
 
 - [x] 4.1 发行获准后按冻结清单逐件发布 10.6 预发布并回读签后主包与公开 PDB；从官方源冷还原并复验代表性消费和回切，再更新公开安装入口、精确版本与预发布状态。见[NuGet 与 GitHub 预发布回执](../../../docs/maintenance/framework-10.6-preview-release.md)。
-- [ ] 4.2 核对[私有 AbpZeroTemplate 试用](../validate-zero-template-on-framework-10-6/tasks.md)提交的脱敏回执（双入口、隔离库、业务键与回切），登记下一预发布或 10.6 稳定版的验收决定及理由。失败或缺证保持开放，决定不授权发行。
+- [x] 4.2 核对[私有 AbpZeroTemplate 试用](../validate-zero-template-on-framework-10-6/tasks.md)提交的脱敏回执（双入口、隔离库、业务键与回切），登记下一预发布或 10.6 稳定版的验收决定及理由。失败或缺证保持开放，决定不授权发行。
+
+### 4.2 验收决定
+
+**2026-12-13，进入下一预发布验收。** 复核对象为私有 AbpZeroTemplate [7.2 应用验收回执](../validate-zero-template-on-framework-10-6/application-receipt.md)，文件 SHA-256 为 `9f3d7ef0f75d461d431d84f3d02ae6d8c6f7577f01a4e0aa21707be02af93bac`。输入提交和六指针见[7.1 取件回执](../validate-zero-template-on-framework-10-6/integration.md)。
+
+- **复核结果。** macOS ARM64 本机隔离环境以公开签后 `10.6.0-preview.1` 和私有 `0.2.0-preview.z106.1` 验证 Web.Host、Migrator。已核对两入口的包图和实载、SQL Server 新装与重复迁移、Redis、授权业务写入及首次失败后的复验。旧 Host 和 SQL 在未还原的原库均读到同租户 K1、K2。升级前备份异库恢复仅有 K1，候选写入后备份异库恢复两键均在。
+- **理由与风险。** 具名应用的实包证据仅覆盖上述组合。Windows x64 的[源码验收](source-integration.md)无法证明该应用的实包行为。Windows 和 Linux 均缺本轮原生双入口消费与回切证据。隔离 Du 仅验证了 MVC NewtonsoftJson、JsonPatch 两项传递补丁从 10.0.15 到 10.0.16 的差异。新候选或依赖变化可能改变解析图和实载，现有证据不足以直接进入 10.6 稳定版验收。
+- **后续门禁。** 若另获授权制备新候选，按实际提交、包摘要和目标环境重核依赖、公告及兼容性，按影响复验空缓存双入口、实载、迁移、授权写入、原库回切与异库恢复。平台范围以实测为准。沿用既有冻结、发行审查和公开消费门禁，稳定版验收另行决定。
+- **授权边界。** 生产继续使用 `v10.5.4`，.NET 9 历史宿主沿用 `10.5.x` 逐包承诺。本决定只选择验收方向，未指定或授权新版本号，也未授权制包、发布、稳定版验收、全系依赖升级或生产切换。
 
 ## Workflow follow-up
 

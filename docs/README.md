@@ -7,7 +7,7 @@
 | 任务 | 入口 |
 | --- | --- |
 | 在主仓内按需检出私有 Zero 模板、运行真实后端或选装 Utilities | [工作区与复跑指南](maintenance/zero-workspace.md) · [主源映射与验收记录](../openspec/changes/archive/2026-12-12-integrate-private-zero-workspace/receipt.md) |
-| 准备 4.2 首个具名应用试用（待验） | [私有 AbpZeroTemplate 与 10.6](maintenance/zero-framework-10.6-trial.md) |
+| 复核首个具名应用的隔离试用与下一预发布验收方向 | [4.2 验收决定](../openspec/changes/align-framework-runtime-version-lines/tasks.md#42-验收决定) · [应用验收回执](../openspec/changes/validate-zero-template-on-framework-10-6/application-receipt.md) · [私有 AbpZeroTemplate 与 10.6](maintenance/zero-framework-10.6-trial.md) |
 | 用 Aspire 启动私有 Zero 后端并在 Rider 调试 | [开发入口](maintenance/zero-workspace.md#aspire-开发) · [验收与回退](../openspec/changes/archive/2026-12-12-add-zero-aspire-development/receipt.md) |
 | 从 Zero 请求查日志、追踪和指标，核对候选与回退 | [框架可观测性指南](maintenance/framework-observability.md) |
 | 规划 AbpCore 原库增强与新增模块的归属，以及 Zero 模板、Utilities 的独立闭源发行 | [三个源码仓、Plastic 的 34 项归属与 NuGet 迁移规划](maintenance/abpcore-zero-nuget-plan.md) · [本机候选与宿主验收](maintenance/abpcore-zero-nuget-run.md) · [OpenSpec](../openspec/changes/archive/2026-12-12-split-abpcore-and-package-zero/proposal.md) |

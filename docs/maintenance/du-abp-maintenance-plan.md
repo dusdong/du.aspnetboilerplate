@@ -342,7 +342,7 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 
 ##### 10.6 单目标交付
 
-旧预发布已撤回。十一款包重制后已完成[公开源验证](framework-10.6-preview-release.md)，覆盖 `net9.0` 旧组合可还原、新组合报 `NU1202`，以及 `net10.0` Host／Migrator 实包升级和回切。4.2 首个具名应用为[私有 AbpZeroTemplate](zero-framework-10.6-trial.md)，试用待验。取得脱敏回执后再决定下一预发布或稳定版验收。R5 事件与维护窗口沿原检查点推进。[实施提案](../../openspec/changes/align-framework-runtime-version-lines/proposal.md) · [待办及验收](../../openspec/changes/align-framework-runtime-version-lines/tasks.md) · [撤回记录](framework-preview-withdrawal.md)
+旧预发布已撤回。十一款包重制后已完成[公开源验证](framework-10.6-preview-release.md)，覆盖 `net9.0` 旧组合可还原、新组合报 `NU1202`，以及 `net10.0` Host／Migrator 实包升级和回切。4.2 首个具名应用为[私有 AbpZeroTemplate](zero-framework-10.6-trial.md)，macOS ARM64 隔离试用通过。[父变更 4.2](../../openspec/changes/align-framework-runtime-version-lines/tasks.md#42-验收决定) 已复核[应用验收回执](../../openspec/changes/validate-zero-template-on-framework-10-6/application-receipt.md)，选择进入下一预发布验收，未授权制包或发行。R5 事件与维护窗口沿原检查点推进。[实施提案](../../openspec/changes/align-framework-runtime-version-lines/proposal.md) · [待办及验收](../../openspec/changes/align-framework-runtime-version-lines/tasks.md) · [撤回记录](framework-preview-withdrawal.md)
 
 ##### 下一主版本的批量派发
 
