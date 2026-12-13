@@ -77,6 +77,8 @@
 
 ## P5 Aspire 与日志回退
 
+2026-12-13 已完成[六轮编排与独立回退](../../openspec/changes/validate-zero-template-on-framework-10-6/aspire.md)。Source 仍使用 Abp 10.5.1，隔离 Du 实载 P2 新批。专属 HOME 下可用模板 `validation/aspire/signals.py` 只读核对本轮 Dashboard，结合认证浏览器复核。Rider 断点仅沿用调试路径未变的历史范围。
+
 按[开发入口](zero-workspace.md#aspire-开发)和[观测指南](framework-observability.md#从请求查三种信号)，沿用 SDK 11.0.100、Aspire 17.0.0、目标 net10.0。依次执行开发 Source、隔离 Source、隔离 Du。各自核对资源归属、建库与迁移、七步、实际 PID、重启及数据留存边界。开发 Source 在调试路径变化或既有证据不足时补验 Rider 登录和查询断点，隔离 Du 核实 P2 批次。错误批次和错误实例必须拒绝。
 
 每轮仅向本机经认证 Dashboard 导出。登录和授权查询分别核唯一完成日志、TraceId、SpanId、服务端跨度到 SQL 子跨度。七步使业务请求和耗时样本各增 5，再轮询四次健康端点并跨导出周期，两值不增。独立复跑 `ZeroLogging=Log4Net`、`OpenTelemetry__IsEnabled=false`，无 Dashboard 依赖，迁移及七步通过且仅原日志生效。
