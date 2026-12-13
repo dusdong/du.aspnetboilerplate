@@ -13,3 +13,11 @@
 - `python3 -B eng/zero_workspace.py` 复核现有私仓成功。初始化、源码取件、导出和回退测试分别通过 8、15、3、4 项。原 21 包批次的 28 件摘要及目录指纹相符。
 - 模板 `scripts/observability_source.py` 按主仓 HEAD 核对 gitlink，在独立空缓存使用本机镜像还原并核对底座。两个工程 Release 构建通过，导出目录缺 Git 信息，有 Source Link 警告。
 - `openspec-cn validate --all --strict --no-interactive` 通过 22 项。提交差异检查通过。证据位于主仓 `.git/align-10.6.kO2GBz6O/zero-pin/`。提交前自查的文件体积阈值首次误报两份已有大文档，逐项核实增量后通过，正式验证均退出 0。
+
+## 4.1 后的源码取件
+
+2026-12-13，[公开预发布](../../../docs/maintenance/framework-10.6-preview-release.md)后另获授权，私有模板本地及 GitHub `master` 快进至上文锁定的 `aec35f3b`。经典仓 [PR #4](https://github.com/dusdong/aspnetboilerplate/pull/4) 合入 GitHub `dev`，合并提交 `68aad3981a8c38c31df7422e0d29fa77438f23d9` 的第二父 `d557e857` 与其同树，主仓 gitlink 和模板清单的 `classic` 仍指向该第二父。上文两条专用分支均已在本地和 GitHub 删除。
+
+在主仓发行标签 `v10.6.0-preview.1` 的干净检出中，按 `.gitmodules` 执行 `git submodule update --init -- aspnetboilerplate`，用 `git -C aspnetboilerplate rev-parse HEAD` 对照 `git ls-tree HEAD aspnetboilerplate`。有私仓权限时运行 `python3 -B eng/zero_workspace.py` 按 `REVISION` 取得模板。取件无需恢复分支。历史制包命令中的 `--branch` 是当时的输入，须与指定提交完全一致，不能用当前 `dev` 替代。未重制或重发同号包。
+
+分支清理后，按[制包回执](integrated-packages.md)的独立报告每包抽查一条 Source Link，11 份匿名 HTTPS 响应均与 PDB 记录的 SHA-256 和对应 Git blob 相符。生产仍用 `v10.5.4`，4.2 具名应用试用待验。

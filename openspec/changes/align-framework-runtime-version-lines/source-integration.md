@@ -2,6 +2,8 @@
 
 2026-12-13，主仓基线 `a2d5d547`。经典仓从 gitlink 及远端 dev 的 `161aa6d1e7571c53e266f5e023b75fd26cf33ceb` 前进一个[提交](https://github.com/dusdong/aspnetboilerplate/commit/d557e85701b4570b96ac25cd262fb4a79ea5beb9) `d557e85701b4570b96ac25cd262fb4a79ea5beb9`，树 `a9190553243f3e533fb2c09b1d4420afa3bb986c`。仅迁入 `42f4ecca..1d0df7d3` 的六个制包及说明文件，与旧候选对应文件逐件一致。两处独立文档差异的 diff 摘要未变。首次推送时 zsh 展开 refspec 出错（退出 1），改用明确变量边界后单独推送新分支 `codex/10-6-integrated-preview` 成功，按 .gitmodules URL 执行 `git ls-remote` 核实分支与 dev。[草稿 PR #4](https://github.com/dusdong/aspnetboilerplate/pull/4) 向 dev 提交，未合并。此步未更新主仓 gitlink 或发包。
 
+[草稿 PR 的后续合并与取件](zero-integration.md#41-后的源码取件)。
+
 ## macOS ARM64
 
 按[构建说明](https://github.com/dusdong/aspnetboilerplate/blob/d557e85701b4570b96ac25cd262fb4a79ea5beb9/doc/next-major-build.md)在该提交的 `git archive` 导出目录执行，沿用本机 NuGet 缓存。SDK 10.0.405，两套共享运行时均有 10.0.16。默认布局还原、Release 构建均退出 0。整解构建有 236 条警告，含无 Git 元数据导致的 Source Link 警告，包符号另验。`python3 -B -m unittest discover -s nupkg/tests` 11 项通过。

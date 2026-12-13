@@ -2,6 +2,8 @@
 
 2026-12-13（上海），主仓 `main@a2d5d547`，现行经典 gitlink 为 `161aa6d1`。沿用[同号占用结论](occupancy.md)及[源码验收](source-integration.md)。本批版本为 `10.6.0-preview.1`，供本地跨仓复验。历史[制包回执](package-build.md)及原件保留。
 
+[制包分支清理后的取件与核验](zero-integration.md#41-后的源码取件)。
+
 ## 输入和执行
 
 经典仓在原工作树 detached HEAD 运行。源码、工具和 `refs/heads/codex/10-6-integrated-preview` 均指向 `d557e85701b4570b96ac25cd262fb4a79ea5beb9`，树为 `a9190553243f3e533fb2c09b1d4420afa3bb986c`。本机为 macOS 27.2.1 ARM64，SDK 10.0.405，.NET 和 ASP.NET Core 10.0.16，Python 3.14.7。初始可用约 10 GiB，NuGet 索引与固定提交的 Raw 源码探测均成功。
