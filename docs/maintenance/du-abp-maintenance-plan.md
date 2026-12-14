@@ -342,7 +342,7 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 
 ##### 本轮 NuGet 服务补丁
 
-**2026-12-14，本地候选综合验收通过。** [源码覆盖和自研接入](../../openspec/changes/archive/2026-12-14-ensure-zero-abp-source-coverage/adoption.md)已完成。下一阶段可按授权隔离试用。3.2 的 Samples 新提交核验已通过，6.2 的分仓交付和全新检出仍在验。生产继续沿用 `v10.5.4`。SDK、共享运行时和 Aspire 本身的升级另行评估。
+**2026-12-14，本地候选综合验收通过。** [源码覆盖和自研接入](../../openspec/changes/archive/2026-12-14-ensure-zero-abp-source-coverage/adoption.md)已完成。下一阶段可按授权隔离试用。3.2 的 Samples 新提交核验和 6.2 的分仓交付均已通过。发行仓 `d15d79d8a` 已通过匿名七仓检出，授权环境另完成十一仓全新检出、Source 双入口重建和联合复算。生产继续沿用 `v10.5.4`。SDK、共享运行时和 Aspire 本身的升级另行评估。
 
 | 顺序 | 决定依据 |
 | --- | --- |

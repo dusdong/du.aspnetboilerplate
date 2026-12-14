@@ -1,6 +1,6 @@
 # Tasks
 
-**2026-12-14 本地候选综合验收通过，分仓交付在验。** [阶段记录](../../../docs/validation/dotnet10-nuget-servicing.md)列明已验范围和限制。勾选只覆盖对应入口的本地结果。[独立检出验收](../archive/2026-12-14-ensure-zero-abp-source-coverage/adoption.md)仅满足原基线的源码前提。按[设计](design.md)保留输入提交、环境、命令、结果、首败与复验、未验项和资源终态。私有原件仅留开发仓，公开部分只写脱敏结论。
+**2026-12-14 本地候选综合验收、分仓交付和独立检出均通过（23/23）。** [阶段记录](../../../docs/validation/dotnet10-nuget-servicing.md)列明已验范围和限制。勾选范围限于各项已验输入与入口。[独立检出验收](../archive/2026-12-14-ensure-zero-abp-source-coverage/adoption.md)仅满足原基线的源码前提。按[设计](design.md)保留输入提交、环境、命令、结果、首败与复验、未验项和资源终态。私有原件仅留开发仓，公开部分只写脱敏结论。
 
 ## 1. 冻结输入和对照
 
@@ -16,7 +16,7 @@
 
 ## 3. Samples 维护模式
 
-3.2 已从 Samples 提交 `9ef7bdb5f` 重核 SimpleTaskSystem 和 db05 四个入口的导出、拓扑与引用。3.3、3.4 仍引用 `19de4d9f` 加受控差异时的业务实测。6.2 另核交付与独立检出。
+3.2 已从 Samples 提交 `9ef7bdb5f` 重核 SimpleTaskSystem 和 db05 四个入口的导出、拓扑与引用。3.3、3.4 仍引用 `19de4d9f` 加受控差异时的业务实测。6.2 已独立核验交付与全新检出。
 
 - [x] 3.1 更新 SimpleTaskSystem 和 MultipleDbContextEfCoreDemo 的维护锁及验证器，分别构建默认、维护及已有旧目标分支，比较包图和旧迁移历史，受影响时复验 InterceptionDemo。
 - [x] 3.2 为 eng/next-major-samples/build.py 和 replay.py 加入 SimpleTaskSystem 独立本地输入，核新提交、拓扑、两入口引用和 BCL 下限。回归旧公开映射与 lab.py 历史迁移断言，拒绝拓扑错配。
@@ -42,5 +42,5 @@
 ## 6. 综合验收与交付核对
 
 - [x] 6.1 对本批 Source、Du、选装、实际复用和两套回退重新核对生产输入及可追溯性。按实际图复验两个客户端、独立入口和受影响资源。用旧清单、旧工具结果、缺项及同数替换反例证明不能冒充本次通过。保留 `independent.2` 旧工具、锁及缺证原文。
-- [ ] 6.2 按授权逐仓核实子提交和树从登记源可取，先更新发行仓受影响的公开 gitlink，核匿名递归检出 7 仓。复核私有组件、模板清单与观测源码摘要后，再更新开发仓相应直属指针。保留发行仓旧初始化 `REVISION` 原值。逐层 `git ls-tree` 核对，在全新 11 仓检出根执行 `python3 -B eng/zero_workspace.py --check` 并复验实际受影响入口与联合结果。未经交付的部分保持待办。
+- [x] 6.2 按授权逐仓核实子提交和树从登记源可取，先更新发行仓受影响的公开 gitlink，核匿名递归检出 7 仓。复核私有组件、模板清单与观测源码摘要后，再更新开发仓相应直属指针。保留发行仓旧初始化 `REVISION` 原值。逐层 `git ls-tree` 核对，在全新 11 仓检出根执行 `python3 -B eng/zero_workspace.py --check` 并复验实际受影响入口与联合结果。未经交付的部分保持待办。
 - [x] 6.3 按平台、Provider 和入口记录源码、实包、实载、认证、两条同库回切和四个恢复点的结果。更新兼容指南与脱敏证据入口，单列历史未验证项及本批缺证。各改动仓执行 `git diff --check`，开发仓与发行仓分别执行 `openspec-cn validate --all --strict --no-interactive`。形成一次本地候选综合结论，列明下游试用所需输入。不得推导签后、稳定发行或生产资格。

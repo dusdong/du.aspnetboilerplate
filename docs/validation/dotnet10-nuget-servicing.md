@@ -4,9 +4,9 @@
 
 ## 2026-12-14 本地候选进度
 
-**本地验证使用 macOS arm64 主机，Zero 业务与回退在 Linux x64 容器中验证，Aspire 及停用观测后的应用进程在本机运行。** [实施任务](../../openspec/changes/update-dotnet10-servicing-packages/tasks.md)第 1 至 5 组、6.1 与 6.3 已按下列范围复核。6.2 分仓交付和全新检出仍在验。
+**本地验证使用 macOS arm64 主机，Zero 业务与回退在 Linux x64 容器中验证，Aspire 及停用观测后的应用进程在本机运行。** [实施任务](../../openspec/changes/update-dotnet10-servicing-packages/tasks.md)共 23 项，均已按下列范围复核。
 
-当前组合使用框架 `10.6.0-preview.1.servicing.20261214.2`、支撑 `0.2.0-preview.svc.20261214.1`、自研两件 `0.1.0-preview.independent.4`、模板六层及选装件 `0.2.0-preview.independent.4`。原 `independent.3` 与对应 Source 输出携带 Bcl.Cryptography 10.0.2，已撤回。现行 Source 和 Du 的 Host、Migrator 四个发布目录均核到 10.0.16 的包内 DLL。制备时按固定提交、受控路径与改前改后摘要导出。后续交付提交另核生产等价性，未改写原批身份或验证签后新件。
+当前组合使用框架 `10.6.0-preview.1.servicing.20261214.2`、支撑 `0.2.0-preview.svc.20261214.1`、自研两件 `0.1.0-preview.independent.4`、模板六层及选装件 `0.2.0-preview.independent.4`。原 `independent.3` 与对应 Source 输出携带 Bcl.Cryptography 10.0.2，已撤回。现行 Source 和 Du 的 Host、Migrator 四个发布目录均核到 10.0.16 的包内 DLL。制备时按固定提交、受控路径与改前改后摘要导出。交付时另核生产输入和重编差异，未改写原批身份或验证签后新件。
 
 ### 升级前的核对
 
@@ -78,7 +78,13 @@
 
 **6.3 本地候选综合验收通过，限本页列出的环境与入口。** 后续经授权可在隔离副本试用。选择 Source 或 Du 的成套 Host、Migrator、配置与摘要，按需另取独立选装件。先核应用现行版本、目标平台及数据库 Provider，再准备独立 SQL Server、Redis、合成身份、升级前后备份和恢复空间。按该应用实际业务验证迁移、授权、同库回切及异库恢复。改动输入、用途或运行环境后，重验受影响的生产和消费路径。
 
-**6.2 分仓交付在验。** 已从登记源匿名回读[经典提交](https://github.com/dusdong/aspnetboilerplate/commit/3702fe86bb95876fd4a2e79b09f889bbf98cd37b)和 [Samples 提交](https://github.com/dusdong/aspnetboilerplate-samples/commit/9ef7bdb5f1fe5bfb0fc3a5e560da594aa5172558)的父及树。经典制包使用原固定提交和受控差异，交付时另核生产源、工具与包内说明的差别，未重新制包。发行仓只更新这两个子模块指针，保留其他四个及旧初始化版本。仍须匿名递归检出七仓，并在授权环境核私有组件、模板清单与观测源码，逐层核树并全新检出十一仓复验。本文不证明远端可消费、签后实物、归档、正式发行、部署或生产采用。生产仍沿用 `v10.5.4`。
+**6.2 分仓交付和独立检出通过。** 本次验收的发行仓起点是 [`d15d79d8a`](https://github.com/dusdong/du.aspnetboilerplate/commit/d15d79d8a05b7707a34b1622af4f9db7b3d8768e)，后续文档提交不在本次检出范围内。
+
+- **公开七仓。** 从登记源匿名递归检出，逐仓核对来源、提交和树。相对原基线，六个 gitlink 中仅[经典框架](https://github.com/dusdong/aspnetboilerplate/commit/3702fe86bb95876fd4a2e79b09f889bbf98cd37b)和 [Samples](https://github.com/dusdong/aspnetboilerplate-samples/commit/9ef7bdb5f1fe5bfb0fc3a5e560da594aa5172558)更新，旧初始化 `REVISION` 未变。离线回归及严格校验通过。同次推送的 [R0](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/49250057466)、[维护工具 Python](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/49250057384)、[R5 匿名检出](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/49250057409)和[双库审计](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/49250057596)均通过。
+- **授权十一仓。** 复核组件、模板清单和观测源码摘要后，从登记源全新递归检出，按两层 `git ls-tree` 核对指针与实取提交，在开发根执行 `python3 -B eng/zero_workspace.py --check` 通过。用交付树和原批记录联合复算 37 张图，结果与 6.1 一致，六项反例均被拒绝。
+- **Source 双入口。** 使用 SDK `10.0.405` 和独立缓存，依次还原、构建并发布到本地目录。Host 首次还原提示工作负载验证问题，20 条编译警告与原批一致，Migrator 无编译警告。24 个项目的依赖、包摘要和两入口依赖清单一致。Host 的 675 件中 33 件、Migrator 的 490 件中 16 件有差异，涉及 24 对项目 DLL 与 PDB，以及仅修改时间不同的 Host 静态资源清单。重编后模块标识及源码提交信息有变，另有 17 个 Razor 生成标识的数字后缀变化。程序集版本、托管资源、方法签名和方法体字节一致。
+
+经典制包仍以原固定提交和受控差异为准，交付时另核生产源、工具与包内说明，未重新制包。业务、身份和回退沿用原批实测，未用重编件重跑。签后实物、归档、正式发行、部署和生产采用均不在本次验收范围内。生产仍沿用 `v10.5.4`。
 
 ## 选择验证范围
 
