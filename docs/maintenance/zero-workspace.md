@@ -50,7 +50,7 @@ python3 -B scripts/verify_current_coverage.py --evidence-workspace "${ORIGINAL:?
 - **Du** 六层选 `0.2.0-preview.independent.2`，两库选 `0.1.0-preview.independent.2`，仅显式本机制包。独立发布和隔离编排使用同一清单。编排设置 `ZERO_MODE=Isolated`、`ZERO_INPUT=Du`、`ZERO_DU_VERSION=0.2.0-preview.independent.2`、核准的 `ZERO_DU_BATCH` 和 `ZERO_DU_SHA256`，另设批次外的空目录 `ZERO_DU_RECEIPTS`。
 - **回退** 停写后按原清单、指纹与配置整批切回含原厂 5.1.0 的 `0.2.0-preview.z106.1`，保留其适用许可。分别核对新装和回退，不单换 DLL、不降库、不以旧备份覆盖原库。
 
-**源码覆盖与服务补丁仍未放行。** 第二批两个客户端均完成 .NET 10 还原与编译，两组真实宿主的八次确定身份拒绝均为 HTTP 401。独立业务、隔离编排、原厂同库回切和异库恢复均按本批复验。联合复算退出 1，旧 19 件与 obs1 仍缺原证据。首批两张失败图和八次 500 单独保留。详见[接入证据与未决项](../../openspec/changes/ensure-zero-abp-source-coverage/adoption.md)。
+**源码覆盖与服务补丁仍未放行。** 第二批两个客户端均完成 .NET 10 还原与编译，两组真实宿主的八次确定身份拒绝均为 HTTP 401。独立业务、隔离编排、原厂同库回切和异库恢复均按本批复验。该组合交付后，远端全新检出 11 仓及公开匿名检出 7 仓均通过复核，17 项工作区回归与 133 项专项测试全部通过，无跳过。联合复算退出 1，无工具错误或待交付输入，仅旧 19 件与 obs1 仍缺历史证据。首批两张失败图和八次 500 单独保留。详见[接入证据与未决项](../../openspec/changes/ensure-zero-abp-source-coverage/adoption.md)。
 
 ## 可观测性本机候选
 
