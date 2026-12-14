@@ -5,7 +5,7 @@
 | 用途 | 从哪里开始 | 当前状态 |
 | --- | --- | --- |
 | 复验已接入的自研组件 | [源码覆盖复核](#源码覆盖复核) · [正式接入验收](../../openspec/changes/archive/2026-12-14-ensure-zero-abp-source-coverage/adoption.md) | 当前 `independent.2` 有 23 件私包，另用 10 件公开签后包。原厂对照 `z106.1` 有 21 件私包 |
-| 复核本地服务补丁 | [两条回退路径](../../openspec/changes/update-dotnet10-servicing-packages/design.md#两条独立回退路径) · [运行要求](../../openspec/changes/update-dotnet10-servicing-packages/specs/zero-template-runtime/spec.md) | [本地候选](../validation/dotnet10-nuget-servicing.md)仅用 `independent.4` 及对应 Source，须显式传入同批清单和独立摘要。下方旧命令只适用于各自已登记的组合 |
+| 复核本地服务补丁 | [两条回退路径](../../openspec/changes/archive/2026-12-14-update-dotnet10-servicing-packages/design.md#两条独立回退路径) · [运行要求](../../openspec/specs/zero-template-runtime/spec.md#requirement-同一服务补丁候选须分别回到两个封存起点) | [本地候选](../validation/dotnet10-nuget-servicing.md)仅用 `independent.4` 及对应 Source，须显式传入同批清单和独立摘要。下方旧命令只适用于各自已登记的组合 |
 | 在 Rider 调试登录和用户查询 | [启动本机候选](#可观测性本机候选) · [核对日志、追踪与指标](framework-observability.md#从请求查三种信号) | [历史调试组合](../../openspec/changes/archive/2026-12-12-integrate-framework-observability-modules/receipt.md#p8b-固定组合与交付)含经典仓 `161aa6d1`。在主仓 `47f7fd6d` 可复核该组合 |
 | 复验源码、Du 包与恢复 | [候选独立发布与回退](#候选独立发布与回退) | [旧观测批三种编排模式](../../openspec/changes/archive/2026-12-12-integrate-framework-observability-modules/receipt.md#p6-第二次返修后复验)沿用验收批次，21 包仅供本机验证 |
 | 旧版对照与恢复 | [源码验证](#从源码验证真实宿主) · [原 19 包](#重建并切换至-du-包) · [Aspire 开发](#aspire-开发) | [早期工作区验收](../../openspec/changes/archive/2026-12-12-integrate-private-zero-workspace/receipt.md)保留初验和后续固定版本。回退使用主仓 `dc74a391` 对应的模板，见[旧版 Aspire 源码调试记录](../../openspec/changes/archive/2026-12-12-add-zero-aspire-development/receipt.md) |

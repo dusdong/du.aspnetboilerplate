@@ -342,12 +342,12 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 
 ##### 本轮 NuGet 服务补丁
 
-**2026-12-14，本地候选综合验收通过。** [源码覆盖和自研接入](../../openspec/changes/archive/2026-12-14-ensure-zero-abp-source-coverage/adoption.md)已完成。下一阶段可按授权隔离试用。3.2 的 Samples 新提交核验和 6.2 的分仓交付均已通过。发行仓 `d15d79d8a` 已通过匿名七仓检出，授权环境另完成十一仓全新检出、Source 双入口重建和联合复算。生产继续沿用 `v10.5.4`。SDK、共享运行时和 Aspire 本身的升级另行评估。
+**2026-12-14，本地候选综合验收通过，补丁变更已归档。** [源码覆盖和自研接入](../../openspec/changes/archive/2026-12-14-ensure-zero-abp-source-coverage/adoption.md)已完成。下一阶段可按授权隔离试用。3.2 的 Samples 新提交核验和 6.2 的分仓交付均已通过。发行仓 `d15d79d8a` 已通过匿名七仓检出，授权环境另完成十一仓全新检出、Source 双入口重建和联合复算。生产继续沿用 `v10.5.4`。SDK、共享运行时和 Aspire 本身的升级另行评估。
 
 | 顺序 | 决定依据 |
 | --- | --- |
-| 升级前 | 先保护实际复用、对照和回退材料并核实还原能力。以 `independent.2` 重新计算有效图，按[技术设计](../../openspec/changes/update-dotnet10-servicing-packages/design.md)逐包确定适用补丁 |
-| 本地候选 | [实施任务](../../openspec/changes/update-dotnet10-servicing-packages/tasks.md)包含综合验收。核公开消费者及 Samples、Zero 的真实消费与身份授权，分别回退到自研维护组合和授权原厂组合，按[本地结果与未验项](../validation/dotnet10-nuget-servicing.md)逐项判定 |
+| 升级前 | 先保护实际复用、对照和回退材料并核实还原能力。以 `independent.2` 重新计算有效图，按[技术设计](../../openspec/changes/archive/2026-12-14-update-dotnet10-servicing-packages/design.md)逐包确定适用补丁 |
+| 本地候选 | [归档任务](../../openspec/changes/archive/2026-12-14-update-dotnet10-servicing-packages/tasks.md)已完成 23/23。核公开消费者及 Samples、Zero 的真实消费与身份授权，分别回退到自研维护组合和授权原厂组合，按[本地结果与未验项](../validation/dotnet10-nuget-servicing.md)逐项判定 |
 | 下游采用 | 本地验收通过后再选真实业务项目，在授权隔离环境以该应用原版本复验关键业务、升级和恢复。按部署需求补原生平台证据，优先将可复用的来源、包图和消费检查接入相应 CI |
 | 发行决策 | 公开预发布、签后实物验证、稳定版晋级和生产采用分别评估。稳定版决策需参考真实下游结果。11.x 继续预留 |
 

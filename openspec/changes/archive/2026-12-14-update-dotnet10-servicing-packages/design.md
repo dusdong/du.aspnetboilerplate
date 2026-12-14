@@ -2,14 +2,14 @@
 
 ## Context
 
-[本轮提案](proposal.md)覆盖维护中的 .NET 10 NuGet 服务补丁。`independent.2` 为维护基线。新批次见[本地验收记录](../../../docs/validation/dotnet10-nuget-servicing.md)，旧图、预选值和提交只描述各自的输入。
+[本轮提案](proposal.md)覆盖维护中的 .NET 10 NuGet 服务补丁。`independent.2` 为维护基线。新批次见[本地验收记录](../../../../docs/validation/dotnet10-nuget-servicing.md)，旧图、预选值和提交只描述各自的输入。
 
 ### 两次盘点
 
 | 时点 | 可复查的输入 | 用途 |
 | --- | --- | --- |
-| 2026-12-13 | 发行仓 `1f64211b`，经典 `311742f3`、Samples `19de4d9f`、公开模板 `91dffff6`、AutoMapper `c83883c9`、Collection `d22aaf58`、Angular `24adbe22`。模板 `70c84baa`、Utilities `f69e3e2b`、AbpCore 源码 `8b8cef1b`。上轮实际导出取经典 `d557e857` 和 AbpCore `5ebc8296` | 下文 58 项盘点及[应用试用回执](../archive/2026-12-13-validate-zero-template-on-framework-10-6/application-receipt.md)的对照。源码 HEAD 不足以推断已制包内容 |
-| 2026-12-14 | [自研接入](../archive/2026-12-14-ensure-zero-abp-source-coverage/adoption.md)归档后，发行仓 `5c1b6d704` 仍固定上述六个公开提交。现行开发组合另由开发仓四个直属 gitlink 和模板清单固定 | 补丁从该组合重新核实实际提交、源码叠加、导出、制备和可恢复发布。经典仓从发行仓固定的提交切到具名分支后再开发，保留两份原有文档差异，使用隔离输入验证 |
+| 2026-12-13 | 发行仓 `1f64211b`，经典 `311742f3`、Samples `19de4d9f`、公开模板 `91dffff6`、AutoMapper `c83883c9`、Collection `d22aaf58`、Angular `24adbe22`。模板 `70c84baa`、Utilities `f69e3e2b`、AbpCore 源码 `8b8cef1b`。上轮实际导出取经典 `d557e857` 和 AbpCore `5ebc8296` | 下文 58 项盘点及[应用试用回执](../2026-12-13-validate-zero-template-on-framework-10-6/application-receipt.md)的对照。源码 HEAD 不足以推断已制包内容 |
+| 2026-12-14 | [自研接入](../2026-12-14-ensure-zero-abp-source-coverage/adoption.md)归档后，发行仓 `5c1b6d704` 仍固定上述六个公开提交。现行开发组合另由开发仓四个直属 gitlink 和模板清单固定 | 补丁从该组合重新核实实际提交、源码叠加、导出、制备和可恢复发布。经典仓从发行仓固定的提交切到具名分支后再开发，保留两份原有文档差异，使用隔离输入验证 |
 
 在授权环境对两批 `verified-packages.json` 的 `host.packages`、`migrator.packages` 取并集。按包 ID 去重并另查多版本，只统计 `Microsoft.` 或 `System.` 前缀且为 `10.0.x` 的包。两批均无同 ID 多个 10.0.x 版本。
 
@@ -30,7 +30,7 @@
 
 ### 复核已验组合
 
-1. 接收私有开发仓的保留清单标识及摘要。按[工作区指南](../../../docs/maintenance/zero-workspace.md#源码覆盖复核)核两层指针、原锁、消费与生产输入、实际引用的缓存、两套发布目录、备份介质和对应工具。静态记录与隔离实还原分开留证，原件不可覆盖或重签。修改依赖前先确认两套旧入口和各自恢复依据可用。后续备份工具建设独立推进。
+1. 接收私有开发仓的保留清单标识及摘要。按[工作区指南](../../../../docs/maintenance/zero-workspace.md#源码覆盖复核)核两层指针、原锁、消费与生产输入、实际引用的缓存、两套发布目录、备份介质和对应工具。静态记录与隔离实还原分开留证，原件不可覆盖或重签。修改依赖前先确认两套旧入口和各自恢复依据可用。后续备份工具建设独立推进。
 2. 默认 Source 直连自研 Core、Web，保留已登记的上游输入。Du 以 `0.2.0-preview.independent.2` 六层和 `0.1.0-preview.independent.2` 两库为基线，复用 `z106.1` 十五件支撑及十件 `10.6.0-preview.1` 签后框架。两入口合计 33 件维护包，逐个入口按实际子集复算。`z106.1` 保留原厂 5.1.0，限授权对照与整批应急恢复。
 3. 各阶段按原锁复核留存材料。aspire1 原 19 件缺双入口原清单、还原和运行图、包及发布物，仅能核留存恢复记录和原选择规则。obs1 缺制包前后完整导出，核留存实物、重新消费图及恢复记录。仅此两项保留原非零结论并列为永久未验证，无需先找回，也不可用重建替代。发现原件或提交、来源、依赖、用途变化时先复核。任何当前维护、选装、复用、对照或实际回退所需材料缺失仍阻断。
 
@@ -61,7 +61,7 @@
 | 主仓与经典打包 | validation/minimal-backend 的 net10.0 SqliteVersion .15、validation/automapper 调用方、pack-next-major.py 与 eng/next_major_public_consumer.py 的 SQLite 覆盖按批处理。核 eng/next-major-samples/build.py 的 BCL 下限、verify_preview_handoff.py 的 JWT、迁移与运行时断言。保留 r2_packages、r3_template_net10_upgrade、r5_public_mapping_consumer、r5-mapper-nullable-runtime、旧 module-zero 与 signalr-log4net 回放输入。CI 追到实际调用，SDK 10.0.404/405 和 RuntimeFrameworkVersion 不随包改。 |
 | Samples | SimpleTaskSystem/aspnet-core/src/Directory.Build.props 的 R5Sample=true 且非 R5SampleNet9 路径升级 EF 和 JwtBearer 精确锁，MultipleDbContextEfCoreDemo 的 EntityFrameworkCore 工程同查 R5Sample 的 EF 锁。两条验证链分开，保留旧库历史行与原迁移源码。InterceptionDemo 按传递影响复验。保留默认原样、net9.0 和既有 Du 10.5.4 对照，单列候选替换。 |
 | 私有 Zero | eng/PackageVersions.props .15 共享值覆盖认证、配置、PerformanceCounter 和 EF，另查 Pkcs、Xml、直接引用共享值的社交认证、DI 和 Razor。核 common.props、ZeroTemplate.Packages.props、Vendor 裁剪与脚本复制后的实际引用。本地清单及摘要按下节独立登记，原 eng/zero-trial.json、eng/zero-independent-2.json 及旧制备依据不变，保留旧锁及 Source 的上游 10.5.1。 |
-| AbpCore 与 Utilities | 按[归属](../../../docs/maintenance/abpcore-zero-nuget-plan.md)核 AbpCore 的 eng/PackageVersions.props .10（EF、配置、Hosting、Logging）、TestPackageVersions.props 的 Sqlite 及 Auditing、FileViewer 散点。仅改仍维护或实际导出的输入，旧产品、已交接副本和恢复用观测工程保留，共用属性影响旧线时隔离新导出。Utilities 的 src 中 Auditing、FileViewer、ETL、Attachment、Pay、WorkflowCore 直接 .10 分别核 Binder、Drawing、Nrbf 和 SqlServer，覆盖 UtilitiesUseDu，legacy 保留。 |
+| AbpCore 与 Utilities | 按[归属](../../../../docs/maintenance/abpcore-zero-nuget-plan.md)核 AbpCore 的 eng/PackageVersions.props .10（EF、配置、Hosting、Logging）、TestPackageVersions.props 的 Sqlite 及 Auditing、FileViewer 散点。仅改仍维护或实际导出的输入，旧产品、已交接副本和恢复用观测工程保留，共用属性影响旧线时隔离新导出。Utilities 的 src 中 Auditing、FileViewer、ETL、Attachment、Pay、WorkflowCore 直接 .10 分别核 Binder、Drawing、Nrbf 和 SqlServer，覆盖 UtilitiesUseDu，legacy 保留。 |
 | 其他组件 | 公开 module-zero-core-template 的原 net9.0 与固定历史转换保留，仅受影响的 net10.0 转换另验。AutoMapper、Collection 未见对应直接服务包，保留多目标、独立版本与工具，复验适配器消费。abp-ng2-module 无此 NuGet 入口，API 契约影响才做相关消费回归。 |
 
 按模式评估 MSBuild 导入顺序、Include/Update、VersionOverride、命令行属性、生成工程与 nuspec，比较锁文件和真实导出。未见统一 packages.lock.json 可代替专有锁。优先改控制该边的声明，保留精确锁或最低范围原语义。传递项先升级父边，仍落后时查最短路径、上限、资产与公告，必要时只在受影响入口说明并验证显式约束。禁止无差别直引、压制 NU1605/NU1608 或放宽来源映射。
@@ -79,7 +79,7 @@
 
 `independent.4` 正向复核 33 件、12 张图，两个入口和 Aspire 使用同批发布。缺件、多件、未知批、错摘要、错源、混批、重复提供方和源码回落均有拒绝验证。旧批继续使用原入口和各自指纹，不得通过替换旧登记或仅按件数接受新件。
 
-本轮同时升级框架和支撑包。新增模式显式选批，保留[仅修订自研实现时复用签后件的规则](../../specs/zero-binary-consumption/spec.md)。新批次按以下顺序核对。
+本轮同时升级框架和支撑包。新增模式显式选批，保留[仅修订自研实现时复用签后件的规则](../../../specs/zero-binary-consumption/spec.md)。新批次按以下顺序核对。
 
 1. 为本地制备显式登记新批身份，分阶段冻结不可变清单，以父摘要串联框架十一件、私有十五件、自研两件和模板六层。记录来源角色、源码与导出提交、逐件 ID、版本、SHA-256、允许依赖边、每个制备阶段及最终入口的预期子集。先验十一件全集，再按角色给出本地可见子集。旧 z106.1 用产品映射适配器，排除公共适配器，Migrator 另排除 SignalR，Host 框架 10、私有 21，Migrator 框架 9、私有 10。新图逐 ID 比较，差异先审明再冻结，禁止按件数选批。
 2. 在经典导出和观测制包中增加独立本地模式，显式传新源码、底座和已验本地框架子集。模板 zero_feed.py、common.props、层与入口绑定、pack-zero.py、publish-zero.py、verify-zero.py 共用该批选择。框架与私有件分别精确映射至专属本地源，第三方沿登记来源，自研组件不得回流原厂，原厂仅在对照与恢复时沿登记来源，禁止其他源补齐。每阶段核实实际源、文件身份和摘要，双入口各自空缓存独立发布，绑定图、发布目录及探针摘要。
@@ -91,7 +91,7 @@
 
 - 以 `adoption.py` 的业务场景核对登录、匿名 401、权限不足 403、两租户读写隔离、Standard 人数上限、套餐切换及聊天开关。拒绝时核实无越权写入。保留 Source 备份另库恢复的回归。
 - 复用 `oidc_issuer.py`、`oidc_run.py` 和 `oidc_host.py`。新 Source、新 Du 分别用真实隔离 Keycloak 和合成用户核注册与重登、唯一关联、租户会话以及各四次身份拒绝。核对审计、日志脱敏、数据库前后状态及实际 JwtBearer 装载。请求、令牌和原始身份信息不得写入公开材料。
-- 用 Web 契约和 `oidc-controller.cs` 等夹具复核配置、元数据、网络、持久化故障及取消语义，按[既有规范](../../specs/zero-template-runtime/spec.md)与真实请求分列。未测的其他提供方、浏览器回调及租户级颁发方单列。
+- 用 Web 契约和 `oidc-controller.cs` 等夹具复核配置、元数据、网络、持久化故障及取消语义，按[既有规范](../../../specs/zero-template-runtime/spec.md)与真实请求分列。未测的其他提供方、浏览器回调及租户级颁发方单列。
 - 隔离 Aspire 按原 P5 复核 Source、Du 与独立发布，Du 必须使用同批实物。按实测进程记录日志、指标、追踪、停用观测和恢复后业务结果。
 
 ### 两条独立回退路径
@@ -114,12 +114,12 @@
 ## Risks / Trade-offs
 
 - 同号不同内容或旧脚本读错快照 → 新身份、独立目录和空缓存，保留 eng/next_major_archive.py 对工作树归档副本的读取及历史提交原 gitPath，旧摘要和旧回执原样回放。
-- 还原版本与进程不同 → 每入口生成旧、新对照图，逐边关联项目子图、assets、nuspec、发布 deps、DLL 摘要、共享框架选择与 PID 探针。标明工具、仅可达、被裁剪及实际加载，解释所有差异。按[维护政策](../../../docs/maintenance/r5-runtime-support-policy.md)分列原生 Windows、Linux、macOS 实测，源码通过不外推实包，Drawing 等平台限定单列。
+- 还原版本与进程不同 → 每入口生成旧、新对照图，逐边关联项目子图、assets、nuspec、发布 deps、DLL 摘要、共享框架选择与 PID 探针。标明工具、仅可达、被裁剪及实际加载，解释所有差异。按[维护政策](../../../../docs/maintenance/r5-runtime-support-policy.md)分列原生 Windows、Linux、macOS 实测，源码通过不外推实包，Drawing 等平台限定单列。
 - 旧库被覆盖或错误回退 → 仅用隔离合成数据，先验证备份可实还原，失败停写保存现场。不能证明同库兼容时阻断升级，另库恢复仅证明备份时点。
 
 ## Migration Plan
 
 1. 先封存当期与实际回退所需的图、包、配置与可恢复发布。分离源码验证与实包验证。按经典 Abp.sln Release、相关独立工程、私有 Source、Samples 条件分支验证。新候选身份和制备另获授权后，经典十一包先行，再用 pack-zero-trial.py 的新增本地模式核 SOURCE、BASE、LEGACY 与实际导出，依序核八集成、五扩展、两观测包、自研两件、模板 scripts/pack-zero.py 六层，按需核 Utilities eng/pack-support.py 和 pack.py。原厂二进制与授权来源保持隔离。
-2. 按[试用流程](../../../docs/maintenance/zero-framework-10.6-trial.md)保留历史入口。新候选用独立输入完成冷发布、四个环节核对、业务、身份、编排与两条回退。模板 `scripts/verify_current_coverage.py` 绑定 `independent.2` 的版本、原报告及历史例外，保留原工具和原锁。新批次用自己的输入、覆盖记录与真实报告验证 Source、Du、选装、复用及实际回退，不能替换原摘要或沿用原通过状态。
+2. 按[试用流程](../../../../docs/maintenance/zero-framework-10.6-trial.md)保留历史入口。新候选用独立输入完成冷发布、四个环节核对、业务、身份、编排与两条回退。模板 `scripts/verify_current_coverage.py` 绑定 `independent.2` 的版本、原报告及历史例外，保留原工具和原锁。新批次用自己的输入、覆盖记录与真实报告验证 Source、Du、选装、复用及实际回退，不能替换原摘要或沿用原通过状态。
 3. 需要提交才能导出的阶段先按授权核对应提交。公开子仓提交从登记源可取后，更新发行仓对应 gitlink 并复验匿名递归检出。私有子仓按依赖交付，模板复核 `eng/zero-workspace.json`、观测源码清单及摘要（原 17 项，按实际输入重算）。最后按授权更新开发仓四个直属 gitlink 中受影响的项。两层分别用 `git ls-tree` 核实。发行仓 `eng/zero_workspace.py` 的 `REVISION` 仅服务旧初始化，保持原值。
-4. 用干净检出核开发仓 `--check`、真实消费和联合结果，标明实际交付状态。更新[维护路线](../../../docs/maintenance/du-abp-maintenance-plan.md#下一轮-r5-工作计划)及脱敏证据。本地综合结论仅对应已验的封存输入。未获 Git 交付授权时，保留新提交、登记来源、两层指针和全新检出待办，交付后按实物重核。若另获公开发行授权，按实际签后字节、签名和来源重新冻结，重验受影响的制备、消费与回切。
+4. 用干净检出核开发仓 `--check`、真实消费和联合结果，标明实际交付状态。更新[维护路线](../../../../docs/maintenance/du-abp-maintenance-plan.md#下一轮-r5-工作计划)及脱敏证据。本地综合结论仅对应已验的封存输入。未获 Git 交付授权时，保留新提交、登记来源、两层指针和全新检出待办，交付后按实物重核。若另获公开发行授权，按实际签后字节、签名和来源重新冻结，重验受影响的制备、消费与回切。

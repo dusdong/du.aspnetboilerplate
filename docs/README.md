@@ -6,7 +6,7 @@
 
 | 任务 | 入口 |
 | --- | --- |
-| 跟踪 .NET 10 全体系 NuGet 服务补丁升级 | [本轮范围与决策](maintenance/du-abp-maintenance-plan.md#本轮-nuget-服务补丁) · [本地结果与未验项](validation/dotnet10-nuget-servicing.md) · [实施任务](../openspec/changes/update-dotnet10-servicing-packages/tasks.md) |
+| 复核 .NET 10 NuGet 服务补丁 | [本轮范围与决策](maintenance/du-abp-maintenance-plan.md#本轮-nuget-服务补丁) · [本地结果与未验项](validation/dotnet10-nuget-servicing.md) |
 | 在私有开发仓检出 Zero 模板、运行真实后端或选装 Utilities | [工作区与复跑指南](maintenance/zero-workspace.md) · [主源映射与验收记录](../openspec/changes/archive/2026-12-12-integrate-private-zero-workspace/receipt.md) |
 | 复核首个具名应用的隔离试用与下一预发布验收方向 | [4.2 验收决定](../openspec/changes/archive/2026-12-13-align-framework-runtime-version-lines/tasks.md#42-验收决定) · [应用验收回执](../openspec/changes/archive/2026-12-13-validate-zero-template-on-framework-10-6/application-receipt.md) · [私有 AbpZeroTemplate 与 10.6](maintenance/zero-framework-10.6-trial.md) |
 | 用 Aspire 启动私有 Zero 后端并在 Rider 调试 | [开发入口](maintenance/zero-workspace.md#aspire-开发) · [验收与回退](../openspec/changes/archive/2026-12-12-add-zero-aspire-development/receipt.md) |
@@ -147,7 +147,7 @@ git submodule status
 
 主仓使用 `openspec-cn` 的 `spec-driven` 工作流。项目约束和制品规则见 [OpenSpec 配置](../openspec/config.yaml)。
 
-2026-12-14，[源码覆盖与自研接入](../openspec/changes/archive/2026-12-14-ensure-zero-abp-source-coverage/adoption.md)已归档。[NuGet 服务补丁](../openspec/changes/update-dotnet10-servicing-packages/proposal.md)本地候选已通过综合验收，详见[实测范围与试用条件](validation/dotnet10-nuget-servicing.md)。
+2026-12-14，[源码覆盖与自研接入](../openspec/changes/archive/2026-12-14-ensure-zero-abp-source-coverage/adoption.md)和[NuGet 服务补丁](../openspec/changes/archive/2026-12-14-update-dotnet10-servicing-packages/tasks.md)均已同步稳定规范并归档。本地候选详见[实测范围与试用条件](validation/dotnet10-nuget-servicing.md)。
 
 2026-12-13，[10.6 版本线](../openspec/changes/archive/2026-12-13-align-framework-runtime-version-lines/tasks.md)和[私有模板试用](../openspec/changes/archive/2026-12-13-validate-zero-template-on-framework-10-6/tasks.md)已同步稳定规范并归档。复核入口见[运行时支持政策](maintenance/r5-runtime-support-policy.md)及[应用试用指南](maintenance/zero-framework-10.6-trial.md)。
 
