@@ -4,7 +4,7 @@
 
 | 用途 | 从哪里开始 | 当前状态 |
 | --- | --- | --- |
-| 复验已接入的自研组件 | [源码覆盖复核](#源码覆盖复核) · [正式接入验收](../../openspec/changes/ensure-zero-abp-source-coverage/adoption.md) | 正式采用自研两库。当前 Du 为 23 件，历史回退批为 21 件 |
+| 复验已接入的自研组件 | [源码覆盖复核](#源码覆盖复核) · [正式接入验收](../../openspec/changes/archive/2026-12-14-ensure-zero-abp-source-coverage/adoption.md) | 正式采用自研两库。当前 Du 为 23 件，历史回退批为 21 件 |
 | 在 Rider 调试登录和用户查询 | [启动本机候选](#可观测性本机候选) · [核对日志、追踪与指标](framework-observability.md#从请求查三种信号) | [历史调试组合](../../openspec/changes/archive/2026-12-12-integrate-framework-observability-modules/receipt.md#p8b-固定组合与交付)含经典仓 `161aa6d1`。在主仓 `47f7fd6d` 可复核该组合 |
 | 复验源码、Du 包与恢复 | [候选独立发布与回退](#候选独立发布与回退) | [旧观测批三种编排模式](../../openspec/changes/archive/2026-12-12-integrate-framework-observability-modules/receipt.md#p6-第二次返修后复验)沿用验收批次，21 包仅供本机验证 |
 | 旧版对照与恢复 | [源码验证](#从源码验证真实宿主) · [原 19 包](#重建并切换至-du-包) · [Aspire 开发](#aspire-开发) | [早期工作区验收](../../openspec/changes/archive/2026-12-12-integrate-private-zero-workspace/receipt.md)保留初验和后续固定版本。回退使用主仓 `dc74a391` 对应的模板，见[旧版 Aspire 源码调试记录](../../openspec/changes/archive/2026-12-12-add-zero-aspire-development/receipt.md) |
@@ -50,7 +50,9 @@ python3 -B scripts/verify_current_coverage.py --evidence-workspace "${ORIGINAL:?
 - **Du** 六层选 `0.2.0-preview.independent.2`，两库选 `0.1.0-preview.independent.2`，仅显式本机制包。独立发布和隔离编排使用同一清单。编排设置 `ZERO_MODE=Isolated`、`ZERO_INPUT=Du`、`ZERO_DU_VERSION=0.2.0-preview.independent.2`、核准的 `ZERO_DU_BATCH` 和 `ZERO_DU_SHA256`，另设批次外的空目录 `ZERO_DU_RECEIPTS`。
 - **回退** 停写后按原清单、指纹与配置整批切回含原厂 5.1.0 的 `0.2.0-preview.z106.1`，保留其适用许可。分别核对新装和回退，不单换 DLL、不降库、不以旧备份覆盖原库。
 
-**源码覆盖与服务补丁仍未放行。** 第二批两个客户端均完成 .NET 10 还原与编译，两组真实宿主的八次确定身份拒绝均为 HTTP 401。独立业务、隔离编排、原厂同库回切和异库恢复均按本批复验。该组合交付后，远端全新检出 11 仓及公开匿名检出 7 仓均通过复核，17 项工作区回归与 133 项专项测试全部通过，无跳过。联合复算退出 1，无工具错误或待交付输入，仅旧 19 件与 obs1 仍缺历史证据。首批两张失败图和八次 500 单独保留。详见[接入证据与未决项](../../openspec/changes/ensure-zero-abp-source-coverage/adoption.md)。
+**裁定前的交付记录。** 第二批两个客户端均完成 .NET 10 还原与编译，两组真实宿主的八次确定身份拒绝均为 HTTP 401。独立业务、隔离编排、原厂同库回切和异库恢复均按本批复验。该组合交付后，远端全新检出 11 仓及公开匿名检出 7 仓均通过复核，17 项工作区回归与 133 项专项测试全部通过，无跳过。联合复算退出 1，无工具错误或待交付输入，仅旧 19 件与 obs1 仍缺历史证据。首批两张失败图和八次 500 单独保留。
+
+**本次独立检出满足服务补丁的源码前提。** 复核两层指针和来源，17 项工作区回归与 135 项专项测试通过，无跳过。留存的实测记录及当期消费、选装、复用、原厂对照与实际回退均已核对，未重跑业务。仅 aspire1 原 19 件双入口原清单、图、包和发布物及 obs1 原制包前后完整导出永久缺证，均未验证。保留 Du 分项退出 1，联合入口另列两项历史例外，独立检出退出 0，无其他缺口或待交付输入。普通模式退出 1。发现原件或输入、用途变化须复核。补丁实施仍待授权。详见[接入证据与验收边界](../../openspec/changes/archive/2026-12-14-ensure-zero-abp-source-coverage/adoption.md)。
 
 ## 可观测性本机候选
 
