@@ -14,4 +14,6 @@ python3 -B -m unittest discover -s eng/next-major-samples -p 'test*.py'
 
 `fresh/install` 核对空库迁移和授权任务。另一实例的 `transition/baseline` 写入 K1 并备份，`restored` 从备份恢复至不同库并用旧 Host 读 K1。`upgrade` 在原库迁移、匿名验证、授权读 K1 和写入重读 K2。`rollback` 用同一份封存的旧版发布重新登录原库读取两键，检查任务、用户、表结构和原迁移版本。结束时检查专属容器、卷、网络和入口退出。失败后使用新的运行目录，不能继续使用残留数据库。
 
-此入口回放固定的 `19de4d9f` 与受控差异。交付时另从 `aa0d0e29f` 核对了源码、引用、拓扑和导出，见[样例记录](../../docs/validation/dotnet10-nuget-servicing.md#samples)。不得改写原清单或把原实测改记为新提交重新运行。后续更换制备提交、签后包或公开发行回执时另行冻结并重验。
+升级审计的历史回放默认检查 EF Core 10.0.15，当前采集显式指定 10.0.16。交付回归中的 10.0.16 样本只用合成副本。
+
+此入口回放固定的 `19de4d9f` 与受控差异。交付时另从 `9ef7bdb5f` 核对了源码、引用、拓扑和导出，见[样例记录](../../docs/validation/dotnet10-nuget-servicing.md#samples)。不得改写原清单或把原实测改记为新提交重新运行。后续更换制备提交、签后包或公开发行回执时另行冻结并重验。

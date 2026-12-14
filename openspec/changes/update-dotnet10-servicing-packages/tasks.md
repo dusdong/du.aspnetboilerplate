@@ -16,7 +16,7 @@
 
 ## 3. Samples 维护模式
 
-3.2 已从 Samples 提交 `aa0d0e29f` 重核导出、拓扑与引用。3.3、3.4 仍引用 `19de4d9f` 加受控差异时的业务实测。6.2 另核交付与独立检出。
+3.2 已从 Samples 提交 `9ef7bdb5f` 重核 SimpleTaskSystem 和 db05 四个入口的导出、拓扑与引用。3.3、3.4 仍引用 `19de4d9f` 加受控差异时的业务实测。6.2 另核交付与独立检出。
 
 - [x] 3.1 更新 SimpleTaskSystem 和 MultipleDbContextEfCoreDemo 的维护锁及验证器，分别构建默认、维护及已有旧目标分支，比较包图和旧迁移历史，受影响时复验 InterceptionDemo。
 - [x] 3.2 为 eng/next-major-samples/build.py 和 replay.py 加入 SimpleTaskSystem 独立本地输入，核新提交、拓扑、两入口引用和 BCL 下限。回归旧公开映射与 lab.py 历史迁移断言，拒绝拓扑错配。
