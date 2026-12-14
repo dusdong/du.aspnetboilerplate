@@ -36,12 +36,12 @@ def check_internal_edges(actual, expected, label):
 
 
 def check_assets(data, tfm, project, cache, feed, report, sqlite_version, check_dependency_ranges, *,
-                 newtonsoft_version=None):
+                 newtonsoft_version=None, public_source=NUGET_SOURCE):
     restore = data["project"]["restore"]
     require(Path(restore["projectPath"]).resolve() == project.resolve(), "还原图项目路径不符")
     require(Path(restore["packagesPath"]).resolve() == cache and
             {Path(path).resolve() for path in data["packageFolders"]} == {cache}, "还原图包缓存不符")
-    sources = {NUGET_SOURCE} if feed is None else {str(feed), NUGET_SOURCE}
+    sources = {public_source} if feed is None else {str(feed), public_source}
     require(set(restore["sources"]) == sources, "还原图软件包源或回退源不符")
     require(set(data["targets"]) == {tfm} and restore["originalTargetFrameworks"] == [tfm],
             f"只应还原 {tfm}，实际为 {list(data['targets'])}")
@@ -80,7 +80,7 @@ def check_assets(data, tfm, project, cache, feed, report, sqlite_version, check_
         local = (cache / declared["path"]).resolve()
         require(local.is_relative_to(cache), f"{tfm} {key} 缓存路径越界：{local}")
         metadata = read_json(local / ".nupkg.metadata")
-        expected_source = str(feed) if feed is not None and name in framework else NUGET_SOURCE
+        expected_source = str(feed) if feed is not None and name in framework else public_source
         require(metadata["source"] == expected_source,
                 f"{tfm} {key} 包来源预期 {expected_source}，实际 {metadata['source']}")
         require(metadata["contentHash"] and metadata["contentHash"] == declared["sha512"],

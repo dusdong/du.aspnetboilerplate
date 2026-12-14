@@ -183,6 +183,9 @@ def remove_core_dependency(source, destination):
 class NextMajorRun(R2Run):
     profile = "next-major-minimal"
     version = VERSION
+    public_source = NUGET_SOURCE
+    old_feed = None
+    sqlite_version = TARGETS[NEW_TARGET][1]
     stages = ("preflight", "old-restore", "candidate-input", "tools", "candidate-archives", "candidate-sdk", "candidate-restore",
               "candidate-assets", "candidate-build", "candidate-output", "candidate-http", "candidate-runtime",
               "old-target-negative", "missing-edge-negative")
@@ -248,7 +251,7 @@ class NextMajorRun(R2Run):
                               "internalDependencies": list(edges), "package": {"sha256": row["downloadSha256"]},
                               "targets": {OLD_TARGET: {"path": dll, "sha256": row["signedMembers"][dll]}}}
         versions = {name: row["version"] for name, row in packages.items()}
-        root, env, restore, _ = self.isolated_consumer(OLD_TARGET, None, versions, "old-public-net9")
+        root, env, restore, _ = self.isolated_consumer(OLD_TARGET, self.old_feed, versions, "old-public-net9")
         sdk_env = self.sdk_env(root, env)
         _, sdk = self.command([self.dotnet, "--version"], root, "old-sdk.log", extra_env=sdk_env)
         require(sdk.read_text().strip() == SDK, f"旧线还原未使用固定 SDK {SDK}")
@@ -259,10 +262,10 @@ class NextMajorRun(R2Run):
             require(actual == ranges, f"旧线公开包内部范围不符：{actual}")
 
         details = check_assets(data, OLD_TARGET, root / "MinimalBackend.csproj", Path(env["NUGET_PACKAGES"]),
-                               None, {"version": rows[ASPNET]["version"], "entries": ENTRIES, "packages": packages},
-                               TARGETS[OLD_TARGET][1], old_ranges)
+                               self.old_feed, {"version": rows[ASPNET]["version"], "entries": ENTRIES, "packages": packages},
+                               TARGETS[OLD_TARGET][1], old_ranges, public_source=self.public_source)
         write_json(self.evidence_file("old-net9-assets-inventory.json"), details)
-        self.report["targets"]["old-net9"] = {"source": NUGET_SOURCE, "target": OLD_TARGET, "versions": versions,
+        self.report["targets"]["old-net9"] = {"source": str(self.old_feed or self.public_source), "target": OLD_TARGET, "versions": versions,
                                                 "resolvedPackages": len(details), "internalRanges": ranges}
 
     def candidate_input(self, feed, checksums, commit, *, version=VERSION):
@@ -325,11 +328,11 @@ class NextMajorRun(R2Run):
         check_candidate_graph(data, self.version)
         check_newtonsoft_floor(data, self.version)
         details = check_assets(data, NEW_TARGET, root / "MinimalBackend.csproj", Path(env["NUGET_PACKAGES"]), feed,
-                               candidate, TARGETS[NEW_TARGET][1],
+                               candidate, self.sqlite_version,
                                lambda version, ranges, label: require(
                                    len(ranges) == 5 and all(exact_range(value, version) for value in ranges.values()),
                                    f"{label} 预期五条同批精确边，实际 {ranges}"),
-                               newtonsoft_version=NEWTONSOFT_FLOOR)
+                               newtonsoft_version=NEWTONSOFT_FLOOR, public_source=self.public_source)
         write_json(self.evidence_file("candidate-assets-inventory.json"), details)
         return details
 
@@ -446,7 +449,9 @@ def main():
     parser.add_argument("--candidate-commit")
     parser.add_argument("--production-candidate", type=Path, metavar="DIR", help="核对 10.6 正式制包目录并使用实包验收")
     parser.add_argument("--check-candidate-graph", type=Path, metavar="ASSETS", help="单独核对已还原的候选五条内部边")
-    parser.add_argument("--candidate-version", choices=(VERSION, PRODUCTION_VERSION), help="独立检查包图时的候选版本")
+    parser.add_argument("--candidate-version", choices=(VERSION, PRODUCTION_VERSION,
+                        "10.6.0-preview.1.servicing.20261214.1", "10.6.0-preview.1.servicing.20261214.2"),
+                        help="独立检查包图时的候选版本")
     args = parser.parse_args()
     inputs = (args.candidate_feed, args.candidate_sha256, args.candidate_commit)
     if args.check_candidate_graph:

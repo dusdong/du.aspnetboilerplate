@@ -1,5 +1,7 @@
 # 私有 AbpZeroTemplate 的 10.6 试用与复验
 
+2026-12-14 的[服务补丁本地候选](../validation/dotnet10-nuget-servicing.md#组合复核与下游试用)另用独立清单和双入口发布。下文保留原签后试用及历史命令，不能用来选择新组合。
+
 **macOS ARM64 隔离试用通过。** [应用验收回执](../../openspec/changes/archive/2026-12-13-validate-zero-template-on-framework-10-6/application-receipt.md) · [分仓取件和六指针](../../openspec/changes/archive/2026-12-13-validate-zero-template-on-framework-10-6/integration.md) · [旧版封存和恢复](../../openspec/changes/archive/2026-12-13-validate-zero-template-on-framework-10-6/baseline.md)。 生产沿用 [v10.5.4](r5-public-install.md)。[4.1 公开消费](framework-10.6-preview-release.md)已在 macOS ARM64 验过代表性入口和 Samples 回切。Windows x64 的源码验证、Linux 未做的完整消费均不能算作本应用覆盖。本次仅在授权的本机隔离环境以公开签后 `10.6.0-preview.1` 验证私有 Web.Host 和 Migrator。正式结论只采 Du 纯包双入口。Source 单列兼容对照。
 
 [父变更 4.2](../../openspec/changes/archive/2026-12-13-align-framework-runtime-version-lines/tasks.md#42-验收决定) 已选择进入下一预发布验收，未授权新版本制包或发行。[子变更提案](../../openspec/changes/archive/2026-12-13-validate-zero-template-on-framework-10-6/proposal.md) · [设计](../../openspec/changes/archive/2026-12-13-validate-zero-template-on-framework-10-6/design.md) · [执行清单](../../openspec/changes/archive/2026-12-13-validate-zero-template-on-framework-10-6/tasks.md)负责应用验收。以下按依赖顺序执行，前一阶段未通过先处理缺口。现有[工作区命令](zero-workspace.md)用于基线复验。原件复验从模板 `packaging/README.md` 的 10.6 签后底座试用段开始。下文保留首制设计，复验不得重制同号包。

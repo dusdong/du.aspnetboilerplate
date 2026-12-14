@@ -263,6 +263,77 @@ def check_mapping(report, commit, tree, mapping_digest, archives, members, reuse
     return reused_dlls
 
 
+def check_servicing_samples(directory, manifest, expected):
+    """独立本地预验，禁止将其作为历史移交输入。"""
+    require(hashlib.sha256(manifest.read_bytes()).hexdigest() == expected, "本地清单摘要不符")
+    config = json.loads(manifest.read_bytes())
+    require(config["mode"] == "local-servicing" and config["samplesCommit"] == SAMPLES, "Samples 预验身份不符")
+    for batch in ("old", "candidate"):
+        for role in ("simple-host", "simple-migrator"):
+            folder = directory / batch / role
+            exported = json.loads((folder / "export.json").read_bytes())
+            rows = json.loads((folder / "assets.json").read_bytes())
+            wanted = PACKAGES if role == "simple-host" else PACKAGES - {
+                "Du.Abp.Web.Common", "Du.Abp.AspNetCore", "Du.Abp.AspNetCore.SignalR"}
+            require(exported["base"] == SAMPLES and exported["old"] == (batch == "old")
+                    and bool(exported["overlay"]) == (batch == "candidate")
+                    and {n for n in rows if n.startswith("Du.")} == wanted | REUSE.keys(), "本地导出或角色集合不符")
+            for name in wanted | REUSE.keys():
+                version = REUSE.get(name, config["version"])
+                if batch == "old" and name not in REUSE:
+                    version = "10.5.1" if name in {"Du.Abp.Web.Common", "Du.Abp.EntityFramework.Common",
+                                                  "Du.Abp.EntityFrameworkCore"} else "10.5.4"
+                require(rows[name]["identity"] == f"{name}/{version}", f"{name} 入口混批")
+            for path, digest in json.loads((folder / "published.json").read_bytes()).items():
+                require(hashlib.sha256((folder / "publish" / path).read_bytes()).hexdigest() == digest,
+                        f"{role} 发布文件变化 {path}")
+
+
+def check_servicing_runs(directory):
+    """复核本地预验的独立回执，旧批历史始终按写入时的版本解释。"""
+    def load(relative):
+        return json.loads((directory / relative).read_bytes())
+
+    fresh = load("fresh/install/result.json")
+    transition = load("transition/result.json")
+    backup = load("transition/restored/backup.json")
+    require(backup["backupSha256"] == hashlib.sha256((directory / "transition/baseline/pre-upgrade.bak").read_bytes()).hexdigest(),
+            "还原文件摘要漂移")
+    before, after, rollback = (transition[key] for key in ("before", "after", "rollback"))
+    source = before["database"]["databaseGuid"]
+    require(source == after["database"]["databaseGuid"] == rollback["database"]["databaseGuid"]
+            == backup["source"]["databaseGuid"] and backup["database"]["databaseGuid"] != source,
+            "回切或恢复库身份不符")
+    require(len(fresh["migrations"]) == len(before["migrations"]) == 29
+            and {m["productVersion"] for m in fresh["migrations"]} == {"10.0.16"}
+            and {m["productVersion"] for m in before["migrations"]} == {"10.0.15"}
+            and [m["migrationId"] for m in fresh["migrations"]] == [m["migrationId"] for m in before["migrations"]]
+            and all(before[key] == after[key] == rollback[key] for key in ("migrations", "catalogSha256")),
+            "历史迁移或库结构变化")
+    require(len(before["tasks"]) == 1 and len(after["tasks"]) == 2 and after["tasks"][:1] == before["tasks"]
+            and after["tasks"] == rollback["tasks"], "任务回切不符")
+    for stage, codes in {"fresh/install": [200, 401, 200], "transition/baseline": [200, 401, 200],
+                         "transition/restored": [200], "transition/upgrade": [401, 200, 200, 200],
+                         "transition/rollback": [200, 200]}.items():
+        actions = load(f"{stage}/Web.Host/result.json")["actions"]
+        require([a["status"] for a in actions] == [a["taskStatus"] for a in actions] == codes,
+                f"{stage} 匿名或授权回执不符")
+        expected = fresh if stage == "fresh/install" else after if stage in ("transition/upgrade", "transition/rollback") else before
+        require([(str(a["taskId"]), a["key"]) for a in actions if a["action"] == "read"]
+                == [(r[0], r[1]) for r in expected["tasks"]], f"{stage} HTTP 读回的任务与 SQL 不符")
+        local = stage in ("fresh/install", "transition/upgrade")
+        runtime = "10.0.16" if local else "10.0.15"
+        for role in (["Migrator", "Web.Host"] if local or stage == "transition/baseline" else ["Web.Host"]):
+            result = load(f"{stage}/{role}/load-reconciliation.json")
+            require(all(Path(row["path"]).parent.name == runtime for row in result["shared"].values()),
+                    f"{stage} {role} 共享框架路径不符")
+            required = {"Microsoft.Data.SqlClient", "Microsoft.EntityFrameworkCore.SqlServer"}
+            if role == "Web.Host":
+                required.add("Microsoft.AspNetCore.Authentication.JwtBearer")
+            require(all(result["assemblies"][name]["status"] == "loaded" for name in required),
+                    f"{stage} {role} Provider 未加载")
+
+
 def check_samples(report, commit, archives, members, reuse, reused_dlls, *, require_bcl=False, version=VERSION):
     require(report["framework"] == commit and report["samples"] == SAMPLES and report["version"] == version,
             "Samples 回执框架或样本源码身份不符")

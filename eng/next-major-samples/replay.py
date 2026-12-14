@@ -37,7 +37,7 @@ sha = r5.sha
 r5.LABEL = "du.next11.samples"
 
 
-def candidate_shared(loaded, role, dotnet):
+def candidate_shared(loaded, role, dotnet, runtime=RUNTIME):
     asp = "Microsoft.AspNetCore." + ("Hosting" if role == "Web.Host" else "Identity")
     shared = {}
     for name, family in (("System.Private.CoreLib", "Microsoft.NETCore.App"), ("System.Text.Json", "Microsoft.NETCore.App"),
@@ -45,7 +45,7 @@ def candidate_shared(loaded, role, dotnet):
         matches = [row for row in loaded["assemblies"] if row["name"] == name and row["isDefaultContext"]]
         require(len(matches) == 1, f"{role} 应唯一实载 {name}")
         shared[name] = matches[0]
-        check_shared_paths(((name, family, matches[0]["path"]),), dotnet)
+        check_shared_paths(((name, family, matches[0]["path"]),), dotnet, runtime)
     return shared
 
 
@@ -108,13 +108,14 @@ SELECT Id,TenantId,UserName FROM dbo.AbpUsers WHERE UserName IN ({selected}) AND
     def launch(self, role, publish):
         return super().launch(role, publish, dotnet=self.baseline_dotnet)
 
-    def migrate_role(self, publish, providers, *, old):
+    def migrate_role(self, publish, providers, *, old, runtime=RUNTIME):
         folder = self.evidence / "Migrator"
         folder.mkdir(exist_ok=True)
         if old:
             self.migrate(publish, providers)
             return
-        process = self.migrator = super().launch("Migrator", publish, dotnet=self.dotnet, runtime=RUNTIME)
+        process = self.migrator = super().launch(
+            "Migrator", publish, dotnet=self.baseline_dotnet if runtime == r5.RUNTIME else self.dotnet, runtime=runtime)
         try:
             code = process.wait(timeout=180)
         except subprocess.TimeoutExpired:
@@ -126,7 +127,7 @@ SELECT Id,TenantId,UserName FROM dbo.AbpUsers WHERE UserName IN ({selected}) AND
         if code:
             self.diagnostics("Migrator")
         require(code == 0, "候选 Migrator 执行失败")
-        self.match_candidate("Migrator", publish, providers, process.pid)
+        self.match_candidate("Migrator", publish, providers, process.pid, runtime)
         db, history = self.migration_history("migration-history")
         observed = r5.rows(folder / "sql.jsonl")
         require(observed and all(row["pid"] == process.pid and r5.same_database(row, db)
@@ -135,7 +136,7 @@ SELECT Id,TenantId,UserName FROM dbo.AbpUsers WHERE UserName IN ({selected}) AND
                     for row in observed), "候选迁移命令和独立 SQL 不是同一库")
         write(folder / "result.json", {"pid": process.pid, "exitCode": code, "database": db, "migrations": history})
 
-    def match_candidate(self, role, publish, providers, pid):
+    def match_candidate(self, role, publish, providers, pid, runtime=RUNTIME):
         loaded = read(self.evidence / role / "loaded.json")
         require(loaded["pid"] == pid, f"{role} 实载 PID 不符")
         allowed_published_only = {"AutoMapper.Collection", "Microsoft.Bcl.Cryptography"}
@@ -153,7 +154,7 @@ SELECT Id,TenantId,UserName FROM dbo.AbpUsers WHERE UserName IN ({selected}) AND
                     and Path(row["path"]).resolve() == publish / expected["path"] and row["sha256"] == expected["sha256"],
                     f"{role} 实载 {name} 与发布文件不符")
             result[name] = expected | {"status": "loaded", "observed": row}
-        shared = candidate_shared(loaded, role, self.dotnet)
+        shared = candidate_shared(loaded, role, self.dotnet, runtime)
         write(self.evidence / role / "load-reconciliation.json", {"pid": pid, "assemblies": result, "shared": shared})
 
     def launch_host(self, publish, searches, *, old):
@@ -188,7 +189,7 @@ SELECT Id,TenantId,UserName FROM dbo.AbpUsers WHERE UserName IN ({selected}) AND
                          "Authentication__JwtBearer__SecurityKey"} else v) for k, v in values.items()})
         self.host_shutdown_attempted = False
 
-    def host_role(self, publish, providers, *, actions, old):
+    def host_role(self, publish, providers, *, actions, old, local=False):
         folder = self.evidence / "Web.Host"
         folder.mkdir(exist_ok=True)
         markers = {f"{action}-{index}": secrets.token_hex(16) for index, (action, _) in enumerate(actions)
@@ -236,10 +237,10 @@ SELECT Id,TenantId,UserName FROM dbo.AbpUsers WHERE UserName IN ({selected}) AND
             raise
         finally:
             self.stop_host()
-        if old:
+        if old and not local:
             r5.match_loaded(self.evidence, "Web.Host", self.host.pid, publish, providers)
         else:
-            self.match_candidate("Web.Host", publish, providers, self.host.pid)
+            self.match_candidate("Web.Host", publish, providers, self.host.pid, r5.RUNTIME if old else RUNTIME)
         write(folder / "result.json", {"pid": self.host.pid, "exitCode": self.host.returncode,
               "actions": result, "database": self.initial})
 
@@ -458,6 +459,11 @@ def release_resources(replay, evidence):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     stage = parser.add_subparsers(dest="stage", required=True)
+    local = stage.add_parser("servicing")
+    local.add_argument("--run", type=Path, required=True)
+    local.add_argument("--servicing", type=Path, required=True)
+    local.add_argument("--servicing-sha256", required=True)
+    local.add_argument("--dotnet", type=Path, default=shutil.which("dotnet"))
     old = stage.add_parser("baseline")
     old.add_argument("--run", type=Path, required=True)
     old.add_argument("--old-index", type=Path, required=True)
@@ -481,6 +487,9 @@ def main():
     for command in (old, new, install, public_install):
         command.add_argument("--dotnet", type=Path, default=shutil.which("dotnet"))
     args = parser.parse_args()
+    if args.stage == "servicing":
+        from servicing_replay import run_local
+        return run_local(args)
     if args.stage == "upgrade":
         local = (args.feed, args.checksums, args.candidate_commit)
         modes = (args.public, args.production_candidate is not None, all(local))

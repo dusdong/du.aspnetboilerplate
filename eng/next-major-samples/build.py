@@ -314,3 +314,31 @@ def build_candidates(replay, source, checksum, candidate_commit, output, *, publ
             r5.checked_copy(publish / path, val / "published" / path, selected["sha256"])
         result[role] = publish, loaded
     return result
+
+
+def servicing_builds(directory, manifest, expected, dotnet, build_entry):
+    """只接收显式本地清单。旧发布对照与候选分别导出和还原。"""
+    from verify_preview_handoff import check_servicing_samples
+
+    result = {}
+    for batch in ("old", "candidate"):
+        result[batch] = {}
+        for role, name in (("Migrator", "simple-migrator"), ("Web.Host", "simple-host")):
+            folder = directory / batch / name
+            publish, rows = build_entry(folder, manifest, expected, name, dotnet, old=batch == "old")
+            providers = {}
+            for package, row in rows.items():
+                if package == "Microsoft.Data.SqlClient":
+                    selected, = [v for v in row["selectedAssets"].values()
+                                 if v["archiveMember"].startswith("runtimes/unix/")]
+                else:
+                    selected, = [v for v in row["selectedAssets"].values() if v["kind"] == "runtime"]
+                path = Path(selected["outputPath"])
+                providers[path.stem] = {"path": str(path.relative_to(publish)), "sha256": selected["sha256"]}
+            name = ENTRY_PATH + role
+            providers[name] = {"path": name + ".dll", "sha256": sha(publish / (name + ".dll"))}
+            write(folder / "providers.json", providers)
+            write(folder / "published.json", r5.published_files(publish))
+            result[batch][role] = publish, providers
+    check_servicing_samples(directory, manifest, expected)
+    return result

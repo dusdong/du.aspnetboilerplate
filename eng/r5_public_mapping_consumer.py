@@ -65,12 +65,12 @@ def projection_result(actual):
     }
 
 
-def assess_business(probe, columns):
+def assess_business(probe, columns, *, sqlite_version=SQLITE_VERSION):
     expected = {
         "user": USER,
         "collection": COLLECTION_RESULT,
         "projection": {
-            "provider": SQLITE, "providerVersion": SQLITE_VERSION + ".0", "sqliteVersionRecorded": True,
+            "provider": SQLITE, "providerVersion": sqlite_version + ".0", "sqliteVersionRecorded": True,
             "sqlRecorded": True, "expressionRecorded": True, "fullName": FULL_NAME, "columns": columns,
             "parameters": [["Int32", 6]], "rows": PROJECTION_ROWS,
         },

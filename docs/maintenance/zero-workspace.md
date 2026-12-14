@@ -4,7 +4,8 @@
 
 | 用途 | 从哪里开始 | 当前状态 |
 | --- | --- | --- |
-| 复验已接入的自研组件 | [源码覆盖复核](#源码覆盖复核) · [正式接入验收](../../openspec/changes/archive/2026-12-14-ensure-zero-abp-source-coverage/adoption.md) | 正式采用自研两库。当前 Du 为 23 件，历史回退批为 21 件 |
+| 复验已接入的自研组件 | [源码覆盖复核](#源码覆盖复核) · [正式接入验收](../../openspec/changes/archive/2026-12-14-ensure-zero-abp-source-coverage/adoption.md) | 当前 `independent.2` 有 23 件私包，另用 10 件公开签后包。原厂对照 `z106.1` 有 21 件私包 |
+| 复核本地服务补丁 | [两条回退路径](../../openspec/changes/update-dotnet10-servicing-packages/design.md#两条独立回退路径) · [运行要求](../../openspec/changes/update-dotnet10-servicing-packages/specs/zero-template-runtime/spec.md) | [本地候选](../validation/dotnet10-nuget-servicing.md)仅用 `independent.4` 及对应 Source，须显式传入同批清单和独立摘要。下方旧命令只适用于各自已登记的组合 |
 | 在 Rider 调试登录和用户查询 | [启动本机候选](#可观测性本机候选) · [核对日志、追踪与指标](framework-observability.md#从请求查三种信号) | [历史调试组合](../../openspec/changes/archive/2026-12-12-integrate-framework-observability-modules/receipt.md#p8b-固定组合与交付)含经典仓 `161aa6d1`。在主仓 `47f7fd6d` 可复核该组合 |
 | 复验源码、Du 包与恢复 | [候选独立发布与回退](#候选独立发布与回退) | [旧观测批三种编排模式](../../openspec/changes/archive/2026-12-12-integrate-framework-observability-modules/receipt.md#p6-第二次返修后复验)沿用验收批次，21 包仅供本机验证 |
 | 旧版对照与恢复 | [源码验证](#从源码验证真实宿主) · [原 19 包](#重建并切换至-du-包) · [Aspire 开发](#aspire-开发) | [早期工作区验收](../../openspec/changes/archive/2026-12-12-integrate-private-zero-workspace/receipt.md)保留初验和后续固定版本。回退使用主仓 `dc74a391` 对应的模板，见[旧版 Aspire 源码调试记录](../../openspec/changes/archive/2026-12-12-add-zero-aspire-development/receipt.md) |
@@ -52,7 +53,9 @@ python3 -B scripts/verify_current_coverage.py --evidence-workspace "${ORIGINAL:?
 
 **裁定前的交付记录。** 第二批两个客户端均完成 .NET 10 还原与编译，两组真实宿主的八次确定身份拒绝均为 HTTP 401。独立业务、隔离编排、原厂同库回切和异库恢复均按本批复验。该组合交付后，远端全新检出 11 仓及公开匿名检出 7 仓均通过复核，17 项工作区回归与 133 项专项测试全部通过，无跳过。联合复算退出 1，无工具错误或待交付输入，仅旧 19 件与 obs1 仍缺历史证据。首批两张失败图和八次 500 单独保留。
 
-**本次独立检出满足服务补丁的源码前提。** 复核两层指针和来源，17 项工作区回归与 135 项专项测试通过，无跳过。留存的实测记录及当期消费、选装、复用、原厂对照与实际回退均已核对，未重跑业务。仅 aspire1 原 19 件双入口原清单、图、包和发布物及 obs1 原制包前后完整导出永久缺证，均未验证。保留 Du 分项退出 1，联合入口另列两项历史例外，独立检出退出 0，无其他缺口或待交付输入。普通模式退出 1。发现原件或输入、用途变化须复核。补丁实施仍待授权。详见[接入证据与验收边界](../../openspec/changes/archive/2026-12-14-ensure-zero-abp-source-coverage/adoption.md)。
+**本次独立检出满足服务补丁的源码前提。** 复核两层指针和来源，17 项工作区回归与 135 项专项测试通过，无跳过。留存的实测记录及当期消费、选装、复用、原厂对照与实际回退均已核对，未重跑业务。仅 aspire1 原 19 件双入口原清单、图、包和发布物及 obs1 原制包前后完整导出永久缺证，均未验证。保留 Du 分项退出 1，联合入口另列两项历史例外，独立检出退出 0，无其他缺口或待交付输入。普通模式退出 1。发现原件或输入、用途变化须复核。该结论只适用于补丁前基线。新组合另见[本地综合验收](../validation/dotnet10-nuget-servicing.md#组合复核与下游试用)。详见[接入证据与验收边界](../../openspec/changes/archive/2026-12-14-ensure-zero-abp-source-coverage/adoption.md)。
+
+后续候选需要新清单、独立输入和本批实测记录。当前联合工具绑定 `independent.2`，新候选须另核。继续由开发仓四个直属指针、发行仓六个公开指针和模板消费清单确定组合，保留发行仓 `eng/zero_workspace.py` 中旧版初始化的 `REVISION`。
 
 ## 可观测性本机候选
 

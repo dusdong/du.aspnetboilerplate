@@ -92,3 +92,14 @@ python3 -B eng/verify_next_major_consumer.py \
 macOS 27.2.1 ARM64 上，SDK `10.0.404` 与 .NET、ASP.NET Core `10.0.15` 完成全部 14 个阶段，退出 0。`net10.0` 从空缓存解析 48 包，实载五份框架 DLL，与制包清单、归档成员、还原缓存及构建输出逐件一致。HTTP 写入返回 201，活动 SQLite 事务与提交事件对应。另一请求使用新的 DI 作用域、工作单元和 DbContext，返回 200，独立只读 SQLite 查询核对到同一条记录。旧目标从公开源解析 66 包并通过签后对照，从候选源还原时两个直接包均报 `NU1202`。删去 ASP.NET Core 到核心的直连后五包仍可还原，包图校验退出 1 并定位缺边。
 
 交接包含 `independent.json`、同轮 `net10.0-http.json` 及 `next-major-*/report.json` 指向的原始证据。独立回执登记生产提交、源码树、五包及实载摘要和 SQLite 查询结果。本节结论对应本地最小后端验收。整套预发布候选的其他验证见 [预发布包准备任务](../../openspec/changes/archive/2026-12-11-prepare-next-major-preview-packages/tasks.md)。
+
+## 本地服务补丁候选
+
+本地验收使用经典仓 `nupkg/README.next-major.md` 的专用制包结果。旧签后对照源仅含原五包，第三方离线源含已验归档和两件独立映射库。以下参数都使用无链接的绝对路径，`modules_sha` 来自已验 `modules/manifest.json`。
+
+```sh
+python3 -B eng/verify_servicing_consumer.py --result "$result" --manifest-sha256 "$modules_sha" \
+  --old-feed "$old_feed" --mirror "$mirror" --evidence "$new_directory"
+```
+
+入口在独立空缓存核对旧线 net9.0 正例、本地 net10.0 正例、旧目标 NU1202 与缺失直连负例。仅本地 net10.0 带 `LocalServicing=true`，SQLite 锁在 10.0.16。回环随机端口运行写入与重读，记录宿主进程、实载及退出。另核同批映射报告与程序集，保留原公开回放的 SQLite 10.0.15。检查 `report.json` 全阶段及 `mapping.json` 后再核对实包索引、签后 API 对照与下游子集。此入口不产生公开发布证明。

@@ -183,6 +183,21 @@ def check_mapping_runtime(runtime, dotnet):
     ), dotnet)
 
 
+def mapping_direct(version, sqlite):
+    return {"Du.Abp.AutoMapper": version, "Du.Abp.ZeroCore": version,
+            "Microsoft.EntityFrameworkCore.Sqlite": sqlite}
+
+
+def mapping_acceptance(probe, columns, graph, output, dotnet, sqlite):
+    configuration = probe["configuration"]
+    require(configuration["bootstrapped"] and configuration["mapper"] == "Abp.AutoMapper.AutoMapperObjectMapper",
+            "固定模板映射配置未通过启动")
+    assessments = assess_business(probe, columns, sqlite_version=sqlite)
+    require(accepted_business(assessments), f"映射业务未满足实际通过判据：{assessments}")
+    check_mapping_runtime(probe["environment"], dotnet)
+    return verify_loaded_assemblies(probe, graph, output), assessments
+
+
 class Mapping(OriginalBusinessRun):
     profile = "next-major-public-mapping"
     target_framework = NEW_TARGET
@@ -191,9 +206,9 @@ class Mapping(OriginalBusinessRun):
     def __init__(self, evidence, dotnet, version=VERSION):
         super().__init__(evidence, dotnet)
         self.version = version
-        self.direct = {"Du.Abp.AutoMapper": version, "Du.Abp.ZeroCore": version,
-                       "Microsoft.EntityFrameworkCore.Sqlite": "10.0.15"}
-        self.properties = ("-p:TargetFramework=net10.0", "-p:SqliteVersion=10.0.15",
+        self.sqlite_version = "10.0.15"
+        self.direct = mapping_direct(version, self.sqlite_version)
+        self.properties = ("-p:TargetFramework=net10.0", f"-p:SqliteVersion={self.sqlite_version}",
                            "-p:AdapterPackage=Du.Abp.AutoMapper", f"-p:AdapterVersion={version}",
                            "-p:ZeroPackage=Du.Abp.ZeroCore", f"-p:ZeroVersion={version}", *RESTORE_FLAGS)
 
@@ -232,14 +247,9 @@ class Mapping(OriginalBusinessRun):
         self.probe = read_json(path)
 
     def acceptance(self):
-        configuration = self.probe["configuration"]
-        require(configuration["bootstrapped"] and configuration["mapper"] == "Abp.AutoMapper.AutoMapperObjectMapper",
-                "固定模板映射配置未通过启动")
         columns = read_json(self.work / "projection-columns.json")
-        assessments = assess_business(self.probe, columns)
-        require(accepted_business(assessments), f"映射业务未满足实际通过判据：{assessments}")
-        check_mapping_runtime(self.probe["environment"], self.dotnet)
-        loaded = verify_loaded_assemblies(self.probe, self.graph, self.output)
+        loaded, assessments = mapping_acceptance(self.probe, columns, self.graph, self.output,
+                                                 self.dotnet, self.sqlite_version)
         public.write_json(self.evidence_file("assemblies-verified.json"), loaded)
         public.write_json(self.evidence_file("business-result.json"), assessments)
 

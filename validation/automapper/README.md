@@ -39,3 +39,7 @@ python3 -B eng/r5_public_mapping_consumer.py \
 定向投影反例可以复制 [取列预期](projection-columns.json)，仅在副本中交换首两列，再用新输出目录和 `--r4-projection-columns` 传入副本。两侧仍实际执行查询，R4 会在物化后报出列顺序差异。正式复跑使用默认取列预期。
 
 历史原版及冻结批次入口的默认目标为 `net9.0` 和 EF Core SQLite `9.0.18`，按既有记录复跑。[原版业务基线](../../docs/maintenance/r3-automapper-baseline.md) · [冻结批次消费者](../../openspec/changes/archive/2026-11-26-fix-r5-automapper-collection-context/three-package-validation.md#消费复跑)
+
+## 本地服务补丁探针
+
+由经典仓制包器的 `mapping --servicing-input` 传入 net10.0、候选适配器及 ZeroCore 精确版本和 `SqliteVersion=10.0.16`，保留默认 net9.0 与历史公开调用。探针另起空缓存。模板五个 C# 输入从原固定提交读取，独立映射库仍取签后 Du.AutoMapper 14.0.1 及 Du.AutoMapper.Collection 11.0.1。按[最小后端说明](../minimal-backend/README.md)复核源、业务结果、实载路径与归档字节。历史公开模式仍只允许登记的官方源。

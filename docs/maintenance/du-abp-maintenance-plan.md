@@ -7,7 +7,7 @@
 > 证据范围：前两次对话中对固定源码、文档、OpenSpec、基线工具和工作流定义的只读审查。测试数字引用仓库已提交记录，本次文档整理未重新执行构建、测试、发包或修改远程仓库。\
 > 配套文档：[Du ASP.NET Boilerplate 文档组织与治理规范](du-abp-documentation-governance.md)。
 
-截至 **2026-12-13**，R0–R4 已完成，项目处于 R5 持续维护。完整框架公开基线为 `v10.5.4`，`v10.5.5` 单独发行映射引擎 `Du.AutoMapper 14.0.2`。新生产部署和常规维护以 .NET 10 LTS 为最低运行时。Samples 两代数据库连接和认证复验已归档。历史 .NET 10 批次 `11.0.0-preview.1` 完成发行验收 **11/11** 和依赖修订 **8/8** 后已撤回。[逐包撤回记录](framework-preview-withdrawal.md) · [`10.6.0-preview.1`](framework-10.6-preview-release.md) 只支持 .NET 10，NuGet 包及符号与 GitHub 预发布均已公开。11.x 预留给 .NET 11，短期无发行计划。[历史 11 批发行回执](next-major-preview-release.md) · [本轮验收回执](../../openspec/changes/archive/2026-12-11-target-next-major-core-net10-only/receipt.md) · [批量派发](#下一主版本的批量派发) · [下一轮 R5 工作计划](#下一轮-r5-工作计划) · [归档任务](../../openspec/changes/archive/2026-12-08-verify-r5-samples-sqlclient-jwtbearer/tasks.md) · [运行时支持政策](r5-runtime-support-policy.md) · [阶段回顾](r0-r5-retrospective-2026-12-07.md) · [12 月 7 日交付与复审记录](r5-maintenance-review-2026-12-07.md)
+截至 **2026-12-14**，R0–R4 已完成，项目处于 R5 持续维护。完整框架公开基线为 `v10.5.4`，`v10.5.5` 单独发行映射引擎 `Du.AutoMapper 14.0.2`。新生产部署和常规维护以 .NET 10 LTS 为最低运行时。Samples 两代数据库连接和认证复验已归档。历史 .NET 10 批次 `11.0.0-preview.1` 完成发行验收 **11/11** 和依赖修订 **8/8** 后已撤回。[逐包撤回记录](framework-preview-withdrawal.md) · [`10.6.0-preview.1`](framework-10.6-preview-release.md) 只支持 .NET 10，NuGet 包及符号与 GitHub 预发布均已公开。11.x 预留给 .NET 11，短期无发行计划。[历史 11 批发行回执](next-major-preview-release.md) · [本轮验收回执](../../openspec/changes/archive/2026-12-11-target-next-major-core-net10-only/receipt.md) · [批量派发](#下一主版本的批量派发) · [下一轮 R5 工作计划](#下一轮-r5-工作计划) · [归档任务](../../openspec/changes/archive/2026-12-08-verify-r5-samples-sqlclient-jwtbearer/tasks.md) · [运行时支持政策](r5-runtime-support-policy.md) · [阶段回顾](r0-r5-retrospective-2026-12-07.md) · [12 月 7 日交付与复审记录](r5-maintenance-review-2026-12-07.md)
 
 ## 1. 建议结论
 
@@ -339,6 +339,17 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 #### 下一轮 R5 工作计划
 
 从 2026-12-08 起，新部署与常规维护以 .NET 10 LTS 为最低运行时。新功能、依赖调整和补丁优先验证受影响的 .NET 10 消费入口。旧版迁移、回退及具名旧应用按触发条件复验，已发布包的兼容门禁继续执行。[运行时支持政策](r5-runtime-support-policy.md)
+
+##### 本轮 NuGet 服务补丁
+
+**2026-12-14，本地候选综合验收通过。** [源码覆盖和自研接入](../../openspec/changes/archive/2026-12-14-ensure-zero-abp-source-coverage/adoption.md)已完成。下一阶段可按授权隔离试用。3.2 的 Samples 新提交核验已通过，6.2 的分仓交付和全新检出仍在验。生产继续沿用 `v10.5.4`。SDK、共享运行时和 Aspire 本身的升级另行评估。
+
+| 顺序 | 决定依据 |
+| --- | --- |
+| 升级前 | 先保护实际复用、对照和回退材料并核实还原能力。以 `independent.2` 重新计算有效图，按[技术设计](../../openspec/changes/update-dotnet10-servicing-packages/design.md)逐包确定适用补丁 |
+| 本地候选 | [实施任务](../../openspec/changes/update-dotnet10-servicing-packages/tasks.md)包含综合验收。核公开消费者及 Samples、Zero 的真实消费与身份授权，分别回退到自研维护组合和授权原厂组合，按[本地结果与未验项](../validation/dotnet10-nuget-servicing.md)逐项判定 |
+| 下游采用 | 本地验收通过后再选真实业务项目，在授权隔离环境以该应用原版本复验关键业务、升级和恢复。按部署需求补原生平台证据，优先将可复用的来源、包图和消费检查接入相应 CI |
+| 发行决策 | 公开预发布、签后实物验证、稳定版晋级和生产采用分别评估。稳定版决策需参考真实下游结果。11.x 继续预留 |
 
 ##### 10.6 单目标交付
 

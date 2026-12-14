@@ -8,6 +8,7 @@
     <EntityFrameworkCorePackageVersion Condition="'$(EntityFrameworkCorePackageVersion)' == ''">$(R2CandidateVersion)</EntityFrameworkCorePackageVersion>
     <SqliteVersion Condition="'$(TargetFramework)' == 'net9.0'">9.0.18</SqliteVersion>
     <SqliteVersion Condition="'$(TargetFramework)' == 'net10.0'">10.0.15</SqliteVersion>
+    <SqliteVersion Condition="'$(TargetFramework)' == 'net10.0' and '$(LocalServicing)' == 'true'">10.0.16</SqliteVersion>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Du.Abp.AspNetCore" Version="[$(AspNetCorePackageVersion)]" />
