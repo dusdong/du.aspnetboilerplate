@@ -6,7 +6,7 @@ AbpZeroTemplate 在源码模式和包模式下可能使用同名库的不同实�
 
 ## What Changes
 
-- 将模板全部 ABP 依赖的源码归属核验设为 [update-dotnet10-servicing-packages](../update-dotnet10-servicing-packages/proposal.md) 实施前提。直接、传递、条件、导出和前端资源依赖均按实际版本核对，缺少一项就保留缺口。
+- 将[模板全部 ABP 依赖的源码归属核验](specs/abpcore-module-ownership/spec.md#requirement-模板源码覆盖结果决定服务补丁能否启动)设为 `update-dotnet10-servicing-packages` 的实施前提。直接、传递、条件、导出和前端资源依赖均按实际版本核对，缺少一项就保留缺口。
 - 按开发仓及发行仓两层指针核对私有组件和六个公开子模块。按入口记录依赖、提供程序集或资源的仓库、提交、源码路径及构建依据，验证可从干净目录重取。继续支持匿名克隆。
 - 前期在私仓隔离改造现有的 `Abp.AspNetZeroCore` 与 `Abp.AspNetZeroCore.Web`。保留原厂 `5.1.0` 作为独立对照。初查时考虑过获取授权源码和独立替代两种路径。
 - 保留旧版本、来源、授权机制和恢复入口。2026-12-13 用户确认无法取得对应授权源码，已完成第 5 节的隔离兼容改造。
