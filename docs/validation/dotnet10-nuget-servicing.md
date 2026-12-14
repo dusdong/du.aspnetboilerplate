@@ -17,10 +17,14 @@
 
 | 任务 | 本地实测及边界 |
 | --- | --- |
-| 2.1 | 按构建工作流在 SDK 10.0.405 执行 Release，69 张图，17 份有执行的 TRX 共 1,746 通过、0 失败。7 项显式跳过、42 次重复 ID 和 MailKit 零匹配均不计通过。覆盖 JSON、Razor、Dapper、查询过滤和测试资产。demo 在 SQLite 和 SQL Server 均通过写入、跨上下文读取与软删除。接收器 HTTP 9 组、gRPC 10 组通过。未跑 Windows x64 CI。 |
+| 2.1 | 按构建工作流在 SDK 10.0.405 执行 Release，69 张图，17 份有执行的 TRX 共 1,746 通过、0 失败。7 项显式跳过、42 次重复 ID 和 MailKit 零匹配均不计通过。覆盖 JSON、Razor、Dapper、查询过滤和测试资产。demo 在 SQLite 和 SQL Server 均通过写入、跨上下文读取与软删除。接收器 HTTP 9 组、gRPC 10 组通过。此行仅统计本地 macOS 结果。 |
 | 2.2 | 独立候选入口及调用方定向回归 48 + 18 项，另核历史 gitPath 和工作树归档两项。首批因无关说明变化无法重导出，改用固定 Git 对象与受限覆盖，新号复验通过，仍拒绝受控输入漂移。未运行远端 CI。 |
 | 2.3 | `pack-next-major.py` 核 11 对包与符号、31 个角色、依赖、PDB、来源、单目标、命名空间和 API。旧 net9.0 组合冷还原 66 件成功，改用新包得到两条预期 NU1202。 |
 | 2.4 | 最小后端冷还原 48 件，SQLite 写入 201、读取 200。映射探针 46 件，配置、对象更新、集合更新及 SQLite 投影通过。独立映射库无本轮直接边，复用 14.0.1 和 Collection 11.0.1 签后件。公开模板保留 net9.0 与历史转换，验证固定样本，未重发整模板。 |
+
+**后续 Windows 验证。** [经典仓 PR #5](https://github.com/dusdong/aspnetboilerplate/pull/5) 的 [Windows x64 Release 作业（第 1 次）](https://github.com/dusdong/aspnetboilerplate/actions/runs/49288830105)使用 SDK 10.0.405，测试合并预览 `4f40cf52d`。17 份非空 TRX 记录 1,746 项通过、7 项未执行、0 项失败。各 TRX 内重复的测试 ID 共 11 条，不额外累加。MailKit 零匹配，不计通过。
+
+发行仓的经典框架指针已更新至 `dev` 的[实际合并提交 `798463786`](https://github.com/dusdong/aspnetboilerplate/commit/798463786e1b592284bd98a1bf4c9db0caa3294b)，与受测预览的 Git 树同为 `93bfa9df5`。相对 6.2 记录的 `3702fe86b`，仅 `README.md` 与 `doc/WebSite/Introduction.md` 有变。代码和候选实物未变，原补丁验收仍按当时的输入和指针复核。
 
 **额外建库失败仍存在。** ZeroCore.SampleApp 的 `EnsureCreatedAsync` 在原 EF 10.0.15 和候选 10.0.16 均报 SQL Server 1785。两份建库 SQL 字节一致，同一表的两条级联关系指向 Blogs。未改领域关系，不能据 demo 成功判定该示例可建库。SQL Server 容器为 amd64，未据此认定原生 ARM64 支持。
 
