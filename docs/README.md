@@ -6,6 +6,7 @@
 
 | 任务 | 入口 |
 | --- | --- |
+| 为集成测试选择经典 HangFire 和 TestBase | [单包与组合验证](maintenance/unified-framework-source.md#经典-hangfire-与-testbase-的独立候选) · [制备与独立消费](../aspnetboilerplate/nupkg/README.test-support.md) |
 | 核对 10.6 新线的源码归属、映射与包消费进度 | [现状、交接条件与验证顺序](maintenance/unified-framework-source.md) |
 | 复核 .NET 10 NuGet 服务补丁 | [本轮范围与决策](maintenance/du-abp-maintenance-plan.md#本轮-nuget-服务补丁) · [本地结果与未验项](validation/dotnet10-nuget-servicing.md) |
 | 在私有开发仓检出 Zero 模板、运行真实后端或选装 Utilities | [工作区与复跑指南](maintenance/zero-workspace.md) · [主源映射与验收记录](../openspec/changes/archive/2026-12-12-integrate-private-zero-workspace/receipt.md) |
