@@ -2,7 +2,7 @@
 
 ## Context
 
-[选线指南](../../../docs/maintenance/unified-framework-source.md)列出适用批次与外部依据。现有工具服务于不同输入，不能直接改旧锁来生成新组合。
+[选线指南](../../../../docs/maintenance/unified-framework-source.md)列出适用批次与外部依据。现有工具服务于不同输入，不能直接改旧锁来生成新组合。
 
 | 当前入口 | 已固定的行为 | 新线改动点 |
 | --- | --- | --- |
@@ -63,8 +63,8 @@
 
 切换失败时停写，按对应原锁整体恢复工具、入口、配置和包，分别验证旧 Source、既有 Du 与授权原厂对照。核对实际装载、旧入口同库读回与各恢复点异库恢复。禁止交换单 DLL、降库或覆盖原库。历史实物和指纹保持原样。
 
-沿用[冻结规范](../../specs/release-candidate-verification/spec.md)和[公开发行规范](../../specs/public-package-release/spec.md)。公开复建仅证明可取得源码和候选。签后安装、托管放行与发布另行决策。
+沿用[冻结规范](../../../specs/release-candidate-verification/spec.md)和[公开发行规范](../../../specs/public-package-release/spec.md)。公开复建仅证明可取得源码和候选。签后安装、托管放行与发布另行决策。
 
 ## Open Questions
 
-[基础、映射、扩展、集成与观测](../../../docs/maintenance/unified-framework-source.md)已分别在本地冻结。本次仅授权源码 Git 交付和登记源复建，映射两仓限十份自写工具文件。映射权利或已知修复证据缺失时停在相应操作前。维护方已确认 98 份源码的移交范围，保留实际来源说明。任何受阻项均不得用旧版或不同基线自动替代。
+[基础、映射、扩展、集成与观测](../../../../docs/maintenance/unified-framework-source.md)已分别在本地冻结。本次仅授权源码 Git 交付和登记源复建，映射两仓限十份自写工具文件。映射权利或已知修复证据缺失时停在相应操作前。维护方已确认 98 份源码的移交范围，保留实际来源说明。任何受阻项均不得用旧版或不同基线自动替代。

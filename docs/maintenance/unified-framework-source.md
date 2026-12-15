@@ -7,7 +7,8 @@
 | 场景 | 有效依据 |
 | --- | --- |
 | 已发行框架 | 保留 10.5.x 承诺的目标和已发 [10.6.0-preview.1](framework-10.6-preview-public.md) 十一包。新生产与常规维护最低 .NET 10，11.x 预留给 .NET 11 |
-| 模板默认 Source | 五项扩展仍走 AbpCore 工程。现有 Zero 制包从经典仓取产品适配器、Web.Extension、SqlSugar 和 Infrastructure，另导出私有 Abp.Extension。仅检出经典仓无法复建这条链 |
+| 新开发根的默认 Source | 五项扩展均由经典仓提供。新线制包和源码开发使用同一组生产源码，按[源码交接](#106-源码交接)核对固定输入 |
+| 历史十一仓 | 旧 Source 从 AbpCore 引用五项扩展。旧制包从经典仓取产品适配器、Web.Extension、SqlSugar 和 Infrastructure，另导出私有 Abp.Extension。按旧锁独立恢复 |
 | 已有包与回退 | [历史组合](zero-workspace.md)中的 independent.2 和原厂对照 z106.1 使用各自锁定的包和签后底座。[本地服务补丁](../validation/dotnet10-nuget-servicing.md)的 independent.4 及配套 Source 只按本地清单复验，不能据此宣称已公开或已替换默认组合 |
 | 映射 | [既有自维护版](../compatibility/automapper.md)沿用 14/11。[Plastic 历史组合](abpcore-zero-nuget-run.md)用产品适配器及官方 AutoMapper 16.2.0、AutoMapper.Collection 13.0.0，单独恢复 |
 
@@ -94,16 +95,16 @@ python3 -B eng/verify_unified_consumer.py role \
 
 ## 授权应用本地复验
 
-2026-12-15 收到 10.6 统一源码线的脱敏结果。候选在不含 AbpCore 和 Utilities 的隔离副本分别使用 Source 工程与精确 Du 包。两种模式均独立发布 Web.Host 和 Migrator，核对工程、归档、还原图、发布和托管装载。Source 为候选的源码调试路径，本轮显式启用，现行工作区默认值不变。Application.Client 与 Maui 已实际编译，另验 WebClient 与 WebService 独立还原，不含设备运行。
+2026-12-15 收到 10.6 统一源码线的脱敏结果。候选在不含 AbpCore 和 Utilities 的隔离副本分别使用 Source 工程与精确 Du 包。两种模式均独立发布 Web.Host 和 Migrator，核对工程、归档、还原图、发布和托管装载。预验时显式启用 Source。下文的 Git 交付已将其设为新开发根的默认入口。Application.Client 与 Maui 已实际编译，另验 WebClient 与 WebService 独立还原，不含设备运行。
 
 - macOS ARM64 上使用 Linux x64 运行时 10.0.16、SQL Server Developer 与 Redis。两组各执行新装、复迁和三次宿主业务验证。两组各完成 53 项迁移，核对登录、跨租户隔离、套餐、功能及越权拒绝。隔离 OIDC 各验两次登录、四次会话查询和四次预期拒绝。映射、关系投影、模块和异常语义共 12 组夹具通过。
 - Aspire Isolated 以本轮适配的 AppHost 编排两套已验发布副本，日志、追踪、指标及 SQL 关联通过。另从新根实编 Source，经原生工程引用启动两入口并正常退出。跨根构建的工程 DLL 摘要及调试路径有差异，公开 API、方法 IL 和资源名一致。额外健康请求未增加业务统计。启动超时、取消、安装中断和重复认领均未启动业务宿主。
 - Source 另在新实例还原。常规和应急分别从原锁起步，在候选迁移前后各写入一个业务键，停写并整批切回 10.0.15。旧版在未还原原库读回两个键。四个独立恢复点均通过旧版迁移、重登、按时点读回和越权拒绝。四组数据库运行按 Du、Source、常规、应急分别命中 5、6、10、10 个阶段，运行与联合复验均退出 0。
 - 首次取件定位错索引，在服务启动前被拒绝。改按角色索引核生产回执后另开批次通过。反查时分开工程路径、包名和实际运行时文件，第三方另按完整归档核验。命令和原始回执留在授权环境。仅覆盖合成数据和本轮隔离编排，未验浏览器交互、持久开发实例和生产环境。
 
-## 切换前需确认什么
+## 源码移交和发行边界
 
-1. `Du.AutoMapper` 以引擎 16.2.0 为基线。本轮仅按 RPL 1.5 在本地研发，禁止外发源码、补丁及产物。按[引擎固定版本许可](https://github.com/LuckyPennySoftware/AutoMapper/blob/v16.2.0/LICENSE.md)核对所选路径，涉及商业条款时逐项核对[第 4.2 节](https://luckypennysoftware.com/license)对修改、框架包装与再分发的限制。源码派生、改包、公开源码与公开发行分别确认。未明确的操作暂停，未授权商业采购、付费或发行。引擎 16.2.0 落在 [GHSA-6vhm-j9h7-f9gh](https://github.com/advisories/GHSA-6vhm-j9h7-f9gh) 和 [GHSA-gpwp-5797-mjff](https://github.com/advisories/GHSA-gpwp-5797-mjff) 公告范围内。上述本地结果不授权公开交接或发行。
+1. `Du.AutoMapper` 以引擎 16.2.0 为基线。本轮仅按 RPL 1.5 在本地研发，禁止外发导出的引擎源码、补丁及产物。按[引擎固定版本许可](https://github.com/LuckyPennySoftware/AutoMapper/blob/v16.2.0/LICENSE.md)核对所选路径，涉及商业条款时逐项核对[第 4.2 节](https://luckypennysoftware.com/license)对修改、框架包装与再分发的限制。源码派生、改包、公开源码与公开发行分别确认。未明确的操作暂停，未授权商业采购、付费或发行。引擎 16.2.0 落在 [GHSA-6vhm-j9h7-f9gh](https://github.com/advisories/GHSA-6vhm-j9h7-f9gh) 和 [GHSA-gpwp-5797-mjff](https://github.com/advisories/GHSA-gpwp-5797-mjff) 公告范围内。已获准公开的自写工具见下表。引擎衍生物仍限本地使用。
 2. [官方 Collection 13.0.0](https://www.nuget.org/packages/AutoMapper.Collection/13.0.0) 包页标注 MIT，依赖官方引擎 `[15.0.1,17.0.0)`。本地候选使用上表的精确 Du 依赖。
 3. 维护方确认 Abp.Extension 全部 98 份 C# 源码可移交，含既定 CommonHelper。已保留来源说明。此次确认限源码归属，组件对外提供与正式发行仍按各自范围另行决定。
 
@@ -117,8 +118,22 @@ python3 -B eng/verify_unified_consumer.py role \
 
 三个维护分支保留旧入口。映射两仓本轮只交付十份自写工具文件，导出树、补丁和制品不在交付范围。完整检出后，在两个映射仓分别运行 `python3 -B -m unittest discover -s unified`。如采用浅检出，先按各仓 README 补齐固定上游 Git 对象。经典仓运行 `python3 -B -m unittest discover -s nupkg/tests -p 'test_pack_*.py'`，发行仓运行 `python3 -B -m unittest discover -s eng/tests -p 'test_unified_consumer.py'`。本轮本地分别通过 1、1、18、12 项。首次匿名浅检出中，Git 的补丁对象缩写从八位变为七位，原摘要校验按预期拒绝。两份完整对象一致。制备工具显式使用原八位格式，摘要和补丁内容不变。浅检出和自定义缩写两种环境均已复验。
 
-五个可选模块在本地新线统一取自经典仓 `src`，唯一适配器为 `Abp.AutoMapper`。只给受控 NuGet 身份加 `Du.`，保留程序集与类型身份。模板、样例、客户端和选装组件须各自验证工程来源或精确实包。
+五个可选模块在新线统一取自经典仓 `src`，唯一适配器为 `Abp.AutoMapper`。只给受控 NuGet 身份加 `Du.`，保留程序集与类型身份。模板、样例、客户端和选装组件须各自验证工程来源或精确实包。
 
-公开输入已在无凭据副本中复建。同批应用已完成上述本地运行与恢复。按登记源匿名复验七仓后，再交付授权组件并切换开发入口。Git 交付不代表公开发包。旧仓、原锁和回退材料保留。
+2026-12-15 从登记地址匿名递归检出发行仓 `ad83565c6cdfd89989b9c61c78ab41a496418949` 及其六个固定子模块，逐仓核对提交与 Git 树。临时连接超时后仍从原地址重试。经典仓 1,668 项源码构建输入和 124 份变更文件与受测清单相符。以无私有凭据的空目录执行以下命令可复核本次取件，映射工具测试还需按各自说明取得上游对象。
 
-[变更提案](../../openspec/changes/unify-framework-source-and-du-dependencies/proposal.md) · [调用链与验证设计](../../openspec/changes/unify-framework-source-and-du-dependencies/design.md) · [待办](../../openspec/changes/unify-framework-source-and-du-dependencies/tasks.md)
+```sh
+git init
+git remote add origin https://github.com/dusdong/du.aspnetboilerplate.git
+git fetch --no-tags --depth=1 origin ad83565c6cdfd89989b9c61c78ab41a496418949
+git checkout --detach FETCH_HEAD
+git submodule update --init --recursive --depth=1
+git ls-tree HEAD | grep '^160000 '
+git submodule status --recursive
+```
+
+授权侧分别从登记源独立检出默认九仓和全选十仓，重复初始化及离线核对均通过。新线未向 AbpCore 取件。旧十一仓另从保留的 Git 对象复原，通过原锁检查。此前已验的两个旧起点和四个恢复点按原批次复核。
+
+默认 Source 和精确 Du 包各自重新生成两个入口，在隔离数据库执行安装、重复迁移及业务验证。两种方式分别核对 53 项迁移，Source 另验异库恢复。两项选装组件各自还原和运行通过。入口跨目录复编存在调试路径与静态资源时间戳差异，已对照受控输入、依赖、公开 API、方法 IL 和资源名。上述结果仅覆盖已验组合。未发布候选包或部署，旧组合与原件继续保留。
+
+[变更提案](../../openspec/changes/archive/2026-12-15-unify-framework-source-and-du-dependencies/proposal.md) · [调用链与验证设计](../../openspec/changes/archive/2026-12-15-unify-framework-source-and-du-dependencies/design.md) · [验收记录](../../openspec/changes/archive/2026-12-15-unify-framework-source-and-du-dependencies/tasks.md)
