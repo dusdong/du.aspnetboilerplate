@@ -2,6 +2,8 @@
 
 2026-12-12。采用项目为 `Plastic-Crm/Plastic-Crm.AbpCore`。本条记录只使用 Plastic 的固定提交、依赖和产品验收入口。Original 与 Du 使用各自的本机候选源。验收时的生产输入包含当时尚未提交的工作树覆盖及 Utilities 首次入仓清单。远端 NuGet 发行暂缓，接收范围与发行授权仍待验。[分仓与 34 项归属](abpcore-zero-nuget-plan.md) · [实施任务](../../openspec/changes/archive/2026-12-12-split-abpcore-and-package-zero/tasks.md)
 
+本记录只适用该次复建。新线直接采用维护方确认的 CommonHelper 源码，见[新线交接条件](unified-framework-source.md)。
+
 ## 本机输入
 
 - 后端 `704cfbf`、AbpCore `8b8cef1`、Zero `e5b1c9b`。Plastic 自带 global.json，本机解析到 SDK 10.0.103。
@@ -63,7 +65,7 @@ Plastic 固定提交 `8b8cef1` 的仓储测试通过 14/14。从该源码预编�
 
 维护机保留独立消费者回执，包括两份不变的预编译 DLL 与包摘要。证据标识为 `dapper/v4-receipt.json`。
 
-旧 Web API 继续按传统 Windows/net48 宿主验收。Abp.Extension 中 CommonHelper 的第三方来源影响整体公开分发，本轮使用私有生产来源。[nopCommerce 对应许可](https://github.com/nopSolutions/nopCommerce/blob/release-3.90/LICENSE.md)
+旧 Web API 继续按传统 Windows/net48 宿主验收。本轮 Abp.Extension 采用私有生产来源。
 
 ## 复跑入口
 

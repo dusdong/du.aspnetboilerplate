@@ -1,5 +1,7 @@
 # AbpCore 分仓与 Plastic 后端的私有 NuGet 方案
 
+本文保留 Plastic 历史分仓与复建约定。后续开发见[统一源码方案](unified-framework-source.md)。
+
 本次采用方为 `Plastic-Crm/Plastic-Crm.AbpCore`。目标是在无 `AbpCore/` 和 `AbpZeroTemplateCore/` 两个源码目录的检出中构建、测试并打包 Plastic 后端。2026-12-12 的交付范围是本机候选。[本机验收记录](abpcore-zero-nuget-run.md) · [OpenSpec 设计](../../openspec/changes/archive/2026-12-12-split-abpcore-and-package-zero/design.md) · [实施任务](../../openspec/changes/archive/2026-12-12-split-abpcore-and-package-zero/tasks.md)
 
 ## 仓库与依赖
@@ -41,7 +43,7 @@ Zero 的两条 Plastic 候选都从 `e5b1c9b9e820792d5a2007fbaabda0caea1e24e2` �
 | 类别 | 工程，每项只列一次 | 维护与发行决定 |
 | --- | --- | --- |
 | 经典原库、派生及历史兼容线，4 项 | `Abp.Dapper`、`Abp.AutoMapper`、`DapperExtensions`、`Abp.Web.Api` | Dapper 补丁回经典仓。Plastic 专用映射适配器保留原 DLL，单列包 ID 与引擎范围。独立第三方派生库保留来源和程序集，传统 Web API 等实际 Windows/net48 采用方 |
-| 首批通用扩展，4 项 | `Abp.Extension`、`Abp.Web.Extension`、`Abp.SqlSugar`、`Abp.Infrastructure` | 各自为可选包。可公开源码进入经典仓；CommonHelper 等有独立权利条件的实现保留私有生产来源。依赖这项私有实现的包不能声明已通过纯公共源安装 |
+| 首批通用扩展，4 项 | `Abp.Extension`、`Abp.Web.Extension`、`Abp.SqlSugar`、`Abp.Infrastructure` | 各自为可选包。该批 Abp.Extension 含 CommonHelper，按私有来源生产，依赖它的组合未据此证明可从纯公共源安装。新线已按维护方确认的范围移交源码，尚未公开发行 |
 | Plastic 追加候选中的可观测性模块，2 项 | `Abp.OpenTelemetry`、`Abp.Serilog` | 旧版按本页固定输入恢复。新版源码已交付经典仓，只从两个独立工程制备本机候选，未公开发包。原七项历史范围不变。[逐项来源与阻断条件](framework-observability.md) |
 | Plastic 业务入口其余追加候选，5 项 | `Abp.Storage.Abstractions`、`Abp.Storage.Local`、`Abp.Storage.Minio`、`Abp.Storage`、`Abp.Nopi` | 先按固定输入本机制包。BlobStoring 和当前 Storage 的容器、URL 及私有读取契约分别验证。NPOI 沿用 Plastic 的组织许可与平台验收约定 |
 | 后续可选公共候选，4 项 | `Abp.Console`、`Abp.Message`、`Abp.Message.EasyNetQ`、`Abp.Message.RabbitMQ` | 随采用方复验目标框架。EasyNetQ 原有包标识和程序集名不同，交接时分别登记 |

@@ -2,6 +2,8 @@
 
 ## 当前支持路线
 
+[10.6 新线](unified-framework-source.md)已开始本地实施，将统一五个扩展与映射包的生产来源。下列版本与回退入口继续按原批次使用。
+
 R5 的 .NET 10 框架沿 10.x 发行。当前稳定组合为 `v10.5.4`。`10.6.0` 系列从首个预发布起仅面向 `net10.0`。11.x 预留给 .NET 11，短期无发行排期。此前编号为 `11.0.0-preview.1` 的 .NET 10 批次已撤回。[运行时支持政策](r5-runtime-support-policy.md) · [撤回记录](framework-preview-withdrawal.md) · [下一轮 R5 工作计划](du-abp-maintenance-plan.md#下一轮-r5-工作计划)
 
 ## R5 历史回顾（含 2026-12-05 维护窗口）

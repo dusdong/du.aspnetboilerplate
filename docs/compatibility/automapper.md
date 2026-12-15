@@ -1,6 +1,8 @@
 # AutoMapper：兼容维护 Fork 评估与实施路线
 
-## 当前公开版本（2026-11-27）
+[10.6 新线](../maintenance/unified-framework-source.md)已按 16.2.0 和 13.0.0 基线完成两包及唯一适配器的本地实包验证，禁止外发。两条旧组合编译的最小适配器调用方均可在新图运行。直接使用旧 `MapperConfiguration` 单参数构造的源码迁移会报 CS1729，须显式传入日志工厂。下文的 14 与 11 自维护组合、补丁和许可分析保留各自适用版本。
+
+## 公开版本记录（2026-11-27）
 
 `v10.5.2` 已公开发行三份映射补丁包。固定模板已用公开 R4 与 R5 完成同库切换和用户查询。两代公开包在同一 macOS ARM64、.NET 10 与 SQLite 环境下各自通过已有用户更新、按键集合更新和查询投影。[发行记录](../maintenance/r5-public-release.md) · [同库回退实测](../maintenance/r5-automapper-template.md#独立消费者验收) · [逐项实测与公开复跑](../maintenance/r5-public-mapping-behavior.md)
 
