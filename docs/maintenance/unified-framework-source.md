@@ -2,6 +2,8 @@
 
 基础十包、映射三包、四项扩展、八件集成与两件观测已分别完成本地制备。源码开发入口按[配套工作区](zero-workspace.md)选择。安装与回退请按[支持政策](r5-runtime-support-policy.md)选择整批版本。
 
+仓储、独立映射与浏览器资源的后续接入见 [10.6 Dapper 与 Web Resources](dapper-web-resources.md)。历史验收按各节固定的提交复查。
+
 ## 今天如何选取输入
 
 | 场景 | 有效依据 |

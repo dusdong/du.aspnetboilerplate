@@ -1,8 +1,8 @@
 # 在开发仓中运行私有 Zero 后端
 
-[统一源码线](unified-framework-source.md#106-源码交接)从开发仓初始化。默认九仓，选装 Utilities 后十仓，Source 直接引用经典框架。保留旧十一仓目录供原锁恢复。下述命令和路径只用于其对应的历史版本。
+[统一源码线](unified-framework-source.md#106-源码交接)从开发仓初始化。接入 Web Resources 后默认十仓，选装 Utilities 后十一仓，Source 直接引用经典框架。保留旧十一仓目录供原锁恢复。当前公开组合为[发行仓和七个子模块](dapper-web-resources.md)。下述命令和路径只用于其对应的历史版本。
 
-旧组合中发行仓与三个私有组件同级，发行仓保留[六个公开子模块](../README.md#子模块分工)和匿名递归检出。普通克隆、公开构建和 CI 都无需私有访问权。
+旧组合中发行仓与三个私有组件同级，发行仓保留六个公开子模块和匿名递归检出。普通克隆、公开构建和 CI 都无需私有访问权。
 
 | 用途 | 从哪里开始 | 当前状态 |
 | --- | --- | --- |
@@ -73,7 +73,7 @@ cd abpzero.template && dotnet build AbpZeroTemplate.AppHost -c Debug && ZERO_MOD
 
 ## 初始化
 
-从干净的私有开发仓根目录运行 `python3 -B eng/zero_workspace.py`，选装 Utilities 时追加 `--utilities`。也可通过 Git 递归克隆整个开发仓。开发仓固定发行仓及私有子模块的提交，发行仓固定六个公开组件。模板位于 `abpzero.template/`，经典源码位于 `du.aspnetboilerplate/aspnetboilerplate/`。缺少私仓权限时仍可独立使用发行仓。
+从干净的私有开发仓根目录运行 `python3 -B eng/zero_workspace.py`，选装 Utilities 时追加 `--utilities`。也可通过 Git 递归克隆整个开发仓。开发仓固定发行仓及私有子模块的提交，发行仓固定七个公开组件。模板位于 `abpzero.template/`，经典源码位于 `du.aspnetboilerplate/aspnetboilerplate/`。缺少私仓权限时仍可独立使用发行仓。
 
 ### 旧版独立检出
 

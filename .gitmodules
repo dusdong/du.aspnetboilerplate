@@ -16,3 +16,6 @@
 [submodule "AutoMapper.Collection"]
 	path = AutoMapper.Collection
 	url = https://github.com/dusdong/AutoMapper.Collection.git
+[submodule "abp-web-resources"]
+	path = abp-web-resources
+	url = https://github.com/dusdong/bower-abp-resources.git

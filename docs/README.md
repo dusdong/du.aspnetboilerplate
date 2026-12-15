@@ -6,6 +6,7 @@
 
 | 任务 | 入口 |
 | --- | --- |
+| 核对 10.6 仓储、独立映射和 Web Resources | [源码组合、验证结果与复跑](maintenance/dapper-web-resources.md) |
 | 为集成测试选择经典 HangFire 和 TestBase | [单包与组合验证](maintenance/unified-framework-source.md#经典-hangfire-与-testbase-的独立候选) · [制备与独立消费](../aspnetboilerplate/nupkg/README.test-support.md) |
 | 核对 10.6 新线的源码归属、映射与包消费进度 | [现状、交接条件与验证顺序](maintenance/unified-framework-source.md) |
 | 复核 .NET 10 NuGet 服务补丁 | [本轮范围与决策](maintenance/du-abp-maintenance-plan.md#本轮-nuget-服务补丁) · [本地结果与未验项](validation/dotnet10-nuget-servicing.md) |
@@ -130,6 +131,7 @@
 | --- | --- |
 | `aspnetboilerplate` | 框架、Module Zero、AutoMapper 适配器和经典 Web Resources 源码 |
 | `abp-ng2-module` | 经典 ABP 的 Angular 适配层 |
+| `abp-web-resources` | [浏览器资源分发](compatibility/angular-ecosystem.md#web-resources-分发维护登记)，分发元数据和许可由 `dusdong/bower-abp-resources` 提供 |
 | `module-zero-core-template` | 免费启动模板与完整应用集成验收 |
 | `aspnetboilerplate-samples` | 上游示例参考与精选消费者维护及专项验收，见 [Samples 维护范围](validation/samples.md#样例维护范围) |
 | `AutoMapper` | 映射引擎兼容维护 |
@@ -138,7 +140,7 @@
 在主仓根目录执行以下命令。查阅历史版本时，把第一条中的 `HEAD` 换成指定的主仓提交。第二条读取主仓索引中的 gitlink，第三条显示本地子模块检出状态。
 
 ```sh
-git ls-tree HEAD -- aspnetboilerplate abp-ng2-module module-zero-core-template aspnetboilerplate-samples AutoMapper AutoMapper.Collection
+git ls-tree HEAD -- aspnetboilerplate abp-ng2-module abp-web-resources module-zero-core-template aspnetboilerplate-samples AutoMapper AutoMapper.Collection
 git submodule status --cached
 git submodule status
 ```

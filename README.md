@@ -1,8 +1,10 @@
 # Du ASP.NET Boilerplate
 
-本仓是经典 ASP.NET Boilerplate 的独立维护与发行协调仓。六个 Git 子模块分别承载框架、Angular 适配器、免费启动模板、示例、AutoMapper 和 AutoMapper.Collection。主仓固定源码组合，维护 OpenSpec、兼容指南和跨仓验收证据。各组件的开发与测试入口由子仓维护。
+本仓是经典 ASP.NET Boilerplate 的独立维护与发行协调仓。七个 Git 子模块分别承载框架、Angular 适配器、Web Resources 分发、免费启动模板、示例、AutoMapper 和 AutoMapper.Collection。主仓固定源码组合，维护 OpenSpec、兼容指南和跨仓验收证据。各组件的开发与测试入口由子仓维护。
 
 ## 当前阶段
+
+10.6 已接入 [Web Resources 分发子模块](docs/compatibility/angular-ecosystem.md#web-resources-分发维护登记)。[经典仓](aspnetboilerplate/src/Abp.Dapper/README.md)统一提供 `Du.Abp.Dapper` 和 `Du.DapperExtensions`，原有 C# 仓储入口与 EF 集成维持兼容。[验收记录](docs/maintenance/dapper-web-resources.md)列出源码和二进制兼容范围。NuGet 与 npm 候选仅供本地验证。
 
 项目处于 **R5 持续维护**。当前生产使用 `v10.5.4` 完整框架组合。**10.x 面向 .NET 10**，`10.5.x` 是最后一个保留既有 .NET 9 资产的系列。[预发布 `10.6.0-preview.1`](docs/maintenance/framework-10.6-preview-release.md) 的十一款框架包已可从 nuget.org 取得，只提供 `net10.0`，仅供隔离试用。[发行说明](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.6.0-preview.1) · [精确安装与核验](docs/maintenance/framework-10.6-preview-public.md) **11.x 预留给 .NET 11，短期无发行计划。** [运行时支持政策](docs/maintenance/r5-runtime-support-policy.md) · [下一轮 R5 工作计划](docs/maintenance/du-abp-maintenance-plan.md#下一轮-r5-工作计划)
 
@@ -41,7 +43,7 @@ git submodule update --init --recursive
 
 子模块地址见 [`.gitmodules`](.gitmodules)。各组件的职责及如何核对指定主仓提交的 gitlink，见[项目文档](docs/README.md)。
 
-本仓独立维护六个公开子模块。在本仓运行 `python3 -B eng/zero_workspace.py --status` 可查看公开组合的本地进度。授权维护者在外层私有开发仓运行同名命令查看完整进度，见 [Zero 工作区指南](docs/maintenance/zero-workspace.md)。
+本仓独立维护七个公开子模块。在本仓运行 `python3 -B eng/zero_workspace.py --status` 可查看公开组合的本地进度。授权维护者在外层私有开发仓运行同名命令查看完整进度，见 [Zero 工作区指南](docs/maintenance/zero-workspace.md)。
 
 ## 历次维护交付
 

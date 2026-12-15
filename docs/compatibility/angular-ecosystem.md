@@ -15,11 +15,17 @@
 
 ### Web Resources 分发维护登记
 
+10.6 以第七个子模块 `abp-web-resources` 接管 [dusdong/bower-abp-resources](https://github.com/dusdong/bower-abp-resources/tree/8084a3756221b966693d17458faca7f8e8ebdcd0)。该仓维护 `package.json` 与 `LICENSE`。浏览器脚本和声明统一在经典仓的 `src/Abp.Web.Resources/Abp/Framework` 修改。更新相应子仓后，发行仓固定两项 gitlink。旧 Gulp 抽取脚本和分发仓的资源副本不参加制包。
+
+在发行仓根运行 `python3 -B eng/pack_web_resources.py "$OUTPUT"`，使用全新目录。脚本核对登记源、索引、实际检出及输入目录，再按 Git 原字节离线制包，逐文件校验并输出清单和 SHA-256。用 `python3 -B eng/tests/test_pack_web_resources.py` 验证异常分支。本地的 [`6.1.0` 归档](../maintenance/dapper-web-resources.md#浏览器资源)仅作兼容验证。接入现有应用需按该应用锁文件、定制脚本和浏览器测试验收。
+
+#### 既有 R5 候选的复验依据
+
 - **权威资源。** 资源实现随经典框架子模块维护。本轮固定框架提交 `7933e71f5646d2447af3502ecbea9a3f1aba8184` 下的 `src/Abp.Web.Resources/Abp/Framework`，本地实包的 40 个资源从该提交的 Git blob 取得。[框架资源树](https://github.com/dusdong/aspnetboilerplate/tree/7933e71f5646d2447af3502ecbea9a3f1aba8184/src/Abp.Web.Resources/Abp/Framework)
 - **分发参考。** 登记 `dusdong/bower-abp-resources`。2026-11-28 回读时 fork 与上游 `master` 均指向 `8084a3756221b966693d17458faca7f8e8ebdcd0`，GitHub Compare 显示领先和落后均为 0。固定分发快照的 `Abp/Framework` 与框架资源树逐路径相对照，40/40 个路径及 blob 一致。旧 Gulp 用 NuGet `Abp.Web.Resources 5.1.0` 提取资源，属于历史流程。[分发 fork](https://github.com/dusdong/bower-abp-resources) · [fork 固定快照](https://github.com/dusdong/bower-abp-resources/tree/8084a3756221b966693d17458faca7f8e8ebdcd0) · [上游固定快照](https://github.com/aspnetboilerplate/bower-abp-resources/tree/8084a3756221b966693d17458faca7f8e8ebdcd0) · [旧提取配置][R11]
 - **候选包装。** 当前 `abp-web-resources 6.1.0` 候选的 `package.json` 与 `LICENSE` 取自上游固定提交 `fb79b7d44bc9dfce0ae600c8170961f182b05e76`，fork 可按同一提交读取两份相同 blob。复跑继续固定该提交和两份 blob，按已验步骤将包装清单的版本改为 `6.1.0`。[上游包装提交](https://github.com/aspnetboilerplate/bower-abp-resources/tree/fb79b7d44bc9dfce0ae600c8170961f182b05e76) · [fork 包装提交](https://github.com/dusdong/bower-abp-resources/tree/fb79b7d44bc9dfce0ae600c8170961f182b05e76) · [包装原件和摘要](../maintenance/r5-angular19-web-resources-plan.md#候选归档与包契约)
 
-当分发 fork 实际承担独立制包、校验或分发职责，且主仓需要同时固定框架资源与分发工具的提交时，再把它接入为第七个子模块。本地 tarball 的制包和验收也可能需要同时固定这两个提交，公开 npm 发行另行决定。
+R5 已封存候选按上述历史提交复验。10.6 的两项输入以本节开头的子模块登记为准，公开 npm 发行另行决定。
 
 **下文保留原调研证据和当时的组合判断。**
 
