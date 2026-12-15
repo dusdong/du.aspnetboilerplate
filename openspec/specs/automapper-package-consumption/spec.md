@@ -360,7 +360,7 @@
 
 ### Requirement: 统一源码线只使用核准的映射三包
 
-10.6 统一源码线 SHALL 以 AutoMapper 16.2.0 和 AutoMapper.Collection 13.0.0 为兼容基线，使用独立定号的 Du.AutoMapper、Du.AutoMapper.Collection 及唯一的 Du.Abp.AutoMapper。旧 14/11 与产品适配器组合保留各自原锁和验收要求。
+10.6 统一源码线 SHALL 以 AutoMapper 16.2.0 和 AutoMapper.Collection 13.0.0 为兼容基线，使用独立定号的 Du.AutoMapper、Du.AutoMapper.Collection 及唯一的 Du.Abp.AutoMapper。默认 14/11 与统一 16/13 必须共用经典仓的同一适配器工程。历史产品组合只按原锁和原提交复验。
 
 #### Scenario: 确认衍生与修复依据
 
@@ -372,4 +372,19 @@
 
 - **WHEN** 从空缓存只直接安装新线 Du.Abp.AutoMapper
 - **THEN** 适配器精确引用同批 Du.Abp、Du.AutoMapper 和 Du.AutoMapper.Collection，集合包精确引用该引擎。三份 DLL 的包内资产、输出与实际加载分别相符，跨加载上下文各仅一个实例
-- **AND** 原有配置、Castle、静态入口、同实例更新、集合按键保留及关系型投影均验证通过。出现官方原包、Plastic 适配器、版本漂移或第二提供方时返回非零并给出路径
+- **AND** 原有配置、Castle、静态入口、同实例更新、集合按键保留及关系型投影均验证通过。出现官方原包、任何非核准适配器、版本漂移或第二提供方时返回非零并给出路径
+
+### Requirement: 经典映射适配器只有一个生产工程
+
+经典框架 SHALL 只从 `src/Abp.AutoMapper/Abp.AutoMapper.csproj` 构建映射适配器，只以 `Du.Abp.AutoMapper` 制包，保留 `Abp.AutoMapper.dll`、`Abp.AutoMapper` 命名空间及经典接口。版本或产品差异在该工程内处理。
+
+#### Scenario: 同一工程适配两代引擎
+
+- **WHEN** 选择默认 14/11 源码构建或统一 16/13 构建
+- **THEN** 两者使用同一份适配器源码，分别通过对应的映射回归。引擎和集合扩展各自独立提供
+- **AND** 若其他生产工程输出同名程序集、复用该适配器源码另行制包或恢复产品专用适配器，仓内检查失败
+
+#### Scenario: 复验历史产品组合
+
+- **WHEN** 需要复建历史五包或验证原产品适配器
+- **THEN** 使用该批锁定的历史提交、工具和依赖，不从当前工作树生产第二个适配器，也不改写已交付清单

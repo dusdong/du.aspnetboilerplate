@@ -14,6 +14,7 @@
 
 ## 变更验证与文档
 
+- 公开文档、测试和工具按组件契约与消费角色组织。业务项目的名称、配置、专用命令和运行明细由采用方保管。公开验收提供可复核的输入、结果与限制。普通和统一构建共用经典仓唯一的 `Abp.AutoMapper` 工程，旧批按原提交与原工具复验。[消费规范](openspec/specs/zero-binary-consumption/spec.md)
 - 新能力、重大行为变化或跨子仓架构调整，先查稳定规范与活动变更。涉及 OpenSpec 的变更在主仓执行 `openspec-cn validate --all --strict --no-interactive`。[规范与变更入口](docs/README.md#openspec)
 - 组件行为在子仓验证，跨仓组合在对应消费项目验证。涉及发包时，用实际候选包从干净环境还原并验证代表性场景，核对依赖闭包和程序集。记录输入提交、产物、环境、实际结果及未执行项。[维护基线规范](openspec/specs/maintenance-baseline/spec.md)
 - 支持范围、包身份、操作命令、兼容行为或验收结论发生变化时，同步相关指南和证据入口。历史基线按原输入保留，新的候选结果随相应变更记录。[证据与文档入口](docs/README.md#权威来源)

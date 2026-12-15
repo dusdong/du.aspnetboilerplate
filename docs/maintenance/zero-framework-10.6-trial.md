@@ -1,6 +1,6 @@
 # 私有 AbpZeroTemplate 的 10.6 试用与复验
 
-2026-12-14 的[服务补丁本地候选](../validation/dotnet10-nuget-servicing.md#组合复核与下游试用)另用独立清单和双入口发布。下文保留原签后试用及历史命令，不能用来选择新组合。
+2026-12-14 的[服务补丁本地候选](../validation/dotnet10-nuget-servicing.md#组合复核与下游试用)另用独立清单和双入口发布。下文保留原签后试用及历史命令。五扩展与脚本只按该批原提交复验。新组合使用[同一适配器工程](unified-framework-source.md#今天如何选取输入)。
 
 **macOS ARM64 隔离试用通过。** [应用验收回执](../../openspec/changes/archive/2026-12-13-validate-zero-template-on-framework-10-6/application-receipt.md) · [分仓取件和六指针](../../openspec/changes/archive/2026-12-13-validate-zero-template-on-framework-10-6/integration.md) · [旧版封存和恢复](../../openspec/changes/archive/2026-12-13-validate-zero-template-on-framework-10-6/baseline.md)。 生产沿用 [v10.5.4](r5-public-install.md)。[4.1 公开消费](framework-10.6-preview-release.md)已在 macOS ARM64 验过代表性入口和 Samples 回切。Windows x64 的源码验证、Linux 未做的完整消费均不能算作本应用覆盖。本次仅在授权的本机隔离环境以公开签后 `10.6.0-preview.1` 验证私有 Web.Host 和 Migrator。正式结论只采 Du 纯包双入口。Source 单列兼容对照。
 
@@ -28,7 +28,7 @@
 
 | 来源与旧版本 | 包 → 直接框架依赖或间接路径 |
 | --- | --- |
-| 经典仓五扩展 `0.2.0-preview.obs1` | Plastic.AutoMapper、SqlSugar → Du.Abp。Extension → Zero.Common。Web.Extension → AspNetCore。Infrastructure → AspNetCore、EntityFrameworkCore |
+| 经典仓五扩展 `0.2.0-preview.obs1` | 旧批映射适配器、SqlSugar → Du.Abp。Extension → Zero.Common。Web.Extension → AspNetCore。Infrastructure → AspNetCore、EntityFrameworkCore |
 | 经典仓八集成 `0.1.0-preview.2` | HangFire.AspNetCore、MailKit、RedisCache → Du.Abp。HtmlSanitizer → Du.Abp、AspNetCore。AspNetCore.OpenIddict → AspNetCore、ZeroCore。Zero.Ldap → Zero.Common。ZeroCore.OpenIddict → ZeroCore。ZeroCore.OpenIddict.EntityFrameworkCore → Zero.Common、ZeroCore.EntityFrameworkCore |
 | 经典仓两观测 `0.2.0-preview.obs1` | Serilog → AspNetCore。OpenTelemetry → Du.Abp。仅 Host 使用 |
 | 模板六层 `ZeroTemplate.*`，旧版 `0.2.0-preview.obs1` | Core.Shared → Zero.Common。Application.Shared → Web.Common。Core → ZeroCore.EntityFrameworkCore。Web.Core → AspNetCore、AspNetCore.SignalR。Application 和 EntityFrameworkCore 经 Core 等私有层间接到达 |
@@ -52,7 +52,7 @@
 | Web.Host | Web.Core、两观测，合计可达 21 | 除 Du.Abp.AutoMapper 外的 10 件 |
 | Migrator | ZeroTemplate.EntityFrameworkCore，合计可达 10，含三层、三扩展、四集成 | 再去掉 Du.Abp.AspNetCore.SignalR，共 9 件 |
 
-两者另直接引用 Du.Abp.Castle.Log4Net。以独立清单核对 nuspec、源日志、缓存签后或本机摘要、assets、deps 和发布 DLL 摘要。预留 P3 实载栏，运行后再填写实际路径并按场景解释延迟加载。保留程序集名、公共类型和命名空间。仅 `Du.Abp.Plastic.AutoMapper` 提供 `Abp.AutoMapper.dll`，AutoMapper 16.2.0 和 Collection 13.0.0 各单一提供方。依[兼容指南](../compatibility/automapper.md)验证配置、原对象更新、集合增删改及查询投影，核对结果和可观察差异。
+两者另直接引用 Du.Abp.Castle.Log4Net。以独立清单核对 nuspec、源日志、缓存签后或本机摘要、assets、deps 和发布 DLL 摘要。预留 P3 实载栏，运行后再填写实际路径并按场景解释延迟加载。保留程序集名、公共类型和命名空间。仅此批原锁指定的历史适配器提供 `Abp.AutoMapper.dll`，AutoMapper 16.2.0 和 Collection 13.0.0 各单一提供方。依[兼容指南](../compatibility/automapper.md)验证配置、原对象更新、集合增删改及查询投影，核对结果和可观察差异。
 
 分别移除必需包、等量换旧件、调换源、改变同版本摘要、混入旧底座或第二适配器。每个反例须在发布放行或编排启动前失败，记录包名与原因。用原清单重验正例。发现第三方漂移、身份冲突或隐式降级先停下查明。
 

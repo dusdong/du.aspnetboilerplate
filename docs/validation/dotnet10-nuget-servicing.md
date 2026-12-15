@@ -42,9 +42,9 @@
 | 任务 | 本地实测及边界 |
 | --- | --- |
 | 4.1 | AbpCore 26 图、44 项测试通过，六张 net9.0 图未漂移。Source 双入口独立发布，Host 198 包、Migrator 108 包。新下限仅用于 Source 和显式本地模式。原厂及两个历史模式未引入该边。两个客户端完成构建，MAUI 中性目标另将 Validation 提到 10.0.16，未验设备。 |
-| 4.2 | 8 个集成、5 个扩展、2 个观测包均核导出、依赖、来源和 API。Dapper 31 项、Plastic 2 项、Hangfire 9 项通过。观测按单装、双装各核源码与实包。拒绝错源与混批，保留旧签后回放。 |
+| 4.2 | 8 个集成、5 个扩展、2 个观测包均核导出、依赖、来源和 API。Dapper 31 项、Hangfire 9 项通过。观测按单装、双装各核源码与实包。拒绝错源与混批，保留旧签后回放。 |
 | 4.3 | 先验自研两库及精确依赖，程序集仍为 5.1.0.0，再制备六层模板。按角色从 33 件中取包，Host 213 包、Migrator 115 包，分别核 35、22 个相关 DLL。Host 用两库，Migrator 仅用 Core，无原厂回流。BinaryWeb 173 包，验证真实渲染和资源，缺件和重复提供方被拒。 |
-| 4.4 | Utilities 六工程七条旧直接边升级，两栈 12 次构建。按实图补必要下限。Plastic 新旧六包探针四组及归档测试各 3/3 通过。选装 WebClient 108 包，独立验证租户刷新。WebService 136 包，核五层模板、用户与租户契约及中文资源。两者均从封存实包在新缓存恢复。未选装的模板三图均无 Utilities。未验 Plastic 整宿主或现场。 |
+| 4.4 | Utilities 六工程七条旧直接边升级，两栈 12 次构建。按实图补必要下限。选装 WebClient 108 包，独立验证租户刷新。WebService 136 包，核五层模板、用户与租户契约及中文资源。两者均从封存实包在新缓存恢复。未选装的模板三图均无 Utilities。未验实际下游宿主或现场。 |
 
 **传递项按入口保留。** 例如 SQL Server 客户端随 Host 观测组合取 7.0.2，Migrator 为 6.1.8。WebClient 不引入 Bcl.Cryptography，Pkcs 10.0.13 在发布清单仅供编译。WebService 从模板 Core 取得 Bcl.Cryptography 10.0.16，两个选装探针退出时均未观察到装载这两种库。部分入口仍有 Sqlite 10.0.9、IO.Hashing 10.0.2 和配置、HTTP 等 10.0.0 传递下限。不可推导全部传递包均已到 10.0.16。
 
@@ -111,7 +111,7 @@
 | 发布 | `.deps.json`、发布文件、包成员与文件摘要、共享框架选择 | 运行时使用的文件来自哪个包或框架，哪些仅用于构建或已被裁剪？ |
 | 实载 | 宿主与迁移器分别记录 PID、实际运行时、程序集路径与摘要、对应业务回执 | 进程是否实际使用预期文件，未加载和平台限定项是否单列？ |
 
-例如 [Abp.Infrastructure](../../aspnetboilerplate/src/Abp.Infrastructure/Abp.Infrastructure.csproj) 在升级前直接声明 SQL Server Provider `10.0.7`，[Plastic 候选属性](../../aspnetboilerplate/nupkg/plastic-framework-extension.props)当时可将其覆盖为 `10.0.10`。本批两处均为 `10.0.16`。分别记录条件生效前后和最终消费图，不能从任一声明推断运行版本。
+例如 [Abp.Infrastructure](../../aspnetboilerplate/src/Abp.Infrastructure/Abp.Infrastructure.csproj) 在升级前直接声明 SQL Server Provider `10.0.7`，该批锁定的历史候选属性当时可将其覆盖为 `10.0.10`。本批两处均为 `10.0.16`。分别记录条件生效前后和最终消费图，不能从任一声明推断运行版本。
 
 ## 候选结果怎样判定
 

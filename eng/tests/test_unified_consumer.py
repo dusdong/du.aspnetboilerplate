@@ -73,14 +73,20 @@ class RoleTests(unittest.TestCase):
             ENGINE: {"version": MAPPING, "dependencies": {}},
             ADAPTER: {"version": VERSION, "dependencies": {CORE: f"[{VERSION}]", ENGINE: f"[{MAPPING}]"}},
         }
+        for name, row in self.rows.items():
+            row["dll"] = {"path": f"lib/net10.0/{name[3:]}.dll"}
         self.direct = {ADAPTER: {"version": f"[{VERSION}, {VERSION}]"}}
-        self.graph = {name + "/" + row["version"]: {"type": "package", "dependencies": row["dependencies"].copy()}
+        self.graph = {name + "/" + row["version"]: {"type": "package", "dependencies": row["dependencies"].copy(),
+                                                    "runtime": {row["dll"]["path"]: {}}}
                       for name, row in self.rows.items()}
+        self.libraries = {key: {"type": "package", "path": key.lower()} for key in self.graph}
+        self.restore = {"projectPath": str(Path.cwd() / "App.csproj"),
+                        "frameworks": {"net10.0": {"projectReferences": {}}}}
         self.edges = self.graph[ADAPTER + "/" + VERSION]["dependencies"]
 
     def verify(self):
-        data = {"targets": {"net10.0": self.graph},
-                "project": {"frameworks": {"net10.0": {"dependencies": self.direct}}}}
+        data = {"libraries": self.libraries, "targets": {"net10.0": self.graph},
+                "project": {"restore": self.restore, "frameworks": {"net10.0": {"dependencies": self.direct}}}}
         return check_graph(data, self.rows, [ADAPTER])
 
     def test_exact(self):
@@ -97,7 +103,7 @@ class RoleTests(unittest.TestCase):
             self.verify()
 
     def test_old_or_duplicate_provider(self):
-        for name in ("Abp", "AutoMapper", "AutoMapper.Collection", "Du.Abp.Plastic.AutoMapper"):
+        for name in ("Abp", "AutoMapper", "AutoMapper.Collection", "Du.Abp.Legacy.AutoMapper"):
             with self.subTest(name=name):
                 key = name + "/1.0.0"
                 self.graph[key] = {"type": "package"}
@@ -113,4 +119,108 @@ class RoleTests(unittest.TestCase):
     def test_unexpected_direct_reference(self):
         self.direct[ENGINE] = {"version": f"[{MAPPING}]"}
         with self.assertRaisesRegex(VerificationError, ENGINE):
+            self.verify()
+
+    def add_external(self, name):
+        key = name + "/1.0.0"
+        self.libraries[key] = {"type": "package", "path": key.lower()}
+        self.graph[key] = {"type": "package"}
+        return self.graph[key]
+
+    def test_application_dependency_can_use_third_party_packages(self):
+        self.direct["External.Client"] = {"version": "1.0.0"}
+        self.add_external("External.Client")["dependencies"] = {"External.Support": "1.0.0"}
+        self.add_external("External.Support")["runtime"] = {"lib/net10.0/Support.dll": {}}
+        self.assertEqual(self.verify(), sorted(self.rows))
+
+    def test_reject_unreachable_package(self):
+        self.add_external("Other.Provider")
+        with self.assertRaisesRegex(VerificationError, "Other.Provider"):
+            self.verify()
+
+    def test_reject_external_edge_absent_from_index(self):
+        self.add_external("Other.Provider")
+        self.edges["Other.Provider"] = "1.0.0"
+        with self.assertRaisesRegex(VerificationError, "Other.Provider"):
+            self.verify()
+
+    def test_reject_framework_dependency_of_third_party(self):
+        self.direct["External.Client"] = {"version": "1.0.0"}
+        self.add_external("External.Client")["dependencies"] = {CORE: f"[{VERSION}]"}
+        with self.assertRaisesRegex(VerificationError, CORE):
+            self.verify()
+
+    def test_reject_unapproved_assets_even_under_unrelated_name(self):
+        self.direct["External.Client"] = {"version": "1.0.0"}
+        for group in ("compile", "runtime", "runtimeTargets"):
+            for dll in ("ABP.AutoMapper.dll", "AutoMapper.dll", "AutoMapper.Collection.dll", "Abp.dll"):
+                with self.subTest(group=group, dll=dll):
+                    self.add_external("External.Client")[group] = {f"lib/net10.0/{dll}": {}}
+                    with self.assertRaisesRegex(VerificationError, dll):
+                        self.verify()
+
+    def test_reject_wrong_owner_even_if_listed_in_index(self):
+        self.rows["Du.Legacy"] = self.rows[ADAPTER].copy()
+        with self.assertRaisesRegex(VerificationError, "Du.Legacy"):
+            self.verify()
+
+    def test_reject_extra_asset_in_approved_package(self):
+        self.graph[ADAPTER + "/" + VERSION]["runtime"]["lib/legacy/Abp.AutoMapper.dll"] = {}
+        with self.assertRaisesRegex(VerificationError, "lib/legacy/Abp.AutoMapper.dll"):
+            self.verify()
+
+    def test_only_referenced_project_can_supply_roots(self):
+        self.direct.clear()
+        key = "Application/1.0.0"
+        self.graph[key] = {"type": "project", "dependencies": {ADAPTER: f"[{VERSION}]"}}
+        self.libraries[key] = {"type": "project", "msbuildProject": "Service.csproj"}
+        with self.assertRaisesRegex(VerificationError, key):
+            self.verify()
+        self.restore["frameworks"]["net10.0"]["projectReferences"][str(Path.cwd() / "Service.csproj")] = {}
+        self.assertEqual(self.verify(), sorted(self.rows))
+
+    def test_unlisted_direct_reference_must_resolve(self):
+        self.direct["Orphan.Package"] = {"version": "1.0.0"}
+        with self.assertRaisesRegex(VerificationError, "orphan.package"):
+            self.verify()
+
+    def test_library_without_target_is_rejected(self):
+        self.libraries["Other.Provider/1.0.0"] = {"type": "package"}
+        with self.assertRaisesRegex(VerificationError, "Other.Provider"):
+            self.verify()
+
+    def test_unused_data_package_needs_no_dll(self):
+        self.rows["Du.Schema"] = {"version": VERSION, "dependencies": {}, "sql": {"path": "schema.sql"}}
+        self.assertEqual(self.verify(), sorted([ADAPTER, CORE, ENGINE]))
+
+    def test_selected_package_needs_dll_even_if_it_has_data(self):
+        for name in (ADAPTER, CORE):
+            with self.subTest(name=name):
+                row = self.rows[name]
+                dll = row.pop("dll")
+                row["sql"] = {"path": "schema.sql"}
+                with self.assertRaisesRegex(VerificationError, name):
+                    self.verify()
+                row["dll"] = dll
+
+    def test_selected_dll_cannot_be_replaced_by_an_unrelated_asset(self):
+        self.graph[CORE + "/" + VERSION]["runtime"] = {"lib/net10.0/Other.dll": {}}
+        with self.assertRaisesRegex(VerificationError, "Abp.dll"):
+            self.verify()
+
+    def test_adapter_must_retain_its_assembly_name(self):
+        wrong = "lib/net10.0/Other.dll"
+        self.rows[ADAPTER]["dll"]["path"] = wrong
+        self.graph[ADAPTER + "/" + VERSION]["runtime"] = {wrong: {}}
+        with self.assertRaisesRegex(VerificationError, ADAPTER):
+            self.verify()
+
+    def test_original_package_cannot_be_authorized_by_index(self):
+        self.rows["Abp"] = {"version": VERSION, "dependencies": {}, "dll": {"path": "lib/net10.0/Other.dll"}}
+        self.rows[ADAPTER]["dependencies"]["Abp"] = f"[{VERSION}]"
+        self.edges["Abp"] = f"[{VERSION}]"
+        key = "Abp/" + VERSION
+        self.graph[key] = {"type": "package", "runtime": {"lib/net10.0/Other.dll": {}}}
+        self.libraries[key] = {"type": "package", "path": key.lower()}
+        with self.assertRaisesRegex(VerificationError, "Abp"):
             self.verify()

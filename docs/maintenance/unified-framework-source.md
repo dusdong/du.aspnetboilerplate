@@ -6,13 +6,15 @@
 
 ## 今天如何选取输入
 
+经典框架只维护一个 [Abp.AutoMapper 工程](../../aspnetboilerplate/src/Abp.AutoMapper/Abp.AutoMapper.csproj)。默认 14/11 与统一 16/13 构建共用源码，制包只使用 [Du.Abp.AutoMapper](../../aspnetboilerplate/nupkg/README.adapter.md)。历史五包连同脚本按原锁定提交复验。迁移时按[调用方检查清单](../../aspnetboilerplate/doc/du/framework-changes.md#automapper-适配器)一起切换扩展依赖。
+
 | 场景 | 有效依据 |
 | --- | --- |
 | 已发行框架 | 保留 10.5.x 承诺的目标和已发 [10.6.0-preview.1](framework-10.6-preview-public.md) 十一包。新生产与常规维护最低 .NET 10，11.x 预留给 .NET 11 |
 | 新开发根的默认 Source | 五项扩展均由经典仓提供。新线制包和源码开发使用同一组生产源码，按[源码交接](#106-源码交接)核对固定输入 |
 | 历史十一仓 | 旧 Source 从 AbpCore 引用五项扩展。旧制包从经典仓取产品适配器、Web.Extension、SqlSugar 和 Infrastructure，另导出私有 Abp.Extension。按旧锁独立恢复 |
 | 已有包与回退 | [历史组合](zero-workspace.md)中的 independent.2 和原厂对照 z106.1 使用各自锁定的包和签后底座。[本地服务补丁](../validation/dotnet10-nuget-servicing.md)的 independent.4 及配套 Source 只按本地清单复验，不能据此宣称已公开或已替换默认组合 |
-| 映射 | [既有自维护版](../compatibility/automapper.md)沿用 14/11。[Plastic 历史组合](abpcore-zero-nuget-run.md)用产品适配器及官方 AutoMapper 16.2.0、AutoMapper.Collection 13.0.0，单独恢复 |
+| 映射 | [既有自维护版](../compatibility/automapper.md)沿用 14/11。[历史五包组合](abpcore-zero-nuget-run.md)用产品适配器及官方 AutoMapper 16.2.0、AutoMapper.Collection 13.0.0，单独恢复 |
 
 ## 基础包的本地交接
 
@@ -41,7 +43,7 @@
 
 - 空缓存单根消费核对 4 件受控包，Castle、静态映射、对象更新和按键集合通过。独立映射测试 6/6，固定模板探针的用户更新、集合与 SQLite 关系投影均通过。完整十一包连同两件引擎共 13 件，归档、构建输出和唯一实载一致。
 - 在旧公共 14/11 和旧产品 16/13 组合分别编译最小调用方，先在各自旧图运行，再保持调用方 DLL 不变，整批换用新图运行通过。此结果仅覆盖调用到的适配器契约。旧引擎构造器、未测应用和不同目标另验。
-- 缺引擎时还原失败。向实际还原图副本注入原厂引擎、原厂集合、Plastic 适配器或其他版本时，既有资产检查均拒绝并定位路径。额外加载同一 DLL 的进程也按预期非零退出。
+- 缺引擎时还原失败。向实际还原图副本注入原厂引擎、原厂集合、旧专用适配器或其他版本时，既有资产检查均拒绝并定位路径。额外加载同一 DLL 的进程也按预期非零退出。
 
 ## 集成与观测的本地交接
 
@@ -100,6 +102,7 @@ python3 -B eng/verify_unified_consumer.py role \
 
 - 预检只说明所给账目和本地源的占用情况，不预留版本。27 个现有版本逐项拒绝，含撤回、同号归档、缺件和输入漂移等共 33 项反例。空号只作预检，未制包。
 - 第二条示例为最小后端。按入口重复 `--root` 指定各应用工程直引的受控包。引擎单列来源时加 `--engine-feed`。核对单目标 net10.0 还原图、精确边、缓存来源、归档、解压和输出 DLL。共复核 15 组，涵盖组合、单装、扩展消费者及以下应用。实际装载另按进程核对。
+- `role` 从入口直引和应用工程追溯还原图。按索引核对受控包的依赖，拒绝额外边与不可达的包。索引可含其他角色的纯数据包。当前入口选中的受控包必须声明 DLL，运行资产路径须与索引一致。第三方包保留原身份，不能在 `compile`、`runtime` 或 `runtimeTargets` 夹带受控 DLL。映射三件各自绑定唯一提供方，即使当前入口未选择映射也检查冲突。
 - 原签后与服务补丁两套旧图分别从原锁恢复。各自的公开图装载 13 件，历史产品图装载 27 件。服务补丁原导出的 11 件框架和 15 件支撑重新编译后，1,561 个类型及 API、82 项资源名、13,614 段方法 IL 一致。DLL 字节不同，观察到调试路径及版本元数据差异。回切仍用封存实物。
 
 | 入口 | 实测结果 |

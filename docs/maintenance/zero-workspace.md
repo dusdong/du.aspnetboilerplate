@@ -145,7 +145,7 @@ template="$root/.private/abpzero.template"
 
 ## 重建并切换至 Du 包
 
-从主仓根目录完成子模块初始化。模板清单中的 `candidate` 指定原 19 包批次。下列命令沿用上一步的 `root`、`template` 和 `run`，配置后在同一终端执行经典仓制包命令。复建时使用新的验收目录。
+本节只复验原 19 包批次。在该批锁定的历史主仓提交中初始化子模块，经典仓源码和脚本均取模板清单指定的 `classic` 提交。当前工作树不制备旧五包。模板清单中的 `candidate` 指定旧版本。下列命令沿用上一步的 `root`、`template` 和 `run`，配置后在同一终端执行经典仓制包命令。复建时使用新的验收目录。
 
 ```sh
 git submodule update --init --recursive

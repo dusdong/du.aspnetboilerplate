@@ -71,8 +71,76 @@ def preflight(plan, source, ledger, feeds):
     return {"packages": len(proposed), "inputs": len(plan["inputs"])}
 
 
+# 即使入口未使用映射包，也不允许其他提供方夹带映射程序集。
+MAPPING_ASSEMBLIES = {
+    "Du.Abp.AutoMapper": "Abp.AutoMapper.dll",
+    "Du.AutoMapper": "AutoMapper.dll",
+    "Du.AutoMapper.Collection": "AutoMapper.Collection.dll",
+}
+
+
 def controlled(name):
-    return name.casefold().split(".")[0] in {"du", "abp", "automapper", "plastic"}
+    return name.casefold().split(".")[0] in {"du", "abp", "automapper"}
+
+
+def check_providers(graph, rows):
+    providers = {dll.casefold(): name for name, dll in MAPPING_ASSEMBLIES.items()}
+    for name, row in rows.items():
+        # 组合索引可以含有当前入口未引用的纯数据包。
+        if "dll" not in row:
+            continue
+        dll = Path(row["dll"]["path"]).name.casefold()
+        if name in MAPPING_ASSEMBLIES:
+            require(dll == MAPPING_ASSEMBLIES[name].casefold(), f"{name} 的程序集身份不符 {dll}")
+        owner = providers.setdefault(dll, name)
+        require(owner == name, f"{dll} 应由 {owner} 提供，索引中出现 {name}")
+
+    for key, item in graph.items():
+        name = key.split("/")[0]
+        if name in rows:
+            path = rows[name].get("dll", {}).get("path")
+            require(path and path.lower().endswith(".dll"), f"{key} 缺少受控 DLL 声明")
+            require(path in item.get("runtime", {}), f"{key} 缺少运行资产 {path}")
+        for group in ("compile", "runtime", "runtimeTargets"):
+            for path in item.get(group, {}):
+                dll = Path(path.replace("\\", "/")).name.casefold()
+                owner = providers.get(dll)
+                if owner:
+                    require(owner in rows and name == owner and path == rows[owner]["dll"]["path"],
+                            f"{key} 的 {group}/{path} 不是 {owner} 的核准资产")
+
+
+def check_reachable(data, graph, direct):
+    libraries = data["libraries"]
+    extra = set(libraries) - set(graph)
+    require(not extra, f"还原图以外的库登记 {sorted(extra)}")
+    nodes = {}
+    pending = list(direct)
+    for key, item in graph.items():
+        name = key.split("/")[0].casefold()
+        require(name not in nodes, f"重复的还原身份 {key}")
+        nodes[name] = item
+        library = libraries.get(key, {})
+        require(library.get("type") == item["type"], f"{key} 缺少对应的库登记")
+        if item["type"] == "project":
+            restore = data["project"]["restore"]
+            project = Path(restore["projectPath"]).parent / library["msbuildProject"]
+            refs = restore["frameworks"]["net10.0"]["projectReferences"]
+            if str(project.resolve()) in refs:
+                pending.append(name)
+        else:
+            require(item["type"] == "package" and library.get("path") == key.lower(), f"{key} 缓存路径不符")
+
+    reached = set()
+    while pending:
+        name = pending.pop().casefold()
+        if name in reached:
+            continue
+        require(name in nodes, f"还原图缺少 {name}")
+        reached.add(name)
+        pending.extend(nodes[name].get("dependencies", {}))
+    extra = [key for key in graph if key.split("/")[0].casefold() not in reached]
+    require(not extra, f"入口无法到达 {extra}")
 
 
 def closure(rows, roots):
@@ -96,6 +164,7 @@ def check_graph(data, rows, roots):
     require(set(data["targets"]) == {"net10.0"}, "仅接受单目标 net10.0 还原图")
     graph = data["targets"]["net10.0"]
     direct = data["project"]["frameworks"]["net10.0"].get("dependencies", {})
+    check_providers(graph, rows)
     actual = set()
 
     def check_edge(parent, dep, value):
@@ -111,9 +180,13 @@ def check_graph(data, rows, roots):
         name, version = key.split("/")
         deps = {k: v for k, v in item.get("dependencies", {}).items() if controlled(k)}
         if controlled(name):
-            require(name in rows and version == rows[name]["version"] and item["type"] == "package",
+            require(name.startswith("Du.") and name in rows and version == rows[name]["version"]
+                    and item["type"] == "package",
                     f"出现旧包、工程或版本不符 {key}")
-            expected = {k for k in rows[name]["dependencies"] if controlled(k)}
+            allowed = rows[name]["dependencies"]
+            extra = set(item.get("dependencies", {})) - set(allowed)
+            require(not extra, f"{key} 引入未核准依赖 {sorted(extra)}")
+            expected = {k for k in allowed if controlled(k)}
             check_internal_edges(set(deps), expected, key)
             require(name not in seen, f"{key} 重复")
             seen.add(name)
@@ -125,6 +198,7 @@ def check_graph(data, rows, roots):
             check_edge(key, dep, value)
     check_internal_edges(actual, set(roots), "入口及其引用工程")
     check_internal_edges(seen, closure(rows, roots), "受控包集合")
+    check_reachable(data, graph, direct)
     return sorted(seen)
 
 
@@ -138,8 +212,6 @@ def verify_role(index, assets, roots, feed, cache, output, engine_feed=None):
         row = rows[name]
         version = row["version"]
         key = f"{name}/{version}"
-        package = data["libraries"][key]
-        require(package["type"] == "package" and package["path"] == key.lower(), f"{key} 缓存路径不符")
         folder = cache / key.lower()
         meta = read_json(folder / ".nupkg.metadata")
         source = engine_feed if engine_feed and name in ("Du.AutoMapper", "Du.AutoMapper.Collection") else feed
@@ -153,7 +225,6 @@ def verify_role(index, assets, roots, feed, cache, output, engine_feed=None):
             require(len(deps) == len(row["dependencies"]) and
                     {d.get("id"): d.get("version") for d in deps} == row["dependencies"], f"{key} nuspec 依赖漂移")
             dll = row["dll"]["path"]
-            require(dll in data["targets"]["net10.0"][key]["runtime"], f"{key} 缺少运行资产 {dll}")
             expected = row["dll"]["sha256"]
             require(digest(archive.read(dll)).hexdigest() == expected and sha256(folder / dll) == expected
                     and sha256(output / Path(dll).name) == expected, f"{key} 归档、解压或输出 DLL 不符")
