@@ -112,10 +112,10 @@ python3 -B eng/verify_unified_consumer.py role \
 | 仓库 | 维护分支 | 固定提交 | 交接内容 |
 | --- | --- | --- | --- |
 | aspnetboilerplate | dev | `7f0e896eeba4a387948d5332bab1417f81d34ddf` | 经典扩展、唯一映射适配器及制备和回归入口 |
-| AutoMapper | maintenance/v14 | `d7a975dc8fe5c372371a3e65ee3c704439076016` | unified 下的引擎制备脚本、探针、说明和测试 |
+| AutoMapper | maintenance/v14 | `a8884f38ee2550b2f7d58cff6d108b6fa538c61b` | unified 下的引擎制备脚本、探针、说明和测试 |
 | AutoMapper.Collection | maintenance/v11 | `0d1a673b69b946f6faf5c9d9854da5333c227d5a` | unified 下的集合制备脚本、探针、说明和测试 |
 
-三个维护分支保留旧入口。映射两仓本轮只交付十份自写工具文件，导出树、补丁和制品不在交付范围。完整检出后，在两个映射仓分别运行 `python3 -B -m unittest discover -s unified`。如采用浅检出，先按各仓 README 补齐固定上游 Git 对象。经典仓运行 `python3 -B -m unittest discover -s nupkg/tests -p 'test_pack_*.py'`，发行仓运行 `python3 -B -m unittest discover -s eng/tests -p 'test_unified_consumer.py'`。本轮本地分别通过 1、1、18、12 项。
+三个维护分支保留旧入口。映射两仓本轮只交付十份自写工具文件，导出树、补丁和制品不在交付范围。完整检出后，在两个映射仓分别运行 `python3 -B -m unittest discover -s unified`。如采用浅检出，先按各仓 README 补齐固定上游 Git 对象。经典仓运行 `python3 -B -m unittest discover -s nupkg/tests -p 'test_pack_*.py'`，发行仓运行 `python3 -B -m unittest discover -s eng/tests -p 'test_unified_consumer.py'`。本轮本地分别通过 1、1、18、12 项。首次匿名浅检出中，Git 的补丁对象缩写从八位变为七位，原摘要校验按预期拒绝。两份完整对象一致。制备工具显式使用原八位格式，摘要和补丁内容不变。浅检出和自定义缩写两种环境均已复验。
 
 五个可选模块在本地新线统一取自经典仓 `src`，唯一适配器为 `Abp.AutoMapper`。只给受控 NuGet 身份加 `Du.`，保留程序集与类型身份。模板、样例、客户端和选装组件须各自验证工程来源或精确实包。
 
