@@ -2,6 +2,20 @@
 
 ## abp-ng2-module、abp-web-resources 与 module-zero-core-template
 
+## Angular 21 和 22 适配器本地候选（2026-12-16）
+
+候选以 `abp-ng2-module` 子仓 `24adbe2222c0965c3957cc6b45a59f8eb1dd6001` 为基线。制包输入仅改库清单的 `@angular/common` 和 `@angular/core` 两个 peer 为 `^21.0.0 || ^22.0.0`，保留经典 API 和 `tslib ^2.8.1`。本地归档与公开包同名同版，安装时须核对 `file:` 来源和摘要。原 Angular 19 模板及其封存实包继续沿用各自的历史记录。
+
+- macOS ARM64，Node.js 24.22.3、Yarn Classic 1.22.22、npm 11.21.2。原 `yarn.lock` 的 SHA-256 为 `3d192aea7f8bb7049fdcc45e8a11a92986b57bcffeba745a9683919369284a19`。冻结安装后，Karma 在无头 Chrome 上通过 68/68。Angular 21.2.4、ng-packagr 21.2.0 和 TypeScript 5.9.3 完成 production partial 制包，产物检查通过 2/2。
+- `abp-ng2-module-13.0.0.tgz` 的 SHA-256 为 `5e5c83a02c26f53a4333f8cb56f2addae34e4f0a24db7ac5c109b392e464dc2a`。按[子仓制包及消费步骤](../../abp-ng2-module/README.MD#angular-21-和-22-本地候选)在两个独立目录锁定消费依赖，均使用 `abp-web-resources 6.1.0`、RxJS 7.8.2 和 tslib 2.8.1。
+
+| Angular | CLI 和 build | TypeScript | 消费锁 SHA-256 | 浏览器主脚本中候选 FESM 的贡献 |
+| --- | --- | --- | --- | --- |
+| 21.2.4 | 21.2.2 | 5.9.3 | `ce3ee94b21ba69bb316f3cb988b354dcf2fb28c1c84b61bcbaa1fd6bf211d2bf` | 7,309 字节 |
+| 22.3.3 | 22.3.1 | 6.0.3 | `2c8a4fe69c54b2d520c6a114b3d6fce8af40382d6ff31c6a1c6ec20f68df2050` | 7,309 字节 |
+
+22 的首次锁定因可选 WASM 工具链的 `@emnapi` peer 冲突而失败。复验时只在该夹具的 `@oxc-parser/binding-wasm32-wasi@0.158.0` 下固定 core、runtime 为 `2.0.0-beta.3`。两侧 `npm ci --strict-peer-deps`、归档五个文件逐一校验、类型检查和生产构建通过，锁文件未变。分别核对 21 的 `dist/stats.json` 和 22 的 `dist/browser-stats.json`，确认候选代码进入浏览器 JS。重新解算可能取得不同的传递版本，应另记新锁与结果。结论限于这两个编译夹具，真实应用运行及浏览器业务回归仍需独立验收。本次未发布 npm 包。
+
 ## 当前状态（2026-11-29）
 
 - 适配器与免费启动模板已接入主仓。主仓 `8dcdca6f5aaa892225bcef74846eefce24f4f0d0` 固定的适配器源码声明 `13.0.0`、Angular peer `^21.0.0`。固定模板声明 Angular `^19.2.1`、适配器 `12.1.0` 和资源包 `^6.1.0`。已为模板选定适配器 `12.1.0` 的独立参考提交，其 peer 为 `^19.1.7`。[组件参考与模板依赖](../maintenance/release-baseline.json) · [gitlink 核对方法](../README.md#子模块分工)
