@@ -6,6 +6,8 @@
 
 | 任务 | 入口 |
 | --- | --- |
+| 复跑 Angular 21 和 22 适配器隔离验证 | [工作副本实测与锁摘要](compatibility/angular-ecosystem.md#维护版隔离实测) · [冻结与核验归档](maintenance/npm-candidate.md) · [全名和别名六组消费](maintenance/npm-consumer.md) |
+| 准备经典前端 npm 首发 | [身份、兼容矩阵和归档交接](maintenance/npm-package-release.md) · [发行提案](../openspec/changes/establish-independent-npm-release/proposal.md) · [验收条件](../openspec/changes/establish-independent-npm-release/specs/npm-package-release/spec.md) · [任务](../openspec/changes/establish-independent-npm-release/tasks.md) |
 | 核对 10.6 仓储、独立映射和 Web Resources | [源码组合、验证结果与复跑](maintenance/dapper-web-resources.md) |
 | 为集成测试选择经典 HangFire 和 TestBase | [单包与组合验证](maintenance/unified-framework-source.md#经典-hangfire-与-testbase-的独立候选) · [制备与独立消费](../aspnetboilerplate/nupkg/README.test-support.md) |
 | 核对 10.6 新线的源码归属、映射与包消费进度 | [现状、交接条件与验证顺序](maintenance/unified-framework-source.md) |
@@ -130,7 +132,7 @@
 | 子模块 | 用途 |
 | --- | --- |
 | `aspnetboilerplate` | 框架、Module Zero、AutoMapper 适配器和经典 Web Resources 源码 |
-| `abp-ng2-module` | 经典 ABP 的 Angular 适配层 |
+| `abp-ng2-module` | 经典 Angular 适配器源码、生产库、包契约、回归及独立消费示例。发行仓固定版本与[公开发行条件](maintenance/npm-package-release.md) |
 | `abp-web-resources` | [浏览器资源分发](compatibility/angular-ecosystem.md#web-resources-分发维护登记)，分发元数据和许可由 `dusdong/bower-abp-resources` 提供 |
 | `module-zero-core-template` | 免费启动模板与完整应用集成验收 |
 | `aspnetboilerplate-samples` | 上游示例参考与精选消费者维护及专项验收，见 [Samples 维护范围](validation/samples.md#样例维护范围) |

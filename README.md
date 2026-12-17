@@ -4,7 +4,9 @@
 
 ## 当前阶段
 
-10.6 已接入 [Web Resources 分发子模块](docs/compatibility/angular-ecosystem.md#web-resources-分发维护登记)。[经典仓](aspnetboilerplate/src/Abp.Dapper/README.md)统一提供 `Du.Abp.Dapper` 和 `Du.DapperExtensions`，原有 C# 仓储入口与 EF 集成维持兼容。[验收记录](docs/maintenance/dapper-web-resources.md)列出源码和二进制兼容范围。NuGet 与 npm 候选仅供本地验证。
+**经典 Angular 适配器已通过[六组隔离消费验证](docs/maintenance/npm-package-release.md#兼容矩阵)。** 正式命名为 `@du-abp/abp-ng2-module@13.1.0` 的工作副本在 Angular 21.2.4、22.0.0 和 22.3.3 上分别通过全名导入和旧名别名测试。已确认组织控制权，尚未验证实际发布权限或公开发行。[Web Resources](docs/compatibility/angular-ecosystem.md#web-resources-分发维护登记)继续使用上游 `6.1.0`，按需独立发行。
+
+10.6 的[经典仓](aspnetboilerplate/src/Abp.Dapper/README.md)统一提供 `Du.Abp.Dapper` 和 `Du.DapperExtensions`，原有 C# 仓储入口与 EF 集成维持兼容。[验收记录](docs/maintenance/dapper-web-resources.md)列出本地候选的源码与二进制兼容范围。
 
 项目处于 **R5 持续维护**。当前生产使用 `v10.5.4` 完整框架组合。**10.x 面向 .NET 10**，`10.5.x` 是最后一个保留既有 .NET 9 资产的系列。[预发布 `10.6.0-preview.1`](docs/maintenance/framework-10.6-preview-release.md) 的十一款框架包已可从 nuget.org 取得，只提供 `net10.0`，仅供隔离试用。[发行说明](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.6.0-preview.1) · [精确安装与核验](docs/maintenance/framework-10.6-preview-public.md) **11.x 预留给 .NET 11，短期无发行计划。** [运行时支持政策](docs/maintenance/r5-runtime-support-policy.md) · [下一轮 R5 工作计划](docs/maintenance/du-abp-maintenance-plan.md#下一轮-r5-工作计划)
 

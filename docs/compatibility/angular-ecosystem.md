@@ -1,13 +1,47 @@
 # 经典 ABP Angular 生态维护指南
 
-## abp-ng2-module、abp-web-resources 与 module-zero-core-template
+## 当前维护范围
+
+**2026-12-17。** 发行仓管理版本组合、兼容矩阵与公开验收。组件自行维护源码和测试。两个 npm 组件独立管理版本，`Du.` 的 NuGet 命名约定不决定 npm scope。[独立发行准备](../maintenance/npm-package-release.md)记录了工作副本的实测范围，以及首发前仍须核实的发布权限、授权和恢复条件。
+
+| 组件 | 当前可用范围 | 维护安排 |
+| --- | --- | --- |
+| `abp-ng2-module` | 上游 `13.0.0` 声明 Angular 21。维护版 `13.1.0` 已在 21 和 22 的隔离环境通过编译及浏览器验证 | 正式包名为 `@du-abp/abp-ng2-module`，尚未公开发行。固定提交后重新制包验收 |
+| `abp-web-resources` | 现用上游 `6.1.0`。经典仓维护实现，分发仓维护清单和许可 | 保留离线制包能力，按[资源发行条件](../maintenance/npm-package-release.md#何时发行资源包)独立决定 |
+| `module-zero-core-template` | Angular 19.2.1、适配器 12.1.0、资源 6.1.0 | 固定旧组合用于历史复验，升级单独评估 |
+
+## 维护版隔离实测
+
+2026-12-17，使用适配器 `9706fd327` 加未提交修改制备 `@du-abp/abp-ng2-module@13.1.0`。归档 SHA-256 为 `670fca9c84ea370ed09962b5e1d6b59655f30062dd64dc376ad93718add463e6`。与旧批相比，六组锁中对应依赖的版本未变，六份生产主脚本的摘要均与原组合相同。新归档已逐组从本轮回环服务取得，核对了缓存归档摘要、锁定来源和实装文件。
+
+[兼容矩阵](../maintenance/npm-package-release.md#兼容矩阵)列出工具、依赖、资源和运行覆盖。每个版本分别从隔离 registry 用全名及旧名别名安装，严格核对 peer。两种用法在同一 Angular 版本上生成的浏览器主脚本文件名不同，内容逐字节一致。下表是本批各文件的 SHA-256。消费锁含临时端口，复跑时另存新锁。
+
+| Angular | 全名消费锁 | 旧名别名消费锁 | 两侧浏览器主脚本 |
+| --- | --- | --- | --- |
+| 21.2.4 | `b553f961a560ceed6ea3f042318d16f62be7229fe45694ec27733416784fe22d` | `221bfb7a6300b9c38867b0b280ee8f45ff422bc4b9aafa8cdca06eed7588ee0a` | `12c9b09715a4d45dc9e235365b2cf140da6f00deb4073dda88445d43d321c9b8` |
+| 22.0.0 | `6964fbd7de90cca5fa9afbdedf8c3d528aaef00cda041440c97143b06685002a` | `37c74372ffcb0a70a1ec56bd5198871008dd17add98b20f729073f284050cf46` | `318108213f517fa1141f2fe83dade2e90b4297842f1eb9abddfea0bf5bbdeb98` |
+| 22.3.3 | `7f8e6217cefe9641acffe2f06bc2ee7ba7b60d53074cc599a451abf5b84bab78` | `35c551a6abf9d9c10a5e4d077327331d2d96f2d41ba3df260f5a7f84f0156fc6` | `ecb3e81b23be2342f6dea2b60a024ff201f897284e4023fc743253dac02c3db5` |
+
+实测确认每个应用只装入一份适配器。旧名消费库声明 `abp-ng2-module ^13.0.0` peer，应用与消费库取得同一 `TokenService` 类及实例。向独立反例的消费库嵌入第二份相同包后，核验在构建前拒绝了两份副本。
+
+### 旧隔离候选
+
+2026-12-16，使用适配器 `9706fd327` 加未提交修改制备 `@du-abp/abp-ng2-module@13.1.0`。归档 SHA-256 为 `9604b69e01359a8b00831de2da1e9509c65f0ecd925344ae9ebcbb4f5460c43b`。以下锁与副本验证仅对应这份旧归档。版本相同但文案、清单或其他字节变化时，须重新[冻结归档](../maintenance/npm-candidate.md)并[复跑消费](../maintenance/npm-consumer.md)。
+
+| Angular | 全名消费锁 | 旧名别名消费锁 | 两侧浏览器主脚本 |
+| --- | --- | --- | --- |
+| 21.2.4 | `b43b94e494d03619bd2ac6a97b7be76b0c203cf73276d1492e68240ed03c6815` | `5ef354e14eb253414b35b6f01a156f672a8ed93ceb8ab0f975903b7a94d3a508` | `12c9b09715a4d45dc9e235365b2cf140da6f00deb4073dda88445d43d321c9b8` |
+| 22.0.0 | `e7d69c12e4c3bcb3d3f4eab10ec10392836241693e604eb8bfdaf2acbe4cdbc3` | `90ee06c667365f4972d8bbf83f0fbe867cdb3c160bf4b21917b4552be09328a4` | `318108213f517fa1141f2fe83dade2e90b4297842f1eb9abddfea0bf5bbdeb98` |
+| 22.3.3 | `81447b2c25d4ab13e708791766e38230523edc69656a5e31055aab45abbba520` | `b65cad8640649612140fc55c7b3d2552eb75b91cb07e65b04bccdb1a4e35df81` | `ecb3e81b23be2342f6dea2b60a024ff201f897284e4023fc743253dac02c3db5` |
+
+实测确认每个应用只装入一份适配器。旧名消费库声明 `abp-ng2-module ^13.0.0` peer，应用与消费库取得同一 `TokenService` 类及实例。向独立反例的消费库嵌入第二份相同包后，核验在构建前拒绝了两份副本。
 
 ## Angular 21 和 22 适配器本地候选（2026-12-16）
 
-候选以 `abp-ng2-module` 子仓 `24adbe2222c0965c3957cc6b45a59f8eb1dd6001` 为基线。制包输入仅改库清单的 `@angular/common` 和 `@angular/core` 两个 peer 为 `^21.0.0 || ^22.0.0`，保留经典 API 和 `tslib ^2.8.1`。本地归档与公开包同名同版，安装时须核对 `file:` 来源和摘要。原 Angular 19 模板及其封存实包继续沿用各自的历史记录。
+以下是历史 `13.0.0` 编译记录。候选以 `abp-ng2-module` 子仓 `24adbe2222c0965c3957cc6b45a59f8eb1dd6001` 为基线。制包输入仅改库清单的 `@angular/common` 和 `@angular/core` 两个 peer 为 `^21.0.0 || ^22.0.0`，保留经典 API 和 `tslib ^2.8.1`。本地归档与公开包同名同版，安装时须核对 `file:` 来源和摘要。原 Angular 19 模板及其封存实包继续沿用各自的历史记录。
 
 - macOS ARM64，Node.js 24.22.3、Yarn Classic 1.22.22、npm 11.21.2。原 `yarn.lock` 的 SHA-256 为 `3d192aea7f8bb7049fdcc45e8a11a92986b57bcffeba745a9683919369284a19`。冻结安装后，Karma 在无头 Chrome 上通过 68/68。Angular 21.2.4、ng-packagr 21.2.0 和 TypeScript 5.9.3 完成 production partial 制包，产物检查通过 2/2。
-- `abp-ng2-module-13.0.0.tgz` 的 SHA-256 为 `5e5c83a02c26f53a4333f8cb56f2addae34e4f0a24db7ac5c109b392e464dc2a`。按[子仓制包及消费步骤](../../abp-ng2-module/README.MD#angular-21-和-22-本地候选)在两个独立目录锁定消费依赖，均使用 `abp-web-resources 6.1.0`、RxJS 7.8.2 和 tslib 2.8.1。
+- `abp-ng2-module-13.0.0.tgz` 的 SHA-256 为 `5e5c83a02c26f53a4333f8cb56f2addae34e4f0a24db7ac5c109b392e464dc2a`。按[子仓制包及消费步骤](https://github.com/dusdong/abp-ng2-module/blob/9706fd3278c2cd1db16ffd0d9244e294136222c4/README.MD#angular-21-和-22-本地候选)在两个独立目录锁定消费依赖，均使用 `abp-web-resources 6.1.0`、RxJS 7.8.2 和 tslib 2.8.1。
 
 | Angular | CLI 和 build | TypeScript | 消费锁 SHA-256 | 浏览器主脚本中候选 FESM 的贡献 |
 | --- | --- | --- | --- | --- |
@@ -16,7 +50,7 @@
 
 22 的首次锁定因可选 WASM 工具链的 `@emnapi` peer 冲突而失败。复验时只在该夹具的 `@oxc-parser/binding-wasm32-wasi@0.158.0` 下固定 core、runtime 为 `2.0.0-beta.3`。两侧 `npm ci --strict-peer-deps`、归档五个文件逐一校验、类型检查和生产构建通过，锁文件未变。分别核对 21 的 `dist/stats.json` 和 22 的 `dist/browser-stats.json`，确认候选代码进入浏览器 JS。重新解算可能取得不同的传递版本，应另记新锁与结果。结论限于这两个编译夹具，真实应用运行及浏览器业务回归仍需独立验收。本次未发布 npm 包。
 
-## 当前状态（2026-11-29）
+## Angular 19 固定组合（2026-11-29）
 
 - 适配器与免费启动模板已接入主仓。主仓 `8dcdca6f5aaa892225bcef74846eefce24f4f0d0` 固定的适配器源码声明 `13.0.0`、Angular peer `^21.0.0`。固定模板声明 Angular `^19.2.1`、适配器 `12.1.0` 和资源包 `^6.1.0`。已为模板选定适配器 `12.1.0` 的独立参考提交，其 peer 为 `^19.1.7`。[组件参考与模板依赖](../maintenance/release-baseline.json) · [gitlink 核对方法](../README.md#子模块分工)
 - 固定免费模板已在 macOS ARM64 从空缓存安装公开 `abp-ng2-module 12.1.0` 和 `abp-web-resources 6.1.0`，并以 Angular `19.2.1` 重建冻结 production 前端。公开 R4 和 R5 的浏览器角色编辑另有同一冻结前端下的实测记录。[公开冷构建](../maintenance/r5-public-angular-rebuild.md#实测结果) · [角色编辑实测](../maintenance/r5-angular-user-role-edit.md)
@@ -27,19 +61,21 @@
 - TENANT-01 已在两侧验证匿名宿主与 `Default` 往返。LANG-01 已在相同固定组合验证 `en → fr → en`，法语阶段登录标题、按钮和 GetAll 译文一致，返回英语时读到显式 `en` Cookie。两项均已归档并交付。[租户切换](../maintenance/r5-angular19-anonymous-bootstrap.md#tenant-01-匿名租户切换) · [语言切换](../maintenance/r5-angular19-anonymous-bootstrap.md#lang-01-匿名宿主语言切换)
 - BOOT-01、TENANT-01、LANG-01 的证据判定已接入主仓的 `verify-r5-anonymous`。实施与单实现文件触发各执行 54 项并通过。浏览器和数据库的实测适用范围见各场景的报告。 [R5 CI 回执及复跑](../maintenance/r5-angular19-anonymous-bootstrap.md#主仓-r5-匿名判定回归) · [维护基线规范](../../openspec/specs/maintenance-baseline/spec.md#requirement-主仓-ci-按组验证-r5-匿名判定)
 
-### Web Resources 分发维护登记
+## Web Resources 分发维护登记
 
 10.6 以第七个子模块 `abp-web-resources` 接管 [dusdong/bower-abp-resources](https://github.com/dusdong/bower-abp-resources/tree/8084a3756221b966693d17458faca7f8e8ebdcd0)。该仓维护 `package.json` 与 `LICENSE`。浏览器脚本和声明统一在经典仓的 `src/Abp.Web.Resources/Abp/Framework` 修改。更新相应子仓后，发行仓固定两项 gitlink。旧 Gulp 抽取脚本和分发仓的资源副本不参加制包。
 
 在发行仓根运行 `python3 -B eng/pack_web_resources.py "$OUTPUT"`，使用全新目录。脚本核对登记源、索引、实际检出及输入目录，再按 Git 原字节离线制包，逐文件校验并输出清单和 SHA-256。用 `python3 -B eng/tests/test_pack_web_resources.py` 验证异常分支。本地的 [`6.1.0` 归档](../maintenance/dapper-web-resources.md#浏览器资源)仅作兼容验证。接入现有应用需按该应用锁文件、定制脚本和浏览器测试验收。
 
-#### 既有 R5 候选的复验依据
+2026-12-16 复核发行仓 `a3dc4d6ab` 的经典仓 `1540bf19c`、分发仓 `8084a3756` 和 [npm 6.1.0](https://registry.npmjs.org/abp-web-resources/6.1.0) 归档。`Abp/Framework` 的 40 个路径一致。两仓原字节全部相同，npm 包中 18 件相同、22 件仅换行不同。此结论只覆盖资源树，不代表整包一致。
+
+### 既有 R5 候选的复验依据
 
 - **权威资源。** 资源实现随经典框架子模块维护。本轮固定框架提交 `7933e71f5646d2447af3502ecbea9a3f1aba8184` 下的 `src/Abp.Web.Resources/Abp/Framework`，本地实包的 40 个资源从该提交的 Git blob 取得。[框架资源树](https://github.com/dusdong/aspnetboilerplate/tree/7933e71f5646d2447af3502ecbea9a3f1aba8184/src/Abp.Web.Resources/Abp/Framework)
 - **分发参考。** 登记 `dusdong/bower-abp-resources`。2026-11-28 回读时 fork 与上游 `master` 均指向 `8084a3756221b966693d17458faca7f8e8ebdcd0`，GitHub Compare 显示领先和落后均为 0。固定分发快照的 `Abp/Framework` 与框架资源树逐路径相对照，40/40 个路径及 blob 一致。旧 Gulp 用 NuGet `Abp.Web.Resources 5.1.0` 提取资源，属于历史流程。[分发 fork](https://github.com/dusdong/bower-abp-resources) · [fork 固定快照](https://github.com/dusdong/bower-abp-resources/tree/8084a3756221b966693d17458faca7f8e8ebdcd0) · [上游固定快照](https://github.com/aspnetboilerplate/bower-abp-resources/tree/8084a3756221b966693d17458faca7f8e8ebdcd0) · [旧提取配置][R11]
 - **候选包装。** 当前 `abp-web-resources 6.1.0` 候选的 `package.json` 与 `LICENSE` 取自上游固定提交 `fb79b7d44bc9dfce0ae600c8170961f182b05e76`，fork 可按同一提交读取两份相同 blob。复跑继续固定该提交和两份 blob，按已验步骤将包装清单的版本改为 `6.1.0`。[上游包装提交](https://github.com/aspnetboilerplate/bower-abp-resources/tree/fb79b7d44bc9dfce0ae600c8170961f182b05e76) · [fork 包装提交](https://github.com/dusdong/bower-abp-resources/tree/fb79b7d44bc9dfce0ae600c8170961f182b05e76) · [包装原件和摘要](../maintenance/r5-angular19-web-resources-plan.md#候选归档与包契约)
 
-R5 已封存候选按上述历史提交复验。10.6 的两项输入以本节开头的子模块登记为准，公开 npm 发行另行决定。
+R5 已封存候选按上述历史提交复验。10.6 的两项输入以本节开头的子模块登记为准，资源独立发行按[当前安排](../maintenance/npm-package-release.md#何时发行资源包)执行。
 
 **下文保留原调研证据和当时的组合判断。**
 
@@ -553,7 +589,7 @@ Windows、Linux、macOS 原生支持要由自己的构建和运行记录证明�
 
 ## 十一、接入其他消费项目时的工作清单
 
-维护者可按下面的清单登记新消费者。固定免费模板已有的证据见[当前状态](#当前状态2026-11-29)，主仓当期排期见[下一轮 R5 工作计划](../maintenance/du-abp-maintenance-plan.md#下一轮-r5-工作计划)。
+维护者可按下面的清单登记新消费者。固定免费模板已有的证据见[Angular 19 固定组合](#angular-19-固定组合2026-11-29)，主仓当期排期见[下一轮 R5 工作计划](../maintenance/du-abp-maintenance-plan.md#下一轮-r5-工作计划)。
 
 ### 优先级一：建立证据与版本组合
 

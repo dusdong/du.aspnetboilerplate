@@ -7,6 +7,8 @@
 > 默认目标：发布到 npm 官方 registry（https://registry.npmjs.org/）。  
 > 文档性质：根据本轮讨论与官方资料整理的实施指南。示例尚未针对某个实际仓库执行；它们的前置条件、待实现部分和适用范围在文中单独说明。
 
+本仓经典前端的实际安排见[独立发行准备](npm-package-release.md)。下文的工作流、示例包名和发布命令仅作通用参考，不能据此认定已配置发布权限或已批准首发。
+
 ## 1. 推荐方案与职责划分
 
 **推荐采用 GitHub Actions + npm Trusted Publishing（OIDC）。Codex 负责把发布能力落地到仓库、维护规则并处理发布任务，GitHub Actions 负责执行确定的构建、验证和发布步骤。**
