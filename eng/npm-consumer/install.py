@@ -12,7 +12,8 @@ import tarfile
 HERE = Path(__file__).resolve().parent
 TOOL = HERE.parent / "npm_candidate.py"
 SAMPLE = HERE.parents[1] / "abp-ng2-module/tests/consumer"
-NAME = "@du-abp/abp-ng2-module"
+sys.path.insert(0, str(HERE.parent))
+from npm_candidate import NAME, VERSION, REGISTRY
 OLD = "abp-ng2-module"
 
 
@@ -20,9 +21,9 @@ def write(path, value):
     path.write_text(json.dumps(value, indent=2) + "\n", encoding="utf-8")
 
 
-def prepare(app, angular, mode, registry):
+def prepare(app, angular, mode, registry, version=VERSION, sample=SAMPLE):
     major = angular.split(".")[0]
-    package = json.loads((SAMPLE / f"package-{major}.json").read_text())
+    package = json.loads((sample / f"package-{major}.json").read_text())
     deps = package["dependencies"]
     dev = package["devDependencies"]
     if angular == "22.0.0":
@@ -34,8 +35,8 @@ def prepare(app, angular, mode, registry):
     if deps["@angular/core"] != angular:
         raise ValueError("消费夹具版本不符")
     name = OLD if mode == "alias" else NAME
-    del deps[NAME]
-    deps[name] = "npm:" + NAME + "@13.1.0" if mode == "alias" else "13.1.0"
+    deps.pop(NAME, None)
+    deps[name] = f"npm:{NAME}@{version}" if mode == "alias" else version
     deps["adapter-peer"] = "file:adapter-peer.tgz"
     write(app / "package.json", package)
     (app / ".npmrc").write_text(f"@du-abp:registry={registry}\nstrict-peer-deps=true\n")
@@ -48,12 +49,29 @@ def prepare(app, angular, mode, registry):
     # 消费库以实包参与 peer 解算，避免 file: 目录链接绕开安装路径。
     with tarfile.open(app / "adapter-peer.tgz", "w:gz") as archive:
         archive.add(peer, arcname="package")
-    shutil.copy(SAMPLE / "tsconfig.json", app)
-    shutil.copy(SAMPLE / "angular.json", app)
+    shutil.copy(sample / "tsconfig.json", app)
+    shutil.copy(sample / "angular.json", app)
     (app / "src").mkdir()
-    html = (SAMPLE / "src/index.html").read_text()
+    html = (sample / "src/index.html").read_text()
     (app / "src/index.html").write_text(html.replace("</head>", '<script src="/abp.js"></script></head>'))
     return name
+
+
+def dependencies(app, name, env, run, *, fresh=False, validate_lock=None):
+    preference = [] if fresh else ["--prefer-offline"]
+    for cmd in (["install", "--package-lock-only", "--ignore-scripts", *preference],
+                ["ci", *preference], ["ls", name, "adapter-peer", "rxjs", "@angular/core",
+                                      "@angular/common", "abp-web-resources", "tslib"]):
+        if fresh:
+            cache = app / ("lock-cache" if cmd[0] == "install" else "ci-cache")
+            if cmd[0] != "ls":
+                cache.mkdir()
+            env = {**env, "npm_config_cache": str(cache)}
+        command = ["npm", *cmd, "--strict-peer-deps", "--no-fund", "--no-audit"]
+        print(app, command, flush=True)
+        run(command, cwd=app, env=env, check=True)
+        if cmd[0] == "install" and validate_lock:
+            validate_lock()
 
 
 def main():
@@ -78,13 +96,8 @@ def main():
         name = prepare(app, args.angular, args.mode, url)
         write(app / "input.json", {"registry": url, "angular": args.angular, "mode": args.mode,
                                    "sha256": args.digest, "name": name})
-        env = {**os.environ, "npm_config_userconfig": os.devnull, "npm_config_registry": "https://registry.npmjs.org/"}
-        for cmd in (["install", "--package-lock-only", "--ignore-scripts", "--prefer-offline"],
-                    ["ci", "--prefer-offline"], ["ls", name, "adapter-peer", "rxjs", "@angular/core",
-                                                 "@angular/common", "abp-web-resources", "tslib"]):
-            command = ["npm", *cmd, "--strict-peer-deps", "--no-fund", "--no-audit"]
-            print(app, command, flush=True)
-            subprocess.run(command, cwd=app, env=env, check=True)
+        env = {**os.environ, "npm_config_userconfig": os.devnull, "npm_config_registry": REGISTRY}
+        dependencies(app, name, env, subprocess.run)
     finally:
         if server.poll() is None:
             server.send_signal(signal.SIGINT)

@@ -1,8 +1,16 @@
-# 经典前端 npm 独立发行准备
+# 经典前端 npm 独立发行指南
 
-**2026-12-17 · 固定来源已验收，尚未公开发行。** `@du-abp/abp-ng2-module@13.1.0` 的[固定来源归档](npm-13.1.0.md)通过三版 Angular 的全名和别名消费测试。应用尚未正式切换依赖。首发只准备适配器，`abp-web-resources` 继续使用上游 `6.1.0`，暂缓独立发行。
+**2026-12-17 · 适配器已公开发行。** `@du-abp/abp-ng2-module@13.1.0` 已完成[上传、匿名回读及六组公开消费](npm-13.1.0.md#首发回执)。[全名和别名安装及回退](npm-consumer.md#从-npmjs-安装)。应用尚未正式切换依赖。`abp-web-resources` 继续使用上游 `6.1.0`，暂缓独立发行。
 
 [提案](../../openspec/changes/establish-independent-npm-release/proposal.md) · [增量规范](../../openspec/changes/establish-independent-npm-release/specs/npm-package-release/spec.md) · [设计](../../openspec/changes/establish-independent-npm-release/design.md) · [实施清单](../../openspec/changes/establish-independent-npm-release/tasks.md)
+
+## 后续版本的受控流程
+
+`13.1.0` 已手动首发，禁止重传。后续流程仅适用于更高的 13 系稳定版。先查[自动化变更](../../openspec/changes/automate-npm-package-publishing/proposal.md)和[批次复核](npm-automation.md)，再按[组件操作手册](../../abp-ng2-module/PUBLISH.MD)核对启用条件、候选准备、暂存审批与公开复验。
+
+**2026-12-17 · 暂存未启用。** 组件仓 `master` 已部署 `npm CI` 和 `npm release` 两个工作流。环境 `npm-stage` 限定 `master` 并指定审核人，仍允许本人审核和管理员绕过。两仓主线均未受保护，`NPM_STAGE_ENABLED` 未开启，npm 可信发布者绑定留到下一版处理。
+
+匿名回读中，`0.0.0-stage`（`stub=true`）与正式版并存，`latest` 仍指向 `13.1.0`。占位记录不能证明已有待审归档或暂存权限。
 
 ## 先选对输入
 
@@ -18,11 +26,11 @@
 
 ## 包名和版本
 
-2026-12-17，通过 npm CLI 回读确认维护账号在 [du-abp 组织](https://www.npmjs.com/org/du-abp)具备 owner 角色。组织包列表为空，`npm view` 与匿名查询[目标精确版本](https://registry.npmjs.org/@du-abp%2fabp-ng2-module/13.1.0)均未见占用（404）。这只记录查询当时的状态，未验证实际发布权限，也未取得上传授权。
+首发前核实了组织控制权，版本占用检查当时未见同名同版。首发后已从 registry 读回[精确版本](https://registry.npmjs.org/@du-abp%2fabp-ng2-module/13.1.0)。初次匿名查询曾返回 404，重查经过见[首发回执](npm-13.1.0.md#首发回执)。
 
 1. 已选定 [组织 scope](https://docs.npmjs.com/cli/v11/using-npm/scope/) `@du-abp`。首发前复核发布者、权限与版本占用。取得针对包、版本、目标和归档的单独授权后，由维护者手动将固定输入制成并通过验收的原件发布到 `https://registry.npmjs.org/`，访问范围 `public`，标签 `latest`。
-2. 首批只准备 `@du-abp/abp-ng2-module@13.1.0`，独立采用语义化版本。兼容修复发补丁，移除既有公开入口或停止支持现有 Angular 主版本时评估主版本升级。资源包另定版本，不预占版本或发布占位包。
-3. 隔离试装时，新应用直接使用维护包全名。存量应用可在 `dependencies` 中将 `abp-ng2-module` 映射到 `npm:@du-abp/abp-ng2-module@13.1.0`。该[别名格式](https://docs.npmjs.com/cli/v11/using-npm/package-spec/#aliases)可保留旧导入。一个应用只选一种接法。
+2. 首批只发布 `@du-abp/abp-ng2-module@13.1.0`，独立采用语义化版本。兼容修复发补丁，移除既有公开入口或停止支持现有 Angular 主版本时评估主版本升级。资源包另定版本，不预占版本或发布占位包。
+3. 新应用直接使用维护包全名。存量应用可在 `dependencies` 中将 `abp-ng2-module` 映射到 `npm:@du-abp/abp-ng2-module@13.1.0`。该[别名格式](https://docs.npmjs.com/cli/v11/using-npm/package-spec/#aliases)可保留旧导入。一个应用只选一种接法。
 4. 可选的 `13.1.0-rc.1` 仅供预发行测试。按 [SemVer 规则](https://github.com/npm/node-semver#prerelease-tags)，它默认不满足 `^13.0.0`。在隔离 registry 验证最终版本的归档，不能沿用预发布包摘要。公开 `next` [标签](https://docs.npmjs.com/cli/v11/commands/npm-dist-tag/)仍会产生公开版本。
 
 ## 本次工作副本归档
@@ -100,7 +108,7 @@ Angular 22 试装生产站点的九个联合启动场景通过，覆盖纯后端
 
 [核验工具](npm-candidate.md#固定来源)支持工作副本与固定来源冻结、只读试装和离线回读比对，没有上传入口。
 
-2026-12-17，[本次工作副本归档](#本次工作副本归档)（SHA-256 前缀 `670fca9c`）通过 10 项离线检查。另在本地模拟三种中断，结果均符合预期。写入前中断时，因缺少下载件而停止。写入后丢失回执时，材料齐备且同版同内容才允许接续核验，禁止重传。同版内容冲突时，按归档摘要拒绝覆盖。本批未上传，也未验证公开源回读。
+2026-12-17，[本次工作副本归档](#本次工作副本归档)（SHA-256 前缀 `670fca9c`）通过 10 项离线检查。另在本地模拟三种中断，结果均符合预期。写入前中断时，因缺少下载件而停止。写入后丢失回执时，材料齐备且同版同内容才允许接续核验，禁止重传。同版内容冲突时，按归档摘要拒绝覆盖。该次离线演练未上传，实际发行另见[首发回执](npm-13.1.0.md#首发回执)。
 
 旧批[离线中断演练](npm-candidate.md#不联网演练中断恢复)使用[旧隔离候选](#旧隔离候选)，在本地模拟写入前中断和写入后丢失成功回执两种情况。未授权、未见版本、同版异物或回读失败均停止。同版同内容时只接续未完成的核验，禁止重传。即使下载摘要相同，依赖、peer、可选依赖或 peer 元数据与冻结清单不符也会停止。演练未向 npmjs 上传，不能证明实际受理状态、发布权限或公开源消费结果。
 
@@ -117,7 +125,7 @@ Angular 22 试装生产站点的九个联合启动场景通过，覆盖纯后端
 
 1. **冻结**。从固定提交按组件原锁构建，按[子仓本地步骤](../../abp-ng2-module/README.MD)核对现有流程。开发根禁止发布。只打包生产输出，检查归档内清单、导出、声明、映射、README 和完整[许可声明](https://opensource.org/license/mit)。有改动就重新冻结、重新验收。
 2. **上传前试装**。从空目录和独立缓存用同一归档跑完矩阵。除本地文件安装外，使用隔离 registry 检查真实别名、旧名 peer 与单份模块。确认包内拦截器真实参与运行，取得同一归档的代表性消费和恢复结果。公开检查与示例应能独立复跑。
-3. **公开首发**。核对授权及目标版本占用后，只向 `https://registry.npmjs.org/` 提交已验归档。正式版预期 `public`、`latest`。首发明确指定公开访问，避免重新构建或打包。未来自动化可参考[通用指南](github-npm-publishing-guide.md)，本轮未配置发布工作流。
+3. **公开首发**。维护者已按授权向 npmjs 手动提交一次已验归档，访问范围 `public`，标签 `latest`。后续版本遵循[受控流程](#后续版本的受控流程)，不得沿用首发授权。
 4. **读回**。按精确版本匿名读取元数据、标签及 tarball，校验 registry 完整性及原归档 SHA-256。独立环境仅从公开源按精确版本复验。记录每个阶段，公开消费通过后才推荐切换。
 5. **处理失败**。结果不明时先读回。同摘要补做剩余检查，不同摘要停止并核实来源。已上传的[包名与版本不能复用](https://docs.npmjs.com/cli/v11/commands/npm-publish/)。消费者按旧清单、锁和原归档恢复，必要时换新版本修正。切换标签不会还原已锁定的应用。
 

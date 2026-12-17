@@ -4,7 +4,7 @@
 
 ## 当前阶段
 
-**经典 Angular 适配器已通过[六组隔离消费验证](docs/maintenance/npm-13.1.0.md#六组独立消费)。** `@du-abp/abp-ng2-module@13.1.0` 固定来源归档在 Angular 21.2.4、22.0.0 和 22.3.3 上分别通过全名导入和旧名别名测试。已确认组织控制权，尚未验证实际发布权限或公开发行。[Web Resources](docs/compatibility/angular-ecosystem.md#web-resources-分发维护登记)继续使用上游 `6.1.0`，按需独立发行。
+**经典 Angular 适配器 [13.1.0 已公开发行](docs/maintenance/npm-13.1.0.md#首发回执)。** `@du-abp/abp-ng2-module@13.1.0` 已在 Angular 21.2.4、22.0.0 和 22.3.3 上分别通过全名和旧名别名公开安装验证。[安装与回退](docs/maintenance/npm-consumer.md#从-npmjs-安装)。[Web Resources](docs/compatibility/angular-ecosystem.md#web-resources-分发维护登记)继续使用上游 `6.1.0`。
 
 10.6 的[经典仓](aspnetboilerplate/src/Abp.Dapper/README.md)统一提供 `Du.Abp.Dapper` 和 `Du.DapperExtensions`，原有 C# 仓储入口与 EF 集成维持兼容。[验收记录](docs/maintenance/dapper-web-resources.md)列出本地候选的源码与二进制兼容范围。
 

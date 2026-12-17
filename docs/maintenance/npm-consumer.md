@@ -1,6 +1,26 @@
-# 维护版 Angular 适配器隔离消费
+# 维护版 Angular 适配器安装与隔离消费
 
-在发行仓根运行。先按[隔离核验说明](npm-candidate.md)冻结单份归档。正式包名和版本已确定为 `@du-abp/abp-ng2-module@13.1.0`。本次使用[固定来源归档](npm-13.1.0.md#固定输入和归档)，实际发布权限尚未验证。旧同名同版归档的[历史锁](../compatibility/angular-ecosystem.md#旧隔离候选)单列。全程只读试装，没有上传步骤。
+## 从 npmjs 安装
+
+[13.1.0 公开源验证](npm-13.1.0.md#公开源消费记录)覆盖 Angular 21.2.4、22.0.0 和 22.3.3。先保存应用原依赖声明、锁文件、来源配置和已有本地归档。应用需提供匹配的 Angular common、core 与 RxJS，保留经典资源脚本及声明。参见[版本与加载要求](npm-package-release.md#兼容矩阵)。
+
+在使用 npm 的应用根目录选择一种接法。安装前确认 `@du-abp` 未映射到隔离 registry。新应用使用全名，导入路径为 `@du-abp/abp-ng2-module`。
+
+```sh
+npm install --save-exact --strict-peer-deps --registry=https://registry.npmjs.org/ @du-abp/abp-ng2-module@13.1.0
+```
+
+存量应用保留 `abp-ng2-module` 导入与旧名 peer 时，改用以下别名命令。不要同时安装两个入口。
+
+```sh
+npm install --save-exact --strict-peer-deps --registry=https://registry.npmjs.org/ abp-ng2-module@npm:@du-abp/abp-ng2-module@13.1.0
+```
+
+核对锁内精确版本、公开归档地址和[完整性](npm-13.1.0.md#固定输入和归档)，用新缓存执行 `npm ci --strict-peer-deps`，再用 `npm ls --all` 核对单份依赖。按应用原入口检查类型、生产构建和运行行为。切换失败时，恢复上述原件和配套资源，在空安装目录按原锁重建并复验登录、权限及续期。Angular 22 若原用本地维护的 `13.0.0`，须恢复原归档，不能替换为仅声明 Angular 21 的上游同版。
+
+## 上传前隔离试装
+
+以下步骤从发行仓根运行，先按[固定来源核验](npm-candidate.md#固定来源)冻结单份归档。使用[本版固定来源归档](npm-13.1.0.md#固定输入和归档)，旧同名同版归档的[历史锁](../compatibility/angular-ecosystem.md#旧隔离候选)单列。下方脚本启动回环服务，只适用于隔离验证。
 
 ## 复跑六组消费
 

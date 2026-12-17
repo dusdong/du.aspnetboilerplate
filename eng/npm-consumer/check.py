@@ -10,7 +10,7 @@ from browser import exercise
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
-from npm_candidate import NAME, VERSION, TARBALL, require, verify
+from npm_candidate import NAME, VERSION, tarball, require, verify, parse
 
 OLD = "abp-ng2-module"
 RESOURCES = "node_modules/abp-web-resources/Abp/Framework/scripts"
@@ -34,17 +34,28 @@ def copies(modules):
             yield from copies(package / "node_modules")
 
 
-def check_install(app, index, inputs):
+def check_lock(app, index, inputs, version=VERSION):
     name = inputs["name"]
-    target = app / "node_modules" / name
     alias = inputs["mode"] == "alias"
     require(name == (OLD if alias else NAME), "导入名称不符")
-    lock = read(app / "package-lock.json")["packages"]
-    spec = f"npm:{NAME}@{VERSION}" if alias else VERSION
+    lock = parse((app / "package-lock.json").read_bytes())["packages"]
+    spec = f"npm:{NAME}@{version}" if alias else version
     require(lock[""]["dependencies"][name] == spec, "精确依赖不符")
     package = lock["node_modules/" + name]
-    require(package["version"] == VERSION and package["integrity"] == index["integrity"]
-            and package["resolved"] == inputs["registry"] + TARBALL, "锁未指向本次隔离归档")
+    require(package["version"] == version and package["integrity"] == index["integrity"]
+            and package["resolved"] == inputs["registry"] + tarball(version), "锁未指向本次归档")
+    adapters = [key for key, value in lock.items()
+                if key.endswith(("/node_modules/" + NAME, "/node_modules/" + OLD))
+                or key in ("node_modules/" + NAME, "node_modules/" + OLD) or value.get("name") in (NAME, OLD)]
+    require(adapters == ["node_modules/" + name], "锁内适配器副本不唯一")
+    return lock
+
+
+def check_install(app, index, inputs, version=VERSION):
+    name = inputs["name"]
+    target = app / "node_modules" / name
+    lock = check_lock(app, index, inputs, version)
+    package = lock["node_modules/" + name]
     peer = {name: "^13.0.0"}
     require(lock["node_modules/adapter-peer"]["peerDependencies"] == peer
             and read(app / "node_modules/adapter-peer/package.json")["peerDependencies"] == peer,
@@ -68,13 +79,13 @@ def check_install(app, index, inputs):
     return (target / manifest["exports"]["."]["default"]).relative_to(app).as_posix()
 
 
-def build(app, inputs, entry):
+def build(app, inputs, entry, run=subprocess.run, env=None):
     source = (HERE / "main.ts").read_text(encoding="utf-8").replace(NAME, inputs["name"])
     (app / "src/main.ts").write_text(source, encoding="utf-8")
     for cmd in (["tsc", "-p", "tsconfig.json", "--noEmit"], ["ng", "build", "sample", "--configuration", "production"]):
         cmd[0] = str(app / "node_modules/.bin" / cmd[0])
         print(app, cmd, flush=True)
-        subprocess.run(cmd, cwd=app, check=True)
+        run(cmd, cwd=app, check=True, env=env)
     stats, = (app / "dist").glob("*stats.json")
     outputs = read(stats)["outputs"]
     used = [(file, key, item["bytesInOutput"]) for file, value in outputs.items() if file.endswith(".js")

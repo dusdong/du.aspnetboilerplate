@@ -1,6 +1,7 @@
 """冻结并核验单份适配器候选，仅提供本机只读试装。"""
 import argparse
 from base64 import b64encode
+from dataclasses import dataclass
 from hashlib import sha256, sha512
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from io import BytesIO
@@ -18,8 +19,26 @@ NAME = "@du-abp/abp-ng2-module"
 VERSION = "13.1.0"
 REGISTRY = "https://registry.npmjs.org/"
 TARGET = {"registry": REGISTRY, "access": "public", "tag": "latest"}
-TARBALL = f"{NAME}/-/abp-ng2-module-{VERSION}.tgz"
 ANGULAR = "^21.2.4 || ^22.0.0"
+
+
+def tarball(version):
+    return f"{NAME}/-/abp-ng2-module-{version}.tgz"
+
+
+TARBALL = tarball(VERSION)
+
+
+@dataclass(frozen=True)
+class Batch:
+    """仅由发行仓工具根据已核实的两仓 Git 对象构造。"""
+    release: str
+    adapter: str
+    lock: str
+    version: str
+
+    def provenance(self):
+        return {"releaseCommit": self.release, "adapterCommit": self.adapter, "yarnLockSha256": self.lock}
 
 
 def require(condition, reason):
@@ -62,7 +81,7 @@ def fixed_source(release):
     return {"releaseCommit": release, "adapterCommit": ADAPTER_COMMIT, "yarnLockSha256": LOCK_SHA256}
 
 
-def inspect(data):
+def inspect(data, version=VERSION):
     files = {}
     with tarfile.open(fileobj=BytesIO(data), mode="r:gz") as package:
         for item in package:
@@ -79,7 +98,7 @@ def inspect(data):
 
     required = {"package.json", "README.md", "LICENSE"}
     require(required <= files.keys(), f"缺少 {sorted(required - files.keys())}")
-    for field, expected in (("name", NAME), ("version", VERSION), ("license", "MIT"),
+    for field, expected in (("name", NAME), ("version", version), ("license", "MIT"),
                             ("dependencies", {"tslib": "^2.8.1"})):
         require(manifest.get(field) == expected, f"清单 {field} 不符")
     require(manifest.get("private", False) is False and not manifest.get("scripts"), "误选开发根或含脚本")
@@ -120,9 +139,10 @@ def index_bytes(index):
 
 
 def candidate_index(data, release):
-    index = inspect(data)
+    batch = isinstance(release, Batch)
+    index = inspect(data, release.version if batch else VERSION)
     if release is not None:
-        index["provenance"] = fixed_source(release)
+        index["provenance"] = release.provenance() if batch else fixed_source(release)
         index["source"] = "fixed-commit"
     return index
 
@@ -150,23 +170,23 @@ def verify(directory, digest, release=None):
     return index, data
 
 
-def readback(index, metadata, access, download):
+def readback(index, metadata, access, download, expected=VERSION):
     require(metadata["name"] == NAME, "回读包名不符")
-    require(VERSION in metadata["versions"], "未看到目标版本，可能中断或索引延迟，停止等待查证")
-    version = metadata["versions"][VERSION]
-    require(version["name"] == NAME and version["version"] == VERSION, "回读包身份不符")
+    require(expected in metadata["versions"], "未看到目标版本，可能中断或索引延迟，停止等待查证")
+    version = metadata["versions"][expected]
+    require(version["name"] == NAME and version["version"] == expected, "回读包身份不符")
     dist = version["dist"]
-    require(dist["tarball"] == REGISTRY + TARBALL, "公开下载地址不符")
+    require(dist["tarball"] == REGISTRY + tarball(expected), "公开下载地址不符")
     require(sha256(download).hexdigest() == index["sha256"], "同版归档 SHA-256 冲突，禁止覆盖")
     require(integrity(download) == dist["integrity"], "dist.integrity 不符")
     for field in ("dependencies", "peerDependencies", "optionalDependencies", "peerDependenciesMeta"):
         require(version.get(field, {}) == index["manifest"].get(field, {}), f"回读 {field} 与冻结清单不符")
     require(access == "public" and metadata.get("access", "public") == "public", "访问范围不符")
-    require(metadata["dist-tags"]["latest"] == VERSION, "latest 标签不符")
+    require(metadata["dist-tags"]["latest"] == expected, "latest 标签不符")
     return "已有同版同内容，仅接续未完成的核验，禁止重复上传"
 
 
-def registry(index, data):
+def registry(index, data, expected=VERSION):
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *args):
             pass
@@ -175,12 +195,12 @@ def registry(index, data):
             path = unquote(self.path.split("?", 1)[0])
             if path == "/" + NAME:
                 dist = {"integrity": index["integrity"],
-                        "tarball": f"http://127.0.0.1:{self.server.server_port}/{TARBALL}"}
+                        "tarball": f"http://127.0.0.1:{self.server.server_port}/{tarball(expected)}"}
                 version = {**index["manifest"], "dist": dist}
-                body = json.dumps({"name": NAME, "dist-tags": {"latest": VERSION},
-                                   "versions": {VERSION: version}}).encode()
+                body = json.dumps({"name": NAME, "dist-tags": {"latest": expected},
+                                   "versions": {expected: version}}).encode()
                 mime = "application/json"
-            elif path == "/" + TARBALL:
+            elif path == "/" + tarball(expected):
                 body, mime = data, "application/octet-stream"
             else:
                 self.send_error(404)

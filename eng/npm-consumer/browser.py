@@ -5,7 +5,7 @@ import subprocess
 import threading
 
 
-def exercise(app, chrome, abp, script, angular):
+def exercise(app, chrome, abp, script, angular, env=None):
     dist = app / "dist/browser"
     files = {"/": dist / "index.html", "/abp.js": abp, "/" + script: dist / script}
     loaded, requests, reports = [], [], []
@@ -60,7 +60,7 @@ def exercise(app, chrome, abp, script, angular):
         thread = threading.Thread(target=server.serve_forever)
         thread.start()
         try:
-            with subprocess.Popen(command) as process:
+            with subprocess.Popen(command, env=env) as process:
                 print("Chrome PID", process.pid, flush=True)
                 try:
                     if not done.wait(60):
