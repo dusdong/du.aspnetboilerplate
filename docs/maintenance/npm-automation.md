@@ -2,9 +2,11 @@
 
 [批次工具](../../eng/npm_batch.py)只准备本地文件、核对来源并执行消费，不提供暂存、发布、审批或修改标签的命令。自动化发行仅适用于高于 13.1.0 的 13 系稳定版。首发沿用[原清单](npm-13.1.0.md)和[原命令](npm-candidate.md)，各批的实测结果分开登记。
 
+[基础工具、补充开发与真实验收的任务对照](#自动化变更对照)
+
 ## 逐批顺序
 
-2026-12-17，[配置回读](npm-package-release.md#后续版本的受控流程)仅确认当时已启用仅暂存信任。托管发行工作流尚无实跑。下列步骤适用于[补充开发](../../openspec/changes/automate-npm-package-publishing/tasks.md)完成并取得逐批授权之后。先复核两仓保护规则、审核环境、权限、开关及两天内首次成功发布的要求。若信任过期，关闭开关并按授权重建、回读后再启用。
+2026-12-17，[配置回读](npm-package-release.md#后续版本的受控流程)仅确认当时已启用仅暂存信任。托管发行工作流尚无实跑。下列步骤适用于[补充开发](../../openspec/changes/improve-npm-publishing-verification/tasks.md)完成并取得逐批授权之后。先复核两仓保护规则、审核环境、权限、开关及两天内首次成功发布的要求。若信任过期，关闭开关并按授权重建、回读后再启用。
 
 1. 确认生产版本、组件提交 A 与 CI、发行仓制包提交 R 及其 gitlink。[组件工作流](../../abp-ng2-module/.github/workflows/npm-release.yml)从 master 请求 `prepare`，填 `release_sha=R`，留空 `prepare_run_id`。核对一次制包、六组隔离消费和证据，独立复算产物、归档、清单及检查摘要和 SRI。
 2. Angular 21、22 代表性应用各自用同一归档试装并恢复原清单、锁、来源与资源，核对恢复结果。两侧均通过后才交接脱敏验收。首发未验 21 回退，不能沿用首发结果。
@@ -26,7 +28,7 @@
 python3 -B eng/npm_batch.py prepare "$R" "$TGZ" "$OUT"
 ```
 
-保留 `$OUT.work` 的冻结输入、消费目录、锁和 `report.json`。交接仅含 `$OUT` 内的 `candidate.tgz`、`index.json`、`checks.json`。按[自动化设计](../../openspec/changes/automate-npm-package-publishing/design.md)核实同仓同工作流、事件、分支、A、成功的 prepare 运行与尝试、产物 ID、名称、归属、有效期和独立摘要。过期、缺件或来源不同即停，禁止重打或补签。
+保留 `$OUT.work` 的冻结输入、消费目录、锁和 `report.json`。交接仅含 `$OUT` 内的 `candidate.tgz`、`index.json`、`checks.json`。按[自动化设计](../../openspec/changes/archive/2026-12-17-automate-npm-package-publishing/design.md)核实同仓同工作流、事件、分支、A、成功的 prepare 运行与尝试、产物 ID、名称、归属、有效期和独立摘要。过期、缺件或来源不同即停，禁止重打或补签。
 
 ## 本地生成许可草稿
 
@@ -68,7 +70,7 @@ python3 -B eng/npm_batch.py historical "$FIRST_R" "$FROZEN" "$T" "$I" "$OUT"
 
 - 首发拟在上文 `historical` 命令显式追加 `--allow-newer-latest`。默认命令和当批 `verify` 保持严格。
 - 后续拟在原 R 和 A 检出中用 `historical-permit P OUT` 读取当批 P 的原许可与附件。旧 R 没有此入口时只记录原严格结果及限制，不替换工具。
-- 仅允许标签相等或可核实的同包更高公开稳定版。保留实读值与匹配结论，仍须逐项核验精确版本、来源、原件、依赖及完整性并通过六组。历史成功不能替代当批通过。详见[判定和反例](../../openspec/changes/automate-npm-package-publishing/specs/npm-publishing-automation/spec.md)。
+- 仅允许标签相等或可核实的同包更高公开稳定版。保留实读值与匹配结论，仍须逐项核验精确版本、来源、原件、依赖及完整性并通过六组。历史成功不能替代当批通过。详见[判定和反例](../../openspec/changes/improve-npm-publishing-verification/specs/npm-publishing-verification/spec.md)。
 
 ### 六组消费
 
@@ -84,6 +86,48 @@ python3 -B eng/npm_batch.py historical "$FIRST_R" "$FROZEN" "$T" "$I" "$OUT"
 
 **当前。** 本地按上文保存工作目录。托管 prepare 成功只上传三件候选，`candidate.work/report.json` 与 `verified/report.json` 留在临时机。运行日志可能打印报告，早退、超时或取消时也可能没有报告，不能据摘要认定已取得独立证据。
 
-**待实施。** 按[留证设计](../../openspec/changes/automate-npm-package-publishing/design.md)从成功和失败的 prepare、verify 单独取回脱敏报告。按运行、尝试、提交与输入核对阶段、退出码、未执行项、锁摘要和首个失败。过期前核验产物 ID、归属、有效期与摘要并逐次保存，不能把报告并入候选。取消、上传失败、错配或过期且无已验副本时，按运行终态登记缺口。复跑使用独立证据，不能补写原尝试。公开后可凭 P 只读复核，无需有效的 prepare 产物。
+**待实施。** 按[留证设计](../../openspec/changes/improve-npm-publishing-verification/design.md)从成功和失败的 prepare、verify 单独取回脱敏报告。按运行、尝试、提交与输入核对阶段、退出码、未执行项、锁摘要和首个失败。过期前核验产物 ID、归属、有效期与摘要并逐次保存，不能把报告并入候选。取消、上传失败、错配或过期且无已验副本时，按运行终态登记缺口。复跑使用独立证据，不能补写原尝试。公开后可凭 P 只读复核，无需有效的 prepare 产物。
 
 本地中断时先查 `report.json` 中的首个差异、各组状态及已执行命令退出码。若没有报告，保留退出状态与错误日志，注明缺证。超时无正常退出码。保留失败目录，另用新目录重验。已暂存同件仅续审，已公开同件仅复验，待审或上传结果不明先查证，禁止重发。修订内容另选新版本。消费者按上一份已验清单、锁与资源恢复，并复验类型、构建和运行。Angular 22 不回退到仅声明 21 的上游版。
+
+## 自动化变更对照
+
+以[发行仓拆分前提交 a9254e782377dd694645273b061325496b6498b3](https://github.com/dusdong/du.aspnetboilerplate/tree/a9254e782377dd694645273b061325496b6498b3/openspec/changes/automate-npm-package-publishing)中的 `automate-npm-package-publishing` 为准。[原任务](https://github.com/dusdong/du.aspnetboilerplate/blob/a9254e782377dd694645273b061325496b6498b3/openspec/changes/automate-npm-package-publishing/tasks.md)保留编号、勾选状态和验收条件。[原规范](https://github.com/dusdong/du.aspnetboilerplate/blob/a9254e782377dd694645273b061325496b6498b3/openspec/changes/automate-npm-package-publishing/specs/npm-publishing-automation/spec.md)的六项要求和十六个场景按原顺序分列。编号只用于追溯，完成情况以对应变更的实际记录为准。
+
+| 去向 | 任务与设计 | 规范和范围 |
+| --- | --- | --- |
+| 基础 | [automate-npm-package-publishing](../../openspec/changes/archive/2026-12-17-automate-npm-package-publishing/tasks.md) · [设计 1–5](../../openspec/changes/archive/2026-12-17-automate-npm-package-publishing/design.md) | [工具契约](../../openspec/specs/npm-publishing-automation/spec.md)，11/11。保留原 CI、工具、配置回读与限制 |
+| 改进 | [improve-npm-publishing-verification](../../openspec/changes/improve-npm-publishing-verification/tasks.md) · [设计 6–7](../../openspec/changes/improve-npm-publishing-verification/design.md) | [历史复核与托管留证](../../openspec/changes/improve-npm-publishing-verification/specs/npm-publishing-verification/spec.md)，0/4。功能尚未实现 |
+| 实发 | [validate-trusted-npm-release](../../openspec/changes/validate-trusted-npm-release/tasks.md) · [验收设计](../../openspec/changes/validate-trusted-npm-release/design.md) | [真实批次审计](../../openspec/changes/validate-trusted-npm-release/specs/trusted-npm-release/spec.md)，0/3。新增实证要求，尚未执行 |
+
+| 原任务 | 去向 | 已有证据或待验内容 |
+| --- | --- | --- |
+| 1.1 | 基础 | [组件脚本](../../abp-ng2-module/scripts/npm_check.py)按生产清单和原锁制包，按实际包名生成临时夹具 |
+| 1.2 | 基础 | [CI](../../abp-ng2-module/.github/workflows/npm-ci.yml)实跑 master 推送，PR 仅核对配置。原件检查、反例和本地首轮超时见基础记录 |
+| 2.1 | 基础 | [手动入口](../../abp-ng2-module/.github/workflows/npm-release.yml)及[调度器](../../abp-ng2-module/scripts/npm_release.py)限制触发、来源、权限及首次尝试 |
+| 2.2 | 基础 | [合成测试](../../abp-ng2-module/tests/test_npm_release.py)覆盖拒绝、单次调用及未知结果不重发。并发仅查配置，未实跑并发暂存 |
+| 2.3 | 基础 | [组件说明](../../abp-ng2-module/README.MD)、[操作手册](../../abp-ng2-module/PUBLISH.MD)、组件提交和主线 CI 回执 |
+| 3.1 | 基础 | [批次工具](../../eng/npm_batch.py)、[原件工具](../../eng/npm_candidate.py)和[来源测试](../../eng/tests/test_npm_batch.py)按 Git 对象区分输入 |
+| 3.2 | 基础 | [许可校验](../../abp-ng2-module/scripts/npm_contract.py)和[原件回归](../../eng/tests/test_npm_candidate.py)。两仓绑定、应用验收和运行身份用合成输入核验 |
+| 3.3 | 基础 | 13.1.0 匿名复验与合成 13.1.1 隔离消费各六组通过，后者未公开，公开响应为模拟 |
+| 3.4 | 基础 | [兼容矩阵](npm-package-release.md#兼容矩阵)、[消费](npm-consumer.md)、交接与恢复说明，原严格校验 24/24 |
+| 3.5 | 基础 | 发行仓 `5a20adbec` 固定组件 `ad333f6ed`。原托管只读回归有一项跳过，正式 R 另定 |
+| 4.1 | 基础 | [配置回读](npm-package-release.md#后续版本的受控流程)仅对应当时状态，不能证明当前有效或实际暂存成功 |
+| 3.6 | 改进 | 两类历史入口、标签与原件反例、严格默认及零写入 |
+| 3.7 | 改进 | 按尝试留证、失败与缺证、脱敏、候选和权限隔离 |
+| 3.8 | 改进 | 两仓回归、首发实包与合成后续批次的本地验收 |
+| 3.9 | 改进 | 文档与严格校验，按授权依次交付组件和发行工具并核对指针 |
+| 4.2 | 实发 | 当批信任、托管准备、两代试装恢复、许可和真实 OIDC 暂存 |
+| 4.3 | 实发 | 待审件、本人批准、当批匿名回读与公开消费 |
+| 4.4 | 实发 | 逐次托管报告、原 P 历史复核、公开记录、限制与恢复 |
+
+| 原要求 | 原场景（按顺序） | 去向 |
+| --- | --- | --- |
+| 组件验证与发行权限分离 | 日常验证<br>触发或配置越界 | 基础 |
+| 候选来源和验收可独立核对 | 从登记源码准备单份归档<br>替换、缺件或伪造验收 | 基础 |
+| 仅对已有包的获准后续版暂存一次 | 首发或版本占用不明<br>许可绑定环境放行前的运行<br>已验归档获准暂存<br>并行、重跑及写入结果丢失 | 基础 |
+| 获批后匿名复验与恢复 | 两代消费者取得同一公开包<br>回读延迟或部分消费失败 | 基础 |
+| 精确历史版本与当批标签分开判定 | 同一响应在两种模式下的结论<br>不同历史批次可独立定位<br>标签或旧件异常 | 改进 |
+| 托管准备与验证可按尝试独立复核 | 成功运行可追溯<br>失败与复跑并存<br>中断或证据不可用 | 改进 |
+
+原前四项规定入口如何工作和何时允许继续。实发验收另核对真实批次中各段回执能否互相印证，不能用基础工具测试、历史首发或配置回读代替。

@@ -1,12 +1,12 @@
 # 经典前端 npm 独立发行指南
 
-**2026-12-17 · 适配器已公开发行。** `@du-abp/abp-ng2-module@13.1.0` 已完成[上传、匿名回读及六组公开消费](npm-13.1.0.md#首发回执)。[全名和别名安装及回退](npm-consumer.md#从-npmjs-安装)。应用尚未正式切换依赖。`abp-web-resources` 继续使用上游 `6.1.0`，暂缓独立发行。
+**2026-12-17 · 适配器已公开发行。** `@du-abp/abp-ng2-module@13.1.0` 已完成[上传、匿名回读及六组公开消费](npm-13.1.0.md#首发回执)。[全名和别名安装及回退](npm-consumer.md#从-npmjs-安装)。首发清单中的应用状态仅对应首发时点，各应用是否切换以各自的采用记录为准。`abp-web-resources` 继续使用上游 `6.1.0`，暂缓独立发行。
 
 [提案](../../openspec/changes/archive/2026-12-17-establish-independent-npm-release/proposal.md) · [发行规范](../../openspec/specs/npm-package-release/spec.md) · [设计](../../openspec/changes/archive/2026-12-17-establish-independent-npm-release/design.md) · [实施清单](../../openspec/changes/archive/2026-12-17-establish-independent-npm-release/tasks.md)
 
 ## 后续版本的受控流程
 
-`13.1.0` 已手动首发，禁止重传。后续流程仅适用于更高的 13 系稳定版。先查[自动化变更](../../openspec/changes/automate-npm-package-publishing/proposal.md)和[批次复核](npm-automation.md)，再按[组件操作手册](../../abp-ng2-module/PUBLISH.MD)核对启用条件、候选准备、暂存审批与公开复验。
+`13.1.0` 已手动首发，禁止重传。后续流程仅适用于更高的 13 系稳定版。先查[基础自动化规范](../../openspec/specs/npm-publishing-automation/spec.md)、[归档提案](../../openspec/changes/archive/2026-12-17-automate-npm-package-publishing/proposal.md)和[批次复核](npm-automation.md)，再按[组件操作手册](../../abp-ng2-module/PUBLISH.MD)核对启用条件、候选准备、暂存审批与公开复验。
 
 **2026-12-17 · 已启用仅暂存配置，尚未验证真实 OIDC 暂存。** 本次未触发发行工作流，未上传探测包或发布新版。回读时待审队列为空。
 
@@ -18,7 +18,7 @@
 
 后续真实版本尚未选定。合成检出的 13.1.1 只验证了准备流程，未上传。不得为保持信任有效而发空版本。当前应用可独立评估[精确安装 13.1.0](npm-consumer.md#从-npmjs-安装)，无需等候下一批。
 
-下一批先完成[历史复核和托管留证开发](../../openspec/changes/automate-npm-package-publishing/tasks.md)。获准后按[逐批顺序](npm-automation.md#逐批顺序)执行。两代应用分别用同件试装和恢复后，才发起 stage 只读预检。等待环境放行时按实际运行 ID 登记许可。OIDC 仅暂存，维护者核件、获准并完成 2FA 后再显式验证公开版。
+下一批先完成[历史复核和托管留证开发](../../openspec/changes/improve-npm-publishing-verification/tasks.md)，再按[真实发行清单](../../openspec/changes/validate-trusted-npm-release/tasks.md)逐项验收。获准后按[逐批顺序](npm-automation.md#逐批顺序)执行。两代应用分别用同件试装和恢复后，才发起 stage 只读预检。等待环境放行时按实际运行 ID 登记许可。OIDC 仅暂存，维护者核件、获准并完成 2FA 后再显式验证公开版。
 
 ## 先选对输入
 
