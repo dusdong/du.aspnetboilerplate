@@ -1,6 +1,6 @@
 # 维护版 Angular 适配器隔离消费
 
-在发行仓根运行。先按[隔离核验说明](npm-candidate.md)冻结单份归档。正式包名和版本已确定为 `@du-abp/abp-ng2-module@13.1.0`。本次使用[正式命名的工作副本归档](npm-package-release.md#本次工作副本归档)，实际发布权限尚未验证。旧同名同版归档的[历史锁](../compatibility/angular-ecosystem.md#旧隔离候选)单列。全程只读试装，没有上传步骤。
+在发行仓根运行。先按[隔离核验说明](npm-candidate.md)冻结单份归档。正式包名和版本已确定为 `@du-abp/abp-ng2-module@13.1.0`。本次使用[固定来源归档](npm-13.1.0.md#固定输入和归档)，实际发布权限尚未验证。旧同名同版归档的[历史锁](../compatibility/angular-ecosystem.md#旧隔离候选)单列。全程只读试装，没有上传步骤。
 
 ## 复跑六组消费
 

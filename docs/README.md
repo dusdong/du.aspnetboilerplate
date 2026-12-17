@@ -6,7 +6,7 @@
 
 | 任务 | 入口 |
 | --- | --- |
-| 复跑 Angular 21 和 22 适配器隔离验证 | [工作副本实测与锁摘要](compatibility/angular-ecosystem.md#维护版隔离实测) · [冻结与核验归档](maintenance/npm-candidate.md) · [全名和别名六组消费](maintenance/npm-consumer.md) |
+| 复跑 Angular 21 和 22 适配器隔离验证 | [固定来源实测与锁摘要](maintenance/npm-13.1.0.md#六组独立消费) · [冻结与核验归档](maintenance/npm-candidate.md) · [全名和别名六组消费](maintenance/npm-consumer.md) |
 | 准备经典前端 npm 首发 | [身份、兼容矩阵和归档交接](maintenance/npm-package-release.md) · [发行提案](../openspec/changes/establish-independent-npm-release/proposal.md) · [验收条件](../openspec/changes/establish-independent-npm-release/specs/npm-package-release/spec.md) · [任务](../openspec/changes/establish-independent-npm-release/tasks.md) |
 | 核对 10.6 仓储、独立映射和 Web Resources | [源码组合、验证结果与复跑](maintenance/dapper-web-resources.md) |
 | 为集成测试选择经典 HangFire 和 TestBase | [单包与组合验证](maintenance/unified-framework-source.md#经典-hangfire-与-testbase-的独立候选) · [制备与独立消费](../aspnetboilerplate/nupkg/README.test-support.md) |

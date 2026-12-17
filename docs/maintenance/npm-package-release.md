@@ -1,6 +1,6 @@
 # 经典前端 npm 独立发行准备
 
-**2026-12-17 · 已确定包名和版本，尚未公开发行。** `@du-abp/abp-ng2-module@13.1.0` 的工作副本通过三版 Angular 的全名和别名消费测试。应用尚未正式切换依赖。首发只准备适配器，`abp-web-resources` 继续使用上游 `6.1.0`，暂缓独立发行。
+**2026-12-17 · 固定来源已验收，尚未公开发行。** `@du-abp/abp-ng2-module@13.1.0` 的[固定来源归档](npm-13.1.0.md)通过三版 Angular 的全名和别名消费测试。应用尚未正式切换依赖。首发只准备适配器，`abp-web-resources` 继续使用上游 `6.1.0`，暂缓独立发行。
 
 [提案](../../openspec/changes/establish-independent-npm-release/proposal.md) · [增量规范](../../openspec/changes/establish-independent-npm-release/specs/npm-package-release/spec.md) · [设计](../../openspec/changes/establish-independent-npm-release/design.md) · [实施清单](../../openspec/changes/establish-independent-npm-release/tasks.md)
 
@@ -27,11 +27,13 @@
 
 ## 本次工作副本归档
 
+本节保留历史预验。当前仅以[固定来源发行清单](npm-13.1.0.md)登记的原件和清单为准。
+
 - [组件原锁](../../abp-ng2-module/yarn.lock) SHA-256 为 `3d192aea7f8bb7049fdcc45e8a11a92986b57bcffeba745a9683919369284a19`。在 macOS ARM64 上使用 Node.js 24.22.3、Yarn Classic 1.22.22、npm 11.21.2，按[子仓步骤](../../abp-ng2-module/README.MD)冻结安装。开发根已设为私有并移除直接发布脚本。
 - 从生产库输出制成 `du-abp-abp-ng2-module-13.1.0.tgz`，15,180 字节，SHA-256 为 `670fca9c84ea370ed09962b5e1d6b59655f30062dd64dc376ad93718add463e6`。按[单份归档核验步骤](npm-candidate.md)冻结并复核。包内共六件，含清单、README、[MIT 许可](../../abp-ng2-module/projects/abp-ng2-module/LICENSE)、声明、FESM 和源码映射。
 - 从 `exports["."]` 读取 `./types/du-abp-abp-ng2-module.d.ts` 和 `./fesm2022/du-abp-abp-ng2-module.mjs`。与上游 `13.0.0` 相比，保留全部 16 个运行时导出和 3 个仅类型导出，公开声明逐字节一致。包内保留原作者和上游归属，问题入口指向维护仓。
 - 生产清单的 `publishConfig` 明确指定上述 registry、access、tag。与旧包相比，仅变更 README 及清单中的描述和发布配置。声明、FESM、源码映射与许可逐字节相同。工具合成测试 10/10 通过，旧包和错误标签反例均被拒绝。
-- **工作副本不得上传。** 发行仓提交交付并回读 gitlink 后，须重新制包、冻结和完整验收。
+- **工作副本不得上传。** 后续已从固定提交独立制包、冻结和验收。
 
 ### 旧隔离候选
 
@@ -39,7 +41,7 @@
 
 ## 兼容矩阵
 
-按 [Angular 库兼容建议](https://angular.dev/tools/libraries/creating-libraries#ensuring-library-version-compatibility)用较低版本工具链构建 partial 库。两代最低版本和 22 的代表版本均通过，本候选保留 Angular common、core peer `^21.2.4 || ^22.0.0` 和 RxJS peer `^7.8.2`，依赖 `tslib ^2.8.1`。下表记录 2026-12-17 正式命名工作副本的实测组合。
+按 [Angular 库兼容建议](https://angular.dev/tools/libraries/creating-libraries#ensuring-library-version-compatibility)用较低版本工具链构建 partial 库。两代最低版本和 22 的代表版本均通过，本候选保留 Angular common、core peer `^21.2.4 || ^22.0.0` 和 RxJS peer `^7.8.2`，依赖 `tslib ^2.8.1`。下表的组合已在工作副本和[固定来源归档](npm-13.1.0.md#六组独立消费)上分别验证。
 
 | 用途 | Angular | 工具与依赖 | 实测结果 |
 | --- | --- | --- | --- |
@@ -55,6 +57,8 @@
 这六组独立 npm 消费者验证的是包内拦截器与测试服务的交互。未覆盖并发或跨轮续期、其他操作系统及 SignalR。使用 SignalR 时仍须按对应版本加载客户端及适配脚本。
 
 ## 代表性应用试装与恢复
+
+本批结果见[固定来源试装、恢复与联合复验](npm-13.1.0.md#代表性应用与恢复)。以下两批均为历史记录。
 
 ### 正式命名工作副本
 
