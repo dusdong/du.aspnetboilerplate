@@ -2,17 +2,27 @@
 
 **2026-12-17 · 适配器已公开发行。** `@du-abp/abp-ng2-module@13.1.0` 已完成[上传、匿名回读及六组公开消费](npm-13.1.0.md#首发回执)。[全名和别名安装及回退](npm-consumer.md#从-npmjs-安装)。应用尚未正式切换依赖。`abp-web-resources` 继续使用上游 `6.1.0`，暂缓独立发行。
 
-[提案](../../openspec/changes/establish-independent-npm-release/proposal.md) · [增量规范](../../openspec/changes/establish-independent-npm-release/specs/npm-package-release/spec.md) · [设计](../../openspec/changes/establish-independent-npm-release/design.md) · [实施清单](../../openspec/changes/establish-independent-npm-release/tasks.md)
+[提案](../../openspec/changes/archive/2026-12-17-establish-independent-npm-release/proposal.md) · [发行规范](../../openspec/specs/npm-package-release/spec.md) · [设计](../../openspec/changes/archive/2026-12-17-establish-independent-npm-release/design.md) · [实施清单](../../openspec/changes/archive/2026-12-17-establish-independent-npm-release/tasks.md)
 
 ## 后续版本的受控流程
 
 `13.1.0` 已手动首发，禁止重传。后续流程仅适用于更高的 13 系稳定版。先查[自动化变更](../../openspec/changes/automate-npm-package-publishing/proposal.md)和[批次复核](npm-automation.md)，再按[组件操作手册](../../abp-ng2-module/PUBLISH.MD)核对启用条件、候选准备、暂存审批与公开复验。
 
-**2026-12-17 · 暂存未启用。** 组件仓 `master` 已部署 `npm CI` 和 `npm release` 两个工作流。环境 `npm-stage` 限定 `master` 并指定审核人，仍允许本人审核和管理员绕过。两仓主线均未受保护，`NPM_STAGE_ENABLED` 未开启，npm 可信发布者绑定留到下一版处理。
+**2026-12-17 · 已启用仅暂存配置，尚未验证真实 OIDC 暂存。** 本次未触发发行工作流，未上传探测包或发布新版。回读时待审队列为空。
+
+- 组件仓 `master` 和发行仓 `main` 均禁止删除和强制推送，允许普通快进推送。组件仓 `npm-stage` 环境仅允许 `master`，须由指定审核人批准，允许本人审核，禁止管理员绕过。
+- 组件仓已设置 `NPM_STAGE_ENABLED=true`。npm 信任绑定该仓的 `npm-release.yml` 和 `npm-stage`，只授予 `createStagedPackage`，不允许直接发布或管理标签。每批仍须单独授权并由维护者在 npm 审批。
+- 按 [npm 信任有效期规则](https://docs.npmjs.com/trusted-publishers/#trusted-publisher-configuration-expiry)，新配置须在创建后两天内首次成功发布，否则过期，无法继续使用或编辑。下一版操作前先复核有效性。若已过期，先关闭开关，按授权删除失效配置、重建仅暂存信任，复核后再开启，并在新期限内完成首次成功发布。
 
 匿名回读中，`0.0.0-stage`（`stub=true`）与正式版并存，`latest` 仍指向 `13.1.0`。占位记录不能证明已有待审归档或暂存权限。
 
+后续真实版本尚未选定。合成检出的 13.1.1 只验证了准备流程，未上传。不得为保持信任有效而发空版本。当前应用可独立评估[精确安装 13.1.0](npm-consumer.md#从-npmjs-安装)，无需等候下一批。
+
+下一批先完成[历史复核和托管留证开发](../../openspec/changes/automate-npm-package-publishing/tasks.md)。获准后按[逐批顺序](npm-automation.md#逐批顺序)执行。两代应用分别用同件试装和恢复后，才发起 stage 只读预检。等待环境放行时按实际运行 ID 登记许可。OIDC 仅暂存，维护者核件、获准并完成 2FA 后再显式验证公开版。
+
 ## 先选对输入
+
+从这里到回退步骤记录 13.1.0 的选型、预验与手动首发经过。首发指针、预发行设想和手动上传步骤不适用于下一批。现行工具及配置见[后续版本的受控流程](#后续版本的受控流程)。
 
 [官方支持公告](https://aspnetboilerplate.com/EndOfSupport)将开源框架的修复支持截止日定为 2026-05-12。上游仍会按其产品需要维护组件。独立发行按本项目的兼容需求排期，npm 版本和 .NET 版本分别维护。
 

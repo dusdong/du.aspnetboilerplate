@@ -23,4 +23,4 @@
 
 ## Impact
 
-涉及 `abp-ng2-module` 子仓的生产库、测试与说明，发行仓的核验工具、发行记录、兼容指南及独立消费示例。复用 [Angular 21 和 22 本地候选](../../../docs/compatibility/angular-ecosystem.md)的编译基线。保留原 TypeScript 入口导出及全局 `abp` 契约。免费模板 Angular 19、资源包源码与现有 .NET 发行批次不切换。本提案不创建 scope、不执行发布。
+涉及 `abp-ng2-module` 子仓的生产库、测试与说明，发行仓的核验工具、发行记录、兼容指南及独立消费示例。复用 [Angular 21 和 22 本地候选](../../../../docs/compatibility/angular-ecosystem.md)的编译基线。保留原 TypeScript 入口导出及全局 `abp` 契约。免费模板 Angular 19、资源包源码与现有 .NET 发行批次不切换。本提案不创建 scope、不执行发布。
