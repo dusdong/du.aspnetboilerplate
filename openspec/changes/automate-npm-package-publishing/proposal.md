@@ -23,7 +23,7 @@
 
 ### Modified Capabilities
 
-无。沿用[维护基线](../../specs/maintenance-baseline/spec.md)、[首发与恢复要求](../../specs/npm-package-release/spec.md)和[本地兼容验证边界](../extend-angular-adapter-peer-22/specs/template-maintenance-package-consumption/spec.md)。首发已归档，本地兼容变更仍独立跟踪。
+无。沿用[维护基线](../../specs/maintenance-baseline/spec.md)、[首发与恢复要求](../../specs/npm-package-release/spec.md)和[本地兼容验证边界](../../specs/template-maintenance-package-consumption/spec.md#requirement-angular-21-与-22-可分别从同一经典适配器候选构建)。首发与本地兼容变更均已归档。
 
 ## Impact
 

@@ -40,6 +40,8 @@
 
 ## Angular 21 和 22 适配器本地候选（2026-12-16）
 
+[本地候选验收条件](../../openspec/specs/template-maintenance-package-consumption/spec.md#requirement-angular-21-与-22-可分别从同一经典适配器候选构建) · [归档任务](../../openspec/changes/archive/2026-12-17-extend-angular-adapter-peer-22/tasks.md)
+
 以下是历史 `13.0.0` 编译记录。候选以 `abp-ng2-module` 子仓 `24adbe2222c0965c3957cc6b45a59f8eb1dd6001` 为基线。制包输入仅改库清单的 `@angular/common` 和 `@angular/core` 两个 peer 为 `^21.0.0 || ^22.0.0`，保留经典 API 和 `tslib ^2.8.1`。本地归档与公开包同名同版，安装时须核对 `file:` 来源和摘要。原 Angular 19 模板及其封存实包继续沿用各自的历史记录。
 
 - macOS ARM64，Node.js 24.22.3、Yarn Classic 1.22.22、npm 11.21.2。原 `yarn.lock` 的 SHA-256 为 `3d192aea7f8bb7049fdcc45e8a11a92986b57bcffeba745a9683919369284a19`。冻结安装后，Karma 在无头 Chrome 上通过 68/68。Angular 21.2.4、ng-packagr 21.2.0 和 TypeScript 5.9.3 完成 production partial 制包，产物检查通过 2/2。

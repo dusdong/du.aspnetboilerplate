@@ -2,7 +2,7 @@
 
 ## Context
 
-[兼容指南](../../../../docs/compatibility/angular-ecosystem.md)区分三组输入。Angular 19 模板固定适配器 `12.1.0`，上游 `13.0.0` 的 peer 仅接受 21，维护仓 `9706fd327` 已纳入本地候选的 peer 变更，沿用 `13.0.0` 并扩展到 22。[既有变更](../../extend-angular-adapter-peer-22/proposal.md)只约束本地候选。现有 [NuGet 公开发行规范](../../../specs/public-package-release/spec.md)包含符号包和框架批次要求，npm 采用单独的 `npm-package-release` 能力。
+[兼容指南](../../../../docs/compatibility/angular-ecosystem.md)区分三组输入。Angular 19 模板固定适配器 `12.1.0`，上游 `13.0.0` 的 peer 仅接受 21，维护仓 `9706fd327` 已纳入本地候选的 peer 变更，沿用 `13.0.0` 并扩展到 22。[既有变更](../2026-12-17-extend-angular-adapter-peer-22/proposal.md)只约束本地候选。现有 [NuGet 公开发行规范](../../../specs/public-package-release/spec.md)包含符号包和框架批次要求，npm 采用单独的 `npm-package-release` 能力。
 
 ## Goals / Non-Goals
 

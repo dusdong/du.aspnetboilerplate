@@ -1009,3 +1009,20 @@ SimpleTaskSystem 使用公开 R5 组合迁移原版 SQL Server 库后，SHALL �
 
 - **WHEN** 在四份独立副本中保留两条任务正文及其他原件，每份仅改正式查询的一个字段，分别换成其他数据库、HTTP 500、POST 或 `State=2`
 - **THEN** 四次重放分别非零退出，每次指出本次 GetTasks 的不符字段及预期与实际值。使用正确查询但篡改 SQL 存储全文时，仍按原有审计全文差异判定
+
+### Requirement: Angular 21 与 22 可分别从同一经典适配器候选构建
+
+本条仅适用于 2026-12-16 的本地候选 `abp-ng2-module 13.0.0` 在 Angular 21 和 22 上的独立编译验收。Angular 19 模板沿用原验收条件，`@du-abp/abp-ng2-module 13.1.0` 的公开发行遵循 [npm 发行规范](../npm-package-release/spec.md)。
+
+维护者 SHALL 以适配器原 Angular 21 根锁冻结安装、执行组件回归并从 production 的 partial 输出制作一份本地候选。保留 `abp-ng2-module 13.0.0` 的经典导出及运行依赖，common 和 core 的 peer 均接受 21 和 22。
+
+#### Scenario: 两代独立应用从同一实包生产构建
+
+- **WHEN** 两个干净的应用分别使用锁定的 Angular 21 和 22 工具链，严格校验 peer 并冻结安装同一份本地 tarball
+- **THEN** 两侧安装文件匹配记录的归档，能从包根引用经典模块、服务和 HTTP 拦截器并完成生产构建，构建统计确认候选 FESM 参与浏览器脚本输出
+- **AND** 验收记录输入源码、锁、工具、包摘要和逐侧结果，将消费结论限定于实测组合
+
+#### Scenario: 同名包误用或任一侧失败
+
+- **WHEN** 实装来自公开同名包、摘要不符、跳过 peer 检查或某一侧缺少成功构建及来源证据
+- **THEN** 保留各侧结果并标明受阻阶段，不能判定双版本消费通过

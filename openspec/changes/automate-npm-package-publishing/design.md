@@ -6,7 +6,7 @@
 
 - [组件开发根](../../../abp-ng2-module/package.json)为 private，版本为 13.0.0。上游对照为 `abp-ng2-module@13.0.0`。[生产清单](../../../abp-ng2-module/projects/abp-ng2-module/package.json)声明 `@du-abp/abp-ng2-module@13.1.0`、组件仓 repository 和 npmjs / public / latest。保留 MIT、公开导出、Angular common/core `^21.2.4 || ^22.0.0`、RxJS `^7.8.2`、tslib `^2.8.1`，全局资源继续使用上游 6.1.0。
 - [组件测试](../../../abp-ng2-module/tests/package.test.mjs)、两个 file 夹具和[发行仓安装器](../../../eng/npm-consumer/install.py)含固定版本。[候选工具](../../../eng/npm_candidate.py)还固定了组件提交和原锁。[消费核验](../../../eng/npm-consumer/check.py)导入这些常量，按 registry 与版本拼出下载地址。只改工作流会继续验证旧批或误拒新批。
-- [本地 peer 变更](../extend-angular-adapter-peer-22/design.md)和[独立发行](../archive/2026-12-17-establish-independent-npm-release/design.md)保留各自输入。此次仅补充后续批次的执行与授权方式。首发不走此入口。
+- [本地 peer 变更](../archive/2026-12-17-extend-angular-adapter-peer-22/design.md)和[独立发行](../archive/2026-12-17-establish-independent-npm-release/design.md)保留各自输入。此次仅补充后续批次的执行与授权方式。首发不走此入口。
 
 **2026-12-17 复核进度**　上文为自动化改造前的输入。现已交付发行仓 `5a20adbec` 和组件 `ad333f6ed`，下文第 1 至 5 节对应既有设计，[任务记录](tasks.md)列明实测和仅模拟的部分。生产版本仍为 13.1.0。第 6、7 节为下一步设计，尚未实现。
 
