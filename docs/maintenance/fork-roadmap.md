@@ -2,7 +2,9 @@
 
 ## 当前支持路线
 
-经典前端与 .NET 各自维护版本，通过实测组合建立对应关系。优先准备 Angular 适配器的[独立 npm 发行](npm-package-release.md)，Web Resources 继续按[两仓来源](../compatibility/angular-ecosystem.md#web-resources-分发维护登记)维护，出现实际需要再单独发行。适配器已确定采用 `@du-abp/abp-ng2-module@13.1.0`，尚未公开发行。
+经典前端与 .NET 各自维护版本，通过实测组合建立对应关系。**`@du-abp/abp-ng2-module@13.1.0` 已于 2026-12-17 在 npm 手动首发并通过[匿名回读](npm-13.1.0.md#首发回执)。** Angular 21.2.4、22.0.0 和 22.3.3 各验证全名和旧名别名两种安装方式，[六组公开源消费](npm-13.1.0.md#公开源消费记录)全部通过。采用方按[安装与回退指南](npm-consumer.md#从-npmjs-安装)选择一个入口，独立验证应用。
+
+后续版本按[受控发行流程](npm-package-release.md#后续版本的受控流程)准备。真实 OIDC 暂存、维护者批准和公开复验仍待[下一批验收](npm-automation.md#逐批顺序)。`abp-web-resources` 继续使用上游 `6.1.0`，按[两仓来源](../compatibility/angular-ecosystem.md#web-resources-分发维护登记)维护，独立发行暂缓。
 
 [10.6 新线](unified-framework-source.md)已开始本地实施，将统一五个扩展与映射包的生产来源。下列版本与回退入口继续按原批次使用。
 
