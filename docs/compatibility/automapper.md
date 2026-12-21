@@ -1,6 +1,14 @@
 # AutoMapper：兼容维护 Fork 评估与实施路线
 
-[10.6 新线](../maintenance/unified-framework-source.md)已按 16.2.0 和 13.0.0 基线完成两包及唯一适配器的本地实包验证，禁止外发。两条旧组合编译的最小适配器调用方均可在新图运行。直接使用旧 `MapperConfiguration` 单参数构造的源码迁移会报 CS1729，须显式传入日志工厂。下文的 14 与 11 自维护组合、补丁和许可分析保留各自适用版本。
+[10.6 Mit14 本地候选](../../openspec/changes/prepare-unified-mit-foundation/evidence.md)已在 macOS ARM64 上用 .NET 10 实测。启用 `DuUnified=true` 和 `DuUnifiedMapperLine=Mit14`，按[本批三项版本](../maintenance/unified-framework-source.md#今天如何选取输入)取签后 Du.AutoMapper 14.0.2、新集合包与同版框架适配器。两件映射依赖使用 net8.0 资产。已发包的精确依赖和默认组合不变。
+
+| 旧调用方式 | 换用 Mit14 的实测结果 |
+| --- | --- |
+| 经经典适配器调用 | 原公共 14/11 与产品 16/13 编译的两个调用方无需重编，静态调用与原位更新通过，均可切回原图 |
+| 直接构造引擎 14 | 原单参数 `MapperConfiguration` 调用方换图通过 |
+| 直接构造引擎 16 | 双参数调用方换图后找不到 AutoMapper 16.0.0.0，抛出 `FileNotFoundException`。须调整直接调用、重新编译并验证 |
+
+历史 16/13 统一组合仅限原有本地研究和复验，禁止外发衍生源码、补丁与产物。旧 14 单参数源码改用 16 时的 CS1729 及日志工厂要求仅适用于这一迁移方向。下文自维护组合、补丁和许可分析保留各自适用版本。
 
 ## 公开版本记录（2026-11-27）
 

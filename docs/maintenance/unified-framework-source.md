@@ -1,12 +1,20 @@
 # 10.6 新线的框架源码与 Du 包
 
-基础十包、映射三包、四项扩展、八件集成与两件观测已分别完成本地制备。源码开发入口按[配套工作区](zero-workspace.md)选择。安装与回退请按[支持政策](r5-runtime-support-policy.md)选择整批版本。
+**2026-12-21，首批 [Mit14 十三件本机验收](../../openspec/changes/prepare-unified-mit-foundation/evidence.md)通过。** 十件基础包与唯一适配器同版，搭配公开签后引擎和新集合包。只按本批清单本地验证，未形成正式待发批次，未改默认组合和生产 v10.5.4。安装与回退按[支持政策](r5-runtime-support-policy.md)选择整批版本。
 
 仓储、独立映射与浏览器资源的后续接入见 [10.6 Dapper 与 Web Resources](dapper-web-resources.md)。历史验收按各节固定的提交复查。
 
 ## 今天如何选取输入
 
-经典框架只维护一个 [Abp.AutoMapper 工程](../../aspnetboilerplate/src/Abp.AutoMapper/Abp.AutoMapper.csproj)。默认 14/11 与统一 16/13 构建共用源码，制包只使用 [Du.Abp.AutoMapper](../../aspnetboilerplate/nupkg/README.adapter.md)。历史五包连同脚本按原锁定提交复验。迁移时按[调用方检查清单](../../aspnetboilerplate/doc/du/framework-changes.md#automapper-适配器)一起切换扩展依赖。
+**2026-12-21，.NET 10 [二十七件正式选用于内部](../../openspec/changes/prepare-unified-mit-components/evidence.md#组件内部正式选用)。** 按[二十七件本机复核](../../openspec/changes/prepare-unified-mit-components/evidence.md#内部用途二十七件本机复核)的独立索引和摘要取件。显式选择 `Mit14` 和 `internal-production`，基础及适配器用 `10.6.0-preview.1.unified.20261221.4`，集合用 `11.0.2-preview.local.20261221.4`，签后引擎仍为 `14.0.2`，集成、观测与扩展用 `0.2.0-preview.unified.20261221.4`。仅限已核本机组合，主包与符号分开，内部标识不改变已有开源许可。下文首批、三库批及固定历史十三件的命令保留原验收语义。新批须另核基础和组合索引，向 `verify_role` 显式传入已验的 `foundation`，禁止改写旧锁或混用旧号。
+
+内部批的 `mapperLine=Mit14` 与 `purpose=internal-production` 取自组合计划。源码对照显式传 `DuUnified=true`、`DuUnifiedMapperLine=Mit14`，按上段版本分别设置 `DuUnifiedFrameworkVersion`、`DuUnifiedEngineVersion`、`DuUnifiedCollectionVersion` 和 `DuUnifiedExtensionVersion`。实包复核直接取已有主包，按 ID 分开受控源和已核外部镜像，禁回落。普通 SDK 组合由 13 个精确根展开 27 件，独立空缓存还原、编译实调，核实际来源与装载摘要。预览号、默认线与生产 `v10.5.4` 不变。未内发、公开发行、稳定晋级、部署或切换。源码交付与登记源新检出另验。
+
+经典框架只维护一个 [Abp.AutoMapper 工程](../../aspnetboilerplate/src/Abp.AutoMapper/Abp.AutoMapper.csproj)。普通构建、显式 Mit14 和历史统一 16/13 共用源码，制包只用 [Du.Abp.AutoMapper](../../aspnetboilerplate/nupkg/README.adapter.md)。三种选择的依赖不同。
+
+- **历史 Mit14 首批（.3 / .2）** 同时指定 `DuUnified=true`、`DuUnifiedMapperLine=Mit14`，并以 `DuUnifiedFrameworkVersion`、`DuUnifiedEngineVersion`、`DuUnifiedCollectionVersion` 分别指定 `10.6.0-preview.1.unified.20261221.3`、`14.0.2`、`11.0.2-preview.local.20261221.2`。Source 引用经典仓同树 Abp 工程和两件精确 Du 映射包。制包时启用 `DuUnifiedPack=true`，改用同版 Du.Abp。Du 消费只从已核清单取件。参阅[基础十包](../../aspnetboilerplate/nupkg/README.base.md)、[集合](../../AutoMapper.Collection/local-mit/README.md)和[直接引擎兼容限制](../compatibility/automapper.md)。
+- **普通源码** 仍使用上游 14/11。普通与显式 Mit14 采用新的基础依赖。关闭统一构建无法接收统一候选。
+- **历史统一入口** 启用 DuUnified 且省略 DuUnifiedMapperLine 时沿用同日的 16/13 组合。历史 Source 保留旧依赖图，仅限原有本地研究与复验。不得混用两批的清单或产物。
 
 | 场景 | 有效依据 |
 | --- | --- |
@@ -16,6 +24,35 @@
 | 已有包与回退 | [历史组合](zero-workspace.md)中的 independent.2 和原厂对照 z106.1 使用各自锁定的包和签后底座。[本地服务补丁](../validation/dotnet10-nuget-servicing.md)的 independent.4 及配套 Source 只按本地清单复验，不能据此宣称已公开或已替换默认组合 |
 | 映射 | [既有自维护版](../compatibility/automapper.md)沿用 14/11。[历史五包组合](abpcore-zero-nuget-run.md)用产品适配器及官方 AutoMapper 16.2.0、AutoMapper.Collection 13.0.0，单独恢复 |
 
+## Mit14 组件组合校验
+
+**历史三库批**沿用十三件和集成观测十件，四扩展取 `0.2.0-preview.unified.20261221.3`。按[三库扩展新批](../../openspec/changes/prepare-unified-mit-components/evidence.md#三库扩展新批)核索引和提供程序。仅显式 Mit14 改用同号 SqlSugarCoreNoDrive 5.1.4.222，保留 SQL Server、PostgreSQL、SQLite。共享仓储修复对各线重编可见。复验首批须取当时源码、工具与锁。
+
+**首批**于 2026-12-21 完成[二十七件本机验收](../../openspec/changes/prepare-unified-mit-components/evidence.md)。冻结十三件原样取用，新增十件和四件均为 `0.2.0-preview.unified.20261221.2`。组合索引 SHA-256 为 `b6399ef91c98bf17c0c5c7a09f36f7e0c23934a4fc990a316c869813b2abd01f`。复验适配器与新增十件时按证据分别取两代制包脚本，禁止互换。
+
+- **Source** 按上文显式选择 Mit14。按[集成与观测说明](../../aspnetboilerplate/nupkg/README.integrations.md)在工程声明之后导入已核的 `integrations.mit14.targets`，观测按 Source 替换为同树工程，勿导入制包专用 `integrations.targets`。按[扩展说明](../../aspnetboilerplate/nupkg/README.unified-extensions.md)指定 `DuUnifiedExtensionVersion`，仅扩展制包另启 `DuUnifiedPack=true`。
+- **纯包** 不导入上述 targets 或统一源码属性。以下单根示例的 `--foundation` 取原十三件索引，`--index` 取组合索引，按实际直接引用逐个重复 `--root`。本次组合的 13 个根均加 `Du.Abp.` 前缀，分别为 AspNetCore.OpenIddict、AspNetCore.SignalR、Castle.Log4Net、HangFire.AspNetCore、HtmlSanitizer、Infrastructure、MailKit、OpenTelemetry、RedisCache、Serilog、Web.Extension、Zero.Ldap、ZeroCore.OpenIddict.EntityFrameworkCore。首批常规入口空缓存还原 204 件，提供 27 件受控程序集，显式补载前已装入 15 件。同根通用 `Microsoft.NET.Sdk.Web` 入口冷还原 188 件，受控角色一致。
+
+**Web SDK 裁剪复核**。沿用下方 `role --foundation` 命令。保留本次还原生成的 `project.assets.json` 及同目录 `<工程名>.csproj.nuget.dgspec.json`，提供对应缓存与实际构建输出。仅允许本批签后 Du.AutoMapper 的 Microsoft.Extensions.Options 8.0.0 传递边在还原图中缺失。须同时证明平台裁剪、Du.Abp 保留 11.0.1 和实物唯一，详见[校验条件和反例](../../openspec/changes/prepare-unified-mit-components/evidence.md#web-sdk-裁剪复验)。原清单和 nuspec 保持不变。缺证时从已核输入重新还原，禁止改边或重算摘要放行。
+
+在发行仓根使用[统一校验器](../../eng/verify_unified_consumer.py)。集成与观测十件、扩展四件可分别用下文的 `preflight` 命令预检。计划须声明 `"mapperLine": "Mit14"`，`reused` 仅列签后引擎（沿用十三件计划），源中保留该主包。每组在 `versions` 中列齐并同版，采用 `0.2.0-preview.unified.20261221.N`，两组可分别换号。
+
+组合索引沿用[十三件索引](../../openspec/changes/prepare-unified-mit-foundation/evidence.md)的 `mapperLine` 和 `packages` 结构，追加两组完整记录。保留原件的来源、清单摘要、版本、依赖、目标、DLL、PDB 和归档摘要，主包与符号包目录可移动。工具按已登记的 SHA-256 读取原索引。组合索引与下述附加清单的摘要均从独立交接取得。
+
+```sh
+python3 -B eng/verify_unified_consumer.py role \
+  --foundation "$foundation" --index "$index" --sha256 "$index_sha" \
+  --root Du.Abp.MailKit --assets "$assets" --feed "$feed" --cache "$cache" --output "$output"
+```
+
+按入口实际直接依赖重复传 `--root`。索引始终核全组，缓存归档、来源和输出按可达闭包检查。纯包入口禁止工程引用。另验符号实物、进程装载、调用行为与兼容性。
+
+消费方需要追加受控包时，保留组合索引原件，另传 `--overlay "$overlay" --overlay-sha256 "$overlay_sha" --role "$role"`。JSON 中 `indexSha256` 绑定组合索引，`roles` 将角色名映射到本入口完整的根包 ID 数组，须与 `--root` 一致。`packages` 只列经消费方逐件核准的新增 Du 包，每行含 `version`、`dependencies`（全部 nuspec 依赖，内部采用 `[版本]`）、`nupkg.sha256`、`dll.path`、`dll.sha256` 与程序集简名 `assembly`。DLL 路径为 `lib/net10.0/<简名>.dll`。新增包使用消费方核准的三段版本与统一的 `-preview.unified.20261221.N` 后缀。不得重定义已有 ID 或重复提供程序集。
+
+## 历史批次的适用范围
+
+以下各节保留原批固定输入及回执。原基础十包、16/13 映射组合、集成、扩展、观测和应用的验收均不覆盖新 Mit14 候选。
+
 ## 基础包的本地交接
 
 2026-12-15 在经典仓 `798463786` 的生产源码上，按[基础清单与复验步骤](../../aspnetboilerplate/nupkg/README.base.md)使用另行核定的 [pack_base.py](../../aspnetboilerplate/nupkg/pack_base.py)。SDK 10.0.405，运行时 10.0.16。十个 net10.0 基础包和配套符号的本地候选为 `10.6.0-preview.1.unified.20261215.1`。交接清单 `frozen.json` 的 SHA-256 为 `741c9589f0297fa3dfb17658f77c43cfd64894e109d972ac32514e2ee8568bde`。接收方另取原清单逐件核对。
@@ -24,7 +61,7 @@
 
 ## 引擎与集合的本地交接
 
-本轮只验证 net10.0。两包交接清单的 SHA-256 为 `a70ffd4103a1efd704176108c7cdc08f59c56f4accc1d140e2211112ed605ee1`。保留原许可逻辑、作者及修改说明。
+历史 16/13 批次只验证 net10.0。两包交接清单的 SHA-256 为 `a70ffd4103a1efd704176108c7cdc08f59c56f4accc1d140e2211112ed605ee1`。保留原许可逻辑、作者及修改说明。
 
 | 本地候选 | 来源与改动 |
 | --- | --- |
@@ -125,8 +162,8 @@ python3 -B eng/verify_unified_consumer.py role \
 
 ## 源码移交和发行边界
 
-1. `Du.AutoMapper` 以引擎 16.2.0 为基线。本轮仅按 RPL 1.5 在本地研发，禁止外发导出的引擎源码、补丁及产物。按[引擎固定版本许可](https://github.com/LuckyPennySoftware/AutoMapper/blob/v16.2.0/LICENSE.md)核对所选路径，涉及商业条款时逐项核对[第 4.2 节](https://luckypennysoftware.com/license)对修改、框架包装与再分发的限制。源码派生、改包、公开源码与公开发行分别确认。未明确的操作暂停，未授权商业采购、付费或发行。引擎 16.2.0 落在 [GHSA-6vhm-j9h7-f9gh](https://github.com/advisories/GHSA-6vhm-j9h7-f9gh) 和 [GHSA-gpwp-5797-mjff](https://github.com/advisories/GHSA-gpwp-5797-mjff) 公告范围内。已获准公开的自写工具见下表。引擎衍生物仍限本地使用。
-2. [官方 Collection 13.0.0](https://www.nuget.org/packages/AutoMapper.Collection/13.0.0) 包页标注 MIT，依赖官方引擎 `[15.0.1,17.0.0)`。本地候选使用上表的精确 Du 依赖。
+1. 历史统一组合的 `Du.AutoMapper` 以引擎 16.2.0 为基线。该批仅按 RPL 1.5 在本地研发，禁止外发导出的引擎源码、补丁及产物。按[引擎固定版本许可](https://github.com/LuckyPennySoftware/AutoMapper/blob/v16.2.0/LICENSE.md)核对所选路径，涉及商业条款时逐项核对[第 4.2 节](https://luckypennysoftware.com/license)对修改、框架包装与再分发的限制。源码派生、改包、公开源码与公开发行分别确认。未明确的操作暂停，未授权商业采购、付费或发行。引擎 16.2.0 落在 [GHSA-6vhm-j9h7-f9gh](https://github.com/advisories/GHSA-6vhm-j9h7-f9gh) 和 [GHSA-gpwp-5797-mjff](https://github.com/advisories/GHSA-gpwp-5797-mjff) 公告范围内。已获准公开的自写工具见下表。引擎衍生物仍限本地使用。
+2. [官方 Collection 13.0.0](https://www.nuget.org/packages/AutoMapper.Collection/13.0.0) 包页标注 MIT，依赖官方引擎 `[15.0.1,17.0.0)`。原 16/13 候选使用上表的精确 Du 依赖。
 3. 维护方确认 Abp.Extension 全部 98 份 C# 源码可移交，含既定 CommonHelper。已保留来源说明。此次确认限源码归属，组件对外提供与正式发行仍按各自范围另行决定。
 
 ## 10.6 源码交接
