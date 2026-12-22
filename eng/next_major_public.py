@@ -29,6 +29,10 @@ SOURCE_REPORT = (ROOT / MANIFEST_PATH).with_name("source-link-summary.json")
 SOURCE_REPORT_SHA = "1314f2c8b86037cf8075367519fcc34f89d790e7f190835051366205e50fc1fb"
 FRAMEWORK_10_6_ROOT = DOCS / "framework-10.6-preview"
 INVENTORY_10_6_SHA = "b04290aaa3cb11f4cedc76d7f7ce7f1bc54aa41d5a7906c936168f808cc038cd"
+MIT14 = "10.6.0-preview.2"
+MIT14_ROOT = Path(__file__).with_name("mit14-preview")
+MIT14_SHA = "3e40e84ff1dc0079ddaa3c8bb13e06fdfbf6eca41116f08a840ad466079d7840"
+RELEASES = (VERSION, FRAMEWORK_10_6, MIT14)
 FLAT = "https://api.nuget.org/v3-flatcontainer"
 GLOBAL_NUGET_CDN = "https://apiprod-mscdn.azureedge.net"
 OWNER = "dusdong"
@@ -122,7 +126,31 @@ def framework_10_6_inputs():
     return inventory, items, members
 
 
+def mit14_inputs():
+    # 冻结器也复用本模块的成员核验。仅在读取本批时加载它，不依赖 runner 有历史检出。
+    import inventory_mit14_preview as frozen
+
+    inventory = pinned_json(MIT14_ROOT / "inventory.json", MIT14_SHA)
+    reuse = pinned_json(MIT14_ROOT / "reuse.json", inventory["reuseSha256"])
+    require(inventory["stage"] == "local-only" and inventory["baselineCommit"] == frozen.BASELINE
+            and inventory["toolSha256"] == sha256(Path(frozen.__file__)), "Mit14 冻结基线或工具不符")
+    items = {}
+    for row in inventory["items"] + reuse:
+        name, kind = row["packageId"], row["kind"]
+        group, repo, commit = frozen.producer(name, inventory["gitlinks"], inventory["extensionCommit"])
+        require(row["commit"] == commit and row["version"] == frozen.VERSIONS[name]
+                and (group == "engine") == (row in reuse), f"{name} 生产提交、版本或复用身份不符")
+        items[name, kind] = row | {"repository": {"url": f"https://github.com/dusdong/{repo}.git",
+                                                   "type": "git", "commit": commit}}
+    require(len(inventory["items"]) == 52 and len(reuse) == 2 and
+            set(items) == {(name, kind) for name in frozen.VERSIONS for kind in ("nupkg", "snupkg")},
+            "Mit14 主符清单不符")
+    return inventory, items, {row["path"]: row for row in inventory["items"]}
+
+
 def release_inputs(version):
+    if version == MIT14:
+        return mit14_inputs()
     if version == FRAMEWORK_10_6:
         return framework_10_6_inputs()
     require(version == VERSION, f"未登记的公开批次 {version}")
@@ -268,13 +296,23 @@ def framework_10_6_identity(name, inventory):
             "packageId": name, "version": FRAMEWORK_10_6}
 
 
+def release_identity(name, inputs):
+    inventory, items, _ = inputs
+    if "baselineCommit" not in inventory:
+        return framework_10_6_identity(name, inventory)
+    row = items[name, "nupkg"]
+    return {"schema": 1, "releaseVersion": MIT14, "manifestSha256": inventory["manifestSha256"],
+            "inventorySha256": MIT14_SHA, "sourceCommit": row["commit"], "nugetSource": NUGET_SOURCE,
+            "packageId": name, "version": row["version"]}
+
+
 def receipt_identity(receipt, name, *, symbols=False, release_inputs=None):
     if release_inputs is None:
         _, items, _ = preview_inputs()
         identity = preview_identity(name)
     else:
-        inventory, items, _ = release_inputs
-        identity = framework_10_6_identity(name, inventory)
+        _, items, _ = release_inputs
+        identity = release_identity(name, release_inputs)
     require(all(receipt.get(k) == v for k, v in identity.items()) and
             receipt.get("status") == "verified", f"{name} 回执的批次、包、版本或验收状态不符")
     main = receipt["main"]
@@ -304,17 +342,23 @@ def run(options):
     old = options.action == "old-control"
     reuse = options.action == "verify-reuse"
     release = getattr(options, "release_version", VERSION)
-    release_inputs = framework_10_6_inputs() if release == FRAMEWORK_10_6 and not old else None
+    require(release in RELEASES and not (old and release == MIT14), "公开批次或对照模式不符")
+    inputs = release_inputs(release) if not old and release != VERSION else None
     version = OLD_VERSION if old else release
     result = ({"schema": 1, "control": "old-public", "packageId": name, "version": version,
                "nugetSource": NUGET_SOURCE, "sourceCommit": OLD_COMMIT} if old else preview_identity(name))
-    if release_inputs:
-        result = framework_10_6_identity(name, release_inputs[0])
+    if inputs:
+        result = release_identity(name, inputs)
+        version = result["version"]
+    if release == MIT14:
+        require(reuse == (name == OLD_NAME), "本批仅 Du.AutoMapper 14.0.2 走复用核验")
+    elif reuse:
+        require(not getattr(options, "symbols", False), "原批复用按原核验方式执行")
     result["recordedAt"] = timestamp()
     try:
         previous = read_json(options.receipt) if options.action == "check-receipt" else None
         if previous is not None:
-            receipt_identity(previous, name, symbols=options.symbols, release_inputs=release_inputs)
+            receipt_identity(previous, name, symbols=options.symbols, release_inputs=inputs)
         dotnet = Dotnet(work, sdk_config=SDK_CONFIG)
         if old:
             path = options.frozen_main
@@ -329,31 +373,37 @@ def run(options):
             symbol = result["symbols"] = {"archiveSha256": OLD_SYMBOL}
             verify_symbols(client, dotnet, work, archive, asset, OLD_PDB, symbol)
         else:
-            inventory, items, members = release_inputs or preview_inputs()
-            if reuse:
+            inventory, items, members = inputs or preview_inputs()
+            if reuse and release != MIT14:
                 item = inventory["independentReuse"][name]
                 result["version"] = item["version"]
                 verify_main(client, dotnet, work, name, item["version"], result.setdefault("main", {}),
                             signed_sha=item["archiveSha256"], repository=item["repository"])
             else:
                 item = items[name, "nupkg"]
-                main = result["main"] = {"uploadSha256": item["sha256"]}
-                expected_repo = {"commit": inventory["frameworkCommit"], "url": inventory["frameworkRepository"],
-                                 "type": "git"}
+                main = result["main"] = {} if reuse else {"uploadSha256": item["sha256"]}
+                expected_repo = item["repository"] if release == MIT14 else {
+                    "commit": inventory["frameworkCommit"], "url": inventory["frameworkRepository"], "type": "git"}
                 archive = verify_main(client, dotnet, work, name, version, main, repository=expected_repo,
-                                      members=members[item["path"]]["members"])
+                                      signed_sha=item["sha256"] if reuse else None,
+                                      members=None if reuse else members[item["path"]]["members"])
                 if options.symbols:
                     symbol_item = items[name, "snupkg"]
                     symbol = result["symbols"] = {"archiveSha256": symbol_item["sha256"]}
                     dll, pdb = verify_symbols(client, dotnet, work, archive, item["asset"]["path"],
                                               symbol_item["asset"]["sha256"], symbol)
-                    if release_inputs:
+                    if release == MIT14:
+                        # verify_symbols 已复核公开 PDB 字节与 DLL 调试标识。
+                        symbol["sourceLink"] = {"productionCommit": item["commit"],
+                                                "frozenEvidenceSha256": inventory["evidenceSha256"],
+                                                "manifestSha256": inventory["manifestSha256"]}
+                    elif inputs:
                         symbol["sourceLink"] = verify_source_link(dotnet, work, dll, pdb, name,
                                                                   version=version, inventory=inventory)
                     else:
                         symbol["sourceLink"] = verify_source_link(dotnet, work, dll, pdb, name)
                 if previous is not None:
-                    recheck(previous, result, name, options.symbols, release_inputs=release_inputs)
+                    recheck(previous, result, name, options.symbols, release_inputs=inputs)
     except (Pending, TimeoutError, HTTPException, URLError, subprocess.TimeoutExpired) as err:
         result.update(status="pending", reason=str(err))
     except (VerificationError, OSError, ValueError, KeyError, TypeError, AttributeError, ET.ParseError,
@@ -368,7 +418,7 @@ def run(options):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--release-version", choices=(VERSION, FRAMEWORK_10_6), default=VERSION)
+    parser.add_argument("--release-version", choices=RELEASES, default=VERSION)
     commands = parser.add_subparsers(dest="action", required=True)
     for action in ("verify", "check-receipt", "verify-reuse", "old-control"):
         cmd = commands.add_parser(action)
@@ -379,13 +429,17 @@ def main():
             cmd.add_argument("--frozen-symbols", type=Path, required=True)
         elif action == "verify-reuse":
             cmd.add_argument("--package", required=True, choices=("Du.AutoMapper", "Du.AutoMapper.Collection"))
+            cmd.add_argument("--symbols", action="store_true")
         else:
-            cmd.add_argument("--package", required=True, choices=sorted(PACKAGES))
+            cmd.add_argument("--package", required=True)
             cmd.add_argument("--symbols", action="store_true")
             if action == "check-receipt":
                 cmd.add_argument("--receipt", type=Path, required=True)
     try:
-        return run(parser.parse_args())
+        args = parser.parse_args()
+        if args.release_version != MIT14 and args.action in ("verify", "check-receipt"):
+            require(args.package in PACKAGES, "原批只接受清单内框架包")
+        return run(args)
     except (OSError, VerificationError, ValueError, KeyError) as err:
         print(str(err), file=sys.stderr)
         return 1

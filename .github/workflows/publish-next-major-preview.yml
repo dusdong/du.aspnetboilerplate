@@ -79,7 +79,7 @@ jobs:
       - name: 核对工作流提交和生产 gitlink
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 -B eng/next_major_hosted.py --release-version 10.6.0-preview.1 check-head
+        run: python3 -B eng/next_major_hosted.py --release-version 10.6.0-preview.2 check-head
 
       - name: 准备 NuGet CLI
         if: inputs.mode == 'publish'
@@ -90,15 +90,11 @@ jobs:
           dotnet-version: '10.0.405'
           skip-lts-prepass: true
 
-      - name: 取符号核验所需的框架源码
-        if: inputs.mode == 'publish' && endsWith(inputs.archive, '.snupkg')
-        run: git -c core.autocrlf=false submodule update --init --depth=1 -- aspnetboilerplate
-
       - name: 核对单件放行和冻结实物
         if: inputs.mode == 'publish'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 -B eng/next_major_hosted.py --release-version 10.6.0-preview.1 prepare
+        run: python3 -B eng/next_major_hosted.py --release-version 10.6.0-preview.2 prepare
 
       - name: 交换 NuGet OIDC 凭据
         id: nuget
@@ -115,13 +111,13 @@ jobs:
         if: inputs.mode == 'login-only'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 -B eng/next_major_hosted.py --release-version 10.6.0-preview.1 check-head
+        run: python3 -B eng/next_major_hosted.py --release-version 10.6.0-preview.2 check-head
 
       - name: 登录后复核写入条件
         if: inputs.mode == 'publish'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 -B eng/next_major_hosted.py --release-version 10.6.0-preview.1 check-write
+        run: python3 -B eng/next_major_hosted.py --release-version 10.6.0-preview.2 check-write
 
       - name: 上传单个冻结归档
         if: inputs.mode == 'publish'
@@ -129,4 +125,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           NUGET_API_KEY: ${{ steps.nuget.outputs.NUGET_API_KEY }}
           NUGET_SYMBOL_API_KEY: ${{ steps.nuget.outputs.NUGET_API_KEY }}
-        run: python3 -B eng/next_major_hosted.py --release-version 10.6.0-preview.1 push
+        run: python3 -B eng/next_major_hosted.py --release-version 10.6.0-preview.2 push

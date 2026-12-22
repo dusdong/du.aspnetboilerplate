@@ -97,6 +97,8 @@ class Services:
         if endpoint == f"releases/{DRAFT}":
             return {"id": DRAFT, "tag_name": self.release.batch.tag, "draft": True, "prerelease": True,
                     "assets": list(self.assets.values())}
+        if endpoint == f"releases/{DRAFT}/assets?per_page=100":
+            return list(self.assets.values())
         if endpoint.startswith("releases/assets/"):
             row = next(row for row in self.assets.values() if row["id"] == endpoint.split("/")[-1])
             if method == "PATCH":
@@ -132,6 +134,9 @@ class Services:
             if not jobs:
                 return self.run_record(run_id)
             login_steps = {oidc.HEAD_STEP: "success", oidc.CHECK_STEP: "success", oidc.PUSH_STEP: "skipped"}
+            if self.release.version == public.MIT14:
+                login_steps.update({"交换 NuGet OIDC 凭据": "success", "仅登录运行复核 main": "success",
+                                    oidc.PREPARE_STEP: "skipped", hosted.WRITE_GATE: "skipped"})
             rows = login_steps if run_id in self.logins else self.jobs[run_id]
             return {"jobs": [{"name": oidc.JOB, "status": "completed",
                               "conclusion": self.job_conclusions.get(run_id, "success"),
@@ -197,7 +202,7 @@ class Services:
 ORIGINAL_RUN = subprocess.run
 
 
-class HostedTests(unittest.TestCase):
+class HostedCase(unittest.TestCase):
     def setUp(self):
         self.directory = self.evidence / self._testMethodName
         self.directory.mkdir()
@@ -263,6 +268,8 @@ class HostedTests(unittest.TestCase):
     def reconcile(self, name=None, *extra):
         return self.cli("reconcile", "--work", self.work, "--archive", name or MAIN, *extra)
 
+
+class HostedTests(HostedCase):
     def test_plan_rejects_archive_from_other_version_before_remote_access(self):
         other_version = public.VERSION if self.version == public.FRAMEWORK_10_6 else public.FRAMEWORK_10_6
         self.assertEqual(self.cli(
@@ -505,9 +512,10 @@ def main():
     for row in release.items.values():
         release.check_file(HostedTests.bundle / row["path"], row)
     production = version == public.FRAMEWORK_10_6
-    workflow_text = (ROOT / hosted.WORKFLOW_PATH).read_text() if production else subprocess.check_output(
-        ["git", "show", f"f4a9235e730344ac08d2b2a816c574c25437213e:{hosted.WORKFLOW_PATH}"],
-        cwd=ROOT, text=True)
+    original = ("b00e82dfc1fd7372bf41df88771f141e5aebeb4a" if production
+                else "f4a9235e730344ac08d2b2a816c574c25437213e")
+    workflow_text = subprocess.check_output(["git", "show", f"{original}:{hosted.WORKFLOW_PATH}"],
+                                            cwd=ROOT, text=True)
     workflow = json.loads(subprocess.check_output(
         ["ruby", "-ryaml", "-rjson", "-e", "puts JSON.generate(YAML.safe_load(STDIN.read))"],
         input=workflow_text, text=True))

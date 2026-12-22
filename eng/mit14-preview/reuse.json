@@ -1,0 +1,74 @@
+[
+  {
+    "asset": {
+      "path": "lib/net8.0/AutoMapper.dll",
+      "sha256": "94381b4a7792a98b619e2c8d0ff8cc5d1cbcba931d7bf6393d45d0c6b7e55b68"
+    },
+    "bytes": 149609,
+    "commit": "c83883c944a898cbaca4a86f1da5a9312dbadddf",
+    "dependencies": [
+      {
+        "exclude": "Build,Analyzers",
+        "id": "Microsoft.Extensions.Options",
+        "version": "8.0.0"
+      }
+    ],
+    "fileName": "Du.AutoMapper.14.0.2.nupkg",
+    "kind": "nupkg",
+    "members": {
+      ".signature.p7s": "9294419abcf1bb16f7e54ac91d58bee0162688ca326e057f5f3f2bd48a1de2e6",
+      "Du.AutoMapper.nuspec": "45e886e5f1296fbd2c263c1c9edc6b8fdb67a3b0a5eb92aed973715762c03263",
+      "LICENSE.txt": "dff9366748df4c70e36fe6fd289f5f87010e74d1d16c06ff11f97ea2c72c75f1",
+      "README.md": "8b9ad0084140eb9ab6c04ad012a340a168e6fcb7dfae260568b2fbc1e052c6b9",
+      "[Content_Types].xml": "41b2504c35f2786ca8ed03f27764ec98a4e4b9aa14de9c936eeb046dd93fbbc9",
+      "_rels/.rels": "42ce0d133c5ac2bb207a1e3cd66d61e6d2671d0edebed12ed879edf10a17c57c",
+      "icon.png": "2b944f93c38f1f12f88d55bc9b2e8568ff0e97acdb80739ac39175fcf8b5a479",
+      "lib/net8.0/AutoMapper.dll": "94381b4a7792a98b619e2c8d0ff8cc5d1cbcba931d7bf6393d45d0c6b7e55b68",
+      "lib/net8.0/AutoMapper.xml": "21b3e2fdfc7c4ea854c177d33e0fabdc3f8ec2711bdcfc63f85aa87cf46a74ac",
+      "package/services/metadata/core-properties/nuget.psmdcp": "823b324634fc71eeb80fe5c04fe4a4b4627fbf4512a6872b90e91606cf576a58"
+    },
+    "nuspecSha256": "45e886e5f1296fbd2c263c1c9edc6b8fdb67a3b0a5eb92aed973715762c03263",
+    "packageId": "Du.AutoMapper",
+    "path": "feed/Du.AutoMapper.14.0.2.nupkg",
+    "prerequisites": [],
+    "sha256": "1eed2eb884ebbb4885874ff48511b86b5e729c1be17257c2dfcb87e90d63a180",
+    "version": "14.0.2"
+  },
+  {
+    "asset": {
+      "path": "lib/net8.0/AutoMapper.pdb",
+      "sha256": "fff1f3b8265ee1553034ff40aab19d5269d29cc004d66069c5fb25f0716ce603"
+    },
+    "bytes": 148606,
+    "commit": "c83883c944a898cbaca4a86f1da5a9312dbadddf",
+    "dependencies": [
+      {
+        "exclude": "Build,Analyzers",
+        "id": "Microsoft.Extensions.Options",
+        "version": "8.0.0"
+      }
+    ],
+    "fileName": "Du.AutoMapper.14.0.2.snupkg",
+    "kind": "snupkg",
+    "members": {
+      "Du.AutoMapper.nuspec": "c7ea2ab19cedef43c47d454dbdf317d4a8ff92b38d9ff990cf25cac7a2bf0779",
+      "[Content_Types].xml": "7832da3521034796a780be0ceaef1a2381a4344ad0b3a890aef11e02e034b9f0",
+      "_rels/.rels": "42ce0d133c5ac2bb207a1e3cd66d61e6d2671d0edebed12ed879edf10a17c57c",
+      "lib/net8.0/AutoMapper.pdb": "fff1f3b8265ee1553034ff40aab19d5269d29cc004d66069c5fb25f0716ce603",
+      "package/services/metadata/core-properties/nuget.psmdcp": "823b324634fc71eeb80fe5c04fe4a4b4627fbf4512a6872b90e91606cf576a58"
+    },
+    "nuspecSha256": "c7ea2ab19cedef43c47d454dbdf317d4a8ff92b38d9ff990cf25cac7a2bf0779",
+    "packageId": "Du.AutoMapper",
+    "path": "symbols/Du.AutoMapper.14.0.2.snupkg",
+    "prerequisites": [
+      {
+        "kind": "nupkg",
+        "packageId": "Du.AutoMapper",
+        "source": "reuse",
+        "version": "14.0.2"
+      }
+    ],
+    "sha256": "619be59de3c8f5ebade7ed6baee4e1358f9a5b438ae51b8c85b109676f6e8de9",
+    "version": "14.0.2"
+  }
+]

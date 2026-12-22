@@ -190,8 +190,13 @@ def draft_assets(draft_id, batch=MAPPING, *, lengths=None, prerelease=False):
             f"需要目标仓库 {batch.tag} 的 Release 草稿")
     if prerelease:
         require(release.get("prerelease") is True, "草稿须标记为预发布")
-    assets = {row["name"]: row for row in release["assets"]}
-    require(len(release["assets"]) == len(batch.archives) and assets.keys() == batch.archives.keys(),
+    rows = release["assets"]
+    if len(batch.archives) > 30:
+        # 大批次明确取足一页，并留出识别额外附件的空间。
+        require(len(batch.archives) < 100, "附件清单超出单页校验范围")
+        rows = github(f"releases/{draft_id}/assets?per_page=100")
+    assets = {row["name"]: row for row in rows}
+    require(len(rows) == len(batch.archives) and assets.keys() == batch.archives.keys(),
             f"草稿附件须恰好包含 {len(batch.archives)} 份冻结归档")
     if lengths is None and batch in PINNED_WORKFLOWS:
         lengths = {name: row["length"] for name, row in HOSTED_INPUTS[batch.workflow]["archives"].items()}
@@ -282,6 +287,7 @@ def require_login(run_id, head, batch=MAPPING, *, check_head=False):
             and steps.get(PUSH_STEP, {}).get("conclusion") == "skipped", "登录验证须完成交换且跳过上传")
     if check_head or batch.workflow in HOSTED_GITLINKS:
         require(steps.get(HEAD_STEP, {}).get("conclusion") == "success", "登录运行未核对工作流提交和生产 gitlink")
+    return steps
 
 
 def permit_label(run_id, intent, login_run):

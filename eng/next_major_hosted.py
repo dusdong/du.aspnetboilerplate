@@ -39,7 +39,12 @@ INPUTS = {
 class Release:
     def __init__(self, version=public.VERSION):
         self.version = version
-        if version == public.FRAMEWORK_10_6:
+        require(version in public.RELEASES, "未登记的托管发行批次")
+        if version == public.MIT14:
+            inventory, _, _ = public.mit14_inputs()
+            inventory_sha = public.MIT14_SHA
+            self.frozen_main = inventory["baselineCommit"]
+        elif version == public.FRAMEWORK_10_6:
             inventory, _, _ = public.framework_10_6_inputs()
             inventory_sha = sha256(public.FRAMEWORK_10_6_ROOT / "inventory.json")
             self.frozen_main = inventory["frozenMainCommit"]
@@ -50,6 +55,8 @@ class Release:
             self.frozen_main = None
         tag = f"v{version}"
         self.links = inventory["gitlinks"]
+        if version == public.MIT14:
+            self.links = self.links | {"aspnetboilerplate": inventory["extensionCommit"]}
         self.items = {row["fileName"]: row for row in inventory["items"]}
         self.batch = oidc.Batch(WORKFLOW, "Next major preview NuGet", tag,
                                 {name: row["sha256"] for name, row in self.items.items()})
@@ -57,9 +64,22 @@ class Release:
         self.identity = {
             "schemaVersion": 1, "repository": oidc.REPO, "publisher": oidc.OWNER,
             "workflow": WORKFLOW_PATH, "environment": ENVIRONMENT, "tag": tag,
-            "version": version, "manifestSha256": inventory["manifest"]["sha256"],
+            "version": version, "manifestSha256": (inventory["manifestSha256"] if version == public.MIT14
+                                                   else inventory["manifest"]["sha256"]),
             "inventorySha256": inventory_sha, "batchSha256": inventory["zip"]["sha256"], "gitlinks": self.links,
         }
+        if version == public.MIT14:
+            self.identity.update(baselineCommit=self.frozen_main, baselineGitlinks=inventory["gitlinks"],
+                                 reuseSha256=inventory["reuseSha256"])
+
+    def require_login(self, run_id, head):
+        steps = oidc.require_login(run_id, head, self.batch, check_head=True)
+        if self.version == public.MIT14:
+            require(all(steps.get(name, {}).get("conclusion") == "success"
+                        for name in ("交换 NuGet OIDC 凭据", "仅登录运行复核 main"))
+                    and all(steps.get(name, {}).get("conclusion") == "skipped"
+                            for name in (oidc.PREPARE_STEP, WRITE_GATE)),
+                    "仅登录须实际交换、复核 main 并跳过单件准备与写入")
 
     def item(self, name):
         require(name in self.items, "只接受本批逐件清单所列的主包和符号包")
@@ -107,13 +127,15 @@ class Release:
             require(isinstance(selected[key], str), "工作流输入的 GitHub ID 须为字符串")
         for key in ("workflowCommit", "tagCommit", "tagObject"):
             oidc.commit_sha(selected[key])
-        return self.identity | {
+        source = ({"packageVersion": item["version"], "productionCommit": item["commit"]}
+                  if self.version == public.MIT14 else {})
+        return self.identity | source | {
             "fileName": item["fileName"], "packageId": item["packageId"], "kind": item["kind"],
             "uploadSha256": item["sha256"], "bytes": item["bytes"],
         } | selected
 
     def verify_public(self, name, directory, **options):
-        if self.version == public.FRAMEWORK_10_6:
+        if self.version != public.VERSION:
             options["release_version"] = self.version
         return verify_public(name, directory, **options)
 
@@ -139,6 +161,11 @@ class Release:
 
     def runner_head(self):
         env = os.environ
+        if self.version == public.MIT14:
+            require(env[MODE] == "publish" or
+                    (env[MODE] == "login-only" and not any(env.get(f"PREVIEW_{arg.upper()}")
+                                                           for arg in INPUTS if arg != "workflow_commit")),
+                    "仅登录不接受单件发行参数")
         head = oidc.commit_sha(env["PREVIEW_WORKFLOW_COMMIT"])
         require(env["GITHUB_REPOSITORY"] == oidc.REPO and env["GITHUB_REF"] == "refs/heads/main"
                 and env["GITHUB_EVENT_NAME"] == "workflow_dispatch" and env["GITHUB_RUN_ATTEMPT"] == "1"
@@ -170,7 +197,7 @@ class Release:
         path = directory / item["fileName"]
         self.release_tag(binding)
         if action == "prepare":
-            oidc.require_login(binding["loginRun"], binding["workflowCommit"], self.batch, check_head=True)
+            self.require_login(binding["loginRun"], binding["workflowCommit"])
             oidc.run_attempt(binding["runId"], oidc.run_title("publish", binding["intent"], self.batch),
                              binding["workflowCommit"], await_identity=True, batch=self.batch)
             for attempt in range(16):
@@ -282,11 +309,15 @@ class Ledger:
         require(all(not entry.get("permitAttempted") or entry.get("runCompleted")
                     for records in attempts.values() for entry in records),
                 "另有已尝试附件放行的托管上传尚无终态，请先按原意向执行 reconcile")
+        if self.release.version == public.MIT14:
+            # 运行结束不代表已查清受理归属。即使公开索引出现同版包，也不能据此放行后继件。
+            require(all(records[-1].get("outcome") != "uncertain" and records[-1].get("status") != "conflict"
+                        for records in attempts.values()), "另有受理不明或冲突的归档，请先按原意向查证")
         path = args.bundle / row["path"]
         self.release.check_file(path, row)
         self.release.head(binding["workflowCommit"])
         self.release.release_tag(binding)
-        oidc.require_login(binding["loginRun"], binding["workflowCommit"], self.release.batch, check_head=True)
+        self.release.require_login(binding["loginRun"], binding["workflowCommit"])
         assets = self.release.draft(binding)
         draft = {key: binding[key] for key in ("tagCommit", "tagObject", "draftId")}
         draft["assetIds"] = {key: oidc.github_id(value["id"]) for key, value in assets.items()}
@@ -406,6 +437,8 @@ class Ledger:
                                      "outcome": outcome, "proofReferenceSha256": reference,
                                      "recordedAt": timestamp(), "publicReceipt": str(evidence / "receipt.json")})
         was_verified = entry.get("status") == "verified"
+        if self.release.version == public.MIT14:
+            entry["outcome"] = outcome
         entry.update(runCompleted="runId" in binding, status="pending", proofReferenceSha256=reference)
         self.save()
         row = self.release.item(args.archive)
@@ -428,7 +461,7 @@ class Ledger:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--release-version", choices=(public.VERSION, public.FRAMEWORK_10_6), default=public.VERSION)
+    parser.add_argument("--release-version", choices=public.RELEASES, default=public.VERSION)
     commands = parser.add_subparsers(dest="command", required=True)
     login = commands.add_parser("check-login", help="回读指定工作流提交的仅登录运行和上传跳过状态")
     login.add_argument("--workflow-commit", required=True)
@@ -455,7 +488,7 @@ def main():
         release = Release(args.release_version)
         if args.command == "check-login":
             head = oidc.commit_sha(args.workflow_commit)
-            oidc.require_login(args.login_run, head, release.batch, check_head=True)
+            release.require_login(args.login_run, head)
             release.head(head)
             print(json.dumps(release.identity | {"workflowCommit": head, "loginRun": args.login_run,
                                                  "runAttempt": 1}, ensure_ascii=False))

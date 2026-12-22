@@ -1,10 +1,12 @@
 # 10.6 新线的框架源码与 Du 包
 
-**2026-12-21，首批 [Mit14 十三件本机验收](../../openspec/changes/prepare-unified-mit-foundation/evidence.md)通过。** 十件基础包与唯一适配器同版，搭配公开签后引擎和新集合包。只按本批清单本地验证，未形成正式待发批次，未改默认组合和生产 v10.5.4。安装与回退按[支持政策](r5-runtime-support-policy.md)选择整批版本。
+**历史记录。2026-12-21，首批 [Mit14 十三件本机验收](../../openspec/changes/prepare-unified-mit-foundation/evidence.md)通过。** 十件基础包与唯一适配器同版，搭配公开签后引擎和新集合包。只按本批清单本地验证，未形成正式待发批次，未改默认组合和生产 v10.5.4。安装与回退按[支持政策](r5-runtime-support-policy.md)选择整批版本。
 
 仓储、独立映射与浏览器资源的后续接入见 [10.6 Dapper 与 Web Resources](dapper-web-resources.md)。历史验收按各节固定的提交复查。
 
 ## 今天如何选取输入
+
+**2026-12-22，Mit14 公开预览已冻结并完成正式入口离线演练，尚未发行。** 从[接收与放行指南](mit14-preview-release.md)核对交付、仅登录、后续逐件审批和未来试用条件。 [27 件版本和来源](../../openspec/changes/prepare-mit14-public-preview/inventory.md)含已签引擎与 26 对新归档。取得交接件后按[独立摘要和离线命令](../../openspec/changes/prepare-mit14-public-preview/evidence.md)核验。普通使用者仍按[已发预览](framework-10.6-preview-release.md)或[支持政策](r5-runtime-support-policy.md)选取版本。下述历史批次不得混入新清单或直接上传。
 
 **2026-12-21，.NET 10 [二十七件正式选用于内部](../../openspec/changes/prepare-unified-mit-components/evidence.md#组件内部正式选用)。** 按[二十七件本机复核](../../openspec/changes/prepare-unified-mit-components/evidence.md#内部用途二十七件本机复核)的独立索引和摘要取件。显式选择 `Mit14` 和 `internal-production`，基础及适配器用 `10.6.0-preview.1.unified.20261221.4`，集合用 `11.0.2-preview.local.20261221.4`，签后引擎仍为 `14.0.2`，集成、观测与扩展用 `0.2.0-preview.unified.20261221.4`。仅限已核本机组合，主包与符号分开，内部标识不改变已有开源许可。下文首批、三库批及固定历史十三件的命令保留原验收语义。新批须另核基础和组合索引，向 `verify_role` 显式传入已验的 `foundation`，禁止改写旧锁或混用旧号。
 
