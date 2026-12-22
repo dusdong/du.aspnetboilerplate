@@ -17,6 +17,9 @@ from npm_candidate import Batch, git, index_bytes, require
 
 ROOT = npm.ROOT
 ADAPTER = "abp-ng2-module"
+FIRST_RELEASE = "52cb4406c3da8d6dad6289968563d78a12ddf1fc"
+FIRST_TAR = "670fca9c84ea370ed09962b5e1d6b59655f30062dd64dc376ad93718add463e6"
+FIRST_INDEX = "34be80b1039ff7f8e46e434aee363b4cfc13bbd74c0599e16af12cfb47342371"
 RECORDS = "docs/maintenance/npm"
 CANDIDATE = {"index.json", "candidate.tgz", "checks.json"}
 ATTACHMENTS = {"permit.json", "index.json", "checks.json", "acceptance.json"}
@@ -146,11 +149,13 @@ def record(batch, manifest, contract, candidate, review, out):
     print("已生成本地复核草稿，未取得暂存或发布权限", digest(raw))
 
 
-def anonymous(path, destination):
+def anonymous(path, destination, *, status=None):
     # 固定主机，直接发起无身份 GET，拒绝重定向，不读取代理、npmrc 或用户凭据。
     with closing(HTTPSConnection("registry.npmjs.org", timeout=60)) as client:
         client.request("GET", "/" + path)
         with client.getresponse() as response:
+            if status is not None:
+                status[destination.name] = response.status
             print("匿名 GET", npm.REGISTRY + path, response.status, flush=True)
             require(response.status == 200, f"匿名回读 {path} HTTP {response.status}")
             data = response.read()
@@ -158,18 +163,30 @@ def anonymous(path, destination):
     return data
 
 
-def public(batch, raw, out):
+def public(batch, raw, out, *, allow_newer_latest=False, report=None):
     index = npm.parse(raw)
     name = npm.NAME.replace("/", "%2f")
-    metadata = npm.parse(anonymous(name, out / "metadata.json"))
-    exact = npm.parse(anonymous(name + "/" + batch.version, out / "version.json"))
-    data = anonymous(npm.tarball(batch.version), out / "download.tgz")
-    # 三次匿名请求均已返回 200。两份元数据分别核对，下载地址不能由响应选择。
-    for response in (metadata, {**metadata, "versions": {batch.version: exact}}):
-        npm.readback(index, response, "public", data, batch.version)
-        version = response["versions"][batch.version]
-        require(version.get("private", False) is False and version.get("access", "public") == "public",
-                "版本访问范围不符")
+    if report is None:
+        report = {}
+    http = {}
+    receipt = report["readback"] = {"http": http, "target": batch.version, "downloadMatches": None}
+    report["stage"] = "metadata"
+    metadata = npm.parse(anonymous(name, out / "metadata.json", status=http))
+    latest = metadata.get("dist-tags", {}).get("latest")
+    safe_tag = isinstance(latest, str) and re.fullmatch(r"[0-9]+(?:[.][0-9]+){2}", latest)
+    receipt.update(latest=latest if safe_tag else None, latestMatches=latest == batch.version)
+    report["stage"] = "version"
+    exact = npm.parse(anonymous(name + "/" + batch.version, out / "version.json", status=http))
+    report["stage"] = "download"
+    data = anonymous(npm.tarball(batch.version), out / "download.tgz", status=http)
+    receipt["downloadMatches"] = digest(data) == index["sha256"] and npm.integrity(data) == index["integrity"]
+    # 标签只来自完整版本表。精确响应单独验证，不用它重建标签指向的记录。
+    report["stage"] = "package-check"
+    target = npm.verify_package(metadata, "public", batch.version, allow_newer_latest=allow_newer_latest)
+    npm.verify_record(index, target, data, batch.version)
+    report["stage"] = "version-check"
+    npm.verify_record(index, exact, data, batch.version)
+    report["stage"] = "archive-check"
     require(index_bytes(npm.candidate_index(data, batch)) == raw, "下载件与冻结清单或来源不符")
     print("匿名回读一致", bindings(batch, index, raw), flush=True)
     return index, data
@@ -208,7 +225,8 @@ def consume(batch, index, data, group, app, sample, online):
         sys.path[:] = previous
 
     def run(command, **kwargs):
-        entry = {"command": command, "exitCode": None}
+        group["step"] = command[1] if command[0] == "npm" else Path(command[0]).name
+        entry = {"step": group["step"], "exitCode": None}
         group["commands"].append(entry)
         try:
             entry["exitCode"] = subprocess.run(command, timeout=900, **kwargs).returncode
@@ -225,11 +243,18 @@ def consume(batch, index, data, group, app, sample, online):
         inputs = {"angular": group["angular"], "mode": group["mode"], "name": name,
                   "registry": url, "sha256": index["sha256"]}
         install.write(app / "input.json", inputs)
-        install.dependencies(app, name, env, run, fresh=True,
-                             validate_lock=lambda: check.check_lock(app, index, inputs, batch.version))
+
+        def validate_lock():
+            group["step"] = "lock"
+            check.check_lock(app, index, inputs, batch.version)
+            group["lockSha256"] = check.digest(app / "package-lock.json")
+
+        install.dependencies(app, name, env, run, fresh=True, validate_lock=validate_lock)
+    group["step"] = "installed"
     entry = check.check_install(app, index, inputs, batch.version)
-    group["lockSha256"] = check.digest(app / "package-lock.json")
+    require(group["lockSha256"] == check.digest(app / "package-lock.json"), "消费锁已变化")
     script = check.build(app, inputs, entry, run, env)
+    group["step"] = "browser"
     check.exercise(app, chrome, app / check.RESOURCES / "abp.js", script, group["angular"], env)
 
 
@@ -242,26 +267,37 @@ def matrix(batch, index, data, out, groups, online):
     for group in groups:
         label = group["angular"] + "-" + group["mode"]
         print("开始", label, flush=True)
-        group["result"] = "failed"
+        group.update(result="failed", step="setup")
         consume(batch, index, data, group, out / label, sample, online)
         group["result"] = "passed"
-        results.append({k: v for k, v in group.items() if k != "commands"})
+        results.append({k: group[k] for k in ("angular", "mode", "result", "lockSha256")})
         print("通过", label, flush=True)
     return results
 
 
 def execute(args, work, report):
     groups = report["matrix"]
+    report["stage"] = "source"
     if args.action == "historical":
+        require((args.release, args.tar_sha, args.index_sha) == (FIRST_RELEASE, FIRST_TAR, FIRST_INDEX),
+                "首发提交或外部双摘要不符")
+        head = git(ROOT, "rev-parse", "HEAD").decode().strip()
+        tools = {p: digest(regular(ROOT / p)) for p in TOOLS}
+        report.update(toolCommit=head, toolSha256=tools,
+                      toolsMatchHead=all(tools[p] == digest(blob(ROOT, head, p)) for p in TOOLS))
+        require(not args.candidate.is_symlink() and not (args.candidate / "candidate.tgz").is_symlink(),
+                "首发目录或归档不能是链接")
         raw = regular(args.candidate / "index.json")
         require(digest(raw) == args.index_sha, "历史清单摘要不符")
         npm.verify(args.candidate, args.tar_sha, args.release)
         batch = Batch(args.release, npm.ADAPTER_COMMIT, npm.LOCK_SHA256, npm.VERSION)
     else:
-        release = git(ROOT, "rev-parse", "HEAD").decode().strip() if args.action == "verify" else args.release
+        release = git(ROOT, "rev-parse", "HEAD").decode().strip() if hasattr(args, "approval") else args.release
         batch, manifest, contract = source(release, getattr(args, "approval", None))
         inputs = (batch.release, batch.adapter, batch.lock, manifest)
+        report.update(releaseSha=batch.release, adapterSha=batch.adapter, lockSha256=batch.lock, version=batch.version)
         if args.action == "prepare":
+            report["stage"] = "freeze"
             require(args.archive.name == f"du-abp-abp-ng2-module-{batch.version}.tgz", "组件归档名称不符")
             component = contract.validate_component(regular(args.archive.with_name("component.json")),
                                                     batch.adapter, batch.lock, digest(regular(args.archive)))
@@ -270,29 +306,35 @@ def execute(args, work, report):
             index, data = npm.verify(frozen, checksum, batch)
             raw = regular(frozen / "index.json")
             require(component["tarSha256"] == checksum, "冻结时组件归档已变化")
-            report.update(bindings(batch, index, raw))
+            report.update(bindings(batch, index, raw), integrity=index["integrity"], stage="matrix")
             checks = {**bindings(batch, index, raw), "component": component,
                       "matrix": matrix(batch, index, data, work, groups, False)}
             files = {"candidate.tgz": data, "index.json": raw, "checks.json": index_bytes(checks)}
+            report.update(stage="candidate", checksSha256=digest(files["checks.json"]))
             contract.validate_candidate(files, *inputs)
             args.out.mkdir(mode=0o700)
             for filename, content in files.items():
                 (args.out / filename).write_bytes(content)
             return
+        report["stage"] = "permit"
         evidence = records(batch, args.approval)
         contract.validate_permit(evidence, *inputs)
+        report.update(permitSha256=digest(evidence["permit.json"]), checksSha256=digest(evidence["checks.json"]))
         raw = evidence["index.json"]
-    report.update(bindings(batch, npm.parse(raw), raw))
-    index, data = public(batch, raw, work)
+    index = npm.parse(raw)
+    report.update(bindings(batch, index, raw), integrity=index["integrity"], lockSha256=batch.lock,
+                  version=batch.version)
+    index, data = public(batch, raw, work, allow_newer_latest=report["allowNewerLatest"], report=report)
+    report["stage"] = "matrix"
     matrix(batch, index, data, work, groups, True)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="action", required=True)
-    for name in ("prepare", "verify", "record", "historical"):
-        cmd = commands.add_parser(name)
-        cmd.add_argument("approval" if name == "verify" else "release")
+    for name in ("prepare", "verify", "record", "historical", "historical-permit"):
+        cmd = commands.add_parser(name, allow_abbrev=False)
+        cmd.add_argument("approval" if name in ("verify", "historical-permit") else "release")
         if name == "prepare":
             cmd.add_argument("archive", type=Path)
         if name in ("record", "historical"):
@@ -302,21 +344,31 @@ def main():
             else:
                 cmd.add_argument("tar_sha")
                 cmd.add_argument("index_sha")
+                cmd.add_argument("--allow-newer-latest", action="store_true")
         cmd.add_argument("out", type=Path)
     args = parser.parse_args()
     args.out = args.out.parent.resolve() / args.out.name
     require(not args.out.exists() and not args.out.is_symlink(), "输出目录已存在")
+    if args.action == "historical":
+        require(not args.out.is_relative_to(args.candidate.resolve()), "输出目录不得写入首发冻结目录")
     if args.action == "record":
         record(*source(args.release), args.candidate, args.review, args.out)
         return
     work = args.out.with_name(args.out.name + ".work") if args.action == "prepare" else args.out
     work.mkdir(mode=0o700, parents=True)
-    report = {"action": args.action, "commit": getattr(args, "approval", None) or args.release,
+    commit = args.approval if hasattr(args, "approval") else args.release
+    report = {"action": args.action, "commit": commit if re.fullmatch("[0-9a-f]{40}", commit) else None,
+              "allowNewerLatest": args.action == "historical-permit" or getattr(args, "allow_newer_latest", False),
+              "result": "failed",
               "matrix": [{"angular": a, "mode": m, "result": "not-run", "commands": []} for a, m in GROUPS]}
     try:
         execute(args, work, report)
-    except Exception as error:
-        report["firstFailure"] = str(error)
+        report["result"] = "passed"
+    except (Exception, KeyboardInterrupt) as error:
+        kinds = ((TimeoutError, "timeout"), (subprocess.TimeoutExpired, "timeout"),
+                 (KeyboardInterrupt, "interrupted"), (subprocess.CalledProcessError, "command"),
+                 (HTTPException, "http"), (OSError, "io"))
+        report["firstFailure"] = next((v for k, v in kinds if isinstance(error, k)), "validation")
         raise
     finally:
         (work / "report.json").write_bytes(index_bytes(report))

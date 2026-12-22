@@ -136,6 +136,108 @@ class SourceTests(TemporaryTest):
 
 
 class BatchTests(TemporaryTest):
+    def test_first_release_requires_independent_inputs(self):
+        for position in (1, 3, 4):
+            out = self.root / str(position)
+            args = ["historical", tool.FIRST_RELEASE, self.root / "frozen", tool.FIRST_TAR, tool.FIRST_INDEX,
+                    out, "--allow-newer-latest"]
+            args[position] = "a" * len(args[position])
+            with patch.object(sys, "argv", ["tool", *map(str, args)]), patch.object(tool, "anonymous") as get:
+                with self.assertRaisesRegex(ValueError, "首发"):
+                    tool.main()
+                get.assert_not_called()
+            report = npm.parse((out / "report.json").read_bytes())
+            self.assertEqual(report["result"], "failed")
+            self.assertTrue(all(g["result"] == "not-run" for g in report["matrix"]))
+
+    def test_first_history_defaults_to_strict_and_preserves_frozen_files(self):
+        batch, index, data = batch_sample(npm.VERSION)
+        frozen = self.root / "frozen"
+        frozen.mkdir()
+        raw = npm.index_bytes(index)
+        (frozen / "index.json").write_bytes(raw)
+        (frozen / "candidate.tgz").write_bytes(data)
+        self.enterContext(patch.multiple(tool, FIRST_RELEASE=batch.release, FIRST_INDEX=tool.digest(raw),
+                                         FIRST_TAR=tool.digest(data), TOOLS=()))
+        self.enterContext(patch.multiple(npm, ADAPTER_COMMIT=batch.adapter, LOCK_SHA256=batch.lock))
+        self.enterContext(patch.object(npm, "fixed_source", return_value=batch.provenance()))
+        self.enterContext(patch.object(tool, "git", return_value=b"c" * 40))
+        public = self.enterContext(patch.object(tool, "public", side_effect=TimeoutError("sensitive")))
+        args = ["tool", "historical", batch.release, str(frozen), tool.FIRST_TAR, tool.FIRST_INDEX]
+        with patch.object(sys, "argv", [*args, str(frozen / "out")]), self.assertRaisesRegex(ValueError, "冻结目录"):
+            tool.main()
+        for history in (False, True):
+            options = ["--allow-newer-latest"] if history else []
+            out = self.root / str(history)
+            with patch.object(sys, "argv", [*args, str(out), *options]), self.assertRaises(TimeoutError):
+                tool.main()
+            self.assertEqual(public.call_args.kwargs["allow_newer_latest"], history)
+            report = npm.parse((out / "report.json").read_bytes())
+            self.assertEqual(report["toolCommit"], "c" * 40)
+            self.assertEqual(report["firstFailure"], "timeout")
+        self.assertEqual({p.name: p.read_bytes() for p in frozen.iterdir()},
+                         {"candidate.tgz": data, "index.json": raw})
+
+    def test_consumer_timeout_has_no_fake_exit_code_or_raw_command(self):
+        batch, index, data = batch_sample()
+        group = {"angular": "21.2.4", "mode": "direct", "commands": []}
+        with patch.dict(tool.os.environ, {"CHROME": "/chrome", "CHROME_BIN": "/chrome"}), \
+                patch.object(install, "prepare", return_value=npm.NAME), \
+                patch.object(subprocess, "run", side_effect=subprocess.TimeoutExpired("sensitive", 1)), \
+                self.assertRaises(subprocess.TimeoutExpired):
+            tool.consume(batch, index, data, group, self.root / "app", self.root, True)
+        self.assertEqual(group["commands"], [{"step": "install", "exitCode": None}])
+
+    def test_verify_and_history_share_permit_but_not_tag_policy(self):
+        batch, index, data = batch_sample()
+        version = {**index["manifest"], "dist": {"integrity": index["integrity"],
+                                                "tarball": npm.REGISTRY + npm.tarball(batch.version)}}
+        newer = "13.3.0"
+        full = {"name": npm.NAME, "dist-tags": {"latest": newer},
+                "versions": {batch.version: version, newer: {"name": npm.NAME, "version": newer}}}
+        approval = "e" * 40
+        records = {"index.json": npm.index_bytes(index), "permit.json": b"{}", "checks.json": b"{}"}
+        validator = Mock()
+        self.enterContext(patch.object(tool, "git", return_value=batch.release.encode()))
+        self.enterContext(patch.object(tool, "source", return_value=(batch, index["manifest"], validator)))
+        read = self.enterContext(patch.object(tool, "records", return_value=records))
+        consume = self.enterContext(patch.object(tool, "matrix", side_effect=TimeoutError("sensitive")))
+        for action in ("verify", "historical-permit"):
+            out = self.root / action
+            with patch.object(sys, "argv", ["tool", action, approval, str(out)]), patch.object(
+                    tool, "anonymous", side_effect=[npm.index_bytes(full), npm.index_bytes(version), data]):
+                with self.assertRaises(TimeoutError if action == "historical-permit" else ValueError):
+                    tool.main()
+            read.assert_called_with(batch, approval)
+            validator.validate_permit.assert_called_with(records, batch.release, batch.adapter,
+                                                         batch.lock, index["manifest"])
+            report = npm.parse((out / "report.json").read_bytes())
+            self.assertNotIn("sensitive", str(report))
+            self.assertEqual(report["commit"], approval)
+            self.assertEqual(report["readback"]["latest"], newer)
+            self.assertFalse(report["readback"]["latestMatches"])
+            self.assertTrue(report["readback"]["downloadMatches"])
+            if action == "verify":
+                consume.assert_not_called()
+                self.assertEqual(report["stage"], "package-check")
+            else:
+                consume.assert_called_once()
+                self.assertEqual(report["firstFailure"], "timeout")
+        validator.validate_permit.side_effect = ValueError("bad permit")
+        with patch.object(sys, "argv", ["tool", "historical-permit", approval, str(self.root / "bad")]), \
+                patch.object(tool, "anonymous") as get, self.assertRaisesRegex(ValueError, "bad permit"):
+            tool.main()
+        get.assert_not_called()
+
+    def test_formal_cli_rejects_history_switch(self):
+        for action in ("verify", "prepare"):
+            cmd = [sys.executable, "-B", tool.__file__, action, "a" * 40]
+            if action == "prepare":
+                cmd.append("candidate.tgz")
+            result = subprocess.run([*cmd, self.root / "unused", "--allow-newer-latest"], capture_output=True)
+            self.assertEqual(result.returncode, 2)
+            self.assertFalse((self.root / "unused").exists())
+
     def test_future_versions_keep_fixed_provenance(self):
         for version in ("13.1.1", "13.7.42"):
             batch, index, data = batch_sample(version)
@@ -175,6 +277,7 @@ class BatchTests(TemporaryTest):
         with self.assertRaisesRegex(ValueError, "来源"):
             verify(metadata, version, raw=npm.index_bytes({**index, "source": "working-copy"}))
         for change in ({"dependencies": {}}, {"peerDependencies": {}}, {"access": "restricted"},
+                       {"optionalDependencies": {"extra": "1"}}, {"peerDependenciesMeta": {"extra": {}}},
                        {"dist": {**version["dist"], "integrity": "wrong"}},
                        {"dist": {**version["dist"], "tarball": "https://example.invalid/other.tgz"}}):
             bad = {**version, **change}
@@ -183,12 +286,51 @@ class BatchTests(TemporaryTest):
             with self.subTest(change=change), self.assertRaises(ValueError):
                 verify({**metadata, "versions": {batch.version: bad}}, version)
 
+    def test_newer_tag_only_for_history(self):
+        batch, index, data = batch_sample("13.1.9")
+        target = {**index["manifest"], "dist": {"integrity": index["integrity"],
+                                               "tarball": npm.REGISTRY + npm.tarball(batch.version)}}
+        newer = "13.1.10"
+        versions = {batch.version: target, newer: {"name": npm.NAME, "version": newer}}
+        full = {"name": npm.NAME, "dist-tags": {"latest": newer}, "versions": versions}
+
+        def read(metadata=full, exact=target, history=True):
+            self.report = {}
+            with patch.object(tool, "anonymous", side_effect=[npm.index_bytes(metadata), npm.index_bytes(exact), data]):
+                return tool.public(batch, npm.index_bytes(index), self.root,
+                                   allow_newer_latest=history, report=self.report)
+
+        with self.assertRaisesRegex(ValueError, "标签"):
+            npm.readback(index, full, "public", data, batch.version)
+        with self.assertRaisesRegex(ValueError, "标签"):
+            read(history=False)
+        self.assertEqual(self.report["readback"]["latest"], newer)
+        self.assertEqual(read(), (index, data))
+        self.assertEqual(self.report["readback"]["latestMatches"], False)
+        self.assertEqual(read({**full, "dist-tags": {"latest": batch.version}}), (index, data))
+        self.assertEqual(self.report["readback"]["latestMatches"], True)
+        for tag in (None, "", "0.0.0-stage", "13.1.8", "13.10.0-rc", "013.2.0", "13.2.0+1", "13.2.0\n"):
+            records = {**versions, str(tag): {"name": npm.NAME, "version": tag}}
+            with self.subTest(tag=tag), self.assertRaises(ValueError):
+                read({**full, "versions": records, "dist-tags": {} if tag is None else {"latest": tag}})
+        for change in ({"name": "other"}, {"version": "13.4.0"}, {"stub": True}, {"private": True},
+                       {"access": "restricted"}):
+            for key in versions:
+                with self.subTest(key=key, change=change), self.assertRaises(ValueError):
+                    read({**full, "versions": {**versions, key: {**versions[key], **change}}})
+            with self.assertRaises(ValueError):
+                read(exact={**target, **change})
+        with self.assertRaises(ValueError):
+            read({**full, "versions": {batch.version: target}})
+
     def test_anonymous_no_redirect_or_ambient_configuration(self):
         with patch.object(tool, "HTTPSConnection") as connection:
             client = connection.return_value
             client.getresponse.return_value.__enter__.return_value.status = 302
+            status = {}
             with self.assertRaisesRegex(ValueError, "302"):
-                tool.anonymous("test", self.root / "file")
+                tool.anonymous("test", self.root / "file", status=status)
+            self.assertEqual(status, {"file": 302})
             connection.assert_called_once_with("registry.npmjs.org", timeout=60)
             client.request.assert_called_once_with("GET", "/test")
         with patch.object(npm, "registry", side_effect=AssertionError):
@@ -211,6 +353,7 @@ class BatchTests(TemporaryTest):
     def test_matrix_stops_on_first_failure(self):
         batch, index, data = batch_sample()
         groups = [{"angular": a, "mode": m, "result": "not-run", "commands": []} for a, m in tool.GROUPS]
+        groups[0]["lockSha256"] = "b" * 64
         with patch.object(tool, "blob", return_value=b"fixture"), patch.object(
                 tool, "consume", side_effect=[None, TimeoutError("Chrome")]) as consume:
             with self.assertRaisesRegex(TimeoutError, "Chrome"):

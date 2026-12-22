@@ -2,7 +2,7 @@
 
 [批次工具](../../eng/npm_batch.py)只准备本地文件、核对来源并执行消费，不提供暂存、发布、审批或修改标签的命令。自动化发行仅适用于高于 13.1.0 的 13 系稳定版。首发沿用[原清单](npm-13.1.0.md)和[原命令](npm-candidate.md)，各批的实测结果分开登记。
 
-[基础工具、补充开发与真实验收的任务对照](#自动化变更对照)
+[单人核对发行准备](release-plan.md) · [基础工具、补充开发与真实验收的任务对照](#自动化变更对照)
 
 ## 逐批顺序
 
@@ -56,7 +56,7 @@ python3 -B eng/npm_batch.py verify "$P" "$OUT"
 
 P 必须包含 R，仍指向 A 且属于发行仓 main 历史。工具从 P 的普通文件读取许可、验收与原始清单，可在后续主线推进后复跑。三次匿名 HTTPS GET 各须返回 200，不接受跳转。分别核对包元数据、精确版本、latest、依赖与 peer、下载 URL、SRI、下载件 SHA-256 和按来源复算的完整清单。仅在全部匹配后，从 npmjs 严格安装。保留 OUT 的原始响应、下载件、各组目录和报告。
 
-### 首发原件的现有复核入口
+### 首发原件的默认复核入口
 
 使用包含批次工具的发行仓提交（例如 `5a20adbec`），另记工具完整 SHA。首发制包提交本身没有此脚本。FIRST_R、T、I 分别取自[首发清单](npm-13.1.0.md)的制包提交、归档及清单 SHA-256，FROZEN 为原冻结目录。两仓须包含首发 Git 对象。此命令沿用历史来源验证，不生成许可。
 
@@ -64,13 +64,20 @@ P 必须包含 R，仍指向 A 且属于发行仓 main 历史。工具从 P 的�
 python3 -B eng/npm_batch.py historical "$FIRST_R" "$FROZEN" "$T" "$I" "$OUT"
 ```
 
-**现有限制。** 上述 `historical` 与 `verify` 共享严格的 [readback](../../eng/npm_candidate.py)。如果 `latest` 前移，两者都以“latest 标签不符”停止。保留原响应和失败记录，不能改标签、改响应或重传。发行仓主线推进与 registry 标签前移是两件事。
+默认首发、独立 `readback` 及当批 `verify` 均严格要求标签相等。若 `latest` 前移，保留原失败记录。发行仓主线推进与 registry 标签前移分别判定。
 
-### 拟新增的历史复核（尚未实现）
+### 仅限本地的历史复核
 
-- 首发拟在上文 `historical` 命令显式追加 `--allow-newer-latest`。默认命令和当批 `verify` 保持严格。
-- 后续拟在原 R 和 A 检出中用 `historical-permit P OUT` 读取当批 P 的原许可与附件。旧 R 没有此入口时只记录原严格结果及限制，不替换工具。
-- 仅允许标签相等或可核实的同包更高公开稳定版。保留实读值与匹配结论，仍须逐项核验精确版本、来源、原件、依赖及完整性并通过六组。历史成功不能替代当批通过。详见[判定和反例](../../openspec/changes/improve-npm-publishing-verification/specs/npm-publishing-verification/spec.md)。
+只在需要确认已公开旧件能否继续消费时选择其一，输出到新的独占目录。
+
+```sh
+python3 -B eng/npm_batch.py historical "$FIRST_R" "$FROZEN" "$T" "$I" "$OUT" --allow-newer-latest
+python3 -B eng/npm_batch.py historical-permit "$P" "$OUT"
+```
+
+- 首发需使用含新入口的工具，另核对 `toolCommit`、`toolSha256` 和 `toolsMatchHead`。工作副本与 HEAD 不同须单列，不得沿用提交的验收结果。固定校验首发提交、组件、原锁、双摘要和原件，输出目录不得落在冻结目录内。
+- 后续在原 R 和 A 检出中读取历史 P 的五件记录。若原 R 未实现新命令，保留命令不可用的限制和原严格结果，禁止换工具或重签原件。
+- 只允许标签相等，或包版本表中身份一致、公开且非占位的更高三段稳定版。只按原精确版本回读、下载和消费。报告记录 `readback.target`、`latest`、`latestMatches`、`http` 和 `downloadMatches`，无法安全转录的标签留空。任一响应、来源、依赖或完整性不符都在消费前停止。六组通过只说明历史版本可消费，不能补记当批通过。详见[判定和反例](../../openspec/changes/improve-npm-publishing-verification/specs/npm-publishing-verification/spec.md)。
 
 ### 六组消费
 
@@ -84,9 +91,9 @@ python3 -B eng/npm_batch.py historical "$FIRST_R" "$FROZEN" "$T" "$I" "$OUT"
 
 ## 留证与恢复
 
-**当前。** 本地按上文保存工作目录。托管 prepare 成功只上传三件候选，`candidate.work/report.json` 与 `verified/report.json` 留在临时机。运行日志可能打印报告，早退、超时或取消时也可能没有报告，不能据摘要认定已取得独立证据。
+按[组件操作手册](../../abp-ng2-module/PUBLISH.MD#逐次取证)在过期前按产物 ID 取回 `npm-evidence-<mode>-<run_id>-<run_attempt>`。仅含脱敏 `evidence.json`。与同次运行终态、输入、提交及独立摘要交叉核对。prepare 仍单独交接三件候选，预检及环境放行后都须核实报告与候选。验证结果只归属本次尝试，不能用另一次成功补写首败。
 
-**待实施。** 按[留证设计](../../openspec/changes/improve-npm-publishing-verification/design.md)从成功和失败的 prepare、verify 单独取回脱敏报告。按运行、尝试、提交与输入核对阶段、退出码、未执行项、锁摘要和首个失败。过期前核验产物 ID、归属、有效期与摘要并逐次保存，不能把报告并入候选。取消、上传失败、错配或过期且无已验副本时，按运行终态登记缺口。复跑使用独立证据，不能补写原尝试。公开后可凭 P 只读复核，无需有效的 prepare 产物。
+上传失败、取消、缺件、过期且无已验副本或归属不符时保留缺口。已验副本仅供追溯，实际暂存仍需同次有效产物。公开后可按 P 只读重验。工具与工作流的本地回归不证明托管上传、权限、审批或实际公开消费。
 
 本地中断时先查 `report.json` 中的首个差异、各组状态及已执行命令退出码。若没有报告，保留退出状态与错误日志，注明缺证。超时无正常退出码。保留失败目录，另用新目录重验。已暂存同件仅续审，已公开同件仅复验，待审或上传结果不明先查证，禁止重发。修订内容另选新版本。消费者按上一份已验清单、锁与资源恢复，并复验类型、构建和运行。Angular 22 不回退到仅声明 21 的上游版。
 
@@ -97,7 +104,7 @@ python3 -B eng/npm_batch.py historical "$FIRST_R" "$FROZEN" "$T" "$I" "$OUT"
 | 去向 | 任务与设计 | 规范和范围 |
 | --- | --- | --- |
 | 基础 | [automate-npm-package-publishing](../../openspec/changes/archive/2026-12-17-automate-npm-package-publishing/tasks.md) · [设计 1–5](../../openspec/changes/archive/2026-12-17-automate-npm-package-publishing/design.md) | [工具契约](../../openspec/specs/npm-publishing-automation/spec.md)，11/11。保留原 CI、工具、配置回读与限制 |
-| 改进 | [improve-npm-publishing-verification](../../openspec/changes/improve-npm-publishing-verification/tasks.md) · [设计 6–7](../../openspec/changes/improve-npm-publishing-verification/design.md) | [历史复核与托管留证](../../openspec/changes/improve-npm-publishing-verification/specs/npm-publishing-verification/spec.md)，0/4。功能尚未实现 |
+| 改进 | [improve-npm-publishing-verification](../../openspec/changes/improve-npm-publishing-verification/tasks.md) · [设计 6–7](../../openspec/changes/improve-npm-publishing-verification/design.md) | [历史复核与托管留证](../../openspec/changes/improve-npm-publishing-verification/specs/npm-publishing-verification/spec.md)。本地工具及工作流静态验证与联合验收、分仓交付分列，进度见任务 |
 | 实发 | [validate-trusted-npm-release](../../openspec/changes/validate-trusted-npm-release/tasks.md) · [验收设计](../../openspec/changes/validate-trusted-npm-release/design.md) | [真实批次审计](../../openspec/changes/validate-trusted-npm-release/specs/trusted-npm-release/spec.md)，0/3。新增实证要求，尚未执行 |
 
 | 原任务 | 去向 | 已有证据或待验内容 |

@@ -170,19 +170,42 @@ def verify(directory, digest, release=None):
     return index, data
 
 
-def readback(index, metadata, access, download, expected=VERSION):
-    require(metadata["name"] == NAME, "回读包名不符")
-    require(expected in metadata["versions"], "未看到目标版本，可能中断或索引延迟，停止等待查证")
-    version = metadata["versions"][expected]
-    require(version["name"] == NAME and version["version"] == expected, "回读包身份不符")
+def public_record(version, expected):
+    require(isinstance(version, dict) and version.get("name") == NAME and version.get("version") == expected,
+            "回读包身份不符")
+    require(version.get("private", False) is False and version.get("access", "public") == "public"
+            and version.get("stub", False) is False, "版本访问范围不符或仅占位")
+
+
+def verify_record(index, version, download, expected):
+    public_record(version, expected)
     dist = version["dist"]
     require(dist["tarball"] == REGISTRY + tarball(expected), "公开下载地址不符")
     require(sha256(download).hexdigest() == index["sha256"], "同版归档 SHA-256 冲突，禁止覆盖")
     require(integrity(download) == dist["integrity"], "dist.integrity 不符")
     for field in ("dependencies", "peerDependencies", "optionalDependencies", "peerDependenciesMeta"):
         require(version.get(field, {}) == index["manifest"].get(field, {}), f"回读 {field} 与冻结清单不符")
-    require(access == "public" and metadata.get("access", "public") == "public", "访问范围不符")
-    require(metadata["dist-tags"]["latest"] == expected, "latest 标签不符")
+
+
+def verify_package(metadata, access, expected, *, allow_newer_latest=False):
+    require(metadata["name"] == NAME, "回读包名不符")
+    require(access == "public" and metadata.get("access", "public") == "public"
+            and metadata.get("private", False) is False, "访问范围不符")
+    versions = metadata["versions"]
+    require(isinstance(versions, dict) and expected in versions, "未看到目标版本，可能中断或索引延迟，停止等待查证")
+    latest = metadata.get("dist-tags", {}).get("latest")
+    if latest != expected:
+        require(allow_newer_latest and isinstance(latest, str)
+                and re.fullmatch(r"(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}", latest)
+                and tuple(map(int, latest.split("."))) > tuple(map(int, expected.split(".")))
+                and latest in versions, "latest 标签不符")
+        public_record(versions[latest], latest)
+    return versions[expected]
+
+
+def readback(index, metadata, access, download, expected=VERSION):
+    version = verify_package(metadata, access, expected)
+    verify_record(index, version, download, expected)
     return "已有同版同内容，仅接续未完成的核验，禁止重复上传"
 
 
