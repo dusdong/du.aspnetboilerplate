@@ -25,7 +25,7 @@
 
 - [x] 4.1 完成手动首发与公开消费核实后，单独核对两仓分支保护、组件仓 npm-stage 环境与必需审核人、npm 包的 Trusted Publisher 身份和仅暂存权限。记录配置回读及禁用步骤，不上传探测包。
 
-以上 11 项保留原编号。3.6–3.9 见[验证工具改进](../../improve-npm-publishing-verification/tasks.md)，4.2–4.4 见[真实发行验收](../../validate-trusted-npm-release/tasks.md)。[原任务和场景对照](../../../../docs/maintenance/npm-automation.md#自动化变更对照)逐项列出证据和限制。以下为原验收记录，配置结论只对应回读时点。
+以上 11 项保留原编号。3.6–3.9 见[验证工具改进](../2026-12-23-improve-npm-publishing-verification/tasks.md)，4.2–4.4 见[真实发行验收](../../validate-trusted-npm-release/tasks.md)。[原任务和场景对照](../../../../docs/maintenance/npm-automation.md#自动化变更对照)逐项列出证据和限制。以下为原验收记录，配置结论只对应回读时点。
 
 ## 验证记录（2026-12-17）
 

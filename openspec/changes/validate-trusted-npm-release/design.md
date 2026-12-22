@@ -24,7 +24,7 @@
 
 ### 4.4 按尝试复核证据
 
-按[留证设计](../improve-npm-publishing-verification/design.md)在每次 prepare、verify 结束时及时取回报告，保留工作流 SHA、运行链接、尝试、终态、产物 ID、归属、摘要、到期时间和已验脱敏副本。保留首败和独立续验，超时不填正常退出码。按原 R、A 和 P 实跑 `python3 -B eng/npm_batch.py historical-permit P OUT`，单列目标、实读标签、原件和六组结论。将逐阶段结果、限制和恢复输入追加到发行仓公开批次记录。禁止把原始命令输出、路径、响应、日志、私有材料或认证信息写入公开记录。
+按[留证设计](../archive/2026-12-23-improve-npm-publishing-verification/design.md)在每次 prepare、verify 结束时及时取回报告，保留工作流 SHA、运行链接、尝试、终态、产物 ID、归属、摘要、到期时间和已验脱敏副本。保留首败和独立续验，超时不填正常退出码。按原 R、A 和 P 实跑 `python3 -B eng/npm_batch.py historical-permit P OUT`，单列目标、实读标签、原件和六组结论。将逐阶段结果、限制和恢复输入追加到发行仓公开批次记录。禁止把原始命令输出、路径、响应、日志、私有材料或认证信息写入公开记录。
 
 ## Risks / Trade-offs
 

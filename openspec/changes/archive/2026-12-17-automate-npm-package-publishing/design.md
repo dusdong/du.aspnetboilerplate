@@ -8,7 +8,7 @@
 - [组件测试](../../../../abp-ng2-module/tests/package.test.mjs)、两个 file 夹具和[发行仓安装器](../../../../eng/npm-consumer/install.py)含固定版本。[候选工具](../../../../eng/npm_candidate.py)还固定了组件提交和原锁。[消费核验](../../../../eng/npm-consumer/check.py)导入这些常量，按 registry 与版本拼出下载地址。只改工作流会继续验证旧批或误拒新批。
 - [本地 peer 变更](../2026-12-17-extend-angular-adapter-peer-22/design.md)和[独立发行](../2026-12-17-establish-independent-npm-release/design.md)保留各自输入。此次仅补充后续批次的执行与授权方式。首发不走此入口。
 
-**2026-12-17 复核进度**　上文为自动化改造前的输入。现已交付发行仓 `5a20adbec` 和组件 `ad333f6ed`，下文第 1 至 5 节对应既有设计，[任务记录](tasks.md)列明实测和仅模拟的部分。生产版本仍为 13.1.0。原第 6、7 节移至[验证工具改进](../../improve-npm-publishing-verification/design.md)，尚未实现。以下为工具和操作约束，真实暂存、批准与复验见[独立验收设计](../../validate-trusted-npm-release/design.md)。
+**2026-12-17 复核进度**　上文为自动化改造前的输入。现已交付发行仓 `5a20adbec` 和组件 `ad333f6ed`，下文第 1 至 5 节对应既有设计，[任务记录](tasks.md)列明实测和仅模拟的部分。生产版本仍为 13.1.0。原第 6、7 节移至[验证工具改进](../2026-12-23-improve-npm-publishing-verification/design.md)，尚未实现。以下为工具和操作约束，真实暂存、批准与复验见[独立验收设计](../../validate-trusted-npm-release/design.md)。
 
 ## Goals / Non-Goals
 

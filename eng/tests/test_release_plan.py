@@ -171,7 +171,7 @@ class LocalEvidenceTests(unittest.TestCase):
         self.addCleanup(run.doCleanups)
         with patch.object(plan.local, "digest", plan.sha256):
             self.report = run.run_snapshot()
-        self.root = run.out / "src"
+        self.root = (run.out / "src").resolve()
         self.snapshot = run.root / "review.zip"
         self.path = run.root / "review.json"
         info = self.report["input"]

@@ -6,7 +6,7 @@
 
 ## 逐批顺序
 
-2026-12-17，[配置回读](npm-package-release.md#后续版本的受控流程)仅确认当时已启用仅暂存信任。托管发行工作流尚无实跑。下列步骤适用于[补充开发](../../openspec/changes/improve-npm-publishing-verification/tasks.md)完成并取得逐批授权之后。先复核两仓保护规则、审核环境、权限、开关及两天内首次成功发布的要求。若信任过期，关闭开关并按授权重建、回读后再启用。
+2026-12-17，[配置回读](npm-package-release.md#后续版本的受控流程)仅确认当时已启用仅暂存信任。2026-12-23，[验证工具已分仓交付](../../openspec/changes/archive/2026-12-23-improve-npm-publishing-verification/evidence.md#分仓交付)，组件日常 CI 通过。托管发行工作流尚无实跑。下列步骤须取得逐批授权。先复核两仓保护规则、审核环境、权限、开关及两天内首次成功发布的要求。若信任过期，关闭开关并按授权重建、回读后再启用。
 
 1. 确认生产版本、组件提交 A 与 CI、发行仓制包提交 R 及其 gitlink。[组件工作流](../../abp-ng2-module/.github/workflows/npm-release.yml)从 master 请求 `prepare`，填 `release_sha=R`，留空 `prepare_run_id`。核对一次制包、六组隔离消费和证据，独立复算产物、归档、清单及检查摘要和 SRI。
 2. Angular 21、22 代表性应用各自用同一归档试装并恢复原清单、锁、来源与资源，核对恢复结果。两侧均通过后才交接脱敏验收。首发未验 21 回退，不能沿用首发结果。
@@ -77,7 +77,7 @@ python3 -B eng/npm_batch.py historical-permit "$P" "$OUT"
 
 - 首发需使用含新入口的工具，另核对 `toolCommit`、`toolSha256` 和 `toolsMatchHead`。工作副本与 HEAD 不同须单列，不得沿用提交的验收结果。固定校验首发提交、组件、原锁、双摘要和原件，输出目录不得落在冻结目录内。
 - 后续在原 R 和 A 检出中读取历史 P 的五件记录。若原 R 未实现新命令，保留命令不可用的限制和原严格结果，禁止换工具或重签原件。
-- 只允许标签相等，或包版本表中身份一致、公开且非占位的更高三段稳定版。只按原精确版本回读、下载和消费。报告记录 `readback.target`、`latest`、`latestMatches`、`http` 和 `downloadMatches`，无法安全转录的标签留空。任一响应、来源、依赖或完整性不符都在消费前停止。六组通过只说明历史版本可消费，不能补记当批通过。详见[判定和反例](../../openspec/changes/improve-npm-publishing-verification/specs/npm-publishing-verification/spec.md)。
+- 只允许标签相等，或包版本表中身份一致、公开且非占位的更高三段稳定版。只按原精确版本回读、下载和消费。报告记录 `readback.target`、`latest`、`latestMatches`、`http` 和 `downloadMatches`，无法安全转录的标签留空。任一响应、来源、依赖或完整性不符都在消费前停止。六组通过只说明历史版本可消费，不能补记当批通过。详见[判定和反例](../../openspec/specs/npm-publishing-verification/spec.md)。
 
 ### 六组消费
 
@@ -104,7 +104,7 @@ python3 -B eng/npm_batch.py historical-permit "$P" "$OUT"
 | 去向 | 任务与设计 | 规范和范围 |
 | --- | --- | --- |
 | 基础 | [automate-npm-package-publishing](../../openspec/changes/archive/2026-12-17-automate-npm-package-publishing/tasks.md) · [设计 1–5](../../openspec/changes/archive/2026-12-17-automate-npm-package-publishing/design.md) | [工具契约](../../openspec/specs/npm-publishing-automation/spec.md)，11/11。保留原 CI、工具、配置回读与限制 |
-| 改进 | [improve-npm-publishing-verification](../../openspec/changes/improve-npm-publishing-verification/tasks.md) · [设计 6–7](../../openspec/changes/improve-npm-publishing-verification/design.md) | [历史复核与托管留证](../../openspec/changes/improve-npm-publishing-verification/specs/npm-publishing-verification/spec.md)。本地工具及工作流静态验证与联合验收、分仓交付分列，进度见任务 |
+| 改进 | [improve-npm-publishing-verification](../../openspec/changes/archive/2026-12-23-improve-npm-publishing-verification/tasks.md) · [设计 6–7](../../openspec/changes/archive/2026-12-23-improve-npm-publishing-verification/design.md) | [历史复核与托管留证](../../openspec/specs/npm-publishing-verification/spec.md)，原编号 4/4，拆分后 6/6。真实发行另验 |
 | 实发 | [validate-trusted-npm-release](../../openspec/changes/validate-trusted-npm-release/tasks.md) · [验收设计](../../openspec/changes/validate-trusted-npm-release/design.md) | [真实批次审计](../../openspec/changes/validate-trusted-npm-release/specs/trusted-npm-release/spec.md)，0/3。新增实证要求，尚未执行 |
 
 | 原任务 | 去向 | 已有证据或待验内容 |
@@ -123,7 +123,7 @@ python3 -B eng/npm_batch.py historical-permit "$P" "$OUT"
 | 3.6 | 改进 | 两类历史入口、标签与原件反例、严格默认及零写入 |
 | 3.7 | 改进 | 按尝试留证、失败与缺证、脱敏、候选和权限隔离 |
 | 3.8 | 改进 | 两仓回归、首发实包与合成后续批次的本地验收 |
-| 3.9 | 改进 | 文档与严格校验，按授权依次交付组件和发行工具并核对指针 |
+| 3.9 | 改进 | 文档与严格校验通过，发行仓 `33295722d` 固定组件 `858d266a6`。正式 R 另定 |
 | 4.2 | 实发 | 当批信任、托管准备、两代试装恢复、许可和真实 OIDC 暂存 |
 | 4.3 | 实发 | 待审件、本人批准、当批匿名回读与公开消费 |
 | 4.4 | 实发 | 逐次托管报告、原 P 历史复核、公开记录、限制与恢复 |

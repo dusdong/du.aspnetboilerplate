@@ -2,7 +2,7 @@
 
 ## Context
 
-发行仓起点 `82905077f9c95e5f26dd53e4ffe99e11cb121d6e`。关联合约包括[源码验证](../2026-12-23-enable-local-106-validation/design.md)、[下一候选的稳定依赖](../2026-12-23-prepare-106-stable-dependencies/design.md)与 [npm 逐批验证](../../improve-npm-publishing-verification/design.md)。候选源码依赖不能回填已冻结的历史图。当前默认组合仍为 v10.5.4。
+发行仓起点 `82905077f9c95e5f26dd53e4ffe99e11cb121d6e`。关联合约包括[源码验证](../2026-12-23-enable-local-106-validation/design.md)、[下一候选的稳定依赖](../2026-12-23-prepare-106-stable-dependencies/design.md)与 [npm 逐批验证](../2026-12-23-improve-npm-publishing-verification/design.md)。候选源码依赖不能回填已冻结的历史图。当前默认组合仍为 v10.5.4。
 
 - 复用 `next_major_public.mit14_inputs()` 固定的 `inventory.json`、`reuse.json`、冻结工具指纹和生产提交。基线 `b00e82dfc1fd7372bf41df88771f141e5aebeb4a` 中的经典仓与四扩展生产提交不同。按既有托管规则仅将经典仓协调指针替换为清单的 `extensionCommit`。保留各包各自的真实来源。
 - 框架和适配器为 `10.6.0-preview.2`，十项集成为 `0.2.0-preview.1`，四扩展为 `0.2.0-preview.2`，集合为 `11.0.2-preview.1`，复用引擎为 `14.0.2`。以现有工具和清单读值，禁止再维护一份版本表。

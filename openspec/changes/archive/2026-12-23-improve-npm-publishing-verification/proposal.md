@@ -2,13 +2,13 @@
 
 ## Why
 
-[基础工具](../archive/2026-12-17-automate-npm-package-publishing/tasks.md)已交付。首发复核与当批验收都要求 `latest` 指向目标，一旦标签前移，旧版即使仍可安装也无法复验。托管机回收后，现有工作流只保留准备成功的候选，无法独立下载验证报告和失败明细。下个版本准备前须补齐两项能力。
+[基础工具](../2026-12-17-automate-npm-package-publishing/tasks.md)已交付。首发复核与当批验收都要求 `latest` 指向目标，一旦标签前移，旧版即使仍可安装也无法复验。托管机回收后，现有工作流只保留准备成功的候选，无法独立下载验证报告和失败明细。下个版本准备前须补齐两项能力。
 
 ## What Changes
 
 - 为发行仓的手动首发和后续许可各增加显式、本地只读的历史入口。保留原指纹、精确版本和六组消费检查，禁止当批验证降级。
 - 组件仓的 prepare 和 verify 分别上传最少量的脱敏证据。按运行与尝试核验，失败不能被上传成功掩盖，缺证不能晋升候选。在暂存预检及环境放行后复核同次 prepare 报告和候选，保持三件候选、五件许可记录与暂存权限不变。
-- 按[原编号 3.6–3.9](tasks.md)先做工具回归和本地实包复验，再按授权交付。实际取回托管证据和真实发行另见[4.2–4.4](../validate-trusted-npm-release/tasks.md)。
+- 按[原编号 3.6–3.9](tasks.md)先做工具回归和本地实包复验，再按授权交付。实际取回托管证据和真实发行另见[4.2–4.4](../../validate-trusted-npm-release/tasks.md)。
 
 ## Capabilities
 
@@ -18,7 +18,7 @@
 
 ### Modified Capabilities
 
-无。沿用[独立发行规范](../../specs/npm-package-release/spec.md)和[基础自动化契约](../../specs/npm-publishing-automation/spec.md)。
+无。沿用[独立发行规范](../../../specs/npm-package-release/spec.md)和[基础自动化契约](../../../specs/npm-publishing-automation/spec.md)。
 
 ## Impact
 

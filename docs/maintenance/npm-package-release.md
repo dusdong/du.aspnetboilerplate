@@ -18,7 +18,7 @@
 
 后续真实版本尚未选定。合成检出的 13.1.1 只验证了准备流程，未上传。不得为保持信任有效而发空版本。当前应用可独立评估[精确安装 13.1.0](npm-consumer.md#从-npmjs-安装)，无需等候下一批。
 
-下一批先完成[历史复核和托管留证开发](../../openspec/changes/improve-npm-publishing-verification/tasks.md)，再按[真实发行清单](../../openspec/changes/validate-trusted-npm-release/tasks.md)逐项验收。获准后按[逐批顺序](npm-automation.md#逐批顺序)执行。两代应用分别用同件试装和恢复后，才发起 stage 只读预检。等待环境放行时按实际运行 ID 登记许可。OIDC 仅暂存，维护者核件、获准并完成 2FA 后再显式验证公开版。
+2026-12-23，[历史复核和托管留证工具](../../openspec/changes/archive/2026-12-23-improve-npm-publishing-verification/evidence.md#分仓交付)已交付。下一批获准后按[逐批顺序](npm-automation.md#逐批顺序)执行，依[真实发行清单](../../openspec/changes/validate-trusted-npm-release/tasks.md)逐项验收。两代应用分别用同件试装和恢复后，才发起 stage 只读预检。等待环境放行时按实际运行 ID 登记许可。OIDC 仅暂存，维护者核件、获准并完成 2FA 后再显式验证公开版。
 
 ## 先选对输入
 

@@ -2,7 +2,7 @@
 
 ## Context
 
-拆分依据为发行仓 `a9254e782377dd694645273b061325496b6498b3`，组件 gitlink 为 `ad333f6ed76621ec1e11f8d8cb7d2dda9bf22a31`。该组合仍声明 `@du-abp/abp-ng2-module@13.1.0`，不能据此发行下一版。沿用上游 `abp-ng2-module@13.0.0` 对照、MIT、经典导出、Angular common/core `^21.2.4 || ^22.0.0`、RxJS `^7.8.2`、tslib `^2.8.1` 和上游资源 6.1.0。按[基础设计](../archive/2026-12-17-automate-npm-package-publishing/design.md)核对组件 A、发行仓制包提交 R、后续许可提交 P 和原锁。P 包含 R，两者都指向 A。三者用完整 SHA，工具和夹具取自 R 与 A。
+拆分依据为发行仓 `a9254e782377dd694645273b061325496b6498b3`，组件 gitlink 为 `ad333f6ed76621ec1e11f8d8cb7d2dda9bf22a31`。该组合仍声明 `@du-abp/abp-ng2-module@13.1.0`，不能据此发行下一版。沿用上游 `abp-ng2-module@13.0.0` 对照、MIT、经典导出、Angular common/core `^21.2.4 || ^22.0.0`、RxJS `^7.8.2`、tslib `^2.8.1` 和上游资源 6.1.0。按[基础设计](../2026-12-17-automate-npm-package-publishing/design.md)核对组件 A、发行仓制包提交 R、后续许可提交 P 和原锁。P 包含 R，两者都指向 A。三者用完整 SHA，工具和夹具取自 R 与 A。
 
 本次复核的发行仓基线为 `82905077f9c95e5f26dd53e4ffe99e11cb121d6e`，其 gitlink 与组件仓 `e2cb3347d19f91b7adee6e844a3bc824fa3fe521` 一致。生产清单仍为 13.1.0。后续批次仍由 `source` 约束为高于 13.1.0 的 13 系稳定版。沿用组件工具契约中的 Node.js 24.22.3、npm 11.21.2、Yarn 1.22.22 和原锁，不调整版本或旧批工具指纹。
 
@@ -14,11 +14,11 @@
 
 ### 6. 分开判定当批和历史版本
 
-[批次工具](../../../eng/npm_batch.py)的 `execute` 对首发 `historical` 和后续 `verify` 都调用 `public`，再用[同一 readback](../../../eng/npm_candidate.py)核对两份元数据。仅模拟调高 `latest` 即报“latest 标签不符”，精确版本尚未进入消费。直接移除断言会漏掉当批错标。
+[批次工具](../../../../eng/npm_batch.py)的 `execute` 对首发 `historical` 和后续 `verify` 都调用 `public`，再用[同一 readback](../../../../eng/npm_candidate.py)核对两份元数据。仅模拟调高 `latest` 即报“latest 标签不符”，精确版本尚未进入消费。直接移除断言会漏掉当批错标。
 
 保留 `verify P OUT`、独立 `readback` 和原 `historical` 默认行为。拟在本地批次工具内复用同一套原件检查，仅以下两个显式历史入口单独判定标签。工作流仍只接受原三种模式，正式验证不得切换或自动降级。
 
-- 首发在原 `historical FIRST_R FROZEN T I OUT` 后显式加 `--allow-newer-latest`。从含新入口的固定工具提交运行并另记其 SHA。首发制包提交 `52cb4406` 没有批次工具。按[首发登记](../../../docs/maintenance/npm-13.1.0.md#固定输入和归档)固定 FIRST_R、gitlink、原锁和外部双摘要，逐字节核对原冻结归档与清单。首发没有 P。
+- 首发在原 `historical FIRST_R FROZEN T I OUT` 后显式加 `--allow-newer-latest`。从含新入口的固定工具提交运行并另记其 SHA。首发制包提交 `52cb4406` 没有批次工具。按[首发登记](../../../../docs/maintenance/npm-13.1.0.md#固定输入和归档)固定 FIRST_R、gitlink、原锁和外部双摘要，逐字节核对原冻结归档与清单。首发没有 P。
 - 后续使用 `historical-permit P OUT`。同 `verify` 在原 R、A 检出中按 `source → records → validate_permit` 核验历史 P 的五件记录、提交关系、锁及全部绑定，再用原 R 工具及夹具复验。不可改用最新 main 的许可或 P 的脚本。旧 R 若无此命令，只能保留原严格结果并注明工具限制，禁止覆盖旧工具或重签原件。
 
 历史模式记录目标、实读 `latest`、相等与否、回读和六组结果。只接受相等，或标签指向同包版本表内身份一致、公开且非占位的更高稳定版，按三段数字比较。缺失、格式异常、倒退或无法核实均非零退出。两种模式都按目标精确版本核对三次匿名 GET、访问范围、两份元数据中的包身份、依赖、peer、可选依赖和 peer 元数据、固定 URL、SRI、SHA-256 与完整来源清单。任何一项失败都不得进入消费。历史通过仅表示该版本仍可消费，不能补记当批通过或更改标签。
@@ -32,7 +32,7 @@
 
 ### 7. 按尝试保留脱敏结果
 
-[组件调度脚本](../../../abp-ng2-module/scripts/npm_release.py)把准备和验证的工作目录分别放在运行器临时目录的 `candidate.work` 与 `verified`。[工作流](../../../abp-ng2-module/.github/workflows/npm-release.yml)只上传成功的 `candidate`。批次工具通常在 `finally` 写 `report.json` 并打印，早退或强制终止时可能没有报告。原始命令、路径与异常文本不适合直接公开。
+[组件调度脚本](../../../../abp-ng2-module/scripts/npm_release.py)把准备和验证的工作目录分别放在运行器临时目录的 `candidate.work` 与 `verified`。[工作流](../../../../abp-ng2-module/.github/workflows/npm-release.yml)只上传成功的 `candidate`。批次工具通常在 `finally` 写 `report.json` 并打印，早退或强制终止时可能没有报告。原始命令、路径与异常文本不适合直接公开。
 
 - 复用现有只读 check 作业，在 prepare 和 verify 结束时（含失败）从已核对字段生成一个脱敏 JSON，显式上传该文件，产物名为 `npm-evidence-<mode>-<run_id>-<run_attempt>`，禁覆盖。成功的 prepare 另交原三件，沿用原候选名与精确成员检查。报告仅用于只读核验，不进入候选、许可目录或提交给 npm 的文件。stage 仅沿用运行摘要和脱敏待审回执，写入作业不新增上传步骤或权限。
 - 记录仓库、工作流 SHA、模式、运行与尝试、输入 R 或 P、实核 R/A/P、包版本、锁与归档和清单摘要、SRI、工具版本及阶段结果。verify 另记匿名状态、实读标签和下载比对。逐组列 Angular、导入方式、锁摘要、步骤名及退出码、结果、首个失败阶段和原因类别。超时无退出码，未取得字段缺省或为空，不把未执行当通过。仅取固定枚举及格式校验后的值。拒绝原始命令、错误文本、凭据、环境、签名地址、原响应、下载件、缓存、应用材料、完整日志及整目录，托管输出同样脱敏。
@@ -47,7 +47,7 @@
 
 ### 回归与交接
 
-按[任务](tasks.md)先在相同响应上对照严格与历史入口，逐一破坏两份元数据和来源绑定，确认失败停在消费前。另在组件仓模拟托管成功、失败、取消与复跑，向命令、响应和异常注入合成敏感字段，确认输出与报告均已过滤。使用[六组消费](../../../docs/maintenance/npm-automation.md#六组消费)核对两代安装锁、唯一副本、传递依赖、类型、生产构建和浏览器实收。首发用真实固定原件与匿名响应，合成后续版仅实跑制包和隔离消费，模拟许可与公开响应单列。
+按[任务](tasks.md)先在相同响应上对照严格与历史入口，逐一破坏两份元数据和来源绑定，确认失败停在消费前。另在组件仓模拟托管成功、失败、取消与复跑，向命令、响应和异常注入合成敏感字段，确认输出与报告均已过滤。使用[六组消费](../../../../docs/maintenance/npm-automation.md#六组消费)核对两代安装锁、唯一副本、传递依赖、类型、生产构建和浏览器实收。首发用真实固定原件与匿名响应，合成后续版仅实跑制包和隔离消费，模拟许可与公开响应单列。
 
 ## Risks / Trade-offs
 
@@ -55,4 +55,4 @@
 
 ## Migration Plan
 
-先交付组件并核对 CI，再在发行仓登记已验工具和 gitlink。正式 R 须包含新工具并指向获准版本的 A。任何一侧未就绪或留证异常时暂停后续暂存，用原严格命令只读查证，保留失败与缺证状态。已发布件只能凭原件核验。实际托管验收由[后续变更](../validate-trusted-npm-release/design.md)记录。
+先交付组件并核对 CI，再在发行仓登记已验工具和 gitlink。正式 R 须包含新工具并指向获准版本的 A。任何一侧未就绪或留证异常时暂停后续暂存，用原严格命令只读查证，保留失败与缺证状态。已发布件只能凭原件核验。实际托管验收由[后续变更](../../validate-trusted-npm-release/design.md)记录。

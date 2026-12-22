@@ -11,7 +11,7 @@
 - 在公开组件仓建立无发布权限的 CI 和单一手动发行入口。仅为已完成手动首发的 `@du-abp/abp-ng2-module` 后续稳定版提供候选准备、OIDC 暂存和批准后匿名验证。正式目标限定 npmjs、`public`、`latest`。
 - 发行仓固定组件 gitlink 与原锁，复用既有实包检查和两代消费夹具。待验归档、发行仓登记的独立摘要、脱敏代表性应用验收和一次暂存授权必须逐项对应。
 - 仅 GitHub 托管的暂存作业取得 npm Trusted Publishing 身份。操作规程要求维护者下载待审件核对并以 2FA 批准，另行显式启动只读回读和六组公开消费。须分别记录准备、暂存、批准、可匿名下载及消费结果。
-- 记录当时的仅暂存配置和停用办法。历史复核与托管留证由[验证工具改进](../../improve-npm-publishing-verification/proposal.md)承接，逐批操作由[真实发行验收](../../validate-trusted-npm-release/proposal.md)承接。
+- 记录当时的仅暂存配置和停用办法。历史复核与托管留证由[验证工具改进](../2026-12-23-improve-npm-publishing-verification/proposal.md)承接，逐批操作由[真实发行验收](../../validate-trusted-npm-release/proposal.md)承接。
 
 ## Capabilities
 

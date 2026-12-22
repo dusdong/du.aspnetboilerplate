@@ -6,7 +6,7 @@
 
 ## What Changes
 
-- 在[验证工具改进](../improve-npm-publishing-verification/tasks.md)交付且取得逐批授权后，仅对获准的更高 13 系稳定版核验 prepare、两代代表性应用试装与恢复、一次许可和 OIDC 仅暂存结果。
+- 在[验证工具改进](../archive/2026-12-23-improve-npm-publishing-verification/tasks.md)交付且取得逐批授权后，仅对获准的更高 13 系稳定版核验 prepare、两代代表性应用试装与恢复、一次许可和 OIDC 仅暂存结果。
 - 将本人 2FA 批准、显式 verify、逐次下载的脱敏报告及原 P 历史复核分别登记。依[任务 4.2–4.4](tasks.md)核对失败、复跑与恢复输入。
 - 本提案不指定新版本，不授权操作任何远端，不启动工作流，不改变工具权限或消费项目。
 
@@ -18,7 +18,7 @@
 
 ### Modified Capabilities
 
-无。复用[发行规则](../../specs/npm-package-release/spec.md)、[自动化入口](../../specs/npm-publishing-automation/spec.md)和[验证工具要求](../improve-npm-publishing-verification/specs/npm-publishing-verification/spec.md)。
+无。复用[发行规则](../../specs/npm-package-release/spec.md)、[自动化入口](../../specs/npm-publishing-automation/spec.md)和[验证工具要求](../../specs/npm-publishing-verification/spec.md)。
 
 ## Impact
 
