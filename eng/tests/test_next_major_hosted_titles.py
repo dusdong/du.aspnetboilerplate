@@ -34,14 +34,40 @@ class HostedTitleTests(unittest.TestCase):
             return title.format(mode, suffix.format(intent) if intent else "")
         return template.replace("${{ inputs.mode }}", mode).replace("${{ inputs.intent }}", intent)
 
-    def validate_title(self, mode, intent, displayed_title):
-        run = {
+    def run_identity(self, displayed_title):
+        return {
             "id": int(RUN), "run_attempt": 1, "event": "workflow_dispatch", "head_branch": "main",
             "path": hosted.WORKFLOW_PATH, "head_sha": HEAD, "display_title": displayed_title,
             "repository": {"full_name": oidc.REPO}, "head_repository": {"full_name": oidc.REPO},
         }
-        with patch.object(oidc, "github", return_value=run):
+
+    def validate_title(self, mode, intent, displayed_title):
+        with patch.object(oidc, "github", return_value=self.run_identity(displayed_title)):
             return oidc.run_attempt(RUN, oidc.run_title(mode, intent, self.batch), HEAD, batch=self.batch)
+
+    def test_wait_for_complete_first_attempt_after_null(self):
+        title = self.workflow_title("publish", "a" * 32)
+        run = self.run_identity(title)
+        with patch.object(oidc, "github", side_effect=[None, run | {"repository": None}, run]) as get, \
+                patch.object(oidc.time, "sleep") as sleep:
+            self.assertIs(oidc.run_attempt(RUN, title, HEAD, batch=self.batch, await_identity=True), run)
+            self.assertEqual(get.call_count, 3)
+            self.assertEqual(sleep.call_count, 2)
+            for call in get.call_args_list:
+                self.assertEqual(call.args, (f"actions/runs/{RUN}/attempts/1",))
+                self.assertEqual(call.kwargs, {"timeout": 4, "include_status": True})
+
+    def test_null_or_wrong_commit_never_matches(self):
+        title = self.workflow_title("publish", "a" * 32)
+        wrong = self.run_identity(title) | {"head_sha": "0" * 40}
+        for run, wait, reason in ((None, False, "id=missing"), (None, True, "id=missing"),
+                                  (wrong, True, "head_sha=mismatch")):
+            with self.subTest(wait=wait, reason=reason), patch.object(oidc, "github", return_value=run) as get, \
+                    patch.object(oidc.time, "sleep") as sleep:
+                with self.assertRaisesRegex(VerificationError, reason):
+                    oidc.run_attempt(RUN, title, HEAD, batch=self.batch, await_identity=wait)
+                self.assertEqual(get.call_count, 5 if wait else 1)
+                self.assertEqual(sleep.call_count, get.call_count - 1)
 
     def test_login_only_title_matches_run_identity_without_intent(self):
         self.validate_title("login-only", "", self.workflow_title("login-only", ""))

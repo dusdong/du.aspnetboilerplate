@@ -8,13 +8,15 @@
 
 10.6 的[经典仓](aspnetboilerplate/src/Abp.Dapper/README.md)统一提供 `Du.Abp.Dapper` 和 `Du.DapperExtensions`，原有 C# 仓储入口与 EF 集成维持兼容。[验收记录](docs/maintenance/dapper-web-resources.md)列出本地候选的源码与二进制兼容范围。
 
-项目处于 **R5 持续维护**。当前生产使用 `v10.5.4` 完整框架组合。**10.x 面向 .NET 10**，`10.5.x` 是最后一个保留既有 .NET 9 资产的系列。[预发布 `10.6.0-preview.1`](docs/maintenance/framework-10.6-preview-release.md) 的十一款框架包已可从 nuget.org 取得，只提供 `net10.0`，仅供隔离试用。[发行说明](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.6.0-preview.1) · [精确安装与核验](docs/maintenance/framework-10.6-preview-public.md) **11.x 预留给 .NET 11，短期无发行计划。** [运行时支持政策](docs/maintenance/r5-runtime-support-policy.md) · [下一轮 R5 工作计划](docs/maintenance/du-abp-maintenance-plan.md#下一轮-r5-工作计划)
+项目处于 **R5 持续维护**。当前生产使用 `v10.5.4` 完整框架组合。**10.x 面向 .NET 10**，`10.5.x` 是最后一个保留既有 .NET 9 资产的系列。**11.x 预留给 .NET 11，短期无发行计划。** [运行时支持政策](docs/maintenance/r5-runtime-support-policy.md) · [下一轮 R5 工作计划](docs/maintenance/du-abp-maintenance-plan.md#下一轮-r5-工作计划)
+
+**[10.6.0-preview.2](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.6.0-preview.2) 供 .NET 10 隔离试用。** 从 [nuget.org](https://www.nuget.org/packages/Du.Abp/10.6.0-preview.2) 按需安装。十一件框架包仅提供 `net10.0`，映射引擎、集合及增量组件各有独立版本。请按[精确安装与回退指南](docs/maintenance/mit14-preview-release.md#安装与回退)整批对齐。[公开验收与校验附件](openspec/changes/archive/2026-12-22-prepare-mit14-public-preview/evidence.md#公开验收) · [上一预览记录](docs/maintenance/framework-10.6-preview-release.md)
 
 ## 公开发行
 
 从固定模板新装时，按指南将 Web.Host、Migrator 及其引用的应用项目从 `net9.0` 切到 `net10.0`。运行 SimpleTaskSystem 样例时，使用 R5 双入口构建命令，它通过 `R5Sample=true` 选择 .NET 10。[固定模板安装](docs/maintenance/r5-public-install.md#webhook-出站保护安装) · [Samples 双入口构建](docs/validation/samples.md#simpletasksystem-r5-双入口构建)
 
-**独立引擎 `v10.5.5`** 发布 `Du.AutoMapper 14.0.2`，修复直接引用时的 #4604 可空成员运行时映射。公开源已验证 `14.0.1 → 14.0.2 → 14.0.1`，Collection 和两版经典 ABP 适配器仍使用各自精确依赖的 `14.0.1`。[NuGet 包](https://www.nuget.org/packages/Du.AutoMapper/14.0.2) · [发行说明](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.5.5) · [校验附件](https://github.com/dusdong/du.aspnetboilerplate/releases/download/v10.5.5/r5-mapper-4604-release-checksums.json)
+**独立引擎 `v10.5.5`** 发布 `Du.AutoMapper 14.0.2`，修复直接引用时的 #4604 可空成员运行时映射。公开源已验证 `14.0.1 → 14.0.2 → 14.0.1`，当时的集合和适配器仍精确依赖 `14.0.1`。本次 `10.6.0-preview.2` 的适配器与集合则精确依赖 `14.0.2`。[NuGet 包](https://www.nuget.org/packages/Du.AutoMapper/14.0.2) · [发行说明](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.5.5) · [校验附件](https://github.com/dusdong/du.aspnetboilerplate/releases/download/v10.5.5/r5-mapper-4604-release-checksums.json)
 
 **当前框架包组 `v10.5.4`** 修复 Webhook 默认发送路径（#7221），沿用旧 AngularJS 应用视图保护（#7223）。nuget.org 提供八个新维护包和五个沿用包。全新安装使用 `net10.0`，存量应用可参照已实测的 `net9.0 → net10.0` 同库接续和受保护回退。[发行说明](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.5.4) · [固定新库安装指南](https://github.com/dusdong/du.aspnetboilerplate/blob/cfb78d3f6dda8b209ad1f86193cfabb06c227a0f/docs/maintenance/r5-public-install.md#webhook-出站保护安装) · [公开包与符号校验清单](https://github.com/dusdong/du.aspnetboilerplate/releases/download/v10.5.4/R5-WEBHOOK-PACKAGE-CHECKSUMS.json)
 

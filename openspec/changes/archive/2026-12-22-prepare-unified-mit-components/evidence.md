@@ -6,9 +6,9 @@
 
 | 清单 | SHA-256 |
 | --- | --- |
-| [基础十三件](../prepare-unified-mit-foundation/evidence.md) | `81022c5cd4f17ca42d84f0c561698ff12a8a8160ac3642a7b598d7f2970dd218` |
-| [八集成与两观测](../../../aspnetboilerplate/nupkg/README.integrations.md) | `48671c6d598154c5c3976d461ee9aa2d39db2f77444b6a120720d4e6321bb661` |
-| [四扩展](../../../aspnetboilerplate/nupkg/README.unified-extensions.md) | `56852b747f2848acf53718f84c2ecdede6f45fef9239b4828ccead4f4e27f6d2` |
+| [基础十三件](../2026-12-22-prepare-unified-mit-foundation/evidence.md) | `81022c5cd4f17ca42d84f0c561698ff12a8a8160ac3642a7b598d7f2970dd218` |
+| [八集成与两观测](../../../../aspnetboilerplate/nupkg/README.integrations.md) | `48671c6d598154c5c3976d461ee9aa2d39db2f77444b6a120720d4e6321bb661` |
+| [四扩展](../../../../aspnetboilerplate/nupkg/README.unified-extensions.md) | `56852b747f2848acf53718f84c2ecdede6f45fef9239b4828ccead4f4e27f6d2` |
 | 二十七件 index.json | `b6399ef91c98bf17c0c5c7a09f36f7e0c23934a4fc990a316c869813b2abd01f` |
 | 离线外部归档清单，237 件 | `c4c04ab8689f70e7fe6a9603db2cac2c08fa4fa261f74f83c2e61b5d1b8a5e6b` |
 | 组合实际外部归档清单，177 件 | `ca35730fd77160059c744173c4aecddead10fee1e5678327d1c84b10dae22ea2` |
@@ -17,7 +17,7 @@
 
 经典仓提交 `1540bf19c4e748ddb0a1ca3607a1af71739db3f2` 仅为基点。复验适配器时从该提交取回 `nupkg/pack_integrations.py`，SHA-256 为 `8480cc82629c21a3b8d68c83b30b05fe916e131d6792b5bf3f8a750a06d63fe4`。独立目录按原计划逐件匹配 26 份源码、6 份工具及生产清单。首次用当前工具对照发现摘要不同。新增十件须另按新计划取工作树脚本 `cfa815189d9efb05a9fbcdbd46e576682b87b98e88819df068a49a4f44588aa9`。两版导入的 checked 函数语法树相同，仍须按代次取全文件，缺件即停止。
 
-十三件未重制。签后 Du.AutoMapper 14.0.2、集合及适配器归档和 DLL 与原锁一致，复用基础批的许可、签名和 GHSA-rvv3-g6hj-g44x、GHSA-6vhm-j9h7-f9gh、GHSA-gpwp-5797-mjff 回补及行为证据，限[原补丁条件](../../../docs/compatibility/automapper.md)。低栈沿用 IL、异常注入及恢复结果，未观察真实 CLR 低栈。新图复核引用、实载摘要、集合按键增删改和 #4604 的 MapAtRuntime 可空整数转换（1 与 null）。
+十三件未重制。签后 Du.AutoMapper 14.0.2、集合及适配器归档和 DLL 与原锁一致，复用基础批的许可、签名和 GHSA-rvv3-g6hj-g44x、GHSA-6vhm-j9h7-f9gh、GHSA-gpwp-5797-mjff 回补及行为证据，限[原补丁条件](../../../../docs/compatibility/automapper.md)。低栈沿用 IL、异常注入及恢复结果，未观察真实 CLR 低栈。新图复核引用、实载摘要、集合按键增删改和 #4604 的 MapAtRuntime 可空整数转换（1 与 null）。
 
 ## 版本与公告
 
@@ -32,7 +32,7 @@
 1. 十件完成普通、默认统一 16/13 与显式 Mit14 共 30 次工程求值，前两者仅核隔离。四扩展另核默认统一还原仍选旧 Hangfire 与 SqlSugar。普通 Extension 核原引擎，另三件只核有效求值。旧研究线未整批重制。集成制包工具 9/9、消费工具 37/37，首次指定错误缓存被拒，改用实际缓存后十三件复读通过，少一根拒绝。
 2. 十四件的源码和制包输出分别对照同目标旧件，含参数名严格 ApiCompat、程序集身份、公开成员与资源通过，独立复核实包 14/14。签后 10.6、10.5 基础批无对应十四件同目标基线。Extension 直接使用转换器、映射表达式和注册，无 16 专属构造，同源码重编成功。旧直接引擎调用方原图成功，换图找不到 AutoMapper 16.0.0.0，回切成功。另三份旧调用 DLL 保持摘要，集成、SQLite 设置与扩展组合原图、换图、回退及新二十七件换图均通过。
 3. 工程与实包分别验证令牌往返、EF 表名、认证分支、邮件 MIME、LDAP 设置、作业捕获、Redis 序列化、HTML 清理及两观测模块。OpenTelemetry、Serilog、Both 单装隔离、合装无重复，慢接收器刷新超时后清理通过。另启用并释放 TracerProvider。四扩展两种入口验证配置转换与更新、MVC 异常、SQLite 回滚、控制器注册。按 Extension、Web.Extension、SqlSugar、Infrastructure 顺序，实包单根可达 6、9、7、12 件，实载 4、4、3、8 件。映射 6/6、Hangfire 7/7。
-4. 制包镜像缺纯消费依赖，首轮 NU1101、NU1102，补齐 11 件再补 System.IO.Hashing 10.0.16 消除 NU1603。源码聚合改用具备资源目标的 csproj，按资产类型及真实路径纠正将观测工程误认成包的判据。独立复读十四份空缓存单根结果，校正早期镜像和日志路径并核归档一致。另从空缓存以 13 个直接根还原 204 件，无工程。按[角色命令](../../../docs/maintenance/unified-framework-source.md#mit14-组件组合校验)核源、assets、缓存、nuspec、deps、输出及加载路径和摘要。组合实调十件及映射场景，显式补载前已装入 15 件，补载后 27 件均仅在 Default 出现一次。补载不计调用。
+4. 制包镜像缺纯消费依赖，首轮 NU1101、NU1102，补齐 11 件再补 System.IO.Hashing 10.0.16 消除 NU1603。源码聚合改用具备资源目标的 csproj，按资产类型及真实路径纠正将观测工程误认成包的判据。独立复读十四份空缓存单根结果，校正早期镜像和日志路径并核归档一致。另从空缓存以 13 个直接根还原 204 件，无工程。按[角色命令](../../../../docs/maintenance/unified-framework-source.md#mit14-组件组合校验)核源、assets、缓存、nuspec、deps、输出及加载路径和摘要。组合实调十件及映射场景，显式补载前已装入 15 件，补载后 27 件均仅在 Default 出现一次。补载不计调用。
 5. 组合十项反例覆盖错源、工程、范围、错版、缺件、额外边、第三方夹带、冻结归档、符号摘要与混版。另拒绝独立篡改的适配器依赖、错配 PDB 和第二上下文加载 Abp.dll，恢复原图后新进程通过。
 
 上述二十七件组合未验远端信号接收、外部数据库服务、真实后台作业、邮件发送、LDAP 或 Redis 服务及其他平台。未据本次组件验收判定完整应用迁移、回切或发行。
@@ -43,8 +43,8 @@
 
 | 发行仓文件 | 原验收 SHA-256 | 裁剪复验 SHA-256 |
 | --- | --- | --- |
-| [校验器](../../../eng/verify_unified_consumer.py) | `7e370feea229db6a2f1cb001465707ca5996c708595414fa68e857f3c1e9e7d3` | `22b45fe65cc8786da9c774803ba8a6aff2cb6d7855e394f1553a170dc0253c87` |
-| [测试](../../../eng/tests/test_unified_consumer.py) | `4d12424be1525c9008026a80e5a270600ad86950cda7c2b30f46e8fa2539458c` | `0aa2f6ac3392e6e9b4810c8e48388cc98015ceb22e85347b77f5f95350a25b45` |
+| [校验器](../../../../eng/verify_unified_consumer.py) | `7e370feea229db6a2f1cb001465707ca5996c708595414fa68e857f3c1e9e7d3` | `22b45fe65cc8786da9c774803ba8a6aff2cb6d7855e394f1553a170dc0253c87` |
+| [测试](../../../../eng/tests/test_unified_consumer.py) | `4d12424be1525c9008026a80e5a270600ad86950cda7c2b30f46e8fa2539458c` | `0aa2f6ac3392e6e9b4810c8e48388cc98015ceb22e85347b77f5f95350a25b45` |
 
 使用原工具复核历史记录，另以新工具复验。只有 `role --foundation` 检查本批 Du.AutoMapper 的 Microsoft.Extensions.Options 8.0.0 边在还原图中缺失时适用以下条件，全部成立才接受。原 nuspec、受控精确边和其他外部边仍逐项校验。
 
@@ -66,15 +66,15 @@ Web 图公告核查无匹配。复查 NuGet 索引时，增量页时间更新至
 
 ### 依赖与兼容
 
-- 制备日 NuGet 稳定版仍为 5.1.4.222。按[扩展说明](../../../aspnetboilerplate/nupkg/README.unified-extensions.md)将显式 Mit14 的 SqlSugarCore 换为同号 SqlSugarCoreNoDrive，直接约束 Microsoft.Data.SqlClient 8.0.0、Npgsql 11.0.0、Microsoft.Data.Sqlite 11.0.1 和 SQLitePCLRaw.bundle_e_sqlite3 3.0.5。因 GHSA-jhxf-6qff-p2jg 将 Microsoft.Bcl.Cryptography 下限提升到 11.0.1。按 2026-12-20 21:24:08 UTC 快照核 16 个实际图、14 组最低直接外部边和共享框架，31 组未命中。正式制备须刷新。
+- 制备日 NuGet 稳定版仍为 5.1.4.222。按[扩展说明](../../../../aspnetboilerplate/nupkg/README.unified-extensions.md)将显式 Mit14 的 SqlSugarCore 换为同号 SqlSugarCoreNoDrive，直接约束 Microsoft.Data.SqlClient 8.0.0、Npgsql 11.0.0、Microsoft.Data.Sqlite 11.0.1 和 SQLitePCLRaw.bundle_e_sqlite3 3.0.5。因 GHSA-jhxf-6qff-p2jg 将 Microsoft.Bcl.Cryptography 下限提升到 11.0.1。按 2026-12-20 21:24:08 UTC 快照核 16 个实际图、14 组最低直接外部边和共享框架，31 组未命中。正式制备须刷新。
 - SystemCommon 8.5.0 自带 SqlSugar.dll 5.1.4.169。assets 的编译、运行候选各有两份。SDK 10.0.405 的 ResolveReferences、消费者复制、deps、发布及装载均只选 NoDrive 的 5.1.4.222，SHA-256 为 `8f6140bb488c01336e3265c63f38d8c87ba98c647c7f68360b1951a49ffa181a`。换 SDK 须重验。未隐藏资产，未见 Oscar 包、文件、驱动或运行需求。上游保留未触发的 Oscar 等静态引用。Abp.SqlSugar 的 83 个类型可枚举，第三方 SqlSugar 整库 GetTypes() 因缺 MySqlConnector 失败。未验证 MySQL、Oracle、达梦、Kdbndp 补装，DuckDB 需另接扩展和类型推断，暂缓。
 - 普通与默认统一研究依赖分别保留 SqlSugarCore 5.1.4.214、5.1.4.216。普通四件仅 Extension 实建，其余核求值。研究线两入口还原构建通过。共享仓储先判断 Npgsql，再匹配 SqlConnection，修复对所有重编该源码的路线可见。换回旧 Abp.SqlSugar.dll 可复现 PostgreSQL 误判，新件通过。非默认配置仍优先。
 
 ### 复验入口与结果
 
-1. 四扩展工程、制包输出和旧件严格 API、身份与资源对照通过。以 [统一校验器](../../../eng/verify_unified_consumer.py) 的 role 复核十四个单根、普通和 Web SDK 两组合。首轮镜像缺 log4net 3.6.0，按旧摘要补齐后冷还原通过。两组合各 13 根，外部包分别 173、157，补载前各载入 16 件，补载后 27 件。集成、两观测调用、映射与集合更新通过。18 项错配均拒绝，跨上下文重复加载另行拒绝并恢复。原组合调用程序原图、换图、回切和重编均通过，另三份旧调用程序换图通过。直接依赖 16 的调用方仍须重编。
+1. 四扩展工程、制包输出和旧件严格 API、身份与资源对照通过。以 [统一校验器](../../../../eng/verify_unified_consumer.py) 的 role 复核十四个单根、普通和 Web SDK 两组合。首轮镜像缺 log4net 3.6.0，按旧摘要补齐后冷还原通过。两组合各 13 根，外部包分别 173、157，补载前各载入 16 件，补载后 27 件。集成、两观测调用、映射与集合更新通过。18 项错配均拒绝，跨上下文重复加载另行拒绝并恢复。原组合调用程序原图、换图、回切和重编均通过，另三份旧调用程序换图通过。直接依赖 16 的调用方仍须重编。
 2. 以 Du.Abp.SqlSugar 为唯一直接根，旧调用 DLL 不重编换图与同源重编各验 SQL Server 2022 CU23、PostgreSQL 18.6 默认与显式配置、SQLite 3.53.4。八次真实仓储操作及两次关闭连接推断均通过。核提供程序、外部连接与事务复用、参数化写读、原生读回、提交与异常回滚、阻塞超时恢复、租户隔离和软删除。租户切换使用新仓储，未验同一仓储跨租户刷新、EF 事务桥接或其他平台。组合探针中的关闭连接生成 SQL 只验证选型。SQL Server 两轮验收完成后，临时服务停止时退出 137，资源已回收，未证实优雅停机。
-3. 在发行仓执行 `python3 -B -m unittest discover -s eng/tests -p test_unified_consumer.py`，44 项通过。按[集成说明](../../../aspnetboilerplate/nupkg/README.integrations.md)核两件观测主包与符号包和首批逐字节一致。复核源码、工程、依赖与运行副本摘要后，沿用原 Release 产物，未重新还原或编译这六组候选。工程和实包各重跑 Observability.Tests 的 OpenTelemetry、Serilog、Both，6 组均通过。单装未引入另一模块，合装两模块各载入一次，慢释放触发预期刷新超时后完成清理。
+3. 在发行仓执行 `python3 -B -m unittest discover -s eng/tests -p test_unified_consumer.py`，44 项通过。按[集成说明](../../../../aspnetboilerplate/nupkg/README.integrations.md)核两件观测主包与符号包和首批逐字节一致。复核源码、工程、依赖与运行副本摘要后，沿用原 Release 产物，未重新还原或编译这六组候选。工程和实包各重跑 Observability.Tests 的 OpenTelemetry、Serilog、Both，6 组均通过。单装未引入另一模块，合装两模块各载入一次，慢释放触发预期刷新超时后完成清理。
 4. 另编独立探针，沿用各组 deps 和 runtimeconfig，本机 OTLP HTTP/Protobuf 共测 12 次。单装分别只收到追踪与指标或日志。合装时本地日志、接收端日志及跨度的 TraceId、SpanId 一致，关闭导出后零请求且本地日志保留。两入口的 Serilog 各测 401 和慢响应，均有脱敏诊断并保留本地事件，故障轮不计导出成功。未验远程接收。
 
 ## 内部用途二十七件本机复核
@@ -90,7 +90,7 @@ Web 图公告核查无匹配。复查 NuGet 索引时，增量页时间更新至
 
 ## 组件内部正式选用
 
-2026-12-21，按[选取入口](../../../docs/maintenance/unified-framework-source.md#今天如何选取输入)正式选用上节 .NET 10 显式 `Mit14`、`internal-production` 二十七件原包，限已验用途、角色和环境。组合索引 SHA-256 为 `1539b7ef8eaa74d178bde857230b1ffa3096c9fb15934baf41e38d0fac17e80c`，签后引擎及其余二十六对 .4 未变。
+2026-12-21，按[选取入口](../../../../docs/maintenance/unified-framework-source.md#今天如何选取输入)正式选用上节 .NET 10 显式 `Mit14`、`internal-production` 二十七件原包，限已验用途、角色和环境。组合索引 SHA-256 为 `1539b7ef8eaa74d178bde857230b1ffa3096c9fb15934baf41e38d0fac17e80c`，签后引擎及其余二十六对 .4 未变。
 
 - **5.1–5.2** macOS ARM64、SDK 10.0.405、运行时 10.0.16，普通 SDK 消费者从隔离空缓存按 ID 限源取件，禁回落，未引入受控工程或符号。13 个直接根解析 200 个包版本，受控 27 件、40 条精确边。另 25 个仅缓存版本均核来源和镜像摘要。冷还原、Release 编译与实调首轮均通过。13 项调用检查覆盖模型、映射与集合、序列化及 SQLite 事务等，16 件自然装入，11 件补载，Default 上下文提供方唯一。
 - **5.3** 工作负载核验提示和旧 ToMimeMessage 的 CS0612 保留。缓存检查起初将归档摘要与 contentHash 直接比较，改为分别核 .sha512 和 assets 后通过。未重新联网审计，签名、公告、三库实测和观测按同一批次原证据复用。此次 SQL Server、PostgreSQL 仅离线选型与生成查询。进程退出，未启动外部服务。

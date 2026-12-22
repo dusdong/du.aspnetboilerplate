@@ -1,10 +1,11 @@
 """下一主版本公开读回的批次、文件成员和来源边界。"""
 
+import hashlib
 import sys
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 from zipfile import ZipFile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -14,6 +15,57 @@ import next_major_public as public
 import next_major_public_consumer as consumer
 from next_major_public_consumer import assert_public_config, restore_origin
 from verify import VerificationError, sha256
+
+
+class PublicSymbolTests(unittest.TestCase):
+    def setUp(self):
+        self.work = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        archive = self.enterContext(patch.object(public, "ZipFile"))
+        archive.return_value.__enter__.return_value.read.return_value = b"dll"
+        self.debug = {"name": "Abp.pdb", "guid": "Ab12", "checksum": "SHA256:test"}
+        self.dotnet = Mock()
+        self.dotnet.symbol.return_value = self.debug
+        self.record = {}
+
+    def verify(self, *statuses, data=b"pdb"):
+        replies = iter(statuses)
+        client = Mock()
+
+        def get(url, headers):
+            self.assertEqual(headers, {"SymbolChecksum": "SHA256:test", "SymbolChecksumValidationSupported": "1"})
+            return {"url": url, "httpStatus": next(replies)}, data
+
+        client.get.side_effect = get
+        return public.verify_symbols(client, self.dotnet, self.work, None, self.debug["name"][:-4] + ".dll",
+                                     hashlib.sha256(b"pdb").hexdigest(), self.record)
+
+    def test_original_codeview_case_after_two_misses(self):
+        dll, pdb = self.verify(404, 404, 200)
+        self.dotnet.symbol.assert_called_with(self.work, dll, pdb)
+        self.assertEqual(self.record["observations"], [
+            {"url": f"{public.SYMBOLS}/{name}/{guid}FFFFFFFF/{name}", "httpStatus": status}
+            for name, guid, status in (("abp.pdb", "ab12", 404), ("abp.pdb", "AB12", 404), ("Abp.pdb", "AB12", 200))
+        ])
+
+    def test_all_missing_and_no_duplicate_paths(self):
+        for name, guid, count in (("Abp.pdb", "Ab12", 3), ("abp.pdb", "1234", 1)):
+            self.debug.update(name=name, guid=guid)
+            with self.assertRaisesRegex(public.Pending, "404"):
+                self.verify(*[404] * count)
+            self.assertEqual(len(self.record["observations"]), count)
+
+    def test_only_404_can_advance(self):
+        for status, error in ((403, VerificationError), (429, public.Pending), (503, public.Pending)):
+            with self.subTest(status=status), self.assertRaisesRegex(error, str(status)):
+                self.verify(404, status)
+            self.assertEqual([r["httpStatus"] for r in self.record["observations"]], [404, status])
+
+    def test_bad_bytes_or_debug_identity_are_terminal(self):
+        with self.assertRaisesRegex(VerificationError, "SHA-256"):
+            self.verify(200, data=b"wrong")
+        self.dotnet.symbol.side_effect = [self.debug, self.debug | {"guid": "bad"}]
+        with self.assertRaisesRegex(VerificationError, "调试标识"):
+            self.verify(404, 404, 200)
 
 
 class PublicPreviewTests(unittest.TestCase):

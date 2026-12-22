@@ -2,7 +2,7 @@
 
 ## Why
 
-[统一源码线](../../../docs/maintenance/unified-framework-source.md)此前只接受本地研究用的 16/13。公开的 [Du.AutoMapper 14.0.2](../../../docs/maintenance/r5-mapper-4604-release-notes.md) 已修复 #4604，已发 Collection 11.0.1 和适配器仍精确引用旧引擎。需要一条可逐件核验、沿用 MIT 上游的 10.6 候选路线，同时更新基础十包的第三方依赖。
+[统一源码线](../../../../docs/maintenance/unified-framework-source.md)此前只接受本地研究用的 16/13。公开的 [Du.AutoMapper 14.0.2](../../../../docs/maintenance/r5-mapper-4604-release-notes.md) 已修复 #4604，已发 Collection 11.0.1 和适配器仍精确引用旧引擎。需要一条可逐件核验、沿用 MIT 上游的 10.6 候选路线，同时更新基础十包的第三方依赖。
 
 ## What Changes
 

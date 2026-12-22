@@ -218,14 +218,17 @@ def verify_symbols(client, dotnet, work, archive, asset, expected_sha, record):
     debug = dotnet.symbol(work, dll)
     require(debug["name"] == dll.with_suffix(".pdb").name, "CodeView PDB 文件名不符")
     record["debug"] = debug
-    name = quote(debug["name"].lower())
+    lower_name = quote(debug["name"].lower())
+    guid = debug["guid"]
+    paths = list(dict.fromkeys(((lower_name, guid.lower()), (lower_name, guid.upper()),
+                                (quote(debug["name"]), guid.upper()))))
     observations = record["observations"] = []
     headers = {"SymbolChecksum": debug["checksum"], "SymbolChecksumValidationSupported": "1"}
-    for guid in dict.fromkeys((debug["guid"].lower(), debug["guid"].upper())):
+    for name, key in paths:
         try:
-            data = download(client, f"{SYMBOLS}/{name}/{guid}FFFFFFFF/{name}", observations, headers)
+            data = download(client, f"{SYMBOLS}/{name}/{key}FFFFFFFF/{name}", observations, headers)
         except Pending:
-            if observations[-1]["httpStatus"] == 404 and guid != debug["guid"].upper():
+            if observations[-1]["httpStatus"] == 404 and (name, key) != paths[-1]:
                 continue
             raise
         break

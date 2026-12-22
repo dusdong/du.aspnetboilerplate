@@ -1,6 +1,8 @@
 # AutoMapper：兼容维护 Fork 评估与实施路线
 
-[10.6 Mit14 本地候选](../../openspec/changes/prepare-unified-mit-foundation/evidence.md)已在 macOS ARM64 上用 .NET 10 实测。启用 `DuUnified=true` 和 `DuUnifiedMapperLine=Mit14`，按[本批三项版本](../maintenance/unified-framework-source.md#今天如何选取输入)取签后 Du.AutoMapper 14.0.2、新集合包与同版框架适配器。两件映射依赖使用 net8.0 资产。已发包的精确依赖和默认组合不变。
+试用 [10.6.0-preview.2](../maintenance/mit14-preview-release.md#安装与回退) 时，适配器、引擎和集合分别固定为 `10.6.0-preview.2`、`14.0.2` 和 `11.0.2-preview.1`。以下为早期兼容验证。
+
+[10.6 Mit14 本地候选](../../openspec/changes/archive/2026-12-22-prepare-unified-mit-foundation/evidence.md)已在 macOS ARM64 上用 .NET 10 实测。启用 `DuUnified=true` 和 `DuUnifiedMapperLine=Mit14`，按[本批三项版本](../maintenance/unified-framework-source.md#今天如何选取输入)取签后 Du.AutoMapper 14.0.2、新集合包与同版框架适配器。两件映射依赖使用 net8.0 资产。已发包的精确依赖和默认组合不变。
 
 | 旧调用方式 | 换用 Mit14 的实测结果 |
 | --- | --- |

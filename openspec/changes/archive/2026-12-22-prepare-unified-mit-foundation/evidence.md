@@ -6,15 +6,15 @@
 
 | 组件 | 版本 | 核验依据 |
 | --- | --- | --- |
-| [基础十包](../../../aspnetboilerplate/nupkg/README.base.md)与[唯一适配器](../../../aspnetboilerplate/nupkg/README.adapter.md) | `10.6.0-preview.1.unified.20261221.3` | net10.0，经典仓起点 `1540bf19c4e748ddb0a1ca3607a1af71739db3f2`。十包核 1,328 份生产输入和 160 件外部制包归档，适配器另核实际输入和 37 件外部归档 |
-| [集合包](../../../AutoMapper.Collection/local-mit/README.md) | `11.0.2-preview.local.20261221.2` | net8.0，起点 `0d1a673b69b946f6faf5c9d9854da5333c227d5a`。MIT v11.0.0 的生产 C#、许可及强名称密钥文件未改，只依赖 `Du.AutoMapper [14.0.2]` |
-| [签后引擎](../../../docs/maintenance/r5-mapper-4604-release-notes.md) | `14.0.2` | net8.0，主包沿用公开签后原件。核仓库签名、9 个冻结成员、公开 PDB、冻结符号与实载 DLL。DLL SHA-256 为 `94381b4a7792a98b619e2c8d0ff8cc5d1cbcba931d7bf6393d45d0c6b7e55b68` |
+| [基础十包](../../../../aspnetboilerplate/nupkg/README.base.md)与[唯一适配器](../../../../aspnetboilerplate/nupkg/README.adapter.md) | `10.6.0-preview.1.unified.20261221.3` | net10.0，经典仓起点 `1540bf19c4e748ddb0a1ca3607a1af71739db3f2`。十包核 1,328 份生产输入和 160 件外部制包归档，适配器另核实际输入和 37 件外部归档 |
+| [集合包](../../../../AutoMapper.Collection/local-mit/README.md) | `11.0.2-preview.local.20261221.2` | net8.0，起点 `0d1a673b69b946f6faf5c9d9854da5333c227d5a`。MIT v11.0.0 的生产 C#、许可及强名称密钥文件未改，只依赖 `Du.AutoMapper [14.0.2]` |
+| [签后引擎](../../../../docs/maintenance/r5-mapper-4604-release-notes.md) | `14.0.2` | net8.0，主包沿用公开签后原件。核仓库签名、9 个冻结成员、公开 PDB、冻结符号与实载 DLL。DLL SHA-256 为 `94381b4a7792a98b619e2c8d0ff8cc5d1cbcba931d7bf6393d45d0c6b7e55b68` |
 
 新制十二对归档来自本地工作树。按[设计](design.md)核提交、树、实际差异、未提交文件和工具摘要，起点提交不能单独复现新件。组合索引 SHA-256 为 `81022c5cd4f17ca42d84f0c561698ff12a8a8160ac3642a7b598d7f2970dd218`。复核 13 对主包与符号、15 条精确内部边、973 份嵌入文档及路径。新制件未获得仓库发布签名，重制须换号。
 
 ## 基础依赖与首败
 
-[基础工程的版本选择](../../../aspnetboilerplate/src/Abp/BaseBuild.props)适用于普通和 Mit14 路线。十包共核 36 项生效的直接依赖，另有一项只在 net462 生效。按当日 NuGet 稳定版及实际目标资产选取。
+[基础工程的版本选择](../../../../aspnetboilerplate/src/Abp/BaseBuild.props)适用于普通和 Mit14 路线。十包共核 36 项生效的直接依赖，另有一项只在 net462 生效。按当日 NuGet 稳定版及实际目标资产选取。
 
 - Castle.Windsor.MsDependencyInjection 从 4.1.0 升至 6.0.0，Castle.Windsor 原为 6.0.0。log4net、NUglify、System.Linq.Dynamic.Core 分别升至 3.6.0、1.24.1、1.8.1。两件 Microsoft.Extensions 和四件 System 采用带 net10.0 资产的 11.0.1。三个 EF Core 和两个 ASP.NET Core 包的 11.0.1 仅提供 net11.0，保留 10.0.16。
 - 基础首号 `.1` 在 TimeZoneConverter 8.0.1 的新时区回归失败。保留原表优先级，补齐 Alberta、British Columbia、Manitoba 三项，复核 139 项原映射不变及未知值拒绝。下游直接锁 7.2.0 会触发 NU1605，旧统一 Source 保留原图。
@@ -26,7 +26,7 @@
 - 十包普通及候选构建对照签后 10.6 十件和 10.5 同目标五件，各 15 组严格 ApiCompat、参数名与资源清单通过。适配器对照原公共与产品两种契约共 12 对严格比较通过。引擎与集合分别对照签后 14.0.1、11.0.1，同目标严格比较通过。旧 10.5 与 10.6 基础调用方保持 DLL 不变换图通过。
 - 原公共 14/11 与产品 16/13 编译的**适配器调用方**原图、换图、切回均通过。直接调用引擎 14 单参数构造的旧 DLL 两图都返回 89。直接调用 16 双参数构造的 DLL 换图后因缺少 AutoMapper 16.0.0.0 抛出 FileNotFoundException。须迁移直接调用并重新验证。
 - 核 [MIT 来源与回补](design.md)，引擎自 v14.0.0 经 `f9fc56ae` 安全修复、`d264ff75` 集合上下文修复至 `c83883c9` 的 #4604 维护实现。实包验证 Castle、静态入口、原位更新、集合按键增删及保留引用、两种预热与冷注册顺序、SQLite 选列投影。#4604 用同一 Mapper 创建两个目的实例，结果为 1 和 null。
-- 上游 AutoMapper 14.0.0 按原名命中 [三则递归公告](../../../docs/compatibility/automapper.md)。按既定条件隔离验证签后 DLL 的自引用、构造、继承、运行时类型与异常恢复。低栈分支核 MapCore 的 IL、[异常契约](https://learn.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.runtimehelpers.ensuresufficientexecutionstack?view=net-9.0)、测试注入的异常对象传播与同一 Mapper 恢复。未观测真实 CLR 低栈触发。
+- 上游 AutoMapper 14.0.0 按原名命中 [三则递归公告](../../../../docs/compatibility/automapper.md)。按既定条件隔离验证签后 DLL 的自引用、构造、继承、运行时类型与异常恢复。低栈分支核 MapCore 的 IL、[异常契约](https://learn.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.runtimehelpers.ensuresufficientexecutionstack?view=net-9.0)、测试注入的异常对象传播与同一 Mapper 恢复。未观测真实 CLR 低栈触发。
 - 基础四个测试项目通过 1,225 项、既有跳过 2 项，另验 ASP.NET Core 171/171，工具复核 71/71。适配器原工程 16/16，实包子集首次因友元程序集名称不符报 CS1061，修正测试副本名称后 15/15，两者重合。集合的隔离 net10.0 测试更新依赖和 11 处断言调用后 27/27，另以 7 份未改动的原测试源码、更新的测试依赖及仅测试的断言兼容桥，在 net8.0 单根消费集合包通过同组 27 项。原测试工程仍受旧依赖验签阻塞，以上结果不累加。
 
 ## 独立实包消费

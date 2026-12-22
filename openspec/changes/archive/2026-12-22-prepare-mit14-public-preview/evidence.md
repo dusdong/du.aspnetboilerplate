@@ -1,10 +1,31 @@
-# Mit14 公开预览本地验收
+# Mit14 公开预览验收
 
-**2026-12-22，本地待发通过，尚未公开发行。** 以[27 件冻结清单](inventory.md)为准。本地验收未执行本批正式登录、上传、签后公开消费或稳定晋级。见[接收与放行指南](../../../docs/maintenance/mit14-preview-release.md)。交付及仅登录结果按最终提交的登记源和实际运行回执另核。
+**2026-12-22，[10.6.0-preview.2](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.6.0-preview.2) 已公开供 .NET 10 隔离试用。** 见[27 件冻结清单](inventory.md)和[安装与回退](../../../../docs/maintenance/mit14-preview-release.md#安装与回退)。稳定版仍为 [v10.5.4](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.5.4)。
+
+## 交付与准入
+
+- 协调仓首次维护检查因浅检出缺少冻结基线，三项失败。改用完整历史后，[托管回归](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/50977506000)通过 49 项和 771 项，缺少 ripgrep 跳过的一项已在本地补验。按登记源回读[最终提交](https://github.com/dusdong/du.aspnetboilerplate/commit/a8c8a99753772d579d267a7e923fc0f5f7578817)及七个 gitlink。
+- 核对 12 个更新、14 个首发的版本占用和权限声明，复核环境与审批。[仅登录运行](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/50979511486)在上述提交首次成功，OIDC 交换和登录后 main 复核通过，归档准备、写入检查与上传均跳过。登录成功未能发现下述单包权限漏项。
+
+## 逐件发行
+
+按直接前置逐件核准，26 对新归档全部获受理并完成公开核验。保留两次早期未成功记录。
+
+- 集合主包[首次上传](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/50986642216)返回 403。修复精确包名漏项后，按独立复核的证据和新审批[关联续作一次](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/50999009711)，验签和成员核对通过。一次性许可已用完。
+- Du.Abp.ZeroCore.OpenIddict 符号[首次运行](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/51015842571)的身份查询返回空值，本地未放行，上传步骤跳过。确认未送出后，按常规审批[关联新运行](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/51018619900)，未使用集合例外。
+- 符号可见有延迟，末件约 40 分钟后读回。已受理件只续查。先按小写文件名和两种 GUID 大小写读取，仅在 404 后向同一符号站按 CodeView 原名补查。16 份后续核验中 7 份通过原名路径取得，均核对调试身份与冻结摘要。
+
+## 公开验收
+
+- 连同复用引擎，匿名核验 27 个签后主包、27 份公开 PDB。仓库签名、所有者、生产提交和签名外的冻结成员一致。按同摘要复核嵌入文档，按 Source Link 每包匿名取一份源码，27 份摘要均符。
+- macOS ARM64、SDK 10.0.405、运行时 10.0.16，仅从 nuget.org 独立冷还原。最小后端 SQLite 写读、映射更新与投影通过。SimpleTaskSystem Migrator 和 Web.Host 在 SQL Server 2022 Developer 上验证新装、升级、授权写读及同库切回，29 条迁移，切回后可读新旧两条记录。保留 [Web.Core 单独消费限制](#公告与依赖限制)。
+- 14 个增量单根及组合共 18 图、28 次实调。SDK 与 Web SDK 组合各自然加载 16 件、显式补载 11 件。核实 SQLite 设置与仓储、事务回滚及本机 OTLP 日志、追踪、指标。扩展测试的 SQL Server 和 PostgreSQL 仅核驱动识别及查询生成。
+- 附注标签对象 `b0ae9b55240818d81df12e3dfe150f7c26fc7e5c` 指向上述工作流提交。按授权精确移除 52 份草稿副本。首次更新正文未显式传标签名，草稿关联变为临时名。确认原 Git 标签不变后，在同一草稿显式恢复标签和目标提交。10:25:07 UTC 公开为预发布，匿名复核正文、固定指南与[唯一校验附件](https://github.com/dusdong/du.aspnetboilerplate/releases/download/v10.6.0-preview.2/framework-10.6.0-preview.2-public-checks.json)，附件 SHA-256 为 `4dd579f3197eec076876afeb414cebe46237f29f5f6894b7b03880a4bc39895a`。
+- 标签固定的是发行时提交。集合单次审批、运行身份空值处理和符号原名补查在发行时使用本地修复，随标签之后的维护更新保留。原标签与托管工作流不变。下文保留制备与演练当时的证据。
 
 ## 离线接收
 
-从发行仓根运行[核验入口](../../../eng/inventory_mit14_preview.py)。`FROZEN` 指向含 `inventory.json`、`mit14-preview.zip` 和 `reuse.json` 的接收目录。`REUSE` 下的 `feed`、`symbols` 分别提供独立的 Du.AutoMapper 14.0.2 签后主包和原符号包。以下摘要独立于接收目录。
+从发行仓根运行[核验入口](../../../../eng/inventory_mit14_preview.py)。`FROZEN` 指向含 `inventory.json`、`mit14-preview.zip` 和 `reuse.json` 的接收目录。`REUSE` 下的 `feed`、`symbols` 分别提供独立的 Du.AutoMapper 14.0.2 签后主包和原符号包。以下摘要独立于接收目录。
 
 ```sh
 python3 -B eng/inventory_mit14_preview.py verify "$FROZEN" "$REUSE" \
@@ -26,7 +47,7 @@ python3 -B eng/inventory_mit14_preview.py verify "$FROZEN" "$REUSE" \
 
 ## 实物与源码
 
-- 复取签后引擎主包与已验摘要一致，以既有仓库证书指纹和离线吊销模式复核签名。本轮 PDB 请求返回 HTTP 403，沿用同日 09:54 匿名 HTTP 200 的同摘要记录。未计作本轮下载成功。
+- 复取签后引擎主包与已验摘要一致，以既有仓库证书指纹和离线吊销模式复核签名。本地制备时 PDB 请求返回 HTTP 403，沿用同日 09:54 匿名 HTTP 200 的同摘要记录。该次制备未计下载成功，后续公开验收已实际取得。
 - 新归档逐件核对主包与符号包身份、元数据、来源、许可、资源、DLL 与 PDB 配对及严格 API 对照。主包许可必填，SDK 生成的符号包未单列许可，若明示须一致。27 份 PDB 的 1,238 条文档全部嵌入，含重复引用。1,221 条按生产源码核对，17 条按构建生成内容核对。检查路径及 Source Link，按既有公开源树、未变文件摘要和新增文件匿名读回核实来源。
 - 独立重写后验证 CommonHelper 的 19 个方法、转换器继承契约和旧调用 DLL。旧 Web 调用方未重编，换入新依赖图后通过 13 项调用验证。兼容结论限所测调用，不能推及引擎 16 专有 API。
 
@@ -59,13 +80,13 @@ macOS ARM64，SDK 10.0.405，候选进程实载适用的 .NET 和 ASP.NET Core 1
 
 - 实物复验拒绝错批、错提交、摘要不符、缺引擎和已弃用清单。新旧入口相关测试 11 项通过。
 - 用真实清单和文件，模拟授权、公开响应及意向。缺少任一直接前置的 66 个场景全部停止。52 件逐一验证目标不明、受理不明、仅见 404 和错意向均不能重试。模拟明确拒绝派发且目标不可见后，按原意向重新核本地文件，在远端操作前停止。
-- [公开放行](specs/public-package-release/spec.md)另须核最终身份和权限。实际上传后匿名复取，核仓库签名、上传和签后摘要、除签名外成员及字节、公开 PDB 与源码。仅从 nuget.org 冷还原复验四入口和增量消费，回读固定指南、预发布说明和附件。上述步骤均未执行。
+- 此阶段未执行[公开放行](specs/public-package-release/spec.md)或签后冷还原，后续实测见[公开验收](#公开验收)。
 
 ## 正式入口离线演练
 
-2026-12-22。工作流和本地放行入口共用[第二份冻结清单](../../../eng/mit14-preview/inventory.json)与[复用件记录](../../../eng/mit14-preview/reuse.json)。版本选择为 `--release-version 10.6.0-preview.2`，各包按清单自身的实际版本读回。两个旧批仍各为 22 件和六针。旧工作流演练按各自历史提交取文件。
+2026-12-22。工作流和本地放行入口共用[第二份冻结清单](../../../../eng/mit14-preview/inventory.json)与[复用件记录](../../../../eng/mit14-preview/reuse.json)。版本选择为 `--release-version 10.6.0-preview.2`，各包按清单自身的实际版本读回。两个旧批仍各为 22 件和六针。旧工作流演练按各自历史提交取文件。
 
-从仓根运行[托管演练](../../../eng/tests/rehearse_mit14_hosted.py)。`BUNDLE` 指已核验 ZIP 的解压目录，`ENGINE` 指独立签后主包文件，`OUT` 须为新目录。需要 SDK 10.0.405、Python 3 和 Ruby。
+从仓根运行[托管演练](../../../../eng/tests/rehearse_mit14_hosted.py)。`BUNDLE` 指已核验 ZIP 的解压目录，`ENGINE` 指独立签后主包文件，`OUT` 须为新目录。需要 SDK 10.0.405、Python 3 和 Ruby。
 
 ```sh
 python3 -B eng/tests/rehearse_mit14_hosted.py \
@@ -97,8 +118,8 @@ PYTHONPATH=eng/tests python3 -B -m unittest -v \
 
 ### 现有入口的内存对照
 
-用 [next_major_hosted.py](../../../eng/next_major_hosted.py) 的旧 10.6 预览输入构造 Release，核得 22 个文件和六个指针。按表中 26 个新 ID 与版本组合分别构造主包及符号文件名。旧 Release.item 拒绝全部 52 个文件名。
+用 [next_major_hosted.py](../../../../eng/next_major_hosted.py) 的旧 10.6 预览输入构造 Release，核得 22 个文件和六个指针。按表中 26 个新 ID 与版本组合分别构造主包及符号文件名。旧 Release.item 拒绝全部 52 个文件名。
 
 另以表中直接前置构造内存行，替换公开查询响应，单独调用 Release.gate。前置均验签且目标模拟未见时 52 行通过。依次将一项直接前置改为 pending，40 个主包依赖场景和 26 个符号等待主包场景均停止。模拟 Ledger 已有同件意向且状态 unknown，替换 approved 的返回值，逐件调用 submit，52 次均在查证原意向前拒绝重试。目标查询的 404 不解除既有意向的不确定状态。
 
-该次演练只覆盖既有函数与假定输入，当时任务 2.1–3.2 尚未完成。后续已按[候选规范](specs/release-candidate-verification/spec.md)复验新实物、消费、错提交、摘要漂移和安全续作。正式绑定和公开读回仍按[公开发行规范](specs/public-package-release/spec.md)另行核准。
+该次演练只覆盖既有函数与假定输入，当时任务 2.1–3.2 尚未完成。后续已按[候选规范](specs/release-candidate-verification/spec.md)复验新实物、消费、错提交、摘要漂移和安全续作。正式绑定和公开读回已按[公开发行规范](specs/public-package-release/spec.md)另行核准。

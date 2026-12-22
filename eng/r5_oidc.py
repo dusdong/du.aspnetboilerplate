@@ -248,7 +248,7 @@ def run_attempt(run_id, title, head, *, await_identity=False, batch=MAPPING):
                 raise
             detail = "GET 超时"
         else:
-            actual = run.copy()
+            actual = run.copy() if isinstance(run, dict) else {}
             if actual.get("id") is not None:
                 actual["id"] = str(actual["id"])
             for key in ("repository", "head_repository"):

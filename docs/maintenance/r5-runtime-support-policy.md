@@ -11,7 +11,7 @@
 | 版本线 | 状态与适用范围 |
 | --- | --- |
 | `10.5.x` | 最后一个保留既有 `net9.0` 资产的系列，各包继续履行原目标承诺。当前完整框架稳定组合是 `v10.5.4`。[逐包安装版本](r5-public-install.md#webhook-出站保护安装) |
-| 从 `10.6.0` 系列起的 10.x | 只支持 .NET 10。[`10.6.0-preview.1` 已公开预发布](framework-10.6-preview-release.md)，仅供隔离试用。五个核心和六个配套框架包都只提供 `net10.0`。[候选实物与四入口核对](../../openspec/changes/archive/2026-12-13-align-framework-runtime-version-lines/integrated-freeze.md) |
+| 从 `10.6.0` 系列起的 10.x | 只支持 .NET 10。当前预发布 [`10.6.0-preview.2`](mit14-preview-release.md#安装与回退) 仅供隔离试用。五个核心和六个配套框架包都只提供 `net10.0`。[上一预览的候选实物与四入口核对](../../openspec/changes/archive/2026-12-13-align-framework-runtime-version-lines/integrated-freeze.md) |
 | 11.x | 预留给未来的 .NET 11。短期无 .NET 11 版本发布计划。曾公开的 `11.0.0-preview.1` 实际仅面向 .NET 10，已撤回，仍可按精确版本还原。[撤回结果与历史材料](framework-preview-withdrawal.md) |
 
 此编号规则适用于随框架发行的十一款 `Du.Abp*` 包，包括经典适配器 `Du.Abp.AutoMapper`。独立引擎 `Du.AutoMapper`、`Du.AutoMapper.Collection` 和 npm 包使用各自的版本。
@@ -35,8 +35,8 @@
 ## 从已有组合迁移到 10.6
 
 - **应用仍须运行 .NET 9。** 在项目文件或生效的 `Directory.Packages.props` 中对实际直接引用使用确切范围。以 `v10.5.4` 完整组合作例，`Du.Abp.AspNetCore` 为 `[10.5.4]`，`Du.Abp.EntityFrameworkCore` 为 `[10.5.1]`。保留锁文件、两入口的还原图及可恢复发布物；允许跨次版本更新的引用可能选到缺少兼容资产的 10.6。[稳定组合安装指南](r5-public-install.md#固定模板及引用) · [离线预检](r5-site-runtime-migration.md#预检一个入口的还原图)
-- **应用已经运行 .NET 10。** 当前生产使用稳定组合。试用时，在隔离副本按[精确版本表](framework-10.6-preview-public.md#选定版本)将框架直接引用统一固定到 `[10.6.0-preview.1]`，同时核对中间模块。若曾采用历史 11.x 编号的预发布，需显式切到较低的 10.6 版本。用新还原图核实框架没有混批，并按独立映射包原有约束选取引擎和 Collection。
-- **现场验收与回切。** 保存旧 Host、Migrator 及可实际恢复的备份。候选升级前后各核对一个同租户业务键，用旧 Host 回切原隔离库，以独立 SQL 读回两次写入。恢复升级前备份时单列恢复点以后的写入及保全方式。发布号、签后包和业务结果须属于同一批。[10.6 Samples 公开验收](framework-10.6-preview-release.md) · [升级和稳定回切](framework-10.6-preview-public.md#升级和稳定回切)
+- **应用已经运行 .NET 10。** 当前生产使用稳定组合。试用时，在隔离副本按[精确版本表](mit14-preview-release.md#先核对版本与生产来源)将经典框架直接引用固定到 `[10.6.0-preview.2]`，分别核对中间模块、引擎、集合和增量包。若曾采用历史 11.x 编号的预发布，需显式切到较低的 10.6 版本。用新还原图核实全部可达包没有混批。
+- **现场验收与回切。** 保存旧 Host、Migrator 及可实际恢复的备份。候选升级前后各核对一个同租户业务键，用旧 Host 回切原隔离库，以独立 SQL 读回两次写入。恢复升级前备份时单列恢复点以后的写入及保全方式。发布号、签后包和业务结果须属于同一批。[本批公开验收](../../openspec/changes/archive/2026-12-22-prepare-mit14-public-preview/evidence.md#公开验收) · [上一预览的升级和稳定回切](framework-10.6-preview-public.md#升级和稳定回切)
 
 ### 复核本地候选
 

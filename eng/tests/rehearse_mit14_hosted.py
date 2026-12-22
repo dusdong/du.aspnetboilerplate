@@ -168,6 +168,35 @@ class Mit14Tests(rehearsal.HostedCase):
         self.assertEqual(len(self.services.inputs), 1)
         self.assertEqual(self.services.pushes, [MAIN])
 
+    def test_collection_rejection_is_not_a_general_403_rule(self):
+        self.services.dispatch_error = 403
+        self.assertEqual(self.submit(MAIN), 1)
+        self.assertEqual(self.reconcile(MAIN), 0)
+        prior = self.ledger().state["attempts"][MAIN][0]
+        self.assertEqual(prior["status"], "retryable")
+        self.assertEqual(self.cli("plan", "--archive", MAIN, "--workflow-commit", self.checkout_commit,
+                                  "--tag-commit", self.checkout_commit, "--tag-object", rehearsal.TAG_OBJECT,
+                                  "--draft-id", rehearsal.DRAFT, "--asset-id", self.services.assets[MAIN]["id"],
+                                  "--login-run", "100", "--retry-of", hosted.COLLECTION_INTENT,
+                                  "--collection-403", self.directory), 1)
+        self.assertEqual(self.services.inputs, {})
+
+    def test_collection_second_failure_stops_even_if_retryable(self):
+        self.services.observations[public.package_url(public.OLD_NAME, public.OLD_VERSION)] = self.engine.read_bytes()
+        self.services.dispatch_error = 422
+        self.assertEqual(self.submit(COLLECTION), 1)
+        self.assertEqual(self.reconcile(COLLECTION), 0)
+        ledger = self.ledger()
+        # 模拟已消耗单次授权，随后派发被明确拒绝。只改演练目录中的隔离副本。
+        attempt = ledger.state["attempts"][COLLECTION][0]
+        self.assertEqual(attempt["status"], "retryable")
+        attempt["retryOf"] = hosted.COLLECTION_INTENT
+        ledger.save()
+        self.services.dispatch_error = None
+        self.assertEqual(self.submit(COLLECTION, label="again", retry=attempt["binding"]["intent"]), 1)
+        self.assertEqual(self.submit(MAIN), 1)
+        self.assertEqual(self.services.inputs, {})
+
     def test_proven_rejection_and_new_workflow_commit(self):
         self.services.dispatch_error = 422
         self.assertEqual(self.submit(MAIN), 1)

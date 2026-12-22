@@ -1,10 +1,12 @@
 # Mit14 预览 10.6.0-preview.2 的接收与放行
 
-**本指南记录至本地制备和正式入口离线演练。实际交付与仅登录以登记源和最终工作流回执为准。** 新归档尚未公开发行。要安装现有版本，请用[已发预览](framework-10.6-preview-public.md)或[稳定组合](r5-public-install.md)。本指南分开说明维护者的仅登录验证、未来逐件发行和消费者试用。
+**[10.6.0-preview.2](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.6.0-preview.2) 已于 2026-12-22 公开。** .NET 10 隔离试用请看[安装与回退](#安装与回退)，生产环境及旧目标继续选[稳定组合](r5-public-install.md)。[公开验收记录](../../openspec/changes/archive/2026-12-22-prepare-mit14-public-preview/evidence.md#公开验收)列出 27 个签后主包和公开 PDB 的核验范围及附件摘要。
+
+[标签固定提交](https://github.com/dusdong/du.aspnetboilerplate/commit/a8c8a99753772d579d267a7e923fc0f5f7578817)保留发行时的指南与工作流。维护分支的[发行入口](../../eng/next_major_hosted.py)、[运行身份核对](../../eng/r5_oidc.py)和[符号复取](../../eng/next_major_public.py)包含标签之后的修复。集合单次续作许可已用完。以下登录和上传命令仅用于说明发行流程，本批已完成，禁止重复派发。
 
 ## 先核对版本与生产来源
 
-[27 个包的逐件表](../../openspec/changes/prepare-mit14-public-preview/inventory.md)列出 40 条精确直接依赖、许可、通知及冻结时的七个 gitlink。批次参数统一为 `10.6.0-preview.2`，各包使用下表自己的版本。
+[27 个包的逐件表](../../openspec/changes/archive/2026-12-22-prepare-mit14-public-preview/inventory.md)列出 40 条精确直接依赖、许可、通知及冻结时的七个 gitlink。批次参数统一为 `10.6.0-preview.2`，各包使用下表自己的版本。
 
 | 归档 | 包版本 | 生产仓库与提交 |
 | --- | --- | --- |
@@ -16,7 +18,7 @@
 
 冻结基线为发行仓 `b00e82dfc1fd7372bf41df88771f141e5aebeb4a`。协调提交仅把经典仓指针前进到四扩展生产提交，另六项保持原值。经典、集成和观测共 21 对仍产自父提交。引擎沿用签后件，生产提交与协调指针也不同。禁止以检出时的指针反填成品来源。
 
-从完整发行仓根操作。按[离线接收步骤和独立摘要](../../openspec/changes/prepare-mit14-public-preview/evidence.md#离线接收)核交接目录及独立引擎。只接受[清单](../../eng/mit14-preview/inventory.json) SHA-256 `3e40e84ff1dc0079ddaa3c8bb13e06fdfbf6eca41116f08a840ad466079d7840` 和对应[复用记录](../../eng/mit14-preview/reuse.json)。上一份清单的 ZIP 字节相同但复用前置错误，禁止使用。四扩展首制的 `0.2.0-preview.1` 已拒收。旧批按其原提交、工具和回执复查。
+从完整发行仓根操作。按[离线接收步骤和独立摘要](../../openspec/changes/archive/2026-12-22-prepare-mit14-public-preview/evidence.md#离线接收)核交接目录及独立引擎。只接受[清单](../../eng/mit14-preview/inventory.json) SHA-256 `3e40e84ff1dc0079ddaa3c8bb13e06fdfbf6eca41116f08a840ad466079d7840` 和对应[复用记录](../../eng/mit14-preview/reuse.json)。上一份清单的 ZIP 字节相同但复用前置错误，禁止使用。四扩展首制的 `0.2.0-preview.1` 已拒收。旧批按其原提交、工具和回执复查。
 
 ## 交付回读与仅登录
 
@@ -42,7 +44,7 @@ python3 -B eng/next_major_hosted.py --release-version 10.6.0-preview.2 check-log
 
 ## 另获公开授权后逐件放行
 
-以下操作涉及外部写入，**当前不得执行**。未来另核标签、草稿、附件和逐件审批。使用 GitHub CLI、Python 3、.NET SDK 10.0.405。只从已核验的 ZIP 解压目录 `BUNDLE` 读 `feed` 和 `symbols`，全批共用同一持久目录 `LEDGER`。不得重建空账本绕过旧意向。
+以下操作涉及外部写入，须另核授权、标签、草稿、附件和逐件审批。使用 GitHub CLI、Python 3、.NET SDK 10.0.405。只从已核验的 ZIP 解压目录 `BUNDLE` 读 `feed` 和 `symbols`，全批共用同一持久目录 `LEDGER`。不得重建空账本绕过旧意向。
 
 - `TAG_OBJECT` 为附注标签 `v10.6.0-preview.2` 的对象 SHA，`TAG_COMMIT` 为它指向的协调提交。两者分别核对，不用工作流 SHA 代填。若工作流提交已前移，须核后继关系、工作流文件相同、七个指针不变、原标签和原草稿附件身份不变，并重新审批。
 - `DRAFT_ID` 指向该标签的预发布草稿，附件恰好为 52 份新归档。逐件核长度和 SHA-256。按逐件表的前置顺序选取一个 `ARCHIVE` 文件名和对应 `ASSET_ID`。主包等待直接依赖公开验签，符号包等待对应主包。适配器须等核心、复用引擎和新集合。
@@ -73,6 +75,16 @@ python3 -B eng/next_major_hosted.py --release-version 10.6.0-preview.2 reconcile
 - 需外部凭证时，给 `reconcile` 同时追加 `--proof "$PROOF" --proof-sha256 "$PROOF_SHA256"`。凭证须绑定原运行的完整 `binding`，列明 `source`、`outcome`、独立脱敏原件的相对文件名 `reference` 和 `referenceSha256`。已受理 `confirmed` 可由 `nuget.org-publisher` 或 `nuget.org-support` 证明，未受理 `not-accepted` 只接受后者。
 - 明确未送出或未获受理且目标当前不可见，查账结果为 `retryable` 才能给新底稿的 `plan` 追加 `--retry-of "$PRIOR_INTENT"`，重新审批并执行全部门禁。该状态也会返回退出码 0，不能当作已验。
 
+### 集合主包的单次关联续作已用完
+
+以下为历史处置，禁止再次使用。仅限 [运行 50986642216](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/50986642216) 的 `Du.AutoMapper.Collection.11.0.2-preview.1.nupkg`。首次作业的上传前检查均成功，唯一主包请求返回 403。原发布策略的精确包名未包含该包，已核实修复。保留首次受理不明记录，任何其他 403、冲突或未知状态均不得套用。此处不使用 `--proof`。
+
+取五份已独立复核的原件到同一证据目录 `EVIDENCE`，分别为脱敏上传阶段记录 `push.log`、首次作业步骤 `jobs.json`、策略修复记录 `policy.json`、修复前后精确范围 `before.txt` 和 `after.txt`。核对原计划、原回执、运行、身份、最新授权和目标仍缺。证据不齐、已出现目标或收到相反信息即停。
+
+1. 当时按一次性授权沿用原绑定，使用 `--retry-of "$PRIOR_INTENT" --collection-403 "$EVIDENCE"` 另存关联底稿，独立核准证据和完整 SHA-256。
+2. 仅对新底稿执行一次上文 `submit`，追加 `--collection-403 "$EVIDENCE"`。原账本内追加新意向即用完授权。中断后仍按新意向 `reconcile`，不得重跑、再次申请或改用普通重试。
+3. 保留原件。新意向未达 `verified` 时全批停发，即使结果是 `retryable` 也不得派发。[关联运行](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/50999009711)验收通过后才继续放行其他件。
+
 ## 签后复取与公开验收
 
 使用[匿名核验入口](../../eng/next_major_public.py)。每次 `--work` 都用新目录。先核唯一复用件。新件按 `PACKAGE_ID` 逐一复取，尚待符号时可先去掉 `--symbols` 核主包。下列最后一条使用同一新件的完整主符 `receipt.json`，不能传摘要附件。
@@ -88,11 +100,11 @@ python3 -B eng/next_major_public.py --release-version 10.6.0-preview.2 check-rec
 
 逐包记录上传和签后摘要，验 nuget.org 仓库签名、所有者、生产来源、除新增签名外的成员及字节。以 DLL 调试标识查公开 PDB，摘要一致才能沿用已验源码证据。退出码 2 表示待查，1 表示失败。不得以离线演练代替实际签后结果。
 
-另从 nuget.org 独立冷还原并核实最小后端、映射、SimpleTaskSystem Migrator 和 Web.Host、十四件增量及组合消费。复审后再按授权公开 GitHub 预发布，保持稳定入口不变。匿名按标签和发行 ID 回读正文、固定到提交的指南、脱敏校验附件和摘要，重新核安装与回退说明。缺项时保留待验。
+另从 nuget.org 独立冷还原并核实最小后端、映射、SimpleTaskSystem Migrator 和 Web.Host、十四件增量及组合消费。复审后再按授权公开 GitHub 预发布，保持稳定入口不变。更新草稿和公开时均显式传入原 `tag_name` 和完整 `target_commitish`，复核附注标签对象、目标提交、正文和唯一校验附件。匿名按标签和发行 ID 回读正文、固定到提交的指南、脱敏校验附件和摘要，重新核安装与回退说明。缺项时保留待验。
 
-## 公开验收通过后安装与回退
+## 安装与回退
 
-以下是未来 `net10.0` 工程的示例，当前不能据此认定可从公开源还原。按实际角色选择直接引用，所有可达 Du 包与逐件表对齐。
+以下为 `net10.0` 工程从 [nuget.org](https://www.nuget.org/packages/Du.Abp/10.6.0-preview.2) 试用的示例。按实际角色选择直接引用，所有可达 Du 包与逐件表对齐。
 
 ```xml
 <ItemGroup>
@@ -110,5 +122,5 @@ dotnet restore "$PROJECT" --configfile "$NUGET_CONFIG" --packages "$EMPTY_PACKAG
 
 - 从 `10.6.0-preview.1` 迁移时整批替换，移除原引擎 14.0.1 和集合 11.0.1 的旧约束。直接使用 AutoMapper 16 专有 API 的调用方须[迁移并重编](../compatibility/automapper.md)。保留 Abp 命名空间，禁止并装同名程序集。旧目标继续选兼容的 10.5.x。
 - 使用 `Du.Abp.OpenTelemetry 0.2.0-preview.1` 时会引入 Hangfire 观测依赖。本批实载 `OpenTelemetry.Instrumentation.Hangfire 1.22.0-beta.1`，制备时未见稳定版。该组合仅供预览试用，稳定晋级前须重新评估可用版本和兼容性。
-- 单独使用 SimpleTaskSystem.Web.Core 时，原中间图的 Microsoft.Bcl.Cryptography 10.0.2 命中 GHSA-jhxf-6qff-p2jg。按原宿主下限直接引用 `<PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />`。仅副本冷还原、编译通过，原样例未改。原 Web.Host 已选 10.0.16。见[公告快照与限制](../../openspec/changes/prepare-mit14-public-preview/evidence.md#公告与依赖限制)，使用前仍须复核当时公告。
+- 单独使用 SimpleTaskSystem.Web.Core 时，原中间图的 Microsoft.Bcl.Cryptography 10.0.2 命中 GHSA-jhxf-6qff-p2jg。按原宿主下限直接引用 `<PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />`。仅副本冷还原、编译通过，原样例未改。原 Web.Host 已选 10.0.16。见[公告快照与限制](../../openspec/changes/archive/2026-12-22-prepare-mit14-public-preview/evidence.md#公告与依赖限制)，使用前仍须复核当时公告。
 - 在隔离环境验证迁移、匿名和授权查询、旧记录与新增写入。失败时停写，按旧锁整批恢复旧应用和依赖，重新登录并对账。仅在结构及数据兼容时复用原库。若恢复备份，先明确恢复点后写入的保全方式或损失范围。

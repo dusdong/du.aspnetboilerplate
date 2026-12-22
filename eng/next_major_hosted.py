@@ -36,6 +36,33 @@ INPUTS = {
 }
 
 
+# 仅锁定这一次主包请求、原审批和已核实的脱敏证据。普通 403 不构成重试凭证。
+COLLECTION_INTENT = "67f4882089064176a10a5c96968274da"
+COLLECTION_APPROVAL = "0c6f0528a7b087bd74850fd725bd79f7c66daf8faa9446591befec6c737e81f6"
+COLLECTION_RECEIPT = "2c703144f4a440bd835db7b7235b30d73a4b7303d760b259df33a724c4832c1c"
+COLLECTION_EVIDENCE = {
+    "push.log": "0eceabc10c39149d7930d7f0abcfad3fc41662f859545dfbe0fe7fecae447ba3",
+    "jobs.json": "74bdee582381c7d1db24350754da697912ceee6835658426230e8c9350e20371",
+    "policy.json": "c6833939124dfc4a173bba19c21c2776f63691292e0e734ec781c7ca1b05d43b",
+    "before.txt": "bc09fc61f947bdde130a4a7b8f864c98d9186e1e331651ef429b7132375a81c3",
+    "after.txt": "4e2fe7b19a5c8e1ffc86500dafedd3e30ad68bef701b627d0d31356677f73b71",
+}
+
+
+def approval_fields(binding, retry_of, evidence):
+    require(retry_of is None or valid_intent(retry_of), "原意向 ID 不合法")
+    approval = binding | {"retryOf": retry_of}
+    if evidence is not None:
+        original = json.dumps(binding | {"retryOf": None}, ensure_ascii=False, indent=2) + "\n"
+        require(retry_of == COLLECTION_INTENT and hashlib.sha256(original.encode()).hexdigest() == COLLECTION_APPROVAL,
+                "仅接受原集合主包的相同实物和托管身份")
+        for name, digest in COLLECTION_EVIDENCE.items():
+            require(sha256(evidence / name) == digest, f"原拒绝或权限修复证据不符：{name}")
+        approval["collection403"] = {"runId": "50986642216", "maxAttempts": 1,
+                                     "receiptSha256": COLLECTION_RECEIPT, "evidenceSha256": COLLECTION_EVIDENCE}
+    return approval
+
+
 class Release:
     def __init__(self, version=public.VERSION):
         self.version = version
@@ -276,10 +303,29 @@ class Ledger:
         row = self.release.item(approval["fileName"])
         selected = {key: approval[key] for key in INPUTS.values() if key not in ("fileName", "intent")}
         binding = self.release.fixed_fields(row, selected)
-        require(approval == binding | {"retryOf": approval["retryOf"]}
-                and (approval["retryOf"] is None or valid_intent(approval["retryOf"])),
+        require(approval == approval_fields(binding, approval["retryOf"], getattr(args, "collection_403", None)),
                 "授权与目标版本、归档、冻结输入、账号或托管身份不一致")
         return row, binding, approval["retryOf"]
+
+    def collection_rejection(self, history, binding, evidence):
+        require(len(history) == 1, "集合主包须且仅有首次意向")
+        prior = history[0]
+        original = binding | {"intent": COLLECTION_INTENT, "runId": "50986642216", "runAttempt": 1}
+        receipt = f"receipt-{COLLECTION_INTENT}.json"
+        require(prior["binding"] == original and prior["approvalSha256"] == COLLECTION_APPROVAL
+                and prior["receipt"] == receipt and prior["retryOf"] is None and prior["permitAttempted"]
+                and prior["runCompleted"] and prior["outcome"] == "uncertain" and prior["status"] == "pending"
+                and checked_json(self.work / receipt, COLLECTION_RECEIPT)["binding"] == original,
+                "集合主包原意向、审批或回执不匹配")
+        title = oidc.run_title("publish", COLLECTION_INTENT, self.release.batch)
+        run = oidc.run_attempt(original["runId"], title, original["workflowCommit"], batch=self.release.batch)
+        job = oidc.workflow_job(original["runId"])
+        # 对照首次作业的全部步骤，包括登录、写前复核成功及上传一步失败。
+        expected, = checked_json(evidence / "jobs.json", COLLECTION_EVIDENCE["jobs.json"])
+        steps = [{k: step[k] for k in ("number", "name", "conclusion")} for step in job["steps"]]
+        require(run["status"] == "completed" and run["conclusion"] == job["conclusion"] == "failure"
+                and job["id"] == expected["id"] and steps == expected["steps"], "首次上传运行或作业步骤不匹配")
+        return prior
 
     def record_run(self, entry):
         binding = entry["binding"]
@@ -300,7 +346,10 @@ class Ledger:
             if not same_approval.get("dispatchRejection"):
                 self.record_run(same_approval)
             return 2
-        if history:
+        rejected = None
+        if getattr(args, "collection_403", None) is not None:
+            rejected = self.collection_rejection(history, binding, args.collection_403)
+        elif history:
             prior = history[-1]
             require(retry_of == prior["binding"]["intent"] and prior.get("status") == "retryable",
                     f"{name} 原意向 {prior['binding']['intent']} 尚须查证或已受理，请执行 reconcile")
@@ -311,8 +360,14 @@ class Ledger:
                 "另有已尝试附件放行的托管上传尚无终态，请先按原意向执行 reconcile")
         if self.release.version == public.MIT14:
             # 运行结束不代表已查清受理归属。即使公开索引出现同版包，也不能据此放行后继件。
-            require(all(records[-1].get("outcome") != "uncertain" and records[-1].get("status") != "conflict"
-                        for records in attempts.values()), "另有受理不明或冲突的归档，请先按原意向查证")
+            for records in attempts.values():
+                latest = records[-1]
+                if latest is rejected:
+                    continue
+                if latest.get("retryOf") == COLLECTION_INTENT:
+                    require(latest.get("status") == "verified", "集合主包一次续作已用，待验收前停止派发")
+                require(latest.get("outcome") != "uncertain" and latest.get("status") != "conflict",
+                        "另有受理不明或冲突的归档，请先按原意向查证")
         path = args.bundle / row["path"]
         self.release.check_file(path, row)
         self.release.head(binding["workflowCommit"])
@@ -328,6 +383,8 @@ class Ledger:
         entry = {"binding": binding | {"intent": ticket, "runAttempt": 1}, "retryOf": retry_of,
                  "approvalSha256": args.approval_sha256, "createdAt": timestamp(),
                  "receipt": f"receipt-{ticket}.json"}
+        if rejected is not None:
+            entry["collection403"] = {"receiptSha256": COLLECTION_RECEIPT, "evidenceSha256": COLLECTION_EVIDENCE}
         self.state["draft"] = draft
         attempts.setdefault(name, []).append(entry)
         self.save()
@@ -474,6 +531,8 @@ def main():
             plan.add_argument("--" + arg.replace("_", "-"), required=True)
     plan.add_argument("--retry-of")
     submit = commands.add_parser("submit")
+    for command in (plan, submit):
+        command.add_argument("--collection-403", type=Path, help="仅本批集合主包一次权限拒绝的独立证据目录")
     submit.add_argument("--work", type=Path, required=True)
     submit.add_argument("--bundle", type=Path, required=True)
     submit.add_argument("--approval", type=Path, required=True)
@@ -495,8 +554,8 @@ def main():
             return 0
         if args.command == "plan":
             selected = {key: getattr(args, arg) for arg, key in INPUTS.items() if arg not in ("intent", "archive")}
-            require(args.retry_of is None or valid_intent(args.retry_of), "原意向 ID 不合法")
-            approval = release.fixed_fields(release.item(args.archive), selected) | {"retryOf": args.retry_of}
+            binding = release.fixed_fields(release.item(args.archive), selected)
+            approval = approval_fields(binding, args.retry_of, args.collection_403)
             print(json.dumps(approval, ensure_ascii=False, indent=2))
             return 0
         if args.command in ("submit", "reconcile"):
