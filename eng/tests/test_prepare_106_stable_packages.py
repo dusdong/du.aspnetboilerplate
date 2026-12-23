@@ -27,7 +27,7 @@ class StableTests(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        self.tmp = Path(tmp.name)
+        self.tmp = Path(tmp.name).resolve()
 
     def test_exact_edges_and_stable_observability(self):
         deps = {n: stable.expected_deps(self.items[n, "nupkg"], self.versions) for n in self.names}
@@ -64,8 +64,16 @@ class StableTests(unittest.TestCase):
         old = self.items[stable.ENGINE, "nupkg"]
         path = self.tmp / old["path"]
         path.parent.mkdir()
+        with self.assertRaisesRegex(HandoffError, "归档缺失或路径不符"):
+            stable.read_pair(self.tmp, stable.ENGINE, self.versions, self.items, {})
+
         path.write_bytes(b"wrong")
-        with self.assertRaisesRegex(HandoffError, "摘要"):
+        with self.assertRaisesRegex(HandoffError, "摘要不符"):
+            stable.read_pair(self.tmp, stable.ENGINE, self.versions, self.items, {})
+
+        target = path.rename(self.tmp / "engine.nupkg")
+        path.symlink_to(target)
+        with self.assertRaisesRegex(HandoffError, "归档缺失或路径不符"):
             stable.read_pair(self.tmp, stable.ENGINE, self.versions, self.items, {})
 
     def test_independent_approval_cannot_be_replaced(self):
