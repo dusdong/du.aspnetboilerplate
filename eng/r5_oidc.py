@@ -268,21 +268,27 @@ def run_attempt(run_id, title, head, *, await_identity=False, batch=MAPPING):
     raise VerificationError(f"GitHub 运行 {run_id} 与固定工作流、主仓提交或上传意向不匹配：{detail}")
 
 
-def workflow_job(run_id):
+def workflow_job(run_id, *, workflow=None):
     jobs = github(f"actions/runs/{github_id(run_id)}/attempts/1/jobs")["jobs"]
+    # 仅预览工作流另有一个互斥作业。回读时只忽略明确跳过且没有步骤的那一项。
+    if workflow == "publish-next-major-preview.yml" and len(jobs) == 2:
+        jobs = [job for job in jobs if not (
+            job.get("name") == "stable-login-only" and job.get("status") == "completed"
+            and job.get("conclusion") == "skipped" and job.get("steps") == []
+        )]
     require(len(jobs) == 1 and jobs[0]["name"] == JOB and jobs[0]["status"] == "completed",
             "GitHub 发布作业尚未取得唯一的终态记录")
     return jobs[0]
 
 
-def job_steps(run_id):
-    return {step["name"]: step for step in workflow_job(run_id)["steps"]}
+def job_steps(run_id, *, workflow=None):
+    return {step["name"]: step for step in workflow_job(run_id, workflow=workflow)["steps"]}
 
 
 def require_login(run_id, head, batch=MAPPING, *, check_head=False):
     run = run_attempt(run_id, run_title("login-only", batch=batch), head, batch=batch)
     require(run["status"] == "completed" and run["conclusion"] == "success", "指定提交尚无成功的 OIDC 验证")
-    steps = job_steps(run_id)
+    steps = job_steps(run_id, workflow=batch.workflow)
     require(steps.get(CHECK_STEP, {}).get("conclusion") == "success"
             and steps.get(PUSH_STEP, {}).get("conclusion") == "skipped", "登录验证须完成交换且跳过上传")
     if check_head or batch.workflow in HOSTED_GITLINKS:

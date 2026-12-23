@@ -5,9 +5,9 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 仅登录验证或单件上传
+        description: 预览仅登录、预览单件上传或稳定版仅登录
         type: choice
-        options: [login-only, publish]
+        options: [login-only, publish, stable-login-only]
         required: true
       workflow_commit:
         description: 已核准的当前 main 完整 SHA
@@ -42,6 +42,47 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  stable-login-only:
+    if: >-
+      github.repository == 'dusdong/du.aspnetboilerplate' &&
+      github.event_name == 'workflow_dispatch' && github.run_attempt == '1' &&
+      github.ref == 'refs/heads/main' && github.sha == inputs.workflow_commit &&
+      inputs.mode == 'stable-login-only' && !inputs.archive && !inputs.draft_id && !inputs.asset_id &&
+      !inputs.intent && !inputs.login_run && !inputs.tag_commit && !inputs.tag_object
+    environment: nuget-r5
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: 检出本次运行的主仓提交
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: 登录前核对稳定版提交和七个 gitlink
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B eng/check_106_stable_login.py
+
+      - name: 交换 NuGet OIDC 凭据
+        id: nuget
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1
+        with:
+          user: dusdong
+
+      - name: 核对 OIDC 登录
+        env:
+          NUGET_API_KEY: ${{ steps.nuget.outputs.NUGET_API_KEY }}
+        run: test -n "$NUGET_API_KEY"
+
+      - name: 登录后复核稳定版提交和七个 gitlink
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B eng/check_106_stable_login.py
+
   publish:
     if: >-
       github.repository == 'dusdong/du.aspnetboilerplate' &&

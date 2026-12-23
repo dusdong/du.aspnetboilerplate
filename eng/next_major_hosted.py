@@ -429,7 +429,7 @@ class Ledger:
         run = oidc.run_attempt(run_id, oidc.run_title("publish", binding["intent"], self.release.batch),
                                expected, batch=self.release.batch)
         require(run.get("status") == "completed", "原托管运行尚未结束，继续查证原运行")
-        job = oidc.workflow_job(run_id)
+        job = oidc.workflow_job(run_id, workflow=self.release.batch.workflow)
         steps = {step["name"]: step for step in job["steps"]}
         push = steps.get(oidc.PUSH_STEP, {})
         facts = {"runHead": run["head_sha"], "runConclusion": run["conclusion"],
