@@ -20,6 +20,7 @@ import r5_oidc as oidc
 from verify import ROOT, sha256
 
 HEAD = "6" * 40
+REQUEST_ONCE = stable.request_once
 
 
 class Offline(base.Services):
@@ -33,6 +34,9 @@ class Offline(base.Services):
         self.login_ok = True
         self.workflow_sha = subprocess.check_output(["git", "hash-object", stable.login.WORKFLOW],
                                                      cwd=ROOT, text=True).strip()
+        self.sender_sha = subprocess.check_output(["git", "hash-object", "eng/publish_106_stable.py"],
+                                                  cwd=ROOT, text=True).strip()
+        self.steps = {}
         self.completed = {}
         self.writes = []
 
@@ -46,6 +50,8 @@ class Offline(base.Services):
 
     def github(self, endpoint, *, method="GET", **options):
         self.case.assertEqual(method, "GET")
+        if endpoint.startswith("contents/eng/publish_106_stable.py?ref="):
+            return {"type": "file", "sha": self.sender_sha}
         if endpoint.startswith("contents/"):
             return {"type": "file", "sha": self.workflow_sha}
         if endpoint == "releases/" + base.DRAFT:
@@ -62,16 +68,20 @@ class Offline(base.Services):
                 result = self.run_record(run_id)["conclusion"] if name == active else "skipped"
                 rows = [{"name": step, "conclusion": result if step == steps[-1] else "success",
                          "status": "completed"} for step in steps] if name == active else []
+                if name == stable.MODE and run_id in self.steps:
+                    rows = self.steps[run_id]
                 if login and name == active and not self.login_ok:
                     rows[2]["conclusion"] = "skipped"
                 jobs.append({"id": int(run_id) * 10 + i, "name": name, "conclusion": result,
-                             "status": "completed", "steps": rows})
+                             "status": "completed", "steps": rows, "run_id": int(run_id), "run_attempt": 1,
+                             "head_sha": self.run_record(run_id)["head_sha"]})
             return {"total_count": len(jobs), "jobs": jobs}
         return super().github(endpoint, **options)
 
-    def transport(self, host, method, path, headers, body, accepted):
+    def transport(self, host, method, path, headers, body, accepted, binding=None):
         self.writes.append(method)
         if host == "api.github.com":
+            self.case.assertFalse(any(name.lower().startswith("x-nuget") for name in headers))
             data = json.loads(body)
             endpoint = path.removeprefix("/repos/" + oidc.REPO + "/")
             if method == "POST":
@@ -89,6 +99,13 @@ class Offline(base.Services):
             self.case.assertTrue(self.case.ledger().records[-1]["permitAttempted"])
             return super().github(endpoint, method=method, data=data)
         self.case.assertEqual((host, method), ("www.nuget.org", "PUT"))
+        self.case.assertEqual(headers.get("X-NuGet-Protocol-Version"), "4.1.0")
+        self.case.assertEqual(binding, self.case.ledger().records[-1]["binding"])
+        self.case.assertEqual(headers.get("X-NuGet-ApiKey"), "offline")
+        self.case.assertRegex(headers.get("Content-Type"), r"^multipart/form-data; boundary=[0-9a-f]{32}\Z")
+        self.case.assertEqual(headers.get("Content-Length"), str(len(body)))
+        self.case.assertEqual(set(headers), {"X-NuGet-Protocol-Version", "X-NuGet-ApiKey",
+                                             "Content-Type", "Content-Length"})
         item = self.release.item(self.inputs[self.case.run_id]["archive"])
         symbols = item["kind"] == "snupkg"
         self.case.assertEqual(path, "/api/v2/symbolpackage" if symbols else "/api/v2/package")
@@ -99,7 +116,8 @@ class Offline(base.Services):
         original = (self.case.bundle / item["path"]).read_bytes()
         self.case.assertTrue(body == prefix + original + b"\r\n--" + boundary + b"--\r\n")
         self.pushes.append(item["fileName"])
-        self.log(simulated=True, archive=item["fileName"], sha256=item["sha256"], sequence=item["sequence"])
+        self.log(simulated=True, archive=item["fileName"], sha256=item["sha256"], sequence=item["sequence"],
+                 protocol=headers["X-NuGet-Protocol-Version"], length=len(body), fileBytes=len(original), target=path)
         if self.push_lost:
             raise TimeoutError
 
@@ -173,7 +191,8 @@ class Exercise(unittest.TestCase):
         name = item["fileName"]
         output = StringIO()
         with redirect_stdout(output):
-            self.assertEqual(self.cli("plan", "--archive", name, "--workflow-commit", HEAD, "--login-run", "100",
+            self.assertEqual(self.cli("plan", "--archive", name, "--workflow-commit", self.services.head,
+                "--login-run", "100" if self.services.head == HEAD else "101",
                 "--draft-id", base.DRAFT, "--asset-id", self.services.assets[name]["id"],
                 "--tag-commit", HEAD, "--tag-object", base.TAG_OBJECT), 0)
         path = self.directory / (name + ".json")
@@ -187,14 +206,15 @@ class Exercise(unittest.TestCase):
         directory.mkdir(exist_ok=True)
         event = directory / "event.json"
         event.write_text(json.dumps({"inputs": self.services.inputs[self.run_id]}))
+        head = self.services.run_heads[self.run_id]
         env = {"GITHUB_RUN_ID": self.run_id, "RUNNER_TEMP": str(directory), "GITHUB_EVENT_PATH": str(event),
                "GITHUB_REPOSITORY": oidc.REPO, "GITHUB_REF": "refs/heads/main", "GITHUB_RUN_ATTEMPT": "1",
-               "GITHUB_EVENT_NAME": "workflow_dispatch", "GITHUB_JOB": stable.MODE, "GITHUB_SHA": HEAD,
-               "GITHUB_WORKFLOW_SHA": HEAD, "GITHUB_WORKFLOW_REF": f"{oidc.REPO}/{stable.login.WORKFLOW}@refs/heads/main"}
+               "GITHUB_EVENT_NAME": "workflow_dispatch", "GITHUB_JOB": stable.MODE, "GITHUB_SHA": head,
+               "GITHUB_WORKFLOW_SHA": head, "GITHUB_WORKFLOW_REF": f"{oidc.REPO}/{stable.login.WORKFLOW}@refs/heads/main"}
         if action == "push":
             env["NUGET_API_KEY"] = "offline"
         with patch.dict(os.environ, env | extra), patch.object(subprocess, "check_output", side_effect=lambda cmd, **kw:
-                HEAD if cmd[1] == "rev-parse" else self.services.workflow_sha):
+                head if cmd[1] == "rev-parse" else self.services.workflow_sha):
             return self.cli(action)
 
     def check(self, item, *args):
@@ -220,6 +240,19 @@ class Exercise(unittest.TestCase):
         self.assertEqual(self.services.pushes, list(self.release.items))
         self.assertEqual(self.services.writes, ["POST", "PATCH", "PUT"] * 52)
         self.assertEqual([row["status"] for row in self.ledger().records], ["verified"] * 52)
+
+    def test_legacy_request_without_protocol_header_rejected(self):
+        for item in self.items[:2]:
+            def legacy(host, method, path, headers, body, accepted, binding):
+                headers.pop("X-NuGet-Protocol-Version", None)
+                self.services.transport(host, method, path, headers, body, accepted, binding)
+
+            with patch.object(stable, "request_once", legacy), self.assertRaises(AssertionError):
+                binding = {"intent": "0"*32, "workflowCommit": HEAD, "runId": "500", "packageId": item["id"],
+                           "packageVersion": item["version"], "kind": item["kind"], "fileName": item["fileName"],
+                           "uploadSha256": item["sha256"]}
+                stable.send_archive(item, (self.bundle / item["path"]).read_bytes(), "offline", binding)
+        self.assertEqual(self.services.pushes, [])
 
     def test_wrong_material_or_occupied(self):
         item = self.items[0]
@@ -266,6 +299,340 @@ class Exercise(unittest.TestCase):
 
     def test_first_identity_missing(self):
         self.delayed_identity(unavailable=5, expected_reads=5, permitted=False)
+
+    def failed_attempt(self):
+        item = self.items[0]
+        self.assertEqual(self.submit(item), 0)
+        self.assertEqual(self.runner("prepare"), 0)
+        self.assertEqual(self.runner("check-write"), 0)
+        with patch.object(self.services, "push_lost", True):
+            self.assertEqual(self.runner("push"), 1)
+        self.services.completed[self.run_id] = "failure"
+        self.assertEqual(self.check(item), 2)
+        self.prior, = self.ledger().records
+        self.old_label = self.services.assets[item["fileName"]]["label"]
+        self.services.head = base.ADVANCED
+        self.assertEqual(self.services.writes, ["POST", "PATCH", "PUT"])
+
+    def synthetic_proof(self, outcome="not-accepted", source="nuget.org-support", reference=None):
+        # 只针对当前测试刚创建的模拟意向，不能接受真实账本。
+        prior = self.prior
+        self.assertEqual(prior["binding"]["scope"], "offline-106-simulation")
+        ticket = prior["binding"]["intent"]
+        self.old_receipt = self.work / prior["receipt"] / prior["observation"] / "result.json"
+        facts = stable.load(self.old_receipt)["facts"]
+        folder = self.directory / (("existing-" if outcome == "existing" else "recovery-") + ticket)
+        folder.mkdir()
+        self.reference = folder / (ticket + ".txt")
+        self.reference.write_text(reference or "仅模拟独立核实记录 " + outcome + ticket)
+        extra = {"otherChannelsExcluded": True} if outcome == "not-sent" else {}
+        self.proof = folder / "proof.json"
+        self.proof.write_bytes(stable.encoded({"binding": prior["binding"], "facts": facts, "runAttempt": 1,
+            "approvalSha256": prior["approvalSha256"], "receiptSha256": prior["receiptSha256"],
+            "outcome": outcome, "source": source, "reference": self.reference.name, **extra,
+            "referenceSha256": sha256(self.reference)}))
+        self.proof_sha = sha256(self.proof)
+
+    def plan_recovery(self, *args, head=base.ADVANCED, login="101"):
+        output = StringIO()
+        with redirect_stdout(output):
+            result = self.cli("plan", "--archive", self.items[0]["fileName"], "--workflow-commit", head,
+                              "--login-run", login, "--draft-id", base.DRAFT, "--asset-id", "301",
+                              "--tag-commit", HEAD, "--tag-object", base.TAG_OBJECT, "--work", self.work, *args)
+        if result == 0:
+            self.approval = self.directory / "recovery.json"
+            self.approval.write_text(output.getvalue())
+            self.approved = sha256(self.approval)
+        return result
+
+    def recover(self):
+        return self.cli("submit", "--work", self.work, "--bundle", self.bundle, "--versions", self.versions,
+                        "--approval", self.approval, "--approval-sha256", self.approved,
+                        "--not-accepted-sha256", self.proof_sha)
+
+    def start_recovery(self):
+        self.failed_attempt()
+        self.synthetic_proof()
+        self.assertEqual(self.plan_recovery("--not-accepted-sha256", self.proof_sha), 0)
+
+    def skipped_push(self, permitted):
+        s = self.services
+        item = self.items[0]
+        with patch.object(s, "dispatch_lost", not permitted):
+            self.assertEqual(self.submit(item), 0 if permitted else 1)
+        s.completed["500"] = "failure"
+        steps = ["Set up job", *stable.PUSH_STEPS, "Post 准备 NuGet CLI", "Post " + stable.CHECKOUT, "Complete job"]
+        values = ["success"] * 3 + ["failure"] + ["skipped"] * 4 + ["success"] * 3
+        s.steps["500"] = [{"name": name, "status": "completed", "conclusion": value}
+                          for name, value in zip(steps, values, strict=True)]
+        self.assertEqual(self.check(item), 2)
+        self.prior, = self.ledger().records
+        s.head = base.ADVANCED
+        jobs = s.github("actions/runs/500/attempts/1/jobs")
+        self.synthetic_proof("not-sent", "github-actions", stable.encoded(jobs).decode())
+        proof = stable.load(self.proof)
+        rows = s.steps["500"]
+        for wrong in (rows[:7] + rows[8:], rows + [rows[7]], rows + [rows[0] | {"name": "extra"}],
+                      [row | {"conclusion": "cancelled"} if row == rows[7] else row for row in rows],
+                      [row | {"conclusion": "timed_out"} if row == rows[3] else row for row in rows]):
+            with patch.dict(s.steps, {"500": wrong}):
+                self.reference.write_bytes(stable.encoded(s.github("actions/runs/500/attempts/1/jobs")))
+                self.proof.write_bytes(stable.encoded(proof | {"referenceSha256": sha256(self.reference)}))
+                self.assertEqual(self.plan_recovery("--not-accepted-sha256", sha256(self.proof)), 1)
+        self.reference.write_bytes(stable.encoded(jobs))
+        self.proof.write_bytes(stable.encoded(proof | {"otherChannelsExcluded": False}))
+        self.assertEqual(self.plan_recovery("--not-accepted-sha256", sha256(self.proof)), 1)
+        self.proof.write_bytes(stable.encoded(proof))
+        self.assertEqual(self.plan_recovery("--not-accepted-sha256", self.proof_sha), 0)
+        asset = s.assets[item["fileName"]]
+        self.assertEqual(stable.load(self.approval)["recovery"]["priorPermit"], asset.get("label", ""))
+        for wrong in (False, "" if permitted else stable.permit(self.prior["binding"])):
+            with patch.dict(asset, {"label": wrong}):
+                self.assertEqual(self.recover(), 1)
+        before = ["POST", "PATCH"] if permitted else ["POST"]
+        self.assertEqual(s.writes, before)
+        self.assertEqual(self.recover(), 0)
+        self.assertEqual(self.recover(), 1)
+        for action in ("prepare", "check-write", "push"):
+            self.assertEqual(self.runner(action), 0)
+        s.completed[self.run_id] = "success"
+        s.expose(item)
+        self.assertEqual(self.check(item), 0)
+        self.assertEqual(self.check(item), 0)
+        self.assertEqual(s.writes, before + ["POST", "PATCH", "PUT"])
+
+    def test_skipped_without_permit(self):
+        self.skipped_push(False)
+
+    def test_skipped_after_permit(self):
+        self.skipped_push(True)
+
+    def refused_put(self, item, status):
+        self.assertEqual(self.submit(item), 0)
+        self.assertEqual(self.runner("prepare"), 0)
+        self.assertEqual(self.runner("check-write"), 0)
+        with patch.object(stable, "request_once", REQUEST_ONCE), patch.object(stable, "HTTPSConnection") as mock, \
+                redirect_stdout(StringIO()) as output:
+            conn = mock.return_value
+            resp = conn.getresponse.return_value
+            resp.status = status
+            resp.read.return_value = stable.PROTOCOL_REJECTION if status == 400 else b"conflict"
+            resp.getheaders.return_value = [("Content-Length", str(len(resp.read.return_value))),
+                                            ("Content-Type", "text/plain; charset=utf-8")]
+            self.assertEqual(self.runner("push"), 1)
+            conn.request.assert_called_once()
+            self.assertEqual(conn.request.call_args.args[0], "PUT")
+            self.services.writes.append("PUT")
+        line, = [line for line in output.getvalue().splitlines() if line.startswith(stable.PUT_PREFIX)]
+        self.services.completed[self.run_id] = "failure"
+        self.assertEqual(self.check(item), 2)
+        self.prior = self.ledger().records[-1]
+        self.services.head = base.ADVANCED
+        return line + "\n"
+
+    def test_protocol_recovery(self):
+        line = self.refused_put(self.items[0], 400)
+        self.synthetic_proof(source="nuget.org-protocol", reference=line)
+        proof = stable.load(self.proof)
+        for altered in (line + line, "HTTP 400", line.replace("https://www.", "https://api."),
+                        line.replace("protocol-rejected", "unknown"), line.replace('"500"', '"501"')):
+            self.reference.write_text(altered)
+            self.proof.write_bytes(stable.encoded(proof | {"referenceSha256": sha256(self.reference)}))
+            self.assertEqual(self.plan_recovery("--not-accepted-sha256", sha256(self.proof)), 1)
+        self.reference.write_text(line)
+        self.proof.write_bytes(stable.encoded(proof))
+        self.assertEqual(self.plan_recovery("--not-accepted-sha256", self.proof_sha), 0)
+        with patch.object(self.services, "sender_sha", "0" * 40):
+            self.assertEqual(self.recover(), 1)
+        self.assertEqual(self.services.writes, ["POST", "PATCH", "PUT"])
+        self.assertEqual(self.recover(), 0)
+        self.assertEqual(self.recover(), 1)
+        self.assertEqual(self.services.writes, ["POST", "PATCH", "PUT", "POST", "PATCH"])
+
+    def existing(self, item):
+        s = self.services
+        line = self.refused_put(item, 409)
+        role = "symbol-conflict" if item["kind"] == "snupkg" else "package-conflict"
+        self.assertEqual(json.loads(line.removeprefix(stable.PUT_PREFIX))["outcome"], role)
+        self.assertEqual(self.ledger().records[-1]["status"], "pending")
+        s.expose(item)
+        self.assertEqual(self.check(item), 1)
+        self.prior = self.ledger().records[-1]
+        self.assertEqual(self.prior["status"], "matched")
+        self.synthetic_proof("existing", "nuget.org-publisher")
+        self.assertEqual(self.check(item, "--proof", self.proof, "--proof-sha256", "0"*64), 1)
+        self.assertEqual(self.check(item, "--proof", self.proof, "--proof-sha256", self.proof_sha), 0)
+        entry = self.ledger().records[-1]
+        result = stable.load(self.work / entry["receipt"] / entry["observation"] / "result.json")
+        self.assertFalse(result["accepted"])
+        self.assertEqual(result["existing"]["receiptSha256"], self.prior["receiptSha256"])
+        self.assertEqual(self.check(item), 0)
+        self.assertEqual(s.writes, ["POST", "PATCH", "PUT"] * item["sequence"])
+        self.reference.write_text("证明被替换")
+        with self.assertRaises(stable.VerificationError):
+            self.ledger()
+
+    def test_existing_main(self):
+        self.existing(self.items[0])
+
+    def test_existing_symbols(self):
+        item = self.items[0]
+        self.assertEqual(self.submit(item), 0)
+        for action in ("prepare", "check-write", "push"):
+            self.assertEqual(self.runner(action), 0)
+        self.services.completed[self.run_id] = "success"
+        self.services.expose(item)
+        self.assertEqual(self.check(item), 0)
+        self.existing(self.items[1])
+
+    def test_existing_historical_conflict(self):
+        item = self.items[0]
+        self.refused_put(item, 409)
+        self.services.expose(item)
+        self.assertEqual(self.check(item), 1)
+        self.prior, = self.ledger().records
+        self.synthetic_proof("existing", "nuget.org-publisher")
+        with patch.dict(self.services.observations, {public.package_url(item["id"], item["version"]): b"wrong"}):
+            self.assertEqual(self.check(item, "--proof", self.proof, "--proof-sha256", self.proof_sha), 1)
+        self.assertEqual(self.ledger().records[0]["status"], "conflict")
+        self.assertEqual(self.check(item), 1)
+        self.assertEqual(self.ledger().records[0]["status"], "conflict")
+        self.assertEqual(self.services.writes, ["POST", "PATCH", "PUT"])
+
+    def test_recovery_needs_evidence(self):
+        self.failed_attempt()
+        before = sha256(self.work / "ledger.json")
+        self.assertEqual(self.plan_recovery(), 1)
+        self.assertEqual(self.plan_recovery("--not-accepted-sha256", "0" * 64), 1)
+        self.synthetic_proof()
+        self.assertEqual(self.plan_recovery("--not-accepted-sha256", self.proof_sha, head=HEAD), 1)
+        self.assertEqual(self.plan_recovery("--not-accepted-sha256", self.proof_sha, login="100"), 1)
+        record = stable.load(self.proof)
+        for wrong in ({"source": "self"}, {"outcome": "missing"}, {"runAttempt": 2},
+                      {"facts": record["facts"] | {"jobId": "800"}}, {"approvalSha256": "b" * 64},
+                      {"receiptSha256": "c" * 64}, {"reference": "../wrong.txt"},
+                      {"binding": record["binding"] | {"runId": "800"}}, {"extra": True}):
+            with self.subTest(key=next(iter(wrong))):
+                self.proof.write_bytes(stable.encoded(record | wrong))
+                self.assertEqual(self.plan_recovery("--not-accepted-sha256", sha256(self.proof)), 1)
+        self.proof.write_bytes(stable.encoded(record))
+        self.assertEqual(self.plan_recovery("--not-accepted-sha256", "0" * 64), 1)
+        self.reference.write_text("替换原件")
+        self.assertEqual(self.plan_recovery("--not-accepted-sha256", self.proof_sha), 1)
+        self.assertEqual(self.services.writes, ["POST", "PATCH", "PUT"])
+        self.assertEqual(before, sha256(self.work / "ledger.json"))
+
+    def test_manual_recovery_then_symbol(self):
+        self.start_recovery()
+        self.assertEqual(self.recover(), 0)
+        self.assertEqual(self.recover(), 1)
+        recovered, = self.ledger().records
+        self.assertEqual(recovered["recovery"]["prior"], self.prior)
+        self.assertEqual(recovered["recovery"]["priorPermit"], self.old_label)
+        self.assertNotEqual(recovered["binding"]["intent"], self.prior["binding"]["intent"])
+        self.assertNotEqual(recovered["binding"]["runId"], self.prior["binding"]["runId"])
+        self.assertEqual(self.submit(self.items[1]), 1)
+        for action in ("prepare", "check-write", "push"):
+            self.assertEqual(self.runner(action), 0)
+        self.services.completed[self.run_id] = "success"
+        self.assertEqual(self.check(self.items[0]), 2)
+        self.assertEqual(self.submit(self.items[1]), 1)
+        self.services.expose(self.items[0])
+        self.assertEqual(self.check(self.items[0]), 0)
+        self.assertEqual(self.recover(), 1)
+        self.assertEqual(self.submit(self.items[1]), 0)
+        self.assertEqual(len(self.ledger().records), 2)
+        self.assertEqual(self.services.writes, ["POST", "PATCH", "PUT"] * 2 + ["POST", "PATCH"])
+        self.assertEqual(sha256(self.old_receipt), self.prior["receiptSha256"])
+        self.reference.write_text("原始证据丢失")
+        with self.assertRaises(stable.VerificationError):
+            self.ledger()
+
+    def test_recovery_identity_or_target_changed(self):
+        self.start_recovery()
+        item = self.items[0]
+        s = self.services
+        before = sha256(self.work / "ledger.json")
+        with patch.object(self, "approved", "0" * 64):
+            self.assertEqual(self.recover(), 1)
+        approval = stable.load(self.approval)
+        self.approval.write_bytes(stable.encoded(approval | {"recovery": approval["recovery"] | {"priorPermit": ""}}))
+        with patch.object(self, "approved", sha256(self.approval)):
+            self.assertEqual(self.recover(), 1)
+        self.approval.write_bytes(stable.encoded(approval))
+        for bad in ("", "wrong"):
+            with patch.dict(s.assets[item["fileName"]], {"label": bad}):
+                self.assertEqual(self.recover(), 1)
+        with patch.dict(s.logins, {"101": HEAD}):
+            self.assertEqual(self.recover(), 1)
+        with patch.dict(s.completed, {"500": "success"}):
+            self.assertEqual(self.recover(), 1)
+        with patch.object(s, "head", HEAD):
+            self.assertEqual(self.recover(), 1)
+        with patch.object(s, "tag_object", "0" * 40):
+            self.assertEqual(self.recover(), 1)
+        with patch.dict(s.assets[self.items[1]["fileName"]], {"id": "9000"}):
+            self.assertEqual(self.recover(), 1)
+        s.expose(item)
+        self.assertEqual(self.recover(), 1)
+        self.assertEqual(before, sha256(self.work / "ledger.json"))
+        self.assertEqual(s.writes, ["POST", "PATCH", "PUT"])
+
+    def test_recovery_prior_conflict_survives_later_missing(self):
+        self.failed_attempt()
+        item = self.items[0]
+        self.services.expose(item)
+        self.assertEqual(self.check(item), 1)
+        del self.services.observations[public.package_url(item["id"], item["version"])]
+        self.assertEqual(self.check(item), 2)
+        self.prior, = self.ledger().records
+        self.synthetic_proof()
+        self.assertEqual(self.plan_recovery("--not-accepted-sha256", self.proof_sha), 1)
+        self.assertEqual(self.services.writes, ["POST", "PATCH", "PUT"])
+
+    def test_recovery_label_changed_after_dispatch(self):
+        self.start_recovery()
+        asset = self.services.assets[self.items[0]["fileName"]]
+
+        def changed(host, method, *args):
+            self.assertEqual(method, "POST")
+            result = self.services.transport(host, method, *args)
+            asset["label"] = "changed"
+            return result
+
+        with patch.object(stable, "request_once", changed):
+            self.assertEqual(self.recover(), 1)
+        self.assertEqual(self.recover(), 1)
+        self.assertEqual(asset["label"], "changed")
+        self.assertEqual(self.services.writes, ["POST", "PATCH", "PUT", "POST"])
+
+    def test_recovery_dispatch_interrupted(self):
+        self.start_recovery()
+        self.services.dispatch_lost = True
+        self.assertEqual(self.recover(), 1)
+        self.assertEqual(self.check(self.items[0]), 1)
+        self.assertEqual(self.ledger().records[-1]["binding"]["runId"], "501")
+        self.assertEqual(self.recover(), 1)
+        self.assertEqual(self.services.writes, ["POST", "PATCH", "PUT", "POST"])
+
+    def test_recovery_second_failure(self):
+        self.start_recovery()
+        s = self.services
+        s.permit_lost = True
+        self.assertEqual(self.recover(), 1)
+        self.assertEqual(self.recover(), 1)
+        self.assertEqual(self.runner("prepare"), 0)
+        self.assertEqual(self.runner("check-write"), 0)
+        s.push_lost = True
+        self.assertEqual(self.runner("push"), 1)
+        s.completed[self.run_id] = "failure"
+        self.assertEqual(self.check(self.items[0]), 2)
+        self.assertEqual(self.recover(), 1)
+        self.assertEqual(self.submit(self.items[1]), 1)
+        self.assertEqual(s.writes, ["POST", "PATCH", "PUT"] * 2)
+        self.old_receipt.write_text("{}")
+        with self.assertRaises(stable.VerificationError):
+            self.ledger()
 
     def test_interrupted(self):
         item = self.items[0]
