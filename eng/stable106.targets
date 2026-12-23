@@ -20,7 +20,6 @@
     <PackageLicenseFile Condition="Exists('$(StableInputs)/files/LICENSE.md') and '$(StableExtension)' != 'true'">LICENSE.md</PackageLicenseFile>
     <PackageLicenseExpression Condition="'$(StableExtension)' == 'true'">MIT</PackageLicenseExpression>
     <GenerateDocumentationFile Condition="'$(MSBuildProjectName)' != 'AutoMapper.Collection'">true</GenerateDocumentationFile>
-    <DefineConstants Condition="'$(MSBuildProjectName)' == 'Abp.OpenTelemetry'">$(DefineConstants);DU_STABLE_OBSERVABILITY</DefineConstants>
   </PropertyGroup>
   <Import Project="$(StableRoot)/nupkg/integrations.mit14.targets" Condition="'$(MSBuildProjectName)' != 'AutoMapper.Collection'" />
   <ItemGroup>
@@ -28,8 +27,7 @@
     <Compile Remove="obj/**;bin/**" />
     <EmbeddedResource Remove="obj/**;bin/**" />
     <None Remove="obj/**;bin/**" />
-    <PackageReference Remove="MinVer;OpenTelemetry.Instrumentation.Hangfire" />
-    <PackageReference Remove="Hangfire.Core" Condition="'$(MSBuildProjectName)' == 'Abp.OpenTelemetry'" />
+    <PackageReference Remove="MinVer" />
     <PackageReference Update="System.Linq.Dynamic.Core" Version="1.8.2" />
     <PackageReference Update="HtmlSanitizer" Version="11.0.103" />
     <PackageReference Remove="Abp;Abp.AspNetCore" />

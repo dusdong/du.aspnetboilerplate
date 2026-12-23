@@ -11,10 +11,11 @@ import rehearse_106_stable_release as rehearsal
 from verify import read_json, require, sha256
 
 
-def inventory(selected, versions):
-    plan = rehearsal.inventory(selected, versions, batch="final")
+def inventory(selected, versions, *, batch="final"):
+    require(batch in ("final", "revised"), "该索引仅支持定稿及观测修订")
+    plan = rehearsal.inventory(selected, versions, batch=batch)
     path = selected / "manifest.json"
-    require(not path.is_symlink() and sha256(path) == rehearsal.BATCHES["final"], "定稿清单不符")
+    require(not path.is_symlink() and sha256(path) == rehearsal.BATCHES[batch], "定稿清单不符")
     manifest = read_json(path)
     inputs = manifest["inputs"]
     packages = {}
@@ -27,8 +28,10 @@ def inventory(selected, versions):
         else:
             row["members"] = public.member_digests(selected / package["nupkg"]["path"])
         packages[name] = row
+    if batch == "revised":
+        plan["revision"] = inputs["revision"]
     return plan | {"packages": packages, "gitlinks": login.GITLINKS, "releaseCommit": inputs["releaseCommit"],
-                   "sourceManifestSha256": rehearsal.MANIFEST_SHA, "manifestSha256": rehearsal.BATCHES["final"],
+                   "sourceManifestSha256": rehearsal.MANIFEST_SHA, "manifestSha256": rehearsal.BATCHES[batch],
                    "versionsSha256": rehearsal.VERSIONS_SHA, "tools": inputs["tools"]}
 
 

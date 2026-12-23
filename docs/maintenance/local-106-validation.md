@@ -39,7 +39,7 @@ python3 -B verify_local_106.py --snapshot input.zip "$SHA256" --output check-106
 
 按平台分别比较输入摘要、项目目标、退出状态和 TRX。两台机器各自构建的 DLL 摘要用于定位实际产物。遗留 `Abp.ZeroCore.IdentityServer4.vNext.EntityFrameworkCore`、其余测试套件、SQL Server、签后包及消费应用不在该命令范围。详见[运行时要求](../../openspec/specs/runtime-migration/spec.md)。
 
-本入口覆盖默认源码图。另按 [Mit14 候选指南](../../aspnetboilerplate/nupkg/README.source106.md)在隔离导出中验证依赖选项。需要自动 Hangfire 作业跨度时沿用原 Mit14 或显式选择 `HangfirePreview`。`Stable` 可执行作业，不提供自动作业跨度，验收时分开记录作业执行与跨度采集。
+本入口覆盖默认源码图。另按 [Mit14 候选指南](../../aspnetboilerplate/nupkg/README.source106.md)在隔离导出中验证依赖选项。原 Mit14 和 `Stable` 都保留自动作业跨度，验收时分别检查作业执行、单次跨度和参数隔离。
 
 ## 托管检查和回退
 

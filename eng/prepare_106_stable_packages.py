@@ -77,11 +77,11 @@ def plan(versions):
     return [p["id"] for p in baseline["packages"]], items
 
 
-def expected_deps(old, versions):
+def expected_deps(old, versions, *, historical=False):
     deps = {}
     for entry in old["dependencies"]:
         name = entry["id"]
-        if old["packageId"] == TELEMETRY and name in (INSTRUMENTATION, "Hangfire.Core"):
+        if historical and old["packageId"] == TELEMETRY and name in (INSTRUMENTATION, "Hangfire.Core"):
             continue
         deps[name] = f"[{versions[name]}]" if name in versions else STABLE.get(name, entry["version"])
     return deps
@@ -134,7 +134,7 @@ def package_files(old, reference, version, commit, sources):
     if name == TELEMETRY:
         before = "预览依赖 OpenTelemetry.Instrumentation.Hangfire 1.22.0-beta.1 也采用 Apache-2.0。".encode()
         require(files["TERMS.txt"].count(before) == 1, "观测原通知无法定位")
-        files["TERMS.txt"] = files["TERMS.txt"].replace(before, b"")
+        files["TERMS.txt"] = files["TERMS.txt"].replace(before, before.removeprefix("预览依赖 ".encode()))
     if "TERMS.txt" in files:
         files["inputs.json"] = json.dumps({"baseCommit": commit, "sources": sources}, sort_keys=True).encode()
     if "COMPONENT.md" in files:
@@ -145,7 +145,7 @@ def package_files(old, reference, version, commit, sources):
     url = old["repository"]["url"].removesuffix(".git")
     detail = ""
     if name == TELEMETRY:
-        detail += "Stable 不提供自动 Hangfire 作业跨度，后台作业仍由 Du.Abp.HangFire.AspNetCore 提供。调用方使用切面时请直接引用 AspectInjector 2.9.0。"
+        detail += "启用追踪时自动采集 Hangfire 作业跨度，后台作业仍由 Du.Abp.HangFire.AspNetCore 提供。调用方使用切面时请直接引用 AspectInjector 2.9.0。"
     if name in EXTENSIONS:
         detail += "组件用法和来源见 COMPONENT.md 和 NOTICE.md。" + WORKER_NOTE
     if name == "Du.Abp.Serilog":
@@ -189,7 +189,7 @@ def validate_graph(assets, cache, external, feed, versions, deps):
     graph = {}
     for key, item in data["libraries"].items():
         name, version = key.split("/")
-        require(item["type"] == "package" and "-" not in version and name != INSTRUMENTATION,
+        require(item["type"] == "package" and ("-" not in version or deps.get(name) == version),
                 f"非法还原结果 {key}")
         require(name not in graph and version == versions.get(name, STABLE.get(name, version)), f"解析异常 {key}")
         filename = key.replace("/", ".") + ".nupkg"
@@ -346,7 +346,7 @@ class Build:
         if meta.findtext("{*}copyright"):
             props["Copyright"] = meta.findtext("{*}copyright")
         if name in (TELEMETRY, "Du.Abp.Serilog"):
-            props["Description"] = ("OpenTelemetry 指标和追踪集成，不自动采集 Hangfire 作业跨度。"
+            props["Description"] = ("OpenTelemetry 指标和追踪集成，自动采集 Hangfire 作业跨度。"
                                     if name == TELEMETRY else "Serilog 结构化日志集成。")
         if project == COLLECTION:
             props.update(DuR3CollectionCandidate="true", DuR3CollectionEngineVersion="14.0.2",
@@ -381,13 +381,13 @@ class Build:
             shutil.copyfile(archive, dest / archive.name)
 
 
-def check_metadata(z, old, versions, commit, legacy, kind, *, final=False):
+def check_metadata(z, old, versions, commit, legacy, kind, *, final=False, historical=False):
     name = old["packageId"]
     meta = metadata(z, name)
     require(meta.findtext("{*}id") == name and meta.findtext("{*}version") == versions[name], name + " 身份")
     groups = meta.findall("{*}dependencies/{*}group")
     require(len(groups) == 1 and groups[0].get("targetFramework") == old["asset"]["path"].split("/")[1], name + " 目标组")
-    deps = expected_deps(old, versions)
+    deps = expected_deps(old, versions, historical=historical)
     require(len(groups[0]) == len(deps) and
             all(node.attrib == {"id": node.get("id"), "version": deps.get(node.get("id")), "exclude": "Build,Analyzers"}
                 for node in groups[0]) and {node.get("id") for node in groups[0]} == deps.keys(), name + " 依赖")
@@ -395,7 +395,7 @@ def check_metadata(z, old, versions, commit, legacy, kind, *, final=False):
     require(repo is not None and repo.get("type") == "git" and repo.get("url") == old["repository"]["url"]
             and repo.get("commit", "") == ("" if legacy and name in (TELEMETRY, "Du.Abp.Extension") else commit), name + " 来源")
     if not legacy:
-        check_candidate_text(z, name, kind, meta, final=final)
+        check_candidate_text(z, name, kind, meta, final=final, historical=historical)
     require(len(z.namelist()) == len(set(z.namelist())) and ".signature.p7s" not in z.namelist(), name + " 成员")
     if kind == "nupkg":
         refs = meta.findall("{*}frameworkReferences/{*}group/{*}frameworkReference")
@@ -415,7 +415,7 @@ def check_metadata(z, old, versions, commit, legacy, kind, *, final=False):
                 require(sha(z.read(path)) == expected, name + " 许可或通知")
 
 
-def check_candidate_text(z, name, kind, meta, *, final=False):
+def check_candidate_text(z, name, kind, meta, *, final=False, historical=False):
     require(meta.findtext("{*}releaseNotes") == (FINAL_NOTES if final else NOTES), name + " 发行说明不符")
     text = " ".join(meta.itertext())
     if kind == "nupkg":
@@ -428,7 +428,11 @@ def check_candidate_text(z, name, kind, meta, *, final=False):
                     name + " 工作者来源说明不符")
             text += component
         if name == TELEMETRY:
-            require("不提供自动 Hangfire 作业跨度" in readme and "Du.Abp.HangFire.AspNetCore" in readme,
+            scope = "不提供自动 Hangfire 作业跨度" if historical else "启用追踪时自动采集 Hangfire 作业跨度"
+            if not historical:
+                require("OpenTelemetry.Instrumentation.Hangfire 1.22.0-beta.1 也采用 Apache-2.0。" in
+                        z.read("TERMS.txt").decode(), name + " 缺少插桩许可说明")
+            require(scope in readme and "Du.Abp.HangFire.AspNetCore" in readme,
                     name + " 观测范围不符")
     if final:
         require("候选" not in text, name + " 定稿仍含候选标记")
@@ -445,11 +449,11 @@ def contains_machine_path(data):
         re.search(rb"(?<![A-Za-z0-9_./-])/Users/", data))
 
 
-def read_pair(folder, name, versions, items, inputs, *, legacy=False, final=False):
+def read_pair(folder, name, versions, items, inputs, *, legacy=False, final=False, historical=False):
     reused = name == ENGINE
     old = items[name, "nupkg"]
     commit = old["commit"] if reused else inputs["base"][COLLECTION if name == "Du." + COLLECTION else CLASSIC]
-    row = {"version": versions[name], "dependencies": expected_deps(old, versions), "reused": reused,
+    row = {"version": versions[name], "dependencies": expected_deps(old, versions, historical=historical), "reused": reused,
            "baseCommit": commit, "repository": old["repository"]["url"]}
     for kind, sub, key in (("nupkg", "feed", "dll"), ("snupkg", "symbols", "pdb")):
         source = items[name, kind]
@@ -463,7 +467,7 @@ def read_pair(folder, name, versions, items, inputs, *, legacy=False, final=Fals
         with ZipFile(path) as z:
             require(set(z.namelist()) == source["members"].keys(), name + " 成员清单不符")
             if not reused:
-                check_metadata(z, old, versions, commit, legacy, kind, final=final)
+                check_metadata(z, old, versions, commit, legacy, kind, final=final, historical=historical)
                 if kind == "nupkg":
                     for member, expected in inputs["materials"][name].items():
                         require(sha(z.read(member)) == expected, name + " 随包材料不符")
@@ -488,15 +492,20 @@ def verify(folder, expected, versions, *, partial=False):
         files = {n + "." + versions[n] + "." + kind for n in names if kind == "nupkg" or n != ENGINE}
         require({p.name for p in (folder / sub).iterdir()} == files, f"{sub} 存在多件或缺件")
     legacy = not partial and expected == LEGACY_SHA
-    final = not partial and expected == FINAL_MANIFEST_SHA
+    historical = expected in (LEGACY_SHA, SOURCE_MANIFEST_SHA, FINAL_MANIFEST_SHA)
     inputs = manifest["inputs"]
+    final = not partial and expected == FINAL_MANIFEST_SHA
+    if "revision" in inputs:
+        require(not partial and not historical, "修订不能混用历史或部分批次")
+        verify_revision(inputs, manifest["packages"][TELEMETRY])
+        final = True
     if legacy:
         require(inputs["changes"].keys() == WORKERS | {SETUP} and inputs["changes"][SETUP] == SETUP_SHA,
                 "历史差异不符")
     else:
         verify_sources(inputs, partial)
     for name in names:
-        actual = read_pair(folder, name, versions, items, inputs, legacy=legacy, final=final)
+        actual = read_pair(folder, name, versions, items, inputs, legacy=legacy, final=final, historical=historical)
         require(actual == manifest["packages"][name], f"{name} 实物与清单不符")
     return manifest
 
@@ -652,21 +661,81 @@ def finalize(source, versions_file, output):
             else:
                 finalize_archive(raw, target, name, kind, inputs["materials"][name])
                 row[kind] = describe(target)
-        require(read_pair(output, name, versions, items, inputs, final=True) == row, name + " 定稿实物不符")
+        require(read_pair(output, name, versions, items, inputs, final=True, historical=True) == row, name + " 定稿实物不符")
     write(output / "manifest.json", manifest)
     checked(output / "manifest.json", FINAL_MANIFEST_SHA)
     return FINAL_MANIFEST_SHA
 
 
+def verify_revision(inputs, row):
+    revision = inputs["revision"]
+    require(revision["parentManifestSha256"] == FINAL_MANIFEST_SHA and revision["package"] == TELEMETRY,
+            "修订母本或范围不符")
+    require(pinned_commit(revision["releaseCommit"], CLASSIC) == inputs["base"][CLASSIC], "修订生产提交漂移")
+    for tool in (Path(__file__), Path(release_plan.__file__), Path(__file__).with_name("stable106.targets")):
+        checked(tool, revision["tools"][tool.name])
+    for name in ("inspect.csproj", "Program.cs"):
+        require(revision["tools"][name] == inputs["tools"][name], "修订检查器漂移")
+    lock = (json.dumps(inputs["external"], sort_keys=True, indent=2) + "\n").encode()
+    require(sha(lock) == revision["lockSha256"], "修订离线锁不符")
+    graph = inputs["graphs"][TELEMETRY]
+    for name, version in row["dependencies"].items():
+        require(graph.get(name) == version.strip("[]"), "修订还原图不符 " + name)
+
+
+def revise(args):
+    """在独立目录仅替换观测包对，保留母本制备信息和未变归档。"""
+    source, output = args.source.resolve(), args.output.resolve()
+    require(not args.output.is_symlink() and not output.exists() and
+            all(not path.is_relative_to(source) for path in (output, args.work.resolve())), "修订目录不独立")
+    versions = load(checked(args.versions, VERSIONS_SHA))
+    manifest = verify(source, FINAL_MANIFEST_SHA, versions)
+    inputs, rows = manifest["inputs"], manifest["packages"]
+    job = Build(args)
+    job.prepare([TELEMETRY, "Du.Abp.Serilog"])
+    require(job.inputs["base"][CLASSIC] == inputs["base"][CLASSIC] and
+            job.inputs["files"][CLASSIC].items() <= inputs["files"][CLASSIC].items(), "修订源码不符")
+    core = rows["Du.Abp"]["nupkg"]
+    shutil.copyfile(checked(source / core["path"], core["sha256"]), job.work / core["path"])
+    job.build(TELEMETRY)
+    inputs["revision"] = {"parentManifestSha256": FINAL_MANIFEST_SHA, "package": TELEMETRY,
+                          "releaseCommit": job.inputs["releaseCommit"], "tools": job.inputs["tools"],
+                          "lockSha256": args.lock_sha256}
+    inputs["external"] = job.inputs["external"]
+    for key in ("graphs", "assets", "materials", "binaries"):
+        inputs[key][TELEMETRY] = job.inputs[key][TELEMETRY]
+    output.mkdir()
+    for sub in ("feed", "symbols"):
+        (output / sub).mkdir()
+    for name, row in rows.items():
+        for kind in ("nupkg", "snupkg"):
+            entry = row[kind]
+            if entry is None:
+                continue
+            path = entry["path"]
+            if name == TELEMETRY:
+                finalize_archive((job.work / path).read_bytes(), output / path, name, kind, inputs["materials"][name])
+                require(digest(output / path) != entry["sha256"], "修订实物未变化")
+            else:
+                shutil.copyfile(source / path, output / path)
+                checked(output / path, entry["sha256"])
+    rows[TELEMETRY] = read_pair(output, TELEMETRY, versions, job.items, inputs, final=True)
+    write(output / "manifest.json", manifest)
+    expected = digest(output / "manifest.json")
+    verify(output, expected, versions)
+    return expected
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="action", required=True)
-    for action in ("prepare", "complete", "verify", "finalize"):
+    for action in ("prepare", "complete", "verify", "finalize", "revise"):
         sub = commands.add_parser(action)
         sub.add_argument("--versions", required=True, type=Path)
         sub.add_argument("--output", required=True, type=Path)
-        if action == "finalize":
+        if action in ("finalize", "revise"):
             sub.add_argument("--source", required=True, type=Path)
+        if action == "finalize":
             continue
         if action == "verify":
             sub.add_argument("--sha256", required=True)
@@ -680,9 +749,9 @@ def main():
                 sub.add_argument("--" + name + "-sha256", required=True)
     args = parser.parse_args()
     require(sys.version_info >= (3, 12), "需要 Python 3.12 或以上")
-    if args.action == "finalize":
+    if args.action in ("finalize", "revise"):
         os.environ.update(GIT_NO_LAZY_FETCH="1", GIT_ALLOW_PROTOCOL="", GIT_TERMINAL_PROMPT="0")
-        print(finalize(args.source, args.versions, args.output))
+        print(revise(args) if args.action == "revise" else finalize(args.source, args.versions, args.output))
         return
     if args.action == "verify":
         verify(args.output, args.sha256, load(args.versions))

@@ -35,8 +35,10 @@ class StableTests(unittest.TestCase):
         self.assertEqual(sum(k in deps for row in deps.values() for k in row), 40)
         self.assertEqual(deps["Du.Abp.AutoMapper"], {"Du.Abp": "[10.6.0]", "Du.AutoMapper": "[14.0.2]",
                                                        "Du.AutoMapper.Collection": "[11.0.2]"})
-        self.assertNotIn(stable.INSTRUMENTATION, deps[stable.TELEMETRY])
-        self.assertNotIn("Hangfire.Core", deps[stable.TELEMETRY])
+        self.assertEqual(deps[stable.TELEMETRY][stable.INSTRUMENTATION], "1.22.0-beta.1")
+        self.assertEqual(deps[stable.TELEMETRY]["Hangfire.Core"], "1.8.25")
+        prior = stable.expected_deps(self.items[stable.TELEMETRY, "nupkg"], self.versions, historical=True)
+        self.assertEqual(set(deps[stable.TELEMETRY]) - prior.keys(), {"Hangfire.Core", stable.INSTRUMENTATION})
         self.assertEqual(deps["Du.Abp.HangFire.AspNetCore"]["Hangfire.AspNetCore"], "1.8.25")
         self.assertEqual(deps["Du.Abp"]["System.Linq.Dynamic.Core"], "1.8.2")
         self.assertEqual(deps["Du.Abp.HtmlSanitizer"]["HtmlSanitizer"], "11.0.103")

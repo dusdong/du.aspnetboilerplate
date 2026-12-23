@@ -85,6 +85,17 @@ class SignedTests(unittest.TestCase):
             with self.assertRaises(VerificationError):
                 checks.check_runtime(receipt | {"loaded": rows}, {"Abp.dll": "a"}, Path("/out"))
 
+    def test_instrumented_job_requires_one_span(self):
+        name = "OpenTelemetry.Instrumentation.Hangfire"
+        loaded = {"name": name, "context": "Default", "sha256": "a", "path": "/out/" + name + ".dll"}
+        receipt = {"Id": 2, "mapped": 3, "job": True, "cleaned": ["<b>ok</b>child", "<b>ok</b>"],
+                   "loaded": [loaded]}
+        dlls = {name + ".dll": "a"}
+        checks.check_runtime(receipt | {"jobSpans": 1}, dlls, Path("/out"))
+        for invalid in (None, True, 0, 2):
+            with self.subTest(invalid=invalid), self.assertRaisesRegex(VerificationError, "唯一的作业跨度"):
+                checks.check_runtime(receipt | {"jobSpans": invalid}, dlls, Path("/out"))
+
     def test_unexpected_source_or_fallback(self):
         obj = self.work / "probe/obj"
         obj.mkdir(parents=True)

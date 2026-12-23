@@ -2,6 +2,8 @@
 
 此入口只核对指定工作流提交能否以 `dusdong` 完成 NuGet Trusted Publishing 登录。登录成功无法证明任一包可写，也不授予上传权限。仅登录模式不接收归档。稳定版上传须按[单件发行指南](106-stable-publishing.md)另行获准。
 
+观测修订已更新开发用的经典仓指针。当前工程提交与本入口固定的生产指针不符，预期在身份申请前停止。保留原检查，参见[发行状态](106-stable-publishing.md)。
+
 ## 已验范围
 
 [运行 51236584138](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/51236584138) 仅验证了提交 `a5b39fedfa8841be05dd9db92ba47e86103bedd1`。当时只有 `publish` 一个写入作业，详见[原布局验收记录](../../openspec/changes/archive/2026-12-23-verify-106-stable-login/tasks.md)。新增 `stable-publish` 后，必须按最终工作流提交独立验证登录和两个写入作业的跳过状态。旧回执不能用于新提交。

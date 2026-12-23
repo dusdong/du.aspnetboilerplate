@@ -21,7 +21,8 @@ from verify_preview_handoff import HandoffError
 
 MANIFEST_SHA = stable.SOURCE_MANIFEST_SHA
 VERSIONS_SHA = stable.VERSIONS_SHA
-BATCHES = {"original": MANIFEST_SHA, "final": stable.FINAL_MANIFEST_SHA}
+BATCHES = {"original": MANIFEST_SHA, "final": stable.FINAL_MANIFEST_SHA,
+           "revised": "b3f7063cce833d4e7030f5d34d2d0f833c46e85d89a47ab3ec25bbbe029dc105"}
 SCOPE = {"scope": "offline-rehearsal", "actionsAllowed": False}
 
 
@@ -89,7 +90,7 @@ def main(argv=None):
     parser = Parser(description=__doc__, allow_abbrev=False)
     for name in ("selected", "versions", "records"):
         parser.add_argument("--" + name, type=Path, action="append", required=True)
-    parser.add_argument("--batch", choices=BATCHES, action="append", help="默认原批，定稿批须显式指定 final")
+    parser.add_argument("--batch", choices=BATCHES, action="append", help="默认原批，定稿与观测修订批分别指定 final 和 revised")
     parser.add_argument("--archive", action="append", help="清单中的下一件相对路径")
     parser.add_argument("--sha256", action="append", help="该件的签前 SHA-256")
     scope = SCOPE

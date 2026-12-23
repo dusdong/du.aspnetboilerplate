@@ -9,9 +9,26 @@
 - `RUN` 指向本批独占空目录，所有工作目录和交接目录都须是新路径。保留失败原件，重试换目录。先设置独立的 HOME 和临时目录。
 - `REFERENCE` 指向与[原清单](../../eng/mit14-preview/inventory.json)和[引擎复用记录](../../eng/mit14-preview/reuse.json)匹配的 `feed/` 与 `symbols/` 的父目录。用原始未签预览核对身份、资源和通知。引擎使用已签 14.0.2 和原符号。
 - `VERSIONS` 是包 ID 到稳定版本的完整对象。按原 27 件对照表去掉各预览后缀，保留引擎版本，维护者逐项核准。框架 10.6.0、十四组件 0.2.0、集合 11.0.2。映射双包为 net8.0，其余为 net10.0。
-- `EXTERNAL` 仅放小写文件名的第三方 nupkg，含 .NET 8 引用包和构建工具。以独立核准的 `LOCK` 文件（文件名到摘要的对象）和 `LOCK_SHA` 核对。查询与清洗要求 System.Linq.Dynamic.Core 1.8.2、HtmlSanitizer 11.0.103、AngleSharp 1.11.3 和 AngleSharp.Css 1.6.1。Stable 无自动 Hangfire 插桩，作业执行由后续实包消费验证。
+- `EXTERNAL` 仅放小写文件名的第三方 nupkg，含 .NET 8 引用包和构建工具。以独立核准的 `LOCK` 文件（文件名到摘要的对象）和 `LOCK_SHA` 核对。查询与清洗要求 System.Linq.Dynamic.Core 1.8.2、HtmlSanitizer 11.0.103、AngleSharp 1.11.3 和 AngleSharp.Css 1.6.1。沿用 Mit14 声明的 OpenTelemetry.Instrumentation.Hangfire 1.22.0-beta.1 与 Hangfire.Core 1.8.25。NuGet 的 NU5104 提示按原日志保留。
 - `OVERLAY` 和 `OVERLAY_SHA` 是已审的后台工作者文件表及独立摘要。以经典仓相对路径为键，值为文件摘要。沿用参数名，仅用于核对[五份源码与模块注册文件](../../aspnetboilerplate/nupkg/README.unified-extensions.md#106-同步工作者的产品决定)。键含 `src/Abp.Extension/` 前缀，按键排序、两空格缩进、LF 结尾，文件 SHA-256 固定为 `ae981c19c51a650e511d5c60c3d5f4654323205ca41f027c4de8c8c65c079033`。禁止由待验源码自行批准新摘要。
-- 按登记来源取得发行仓工具提交及其实际 gitlink 指向的经典仓、集合仓提交，核对各自完整提交和树。经典仓 `src/Abp.OpenTelemetry/Setup.cs` 已包含原补丁的精确结果，SHA-256 应为 `f9be46734dc9c2fad77d967f9b271a527ddac6223a2cb5bc989ac15e282ee344`。保留 Stable 编译选择。两个阶段均从提交导出，不应用补丁或从工作树补文件。
+- 按登记来源取得发行仓工具提交及其实际 gitlink 指向的经典仓、集合仓提交，核对各自完整提交和树。经典仓 `src/Abp.OpenTelemetry/Setup.cs` 已包含原补丁的精确结果，SHA-256 应为 `f9be46734dc9c2fad77d967f9b271a527ddac6223a2cb5bc989ac15e282ee344`。源码默认路径包含作业插桩。两个阶段均从提交导出，不应用补丁或从工作树补文件。
+
+## 从定稿派生观测修订
+
+本次实物以发行仓 `24ca5bafa6327c5c4968adcd195cc1a66e38da57`、经典仓 `9ef84628b87b93579accc0766de9cf542bc49cd8` 和 `inputs.revision.tools` 登记的工具制备。复验已有实物直接用下方 `verify`。如需复现制备，应在独立检出中恢复上述基线和对应工具并核对摘要。当前开发指针已更新，直接在新提交执行 `revise` 会因生产提交不同而停止。
+
+已持有[定稿原件](106-final-materials.md)时使用这一入口。将 `PARENT` 指向签前定稿目录。版本表不变，离线源补齐声明的第三方件。`LOCK` 使用文件名排序、两空格缩进、LF 结尾的 JSON，核对独立摘要后执行。
+
+```sh
+python3 -B eng/prepare_106_stable_packages.py revise \
+  --source "$PARENT" --versions "$VERSIONS" --reference "$REFERENCE" \
+  --external "$EXTERNAL" --lock "$LOCK" --lock-sha256 "$LOCK_SHA" \
+  --work "$RUN/build" --output "$RUN/revised"
+```
+
+先完整复验母本，再从相同生产提交导出源码，调用原构建和说明定稿步骤。仅重制 Du.Abp.OpenTelemetry 0.2.0 主包和符号包。第 13、14 件摘要必须变化，另 50 件与复用引擎逐字节一致。`inputs.releaseCommit` 和 `tools` 对应母本，`inputs.revision` 单列母本摘要、包名、修订时发行仓基线、实际制备工具摘要和新锁摘要。修订工具须与该次实际文件逐字节一致。生产源码不使用工作树副本。
+
+用下面的 `verify` 命令将目录换为 `$RUN/revised` 并传入独立核准的新清单摘要。复核后进行[隔离测试签名与消费](106-signed-consumption.md)和[换批离线核对](106-stable-rehearsal.md#观测修订与接续)。旧清单仅按固定摘要复核原依赖和原用语。修订批没有正式发行身份。
 
 ## 制备与接收
 

@@ -14,6 +14,14 @@ using AutoMapper;
 using AutoMapper.EquivalencyExpression;
 using AutoMapper.QueryableExtensions;
 using Hangfire;
+using Abp.OpenTelemetry;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using OpenTelemetry.Trace;
+using System.Collections.Concurrent;
 using Microsoft.EntityFrameworkCore;
 
 if (args.Length != 1) throw new ArgumentException("请指定新的 JSON 回执路径。");
@@ -62,12 +70,47 @@ foreach (var keep in new[] { true, false })
     cleaned.Add(dto.Body);
 }
 
-GlobalConfiguration.Configuration.UseInMemoryStorage();
-using (var server = new BackgroundJobServer(new BackgroundJobServerOptions { WorkerCount = 1 }))
+// 仅接收本进程在回环地址导出的 OTLP/HTTP 追踪。
+var receiver = WebApplication.CreateSlimBuilder();
+receiver.Logging.ClearProviders();
+receiver.WebHost.UseUrls("http://127.0.0.1:0");
+await using var app = receiver.Build();
+var bodies = new ConcurrentQueue<byte[]>();
+// 复用已排除的健康检查前缀，防止接收请求本身再生成跨度。
+app.MapPost("/health/otlp/v1/traces", async (Microsoft.AspNetCore.Http.HttpContext context) =>
 {
-    BackgroundJob.Enqueue(() => CheckJob.Run());
-    await CheckJob.Done.Task.WaitAsync(TimeSpan.FromSeconds(30));
+    using var body = new MemoryStream();
+    await context.Request.Body.CopyToAsync(body);
+    bodies.Enqueue(body.ToArray());
+    context.Response.ContentType = "application/x-protobuf";
+});
+await app.StartAsync();
+var settings = new ConfigurationBuilder().AddInMemoryCollection().Build();
+settings["OpenTelemetry:IsEnabled"] = "true";
+settings["OpenTelemetry:Service:Name"] = "PackageCheck";
+settings["OpenTelemetry:Service:Version"] = "106.test";
+settings["OpenTelemetry:Service:Instance"] = "isolated-local";
+settings["OpenTelemetry:Otlp:Endpoint"] = app.Urls.Single() + "/health/otlp";
+settings["OpenTelemetry:Otlp:Headers"] = "mode=local";
+var services = new ServiceCollection();
+services.AddOpenTelemetrySetup(settings, []);
+using (var provider = services.BuildServiceProvider())
+{
+    var traces = provider.GetRequiredService<TracerProvider>();
+    GlobalConfiguration.Configuration.UseInMemoryStorage();
+    using (var server = new BackgroundJobServer(new BackgroundJobServerOptions { WorkerCount = 1 }))
+    {
+        BackgroundJob.Enqueue(() => CheckJob.Run("PrivateJobMarker"));
+        await CheckJob.Done.Task.WaitAsync(TimeSpan.FromSeconds(30));
+    }
+
+    if (!traces.ForceFlush(5000)) throw new Exception("追踪导出超时。");
 }
+await app.StopAsync();
+// OTLP Span.name 的字段号为 5，长度为 8。
+var jobSpans = bodies.Sum(body => body.AsSpan().Count("\u002a\u0008Hangfire"u8));
+if (jobSpans != 1 || bodies.Any(body => body.AsSpan().IndexOf("PrivateJobMarker"u8) >= 0))
+    throw new Exception("作业跨度数量错误或导出了作业参数。");
 
 var natural = AppDomain.CurrentDomain.GetAssemblies().ToHashSet();
 foreach (var name in File.ReadAllLines(Path.Combine(AppContext.BaseDirectory, "assemblies.txt")))
@@ -81,21 +124,24 @@ var loaded = AppDomain.CurrentDomain.GetAssemblies()
         sha256 = Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(a.Location))),
         natural = natural.Contains(a)
     }).ToArray();
-if (loaded.Any(x => x.name == "OpenTelemetry.Instrumentation.Hangfire"))
-    throw new Exception("加载了预览插桩。");
+if (!loaded.Any(x => x.natural && x.name == "OpenTelemetry.Instrumentation.Hangfire"))
+    throw new Exception("缺少作业插桩的实际加载记录。");
 
 using var receipt = new FileStream(args[0], FileMode.CreateNew);
 JsonSerializer.Serialize(receipt, new
 {
     os = RuntimeInformation.OSDescription, arch = RuntimeInformation.ProcessArchitecture.ToString(),
     runtime = RuntimeInformation.FrameworkDescription, page.Id, sql, cleaned, mapped = list.Count,
-    job = CheckJob.Done.Task.IsCompletedSuccessfully, loaded
+    job = CheckJob.Done.Task.IsCompletedSuccessfully, jobSpans, loaded
 });
 
 public static class CheckJob
 {
     public static TaskCompletionSource Done { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
-    public static void Run() => Done.TrySetResult();
+    public static void Run(string value)
+    {
+        if (value == "PrivateJobMarker") Done.TrySetResult();
+    }
 }
 
 class Row : Entity { public string Name { get; set; } }

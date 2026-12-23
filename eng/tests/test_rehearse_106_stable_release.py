@@ -57,8 +57,8 @@ class RehearsalTests(unittest.TestCase):
         self.assertEqual("error" in report, code != 0)
         return report
 
-    def step(self, item, **kwargs):
-        return self.invoke("--archive", item["path"], "--sha256", item["sha256"], **kwargs)
+    def step(self, item, *extra, **kwargs):
+        return self.invoke("--archive", item["path"], "--sha256", item["sha256"], *extra, **kwargs)
 
     def test_read_only_inventory(self):
         report = self.invoke()
@@ -117,6 +117,16 @@ class RehearsalTests(unittest.TestCase):
             record.write_bytes(raw)
             self.invoke(*final, code=2)
             self.assertEqual(record.read_bytes(), raw)
+
+    def test_revised_restart_rejects_final_receipts_and_duplicates(self):
+        batch = ("--batch", "revised")
+        report = self.invoke(*batch)
+        for item in report["archives"][:14]:
+            report = self.step(item, *batch)
+        self.assertEqual(self.invoke(*batch)["next"]["sequence"], 15)
+        self.step(item, *batch, code=2)
+        self.invoke("--batch", "final", code=2)
+        self.assertEqual(self.invoke(*batch), report)
 
     def test_batch_cannot_be_overridden_or_repeated(self):
         for extra in (("--batch", "other"), ("--batch", "final", "--batch", "original"),

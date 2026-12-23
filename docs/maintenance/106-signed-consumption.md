@@ -39,6 +39,8 @@ python3 -B eng/verify_106_signed_consumption.py consume \
 
 在隔离 Linux 容器内开启签名验证，限定两源和空缓存，禁回退。离线还原不请求在线公告，公告核验另列。核对 `consume.log`、`graph.json`、`receipt.json` 及工程还原图，检查 27 件、40 条精确边、第三方来源、依赖图、DLL 输出与实载。引擎的 Microsoft.Extensions.Options 8.0.0 低版本边只按既有 Web 框架裁剪证据处理。回执中 `natural=false` 表示显式补载。动态查询、清洗、对象和集合更新、投影及后台作业需要实际执行。
 
+观测修订的消费探针使用回环 OTLP/HTTP 接收器。启用追踪，执行带合成参数的内存作业，核对 `jobSpans=1`、名称 Hangfire、无参数标记、无导出错误。核实插桩及 Hangfire.Core 的版本、缓存、输出和实际加载。另按[源码验证](../../aspnetboilerplate/nupkg/README.source106.md)核对关闭时无外发及三信号，不将显式补载计作业务调用。若仅需修正消费探针，在独立目录保留原签后包、符号、证书和回执的字节，记录来源签后清单摘要、独立消费输入及新摘要，重新复验和消费。禁止为此重签。
+
 ## 冻结后新批的本机结果
 
 2026-12-23，[签后清单、证书及验证记录](../../openspec/changes/archive/2026-12-23-verify-106-signed-consumption/tasks.md#冻结后新批结果)对应制备清单 `ad6d2586…84f72f0`。26 份测试签名均含已核验的包内时间戳，临时证书于 2026-12-25 02:13:10 UTC 到期。Ubuntu ARM64 容器从空缓存还原签后清单 `e922207b…0aa3282`，184 件与来源、40 条受控边及程序集摘要一致，Release 编译和行为验证通过。该结果限隔离测试信任。

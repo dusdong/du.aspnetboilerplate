@@ -313,13 +313,14 @@ def sign_batch(args):
 
 
 def selected(folder, expected):
-    from prepare_106_stable_packages import expected_deps, plan
+    from prepare_106_stable_packages import FINAL_MANIFEST_SHA, SOURCE_MANIFEST_SHA, expected_deps, plan
     require(sha256(folder / "manifest.json") == expected, "签后清单独立摘要不符")
     data = read_json(folder / "manifest.json")
     rows = data["packages"]
     versions = {k: row["version"] for k, row in rows.items()}
     names, original = plan(versions)
     require(re.fullmatch("[a-f0-9]{64}", data["buildManifestSha256"]), "缺少制备摘要")
+    historical = data["buildManifestSha256"] in (SOURCE_MANIFEST_SHA, FINAL_MANIFEST_SHA)
     pem = folder / "author.pem"
     require(sha256(pem) == data["evidence"]["publicCertificateSha256"], "测试公证书摘要不符")
     fingerprint = public_fingerprint(pem)
@@ -351,7 +352,7 @@ def selected(folder, expected):
                                     datetime.fromisoformat(window["endUtc"]))
                     require(sig["kind"] == "test-author" and sig["verifiedSha256"] == recorded["sha256"],
                             f"{name} 作者不符")
-                require(row["dependencies"] == expected_deps(original[name, "nupkg"], versions),
+                require(row["dependencies"] == expected_deps(original[name, "nupkg"], versions, historical=historical),
                         f"{name} 原始声明不符")
     return rows
 
@@ -359,6 +360,8 @@ def selected(folder, expected):
 def check_runtime(receipt, expected, path):
     require(receipt["Id"] == 2 and receipt["mapped"] == 3 and receipt["job"] is True and
             receipt["cleaned"] == ["<b>ok</b>child", "<b>ok</b>"], "行为回执不符")
+    if "OpenTelemetry.Instrumentation.Hangfire.dll" in expected:
+        require(type(receipt.get("jobSpans")) is int and receipt["jobSpans"] == 1, "缺少唯一的作业跨度")
     for dll, checksum in expected.items():
         found = [a for a in receipt["loaded"] if a["name"].casefold() == dll[:-4].casefold()]
         require(len(found) == 1 and found[0]["sha256"] == checksum and found[0]["context"] == "Default"
@@ -386,9 +389,15 @@ def check_consumption(rows, work, external):
     check_pruned_options(data, rows, assets, work / "cache", output)
     require(all(f"{n}/{v}" in graph and f"{n}/{v}" in runtime for n, v in (UPDATED | DRIVERS).items()),
             "查询、清洗或测试依赖未按核准版本解析")
-    require(not any("-" in k.split("/")[1] or k.lower().startswith(("opentelemetry.instrumentation.hangfire/",
-                "oscar.data.sqlclient/")) for k in set(graph) | set(runtime)), "出现非稳定或不允许的依赖")
-    require(not (output / "OpenTelemetry.Instrumentation.Hangfire.dll").exists(), "残留预览插桩")
+    declared = {f"{name}/{version}" for row in rows.values() for name, version in row["dependencies"].items()}
+    require(all(("-" not in key.split("/")[1] or key in declared) and
+                not key.lower().startswith("oscar.data.sqlclient/") for key in set(graph) | set(runtime)),
+            "出现未登记的预发布版本或不允许的依赖")
+    instrumentation = "OpenTelemetry.Instrumentation.Hangfire"
+    observation = rows["Du.Abp.OpenTelemetry"]["dependencies"]
+    probes = UPDATED | {name: observation[name] for name in (instrumentation, "Hangfire.Core") if name in observation}
+    require(all(f"{n}/{v}" in graph and f"{n}/{v}" in runtime for n, v in probes.items()), "实测依赖解析不符")
+    require((output / (instrumentation + ".dll")).is_file() == (instrumentation in probes), "插桩输出不符")
     edges = 0
     expected = {}
     records = {}
@@ -420,7 +429,7 @@ def check_consumption(rows, work, external):
                 dll = row["dll"]["path"]
                 require(dll in item["compile"] and dll in item["runtime"] and dll in runtime[key]["runtime"],
                         f"{key} 编译、运行或 deps 资产异常")
-            elif name in UPDATED:
+            elif name in probes:
                 dll, = [p for p in item["runtime"] if p.endswith(".dll")]
             else:
                 dll = None
@@ -432,11 +441,11 @@ def check_consumption(rows, work, external):
                 require(sha256(cache / dll) == h == sha256(output / filename), f"{key} DLL 缓存或输出漂移")
                 expected[filename] = h
         records[key] = {"sha256": checksum, "source": meta["source"], "dependencies": item.get("dependencies", {})}
-    require(len(rows) == 27 and edges == 40 and len(expected) == 31, "包、边或 DLL 数量不符")
+    require(len(rows) == 27 and edges == 40 and len(expected) == len(rows) + len(probes), "包、边或 DLL 数量不符")
     receipt = read_json(work / "receipt.json")
     check_runtime(receipt, expected, Path("/work/probe/bin/Release/net10.0"))
     natural = {a["name"] for a in receipt["loaded"] if a["natural"]}
-    require(UPDATED.keys() <= natural, "查询和清洗相关程序集只被补载，缺少自然使用")
+    require(probes.keys() <= natural, "查询、清洗或作业相关程序集只被补载，缺少自然使用")
     write_json(work / "graph.json", records)
 
 
@@ -473,6 +482,7 @@ def consume(args):
     output = sandbox(work, args.sdk, args.image, TRUST + COLD_RUN, "consume.log",
                      mounts=[(folder / "feed", feed), (args.external, external), timestamp_mount(work, args.sdk)])
     require(not re.search(r"\bNU3\d{3}\b", output), "消费日志存在 NuGet 签名问题")
+    require("OTLP traces 导出失败" not in output, "追踪导出异常，检查接收器和请求范围")
     check_consumption(rows, work, args.external)
     selected(folder, args.sha256)
     print("隔离环境内已核 27 件、40 条受控边、签后实物与实际调用。")

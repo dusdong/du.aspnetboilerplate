@@ -37,3 +37,16 @@ python3 -B "$tool" --selected "$SELECTED" --versions "$VERSIONS" --records "$REC
 - 中断后先用查看命令复核连续记录。若已写完，按新的 `next` 接续。禁止自动重试。
 - 错批、错序、摘要不符、重复选择或参数错误时非零退出。检查原件与输入，不得改写历史证据。记录损坏、断号或混入其他文件时保留现场，另取空目录重新演练。
 - 演练目录只用于单人本机接续，无法证明末尾记录未被人为删除。它不替代正式授权、上传意向、受理回读、公开验签和消费验收。既有[隔离签名与实包消费](106-signed-consumption.md)的适用范围保持不变。
+
+## 观测修订与接续
+
+`--batch original`（默认）、`--batch final` 与 `--batch revised` 各用不同的演练目录。观测修订签前清单 SHA-256 为 `b3f7063cce833d4e7030f5d34d2d0f833c46e85d89a47ab3ec25bbbe029dc105`。逐件演练只模拟一个完整序列，不能据此判断正式账本进度。
+
+[接续核对](../../eng/rehearse_106_transition.py)另读旧正式账本的完整副本。指定签前定稿目录 `PARENT`、[修订目录](prepare-106-stable-packages.md#从定稿派生观测修订) `REVISED`、同一版本表和独占的 `LEDGER_COPY`。保留原目录中全部回执，禁止空账本或演练记录替代。
+
+```sh
+python3 -B eng/rehearse_106_transition.py --parent "$PARENT" --revised "$REVISED" \
+  --versions "$VERSIONS" --ledger "$LEDGER_COPY"
+```
+
+退出成功仅表示核对完成。旧索引须等于正式固定索引，修订只允许第 13、14 件改变。未决项返回 `blocked` 和 `next=null`。仅已验且字节相同的连续前缀可在模拟中跳过。已验件变化、错批或重排时停止。该命令不创建新账本、不授予恢复权限。旧标签、草稿及正式索引继续只对应原定稿。
