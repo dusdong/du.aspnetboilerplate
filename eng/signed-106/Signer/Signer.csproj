@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="$(MSBuildToolsPath)/NuGet.Packaging.dll" />
+    <Reference Include="$(MSBuildToolsPath)/NuGet.Common.dll" />
+    <Reference Include="$(MSBuildToolsPath)/System.Security.Cryptography.Pkcs.dll" />
+  </ItemGroup>
+</Project>

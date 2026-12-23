@@ -8,6 +8,7 @@
 | --- | --- |
 | 单人核对发行准备与换版影响 | [本机只读预演与源码证据](maintenance/release-plan.md) · [审阅 Mit14 发行账本](maintenance/release-ledger.md) |
 | 提交前验证 10.6 源码 | [本机维护构建、ARM64 复跑与覆盖范围](maintenance/local-106-validation.md) |
+| 核对 10.6 稳定候选 | [制备与独立冻结签前输入](maintenance/prepare-106-stable-packages.md) · [原批本地签名与消费范围](maintenance/106-signed-consumption.md) |
 | 复跑 Angular 21 和 22 适配器隔离验证 | [固定来源实测与锁摘要](maintenance/npm-13.1.0.md#六组独立消费) · [冻结与核验归档](maintenance/npm-candidate.md) · [全名和别名六组消费](maintenance/npm-consumer.md) |
 | 安装经典 Angular 适配器 | [公开安装与回退](maintenance/npm-consumer.md#从-npmjs-安装) · [13.1.0 首发回执和公开锁](maintenance/npm-13.1.0.md#首发回执) · [身份、兼容矩阵和归档交接](maintenance/npm-package-release.md) · [首发提案归档](../openspec/changes/archive/2026-12-17-establish-independent-npm-release/proposal.md) · [发行规范](../openspec/specs/npm-package-release/spec.md) · [任务](../openspec/changes/archive/2026-12-17-establish-independent-npm-release/tasks.md) |
 | 准备适配器后续版本 | [启用状态](maintenance/npm-package-release.md#后续版本的受控流程) · [批次复核](maintenance/npm-automation.md) · [自动化规范](../openspec/specs/npm-publishing-automation/spec.md) · [基础归档](../openspec/changes/archive/2026-12-17-automate-npm-package-publishing/proposal.md) · [验证规范](../openspec/specs/npm-publishing-verification/spec.md) · [验证工具交付](../openspec/changes/archive/2026-12-23-improve-npm-publishing-verification/evidence.md#分仓交付) · [真实发行验收](../openspec/changes/validate-trusted-npm-release/proposal.md) · [原任务和场景对照](maintenance/npm-automation.md#自动化变更对照) · [组件操作手册](../abp-ng2-module/PUBLISH.MD) |

@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <Target Name="Compare" DependsOnTargets="CollectApiCompatInputs">
+    <ItemGroup>
+      <Previous Include="previous/*.dll" />
+      <Candidate Include="candidate/*.dll" />
+    </ItemGroup>
+    <Error Condition="'@(Previous->Count())' != '27' Or '@(Candidate->Count())' != '27'" Text="需提供完整的同目标程序集。" />
+    <Microsoft.DotNet.ApiCompat.Task.ValidateAssembliesTask
+      LeftAssemblies="@(Previous)" RightAssemblies="@(Candidate)"
+      RoslynAssembliesPath="$(RoslynAssembliesPath)"
+      EnableRuleCannotChangeParameterName="true" EnableStrictMode="true" />
+  </Target>
+</Project>

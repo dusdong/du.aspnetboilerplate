@@ -1,0 +1,75 @@
+<Project>
+  <!-- 仅在入口显式指向无 Git 的独立导出时导入。源码入口和原制包目标保持独立。 -->
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <DebugType>portable</DebugType>
+    <EmbedAllSources>true</EmbedAllSources>
+    <EnableSourceControlManagerQueries>false</EnableSourceControlManagerQueries>
+    <EnableSourceLink>false</EnableSourceLink>
+    <SourceLink>$(StableInputs)/sources.json</SourceLink>
+    <DeterministicSourcePaths>false</DeterministicSourcePaths>
+    <RepositoryType>git</RepositoryType>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageIconUrl />
+    <PackageIcon />
+    <PackageIcon Condition="Exists('$(StableInputs)/files/abp_nupkg.png')">abp_nupkg.png</PackageIcon>
+    <PackageLicenseFile Condition="Exists('$(StableInputs)/files/LICENSE.md') and '$(StableExtension)' != 'true'">LICENSE.md</PackageLicenseFile>
+    <PackageLicenseExpression Condition="'$(StableExtension)' == 'true'">MIT</PackageLicenseExpression>
+    <GenerateDocumentationFile Condition="'$(MSBuildProjectName)' != 'AutoMapper.Collection'">true</GenerateDocumentationFile>
+    <DefineConstants Condition="'$(MSBuildProjectName)' == 'Abp.OpenTelemetry'">$(DefineConstants);DU_STABLE_OBSERVABILITY</DefineConstants>
+  </PropertyGroup>
+  <Import Project="$(StableRoot)/nupkg/integrations.mit14.targets" Condition="'$(MSBuildProjectName)' != 'AutoMapper.Collection'" />
+  <ItemGroup>
+    <!-- 单独指定中间输出后，SDK 不再默认排除工程内其他工具生成的 obj。 -->
+    <Compile Remove="obj/**;bin/**" />
+    <EmbeddedResource Remove="obj/**;bin/**" />
+    <None Remove="obj/**;bin/**" />
+    <PackageReference Remove="MinVer;OpenTelemetry.Instrumentation.Hangfire" />
+    <PackageReference Remove="Hangfire.Core" Condition="'$(MSBuildProjectName)' == 'Abp.OpenTelemetry'" />
+    <PackageReference Update="System.Linq.Dynamic.Core" Version="1.8.2" />
+    <PackageReference Update="HtmlSanitizer" Version="11.0.103" />
+    <PackageReference Remove="Abp;Abp.AspNetCore" />
+    <PackageReference Include="Du.Abp" Version="[10.6.0]" Condition="'$(MSBuildProjectName)' == 'Abp.OpenTelemetry' or '$(MSBuildProjectName)' == 'Abp.AspNetCore'" />
+    <PackageReference Include="Du.Abp.AspNetCore" Version="[10.6.0]" Condition="'$(MSBuildProjectName)' == 'Abp.Serilog'" />
+    <PackageReference Include="@(ProjectReference->'Du.%(Filename)')" Version="[10.6.0]" />
+    <PackageReference Update="Du.Abp.ZeroCore.OpenIddict" Version="[0.2.0]" />
+    <ProjectReference Remove="@(ProjectReference)" />
+    <None Remove="../../LICENSE.md;../../LICENSE;../../nupkg/abp_nupkg.png;../../icon.png;README.md"/>
+    <None Include="$(StableInputs)/files/*" Pack="true" PackagePath="/" />
+  </ItemGroup>
+  <Target Name="CheckUnifiedAdapter" BeforeTargets="CollectPackageReferences;CoreCompile;GenerateNuspec"
+          Condition="'$(MSBuildProjectName)' == 'Abp.AutoMapper'">
+    <Error Condition="'$(DuUnified)|$(DuUnifiedMapperLine)|$(DuUnifiedPack)|$(DuUnifiedFrameworkVersion)|$(DuUnifiedEngineVersion)|$(DuUnifiedCollectionVersion)' != 'true|Mit14|true|10.6.0|14.0.2|11.0.2'"
+           Text="稳定适配器须使用 10.6.0 和指定的 Mit14 映射双包。" />
+  </Target>
+  <Target Name="CheckAdapterPackage" BeforeTargets="GenerateNuspec" DependsOnTargets="CheckUnifiedAdapter;CheckMitAdapterReferences"
+          Condition="'$(MSBuildProjectName)' == 'Abp.AutoMapper'">
+    <Error Condition="'$(PackageId)|$(PackageVersion)|$(AssemblyName)|$(RootNamespace)' != 'Du.Abp.AutoMapper|10.6.0|Abp.AutoMapper|Abp'" Text="稳定适配器身份不符。" />
+  </Target>
+  <Target Name="StableIdentity" BeforeTargets="CollectPackageReferences;PrepareForBuild;GenerateNuspec">
+    <Error Condition="Exists('$(StableRoot)/.git') or '$(StableRoot)' == '' or '$(_Du106SourceImported)' == 'true' or '@(ProjectReference)' != '' or '$(PackageId)' != 'Du.$(MSBuildProjectName)'"
+           Text="仅可在隔离导出目录使用实包制备稳定候选。" />
+    <WriteLinesToFile File="$(StableInputs)/identity.txt" Lines="$(AssemblyName)|$(RootNamespace)|$(PackageId)|$(PackageVersion)" Overwrite="true" />
+  </Target>
+  <Target Name="StableAttributes" BeforeTargets="GenerateTargetFrameworkMonikerAttribute">
+    <PropertyGroup>
+      <TargetFrameworkMonikerAssemblyAttributesPath>$(IntermediateOutputPath)$(MSBuildProjectName).FrameworkAttributes.cs</TargetFrameworkMonikerAssemblyAttributesPath>
+    </PropertyGroup>
+  </Target>
+  <Target Name="StableMap" BeforeTargets="CoreCompile" DependsOnTargets="_SetPathMapFromSourceRoots">
+    <PropertyGroup>
+      <_Obj>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)'))</_Obj>
+      <PathMap>$(_Obj)=/_generated/$(MSBuildProjectName)/,$(StableRoot)/=/_/</PathMap>
+    </PropertyGroup>
+    <ItemGroup>
+      <EmbeddedFiles Include="@(Compile)" Condition="$([System.String]::Copy('%(Compile.FullPath)').StartsWith('$(_Obj)'))" />
+    </ItemGroup>
+  </Target>
+  <Target Name="StableFody" BeforeTargets="CopyFilesToOutputDirectory" Condition="Exists('$(MSBuildProjectDirectory)/FodyWeavers.xml') or '$(MSBuildProjectName)' == 'Abp.OpenTelemetry'">
+    <Exec Command="dotnet &quot;$(StableInspector)&quot; --normalize-fody-codeview &quot;@(IntermediateAssembly->'%(FullPath)')&quot; &quot;$(_Obj)$(TargetName).pdb&quot;" />
+  </Target>
+</Project>
