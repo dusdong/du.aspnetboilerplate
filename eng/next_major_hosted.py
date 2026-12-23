@@ -218,6 +218,10 @@ class Release:
                                              "runId": oidc.github_id(os.environ["GITHUB_RUN_ID"]),
                                              "runAttempt": 1}, ensure_ascii=False))
             return 0
+        use_cli_106 = self.version in (public.FRAMEWORK_10_6, public.MIT14)
+        if use_cli_106 and action == "push":
+            key = os.environ.pop("NUGET_API_KEY", None)
+            require(key and os.environ.pop("NUGET_SYMBOL_API_KEY", None) == key, "缺少同次交换的临时 NuGet 凭据")
         binding = self.runner_binding()
         directory = Path(os.environ["RUNNER_TEMP"]) / "next-major-preview"
         item = self.item(binding["fileName"])
@@ -253,9 +257,12 @@ class Release:
             self.head(binding["workflowCommit"])
             write_durable_json(directory / "write-cleared.json", binding)
             return 0
-        require(os.getenv("NUGET_API_KEY") and os.getenv("NUGET_SYMBOL_API_KEY"), "缺少临时 NuGet 凭据")
+        if not use_cli_106:
+            require(os.getenv("NUGET_API_KEY") and os.getenv("NUGET_SYMBOL_API_KEY"), "缺少临时 NuGet 凭据")
         require(read_json(directory / "write-cleared.json") == binding, "缺少本次运行的登录后写入复核")
         self.head(binding["workflowCommit"])
+        if use_cli_106:
+            return oidc.push_archive(path, item["sha256"], once=True, binding=binding, api_key=key)
         return oidc.push_archive(path, item["sha256"], once=True)
 
 

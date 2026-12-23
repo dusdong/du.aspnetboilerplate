@@ -1,4 +1,4 @@
-"""不使用真实凭据或网络，核稳定单件模式、索引、登录及单次写入契约。"""
+"""不使用真实凭据或网络，核稳定单件模式、索引、登录及单次 CLI 放行契约。"""
 
 from contextlib import redirect_stdout
 from io import StringIO
@@ -81,52 +81,6 @@ class StablePublishingTests(unittest.TestCase):
         with patch.object(stable, "INDEX_SHA", "0" * 64), self.assertRaises(VerificationError):
             stable.Release()
 
-    def binding(self, item):
-        return {"intent": "a"*32, "workflowCommit": "b"*40, "runId": "123", "packageId": "Du.Abp",
-                "packageVersion": "10.6.0", "kind": item["kind"], "fileName": "Du.Abp.10.6.0." + item["kind"],
-                "uploadSha256": item["sha256"]}
-
-    def put_fact(self, output):
-        line, = [line for line in output.getvalue().splitlines() if line.startswith(stable.PUT_PREFIX)]
-        self.assertLessEqual(len(line), 2048)
-        return json.loads(line.removeprefix(stable.PUT_PREFIX))
-
-    def test_no_retries_or_redirects(self):
-        data = b"offline"
-        connection = self.enterContext(patch.object(stable, "HTTPSConnection")).return_value
-        for kind, target in (("nupkg", "package"), ("snupkg", "symbolpackage")):
-            row = {"kind": kind, "sha256": stable.digest(data).hexdigest()}
-            for status in (201, 202, 200, 301, 307, 403, 408, 409, 429, 500, 503, None):
-                connection.reset_mock()
-                connection.getresponse.side_effect = TimeoutError if status is None else None
-                connection.getresponse.return_value.status = status
-                with self.subTest(kind=kind, status=status), redirect_stdout(StringIO()) as output:
-                    if status == 201 or (kind == "nupkg" and status == 202):
-                        stable.send_archive(row, data, "offline", self.binding(row))
-                    else:
-                        with self.assertRaises((VerificationError, TimeoutError)):
-                            stable.send_archive(row, data, "offline", self.binding(row))
-                    connection.request.assert_called_once()
-                    self.assertEqual(connection.request.call_args.args[:2], ("PUT", "/api/v2/" + target))
-                    _, _, body, headers = connection.request.call_args.args
-                    self.assertEqual(headers["X-NuGet-Protocol-Version"], "4.1.0")
-                    self.assertEqual(headers["Content-Length"], str(len(body)))
-                    self.assertEqual(set(headers), {"Content-Type", "Content-Length", "X-NuGet-Protocol-Version",
-                                                    "X-NuGet-ApiKey"})
-                    self.assertNotIn("offline", output.getvalue())
-                    fact = self.put_fact(output)
-                    self.assertTrue(fact["sendCalled"])
-                    self.assertEqual(fact["responseReceived"], status is not None)
-                    self.assertEqual(fact["endpoint"], "https://www.nuget.org/api/v2/" + target)
-                    self.assertEqual(fact["httpStatus"], status)
-                    expected = "unknown"
-                    if status == 409:
-                        expected = "symbol-conflict" if kind == "snupkg" else "package-conflict"
-                    elif status == 201 or (kind == "nupkg" and status == 202):
-                        expected = "accepted"
-                    self.assertEqual(fact["outcome"], expected)
-                    connection.close.assert_called_once()
-
     def test_cannot_reset_existing_batch(self):
         with TemporaryDirectory() as directory:
             work = Path(directory)
@@ -138,94 +92,109 @@ class StablePublishingTests(unittest.TestCase):
                 with self.assertRaises(VerificationError):
                     stable.Ledger(self.release, work)
 
-    def test_diagnostics_retain_first_status(self):
-        response_id = "12345678-0000-0000-0000-123456789abc"
-        connection = self.enterContext(patch.object(stable, "HTTPSConnection")).return_value
-        response = connection.getresponse.return_value
-        response.status = 400
-        data = b"offline"
-        item = {"kind": "nupkg", "sha256": stable.digest(data).hexdigest()}
-        fact = stable.put_line(self.binding(item), 400) + "\n"
-        poison = b"secret-value https://example.invalid/?key=offline"
-        cases = [(b"X-NuGet-Protocol-Version " + poison, "协议版本"), (b"invalid package " + poison, "包格式"),
-                 (b"invalid api key " + poison, "授权"), (poison, "未知"), (b"\xff", "未知"), (b"api key\0", "未知"),
-                 (b"api key" + b"x" * stable.ERROR_LIMIT, "未知"), (TimeoutError("secret-value"), "未知"),
-                 (stable.HTTPException("secret-value"), "未知"), (ConnectionResetError("secret-value"), "未知")]
-        for payload, category in cases:
-            connection.reset_mock()
-            response.getheaders.return_value = [("X-Request-Id", response_id), ("Content-Type", "text/plain")]
-            response.read.side_effect = payload if isinstance(payload, Exception) else None
-            response.read.return_value = payload
-            with self.subTest(category=category), redirect_stdout(StringIO()) as output:
-                with self.assertRaises(VerificationError) as error:
-                    stable.send_archive(item, data, "offline", self.binding(item))
-                response.read.assert_called_once_with(stable.ERROR_LIMIT + 1)
-                self.assertEqual(output.getvalue(), f"www.nuget.org PUT HTTP 400\n服务请求标识 {response_id}\n" + fact)
-                self.assertEqual(str(error.exception), f"写请求 HTTP 400，类别 {category}，停止并查证原意向")
-                connection.request.assert_called_once()
-        response.read.side_effect = None
-        response.read.return_value = b"api key " + poison
-        for ids in ([], [response_id, response_id], ["secret-value"], [response_id + "?key=offline"],
-                    [response_id + "\n"], [response_id.replace("-", "")]):
-            for content in ([("Content-Type", "application/octet-stream")],
-                            [("Content-Type", "text/plain"), ("Content-Length", "512")]):
-                connection.reset_mock()
-                response.getheaders.return_value = content + [("x-request-id", value) for value in ids]
-                with redirect_stdout(StringIO()) as output:
-                    with self.assertRaisesRegex(VerificationError, "HTTP 400，类别 未知"):
-                        stable.send_archive(item, data, "offline", self.binding(item))
-                self.assertEqual(output.getvalue(), "www.nuget.org PUT HTTP 400\n" + fact)
-                connection.request.assert_called_once()
-        connection.close.side_effect = ConnectionResetError("secret-value")
-        with redirect_stdout(StringIO()), self.assertRaisesRegex(VerificationError, "HTTP 400，类别 未知"):
-            stable.send_archive(item, data, "offline", self.binding(item))
-        connection.getresponse.side_effect = TimeoutError("secret-value")
-        with self.assertRaisesRegex(VerificationError, "^www.nuget.org PUT 未取得可核实的响应，停止并查证原意向$"):
-            stable.send_archive(item, data, "offline", self.binding(item))
+    def pair(self):
+        directory = Path(self.enterContext(TemporaryDirectory()))
+        for kind in ("nupkg", "snupkg"):
+            (directory / f"Du.Abp.10.6.0.{kind}").write_bytes(kind.encode())
+        return directory
 
-    def test_main_protocol_rejection_requires_complete_response(self):
-        conn = self.enterContext(patch.object(stable, "HTTPSConnection")).return_value
-        response = conn.getresponse.return_value
-        message = (b"A client version '4.1.0' or higher is required to be able to push packages. "
-                   b"Please contact support@nuget.org to get more details.")
-        data = b"offline"
-        item = {"kind": "nupkg", "sha256": stable.digest(data).hexdigest()}
-        headers = [("Content-Type", "text/plain; charset=utf-8"), ("Content-Length", str(len(message)))]
-        cases = [(headers, message, 400, True), (headers[:1], message, 400, False)]
-        for extra in (headers[0], headers[1], ("Transfer-Encoding", "chunked"), ("Content-Encoding", "gzip")):
-            cases.append((headers + [extra], message, 400, False))
-        for media in ("text/plain; charset=latin1", "text/plain; charset=utf-8; charset=us-ascii", "application/json"):
-            cases.append(([("Content-Type", media), headers[1]], message, 400, False))
-        for altered in (message[:-1], message + b".", message.replace(b"is required", b"is not required"),
-                        message + b"\xff", message + b"x"*4097, b"", b"protocol version"):
-            cases.append(([headers[0], ("Content-Length", str(len(altered)))], altered, 400, False))
-        for status in (403, 429, 502):
-            cases.append((headers, message, status, False))
-        for fields, payload, status, valid in cases:
-            conn.reset_mock()
-            response.status = status
-            response.getheaders.return_value = fields
-            response.read.return_value = payload
-            with self.subTest(fields=fields, status=status), redirect_stdout(StringIO()) as output:
+    def push(self, directory, extension="nupkg", **changes):
+        kind = extension
+        path = directory / f"Du.Abp.10.6.0.{kind}"
+        digest = stable.digest(kind.encode()).hexdigest()
+        binding = {"intent": "a" * 32, "workflowCommit": "b" * 40, "runId": "123", "packageId": "Du.Abp",
+                   "packageVersion": "10.6.0", "kind": kind, "fileName": path.name,
+                   "uploadSha256": digest, "bytes": len(kind)}
+        return oidc.push_archive(path, digest, once=True, binding=binding | changes, api_key="only-in-env")
+
+    def test_single_cli_and_private_environment(self):
+        for kind in ("nupkg", "snupkg"):
+            directory = self.pair()
+            target = "symbolpackage" if kind == "snupkg" else "package"
+            url = "https://www.nuget.org/api/v2/" + target
+            log = f"PUT {url}/\nCreated {url} 12ms\nonly-in-env\nhttps://example.invalid/?key=secret"
+            with patch.dict(os.environ, {"GH_TOKEN": "secret", "NUGET_TEST": "private"}, clear=True), \
+                    patch.object(subprocess, "run", side_effect=[
+                        subprocess.CompletedProcess([], 0, stdout="10.0.405\n"),
+                        subprocess.CompletedProcess([], 0, stdout=log)]) as run, redirect_stdout(StringIO()) as output:
+                self.assertEqual(self.push(directory, kind), 0)
+                with self.assertRaises(FileExistsError):
+                    self.push(directory, kind)
+            sdk, push = run.call_args_list
+            for call in (sdk, push):
+                self.assertEqual(call.kwargs["env"]["DOTNET_GENERATE_ASPNET_CERTIFICATE"], "false")
+            self.assertEqual(sdk.args[0], ["dotnet", "--version"])
+            self.assertNotIn("NUGET_API_KEY", sdk.kwargs["env"])
+            self.assertEqual(json.loads((directory / "global.json").read_text()), stable.public.SDK_CONFIG)
+            config = directory / "NuGet.Config"
+            self.assertEqual(config.read_text().strip(),
+                             "<configuration><packageSources><clear /></packageSources></configuration>")
+            self.assertEqual(push.args[0], ["dotnet", "nuget", "push", str(directory / f"Du.Abp.10.6.0.{kind}"),
+                                           "--source", "https://api.nuget.org/v3/index.json", "--configfile",
+                                           str(config), "--force-english-output"] +
+                             (["--no-symbols"] if kind == "nupkg" else []))
+            env = push.kwargs["env"]
+            self.assertEqual(env["NUGET_API_KEY"], "only-in-env")
+            self.assertEqual("NUGET_SYMBOL_API_KEY" in env, kind == "snupkg")
+            self.assertNotIn("GH_TOKEN", env)
+            self.assertNotIn("NUGET_TEST", env)
+            self.assertNotIn("only-in-env", output.getvalue())
+            self.assertNotIn("secret", output.getvalue())
+            line, = output.getvalue().splitlines()
+            self.assertTrue(line.startswith("NUGET_CLI "))
+            fact = json.loads(line.removeprefix("NUGET_CLI "))
+            self.assertEqual((fact["started"], fact["exitCode"], fact["result"]), (True, 0, "success"))
+            self.assertEqual(fact["requests"][0]["status"], 201)
+
+    def test_target_status_order_and_conflicts(self):
+        main = "https://www.nuget.org/api/v2/package"
+        symbol = "https://www.nuget.org/api/v2/symbolpackage"
+        success = f"PUT {main}\nCreated {main} 1ms\n"
+        index = f"GET {oidc.NUGET_SOURCE}\nOK {oidc.NUGET_SOURCE} 1ms\n"
+        retry = f"PUT {main}\nServiceUnavailable {main} 1ms\n"
+        for status in (201, 202, 200, 301, 307, 400, 403, 408, 409, 429, 500, 503):
+            for url in (main, symbol):
+                log = f"PUT {url}\n{status} {url} 1ms\n"
+                requests, result = oidc.cli_result(log, url == symbol, 0)
+                self.assertEqual(requests[0]["status"], status)
+                self.assertEqual(result == "success", status == 201 or (url == main and status == 202))
+        for bad in ("", "Success", index, success.splitlines()[0], success.splitlines()[1],
+                    success.replace(main, symbol), success + success, success + "PUT https://example.invalid",
+                    success + f"Conflict {main} 1ms", success + f"PUT {main}",
+                    f"PUT {main}\nConflict {main} 2ms\n" + success,
+                    f"PUT {main}\nForbidden {main} 2ms\n" + success):
+            self.assertNotEqual(oidc.cli_result(bad, False, 0)[1], "success")
+        self.assertNotEqual(oidc.cli_result(success, False, 1)[1], "success")
+        requests, result = oidc.cli_result(index + retry + success, False, 0)
+        self.assertEqual([r["status"] for r in requests], [200, 503, 201])
+        self.assertEqual(result, "success")
+
+    def test_cli_start_failure_interruption_and_wrong_sdk_consume_permit(self):
+        version = subprocess.CompletedProcess([], 0, stdout="10.0.405")
+        for actions in ([subprocess.CompletedProcess([], 0, stdout="10.0.406")],
+                        [version, FileNotFoundError("sensitive")], [version, subprocess.TimeoutExpired("sensitive", 1)],
+                        [version, OSError("sensitive")], [version, KeyboardInterrupt()]):
+            directory = self.pair()
+            with patch.object(subprocess, "run", side_effect=actions) as run, redirect_stdout(StringIO()) as output:
+                with self.assertRaises((VerificationError, KeyboardInterrupt)):
+                    self.push(directory)
+                with self.assertRaises(FileExistsError):
+                    self.push(directory)
+            self.assertEqual(run.call_count, len(actions))
+            self.assertNotIn("sensitive", output.getvalue())
+            self.assertIsNone(json.loads(output.getvalue().removeprefix("NUGET_CLI "))["exitCode"])
+
+    def test_wrong_cli_input_never_starts(self):
+        directory = self.pair()
+        with patch.object(subprocess, "run") as run:
+            for mismatch in ({"fileName": "*.nupkg"}, {"kind": "snupkg"}, {"uploadSha256": "0"*64},
+                             {"workflowCommit": "short"}, {"bytes": 0}, {"runAttempt": 2}):
                 with self.assertRaises(VerificationError):
-                    stable.send_archive(item, data, "offline", self.binding(item))
-                record = self.put_fact(output)
-                self.assertEqual(record["outcome"], "protocol-rejected" if valid else "unknown")
-                self.assertNotIn("support@", output.getvalue())
-                if valid:
-                    self.assertEqual(record["responseSha256"], stable.digest(message).hexdigest())
-                conn.request.assert_called_once()
-        response.status = 400
-        response.getheaders.return_value = headers
-        response.read.return_value = message
-        item["kind"] = "snupkg"
-        with redirect_stdout(StringIO()) as output, self.assertRaises(VerificationError):
-            stable.send_archive(item, data, "offline", self.binding(item))
-        self.assertEqual(self.put_fact(output)["outcome"], "unknown")
-        conn.reset_mock()
-        with patch("builtins.print", side_effect=BrokenPipeError), self.assertRaisesRegex(VerificationError, "HTTP 400"):
-            stable.send_archive(item, data, "offline", self.binding(item))
-        conn.request.assert_called_once()
+                    self.push(directory, **mismatch)
+            (directory / "Du.Abp.10.6.0.nupkg").write_bytes(b"wrong")
+            with self.assertRaises(VerificationError):
+                self.push(directory)
+            run.assert_not_called()
 
     def test_rerun_or_prior_login(self):
         binding = {"loginRun": "42", "workflowCommit": "a" * 40}

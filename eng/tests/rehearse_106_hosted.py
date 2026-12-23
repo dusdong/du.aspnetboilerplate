@@ -20,7 +20,6 @@ import r5_oidc as oidc
 from verify import ROOT, sha256
 
 HEAD = "6" * 40
-REQUEST_ONCE = stable.request_once
 
 
 class Offline(base.Services):
@@ -34,8 +33,8 @@ class Offline(base.Services):
         self.login_ok = True
         self.workflow_sha = subprocess.check_output(["git", "hash-object", stable.login.WORKFLOW],
                                                      cwd=ROOT, text=True).strip()
-        self.sender_sha = subprocess.check_output(["git", "hash-object", "eng/publish_106_stable.py"],
-                                                  cwd=ROOT, text=True).strip()
+        self.sender_sha = stable.HISTORICAL_SENDER_BLOB
+        self.failure_status = None
         self.steps = {}
         self.completed = {}
         self.writes = []
@@ -78,7 +77,7 @@ class Offline(base.Services):
             return {"total_count": len(jobs), "jobs": jobs}
         return super().github(endpoint, **options)
 
-    def transport(self, host, method, path, headers, body, accepted, binding=None):
+    def transport(self, host, method, path, headers, body, accepted):
         self.writes.append(method)
         if host == "api.github.com":
             self.case.assertFalse(any(name.lower().startswith("x-nuget") for name in headers))
@@ -98,28 +97,26 @@ class Offline(base.Services):
                 return {"workflow_run_id": run_id}
             self.case.assertTrue(self.case.ledger().records[-1]["permitAttempted"])
             return super().github(endpoint, method=method, data=data)
-        self.case.assertEqual((host, method), ("www.nuget.org", "PUT"))
-        self.case.assertEqual(headers.get("X-NuGet-Protocol-Version"), "4.1.0")
-        self.case.assertEqual(binding, self.case.ledger().records[-1]["binding"])
-        self.case.assertEqual(headers.get("X-NuGet-ApiKey"), "offline")
-        self.case.assertRegex(headers.get("Content-Type"), r"^multipart/form-data; boundary=[0-9a-f]{32}\Z")
-        self.case.assertEqual(headers.get("Content-Length"), str(len(body)))
-        self.case.assertEqual(set(headers), {"X-NuGet-Protocol-Version", "X-NuGet-ApiKey",
-                                             "Content-Type", "Content-Length"})
+        raise AssertionError("禁止直接 HTTP 上传")
+
+    def process(self, command, *args, **kwargs):
+        self.case.assertEqual(command[0], "dotnet")
+        if command == ["dotnet", "--version"]:
+            return super().process(command, *args, **kwargs)
+        self.case.assertEqual(command[:3], ["dotnet", "nuget", "push"])
         item = self.release.item(self.inputs[self.case.run_id]["archive"])
-        symbols = item["kind"] == "snupkg"
-        self.case.assertEqual(path, "/api/v2/symbolpackage" if symbols else "/api/v2/package")
-        self.case.assertEqual(accepted, {201} if symbols else {201, 202})
-        boundary = headers["Content-Type"].split("boundary=")[1].encode()
-        prefix = (b'--' + boundary + b'\r\nContent-Disposition: form-data; name="package"; filename="package.nupkg"'
-                  b'\r\nContent-Type: application/octet-stream\r\n\r\n')
-        original = (self.case.bundle / item["path"]).read_bytes()
-        self.case.assertTrue(body == prefix + original + b"\r\n--" + boundary + b"--\r\n")
-        self.pushes.append(item["fileName"])
-        self.log(simulated=True, archive=item["fileName"], sha256=item["sha256"], sequence=item["sequence"],
-                 protocol=headers["X-NuGet-Protocol-Version"], length=len(body), fileBytes=len(original), target=path)
-        if self.push_lost:
-            raise TimeoutError
+        path = Path(command[3])
+        self.case.assertEqual(path.name, item["fileName"])
+        self.case.assertEqual(self.case.ledger().records[-1]["binding"]["uploadSha256"], item["sha256"])
+        self.case.assertTrue(path.read_bytes() == (self.case.bundle / item["path"]).read_bytes())
+        self.writes.append("PUSH")
+        self.log(simulated=True, archive=path.name, sha256=sha256(path), sequence=item["sequence"],
+                 fileBytes=path.stat().st_size, source=public.NUGET_SOURCE, noSymbols="--no-symbols" in command)
+        result = super().process(command, *args, **kwargs)
+        if self.failure_status:
+            result.stdout = result.stdout.replace("Created", str(self.failure_status))
+            result.returncode = 1
+        return result
 
     def expose(self, item):
         name = item["id"]
@@ -214,7 +211,8 @@ class Exercise(unittest.TestCase):
         if action == "push":
             env["NUGET_API_KEY"] = "offline"
         with patch.dict(os.environ, env | extra), patch.object(subprocess, "check_output", side_effect=lambda cmd, **kw:
-                head if cmd[1] == "rev-parse" else self.services.workflow_sha):
+                head if cmd[1] == "rev-parse" else self.services.workflow_sha), \
+                patch.object(subprocess, "run", self.services.process):
             return self.cli(action)
 
     def check(self, item, *args):
@@ -238,21 +236,8 @@ class Exercise(unittest.TestCase):
             if len(self.services.pushes) != item["sequence"]:
                 break
         self.assertEqual(self.services.pushes, list(self.release.items))
-        self.assertEqual(self.services.writes, ["POST", "PATCH", "PUT"] * 52)
+        self.assertEqual(self.services.writes, ["POST", "PATCH", "PUSH"] * 52)
         self.assertEqual([row["status"] for row in self.ledger().records], ["verified"] * 52)
-
-    def test_legacy_request_without_protocol_header_rejected(self):
-        for item in self.items[:2]:
-            def legacy(host, method, path, headers, body, accepted, binding):
-                headers.pop("X-NuGet-Protocol-Version", None)
-                self.services.transport(host, method, path, headers, body, accepted, binding)
-
-            with patch.object(stable, "request_once", legacy), self.assertRaises(AssertionError):
-                binding = {"intent": "0"*32, "workflowCommit": HEAD, "runId": "500", "packageId": item["id"],
-                           "packageVersion": item["version"], "kind": item["kind"], "fileName": item["fileName"],
-                           "uploadSha256": item["sha256"]}
-                stable.send_archive(item, (self.bundle / item["path"]).read_bytes(), "offline", binding)
-        self.assertEqual(self.services.pushes, [])
 
     def test_wrong_material_or_occupied(self):
         item = self.items[0]
@@ -312,7 +297,7 @@ class Exercise(unittest.TestCase):
         self.prior, = self.ledger().records
         self.old_label = self.services.assets[item["fileName"]]["label"]
         self.services.head = base.ADVANCED
-        self.assertEqual(self.services.writes, ["POST", "PATCH", "PUT"])
+        self.assertEqual(self.services.writes, ["POST", "PATCH", "PUSH"])
 
     def synthetic_proof(self, outcome="not-accepted", source="nuget.org-support", reference=None):
         # 只针对当前测试刚创建的模拟意向，不能接受真实账本。
@@ -399,7 +384,7 @@ class Exercise(unittest.TestCase):
         s.expose(item)
         self.assertEqual(self.check(item), 0)
         self.assertEqual(self.check(item), 0)
-        self.assertEqual(s.writes, before + ["POST", "PATCH", "PUT"])
+        self.assertEqual(s.writes, before + ["POST", "PATCH", "PUSH"])
 
     def test_skipped_without_permit(self):
         self.skipped_push(False)
@@ -411,49 +396,58 @@ class Exercise(unittest.TestCase):
         self.assertEqual(self.submit(item), 0)
         self.assertEqual(self.runner("prepare"), 0)
         self.assertEqual(self.runner("check-write"), 0)
-        with patch.object(stable, "request_once", REQUEST_ONCE), patch.object(stable, "HTTPSConnection") as mock, \
-                redirect_stdout(StringIO()) as output:
-            conn = mock.return_value
-            resp = conn.getresponse.return_value
-            resp.status = status
-            resp.read.return_value = stable.PROTOCOL_REJECTION if status == 400 else b"conflict"
-            resp.getheaders.return_value = [("Content-Length", str(len(resp.read.return_value))),
-                                            ("Content-Type", "text/plain; charset=utf-8")]
+        with patch.object(self.services, "failure_status", status), redirect_stdout(StringIO()) as output:
             self.assertEqual(self.runner("push"), 1)
-            conn.request.assert_called_once()
-            self.assertEqual(conn.request.call_args.args[0], "PUT")
-            self.services.writes.append("PUT")
-        line, = [line for line in output.getvalue().splitlines() if line.startswith(stable.PUT_PREFIX)]
+        self.assertNotIn(stable.PUT_PREFIX, output.getvalue())
+        line, = [line for line in output.getvalue().splitlines() if line.startswith("NUGET_CLI ")]
+        fact = json.loads(line.removeprefix("NUGET_CLI "))
+        target = "symbol-push" if item["kind"] == "snupkg" else "package-push"
+        self.assertEqual(fact["requests"], [{"phase": target, "status": status}])
+        self.assertNotEqual(fact["result"], "success")
         self.services.completed[self.run_id] = "failure"
         self.assertEqual(self.check(item), 2)
         self.prior = self.ledger().records[-1]
         self.services.head = base.ADVANCED
         return line + "\n"
 
-    def test_protocol_recovery(self):
-        line = self.refused_put(self.items[0], 400)
-        self.synthetic_proof(source="nuget.org-protocol", reference=line)
+    def test_protocol_history_is_read_only(self):
+        cli = self.refused_put(self.items[0], 400)
+        self.synthetic_proof(source="nuget.org-protocol", reference=cli)
+        self.assertEqual(self.plan_recovery("--not-accepted-sha256", self.proof_sha), 1)
+        # 按旧格式模拟已存回执。不能用历史协议行创建新计划或重新提交旧计划。
+        old = self.prior["binding"]
+        record = {k: old[k] for k in ("intent", "workflowCommit", "runId", "packageId", "packageVersion",
+                                       "kind", "fileName", "uploadSha256")}
+        record.update(runAttempt=1, bindingSha256=stable.digest(stable.encoded(old)).hexdigest(), method="PUT",
+                      endpoint="https://www.nuget.org/api/v2/package", sendCalled=True, responseReceived=True,
+                      httpStatus=400, outcome="protocol-rejected", mediaType="text/plain", encoding="utf-8",
+                      contentLength=len(stable.PROTOCOL_REJECTION),
+                      responseSha256=stable.digest(stable.PROTOCOL_REJECTION).hexdigest())
+        line = stable.PUT_PREFIX + json.dumps(record, sort_keys=True, separators=(",", ":")) + "\n"
         proof = stable.load(self.proof)
         for altered in (line + line, "HTTP 400", line.replace("https://www.", "https://api."),
                         line.replace("protocol-rejected", "unknown"), line.replace('"500"', '"501"')):
-            self.reference.write_text(altered)
-            self.proof.write_bytes(stable.encoded(proof | {"referenceSha256": sha256(self.reference)}))
-            self.assertEqual(self.plan_recovery("--not-accepted-sha256", sha256(self.proof)), 1)
+            with self.assertRaises(stable.VerificationError):
+                stable.verify_historical_rejection(old, altered.encode())
         self.reference.write_text(line)
-        self.proof.write_bytes(stable.encoded(proof))
-        self.assertEqual(self.plan_recovery("--not-accepted-sha256", self.proof_sha), 0)
-        with patch.object(self.services, "sender_sha", "0" * 40):
-            self.assertEqual(self.recover(), 1)
-        self.assertEqual(self.services.writes, ["POST", "PATCH", "PUT"])
-        self.assertEqual(self.recover(), 0)
+        self.proof.write_bytes(stable.encoded(proof | {"referenceSha256": sha256(self.reference)}))
+        self.proof_sha = sha256(self.proof)
+        ledger = self.ledger()
+        approval = self.release.approval(old | {"workflowCommit": base.ADVANCED, "loginRun": "101"})
+        link = ledger.recovery(self.prior, approval, self.proof_sha)
+        ledger.check_prior_run(link)
+        with patch.object(self.services, "sender_sha", "0" * 40), self.assertRaises(stable.VerificationError):
+            ledger.check_prior_run(link)
+        self.assertEqual(self.plan_recovery("--not-accepted-sha256", self.proof_sha), 1)
+        self.approval = self.directory / "historical.json"
+        self.approval.write_bytes(stable.encoded(approval | {"recovery": link}))
+        self.approved = sha256(self.approval)
         self.assertEqual(self.recover(), 1)
-        self.assertEqual(self.services.writes, ["POST", "PATCH", "PUT", "POST", "PATCH"])
+        self.assertEqual(self.services.writes, ["POST", "PATCH", "PUSH"])
 
     def existing(self, item):
         s = self.services
-        line = self.refused_put(item, 409)
-        role = "symbol-conflict" if item["kind"] == "snupkg" else "package-conflict"
-        self.assertEqual(json.loads(line.removeprefix(stable.PUT_PREFIX))["outcome"], role)
+        self.refused_put(item, 409)
         self.assertEqual(self.ledger().records[-1]["status"], "pending")
         s.expose(item)
         self.assertEqual(self.check(item), 1)
@@ -467,7 +461,7 @@ class Exercise(unittest.TestCase):
         self.assertFalse(result["accepted"])
         self.assertEqual(result["existing"]["receiptSha256"], self.prior["receiptSha256"])
         self.assertEqual(self.check(item), 0)
-        self.assertEqual(s.writes, ["POST", "PATCH", "PUT"] * item["sequence"])
+        self.assertEqual(s.writes, ["POST", "PATCH", "PUSH"] * item["sequence"])
         self.reference.write_text("证明被替换")
         with self.assertRaises(stable.VerificationError):
             self.ledger()
@@ -497,7 +491,7 @@ class Exercise(unittest.TestCase):
         self.assertEqual(self.ledger().records[0]["status"], "conflict")
         self.assertEqual(self.check(item), 1)
         self.assertEqual(self.ledger().records[0]["status"], "conflict")
-        self.assertEqual(self.services.writes, ["POST", "PATCH", "PUT"])
+        self.assertEqual(self.services.writes, ["POST", "PATCH", "PUSH"])
 
     def test_recovery_needs_evidence(self):
         self.failed_attempt()
@@ -519,7 +513,7 @@ class Exercise(unittest.TestCase):
         self.assertEqual(self.plan_recovery("--not-accepted-sha256", "0" * 64), 1)
         self.reference.write_text("替换原件")
         self.assertEqual(self.plan_recovery("--not-accepted-sha256", self.proof_sha), 1)
-        self.assertEqual(self.services.writes, ["POST", "PATCH", "PUT"])
+        self.assertEqual(self.services.writes, ["POST", "PATCH", "PUSH"])
         self.assertEqual(before, sha256(self.work / "ledger.json"))
 
     def test_manual_recovery_then_symbol(self):
@@ -542,7 +536,7 @@ class Exercise(unittest.TestCase):
         self.assertEqual(self.recover(), 1)
         self.assertEqual(self.submit(self.items[1]), 0)
         self.assertEqual(len(self.ledger().records), 2)
-        self.assertEqual(self.services.writes, ["POST", "PATCH", "PUT"] * 2 + ["POST", "PATCH"])
+        self.assertEqual(self.services.writes, ["POST", "PATCH", "PUSH"] * 2 + ["POST", "PATCH"])
         self.assertEqual(sha256(self.old_receipt), self.prior["receiptSha256"])
         self.reference.write_text("原始证据丢失")
         with self.assertRaises(stable.VerificationError):
@@ -576,7 +570,7 @@ class Exercise(unittest.TestCase):
         s.expose(item)
         self.assertEqual(self.recover(), 1)
         self.assertEqual(before, sha256(self.work / "ledger.json"))
-        self.assertEqual(s.writes, ["POST", "PATCH", "PUT"])
+        self.assertEqual(s.writes, ["POST", "PATCH", "PUSH"])
 
     def test_recovery_prior_conflict_survives_later_missing(self):
         self.failed_attempt()
@@ -588,7 +582,7 @@ class Exercise(unittest.TestCase):
         self.prior, = self.ledger().records
         self.synthetic_proof()
         self.assertEqual(self.plan_recovery("--not-accepted-sha256", self.proof_sha), 1)
-        self.assertEqual(self.services.writes, ["POST", "PATCH", "PUT"])
+        self.assertEqual(self.services.writes, ["POST", "PATCH", "PUSH"])
 
     def test_recovery_label_changed_after_dispatch(self):
         self.start_recovery()
@@ -604,7 +598,7 @@ class Exercise(unittest.TestCase):
             self.assertEqual(self.recover(), 1)
         self.assertEqual(self.recover(), 1)
         self.assertEqual(asset["label"], "changed")
-        self.assertEqual(self.services.writes, ["POST", "PATCH", "PUT", "POST"])
+        self.assertEqual(self.services.writes, ["POST", "PATCH", "PUSH", "POST"])
 
     def test_recovery_dispatch_interrupted(self):
         self.start_recovery()
@@ -613,7 +607,7 @@ class Exercise(unittest.TestCase):
         self.assertEqual(self.check(self.items[0]), 1)
         self.assertEqual(self.ledger().records[-1]["binding"]["runId"], "501")
         self.assertEqual(self.recover(), 1)
-        self.assertEqual(self.services.writes, ["POST", "PATCH", "PUT", "POST"])
+        self.assertEqual(self.services.writes, ["POST", "PATCH", "PUSH", "POST"])
 
     def test_recovery_second_failure(self):
         self.start_recovery()
@@ -629,7 +623,7 @@ class Exercise(unittest.TestCase):
         self.assertEqual(self.check(self.items[0]), 2)
         self.assertEqual(self.recover(), 1)
         self.assertEqual(self.submit(self.items[1]), 1)
-        self.assertEqual(s.writes, ["POST", "PATCH", "PUT"] * 2)
+        self.assertEqual(s.writes, ["POST", "PATCH", "PUSH"] * 2)
         self.old_receipt.write_text("{}")
         with self.assertRaises(stable.VerificationError):
             self.ledger()
@@ -674,13 +668,13 @@ class Exercise(unittest.TestCase):
         proof.write_text(json.dumps({"binding": binding, "source": "nuget.org-support", "outcome": "confirmed",
                                     "reference": reference.name, "referenceSha256": sha256(reference)}))
         self.assertEqual(self.check(item, "--proof", proof, "--proof-sha256", sha256(proof)), 0)
-        self.assertEqual(s.writes, ["POST", "PATCH", "PUT"])
+        self.assertEqual(s.writes, ["POST", "PATCH", "PUSH"])
         s.assets[item["fileName"]]["id"] = "999"
         self.assertEqual(self.submit(self.items[1]), 1)
         s.assets[item["fileName"]]["id"] = "301"
         del s.observations[public.package_url(item["id"], item["version"])]
         self.assertEqual(self.submit(self.items[1]), 1)
-        self.assertEqual(s.writes, ["POST", "PATCH", "PUT"])
+        self.assertEqual(s.writes, ["POST", "PATCH", "PUSH"])
         (self.work / "legacy.json").write_text("{}")
         self.assertEqual(self.check(item), 1)
 

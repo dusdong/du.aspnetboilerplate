@@ -1,5 +1,6 @@
 """约束 R5 托管发行的运行身份、冻结输入和收据阶段。"""
 
+from hashlib import sha256 as digest_bytes
 from dataclasses import dataclass
 import json
 import os
@@ -11,6 +12,7 @@ import sys
 from tempfile import TemporaryDirectory
 import time
 
+from next_major_runtime import SDK, SDK_CONFIG
 from r1_restore_inventory import NUGET_SOURCE
 from verify import VerificationError, read_json, require, sha256
 
@@ -420,8 +422,7 @@ def prepare_runner(batch=MAPPING):
     print(f"{path.name} SHA-256 {batch.archives[path.name]}，与本轮冻结归档一致")
 
 
-def report_nuget_requests(output):
-    requested = set()
+def nuget_events(output):
     for line in output.splitlines():
         parts = line.split(maxsplit=2)
         if len(parts) < 2:
@@ -430,19 +431,63 @@ def report_nuget_requests(output):
         # NuGet 在发送发布请求时可能为服务索引给出的 URL 追加斜杠。
         endpoint = parts[1].removesuffix("/")
         if endpoint not in NUGET_REQUESTS:
+            if action == "PUT":
+                yield None, None
             continue
         method, phase = NUGET_REQUESTS[endpoint]
         if len(parts) == 2 and action == method:
-            requested.add(endpoint)
-            print(f"NuGet 请求阶段 {phase}")
-        elif endpoint in requested and len(parts) == 3 and re.fullmatch(
+            yield phase, None
+        elif len(parts) == 3 and re.fullmatch(
             r"[0-9]+ms(?: \(retry after: [0-9]+(?:\.[0-9]+)?s\))?", parts[2]
         ):
             status = NUGET_HTTP_STATUS.get(action)
             if status is None and re.fullmatch(r"[1-5][0-9]{2}", action):
                 status = int(action)
             if status is not None:
-                print(f"NuGet HTTP {status} 阶段 {phase}")
+                yield phase, status
+            else:
+                yield None, None
+        elif action == "PUT" or action in NUGET_HTTP_STATUS:
+            yield None, None
+
+
+def report_nuget_requests(output):
+    requested = set()
+    for phase, status in nuget_events(output):
+        if phase and status is None:
+            requested.add(phase)
+            print(f"NuGet 请求阶段 {phase}")
+        elif phase in requested:
+            print(f"NuGet HTTP {status} 阶段 {phase}")
+
+
+def cli_result(output, symbols, code):
+    target = "symbol-push" if symbols else "package-push"
+    requests = []
+    conflict = False
+    for phase, status in nuget_events(output):
+        if not phase or phase not in ("service-index", target) or status == 409:
+            conflict = True
+        if not phase:
+            continue
+        if status is None:
+            requests.append({"phase": phase, "status": None})
+        elif not requests or requests[-1] != {"phase": phase, "status": None}:
+            conflict = True
+        else:
+            requests[-1]["status"] = status
+    # SDK 可能在同一进程内重试。先前响应必须可核实，不能仅取最后一行。
+    statuses = [r["status"] for r in requests if r["phase"] == target]
+    if conflict:
+        return requests, "conflict"
+    if not statuses or any(r["status"] is None for r in requests):
+        return requests, "unknown"
+    if code != 0:
+        return requests, "failed"
+    if (statuses[-1] not in ({201} if symbols else {201, 202})
+            or any(s not in (408, 429) and not 500 <= s <= 599 for s in statuses[:-1])):
+        return requests, "conflict"
+    return requests, "success"
 
 
 def push_runner(batch=MAPPING):
@@ -455,7 +500,26 @@ def push_runner(batch=MAPPING):
     return push_archive(path, batch.archives[path.name], once=batch.workflow in HOSTED_GITLINKS)
 
 
-def push_archive(path, digest, *, once):
+def check_archive(path, digest, binding):
+    version = binding.get("packageVersion", binding.get("version"))
+    kind = binding["kind"]
+    require(re.fullmatch(r"[a-f0-9]{32}", binding["intent"]) and commit_sha(binding["workflowCommit"])
+            and github_id(binding["runId"]) == binding["runId"] and binding.get("runAttempt", 1) == 1
+            and kind in ("nupkg", "snupkg") and re.fullmatch(r"[A-Za-z0-9_.-]+", binding["packageId"])
+            and re.fullmatch(r"[A-Za-z0-9_.-]+", version)
+            and path.name == binding["fileName"] == f"{binding['packageId']}.{version}.{kind}"
+            and path.is_absolute() and path.is_file() and not path.is_symlink()
+            and not any(c in str(path) for c in "*?[]") and path.stat().st_size == binding["bytes"]
+            and sha256(path) == digest == binding["uploadSha256"], "本次单件路径、绑定或归档不符")
+    return version
+
+
+def push_archive(path, digest, *, once, binding=None, api_key=None):
+    if binding is not None:
+        require(once is True and api_key, "共用上传须有独占放行和临时凭据")
+        version = check_archive(path, digest, binding)
+    else:
+        require(api_key is None, "临时凭据缺少对应单件绑定")
     config = path.parent / "NuGet.Config"
     # 单次放行随首次启动 CLI 消耗。运行中断后由发布者按原意向查证。
     with config.open("x" if once else "w", encoding="utf-8") as stream:
@@ -464,6 +528,41 @@ def push_archive(path, digest, *, once):
                "--force-english-output"]
     if path.suffix == ".nupkg":
         command.append("--no-symbols")
+    if binding is not None:
+        record = {key: binding[key] for key in ("intent", "workflowCommit", "runId", "packageId",
+                                                "kind", "fileName", "uploadSha256")}
+        raw = json.dumps(binding, sort_keys=True, separators=(",", ":")).encode()
+        record.update(bindingSha256=digest_bytes(raw).hexdigest(), packageVersion=version, runAttempt=1,
+                      sdk=None, started=False, exitCode=None, requests=[], result="unknown")
+        with (path.parent / "global.json").open("x", encoding="utf-8") as stream:
+            json.dump(SDK_CONFIG, stream)
+        # 不继承 GitHub 令牌、凭据提供程序或其他 NuGet 配置。SDK 核验不接触临时凭据。
+        env = {k: os.environ[k] for k in ("PATH", "HOME", "TMPDIR", "DOTNET_ROOT") if k in os.environ}
+        env.update(DOTNET_CLI_TELEMETRY_OPTOUT="1", DOTNET_NOLOGO="1", DOTNET_CLI_UI_LANGUAGE="en-US",
+                   DOTNET_GENERATE_ASPNET_CERTIFICATE="false")
+        options = dict(cwd=path.parent, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                       encoding="utf-8", errors="replace")
+        try:
+            sdk = subprocess.run(["dotnet", "--version"], env=env, **options)
+            require(sdk.returncode == 0 and sdk.stdout.strip() == SDK, "NuGet 上传 SDK 版本不符")
+            record["sdk"] = SDK
+            check_archive(path, digest, binding)
+            secrets = {"NUGET_API_KEY": api_key}
+            if path.suffix == ".snupkg":
+                secrets["NUGET_SYMBOL_API_KEY"] = api_key
+            record["started"] = None
+            result = subprocess.run(command, env=env | secrets, **options)
+            record.update(started=True, exitCode=result.returncode)
+            record["requests"], record["result"] = cli_result(result.stdout, path.suffix == ".snupkg", result.returncode)
+            return 0 if record["result"] == "success" else 1
+        except (OSError, subprocess.SubprocessError) as error:
+            if isinstance(error, (FileNotFoundError, PermissionError)):
+                record["started"] = False
+            elif isinstance(error, subprocess.TimeoutExpired) and record["sdk"]:
+                record["started"] = True
+            raise VerificationError("CLI 未取得完整结果，保留放行消耗记录并查证原意向") from None
+        finally:
+            print("NUGET_CLI " + json.dumps(record, sort_keys=True, separators=(",", ":")), flush=True)
     print(f"开始 NuGet 提交 {path.name} SHA-256 {digest}", flush=True)
     result = subprocess.run(command, cwd=path.parent, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
                             encoding="utf-8", errors="replace")

@@ -181,10 +181,21 @@ class Services:
         return {"owners": [oidc.OWNER], "rehearsal": True}
 
     def process(self, command, *args, **kwargs):
+        if command == ["dotnet", "--version"]:
+            self.case.assertEqual(read_json(kwargs["cwd"] / "global.json"), public.SDK_CONFIG)
+            for key in ("GH_TOKEN", "NUGET_API_KEY", "NUGET_SYMBOL_API_KEY"):
+                self.case.assertNotIn(key, kwargs["env"])
+            return subprocess.CompletedProcess(command, 0, stdout="10.0.405\n")
         if command[:3] == ["dotnet", "nuget", "push"]:
             path = Path(command[3])
             row = self.release.items[path.name]
             self.release.check_file(path, row)
+            if "env" in kwargs:
+                env = kwargs["env"]
+                self.case.assertNotIn("GH_TOKEN", env)
+                self.case.assertEqual(env["NUGET_API_KEY"], "offline")
+                self.case.assertEqual("NUGET_SYMBOL_API_KEY" in env, path.suffix == ".snupkg")
+                self.case.assertNotIn("offline", command)
             self.case.assertIn(public.NUGET_SOURCE, command)
             self.case.assertEqual("--no-symbols" in command, path.suffix == ".nupkg")
             self.case.assertNotIn("--skip-duplicate", command)

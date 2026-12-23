@@ -7,12 +7,10 @@ from hashlib import sha256 as digest
 from http.client import HTTPException, HTTPSConnection
 import json
 import os
-import re
 from pathlib import Path
 import subprocess
 import sys
 import time
-from urllib.parse import urlsplit
 from uuid import uuid4
 from xml.etree.ElementTree import ParseError
 from zipfile import BadZipFile
@@ -58,70 +56,27 @@ def permit(binding):
     return f"stable106:{binding['runId']}:{binding['intent']}:{digest(encoded(binding)).hexdigest()}"
 
 
-ERROR_LIMIT = 4096
-REQUEST_ID = re.compile(r"[a-fA-F0-9]{8}(?:-[a-fA-F0-9]{4}){3}-[a-fA-F0-9]{12}")
-
-
 # NuGetGallery e7340a6，SecurityPolicy_RequireMinProtocolVersionForPush。
 PROTOCOL_REJECTION = (b"A client version '4.1.0' or higher is required to be able to push packages. "
                       b"Please contact support@nuget.org to get more details.")
 PUT_PREFIX = "STABLE106_PUT "
-MAIN_URL = "https://www.nuget.org/api/v2/package"
+HISTORICAL_SENDER_BLOB = "11e14afbb8a5b4368d632f2b4bf00ac0bea13de5"
 
 
-def put_line(binding, status, rejection=False):
+def verify_historical_rejection(binding, raw):
     fact = {k: binding[k] for k in ("intent", "workflowCommit", "runId", "packageId", "packageVersion",
                                     "kind", "fileName", "uploadSha256")}
-    symbols = binding["kind"] == "snupkg"
-    url = "https://www.nuget.org/api/v2/symbolpackage" if symbols else MAIN_URL
-    outcome = "unknown"
-    if status == 201 or (not symbols and status == 202):
-        outcome = "accepted"
-    elif status == 409:
-        outcome = "symbol-conflict" if symbols else "package-conflict"
-    elif rejection and not symbols and status == 400:
-        outcome = "protocol-rejected"
-        fact.update(mediaType="text/plain", encoding="utf-8", contentLength=len(PROTOCOL_REJECTION),
-                    responseSha256=digest(PROTOCOL_REJECTION).hexdigest())
-    fact.update(runAttempt=1, bindingSha256=digest(encoded(binding)).hexdigest(), method="PUT", endpoint=url,
-                sendCalled=True, responseReceived=status is not None, httpStatus=status, outcome=outcome)
-    return PUT_PREFIX + json.dumps(fact, sort_keys=True, separators=(",", ":"))
+    fact.update(runAttempt=1, bindingSha256=digest(encoded(binding)).hexdigest(), method="PUT",
+                endpoint="https://www.nuget.org/api/v2/package", sendCalled=True, responseReceived=True,
+                httpStatus=400, outcome="protocol-rejected", mediaType="text/plain", encoding="utf-8",
+                contentLength=len(PROTOCOL_REJECTION), responseSha256=digest(PROTOCOL_REJECTION).hexdigest())
+    require(binding["kind"] == "nupkg"
+            and raw == (PUT_PREFIX + json.dumps(fact, sort_keys=True, separators=(",", ":")) + "\n").encode(),
+            "历史协议拒绝与原意向不符")
 
 
-def failure_detail(response):
-    # 仅允许 NuGet 的单个 UUID 请求标识。正文只用于识别类别，禁止回显。
-    headers = response.getheaders()
-    ids = [value for name, value in headers if name.lower() == "x-request-id"]
-    if len(ids) == 1 and REQUEST_ID.fullmatch(ids[0]):
-        print(f"服务请求标识 {ids[0]}", flush=True)
-    types = [value for name, value in headers if name.lower() == "content-type"]
-    lengths = [value for name, value in headers if name.lower() == "content-length"]
-    if len(types) != 1 or types[0].lower().split(";")[0].strip() not in ("text/plain", "application/json"):
-        return "未知", False
-    data = response.read(ERROR_LIMIT + 1)
-    if len(data) > ERROR_LIMIT or (lengths and lengths != [str(len(data))]):
-        return "未知", False
-    text = data.decode("utf-8").casefold()
-    if any(ord(char) < 32 and char not in "\t\r\n" for char in text):
-        return "未知", False
-    if data == PROTOCOL_REJECTION:
-        # 禁止有歧义的分帧、编码、媒体参数或重复头。其余文本仍仅供诊断。
-        names = [name.lower() for name, _ in headers]
-        exact = (len(names) == len(set(names)) and not {"transfer-encoding", "content-encoding"} & set(names)
-                 and lengths == [str(len(data))] and types[0].lower() in ("text/plain", "text/plain; charset=utf-8"))
-        return "协议版本", exact
-    if "x-nuget-protocol-version" in text or "nuget protocol version" in text:
-        return "协议版本", False
-    if "api key" in text or "not authorized" in text:
-        return "授权", False
-    if "invalid package" in text or "invalid nuspec" in text:
-        return "包格式", False
-    return "未知", False
-
-
-def request_once(host, method, path, headers, body, accepted, binding=None):
-    # 新连接只发一次，不跟随跳转。即使读取诊断失败，也保留首次状态。
-    status, rejection = None, False
+def request_once(host, method, path, headers, body, accepted):
+    require(host == "api.github.com" and method in ("POST", "PATCH"), "只接受登记的 GitHub 写入")
     connection = HTTPSConnection(host, timeout=90)
     try:
         try:
@@ -129,28 +84,13 @@ def request_once(host, method, path, headers, body, accepted, binding=None):
             response = connection.getresponse()
         except (OSError, HTTPException, ValueError):
             raise VerificationError(f"{host} {method} 未取得可核实的响应，停止并查证原意向") from None
-        status = response.status
         with suppress(OSError, ValueError):
-            print(f"{host} {method} HTTP {status}", flush=True)
-        if response.status not in accepted:
-            category = "未知"
-            if host == "www.nuget.org":
-                try:
-                    category, exact = failure_detail(response)
-                    rejection = exact and method == "PUT" and "https://" + host + path == MAIN_URL
-                except (OSError, HTTPException, ValueError, TypeError, AttributeError):
-                    pass  # 错误内容不可读，仍以首次 HTTP 状态为准。
-            raise VerificationError(f"写请求 HTTP {response.status}，类别 {category}，停止并查证原意向")
-        if host == "api.github.com":
-            return json.loads(response.read(), object_pairs_hook=unique)
+            print(f"{host} {method} HTTP {response.status}", flush=True)
+        require(response.status in accepted, f"写请求 HTTP {response.status}，停止并查证原意向")
+        return json.loads(response.read(), object_pairs_hook=unique)
     finally:
-        # 关闭连接时的断流不改变已经取得的响应或首次失败。
         with suppress(OSError, HTTPException):
             connection.close()
-        if binding is not None:
-            # 输出失败不能掩盖原响应，缺少原始行即不可据此申请恢复。
-            with suppress(OSError, ValueError):
-                print(put_line(binding, status, rejection), flush=True)
 
 
 def github_write(endpoint, method, data):
@@ -159,24 +99,6 @@ def github_write(endpoint, method, data):
     headers = {"Authorization": f"Bearer {token}", "Content-Type": "application/json",
                "User-Agent": "du-106-publishing", "X-GitHub-Api-Version": "2026-03-10"}
     return request_once("api.github.com", method, f"/repos/{oidc.REPO}/{endpoint}", headers, encoded(data), {200})
-
-
-def send_archive(item, data, key, binding):
-    require(key and digest(data).hexdigest() == item["sha256"], "临时凭据缺失或发送字节不符")
-    symbols = item["kind"] == "snupkg"
-    role = "symbol-push" if symbols else "package-push"
-    url, = [urlsplit(url) for url, stage in oidc.NUGET_REQUESTS.items() if stage == ("PUT", role)]
-    require(binding["kind"] == item["kind"] and binding["uploadSha256"] == item["sha256"]
-            and url.geturl() == ("https://www.nuget.org/api/v2/symbolpackage" if symbols else MAIN_URL)
-            and len(put_line(binding, 400, True)) <= 2048, "发送绑定或端点不符")
-    boundary = uuid4().hex
-    headers = {"X-NuGet-ApiKey": key, "X-NuGet-Protocol-Version": "4.1.0",
-               "Content-Type": f"multipart/form-data; boundary={boundary}"}
-    part = (f'--{boundary}\r\nContent-Disposition: form-data; name="package"; filename="package.nupkg"\r\n'
-            'Content-Type: application/octet-stream\r\n\r\n').encode()
-    body = part + data + f"\r\n--{boundary}--\r\n".encode()
-    headers["Content-Length"] = str(len(body))
-    request_once(url.hostname, "PUT", url.path, headers, body, {201} if symbols else {201, 202}, binding)
 
 
 class Release(hosted.Release):
@@ -358,8 +280,7 @@ class Release(hosted.Release):
         else:
             require(action == "push" and load(cleared) == binding and key, "未获登录后写入放行")
             self.head(head)
-            (directory / "consumed").touch(exist_ok=False)
-            send_archive(item, path.read_bytes(), key, binding)
+            return oidc.push_archive(path, item["sha256"], once=True, binding=binding, api_key=key)
         return 0
 
 
@@ -483,8 +404,7 @@ class Ledger:
             expected["otherChannelsExcluded"] = True
         elif outcome == "not-accepted" and source == "nuget.org-protocol":
             # 原始记录从首次运行对应作业的上传步骤独立核取，逐字节比较，不接受再序列化。
-            require(old["kind"] == "nupkg" and reference.read_bytes() == (put_line(old, 400, True) + "\n").encode(),
-                    "原 PUT 缺失、重复或不符合主包协议拒绝规则")
+            verify_historical_rejection(old, reference.read_bytes())
         else:
             require(source in ("nuget.org-support", "nuget.org-publisher"), "缺少可核实的官方来源")
         require(encoded(proof) == encoded(expected), "结论、原尝试或证明原件不匹配")
@@ -551,7 +471,9 @@ class Ledger:
 
     def recovery_plan(self, approval, proof_sha):
         require(self.records, "恢复必须使用原正式账本，禁止从空目录重投")
-        return approval | {"recovery": self.recovery(self.records[-1], approval, proof_sha)}
+        link = self.recovery(self.records[-1], approval, proof_sha)
+        require(link.get("source") != "nuget.org-protocol", "历史协议证明只可复核，不得用于新计划或提交")
+        return approval | {"recovery": link}
 
     def check_prior_run(self, link):
         prior = link["prior"]
@@ -561,7 +483,8 @@ class Ledger:
                 and self.release.facts(binding, prior_failure=True) == original["facts"], "原失败运行与查账回执不一致")
         self.release.check_source(binding["workflowCommit"], login.WORKFLOW)
         if link.get("source") == "nuget.org-protocol":
-            self.release.check_source(binding["workflowCommit"], "eng/publish_106_stable.py")
+            original = oidc.github(f"contents/eng/publish_106_stable.py?ref={binding['workflowCommit']}")
+            require(original["type"] == "file" and original["sha"] == HISTORICAL_SENDER_BLOB, "原发送入口未经历史核准")
 
     def same_draft(self, binding):
         return not self.records or all(binding[key] == self.records[0]["binding"][key]
