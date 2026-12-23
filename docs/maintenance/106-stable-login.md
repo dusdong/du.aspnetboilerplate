@@ -2,7 +2,7 @@
 
 此入口只核对指定工作流提交能否以 `dusdong` 完成 NuGet Trusted Publishing 登录。登录成功无法证明任一包可写，也不授予上传权限。仅登录模式不接收归档。稳定版上传须按[单件发行指南](106-stable-publishing.md)另行获准。
 
-观测修订已更新开发用的经典仓指针。当前工程提交与本入口固定的生产指针不符，预期在身份申请前停止。保留原检查，参见[发行状态](106-stable-publishing.md)。
+工作流提交须符合固定的执行指针。经典仓为 `a910ecf97`，其余六个与生产指针相同。生产提交仍为 `9ef84628b`，由[单件发行](106-stable-publishing.md)核对附注标签。
 
 ## 已验范围
 
@@ -16,7 +16,7 @@
 python3 -E -S -B -m unittest -v eng.tests.test_106_stable_login eng.tests.test_next_major_hosted_titles
 ```
 
-测试对照发行提交 `17a55995fd8d6978f9646a7fd98a5858d3e5179b` 的根树和原预览作业。托管[检查脚本](../../eng/check_106_stable_login.py)只需检出运行提交，登录前后分别读取远端 main、该提交及根树，核实七个 gitlink 与固定表完全一致。测试使用模拟的手动事件和远端响应，不交换凭据。
+测试对照发行提交 `17a55995fd8d6978f9646a7fd98a5858d3e5179b` 的根树和原预览作业。托管[检查脚本](../../eng/check_106_stable_login.py)只需检出运行提交，登录前后分别读取远端 main、该提交及根树，核实七个 gitlink 与固定执行表完全一致。测试使用模拟的手动事件和远端响应，不交换凭据。
 
 ## 单独获准后手动验证
 
@@ -28,8 +28,8 @@ python3 -E -S -B -m unittest -v eng.tests.test_106_stable_login eng.tests.test_n
    | `mode` | `stable-login-only` |
    | `workflow_commit` | 已核准的最终 main 提交，40 位小写十六进制 |
 
-   `tag_commit`、`tag_object`、`archive`、`draft_id`、`asset_id`、`intent`、`login_run` 全部留空。基线提交只用于固定指针，实际运行须指向已经交付该工作流的提交。
+   `tag_commit`、`tag_object`、`archive`、`draft_id`、`asset_id`、`intent`、`login_run` 全部留空。基线提交只用于固定生产指针，实际运行须指向已经交付该工作流的提交。
 3. 记录运行号和首次尝试。按运行详情和作业记录核实实际事件为 `workflow_dispatch`、分支为 `main`、运行标题为 `Next major preview NuGet stable-login-only`，仓库、操作者、工作流、环境及完整 SHA 与审批一致。核实稳定作业仅有 `contents: read` 和 `id-token: write` 的显式授权。
-4. 核实 `stable-login-only` 检出、登录前检查、固定 `NuGet/login` 动作、非空检查和登录后检查全部成功。对照两次输出的运行号、尝试号、工作流路径、提交及七个指针。`publish` 和 `stable-publish` 两个写入作业均须明确跳过且无执行步骤。只保存脱敏结果，不记录临时凭据。整体运行显示成功仍须逐项核对。
+4. 核实 `stable-login-only` 检出、登录前检查、固定 `NuGet/login` 动作、非空检查和登录后检查全部成功。对照两次输出的运行号、尝试号、工作流路径、提交、`gitlinks`（执行指针）和 `productionGitlinks`（生产指针）。`publish` 和 `stable-publish` 两个写入作业均须明确跳过且无执行步骤。只保存脱敏结果，不记录临时凭据。整体运行显示成功仍须逐项核对。
 
 缺授权、身份不符、main 前移、交换失败、作业全跳过或证据缺失时停止，注明阻断和已核实范围。保留原运行记录，禁止重跑旧作业、试探上传或将本次回执用于预览放行。需重新验证时另行核准提交和派发。公开发行另按[发行规范](../../openspec/specs/public-package-release/spec.md)办理。

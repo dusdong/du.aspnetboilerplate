@@ -17,6 +17,7 @@ from verify import ROOT, VerificationError
 
 
 BASE = "17a55995fd8d6978f9646a7fd98a5858d3e5179b"
+EXECUTION = "9d4a2959d1aad7830e5b9ca86d3975300b95c131"
 HEAD = "a" * 40
 TREE = "b" * 40
 UPLOAD_FIELDS = set(hosted.INPUTS) - {"workflow_commit"}
@@ -30,10 +31,13 @@ def yaml(text):
 
 class WorkflowTests(unittest.TestCase):
     def test_stable_gitlinks_from_release_tree(self):
-        tree = subprocess.check_output(["git", "ls-tree", BASE], cwd=ROOT, text=True)
-        links = {row.split()[3]: row.split()[2] for row in tree.splitlines() if row.startswith("160000 ")}
-        self.assertEqual(len(links), 7)
-        self.assertEqual(stable.GITLINKS, links)
+        for commit, expected in ((BASE, stable.GITLINKS), (EXECUTION, stable.EXECUTION_GITLINKS)):
+            tree = subprocess.check_output(["git", "ls-tree", commit], cwd=ROOT, text=True)
+            links = {row.split()[3]: row.split()[2] for row in tree.splitlines() if row.startswith("160000 ")}
+            self.assertEqual(len(links), 7)
+            self.assertEqual(expected, links)
+        self.assertEqual({name for name in stable.GITLINKS
+                          if stable.GITLINKS[name] != stable.EXECUTION_GITLINKS[name]}, {"aspnetboilerplate"})
 
     def test_exclusive_job_and_unchanged_preview(self):
         original = yaml(subprocess.check_output(["git", "show", f"{BASE}:{stable.WORKFLOW}"], cwd=ROOT, text=True))
@@ -84,13 +88,16 @@ class StableHeadTests(unittest.TestCase):
     def check(self, *, inputs=None, env=None, links=None):
         self.event.write_text(json.dumps({"inputs": self.inputs | (inputs or {}), "ref": "refs/heads/main"}))
         self.tree["tree"] = [{"mode": "160000", "type": "commit", "path": name, "sha": sha}
-                             for name, sha in (stable.GITLINKS if links is None else links).items()]
+                             for name, sha in (stable.EXECUTION_GITLINKS if links is None else links).items()]
         with patch.object(os, "environ", self.env | (env or {})):
             return stable.check_head()
 
     def test_omitted_or_empty_fields_and_shallow_checkout(self):
         for inputs in ({}, dict.fromkeys(UPLOAD_FIELDS, "")):
-            self.assertEqual(self.check(inputs=inputs)["workflowCommit"], HEAD)
+            result = self.check(inputs=inputs)
+            self.assertEqual(result["workflowCommit"], HEAD)
+            self.assertEqual(result["gitlinks"], stable.EXECUTION_GITLINKS)
+            self.assertEqual(result["productionGitlinks"], stable.GITLINKS)
         self.assertEqual(self.checkout.call_args_list, [call(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True)] * 2)
         self.assertEqual(self.api.call_args_list, [call("git/ref/heads/main"), call(f"git/commits/{HEAD}"),
                                                    call(f"git/trees/{TREE}")] * 2)
@@ -113,8 +120,8 @@ class StableHeadTests(unittest.TestCase):
 
     def test_refuse_other_batch_or_incomplete_tree(self):
         preview = hosted.Release(hosted.public.MIT14)
-        for links in (preview.links, stable.GITLINKS | {"extra": HEAD},
-                      {k: v for k, v in stable.GITLINKS.items() if k != "AutoMapper"}):
+        for links in (preview.links, stable.GITLINKS, stable.EXECUTION_GITLINKS | {"extra": HEAD},
+                      {k: v for k, v in stable.EXECUTION_GITLINKS.items() if k != "AutoMapper"}):
             with self.assertRaises(VerificationError):
                 self.check(links=links)
         self.tree["truncated"] = True

@@ -20,6 +20,7 @@ import r5_oidc as oidc
 from verify import ROOT, sha256
 
 HEAD = "6" * 40
+TAG = "7" * 40
 
 
 class Offline(base.Services):
@@ -29,7 +30,10 @@ class Offline(base.Services):
         self.assets = {name: {"name": name, "id": str(301 + i), "size": row["bytes"], "state": "uploaded",
                               "digest": "sha256:" + row["sha256"]}
                        for i, (name, row) in enumerate(self.release.items.items())}
-        self.gitlinks = self.release.links.copy()
+        self.head = HEAD
+        self.logins = {"100": HEAD, "101": base.ADVANCED}
+        self.links = {TAG: stable.login.GITLINKS, HEAD: stable.login.EXECUTION_GITLINKS,
+                      base.ADVANCED: stable.login.EXECUTION_GITLINKS}
         self.login_ok = True
         self.workflow_sha = subprocess.check_output(["git", "hash-object", stable.login.WORKFLOW],
                                                      cwd=ROOT, text=True).strip()
@@ -49,12 +53,22 @@ class Offline(base.Services):
 
     def github(self, endpoint, *, method="GET", **options):
         self.case.assertEqual(method, "GET")
+        if endpoint.startswith("git/commits/"):
+            commit = endpoint.split("/")[-1]
+            return {"sha": commit, "tree": {"sha": commit}}
+        if endpoint.startswith("git/trees/"):
+            tree = endpoint.split("/")[-1]
+            return {"sha": tree, "truncated": False,
+                    "tree": [{"path": path, "sha": commit, "mode": "160000", "type": "commit"}
+                             for path, commit in self.links[tree].items()]}
+        if endpoint == f"compare/{TAG}...{HEAD}?per_page=1":
+            return {"status": "ahead", "merge_base_commit": {"sha": TAG}}
         if endpoint.startswith("contents/eng/publish_106_stable.py?ref="):
             return {"type": "file", "sha": self.sender_sha}
         if endpoint.startswith("contents/"):
             return {"type": "file", "sha": self.workflow_sha}
         if endpoint == "releases/" + base.DRAFT:
-            return super().github(endpoint) | {"prerelease": False, "target_commitish": HEAD}
+            return super().github(endpoint) | {"prerelease": False, "target_commitish": TAG}
         if endpoint.startswith("actions/runs/"):
             run_id = endpoint.split("/")[2]
             if not endpoint.endswith("/jobs"):
@@ -138,7 +152,7 @@ class Offline(base.Services):
 
 
 class Exercise(unittest.TestCase):
-    checkout_commit = HEAD
+    checkout_commit = TAG
     version = public.MIT14
 
     def setUp(self):
@@ -191,7 +205,7 @@ class Exercise(unittest.TestCase):
             self.assertEqual(self.cli("plan", "--archive", name, "--workflow-commit", self.services.head,
                 "--login-run", "100" if self.services.head == HEAD else "101",
                 "--draft-id", base.DRAFT, "--asset-id", self.services.assets[name]["id"],
-                "--tag-commit", HEAD, "--tag-object", base.TAG_OBJECT), 0)
+                "--tag-commit", TAG, "--tag-object", base.TAG_OBJECT), 0)
         path = self.directory / (name + ".json")
         path.write_text(output.getvalue())
         return self.cli("submit", "--work", self.work, "--bundle", self.bundle, "--versions", self.versions,
@@ -323,7 +337,7 @@ class Exercise(unittest.TestCase):
         with redirect_stdout(output):
             result = self.cli("plan", "--archive", self.items[0]["fileName"], "--workflow-commit", head,
                               "--login-run", login, "--draft-id", base.DRAFT, "--asset-id", "301",
-                              "--tag-commit", HEAD, "--tag-object", base.TAG_OBJECT, "--work", self.work, *args)
+                              "--tag-commit", TAG, "--tag-object", base.TAG_OBJECT, "--work", self.work, *args)
         if result == 0:
             self.approval = self.directory / "recovery.json"
             self.approval.write_text(output.getvalue())
@@ -571,6 +585,78 @@ class Exercise(unittest.TestCase):
         self.assertEqual(self.recover(), 1)
         self.assertEqual(before, sha256(self.work / "ledger.json"))
         self.assertEqual(s.writes, ["POST", "PATCH", "PUSH"])
+
+    def test_production_and_execution_gitlinks_are_separate(self):
+        item = self.items[0]
+        s = self.services
+        production, execution = stable.login.GITLINKS, stable.login.EXECUTION_GITLINKS
+        for commit, links in ((HEAD, production), (HEAD, execution | {"AutoMapper": "0" * 40}),
+                              (HEAD, execution | {"aspnetboilerplate": "0" * 40}), (TAG, execution)):
+            with self.subTest(commit=commit, links=links), patch.dict(s.links, {commit: links}):
+                self.assertEqual(self.submit(item), 1)
+        self.assertEqual(s.writes, [])
+        self.assertEqual(self.submit(item), 0)
+        self.assertEqual(self.ledger().records[0]["binding"]["gitlinks"], production)
+        self.assertEqual(self.runner("prepare"), 0)
+        with patch.dict(s.links, {HEAD: production}):
+            self.assertEqual(self.runner("check-write"), 1)
+        self.assertEqual(s.writes, ["POST", "PATCH"])
+
+    def risk_decision(self):
+        self.failed_attempt()
+        self.synthetic_proof("risk-accepted", stable.RISK_SOURCE)
+        self.assertEqual(self.plan_recovery("--not-accepted-sha256", self.proof_sha), 1)
+        # 固定摘要只认真实原首件，仅在替身内换成本次模拟意向。
+        self.enterContext(patch.object(stable, "RISK_BINDING",
+                                       stable.digest(stable.encoded(self.prior["binding"])).hexdigest()))
+        self.services.sender_sha = stable.RISK_SENDER_BLOB
+
+    def test_risk_decision_recovers_original_once(self):
+        self.risk_decision()
+        s = self.services
+        record = stable.load(self.proof)
+        for wrong in ({"outcome": "not-accepted"}, {"source": "nuget.org-support"}, {"source": "maintainer"},
+                      {"receiptSha256": "0" * 64}, {"extra": True}):
+            with self.subTest(wrong=wrong):
+                self.proof.write_bytes(stable.encoded(record | wrong))
+                self.assertEqual(self.plan_recovery("--not-accepted-sha256", sha256(self.proof)), 1)
+        self.proof.write_bytes(stable.encoded(record))
+        self.assertEqual(self.plan_recovery("--not-accepted-sha256", self.proof_sha), 0)
+        self.assertEqual(stable.load(self.approval)["recovery"]["source"], stable.RISK_SOURCE)
+        for sender in (stable.HISTORICAL_SENDER_BLOB, "0" * 40):
+            with patch.object(s, "sender_sha", sender):
+                self.assertEqual(self.recover(), 1)
+        with patch.object(self, "approved", "0" * 64):
+            self.assertEqual(self.recover(), 1)
+        self.assertEqual(s.writes, ["POST", "PATCH", "PUSH"])
+        self.assertEqual(self.recover(), 0)
+        self.assertEqual(self.recover(), 1)
+        for action in ("prepare", "check-write", "push"):
+            self.assertEqual(self.runner(action), 0)
+        s.completed[self.run_id] = "success"
+        s.expose(self.items[0])
+        self.assertEqual(self.check(self.items[0]), 0)
+        self.assertFalse(stable.load(self.old_receipt)["accepted"])
+        self.assertEqual(self.submit(self.items[1]), 0)
+        self.assertEqual(s.writes, ["POST", "PATCH", "PUSH"] * 2 + ["POST", "PATCH"])
+
+    def test_risk_decision_stops_on_occupied_or_second_failure(self):
+        self.risk_decision()
+        s = self.services
+        self.assertEqual(self.plan_recovery("--not-accepted-sha256", self.proof_sha), 0)
+        s.expose(self.items[0])
+        self.assertEqual(self.recover(), 1)
+        s.observations.pop(public.package_url(self.items[0]["id"], self.items[0]["version"]))
+        self.assertEqual(self.recover(), 0)
+        self.assertEqual(self.runner("prepare"), 0)
+        self.assertEqual(self.runner("check-write"), 0)
+        with patch.object(s, "failure_status", 409):
+            self.assertEqual(self.runner("push"), 1)
+        s.completed[self.run_id] = "failure"
+        self.assertEqual(self.check(self.items[0]), 2)
+        self.assertEqual(self.recover(), 1)
+        self.assertEqual(self.submit(self.items[1]), 1)
+        self.assertEqual(s.writes, ["POST", "PATCH", "PUSH"] * 2)
 
     def test_recovery_prior_conflict_survives_later_missing(self):
         self.failed_attempt()

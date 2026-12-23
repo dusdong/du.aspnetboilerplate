@@ -23,6 +23,15 @@ GITLINKS = {
     "aspnetboilerplate-samples": "15a5c00281d8478533ec45e46c6d5fba010cb63f",
     "module-zero-core-template": "91dffff659ce485207874b7f74af7e726d79d412",
 }
+EXECUTION_GITLINKS = GITLINKS | {"aspnetboilerplate": "a910ecf9719ae91bbc538d534ad225432159e0bc"}
+
+
+def check_main(head):
+    head = oidc.commit_sha(head)
+    ref = oidc.github("git/ref/heads/main")["object"]
+    require(ref["type"] == "commit" and ref["sha"] == head, "远端 main 与核准提交不符")
+    oidc.check_gitlinks(head, expected=EXECUTION_GITLINKS)
+    return head
 
 
 def check_head():
@@ -41,10 +50,9 @@ def check_head():
     require(env["GITHUB_SHA"] == env["GITHUB_WORKFLOW_SHA"] == head
             and subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip() == head,
             "运行、工作流或检出提交与核准提交不符")
-    ref = oidc.github("git/ref/heads/main")["object"]
-    require(ref["type"] == "commit" and ref["sha"] == head, "远端 main 与核准提交不符")
-    oidc.check_gitlinks(head, expected=GITLINKS)
-    return {"runId": run_id, "runAttempt": 1, "workflow": WORKFLOW, "workflowCommit": head, "gitlinks": GITLINKS}
+    check_main(head)
+    return {"runId": run_id, "runAttempt": 1, "workflow": WORKFLOW, "workflowCommit": head,
+            "gitlinks": EXECUTION_GITLINKS, "productionGitlinks": GITLINKS}
 
 
 if __name__ == "__main__":

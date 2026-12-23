@@ -2,17 +2,19 @@
 
 [观测修订](106-stable-rehearsal.md#观测修订与接续)仅供本地验收。本文的正式索引、标签和草稿仍绑定原定稿。原首件未决时保持停发，不得用修订批覆盖附件或另起账本。
 
-**Du.Abp 10.6.0 主包仍待查证，禁止重发。** [首件运行](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/51251262443)只发出一次 PUT，返回 HTTP 400，未保留明确拒绝响应，仍归 **D 未知**。原意向为 `pending`，`accepted=false` 仅表示尚未证实受理。原放行标记保留，符号及其余归档共 51 件未放行。[任务 3.2](../../openspec/changes/prepare-106-stable-publishing/tasks.md)未完成。
+**Du.Abp 10.6.0 主包尚未发布，未获上传批准。** [首件运行](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/51251262443)只发出一次 PUT，返回 HTTP 400，未保留明确拒绝响应，仍归 **D 未知**。原意向为 `pending`，`accepted=false` 仅表示尚未证实受理。原放行标记保留，符号及其余归档共 51 件未放行。[任务 3.2](../../openspec/changes/prepare-106-stable-publishing/tasks.md)未完成。
 
 共用 CLI 的工程交付与实际发行分开。交付后在对应提交重新运行本机源码验证和严格预检。预检使用预览账本，只能证明该批的本地检查结果。正式首件仍按原意向查证，保留原标签、草稿、附件及放行标记。仅登录、恢复和后续发行分别核准，禁止用上传探测受理状态。
 
-工程交付后，经典仓开发指针为 `a910ecf97`，正式索引及[仅登录检查](../../eng/check_106_stable_login.py)仍固定生产提交 `9ef84628b`。当前工程提交无法通过原托管检查。保留原绑定，恢复发行须另行决定。
+[仅登录检查](../../eng/check_106_stable_login.py)分列两组指针。附注标签、索引和账本核生产提交 `9ef84628b`，工作流提交核执行指针 `a910ecf97`。两者 `src` 树相同。经典仓指针再变须重新核准。
+
+**第 13、14 件（Du.Abp.OpenTelemetry 0.2.0）不得按原批申请。** 两件已有修订版，指针检查不再阻断它们，须先另批换批方案。
 
 ## 先查原件，再决定下一步
 
 1. 停发并保留原账本、所有回执、草稿和放行标记。单一维护者独占窗口。获准后只查原账本末件，核唯一首次运行和历次事实。
-2. 按下表分类。C 只续验，D 只查证，E 先停发核归属。只有 A、B 能申请同件一次恢复，均须独立核实原件、来源与摘要。
-3. A、B 另获工程交付及新登录许可后，核后继提交，生成底稿，再单独批准本件和底稿摘要。新意向落盘后中断只查新意向，禁止重发。风险评估不能代替任何证明或授权。
+2. 按下表分类。C 只续验，D 只查证，E 先停发核归属。A、B 可申请同件一次恢复，均须独立核实原件、来源与摘要。D 仅有原首件可按风险决定申请。
+3. A、B 另获工程交付及新登录许可后，核后继提交，生成底稿，再单独批准本件和底稿摘要。新意向落盘后中断只查新意向，禁止重发。除[原首件的风险决定](#原首件的风险决定)外，风险评估不能代替证明。
 
 | 类别 | 必须核实的事实 | 处置 |
 | --- | --- | --- |
@@ -97,6 +99,7 @@ python3 -E -S -B eng/tests/rehearse_106_cli.py --sdk "$SDK" --image "$IMAGE" --o
 | --- | --- | --- |
 | A 原运行作业记录 | `github-actions` | `not-sent` |
 | B 官方支持或发布者后台对该次主包或符号上传明确未受理的原件 | `nuget.org-support` 或 `nuget.org-publisher` | `not-accepted` |
+| 原首件的维护者风险决定 | `maintainer-decision` | `risk-accepted` |
 
 **A 未发送。** 原件须为原仓库 `actions/runs/<runId>/attempts/1/jobs` 返回的完整原始 JSON。核三作业各自的 `run_id`、`run_attempt=1`、`head_sha` 及失败作业 ID。两个互斥作业跳过且无步骤。上传步骤明确跳过，维护者独立排除同一提交其他发送通道和相反记录。缺步骤、取消、超时、上传已启动或没有日志均不足。
 
@@ -105,11 +108,19 @@ python3 -E -S -B eng/tests/rehearse_106_cli.py --sdk "$SDK" --image "$IMAGE" --o
 
 **B 受理前拒绝。** 须核实际放行和旧标记，上传前步骤全部成功且上传明确失败。单有 `permitAttempted=true` 不足。独立核实官方原件明确指向本件、版本及完整上传尝试。SDK 可能发出多次请求，其中一次拒绝不能证明整次尝试未受理。
 
-**旧协议证明只核历史。** 按原提交、原运行及摘要复核既有 `STABLE106_PUT` 与 `nuget.org-protocol` 记录。不得用于新恢复计划、审批或提交，也不得从 CLI 输出或回环测试补造旧记录。旧首件缺协议头的缺陷已复现，原 HTTP 400 的原因仍未证实。
+**旧协议证明只核历史。** 按原提交、原运行及摘要复核既有 `STABLE106_PUT` 与 `nuget.org-protocol` 记录。不得用于新恢复计划、审批或提交，也不得从 CLI 输出或回环测试补造旧记录。旧首件缺协议头的缺陷已复现，原响应正文缺失。
+
+### 原首件的风险决定
+
+仅适用于运行 51251262443 的原意向。入口固定其绑定摘要，并核原提交使用的是漏协议头的发送入口。换成其他件、意向或发送入口都会拒绝。
+
+缺协议头很可能是 400 的原因，[依据与未知项](../../openspec/changes/prepare-106-stable-publishing/design.md#原首件的风险决定)另列。原尝试仍记为受理未知，不得改写成 `not-accepted`。原件 `<原意向>.txt` 写明维护者的决定、依据、未知项和日期，其余字段与 B 相同。
+
+核准后仍须完成下文全部恢复步骤。目标已占用时停止。恢复后再失败或返回 409，只查新意向，不能再恢复。
 
 ## A、B、E 证明文件
 
-以当前末件 `binding.intent` 为 `<原意向>`。在 `LEDGER` 同级保留 A、B 的 `recovery-<原意向>/` 或 E 的 `existing-<原意向>/`。内含 `proof.json` 与非空原件 `<原意向>.txt`，目录及文件不得经符号链接替换。B、E 恰含以下九字段，**A 另加第十项 `otherChannelsExcluded`，值为布尔 `true`**。不要增删字段或重复键。
+以当前末件 `binding.intent` 为 `<原意向>`。在 `LEDGER` 同级保留 A、B 或首件风险决定的 `recovery-<原意向>/` 或 E 的 `existing-<原意向>/`。内含 `proof.json` 与非空原件 `<原意向>.txt`，目录及文件不得经符号链接替换。B、E 和首件风险决定恰含以下九字段，**A 另加第十项 `otherChannelsExcluded`，值为布尔 `true`**。不要增删字段或重复键。
 
 | 字段 | 取值 |
 | --- | --- |
@@ -126,13 +137,13 @@ python3 -E -S -B eng/tests/rehearse_106_cli.py --sdk "$SDK" --image "$IMAGE" --o
 ## 获准后如何申请一次恢复
 
 1. **核原件与新身份。** 原附注标签 `v10.6.0` 的对象和目标提交不动。原草稿仍须 `draft=true`、`prerelease=false`，`target_commitish` 等于原标签目标完整 SHA。核全部 52 件附件 ID、文件名、大小、摘要、状态和该件原标记状态。核对[本地签后消费](../../openspec/changes/archive/2026-12-23-finalize-106-package-materials/tasks.md#2026-12-23-主审独立复核与联合验收)、许可、26 个精确 ID 的所有者及策略、主符权限、在途状态、前置和目标未占用。禁止试传。
-2. **核后继提交。** 未来获批的 `main` 必须接续原标签目标，保持[工作流文件](../../.github/workflows/publish-next-major-preview.yml)和七个 gitlink 不变。以 `dusdong` 在 `nuget-r5` 对该后继提交另行取得[全新的稳定仅登录](106-stable-login.md)，核首次运行、环境和两个写入作业均跳过且零步骤。原登录只覆盖原提交。准备好与审批一致的 GitHub CLI 身份和 .NET SDK 10.0.405，不在命令或记录中填写凭据。
+2. **核后继提交。** 未来获批的 `main` 必须接续原标签目标，保持[工作流文件](../../.github/workflows/publish-next-major-preview.yml)不变，七个 gitlink 符合执行表。标签目标仍核生产表。以 `dusdong` 在 `nuget-r5` 对该后继提交另行取得[全新的稳定仅登录](106-stable-login.md)，核首次运行、环境和两个写入作业均跳过且零步骤。原登录只覆盖原提交。准备好与审批一致的 GitHub CLI 身份和 .NET SDK 10.0.405，不在命令或记录中填写凭据。
 3. **核底稿再单独审批。** 单一维护者须独占整个发布窗口。下面两步都要求 `--work` 和 `--not-accepted-sha256`，两步之间必须停下独立审核。表格仅说明参数，当前没有恢复上传许可。
 
 | 步骤 | 参数与核对 |
 | --- | --- |
 | `plan` 生成恢复底稿 | `--work` 指向原账本，`--not-accepted-sha256` 传核准的 **proof.json 摘要**。沿用原 `--archive` 文件名、`--tag-object`、`--tag-commit`、`--draft-id`、`--asset-id`。仅 `--workflow-commit` 和 `--login-run` 换为后继提交完整 SHA 及其新登录运行号。成功时将标准输出原样存为新文件 |
-| 人工核准 | `plan` 只核本地输入，不能证明远端状态。核对底稿的 `recovery.prior` 原完整条目、`priorPermit` 原放行标记状态、`proofSha256` 证明记录摘要，以及新提交与登录。A 还须核 `recovery.source=github-actions`，B 保留官方原件结构。单独核准本件、操作和新底稿文件摘要 |
+| 人工核准 | `plan` 只核本地输入，不能证明远端状态。核对底稿的 `recovery.prior` 原完整条目、`priorPermit` 原放行标记状态、`proofSha256` 证明记录摘要，以及新提交与登录。A 还须核 `recovery.source=github-actions`，首件风险决定核 `maintainer-decision`，B 保留官方原件结构。单独核准本件、操作和新底稿文件摘要 |
 | `submit` 仅在另获批准后执行一次 | 传相同的 `--work` 和 `--not-accepted-sha256`，另传 `--bundle` 定稿目录、`--versions` 版本表、`--approval` 新底稿、`--approval-sha256` **新底稿摘要**。不得使用旧底稿、修改底稿或自动串联两步 |
 
 `plan` 返回 0 仅表示底稿生成成功，`submit` 返回 0 仅表示已放行，仍须查账。普通新件不带恢复证明。仅在上件已验时，按索引选下一件，`plan` 使用该件的七项身份参数，省略 `--work` 和 `--not-accepted-sha256`。独立获批后的普通 `submit` 仍须使用原账本，省略 `--not-accepted-sha256`。普通提交不能绕过未决末件。

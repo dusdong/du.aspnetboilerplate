@@ -61,6 +61,9 @@ PROTOCOL_REJECTION = (b"A client version '4.1.0' or higher is required to be abl
                       b"Please contact support@nuget.org to get more details.")
 PUT_PREFIX = "STABLE106_PUT "
 HISTORICAL_SENDER_BLOB = "11e14afbb8a5b4368d632f2b4bf00ac0bea13de5"
+RISK_SOURCE = "maintainer-decision"
+RISK_BINDING = "4e1c72d140d8c3257abdda022df8329d117fa8cffccf59f2c7eee38af032bf5d"
+RISK_SENDER_BLOB = "d563159e9a1b54edb6d94c43163689c1debccd3b"
 
 
 def verify_historical_rejection(binding, raw):
@@ -124,6 +127,9 @@ class Release(hosted.Release):
                          "workflow": login.WORKFLOW, "environment": hosted.ENVIRONMENT, "mode": MODE,
                          "tag": self.batch.tag, "manifestSha256": MANIFEST_SHA, "inventorySha256": INDEX_SHA,
                          "gitlinks": self.links, "releaseCommit": self.frozen_main}
+
+    def head(self, expected):
+        return login.check_main(expected)
 
     def approval(self, values):
         selected = {key: values[key] for key in hosted.INPUTS.values() if key != "intent"}
@@ -405,6 +411,9 @@ class Ledger:
         elif outcome == "not-accepted" and source == "nuget.org-protocol":
             # 原始记录从首次运行对应作业的上传步骤独立核取，逐字节比较，不接受再序列化。
             verify_historical_rejection(old, reference.read_bytes())
+        elif outcome == "not-accepted" and source == RISK_SOURCE:
+            require(digest(encoded(old)).hexdigest() == RISK_BINDING, "维护者风险决定只限原首件的首次尝试")
+            expected["outcome"] = "risk-accepted"
         else:
             require(source in ("nuget.org-support", "nuget.org-publisher"), "缺少可核实的官方来源")
         require(encoded(proof) == encoded(expected), "结论、原尝试或证明原件不匹配")
@@ -465,7 +474,7 @@ class Ledger:
                 and approval["loginRun"] not in (old["loginRun"], old["runId"]),
                 "恢复只允许同件原身份、后继提交和全新稳定仅登录")
         link = {"prior": prior, "priorPermit": permit(old) if prior["permitAttempted"] else "", "proofSha256": proof_sha}
-        if source in ("github-actions", "nuget.org-protocol"):
+        if source in ("github-actions", "nuget.org-protocol", RISK_SOURCE):
             link["source"] = source
         return link
 
@@ -482,9 +491,10 @@ class Ledger:
         require(self.release.unique_run(binding) == binding["runId"]
                 and self.release.facts(binding, prior_failure=True) == original["facts"], "原失败运行与查账回执不一致")
         self.release.check_source(binding["workflowCommit"], login.WORKFLOW)
-        if link.get("source") == "nuget.org-protocol":
+        sender = {"nuget.org-protocol": HISTORICAL_SENDER_BLOB, RISK_SOURCE: RISK_SENDER_BLOB}.get(link.get("source"))
+        if sender:
             original = oidc.github(f"contents/eng/publish_106_stable.py?ref={binding['workflowCommit']}")
-            require(original["type"] == "file" and original["sha"] == HISTORICAL_SENDER_BLOB, "原发送入口未经历史核准")
+            require(original["type"] == "file" and original["sha"] == sender, "原发送入口未经历史核准")
 
     def same_draft(self, binding):
         return not self.records or all(binding[key] == self.records[0]["binding"][key]
