@@ -269,11 +269,15 @@ def run_attempt(run_id, title, head, *, await_identity=False, batch=MAPPING):
 
 
 def workflow_job(run_id, *, workflow=None):
-    jobs = github(f"actions/runs/{github_id(run_id)}/attempts/1/jobs")["jobs"]
-    # 仅预览工作流另有一个互斥作业。回读时只忽略明确跳过且没有步骤的那一项。
-    if workflow == "publish-next-major-preview.yml" and len(jobs) == 2:
+    response = github(f"actions/runs/{github_id(run_id)}/attempts/1/jobs")
+    jobs = response["jobs"]
+    require(response.get("total_count", len(jobs)) == len(jobs), "GitHub 作业回读不完整")
+    # 只兼容已登记的两种互斥布局，保留历史单作业核验。
+    if workflow == "publish-next-major-preview.yml" and len(jobs) in (2, 3):
+        skipped = {"stable-login-only"} if len(jobs) == 2 else {"stable-login-only", "stable-publish"}
+        require({job.get("name") for job in jobs} == skipped | {JOB}, "预览工作流作业集合不符")
         jobs = [job for job in jobs if not (
-            job.get("name") == "stable-login-only" and job.get("status") == "completed"
+            job.get("name") in skipped and job.get("status") == "completed"
             and job.get("conclusion") == "skipped" and job.get("steps") == []
         )]
     require(len(jobs) == 1 and jobs[0]["name"] == JOB and jobs[0]["status"] == "completed",

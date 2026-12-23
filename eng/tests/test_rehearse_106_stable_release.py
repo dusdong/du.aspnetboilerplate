@@ -93,6 +93,38 @@ class RehearsalTests(unittest.TestCase):
         self.assertEqual(len(list(self.records.iterdir())), 52)
         self.assertEqual(self.verify.call_count, 56)
 
+    def test_final_requires_explicit_batch_and_separate_records(self):
+        final = ("--batch", "final")
+        sha = "40ed1967f141b326525acd1fb1d6284883ba453caafc1e62314219b5f917bc41"
+        initial = self.invoke(*final)
+        self.verify.assert_called_once_with(self.selected, sha, self.versions)
+        self.assertEqual(initial["manifestSha256"], sha)
+        choice = ("--archive", self.first["path"], "--sha256", self.first["sha256"])
+        after = self.invoke(*final, *choice)
+        self.assertEqual(self.invoke(*final), after)
+        self.assertEqual(after["completed"], 1)
+        record = self.records / "01.json"
+        data = record.read_bytes()
+        self.assertEqual(json.loads(data)["manifestSha256"], sha)
+        self.invoke(code=2)
+        self.assertEqual(record.read_bytes(), data)
+        original = self.records.parent / "original"
+        original.mkdir()
+        self.invoke(*choice, records=original)
+        self.invoke(*final, records=original, code=2)
+        self.assertEqual((original / "01.json").read_bytes(), data.replace(sha.encode(), tool.MANIFEST_SHA.encode()))
+        for raw in (data[:-1], b'{"verified":52}'):
+            record.write_bytes(raw)
+            self.invoke(*final, code=2)
+            self.assertEqual(record.read_bytes(), raw)
+
+    def test_batch_cannot_be_overridden_or_repeated(self):
+        for extra in (("--batch", "other"), ("--batch", "final", "--batch", "original"),
+                      ("--batch", "final", "--manifest-sha256", tool.MANIFEST_SHA)):
+            self.invoke(*extra, code=2)
+        self.verify.assert_not_called()
+        self.assertEqual(list(self.records.iterdir()), [])
+
     def test_unselectable_archives(self):
         for item in (self.packages["Du.Abp"]["snupkg"], self.packages["Du.Abp.MailKit"]["nupkg"],
                      self.packages["Du.AutoMapper"]["nupkg"], self.packages["Du.AutoMapper"]["snupkg"],

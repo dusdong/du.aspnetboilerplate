@@ -1,6 +1,10 @@
 # 10.6 稳定候选仅登录验证
 
-此入口只核对指定工作流提交能否以 `dusdong` 完成 NuGet Trusted Publishing 登录。登录成功无法证明任一包可写，也不授予上传权限。工作流不接收稳定版归档。
+此入口只核对指定工作流提交能否以 `dusdong` 完成 NuGet Trusted Publishing 登录。登录成功无法证明任一包可写，也不授予上传权限。仅登录模式不接收归档。稳定版上传须按[单件发行指南](106-stable-publishing.md)另行获准。
+
+## 已验范围
+
+[运行 51236584138](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/51236584138) 仅验证了提交 `a5b39fedfa8841be05dd9db92ba47e86103bedd1`。当时只有 `publish` 一个写入作业，详见[原布局验收记录](../../openspec/changes/archive/2026-12-23-verify-106-stable-login/tasks.md)。新增 `stable-publish` 后，必须按最终工作流提交独立验证登录和两个写入作业的跳过状态。旧回执不能用于新提交。
 
 ## 本地检查
 
@@ -24,6 +28,6 @@ python3 -E -S -B -m unittest -v eng.tests.test_106_stable_login eng.tests.test_n
 
    `tag_commit`、`tag_object`、`archive`、`draft_id`、`asset_id`、`intent`、`login_run` 全部留空。基线提交只用于固定指针，实际运行须指向已经交付该工作流的提交。
 3. 记录运行号和首次尝试。按运行详情和作业记录核实实际事件为 `workflow_dispatch`、分支为 `main`、运行标题为 `Next major preview NuGet stable-login-only`，仓库、操作者、工作流、环境及完整 SHA 与审批一致。核实稳定作业仅有 `contents: read` 和 `id-token: write` 的显式授权。
-4. 核实 `stable-login-only` 检出、登录前检查、固定 `NuGet/login` 动作、非空检查和登录后检查全部成功。对照两次输出的运行号、尝试号、工作流路径、提交及七个指针。原 `publish` 作业须明确跳过且无执行步骤。只保存脱敏结果，不记录临时凭据。整体运行显示成功仍须逐项核对。
+4. 核实 `stable-login-only` 检出、登录前检查、固定 `NuGet/login` 动作、非空检查和登录后检查全部成功。对照两次输出的运行号、尝试号、工作流路径、提交及七个指针。`publish` 和 `stable-publish` 两个写入作业均须明确跳过且无执行步骤。只保存脱敏结果，不记录临时凭据。整体运行显示成功仍须逐项核对。
 
 缺授权、身份不符、main 前移、交换失败、作业全跳过或证据缺失时停止，注明阻断和已核实范围。保留原运行记录，禁止重跑旧作业、试探上传或将本次回执用于预览放行。需重新验证时另行核准提交和派发。公开发行另按[发行规范](../../openspec/specs/public-package-release/spec.md)办理。

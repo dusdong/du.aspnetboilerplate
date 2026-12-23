@@ -17,7 +17,7 @@
 
 Python 3.12.14 执行 `python3 -B -m unittest discover -s eng/tests -p test_rehearse_106_stable_release.py -v`，9 项通过。使用真实冻结依赖图和合成的制备复验结果演练全部 52 件。
 
-按[操作指南](../../../docs/maintenance/106-stable-rehearsal.md)复核[本批签前原件](../archive/2026-12-23-prepare-106-stable-packages/tasks.md#2026-12-23-正式候选签前冻结)。空目录查看得到 52 件、40 条受控边且无写入。独立两次选择 Du.Abp 10.6.0 主包和符号，中途重启查看保持一件完成。先选符号、错误摘要、上传参数和已演主包均退出 2，记录不变。前后 54 份文件（含清单和引擎）摘要一致。仅记录本地选择，不增加[原批消费证据](../../../docs/maintenance/106-signed-consumption.md)的适用范围。
+按[操作指南](../../../../docs/maintenance/106-stable-rehearsal.md)复核[本批签前原件](../2026-12-23-prepare-106-stable-packages/tasks.md#2026-12-23-正式候选签前冻结)。空目录查看得到 52 件、40 条受控边且无写入。独立两次选择 Du.Abp 10.6.0 主包和符号，中途重启查看保持一件完成。先选符号、错误摘要、上传参数和已演主包均退出 2，记录不变。前后 54 份文件（含清单和引擎）摘要一致。仅记录本地选择，不增加[原批消费证据](../../../../docs/maintenance/106-signed-consumption.md)的适用范围。
 
 ## 2026-12-23 独立验收
 

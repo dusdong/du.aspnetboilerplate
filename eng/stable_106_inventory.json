@@ -1,0 +1,1314 @@
+{
+  "archives": [
+    {
+      "sequence": 1,
+      "id": "Du.Abp",
+      "version": "10.6.0",
+      "kind": "nupkg",
+      "dependencies": {},
+      "bytes": 400691,
+      "path": "feed/Du.Abp.10.6.0.nupkg",
+      "sha256": "f76a1a0df194fc489631614997fd25abb893fd9543bc4a3288749b804762c472"
+    },
+    {
+      "sequence": 2,
+      "id": "Du.Abp",
+      "version": "10.6.0",
+      "kind": "snupkg",
+      "dependencies": {
+        "Du.Abp": "[10.6.0]"
+      },
+      "bytes": 508788,
+      "path": "symbols/Du.Abp.10.6.0.snupkg",
+      "sha256": "347e54ea3c7e09d317361ca473169f51a3c9a47580f42259b40caf91ccf9732e"
+    },
+    {
+      "sequence": 3,
+      "id": "Du.Abp.AspNetCore.SignalR",
+      "version": "10.6.0",
+      "kind": "nupkg",
+      "dependencies": {
+        "Du.Abp": "[10.6.0]"
+      },
+      "bytes": 17557,
+      "path": "feed/Du.Abp.AspNetCore.SignalR.10.6.0.nupkg",
+      "sha256": "237f8feca5c3b85fb78891ae35675c4235d732e79219adf9c7782daff44e60ec"
+    },
+    {
+      "sequence": 4,
+      "id": "Du.Abp.AspNetCore.SignalR",
+      "version": "10.6.0",
+      "kind": "snupkg",
+      "dependencies": {
+        "Du.Abp.AspNetCore.SignalR": "[10.6.0]"
+      },
+      "bytes": 21062,
+      "path": "symbols/Du.Abp.AspNetCore.SignalR.10.6.0.snupkg",
+      "sha256": "e7de83e0445ceac148729ee37c10d1b517754b6c8b3f67e7317e550daaa1151f"
+    },
+    {
+      "sequence": 5,
+      "id": "Du.Abp.Castle.Log4Net",
+      "version": "10.6.0",
+      "kind": "nupkg",
+      "dependencies": {
+        "Du.Abp": "[10.6.0]"
+      },
+      "bytes": 12730,
+      "path": "feed/Du.Abp.Castle.Log4Net.10.6.0.nupkg",
+      "sha256": "a03cd83642ac065ceab016b2f8e888d88019cc59ccd9fcea1e187e9f1331a9b0"
+    },
+    {
+      "sequence": 6,
+      "id": "Du.Abp.Castle.Log4Net",
+      "version": "10.6.0",
+      "kind": "snupkg",
+      "dependencies": {
+        "Du.Abp.Castle.Log4Net": "[10.6.0]"
+      },
+      "bytes": 12514,
+      "path": "symbols/Du.Abp.Castle.Log4Net.10.6.0.snupkg",
+      "sha256": "deb110c4801f7e6e6af7603674515a978474f22a4860a4f4771ec3c357c21863"
+    },
+    {
+      "sequence": 7,
+      "id": "Du.Abp.EntityFramework.Common",
+      "version": "10.6.0",
+      "kind": "nupkg",
+      "dependencies": {
+        "Du.Abp": "[10.6.0]"
+      },
+      "bytes": 14541,
+      "path": "feed/Du.Abp.EntityFramework.Common.10.6.0.nupkg",
+      "sha256": "a7be3692d0f190b406bc4312b48e932b99fd9450592ffdcf33b574665908e2a6"
+    },
+    {
+      "sequence": 8,
+      "id": "Du.Abp.EntityFramework.Common",
+      "version": "10.6.0",
+      "kind": "snupkg",
+      "dependencies": {
+        "Du.Abp.EntityFramework.Common": "[10.6.0]"
+      },
+      "bytes": 14928,
+      "path": "symbols/Du.Abp.EntityFramework.Common.10.6.0.snupkg",
+      "sha256": "1943f54fec14f1747bfb816fb853797711bedf0752bc99a599b3a6a684c7fa6a"
+    },
+    {
+      "sequence": 9,
+      "id": "Du.Abp.HangFire.AspNetCore",
+      "version": "0.2.0",
+      "kind": "nupkg",
+      "dependencies": {
+        "Du.Abp": "[10.6.0]"
+      },
+      "bytes": 13235,
+      "path": "feed/Du.Abp.HangFire.AspNetCore.0.2.0.nupkg",
+      "sha256": "eef8eb72c3d4f70a4531467975a48b87091ed4494bdc56a616121eea23b523af"
+    },
+    {
+      "sequence": 10,
+      "id": "Du.Abp.HangFire.AspNetCore",
+      "version": "0.2.0",
+      "kind": "snupkg",
+      "dependencies": {
+        "Du.Abp.HangFire.AspNetCore": "[0.2.0]"
+      },
+      "bytes": 16592,
+      "path": "symbols/Du.Abp.HangFire.AspNetCore.0.2.0.snupkg",
+      "sha256": "53d76348d50b7e505e26ff1c4c1de86e2f9b4723d92701e74435e77586a8f8ac"
+    },
+    {
+      "sequence": 11,
+      "id": "Du.Abp.MailKit",
+      "version": "0.2.0",
+      "kind": "nupkg",
+      "dependencies": {
+        "Du.Abp": "[10.6.0]"
+      },
+      "bytes": 15523,
+      "path": "feed/Du.Abp.MailKit.0.2.0.nupkg",
+      "sha256": "197fb7103b2ace5c36c9019b42087fbb737a885173e33586dee69ed58849ddd2"
+    },
+    {
+      "sequence": 12,
+      "id": "Du.Abp.MailKit",
+      "version": "0.2.0",
+      "kind": "snupkg",
+      "dependencies": {
+        "Du.Abp.MailKit": "[0.2.0]"
+      },
+      "bytes": 15327,
+      "path": "symbols/Du.Abp.MailKit.0.2.0.snupkg",
+      "sha256": "ed91e291237d05fad652bb384d2d320b0bfbdbb73fff2816cfeac7875eaf2664"
+    },
+    {
+      "sequence": 13,
+      "id": "Du.Abp.OpenTelemetry",
+      "version": "0.2.0",
+      "kind": "nupkg",
+      "dependencies": {
+        "Du.Abp": "[10.6.0]"
+      },
+      "bytes": 32614,
+      "path": "feed/Du.Abp.OpenTelemetry.0.2.0.nupkg",
+      "sha256": "9ae1003e9745d2caf4e0285c2b48cdd44a4e76fa425700cca1b5dc655c2c6e07"
+    },
+    {
+      "sequence": 14,
+      "id": "Du.Abp.OpenTelemetry",
+      "version": "0.2.0",
+      "kind": "snupkg",
+      "dependencies": {
+        "Du.Abp.OpenTelemetry": "[0.2.0]"
+      },
+      "bytes": 27202,
+      "path": "symbols/Du.Abp.OpenTelemetry.0.2.0.snupkg",
+      "sha256": "63bc4d87df2f09df0e51b5837d82e815dcbf16d5fb0c324f6d8b5b6a35dab0b7"
+    },
+    {
+      "sequence": 15,
+      "id": "Du.Abp.RedisCache",
+      "version": "0.2.0",
+      "kind": "nupkg",
+      "dependencies": {
+        "Du.Abp": "[10.6.0]"
+      },
+      "bytes": 25371,
+      "path": "feed/Du.Abp.RedisCache.0.2.0.nupkg",
+      "sha256": "73d45eee55ec59cfa83edc10076f25dcb31df705b11f8bb0e817d9c9b518da11"
+    },
+    {
+      "sequence": 16,
+      "id": "Du.Abp.RedisCache",
+      "version": "0.2.0",
+      "kind": "snupkg",
+      "dependencies": {
+        "Du.Abp.RedisCache": "[0.2.0]"
+      },
+      "bytes": 21856,
+      "path": "symbols/Du.Abp.RedisCache.0.2.0.snupkg",
+      "sha256": "6eefb7864e00e2a800acff866f58199653e92c086d2f1832404a0af190176646"
+    },
+    {
+      "sequence": 17,
+      "id": "Du.Abp.Web.Common",
+      "version": "10.6.0",
+      "kind": "nupkg",
+      "dependencies": {
+        "Du.Abp": "[10.6.0]"
+      },
+      "bytes": 53760,
+      "path": "feed/Du.Abp.Web.Common.10.6.0.nupkg",
+      "sha256": "69cf9b2a4f918135d96bf1b50225820b81a0b2816694eabaae7f53590b5c47d5"
+    },
+    {
+      "sequence": 18,
+      "id": "Du.Abp.Web.Common",
+      "version": "10.6.0",
+      "kind": "snupkg",
+      "dependencies": {
+        "Du.Abp.Web.Common": "[10.6.0]"
+      },
+      "bytes": 58876,
+      "path": "symbols/Du.Abp.Web.Common.10.6.0.snupkg",
+      "sha256": "b48b26dfc3df4f14acd2e0c9d763a379848feaef32337fa41e48c1a56dbe1608"
+    },
+    {
+      "sequence": 19,
+      "id": "Du.Abp.Zero.Common",
+      "version": "10.6.0",
+      "kind": "nupkg",
+      "dependencies": {
+        "Du.Abp": "[10.6.0]"
+      },
+      "bytes": 145688,
+      "path": "feed/Du.Abp.Zero.Common.10.6.0.nupkg",
+      "sha256": "b69d0d0677e120acc41ab73eef8cadc18411b2517fbb3bdf9c0f0187e1607d06"
+    },
+    {
+      "sequence": 20,
+      "id": "Du.Abp.Zero.Common",
+      "version": "10.6.0",
+      "kind": "snupkg",
+      "dependencies": {
+        "Du.Abp.Zero.Common": "[10.6.0]"
+      },
+      "bytes": 105576,
+      "path": "symbols/Du.Abp.Zero.Common.10.6.0.snupkg",
+      "sha256": "ce78ac383847ec770a11c35ef2c9e1b11778c12688a836a665afd5e477abcebf"
+    },
+    {
+      "sequence": 21,
+      "id": "Du.AutoMapper.Collection",
+      "version": "11.0.2",
+      "kind": "nupkg",
+      "dependencies": {
+        "Du.AutoMapper": "[14.0.2]"
+      },
+      "bytes": 20977,
+      "path": "feed/Du.AutoMapper.Collection.11.0.2.nupkg",
+      "sha256": "0c2cee3d0c133d439f4d26d4b491751f2483219e4147bee1b0c2b06f7bb0dfbf"
+    },
+    {
+      "sequence": 22,
+      "id": "Du.AutoMapper.Collection",
+      "version": "11.0.2",
+      "kind": "snupkg",
+      "dependencies": {
+        "Du.AutoMapper.Collection": "[11.0.2]"
+      },
+      "bytes": 26756,
+      "path": "symbols/Du.AutoMapper.Collection.11.0.2.snupkg",
+      "sha256": "56bc994564d931a4b2a66a7e4207a78a127a192ed28fcafd0041b5840183baca"
+    },
+    {
+      "sequence": 23,
+      "id": "Du.Abp.AspNetCore",
+      "version": "10.6.0",
+      "kind": "nupkg",
+      "dependencies": {
+        "Du.Abp": "[10.6.0]",
+        "Du.Abp.Web.Common": "[10.6.0]"
+      },
+      "bytes": 67957,
+      "path": "feed/Du.Abp.AspNetCore.10.6.0.nupkg",
+      "sha256": "357b6b18f41d87702068ca1b15c3eb0a01263921a8fbf9638b7cd6f71ed1e539"
+    },
+    {
+      "sequence": 24,
+      "id": "Du.Abp.AspNetCore",
+      "version": "10.6.0",
+      "kind": "snupkg",
+      "dependencies": {
+        "Du.Abp.AspNetCore": "[10.6.0]"
+      },
+      "bytes": 99028,
+      "path": "symbols/Du.Abp.AspNetCore.10.6.0.snupkg",
+      "sha256": "cb939910afd3f88a358ccc5fba8dfbed9bdb8e1a4546683b25cd2e6a4f7e87f9"
+    },
+    {
+      "sequence": 25,
+      "id": "Du.Abp.AutoMapper",
+      "version": "10.6.0",
+      "kind": "nupkg",
+      "dependencies": {
+        "Du.Abp": "[10.6.0]",
+        "Du.AutoMapper": "[14.0.2]",
+        "Du.AutoMapper.Collection": "[11.0.2]"
+      },
+      "bytes": 17770,
+      "path": "feed/Du.Abp.AutoMapper.10.6.0.nupkg",
+      "sha256": "a40a1321598b40a09ecfae62167bc999bf530490bd361deb042133419ce50505"
+    },
+    {
+      "sequence": 26,
+      "id": "Du.Abp.AutoMapper",
+      "version": "10.6.0",
+      "kind": "snupkg",
+      "dependencies": {
+        "Du.Abp.AutoMapper": "[10.6.0]"
+      },
+      "bytes": 18937,
+      "path": "symbols/Du.Abp.AutoMapper.10.6.0.snupkg",
+      "sha256": "2678c5baaef562c1a263244d3e1528ad0611745ce0125428e80e61aa5fa8b935"
+    },
+    {
+      "sequence": 27,
+      "id": "Du.Abp.EntityFrameworkCore",
+      "version": "10.6.0",
+      "kind": "nupkg",
+      "dependencies": {
+        "Du.Abp.EntityFramework.Common": "[10.6.0]"
+      },
+      "bytes": 56040,
+      "path": "feed/Du.Abp.EntityFrameworkCore.10.6.0.nupkg",
+      "sha256": "80464a014fe87aff306520eae74779a4f6f8ddfdabf5bf2e8d9b9ce110d09cff"
+    },
+    {
+      "sequence": 28,
+      "id": "Du.Abp.EntityFrameworkCore",
+      "version": "10.6.0",
+      "kind": "snupkg",
+      "dependencies": {
+        "Du.Abp.EntityFrameworkCore": "[10.6.0]"
+      },
+      "bytes": 53412,
+      "path": "symbols/Du.Abp.EntityFrameworkCore.10.6.0.snupkg",
+      "sha256": "f664233770f0eb480ffc2d4758d899e32faf4390782fbb10856b41d48d5e82d8"
+    },
+    {
+      "sequence": 29,
+      "id": "Du.Abp.Zero.Ldap",
+      "version": "0.2.0",
+      "kind": "nupkg",
+      "dependencies": {
+        "Du.Abp.Zero.Common": "[10.6.0]"
+      },
+      "bytes": 19283,
+      "path": "feed/Du.Abp.Zero.Ldap.0.2.0.nupkg",
+      "sha256": "c0e0790c37ad9fc515e6a6dc754f2608524d5ad1d0e1b8c336bcdf103685507a"
+    },
+    {
+      "sequence": 30,
+      "id": "Du.Abp.Zero.Ldap",
+      "version": "0.2.0",
+      "kind": "snupkg",
+      "dependencies": {
+        "Du.Abp.Zero.Ldap": "[0.2.0]"
+      },
+      "bytes": 15650,
+      "path": "symbols/Du.Abp.Zero.Ldap.0.2.0.snupkg",
+      "sha256": "ecd959e6f2f0cf9b6aaf5f53353c74b06c6ceb7a6944fe0a92949da606d9871b"
+    },
+    {
+      "sequence": 31,
+      "id": "Du.Abp.ZeroCore",
+      "version": "10.6.0",
+      "kind": "nupkg",
+      "dependencies": {
+        "Du.Abp.Zero.Common": "[10.6.0]"
+      },
+      "bytes": 154166,
+      "path": "feed/Du.Abp.ZeroCore.10.6.0.nupkg",
+      "sha256": "b0cf32f0a982991afb1e6a7ed281fcba3f0db18c04c235761d4971b5f2dbc0a0"
+    },
+    {
+      "sequence": 32,
+      "id": "Du.Abp.ZeroCore",
+      "version": "10.6.0",
+      "kind": "snupkg",
+      "dependencies": {
+        "Du.Abp.ZeroCore": "[10.6.0]"
+      },
+      "bytes": 76806,
+      "path": "symbols/Du.Abp.ZeroCore.10.6.0.snupkg",
+      "sha256": "95bd0f413d6c0b24bccb0aad56d2d0cd7f68f50e0c2f98dc55fd2eabc47bc1ef"
+    },
+    {
+      "sequence": 33,
+      "id": "Du.Abp.Extension",
+      "version": "0.2.0",
+      "kind": "nupkg",
+      "dependencies": {
+        "Du.Abp.AutoMapper": "[10.6.0]",
+        "Du.Abp.Zero.Common": "[10.6.0]"
+      },
+      "bytes": 82633,
+      "path": "feed/Du.Abp.Extension.0.2.0.nupkg",
+      "sha256": "17656705d796ba2824d26c3f6f71231732c6a345d67d5b07b2764d0d385dcf73"
+    },
+    {
+      "sequence": 34,
+      "id": "Du.Abp.Extension",
+      "version": "0.2.0",
+      "kind": "snupkg",
+      "dependencies": {
+        "Du.Abp.Extension": "[0.2.0]"
+      },
+      "bytes": 106914,
+      "path": "symbols/Du.Abp.Extension.0.2.0.snupkg",
+      "sha256": "13d858d2797739310bce0ea9b704836e30183102e1c2e0d3d1911b366d6dc876"
+    },
+    {
+      "sequence": 35,
+      "id": "Du.Abp.HtmlSanitizer",
+      "version": "0.2.0",
+      "kind": "nupkg",
+      "dependencies": {
+        "Du.Abp": "[10.6.0]",
+        "Du.Abp.AspNetCore": "[10.6.0]"
+      },
+      "bytes": 16809,
+      "path": "feed/Du.Abp.HtmlSanitizer.0.2.0.nupkg",
+      "sha256": "cbd253094776dd3d435da2946c9860ee62f7f0ea7e60cff33171b55c416afa65"
+    },
+    {
+      "sequence": 36,
+      "id": "Du.Abp.HtmlSanitizer",
+      "version": "0.2.0",
+      "kind": "snupkg",
+      "dependencies": {
+        "Du.Abp.HtmlSanitizer": "[0.2.0]"
+      },
+      "bytes": 22064,
+      "path": "symbols/Du.Abp.HtmlSanitizer.0.2.0.snupkg",
+      "sha256": "2d7ac1beac6a3274ddf7e92baa7169c4403af2e2cb99c4d052040df401b0a295"
+    },
+    {
+      "sequence": 37,
+      "id": "Du.Abp.Serilog",
+      "version": "0.2.0",
+      "kind": "nupkg",
+      "dependencies": {
+        "Du.Abp.AspNetCore": "[10.6.0]"
+      },
+      "bytes": 23954,
+      "path": "feed/Du.Abp.Serilog.0.2.0.nupkg",
+      "sha256": "29d5cb5ee2eeff86186261edb5b3392401403d5d9aba714b1815646642271a84"
+    },
+    {
+      "sequence": 38,
+      "id": "Du.Abp.Serilog",
+      "version": "0.2.0",
+      "kind": "snupkg",
+      "dependencies": {
+        "Du.Abp.Serilog": "[0.2.0]"
+      },
+      "bytes": 26047,
+      "path": "symbols/Du.Abp.Serilog.0.2.0.snupkg",
+      "sha256": "e49f8dda4111e50e8f816ec3f516a2f4529e8bf29504ea8335312dbc0b4789ee"
+    },
+    {
+      "sequence": 39,
+      "id": "Du.Abp.ZeroCore.EntityFrameworkCore",
+      "version": "10.6.0",
+      "kind": "nupkg",
+      "dependencies": {
+        "Du.Abp.EntityFrameworkCore": "[10.6.0]",
+        "Du.Abp.ZeroCore": "[10.6.0]"
+      },
+      "bytes": 41875,
+      "path": "feed/Du.Abp.ZeroCore.EntityFrameworkCore.10.6.0.nupkg",
+      "sha256": "5b3214eca3bf815ef333f2c4d7eabdf8f20bd2b01bd969fb3247b51c0b0222b8"
+    },
+    {
+      "sequence": 40,
+      "id": "Du.Abp.ZeroCore.EntityFrameworkCore",
+      "version": "10.6.0",
+      "kind": "snupkg",
+      "dependencies": {
+        "Du.Abp.ZeroCore.EntityFrameworkCore": "[10.6.0]"
+      },
+      "bytes": 31005,
+      "path": "symbols/Du.Abp.ZeroCore.EntityFrameworkCore.10.6.0.snupkg",
+      "sha256": "dbbe5a9662c8a5f92ef2aba9c7fc77fdc5d033f4e8bf8515b8a72aea4347c256"
+    },
+    {
+      "sequence": 41,
+      "id": "Du.Abp.ZeroCore.OpenIddict",
+      "version": "0.2.0",
+      "kind": "nupkg",
+      "dependencies": {
+        "Du.Abp.ZeroCore": "[10.6.0]"
+      },
+      "bytes": 55351,
+      "path": "feed/Du.Abp.ZeroCore.OpenIddict.0.2.0.nupkg",
+      "sha256": "2c75d5d25a0aff5f8c2758fc0da8818347b606806cce9491c9abf0c5e96c2241"
+    },
+    {
+      "sequence": 42,
+      "id": "Du.Abp.ZeroCore.OpenIddict",
+      "version": "0.2.0",
+      "kind": "snupkg",
+      "dependencies": {
+        "Du.Abp.ZeroCore.OpenIddict": "[0.2.0]"
+      },
+      "bytes": 42263,
+      "path": "symbols/Du.Abp.ZeroCore.OpenIddict.0.2.0.snupkg",
+      "sha256": "ea3af3fb6d63f1073edbc6d7e330d333533c337655ff1cd0cc339ff4813a560f"
+    },
+    {
+      "sequence": 43,
+      "id": "Du.Abp.AspNetCore.OpenIddict",
+      "version": "0.2.0",
+      "kind": "nupkg",
+      "dependencies": {
+        "Du.Abp.AspNetCore": "[10.6.0]",
+        "Du.Abp.ZeroCore": "[10.6.0]",
+        "Du.Abp.ZeroCore.OpenIddict": "[0.2.0]"
+      },
+      "bytes": 28578,
+      "path": "feed/Du.Abp.AspNetCore.OpenIddict.0.2.0.nupkg",
+      "sha256": "d5c2b88bc3b36f44bf54b926ea2370997ffcff610a3c6568dae37eee010fde0e"
+    },
+    {
+      "sequence": 44,
+      "id": "Du.Abp.AspNetCore.OpenIddict",
+      "version": "0.2.0",
+      "kind": "snupkg",
+      "dependencies": {
+        "Du.Abp.AspNetCore.OpenIddict": "[0.2.0]"
+      },
+      "bytes": 31275,
+      "path": "symbols/Du.Abp.AspNetCore.OpenIddict.0.2.0.snupkg",
+      "sha256": "d9a2b058f6ad73e9c630dc7e17a306e1f6a6e64c295d83adf833fb890a06f441"
+    },
+    {
+      "sequence": 45,
+      "id": "Du.Abp.SqlSugar",
+      "version": "0.2.0",
+      "kind": "nupkg",
+      "dependencies": {
+        "Du.Abp": "[10.6.0]",
+        "Du.Abp.Extension": "[0.2.0]"
+      },
+      "bytes": 47109,
+      "path": "feed/Du.Abp.SqlSugar.0.2.0.nupkg",
+      "sha256": "d6af8024253cd01b5b771fa8f79607913bc8b8429c75db2944cfda73270bafa5"
+    },
+    {
+      "sequence": 46,
+      "id": "Du.Abp.SqlSugar",
+      "version": "0.2.0",
+      "kind": "snupkg",
+      "dependencies": {
+        "Du.Abp.SqlSugar": "[0.2.0]"
+      },
+      "bytes": 52457,
+      "path": "symbols/Du.Abp.SqlSugar.0.2.0.snupkg",
+      "sha256": "0668206ee2a56806b2117894ae20a57a259a818dfd6ed95d830afcbe81953c89"
+    },
+    {
+      "sequence": 47,
+      "id": "Du.Abp.Web.Extension",
+      "version": "0.2.0",
+      "kind": "nupkg",
+      "dependencies": {
+        "Du.Abp.AspNetCore": "[10.6.0]",
+        "Du.Abp.Extension": "[0.2.0]"
+      },
+      "bytes": 9838,
+      "path": "feed/Du.Abp.Web.Extension.0.2.0.nupkg",
+      "sha256": "3adca3db91d94863b5497649b7fb77dd2108290070b5750bd1e2d962c8239516"
+    },
+    {
+      "sequence": 48,
+      "id": "Du.Abp.Web.Extension",
+      "version": "0.2.0",
+      "kind": "snupkg",
+      "dependencies": {
+        "Du.Abp.Web.Extension": "[0.2.0]"
+      },
+      "bytes": 18488,
+      "path": "symbols/Du.Abp.Web.Extension.0.2.0.snupkg",
+      "sha256": "34f331041ee3e0938b1b33296b29a27fe100f2eb9205d7cbf810f58ee601142e"
+    },
+    {
+      "sequence": 49,
+      "id": "Du.Abp.ZeroCore.OpenIddict.EntityFrameworkCore",
+      "version": "0.2.0",
+      "kind": "nupkg",
+      "dependencies": {
+        "Du.Abp.Zero.Common": "[10.6.0]",
+        "Du.Abp.ZeroCore.EntityFrameworkCore": "[10.6.0]",
+        "Du.Abp.ZeroCore.OpenIddict": "[0.2.0]"
+      },
+      "bytes": 45792,
+      "path": "feed/Du.Abp.ZeroCore.OpenIddict.EntityFrameworkCore.0.2.0.nupkg",
+      "sha256": "20905935317bc93d99fb0a2d4991010911b34a17cf962be6d310e716f3a6e22e"
+    },
+    {
+      "sequence": 50,
+      "id": "Du.Abp.ZeroCore.OpenIddict.EntityFrameworkCore",
+      "version": "0.2.0",
+      "kind": "snupkg",
+      "dependencies": {
+        "Du.Abp.ZeroCore.OpenIddict.EntityFrameworkCore": "[0.2.0]"
+      },
+      "bytes": 25045,
+      "path": "symbols/Du.Abp.ZeroCore.OpenIddict.EntityFrameworkCore.0.2.0.snupkg",
+      "sha256": "67be5afc2c73288b5a9dd674273a46a980f1bb0e52d8032b49b0d074d7928a8b"
+    },
+    {
+      "sequence": 51,
+      "id": "Du.Abp.Infrastructure",
+      "version": "0.2.0",
+      "kind": "nupkg",
+      "dependencies": {
+        "Du.Abp.AspNetCore": "[10.6.0]",
+        "Du.Abp.EntityFrameworkCore": "[10.6.0]",
+        "Du.Abp.Extension": "[0.2.0]",
+        "Du.Abp.SqlSugar": "[0.2.0]"
+      },
+      "bytes": 20360,
+      "path": "feed/Du.Abp.Infrastructure.0.2.0.nupkg",
+      "sha256": "f651ca2b805e34d9d975eb9d38f934c0323d80ea04ea84cba561bdcf0abad43f"
+    },
+    {
+      "sequence": 52,
+      "id": "Du.Abp.Infrastructure",
+      "version": "0.2.0",
+      "kind": "snupkg",
+      "dependencies": {
+        "Du.Abp.Infrastructure": "[0.2.0]"
+      },
+      "bytes": 31919,
+      "path": "symbols/Du.Abp.Infrastructure.0.2.0.snupkg",
+      "sha256": "3993876259fde2def4be64381ad4bba04ace228c0b7b14d6b93e5c15d9c47b99"
+    }
+  ],
+  "edges": 40,
+  "reuse": {
+    "Du.AutoMapper": "14.0.2"
+  },
+  "packages": {
+    "Du.Abp": {
+      "version": "10.6.0",
+      "repository": "https://github.com/dusdong/aspnetboilerplate.git",
+      "baseCommit": "9ef84628b87b93579accc0766de9cf542bc49cd8",
+      "dll": {
+        "path": "lib/net10.0/Abp.dll",
+        "sha256": "45874e6c9244b6ce8ac57b6ab66530136d7ee0703e4ebc629d8555ad953867b7"
+      },
+      "pdb": {
+        "path": "lib/net10.0/Abp.pdb",
+        "sha256": "578f67dc8ccd643f6e5104dfae1a0b3c73147f07819f675407c7cfa4ed990bfa"
+      },
+      "members": {
+        "Du.Abp.nuspec": "547431c20ee9b21f1873959e6cbc2164f8f0035198b2dffda8c48ba3270ae740",
+        "LICENSE.md": "44d2bc08a6ab37f0239b5c4a7fcc8c8da153b34e7c7413e29b917e5eebe81418",
+        "README.md": "9310c3beca9e3eabf1e14090326e9f5f5a4208c0a5015746940003d4fb212ad2",
+        "[Content_Types].xml": "70782dbc8586561e8fda51ee5af48e3af1f5fd914fac434e332e6c4eace877ba",
+        "_rels/.rels": "4d7cbfc87518bb0c3cb0591afdc52172586fb8f2ad85c9f69c2513c8e88d32fc",
+        "abp_nupkg.png": "79ca83a62039be42c787c60592f246ae23f776fe823e0596338c6c364bcf06ee",
+        "lib/net10.0/Abp.dll": "45874e6c9244b6ce8ac57b6ab66530136d7ee0703e4ebc629d8555ad953867b7",
+        "lib/net10.0/Abp.runtimeconfig.json": "7b7e896005f63fd36c9723e47ee823fad8d1d518db56f6d244baeb1bc21b8634",
+        "lib/net10.0/Abp.xml": "da565a436a3afe8017867e5c177d56d3ef6af48534c645c69a8b1269f873d559",
+        "package/services/metadata/core-properties/nuget.psmdcp": "69a3d4ee0fe909fe65c6064b4113bd86a71b88bf8e4224e704c705d4dee604e6"
+      }
+    },
+    "Du.Abp.AspNetCore": {
+      "version": "10.6.0",
+      "repository": "https://github.com/dusdong/aspnetboilerplate.git",
+      "baseCommit": "9ef84628b87b93579accc0766de9cf542bc49cd8",
+      "dll": {
+        "path": "lib/net10.0/Abp.AspNetCore.dll",
+        "sha256": "61034a868d8d1c248874756efde4a76194b6d7009b1c76f55bc86c45b9d9ab3a"
+      },
+      "pdb": {
+        "path": "lib/net10.0/Abp.AspNetCore.pdb",
+        "sha256": "f432542f646d0390d9087889944a81a492f7758f0c23554153d05ccacb91ec29"
+      },
+      "members": {
+        "Du.Abp.AspNetCore.nuspec": "9ffe12e60e1a4eee374ffe10c7edc038fb6dd9ec738b3d62b4f48251603b83b3",
+        "LICENSE.md": "44d2bc08a6ab37f0239b5c4a7fcc8c8da153b34e7c7413e29b917e5eebe81418",
+        "README.md": "fecf4bd481de84b5ee492187251148033a0190758fc4f99ea8455a741f4643d2",
+        "[Content_Types].xml": "b858fadd5794c5a53fcbaa7a45db7aa5f6ab1fd173ba71cc2625214ee1509c6a",
+        "_rels/.rels": "75b5d5344dd31da9788cdd27cfa897154c0d4b30de4c959448b163d05648a286",
+        "abp_nupkg.png": "79ca83a62039be42c787c60592f246ae23f776fe823e0596338c6c364bcf06ee",
+        "lib/net10.0/Abp.AspNetCore.dll": "61034a868d8d1c248874756efde4a76194b6d7009b1c76f55bc86c45b9d9ab3a",
+        "lib/net10.0/Abp.AspNetCore.xml": "58a9e7106a7e621943abca3a48a9e3f5e04fd1394ab0414da241a1f5dcf45346",
+        "package/services/metadata/core-properties/nuget.psmdcp": "bfc4a0c07e4750beb2f9908ebf836c896c8af0dae13043999ad1dc9b5aca4ad4"
+      }
+    },
+    "Du.Abp.AspNetCore.OpenIddict": {
+      "version": "0.2.0",
+      "repository": "https://github.com/dusdong/aspnetboilerplate.git",
+      "baseCommit": "9ef84628b87b93579accc0766de9cf542bc49cd8",
+      "dll": {
+        "path": "lib/net10.0/Abp.AspNetCore.OpenIddict.dll",
+        "sha256": "d320fe1ba2964a32437fcfd54279fc7f030480c80c94b0458833e339244c9430"
+      },
+      "pdb": {
+        "path": "lib/net10.0/Abp.AspNetCore.OpenIddict.pdb",
+        "sha256": "4a51f836be5754ce91805bbf7b40087ca3373922fff93672772821522492e65a"
+      },
+      "members": {
+        "Du.Abp.AspNetCore.OpenIddict.nuspec": "eca665981ac01bcfa9d0a90002802eb0d46c3e69495bc1f8469c3769db1ff967",
+        "LICENSE.md": "44d2bc08a6ab37f0239b5c4a7fcc8c8da153b34e7c7413e29b917e5eebe81418",
+        "README.md": "da4f6f4fbce37414741103615fbf7f056adc239b73ffdadeb05c25a0ed5b9be8",
+        "[Content_Types].xml": "b858fadd5794c5a53fcbaa7a45db7aa5f6ab1fd173ba71cc2625214ee1509c6a",
+        "_rels/.rels": "ac652b9e7b4fdff61b1123484a610d11eba6ea0ee16e5477c1b086b523f02297",
+        "abp_nupkg.png": "79ca83a62039be42c787c60592f246ae23f776fe823e0596338c6c364bcf06ee",
+        "lib/net10.0/Abp.AspNetCore.OpenIddict.dll": "d320fe1ba2964a32437fcfd54279fc7f030480c80c94b0458833e339244c9430",
+        "lib/net10.0/Abp.AspNetCore.OpenIddict.xml": "b0b50e79400a3a7d0cc1a3c38e2c2fb319d39b540ce3f772a78815978d831ab9",
+        "package/services/metadata/core-properties/nuget.psmdcp": "01c918747a31b9fe951208829a9aaffbcfe598f8a7a675db875ec61326145a35"
+      }
+    },
+    "Du.Abp.AspNetCore.SignalR": {
+      "version": "10.6.0",
+      "repository": "https://github.com/dusdong/aspnetboilerplate.git",
+      "baseCommit": "9ef84628b87b93579accc0766de9cf542bc49cd8",
+      "dll": {
+        "path": "lib/net10.0/Abp.AspNetCore.SignalR.dll",
+        "sha256": "f24a3c955fd36f2224260f93223260c445091e267fdcb1ae214771f81d47d5d6"
+      },
+      "pdb": {
+        "path": "lib/net10.0/Abp.AspNetCore.SignalR.pdb",
+        "sha256": "84e075132b0aaa9e4a8f02e76324a4c2e9dbd20e26eaa76f6f129d0fe6ef5916"
+      },
+      "members": {
+        "Du.Abp.AspNetCore.SignalR.nuspec": "e997bafcb680a343f2fec5b11daaeb63a296d63202cef75e582953f5be848245",
+        "LICENSE.md": "44d2bc08a6ab37f0239b5c4a7fcc8c8da153b34e7c7413e29b917e5eebe81418",
+        "README.md": "2760998e6051bc6a0b542d1ecac05cf150774357b387b260d2db488261dc7252",
+        "[Content_Types].xml": "b858fadd5794c5a53fcbaa7a45db7aa5f6ab1fd173ba71cc2625214ee1509c6a",
+        "_rels/.rels": "d9bfc831fec286e184d921b53499082350311c4031000ebcd0e611b98f1e3878",
+        "abp_nupkg.png": "79ca83a62039be42c787c60592f246ae23f776fe823e0596338c6c364bcf06ee",
+        "lib/net10.0/Abp.AspNetCore.SignalR.dll": "f24a3c955fd36f2224260f93223260c445091e267fdcb1ae214771f81d47d5d6",
+        "lib/net10.0/Abp.AspNetCore.SignalR.xml": "1e20f395658057ed0fc9b706d23376cf37ee8a2aa0f75886aba0309a9336d030",
+        "package/services/metadata/core-properties/nuget.psmdcp": "9c21013320a1e0aebcab6e08d2154681395edb64dc051ea6d94ca32b3e2a1dc2"
+      }
+    },
+    "Du.Abp.AutoMapper": {
+      "version": "10.6.0",
+      "repository": "https://github.com/dusdong/aspnetboilerplate.git",
+      "baseCommit": "9ef84628b87b93579accc0766de9cf542bc49cd8",
+      "dll": {
+        "path": "lib/net10.0/Abp.AutoMapper.dll",
+        "sha256": "70341206ec25b0cb96da5ba1563127241f7a664a55df7af97378a6117f3c57b6"
+      },
+      "pdb": {
+        "path": "lib/net10.0/Abp.AutoMapper.pdb",
+        "sha256": "ad89827651bd48c34112b74d06da259e4301377efec87db67f53767a485a1a2d"
+      },
+      "members": {
+        "Du.Abp.AutoMapper.nuspec": "811b538082fc02bbd58386abfa3a250b163678d649358d7254a0742a0fae96d8",
+        "LICENSE.md": "44d2bc08a6ab37f0239b5c4a7fcc8c8da153b34e7c7413e29b917e5eebe81418",
+        "README.md": "a2b2fd21c60c03db6bd6307dd967df6d9900500ab3549733b6215efbeed1672b",
+        "[Content_Types].xml": "b858fadd5794c5a53fcbaa7a45db7aa5f6ab1fd173ba71cc2625214ee1509c6a",
+        "_rels/.rels": "0e78d5d9fad8f743f70a21fa11eeaaa81e94aafbafe687c530a895ba1b922089",
+        "abp_nupkg.png": "79ca83a62039be42c787c60592f246ae23f776fe823e0596338c6c364bcf06ee",
+        "lib/net10.0/Abp.AutoMapper.dll": "70341206ec25b0cb96da5ba1563127241f7a664a55df7af97378a6117f3c57b6",
+        "lib/net10.0/Abp.AutoMapper.xml": "a47f99e3151bc733fba9611afff5607d06a1eac8c0e25c67d5dec7e250bbea54",
+        "package/services/metadata/core-properties/nuget.psmdcp": "c931d8554c476c4efaf38c460b1b49460dcf8ee60182177fd8aa7bb57afea15d"
+      }
+    },
+    "Du.Abp.Castle.Log4Net": {
+      "version": "10.6.0",
+      "repository": "https://github.com/dusdong/aspnetboilerplate.git",
+      "baseCommit": "9ef84628b87b93579accc0766de9cf542bc49cd8",
+      "dll": {
+        "path": "lib/net10.0/Abp.Castle.Log4Net.dll",
+        "sha256": "f297d6a47b36143e8793686a5de6b0f7c44543efefebe3085fe52b4b55bd0914"
+      },
+      "pdb": {
+        "path": "lib/net10.0/Abp.Castle.Log4Net.pdb",
+        "sha256": "6f5482d3f2e49cf378b4af6f359500092460476a84880177091c27f013b77245"
+      },
+      "members": {
+        "Du.Abp.Castle.Log4Net.nuspec": "9d1b5521a9e1b2a1b2a54449e35b2b1f1266809a84a4028ab8fe53f224e3b087",
+        "LICENSE.md": "44d2bc08a6ab37f0239b5c4a7fcc8c8da153b34e7c7413e29b917e5eebe81418",
+        "README.md": "c26314c4797ae0d5c3196fa3fa70051834f4983fc1bb77ff557c695b723a853f",
+        "[Content_Types].xml": "b858fadd5794c5a53fcbaa7a45db7aa5f6ab1fd173ba71cc2625214ee1509c6a",
+        "_rels/.rels": "7e276b457b97323af779aa08bc8cf20164ef09e916d82ebf4ab84e9de60b7a1a",
+        "abp_nupkg.png": "79ca83a62039be42c787c60592f246ae23f776fe823e0596338c6c364bcf06ee",
+        "lib/net10.0/Abp.Castle.Log4Net.dll": "f297d6a47b36143e8793686a5de6b0f7c44543efefebe3085fe52b4b55bd0914",
+        "lib/net10.0/Abp.Castle.Log4Net.xml": "30eed5c02b8d54b48c93f8c3dad95938d96fcbb8d5536acece1e301cc72d717d",
+        "package/services/metadata/core-properties/nuget.psmdcp": "2af748a90325a4a0c306762963de4e182144091f992619de57b5341732d77596"
+      }
+    },
+    "Du.Abp.EntityFramework.Common": {
+      "version": "10.6.0",
+      "repository": "https://github.com/dusdong/aspnetboilerplate.git",
+      "baseCommit": "9ef84628b87b93579accc0766de9cf542bc49cd8",
+      "dll": {
+        "path": "lib/net10.0/Abp.EntityFramework.Common.dll",
+        "sha256": "87b4738cc4f03cd85f06da36916d0bcb2dc23ae18711197dab251c2366919724"
+      },
+      "pdb": {
+        "path": "lib/net10.0/Abp.EntityFramework.Common.pdb",
+        "sha256": "ae0b15a31ff5f4371e5248578f52f8174bd8481a0a0cafd7e18fd8953edfc9f4"
+      },
+      "members": {
+        "Du.Abp.EntityFramework.Common.nuspec": "bad44a5606e9c52c88dfdbcacbe86c3c5f089615fadb8a722d25fc074088e511",
+        "LICENSE.md": "44d2bc08a6ab37f0239b5c4a7fcc8c8da153b34e7c7413e29b917e5eebe81418",
+        "README.md": "b83d8d999480f30dc4fbafe11c84ca2c5de5ebed07591854d7a38aaad4cecb80",
+        "[Content_Types].xml": "b858fadd5794c5a53fcbaa7a45db7aa5f6ab1fd173ba71cc2625214ee1509c6a",
+        "_rels/.rels": "4e17bce7ce02d356f9f96c2ff9e90836a1858ac7b6249a38dd837aa0e7f42d6b",
+        "abp_nupkg.png": "79ca83a62039be42c787c60592f246ae23f776fe823e0596338c6c364bcf06ee",
+        "lib/net10.0/Abp.EntityFramework.Common.dll": "87b4738cc4f03cd85f06da36916d0bcb2dc23ae18711197dab251c2366919724",
+        "lib/net10.0/Abp.EntityFramework.Common.xml": "6ac685529517ff36d1eedcc4b82016348830a5f70fe5a84559222344b2620836",
+        "package/services/metadata/core-properties/nuget.psmdcp": "039a224a596bf899216c367ab3e8a7774b5b2e1a79240c2171490963651fb352"
+      }
+    },
+    "Du.Abp.EntityFrameworkCore": {
+      "version": "10.6.0",
+      "repository": "https://github.com/dusdong/aspnetboilerplate.git",
+      "baseCommit": "9ef84628b87b93579accc0766de9cf542bc49cd8",
+      "dll": {
+        "path": "lib/net10.0/Abp.EntityFrameworkCore.dll",
+        "sha256": "ee5036ab891065d9e24e4d21404a5d4a5db4cf3213547241f9317995a26c3642"
+      },
+      "pdb": {
+        "path": "lib/net10.0/Abp.EntityFrameworkCore.pdb",
+        "sha256": "b98977fb0d8f6a0f7245769406bf99dfbc7a11c304dee1d0cb620c9a58d76364"
+      },
+      "members": {
+        "Du.Abp.EntityFrameworkCore.nuspec": "3c9bce94a8d2dfccc3c0e05d7f89ddee17768f19b9d63e64855df586effc5219",
+        "LICENSE.md": "44d2bc08a6ab37f0239b5c4a7fcc8c8da153b34e7c7413e29b917e5eebe81418",
+        "README.md": "6eedada025cfeca29052b9d3133844a98fc0a1328342f0f620ef39c5f38318a5",
+        "[Content_Types].xml": "b858fadd5794c5a53fcbaa7a45db7aa5f6ab1fd173ba71cc2625214ee1509c6a",
+        "_rels/.rels": "bbf2720a0fc8d148b1e9ac311024941bcc538aba7995e7c20523ef771cba9d0f",
+        "abp_nupkg.png": "79ca83a62039be42c787c60592f246ae23f776fe823e0596338c6c364bcf06ee",
+        "lib/net10.0/Abp.EntityFrameworkCore.dll": "ee5036ab891065d9e24e4d21404a5d4a5db4cf3213547241f9317995a26c3642",
+        "lib/net10.0/Abp.EntityFrameworkCore.xml": "3df4cbd6b57b89c570a82b45d1e63f615a335d21e7848dd545b067928f946260",
+        "package/services/metadata/core-properties/nuget.psmdcp": "f045d6eca8d6e28e6dea9252eadde75d61da5a21092f957dd35d725ac1d10486"
+      }
+    },
+    "Du.Abp.Extension": {
+      "version": "0.2.0",
+      "repository": "https://github.com/dusdong/aspnetboilerplate.git",
+      "baseCommit": "9ef84628b87b93579accc0766de9cf542bc49cd8",
+      "dll": {
+        "path": "lib/net10.0/Abp.Extension.dll",
+        "sha256": "4090d1ca2737bb26edea58091d682720da6dd72ac8274ef41eb53acb4daeac74"
+      },
+      "pdb": {
+        "path": "lib/net10.0/Abp.Extension.pdb",
+        "sha256": "a05b92fdd511fa9fb569e13ada0740ce427a25831ea90a6c433f4bc279191024"
+      },
+      "members": {
+        "COMPONENT.md": "9370675ff86956577735ed4789efed7923ff28390d6dc91cde8af6e0c44e1c42",
+        "Du.Abp.Extension.nuspec": "f552276ac22ca3eb914722bd156a8eb1a2383d532dfc7ad1ee7038a45ef1d880",
+        "LICENSE.md": "44d2bc08a6ab37f0239b5c4a7fcc8c8da153b34e7c7413e29b917e5eebe81418",
+        "NOTICE.md": "7e6de994b06fffee08a91674e75ffbf459e874b7f00359d32b544680257856d1",
+        "README.md": "8445ab662898c84fbbb38873c0f912b1365d81d1e47b958fd297021bfa7c2ac8",
+        "[Content_Types].xml": "70b483c5066b0f062f2102cd8f0c4b2fde9e919b5a9204689dd67e64b0cc518e",
+        "_rels/.rels": "e0c7a8103ee9c8540a2466532c600eeaf90adfa10049b4d68a07edd6f1ee7d7b",
+        "lib/net10.0/Abp.Extension.dll": "4090d1ca2737bb26edea58091d682720da6dd72ac8274ef41eb53acb4daeac74",
+        "lib/net10.0/Abp.Extension.xml": "8ebc9ede519a650111afcb234711c87fcd630e05633299109bddf3f3b0ef4ebc",
+        "package/services/metadata/core-properties/nuget.psmdcp": "b4b83b17580e41ff0c64322a1ed7c68e51fcd51f3d875a8e06b2d959fcbd513b"
+      }
+    },
+    "Du.Abp.HangFire.AspNetCore": {
+      "version": "0.2.0",
+      "repository": "https://github.com/dusdong/aspnetboilerplate.git",
+      "baseCommit": "9ef84628b87b93579accc0766de9cf542bc49cd8",
+      "dll": {
+        "path": "lib/net10.0/Abp.HangFire.AspNetCore.dll",
+        "sha256": "b1fbdf983c4b6ec7bf1e6269e3ee216fdd91a0174eb8bef26127eb29c58b75e7"
+      },
+      "pdb": {
+        "path": "lib/net10.0/Abp.HangFire.AspNetCore.pdb",
+        "sha256": "322a6aea9ce8d6f6bac4800bc9148fb336ece83b1ab4ed508e666811cda3c64f"
+      },
+      "members": {
+        "Du.Abp.HangFire.AspNetCore.nuspec": "6e87fa15a04d5e6d51de96ffc2ce90b98ed187e9183f03f6127a8526fb9cf858",
+        "LICENSE.md": "44d2bc08a6ab37f0239b5c4a7fcc8c8da153b34e7c7413e29b917e5eebe81418",
+        "README.md": "5252a36cc38788216610329952f7de268477b128a1d43d93240e51cbf4282ab3",
+        "[Content_Types].xml": "b858fadd5794c5a53fcbaa7a45db7aa5f6ab1fd173ba71cc2625214ee1509c6a",
+        "_rels/.rels": "61d7dc9726f85348627fde5286a65219cceec3075a69b202683442292cfe875f",
+        "abp_nupkg.png": "79ca83a62039be42c787c60592f246ae23f776fe823e0596338c6c364bcf06ee",
+        "lib/net10.0/Abp.HangFire.AspNetCore.dll": "b1fbdf983c4b6ec7bf1e6269e3ee216fdd91a0174eb8bef26127eb29c58b75e7",
+        "lib/net10.0/Abp.HangFire.AspNetCore.xml": "4d1b45c8b01c2ae843b6f9d10844366e4b07e9082fada61d8b54f101fccd6e2c",
+        "package/services/metadata/core-properties/nuget.psmdcp": "aae09082848a0a9ba39e0655eace3462d8000461ea73db2c63d90c93b3359dcc"
+      }
+    },
+    "Du.Abp.HtmlSanitizer": {
+      "version": "0.2.0",
+      "repository": "https://github.com/dusdong/aspnetboilerplate.git",
+      "baseCommit": "9ef84628b87b93579accc0766de9cf542bc49cd8",
+      "dll": {
+        "path": "lib/net10.0/Abp.HtmlSanitizer.dll",
+        "sha256": "c204c017fe08d50f0409ad8f88631c5d971396360dd369b89b60d423d3a2fdb8"
+      },
+      "pdb": {
+        "path": "lib/net10.0/Abp.HtmlSanitizer.pdb",
+        "sha256": "b0012a8c3521bf38972cb67fb352467bebe66f0f8f845ca3dc84c47f693b48cf"
+      },
+      "members": {
+        "Du.Abp.HtmlSanitizer.nuspec": "bf138142e313ec1e0a709abc0b60f9f1a22f93388ff9ce0de29c71cde69e6c50",
+        "LICENSE.md": "44d2bc08a6ab37f0239b5c4a7fcc8c8da153b34e7c7413e29b917e5eebe81418",
+        "README.md": "e50093e7c924ab7f7bd1a14fe685c01eb7ca9f684d2e7680ea0b2d27e2c8c0f3",
+        "[Content_Types].xml": "b858fadd5794c5a53fcbaa7a45db7aa5f6ab1fd173ba71cc2625214ee1509c6a",
+        "_rels/.rels": "55496b07f16000cb7a482c84af71224333375ee266cdc767575309891dd2cc0b",
+        "abp_nupkg.png": "79ca83a62039be42c787c60592f246ae23f776fe823e0596338c6c364bcf06ee",
+        "lib/net10.0/Abp.HtmlSanitizer.dll": "c204c017fe08d50f0409ad8f88631c5d971396360dd369b89b60d423d3a2fdb8",
+        "lib/net10.0/Abp.HtmlSanitizer.xml": "335add4796e4277e3ca37d57999128cda9bcd30a56beb3c817665d57d6ab1e49",
+        "package/services/metadata/core-properties/nuget.psmdcp": "0568e367af17880a725a35c73655f0a449baf190b04e1c05e8d0701f849ed600"
+      }
+    },
+    "Du.Abp.Infrastructure": {
+      "version": "0.2.0",
+      "repository": "https://github.com/dusdong/aspnetboilerplate.git",
+      "baseCommit": "9ef84628b87b93579accc0766de9cf542bc49cd8",
+      "dll": {
+        "path": "lib/net10.0/Abp.Infrastructure.dll",
+        "sha256": "c645488313f73706f050169962cf64e2e1a9cb8c5a899e44b29895e8db086233"
+      },
+      "pdb": {
+        "path": "lib/net10.0/Abp.Infrastructure.pdb",
+        "sha256": "7adf924d2f25840252cb62804b10651f3b407a13c1321236e98f9235bb8b534d"
+      },
+      "members": {
+        "COMPONENT.md": "abfddf7b252d29264be662ecc5b3bcced31ebdb93e3eb9e824bef1169d9caebe",
+        "Du.Abp.Infrastructure.nuspec": "cb697e815f001ff4f83e1ecc6f6bb0224111763fe26b09d84bf7b36d639ba4aa",
+        "LICENSE.md": "44d2bc08a6ab37f0239b5c4a7fcc8c8da153b34e7c7413e29b917e5eebe81418",
+        "NOTICE.md": "e5efa0a7a075876edd4d8035299497d26eeb3d514c302aae821c0593595bee51",
+        "README.md": "5d0a22449a5f761315cc542cde77b38c776f7d8686fe9d338ae5022d8a0f798a",
+        "[Content_Types].xml": "23904568e48957d61d199d9bc6dbf6259b784e82081c7b2f19d87b68f4fc7869",
+        "_rels/.rels": "e1609a47bdb8db20ac81731556b2a40cd6d44a7f7a51c12f5640c854256a9f5d",
+        "lib/net10.0/Abp.Infrastructure.dll": "c645488313f73706f050169962cf64e2e1a9cb8c5a899e44b29895e8db086233",
+        "lib/net10.0/Abp.Infrastructure.xml": "890751fd65a4cb7fabd62ca9d7ab5311ec0b82bc140f391bae4e899f21296d62",
+        "licenses/ModuleZeroTemplate.LICENSE": "27c230d5c2b10216fc1581b081db3cc9e938ae89510d02bc0c23bfa7aee41901",
+        "package/services/metadata/core-properties/nuget.psmdcp": "d7484e56e05ad3226e06721c838a79bf2464efdca5ffc26b68d15055b7c61eaa"
+      }
+    },
+    "Du.Abp.MailKit": {
+      "version": "0.2.0",
+      "repository": "https://github.com/dusdong/aspnetboilerplate.git",
+      "baseCommit": "9ef84628b87b93579accc0766de9cf542bc49cd8",
+      "dll": {
+        "path": "lib/net10.0/Abp.MailKit.dll",
+        "sha256": "842ac8b438e9ea09755d87ab02b70e96a61b1d5c660af59713b34b8dcb59b4dc"
+      },
+      "pdb": {
+        "path": "lib/net10.0/Abp.MailKit.pdb",
+        "sha256": "32f15507a1e97b04ef90d02d61f87f937e4de76259e516ae1e1d403b24e08505"
+      },
+      "members": {
+        "Du.Abp.MailKit.nuspec": "d9d2ed9f81ce1bff50aee1ec8b1027028afd8a408eb04667ad84a9ea747fc328",
+        "LICENSE.md": "44d2bc08a6ab37f0239b5c4a7fcc8c8da153b34e7c7413e29b917e5eebe81418",
+        "README.md": "f90bd0ed8945e5829c27e47ff95ea3673cc4c090a8fcc42c8f89325f8a4e0c18",
+        "[Content_Types].xml": "b858fadd5794c5a53fcbaa7a45db7aa5f6ab1fd173ba71cc2625214ee1509c6a",
+        "_rels/.rels": "c8833bcbcc10c73ab903d77b1f016312375b2840a2543c7744d6ab4e97790203",
+        "abp_nupkg.png": "79ca83a62039be42c787c60592f246ae23f776fe823e0596338c6c364bcf06ee",
+        "lib/net10.0/Abp.MailKit.dll": "842ac8b438e9ea09755d87ab02b70e96a61b1d5c660af59713b34b8dcb59b4dc",
+        "lib/net10.0/Abp.MailKit.xml": "39f4fabb4bf1218620ec81d3af2f022ee07dc5ddb7743011ffe309e8dc4b2503",
+        "package/services/metadata/core-properties/nuget.psmdcp": "7f02f1ebb0d7c8c84e21c1b271090d103bcae0d892e73e8d0ebe51587efe629c"
+      }
+    },
+    "Du.Abp.OpenTelemetry": {
+      "version": "0.2.0",
+      "repository": "https://github.com/dusdong/aspnetboilerplate.git",
+      "baseCommit": "9ef84628b87b93579accc0766de9cf542bc49cd8",
+      "dll": {
+        "path": "lib/net10.0/Abp.OpenTelemetry.dll",
+        "sha256": "52a54a0825b15e5bd7f7fe0a220682caf7d37e6290d506ca49fa250c9708cffc"
+      },
+      "pdb": {
+        "path": "lib/net10.0/Abp.OpenTelemetry.pdb",
+        "sha256": "cca0ff8058a5ea29206490f2bc75f7ae50c718abd640c251fab4a8be7b9bd717"
+      },
+      "members": {
+        "Du.Abp.OpenTelemetry.nuspec": "c9f756cb010185464248a762f71d5a2c15ee8516773078b119ed41591231fb4d",
+        "LICENSE.md": "fe55051d4a8e61590423141cd12fd1f6c12a97317fab0ae413a3439cdb7313af",
+        "README.md": "ecb147dc66a7a73f3e0ad60f9d5516374b091f43c0588334240398e2416c8783",
+        "TERMS.txt": "ad0f73417210e1e9b7fa8b878a2ac659aee49076240cb00bd9529341f0f6fd8c",
+        "[Content_Types].xml": "b44f8ff3e29eff84b3a8c21937eb9893ca2e3d06117108b5f2e057030d3fc890",
+        "_rels/.rels": "4a19ee3b0079f67132a937a0c0685c88086e5bbcac4ebfd16bf1d478549ac3f7",
+        "abp_nupkg.png": "79ca83a62039be42c787c60592f246ae23f776fe823e0596338c6c364bcf06ee",
+        "inputs.json": "826d3ec5aedcb94b3ba646e046972853909d071c77511c062d933fd61f7a194d",
+        "lib/net10.0/Abp.OpenTelemetry.dll": "52a54a0825b15e5bd7f7fe0a220682caf7d37e6290d506ca49fa250c9708cffc",
+        "lib/net10.0/Abp.OpenTelemetry.xml": "cc72b6bc100a53d9c341464cab6ae4dd473b5f13dddedafd16b7e2ca20d2880a",
+        "package/services/metadata/core-properties/nuget.psmdcp": "1f213855ba777e191d5911147774832f82760ff3a85eb3b2eb7745bcd2a0909f"
+      }
+    },
+    "Du.Abp.RedisCache": {
+      "version": "0.2.0",
+      "repository": "https://github.com/dusdong/aspnetboilerplate.git",
+      "baseCommit": "9ef84628b87b93579accc0766de9cf542bc49cd8",
+      "dll": {
+        "path": "lib/net10.0/Abp.RedisCache.dll",
+        "sha256": "e9f81c98630778d959a9ef3441c069ac954ba644e06021438fb22fe564697f77"
+      },
+      "pdb": {
+        "path": "lib/net10.0/Abp.RedisCache.pdb",
+        "sha256": "4c3d78ad3f0bde50be3885bb694772c900afa4e7167a300e54eaf5a799cff468"
+      },
+      "members": {
+        "Du.Abp.RedisCache.nuspec": "2a74cd4b165f14ca5d8c7bef83c06fe8f69e3403650ab35765eb8bd2b1a4da49",
+        "LICENSE.md": "44d2bc08a6ab37f0239b5c4a7fcc8c8da153b34e7c7413e29b917e5eebe81418",
+        "README.md": "4f15ed3550d12b397837d2b22931ddf6659946438890b1cf10837f4522e08662",
+        "[Content_Types].xml": "b858fadd5794c5a53fcbaa7a45db7aa5f6ab1fd173ba71cc2625214ee1509c6a",
+        "_rels/.rels": "2113d2554595c995b3d779b1699b330c227be9a438b3247b680a31b7b60846b5",
+        "abp_nupkg.png": "79ca83a62039be42c787c60592f246ae23f776fe823e0596338c6c364bcf06ee",
+        "lib/net10.0/Abp.RedisCache.dll": "e9f81c98630778d959a9ef3441c069ac954ba644e06021438fb22fe564697f77",
+        "lib/net10.0/Abp.RedisCache.xml": "eb4b82fa2a221a186d3be3ed756665027cfcb6a9658fe33b986d2c9f249db606",
+        "package/services/metadata/core-properties/nuget.psmdcp": "8df560d9b149489953af4b37ce1f470384213f96a5aa28d93d93dc76b60d294a"
+      }
+    },
+    "Du.Abp.Serilog": {
+      "version": "0.2.0",
+      "repository": "https://github.com/dusdong/aspnetboilerplate.git",
+      "baseCommit": "9ef84628b87b93579accc0766de9cf542bc49cd8",
+      "dll": {
+        "path": "lib/net10.0/Abp.Serilog.dll",
+        "sha256": "c6802a5be92b76e853258c9543b6d96ac47c8e503d1b613d1855428b2063c984"
+      },
+      "pdb": {
+        "path": "lib/net10.0/Abp.Serilog.pdb",
+        "sha256": "9d985231d25534cfa968e78b4b8185a96051c98756c27da7ceee198afe8c9f22"
+      },
+      "members": {
+        "Du.Abp.Serilog.nuspec": "35e730f9e7453c170f2e86da459675c248987b5113ab6e5282ede3702a3e8fe4",
+        "LICENSE.md": "fe55051d4a8e61590423141cd12fd1f6c12a97317fab0ae413a3439cdb7313af",
+        "README.md": "1f4689a2b343569b671ff9df63f00eec87eec6e1de97d09918c268afb9503f4f",
+        "TERMS.txt": "7d896ed0ff74938e996f6e17b374de027eaebeaed4cb9c34736e545da09d8e7d",
+        "[Content_Types].xml": "b44f8ff3e29eff84b3a8c21937eb9893ca2e3d06117108b5f2e057030d3fc890",
+        "_rels/.rels": "72bd489a87ee29d9626f345092dfabd737158e1d9b30fce20f634f3c21db94bb",
+        "abp_nupkg.png": "79ca83a62039be42c787c60592f246ae23f776fe823e0596338c6c364bcf06ee",
+        "inputs.json": "ff75b3b2220fc657fa5319ee3fe4d821a6420828bcf19369c561e6b2b22c8d11",
+        "lib/net10.0/Abp.Serilog.dll": "c6802a5be92b76e853258c9543b6d96ac47c8e503d1b613d1855428b2063c984",
+        "lib/net10.0/Abp.Serilog.xml": "016dc77417069094f2b074d27cf126576f25e19cab7eebc9efd87838c04bbb23",
+        "package/services/metadata/core-properties/nuget.psmdcp": "b4a34bb707acf2979c51d472614c20c5d0227533a66c6ee98134af70ab158303"
+      }
+    },
+    "Du.Abp.SqlSugar": {
+      "version": "0.2.0",
+      "repository": "https://github.com/dusdong/aspnetboilerplate.git",
+      "baseCommit": "9ef84628b87b93579accc0766de9cf542bc49cd8",
+      "dll": {
+        "path": "lib/net10.0/Abp.SqlSugar.dll",
+        "sha256": "8cdaeea7c2247966e8f73a4f18e8d928020d5a194e3f7a9716235f64f06a9bcd"
+      },
+      "pdb": {
+        "path": "lib/net10.0/Abp.SqlSugar.pdb",
+        "sha256": "af4b665a2dbbf5147a0de09ac43e55fa4c3c626cf1d4cde2b69a73997247ce96"
+      },
+      "members": {
+        "COMPONENT.md": "227090798a6166ce047a4004224d89c02b4cea6974edff13e73e1107f8eeb018",
+        "Du.Abp.SqlSugar.nuspec": "fd7a11c924f78b0875b38fd271a28bc40624411a95f0348002fc86401452828c",
+        "LICENSE.md": "44d2bc08a6ab37f0239b5c4a7fcc8c8da153b34e7c7413e29b917e5eebe81418",
+        "NOTICE.md": "969ea053efe736b334e4acdf0e9363e271d679b8cc7fc869f5c7370fa1e4c1f9",
+        "README.md": "84641b57a7eb4dadd2fb37de18f027a6ca8f441d1ad9a3eae524c3095af7c158",
+        "[Content_Types].xml": "70b483c5066b0f062f2102cd8f0c4b2fde9e919b5a9204689dd67e64b0cc518e",
+        "_rels/.rels": "bb22e7693274e2d277a1ed207cba2a32597039f2153f3f3b1ea0f1486c4ba20b",
+        "lib/net10.0/Abp.SqlSugar.dll": "8cdaeea7c2247966e8f73a4f18e8d928020d5a194e3f7a9716235f64f06a9bcd",
+        "lib/net10.0/Abp.SqlSugar.xml": "910d37c17a5b31501a3485a1fb8ef1eddbd239ed5658177392cff2611fab9d68",
+        "package/services/metadata/core-properties/nuget.psmdcp": "01f045e06ce4e2410a472bd58cc749a1bf6a55ebc574e1544a5da5fc5523d84e"
+      }
+    },
+    "Du.Abp.Web.Common": {
+      "version": "10.6.0",
+      "repository": "https://github.com/dusdong/aspnetboilerplate.git",
+      "baseCommit": "9ef84628b87b93579accc0766de9cf542bc49cd8",
+      "dll": {
+        "path": "lib/net10.0/Abp.Web.Common.dll",
+        "sha256": "d2a9020282e6d81134387324d381330d45c896935e7d0343a7b48119c3492e84"
+      },
+      "pdb": {
+        "path": "lib/net10.0/Abp.Web.Common.pdb",
+        "sha256": "c6c0ea4a7312690a9a28e4e832f1777b48f55a07014c36ea9c564faacfe6848b"
+      },
+      "members": {
+        "Du.Abp.Web.Common.nuspec": "afd9f957bd6e59fd8865e2ac0fb2b5a185e0463e24ab4dab5e97823f4a88d264",
+        "LICENSE.md": "44d2bc08a6ab37f0239b5c4a7fcc8c8da153b34e7c7413e29b917e5eebe81418",
+        "README.md": "58589095398aa16ba374c6f486c720e67478ae59a31a8395c3460eaf72dc63cc",
+        "[Content_Types].xml": "b858fadd5794c5a53fcbaa7a45db7aa5f6ab1fd173ba71cc2625214ee1509c6a",
+        "_rels/.rels": "fdcc41f16103ca0ba3e175e4d537db313b339714144db44039a5b23c01e0dc26",
+        "abp_nupkg.png": "79ca83a62039be42c787c60592f246ae23f776fe823e0596338c6c364bcf06ee",
+        "lib/net10.0/Abp.Web.Common.dll": "d2a9020282e6d81134387324d381330d45c896935e7d0343a7b48119c3492e84",
+        "lib/net10.0/Abp.Web.Common.xml": "3dfa72a86b2c317efae76247a1d366701b11bfee4d70b466f107d4ef41429d6e",
+        "package/services/metadata/core-properties/nuget.psmdcp": "7fd93de75cc7b242e42fefffb6fd281e97a3412d5339e2c60c59cd1ff1307e63"
+      }
+    },
+    "Du.Abp.Web.Extension": {
+      "version": "0.2.0",
+      "repository": "https://github.com/dusdong/aspnetboilerplate.git",
+      "baseCommit": "9ef84628b87b93579accc0766de9cf542bc49cd8",
+      "dll": {
+        "path": "lib/net10.0/Abp.Web.Extension.dll",
+        "sha256": "44d16413419f2b0f30c9bb96ef1314861ad14d16b98475f5f4ab7ed7b0d8df3a"
+      },
+      "pdb": {
+        "path": "lib/net10.0/Abp.Web.Extension.pdb",
+        "sha256": "e9d1bfcc914b33b694af7d66dbae091b283156779307de8f1bcb6fd77e728dd6"
+      },
+      "members": {
+        "COMPONENT.md": "80ae942d60a8c4bdb8544a89c0ec3191770b6c3a4594edafc434b24b91c6a96e",
+        "Du.Abp.Web.Extension.nuspec": "5d6a582222f497c6561d28abf2b7f64e99e59090beb44d3fb5c94de5dae4ec8d",
+        "LICENSE.md": "44d2bc08a6ab37f0239b5c4a7fcc8c8da153b34e7c7413e29b917e5eebe81418",
+        "NOTICE.md": "15d81c9dcca49d12577bcec404d7a291988969b0475c83453f62d94470097b22",
+        "README.md": "4df853646c2a58fbc2b93d7b03aa2940d7d6ff07ffa99f5f95fbf97354c5731e",
+        "[Content_Types].xml": "70b483c5066b0f062f2102cd8f0c4b2fde9e919b5a9204689dd67e64b0cc518e",
+        "_rels/.rels": "d9bbbd0b5f891f854fb224919b7776046a23914097f622dfd9bc7dbb222bdb8d",
+        "lib/net10.0/Abp.Web.Extension.dll": "44d16413419f2b0f30c9bb96ef1314861ad14d16b98475f5f4ab7ed7b0d8df3a",
+        "lib/net10.0/Abp.Web.Extension.xml": "381283849f209c4d0aee2d28a2bfee66fcb82c951a2b42c2fae000a20fda38ce",
+        "package/services/metadata/core-properties/nuget.psmdcp": "a56c7a954b5c1fc8c3b734f9fff73b0f3dbcc28fded6197d495912045cd4be02"
+      }
+    },
+    "Du.Abp.Zero.Common": {
+      "version": "10.6.0",
+      "repository": "https://github.com/dusdong/aspnetboilerplate.git",
+      "baseCommit": "9ef84628b87b93579accc0766de9cf542bc49cd8",
+      "dll": {
+        "path": "lib/net10.0/Abp.Zero.Common.dll",
+        "sha256": "6bd15d0d392c3040282a6c0339538dd9a2075a7d8bc886dd0f15859070caa3d3"
+      },
+      "pdb": {
+        "path": "lib/net10.0/Abp.Zero.Common.pdb",
+        "sha256": "b158474a93a7d4b83031fbe983d01ecc43830010145da7f9c8a8035c982263e1"
+      },
+      "members": {
+        "Du.Abp.Zero.Common.nuspec": "33009d30ff816188a9074f152ffa63f065dcca793683bb93c623a6341ea4b7d0",
+        "LICENSE.md": "44d2bc08a6ab37f0239b5c4a7fcc8c8da153b34e7c7413e29b917e5eebe81418",
+        "README.md": "f0b9062e0515084350698e6f35cf857ec8480dc152b9457de6eafc446dc1ac5a",
+        "[Content_Types].xml": "b858fadd5794c5a53fcbaa7a45db7aa5f6ab1fd173ba71cc2625214ee1509c6a",
+        "_rels/.rels": "f2890fc68fbf6e6e8548c6b291b12a1700463e013a80f856b987fb048caa4755",
+        "abp_nupkg.png": "79ca83a62039be42c787c60592f246ae23f776fe823e0596338c6c364bcf06ee",
+        "lib/net10.0/Abp.Zero.Common.dll": "6bd15d0d392c3040282a6c0339538dd9a2075a7d8bc886dd0f15859070caa3d3",
+        "lib/net10.0/Abp.Zero.Common.xml": "f4f00f6e9cc2b509442268cb0f82e2a35374d7851b492ee4b2706c7fd1dd274a",
+        "package/services/metadata/core-properties/nuget.psmdcp": "75f0ca5210a61e294f4418df0c105e5b5b1503ad03bfa8ebaf8f591c85553e6f"
+      }
+    },
+    "Du.Abp.Zero.Ldap": {
+      "version": "0.2.0",
+      "repository": "https://github.com/dusdong/aspnetboilerplate.git",
+      "baseCommit": "9ef84628b87b93579accc0766de9cf542bc49cd8",
+      "dll": {
+        "path": "lib/net10.0/Abp.Zero.Ldap.dll",
+        "sha256": "36ff29bd9a1a0d93ca699bcbf9dc00ee1f357d0c294e8fbefc2673f1cbd6b367"
+      },
+      "pdb": {
+        "path": "lib/net10.0/Abp.Zero.Ldap.pdb",
+        "sha256": "5d7b2e476a232e004c0e8852c45932f1bc83c01948329bbf458b89de9062c9b8"
+      },
+      "members": {
+        "Du.Abp.Zero.Ldap.nuspec": "39ee900d3d5a2aef0eba6c59b61835855212d92bc07a084b97bfc361482dc9a1",
+        "LICENSE.md": "44d2bc08a6ab37f0239b5c4a7fcc8c8da153b34e7c7413e29b917e5eebe81418",
+        "README.md": "e5b7d9332c2daec81b52db4ca4e1db2161127e5f9d5c8a67824e968dded14002",
+        "[Content_Types].xml": "b858fadd5794c5a53fcbaa7a45db7aa5f6ab1fd173ba71cc2625214ee1509c6a",
+        "_rels/.rels": "89ed8fe0e26f352c898dc9401be586d29ddcb1aa053d609d0fd8ddf878e5295a",
+        "abp_nupkg.png": "79ca83a62039be42c787c60592f246ae23f776fe823e0596338c6c364bcf06ee",
+        "lib/net10.0/Abp.Zero.Ldap.dll": "36ff29bd9a1a0d93ca699bcbf9dc00ee1f357d0c294e8fbefc2673f1cbd6b367",
+        "lib/net10.0/Abp.Zero.Ldap.xml": "0256986cd060825426194d9e977823f12a50ca481ce02e637ba3d954c698d2b0",
+        "package/services/metadata/core-properties/nuget.psmdcp": "2264d2ef2272e5d0dc3fe3210d739a3e017a8830c760bc883ee8010adddd1f90"
+      }
+    },
+    "Du.Abp.ZeroCore": {
+      "version": "10.6.0",
+      "repository": "https://github.com/dusdong/aspnetboilerplate.git",
+      "baseCommit": "9ef84628b87b93579accc0766de9cf542bc49cd8",
+      "dll": {
+        "path": "lib/net10.0/Abp.ZeroCore.dll",
+        "sha256": "c88985431f795f6201f137a3d2ce86de211928a83a0a216ff06afcc07f1c567d"
+      },
+      "pdb": {
+        "path": "lib/net10.0/Abp.ZeroCore.pdb",
+        "sha256": "a1a608bb8fdfcdac48eea839812c912024f51984580bcd4dbf4f5e23bc1b6844"
+      },
+      "members": {
+        "Du.Abp.ZeroCore.nuspec": "62d6a2477dac0985d8bb4595af4cf7ae061c7f8721776082109d9a5b7d8dda47",
+        "LICENSE.md": "44d2bc08a6ab37f0239b5c4a7fcc8c8da153b34e7c7413e29b917e5eebe81418",
+        "README.md": "ff4b7ff2ba83abb381f329eada450730bcce6d245891da64e6336097b8eb53fa",
+        "[Content_Types].xml": "b858fadd5794c5a53fcbaa7a45db7aa5f6ab1fd173ba71cc2625214ee1509c6a",
+        "_rels/.rels": "5cbd923202361d501ccda5f6216b6c53cb6f931a58cfed8ac937db78a574fbad",
+        "abp_nupkg.png": "79ca83a62039be42c787c60592f246ae23f776fe823e0596338c6c364bcf06ee",
+        "lib/net10.0/Abp.ZeroCore.dll": "c88985431f795f6201f137a3d2ce86de211928a83a0a216ff06afcc07f1c567d",
+        "lib/net10.0/Abp.ZeroCore.xml": "2bc4e763890e7e4418665754ddb3ad9e7b457cf3d4fd00504e18df5f8f97c34a",
+        "package/services/metadata/core-properties/nuget.psmdcp": "bf9ed50b657641d3517dee234c54a0e0dfb682349270a65ef97dfe312e758881"
+      }
+    },
+    "Du.Abp.ZeroCore.EntityFrameworkCore": {
+      "version": "10.6.0",
+      "repository": "https://github.com/dusdong/aspnetboilerplate.git",
+      "baseCommit": "9ef84628b87b93579accc0766de9cf542bc49cd8",
+      "dll": {
+        "path": "lib/net10.0/Abp.ZeroCore.EntityFrameworkCore.dll",
+        "sha256": "0182896782e0274d99d40639225c8097e64c5a68160f499abee84cac3e67961c"
+      },
+      "pdb": {
+        "path": "lib/net10.0/Abp.ZeroCore.EntityFrameworkCore.pdb",
+        "sha256": "1a457673ed0e78dc9daa7f842796064c7718da35d59d99559ea764efea257816"
+      },
+      "members": {
+        "Du.Abp.ZeroCore.EntityFrameworkCore.nuspec": "dc1b132022c10832f45f9b59ee9ab11f750a78df77714016f2aa8d34ca8b7cfb",
+        "LICENSE.md": "44d2bc08a6ab37f0239b5c4a7fcc8c8da153b34e7c7413e29b917e5eebe81418",
+        "README.md": "5d28fdfddb5468a58a8bb6af0b32b7d493877badc5b23740f44cf89ffc010cad",
+        "[Content_Types].xml": "b858fadd5794c5a53fcbaa7a45db7aa5f6ab1fd173ba71cc2625214ee1509c6a",
+        "_rels/.rels": "eaf407bfd56e4fc2dca82b9d11d3dbff3f330a6c56251f8a6d23bcad53bbd6a5",
+        "abp_nupkg.png": "79ca83a62039be42c787c60592f246ae23f776fe823e0596338c6c364bcf06ee",
+        "lib/net10.0/Abp.ZeroCore.EntityFrameworkCore.dll": "0182896782e0274d99d40639225c8097e64c5a68160f499abee84cac3e67961c",
+        "lib/net10.0/Abp.ZeroCore.EntityFrameworkCore.xml": "654a1cc5f05b624af75acbd63061e7a31e620b190525a323b647ade2b6551f60",
+        "package/services/metadata/core-properties/nuget.psmdcp": "9520c3733f6bc40b0671985974a76222821b4390936f0667d5bfee6e1b6fb1fd"
+      }
+    },
+    "Du.Abp.ZeroCore.OpenIddict": {
+      "version": "0.2.0",
+      "repository": "https://github.com/dusdong/aspnetboilerplate.git",
+      "baseCommit": "9ef84628b87b93579accc0766de9cf542bc49cd8",
+      "dll": {
+        "path": "lib/net10.0/Abp.ZeroCore.OpenIddict.dll",
+        "sha256": "e84a2166672dbf19922cc22485cd29570613fd2684cf41d93dca262df31ca682"
+      },
+      "pdb": {
+        "path": "lib/net10.0/Abp.ZeroCore.OpenIddict.pdb",
+        "sha256": "5cdabd7141e9780c6aa5f7dbc3e7132186b0003adf54f8c81fcea597b06181ab"
+      },
+      "members": {
+        "Du.Abp.ZeroCore.OpenIddict.nuspec": "1f9758c1570de660e3df169934de8dc10bb55fabf8e59c78ae87041ce4476559",
+        "LICENSE.md": "44d2bc08a6ab37f0239b5c4a7fcc8c8da153b34e7c7413e29b917e5eebe81418",
+        "README.md": "3946b049fae425850042ea4abb6cb8623afb713ed4163d1eead56b55a74095bc",
+        "[Content_Types].xml": "b858fadd5794c5a53fcbaa7a45db7aa5f6ab1fd173ba71cc2625214ee1509c6a",
+        "_rels/.rels": "fbc9ab3ae3bbe5d1fb5fb2cc85b93bec29d7f46c23bf308d281cb77e163f4dca",
+        "abp_nupkg.png": "79ca83a62039be42c787c60592f246ae23f776fe823e0596338c6c364bcf06ee",
+        "lib/net10.0/Abp.ZeroCore.OpenIddict.dll": "e84a2166672dbf19922cc22485cd29570613fd2684cf41d93dca262df31ca682",
+        "lib/net10.0/Abp.ZeroCore.OpenIddict.xml": "1f19e7783cbca1df2c42779b1e5f945ff1189ca72dd7cff933e919581b661331",
+        "package/services/metadata/core-properties/nuget.psmdcp": "3f36db151cd712199586337ed9a9b1a1fe793ec7991f6a7d49df9e078584a262"
+      }
+    },
+    "Du.Abp.ZeroCore.OpenIddict.EntityFrameworkCore": {
+      "version": "0.2.0",
+      "repository": "https://github.com/dusdong/aspnetboilerplate.git",
+      "baseCommit": "9ef84628b87b93579accc0766de9cf542bc49cd8",
+      "dll": {
+        "path": "lib/net10.0/Abp.ZeroCore.OpenIddict.EntityFrameworkCore.dll",
+        "sha256": "087b674696e77a507c07220363e2438edc8ba4abba6054dace25f131b95b7f4d"
+      },
+      "pdb": {
+        "path": "lib/net10.0/Abp.ZeroCore.OpenIddict.EntityFrameworkCore.pdb",
+        "sha256": "268b5b4770814fa215c211ce0000b62986a8ec1006ad68d1c529e94f65b12f4c"
+      },
+      "members": {
+        "Du.Abp.ZeroCore.OpenIddict.EntityFrameworkCore.nuspec": "b321beb972512a10b2be589f34919549c4b9a31063c8fc04c2bb9076a3268aa7",
+        "LICENSE.md": "44d2bc08a6ab37f0239b5c4a7fcc8c8da153b34e7c7413e29b917e5eebe81418",
+        "README.md": "2b020cd4e16c7452267e165281e53329ebb1a4d869e45959a4267b32af998585",
+        "[Content_Types].xml": "b858fadd5794c5a53fcbaa7a45db7aa5f6ab1fd173ba71cc2625214ee1509c6a",
+        "_rels/.rels": "eb99e351e5a18bf371e328f58cd5653f01f36c0f74d015fdf9d3d688e533b607",
+        "abp_nupkg.png": "79ca83a62039be42c787c60592f246ae23f776fe823e0596338c6c364bcf06ee",
+        "lib/net10.0/Abp.ZeroCore.OpenIddict.EntityFrameworkCore.dll": "087b674696e77a507c07220363e2438edc8ba4abba6054dace25f131b95b7f4d",
+        "lib/net10.0/Abp.ZeroCore.OpenIddict.EntityFrameworkCore.xml": "713e2ce330d9c5a293ec7fd75a6daf168891878055397247327e18deba6667eb",
+        "package/services/metadata/core-properties/nuget.psmdcp": "6d13c1052d489bec47241c0a5097f2193bbc867b888260420a5ca2bdaa16cc2b"
+      }
+    },
+    "Du.AutoMapper": {
+      "version": "14.0.2",
+      "repository": "https://github.com/dusdong/AutoMapper.git",
+      "baseCommit": "c83883c944a898cbaca4a86f1da5a9312dbadddf",
+      "dll": {
+        "path": "lib/net8.0/AutoMapper.dll",
+        "sha256": "94381b4a7792a98b619e2c8d0ff8cc5d1cbcba931d7bf6393d45d0c6b7e55b68"
+      },
+      "pdb": {
+        "path": "lib/net8.0/AutoMapper.pdb",
+        "sha256": "fff1f3b8265ee1553034ff40aab19d5269d29cc004d66069c5fb25f0716ce603"
+      },
+      "signedSha256": "1eed2eb884ebbb4885874ff48511b86b5e729c1be17257c2dfcb87e90d63a180",
+      "symbolsSha256": "619be59de3c8f5ebade7ed6baee4e1358f9a5b438ae51b8c85b109676f6e8de9"
+    },
+    "Du.AutoMapper.Collection": {
+      "version": "11.0.2",
+      "repository": "https://github.com/dusdong/AutoMapper.Collection.git",
+      "baseCommit": "90e6ec340acfae283c1d532e40ea7284f63b935f",
+      "dll": {
+        "path": "lib/net8.0/AutoMapper.Collection.dll",
+        "sha256": "0cbd11d010fd572bdb0dc1e211cc2906a2d76158ef2b52cca0fb8464c0e86d72"
+      },
+      "pdb": {
+        "path": "lib/net8.0/AutoMapper.Collection.pdb",
+        "sha256": "7a12d8d0e2c8e713596e4f517af66eaca72c2e35665085c8108955919638da23"
+      },
+      "members": {
+        "Du.AutoMapper.Collection.nuspec": "9635a4d41901c7717fbfe4266a20826996e0e7c202281f03514df7864fea4fb6",
+        "LICENSE": "16af44b5a3fd6962f904e2932c9c7c923c44988843fb825b37da7882a194dc74",
+        "README.md": "c3b52154600aef30e6184487aaa29476304296d6cd740be004921a4071607533",
+        "[Content_Types].xml": "f6963a1ca4a1f5814447c2259f7420d13f80c2b549c56974d626c923a1de6ad8",
+        "_rels/.rels": "b221837759acb8215e0d28a2bdece6f62f660b9dd87224eabf71a352256c9e66",
+        "lib/net8.0/AutoMapper.Collection.dll": "0cbd11d010fd572bdb0dc1e211cc2906a2d76158ef2b52cca0fb8464c0e86d72",
+        "package/services/metadata/core-properties/nuget.psmdcp": "d24a1f5a87897640403bfdef6d5b2aa3d5d62b41f41605d1c6c4dc5a9e7bb0bc"
+      }
+    }
+  },
+  "gitlinks": {
+    "AutoMapper": "a084842a6e2403472925dea9ece05c3012b6ac5a",
+    "AutoMapper.Collection": "90e6ec340acfae283c1d532e40ea7284f63b935f",
+    "abp-ng2-module": "858d266a6f0d2cbd598f6e6358aef7f836a88fb6",
+    "abp-web-resources": "991de35cc794041c3e8913f5c3f7bdc5a414ab17",
+    "aspnetboilerplate": "9ef84628b87b93579accc0766de9cf542bc49cd8",
+    "aspnetboilerplate-samples": "15a5c00281d8478533ec45e46c6d5fba010cb63f",
+    "module-zero-core-template": "91dffff659ce485207874b7f74af7e726d79d412"
+  },
+  "releaseCommit": "5b5ff94e47972f9ed437152d36a6977805a24ab7",
+  "sourceManifestSha256": "ad6d2586ed273f8401ffa010732ea2938a4302bee94efc13f8955948c84f72f0",
+  "manifestSha256": "40ed1967f141b326525acd1fb1d6284883ba453caafc1e62314219b5f917bc41",
+  "versionsSha256": "03950c3955bf3ef74f7a5c7274676af374fec47c1309a7dfcf9e40c4a4e1994e",
+  "tools": {
+    "Program.cs": "e67659b885a23498e1a8410960f09199fa2442810c44ec64cbe688dadd61c898",
+    "inspect.csproj": "41c6969a183c114cdf9cec117bcf6c9bf616f107a95b455ee8bb23e6413f968e",
+    "prepare_106_stable_packages.py": "866fd9c872f6c058f06972133babfc81968ae40b4e41daa258fc330129ed3973",
+    "release_plan.py": "e83a20b65df6885964de4478ce4ecdd6c25990d3de4c3cc1c42c501c6046d21a",
+    "stable106.targets": "35973060b55b65193bf322ff0c4e899d2db42bfadc1d9332901c9a3f98a8586f"
+  }
+}

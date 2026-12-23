@@ -5,9 +5,9 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 预览仅登录、预览单件上传或稳定版仅登录
+        description: 预览与稳定版分别选择仅登录或单件上传
         type: choice
-        options: [login-only, publish, stable-login-only]
+        options: [login-only, publish, stable-login-only, stable-publish]
         required: true
       workflow_commit:
         description: 已核准的当前 main 完整 SHA
@@ -167,3 +167,60 @@ jobs:
           NUGET_API_KEY: ${{ steps.nuget.outputs.NUGET_API_KEY }}
           NUGET_SYMBOL_API_KEY: ${{ steps.nuget.outputs.NUGET_API_KEY }}
         run: python3 -B eng/next_major_hosted.py --release-version 10.6.0-preview.2 push
+
+  stable-publish:
+    if: >-
+      github.repository == 'dusdong/du.aspnetboilerplate' &&
+      github.event_name == 'workflow_dispatch' && github.run_attempt == '1' &&
+      github.ref == 'refs/heads/main' && github.sha == inputs.workflow_commit &&
+      inputs.mode == 'stable-publish' && inputs.archive && inputs.draft_id && inputs.asset_id &&
+      inputs.intent && inputs.login_run && inputs.tag_commit && inputs.tag_object
+    environment: nuget-r5
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      actions: read
+      # 仍需读取尚未公开的 Release 草稿附件。
+      contents: write
+      id-token: write
+    steps:
+      - name: 检出本次运行的主仓提交
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: 准备 NuGet CLI
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        env:
+          DOTNET_INSTALL_DIR: ${{ runner.temp }}/stable-106-dotnet
+        with:
+          dotnet-version: '10.0.405'
+          skip-lts-prepass: true
+
+      - name: 核对单件放行和冻结实物
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B eng/publish_106_stable.py prepare
+
+      - name: 交换 NuGet OIDC 凭据
+        id: nuget
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1
+        with:
+          user: dusdong
+
+      - name: 核对 OIDC 登录
+        env:
+          NUGET_API_KEY: ${{ steps.nuget.outputs.NUGET_API_KEY }}
+        run: test -n "$NUGET_API_KEY"
+
+      - name: 登录后复核写入条件
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B eng/publish_106_stable.py check-write
+
+      - name: 上传单个冻结归档
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUGET_API_KEY: ${{ steps.nuget.outputs.NUGET_API_KEY }}
+        run: python3 -B eng/publish_106_stable.py push

@@ -1,6 +1,7 @@
 """10.6 未签正式候选输入。仅在新的独立目录制备，禁止调用发行入口。"""
 import argparse
 import hashlib
+from io import BytesIO
 import json
 import os
 import re
@@ -27,7 +28,14 @@ WORKERS = {"src/Abp.Extension/BackgroundWorker/" + f + ".cs" for f in
 WORKERS.add("src/Abp.Extension/AbpExtensionModule.cs")
 APPROVAL_SHA = "ae981c19c51a650e511d5c60c3d5f4654323205ca41f027c4de8c8c65c079033"
 LEGACY_SHA = "87d1807cee90ae94dc985bc49c3b52169b5245fba0dd73a782bbb77b69478dfa"
+SOURCE_MANIFEST_SHA = "ad6d2586ed273f8401ffa010732ea2938a4302bee94efc13f8955948c84f72f0"
+FINAL_MANIFEST_SHA = "40ed1967f141b326525acd1fb1d6284883ba453caafc1e62314219b5f917bc41"
+VERSIONS_SHA = "03950c3955bf3ef74f7a5c7274676af374fec47c1309a7dfcf9e40c4a4e1994e"
 NOTES = "10.6 稳定版本候选。安装方法、源码和许可见随包说明。"
+FINAL_NOTES = "安装方法、源码和许可见随包说明。"
+CANDIDATE_GUIDE = "稳定版本候选。请从同批包源整组升级受控依赖。"
+FINAL_GUIDE = "请按兼容版本清单整组升级相关依赖。"
+COMPONENT_EDITS = {"Du.Abp.Extension", "Du.Abp.Infrastructure", "Du.Abp.SqlSugar"}
 WORKER_NOTE = "同步工作者与默认注册采用独立实现，适用本仓 MIT 许可。本次批准不涵盖历史引文及旧实现的新增分发或重新许可。"
 SETUP_SHA = "f9be46734dc9c2fad77d967f9b271a527ddac6223a2cb5bc989ac15e282ee344"
 STABLE = {"System.Linq.Dynamic.Core": "1.8.2", "HtmlSanitizer": "11.0.103",
@@ -146,7 +154,7 @@ def package_files(old, reference, version, commit, sources):
         detail += "组件及共享 OtlpSettings.cs 采用 MIT，保留 Du / dusdong 署名，详见 LICENSE.md 和 TERMS.txt。"
     if name.startswith("Du.Abp") and "TERMS.txt" not in files and name not in EXTENSIONS:
         detail += "保留 Volosoft 的原许可。构建使用 Fody 6.9.3（Copyright (c) The Fody Team and contributors）及 ConfigureAwait.Fody 3.4.1（Cameron MacFarland、Simon Cropp），均为 MIT。"
-    files["README.md"] = (f"# {name} {version}\n\n稳定版本候选。请从同批包源整组升级受控依赖。\n\n"
+    files["README.md"] = (f"# {name} {version}\n\n{CANDIDATE_GUIDE}\n\n"
                           f"    dotnet add package {name} --version {version}\n\n"
                           f"[源码基线]({url}/tree/{commit}) · [反馈]({url}/issues)\n\n"
                           f"{detail}原署名及许可见随包文件，第三方依赖遵循各自许可。\n").encode()
@@ -373,7 +381,7 @@ class Build:
             shutil.copyfile(archive, dest / archive.name)
 
 
-def check_metadata(z, old, versions, commit, legacy, kind):
+def check_metadata(z, old, versions, commit, legacy, kind, *, final=False):
     name = old["packageId"]
     meta = metadata(z, name)
     require(meta.findtext("{*}id") == name and meta.findtext("{*}version") == versions[name], name + " 身份")
@@ -387,7 +395,7 @@ def check_metadata(z, old, versions, commit, legacy, kind):
     require(repo is not None and repo.get("type") == "git" and repo.get("url") == old["repository"]["url"]
             and repo.get("commit", "") == ("" if legacy and name in (TELEMETRY, "Du.Abp.Extension") else commit), name + " 来源")
     if not legacy:
-        check_candidate_text(z, name, kind, meta)
+        check_candidate_text(z, name, kind, meta, final=final)
     require(len(z.namelist()) == len(set(z.namelist())) and ".signature.p7s" not in z.namelist(), name + " 成员")
     if kind == "nupkg":
         refs = meta.findall("{*}frameworkReferences/{*}group/{*}frameworkReference")
@@ -407,12 +415,12 @@ def check_metadata(z, old, versions, commit, legacy, kind):
                 require(sha(z.read(path)) == expected, name + " 许可或通知")
 
 
-def check_candidate_text(z, name, kind, meta):
-    require(meta.findtext("{*}releaseNotes") == NOTES, name + " 候选发行说明不符")
+def check_candidate_text(z, name, kind, meta, *, final=False):
+    require(meta.findtext("{*}releaseNotes") == (FINAL_NOTES if final else NOTES), name + " 发行说明不符")
     text = " ".join(meta.itertext())
     if kind == "nupkg":
         readme = z.read("README.md").decode()
-        require("稳定版本候选" in readme, name + " 缺少候选标记")
+        require((FINAL_GUIDE if final else "稳定版本候选") in readme, name + " 安装说明不符")
         text += readme
         if name in EXTENSIONS:
             component = z.read("COMPONENT.md").decode()
@@ -422,7 +430,9 @@ def check_candidate_text(z, name, kind, meta):
         if name == TELEMETRY:
             require("不提供自动 Hangfire 作业跨度" in readme and "Du.Abp.HangFire.AspNetCore" in readme,
                     name + " 观测范围不符")
-    require(not re.search("本机|仅供隔离|预览|已正式发行|已发布|已签发|preview", text, re.I), name + " 候选说明过时")
+    if final:
+        require("候选" not in text, name + " 定稿仍含候选标记")
+    require(not re.search("本机|仅供隔离|预览|已正式发行|已发布|已签发|preview", text, re.I), name + " 说明过时")
 
 
 def describe(path):
@@ -435,7 +445,7 @@ def contains_machine_path(data):
         re.search(rb"(?<![A-Za-z0-9_./-])/Users/", data))
 
 
-def read_pair(folder, name, versions, items, inputs, *, legacy=False):
+def read_pair(folder, name, versions, items, inputs, *, legacy=False, final=False):
     reused = name == ENGINE
     old = items[name, "nupkg"]
     commit = old["commit"] if reused else inputs["base"][COLLECTION if name == "Du." + COLLECTION else CLASSIC]
@@ -453,7 +463,7 @@ def read_pair(folder, name, versions, items, inputs, *, legacy=False):
         with ZipFile(path) as z:
             require(set(z.namelist()) == source["members"].keys(), name + " 成员清单不符")
             if not reused:
-                check_metadata(z, old, versions, commit, legacy, kind)
+                check_metadata(z, old, versions, commit, legacy, kind, final=final)
                 if kind == "nupkg":
                     for member, expected in inputs["materials"][name].items():
                         require(sha(z.read(member)) == expected, name + " 随包材料不符")
@@ -478,6 +488,7 @@ def verify(folder, expected, versions, *, partial=False):
         files = {n + "." + versions[n] + "." + kind for n in names if kind == "nupkg" or n != ENGINE}
         require({p.name for p in (folder / sub).iterdir()} == files, f"{sub} 存在多件或缺件")
     legacy = not partial and expected == LEGACY_SHA
+    final = not partial and expected == FINAL_MANIFEST_SHA
     inputs = manifest["inputs"]
     if legacy:
         require(inputs["changes"].keys() == WORKERS | {SETUP} and inputs["changes"][SETUP] == SETUP_SHA,
@@ -485,8 +496,8 @@ def verify(folder, expected, versions, *, partial=False):
     else:
         verify_sources(inputs, partial)
     for name in names:
-        require(read_pair(folder, name, versions, items, inputs, legacy=legacy) == manifest["packages"][name],
-                f"{name} 实物与清单不符")
+        actual = read_pair(folder, name, versions, items, inputs, legacy=legacy, final=final)
+        require(actual == manifest["packages"][name], f"{name} 实物与清单不符")
     return manifest
 
 
@@ -593,13 +604,70 @@ def select(job, output, partial):
     return expected
 
 
+def finalize_archive(raw, target, name, kind, materials):
+    edits = {name + ".nuspec": (f"<releaseNotes>{NOTES}</releaseNotes>",
+                               f"<releaseNotes>{FINAL_NOTES}</releaseNotes>")}
+    if kind == "nupkg":
+        edits["README.md"] = (CANDIDATE_GUIDE, FINAL_GUIDE)
+        if name in COMPONENT_EDITS:
+            edits["COMPONENT.md"] = ("本候选", "本组件")
+    with ZipFile(BytesIO(raw)) as original, ZipFile(target, "x") as result:
+        require(edits.keys() <= set(original.namelist()), name + " 缺少待定稿成员")
+        for info in original.infolist():
+            data = original.read(info)
+            member = info.filename
+            if member in edits:
+                before, after = edits[member]
+                require(data.count(before.encode()) == 1, name + " 定稿原文不符 " + member)
+                data = data.replace(before.encode(), after.encode())
+                if member in materials:
+                    materials[member] = sha(data)
+            result.writestr(info, data)
+
+
+def finalize(source, versions_file, output):
+    source = source.resolve()
+    require(not output.exists() and not output.is_symlink(), "禁止覆盖已有输出")
+    output = output.resolve()
+    require(not output.is_relative_to(source), "定稿目录必须在原件目录之外")
+    versions = load(checked(versions_file, VERSIONS_SHA))
+    manifest = verify(source, SOURCE_MANIFEST_SHA, versions)
+    inputs = manifest["inputs"]
+    names, items = plan(versions)
+    output.mkdir()
+    for sub in ("feed", "symbols"):
+        (output / sub).mkdir()
+    for name in names:
+        row = manifest["packages"][name]
+        for kind in ("nupkg", "snupkg"):
+            entry = row[kind]
+            if entry is None:
+                continue
+            target = output / entry["path"]
+            raw = (source / entry["path"]).read_bytes()
+            require(sha(raw) == entry["sha256"], name + " 定稿输入已变化")
+            if name == ENGINE:
+                with target.open("xb") as stream:
+                    stream.write(raw)
+            else:
+                finalize_archive(raw, target, name, kind, inputs["materials"][name])
+                row[kind] = describe(target)
+        require(read_pair(output, name, versions, items, inputs, final=True) == row, name + " 定稿实物不符")
+    write(output / "manifest.json", manifest)
+    checked(output / "manifest.json", FINAL_MANIFEST_SHA)
+    return FINAL_MANIFEST_SHA
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="action", required=True)
-    for action in ("prepare", "complete", "verify"):
+    for action in ("prepare", "complete", "verify", "finalize"):
         sub = commands.add_parser(action)
         sub.add_argument("--versions", required=True, type=Path)
         sub.add_argument("--output", required=True, type=Path)
+        if action == "finalize":
+            sub.add_argument("--source", required=True, type=Path)
+            continue
         if action == "verify":
             sub.add_argument("--sha256", required=True)
             continue
@@ -612,6 +680,10 @@ def main():
                 sub.add_argument("--" + name + "-sha256", required=True)
     args = parser.parse_args()
     require(sys.version_info >= (3, 12), "需要 Python 3.12 或以上")
+    if args.action == "finalize":
+        os.environ.update(GIT_NO_LAZY_FETCH="1", GIT_ALLOW_PROTOCOL="", GIT_TERMINAL_PROMPT="0")
+        print(finalize(args.source, args.versions, args.output))
+        return
     if args.action == "verify":
         verify(args.output, args.sha256, load(args.versions))
         print("27 个主包和 26 个新符号包实物核对通过")
