@@ -2,6 +2,7 @@
 """10.6 入选副本的本地作者签名、独立验签与纯包消费核对。"""
 
 import argparse
+from datetime import UTC, datetime
 from hashlib import sha256 as digest
 import json
 from pathlib import Path
@@ -103,20 +104,48 @@ cp -R crls "$HOME/.dotnet/corefx/cryptography/"
 """
 
 
-def verify_log(output, fingerprint, repository=False):
+def public_fingerprint(path):
+    pem = path.read_text(encoding="ascii")
+    require(not path.is_symlink() and path.stat().st_nlink == 1 and
+            re.fullmatch(r"-----BEGIN CERTIFICATE-----\n[A-Za-z0-9+/=\n]+\n-----END CERTIFICATE-----\n?", pem),
+            f"{path.name} 必须是唯一的公证书")
+    return digest(ssl.PEM_cert_to_DER_cert(pem)).hexdigest()
+
+
+def timestamp_mount(work, sdk):
+    # Linux NuGet 仅从 SDK 取时间戳根。保留原根，单文件只读挂载仅在本次容器可见。
+    relative = Path("sdk") / SDK / "trustedroots/timestampctl.pem"
+    bundle = work / "timestampctl.pem"
+    with bundle.open("xb") as stream:
+        stream.write((sdk / relative).read_bytes() + b"\n" + (work / "signed/tsa.pem").read_bytes())
+    return bundle, Path("/isolated") / relative
+
+
+def verify_log(output, fingerprint, repository=False, *, tsa=None):
     require("Successfully verified package" in output and
-            not re.search(r"chain building issue|RevocationStatusUnknown|OfflineRevocation|^error\s*:", output, re.M),
+            not re.search(r"chain building issue|RevocationStatusUnknown|OfflineRevocation|^\s*(warn|error)\s*:",
+                          output, re.M | re.I),
             "证书链、吊销状态或签名验证异常")
     if repository:
         report = signature_report(output, {ENGINE_CERT})
         require(report["owners"] == ["dusdong"] and fingerprint == ENGINE_CERT, "引擎仓库签名身份不符")
         return report | {"kind": "repository"}
-    warnings = re.findall(r"^warn\s*:\s*(.*)$", output, re.M)
-    require(re.findall(r"^Signature type: (.*)$", output, re.M) == ["Author"] and
-            re.findall(r"^  SHA256 hash: (.*)$", output, re.M) == [fingerprint] and
-            len(warnings) == 1 and warnings[0].startswith("NU3027:"), "临时作者证书、签名类型或警告不符")
-    return {"kind": "test-author", "certificateSha256": fingerprint.lower(),
-            "timestampUtc": None, "warning": "NU3027"}
+    times = re.findall(r"^Timestamp: (.+)$", output, re.M)
+    require(tsa and tsa != fingerprint and len(times) == 1 and
+            re.findall(r"^Signature type: (.*)$", output, re.M) == ["Author"] and
+            re.findall(r"^  SHA256 hash: (.*)$", output, re.M) == [fingerprint, tsa],
+            "临时作者、时间戳证书或签名类型不符")
+    return datetime.strptime(times[0], "%m/%d/%Y %H:%M:%S").replace(tzinfo=UTC)
+
+
+def check_timestamp(record, cert, tsa, start, end):
+    stamp = datetime.fromisoformat(record["timestampUtc"])
+    until = datetime.fromisoformat(record["validUntilUtc"])
+    require(cert != tsa and record["certificateSha256"] == cert and record["timestampCertificateSha256"] == tsa
+            and re.fullmatch("[a-f0-9]{64}", record["timestampTokenSha256"])
+            and stamp.tzinfo == UTC and start <= stamp <= end <= datetime.now(UTC) < until,
+            "时间戳、证书绑定或有效期不符")
+    return stamp
 
 
 def verify_engine(work, sdk, image, engine, crls):
@@ -137,26 +166,36 @@ def sign_copies(work, sdk, image):
         shutil.copyfile(TOOLS / "Signer" / name, work / "Signer" / name)
     if not (work / "NuGet.Config").exists():
         (work / "NuGet.Config").write_text("<configuration><packageSources><clear/></packageSources></configuration>")
+    start = datetime.now(UTC)
     output = sandbox(work, sdk, image, """
 dotnet build Signer/Signer.csproj -c Release -nr:false --configfile NuGet.Config
 dotnet Signer/bin/Release/net10.0/Signer.dll unsigned signed
 """, "sign.log")
-    pem = (work / "signed/author.pem").read_text()
-    cert = digest(ssl.PEM_cert_to_DER_cert(pem)).hexdigest().upper()
-    require(output.strip().splitlines()[-1] == cert and "PRIVATE KEY" not in pem, "签名进程公证书不符")
+    end = datetime.now(UTC)
+    cert = public_fingerprint(work / "signed/author.pem")
+    tsa = public_fingerprint(work / "signed/tsa.pem")
+    require(output.strip().splitlines()[-2:] == [cert.upper(), tsa.upper()], "签名进程公证书不符")
+    write_json(work / "window.json", {"startUtc": start.isoformat(), "endUtc": end.isoformat()})
     sandbox(work, sdk, image, TRUST + f"""
 mkdir verification
 for pkg in signed/*.nupkg; do
-    dotnet nuget verify --all --verbosity detailed --certificate-fingerprint {cert} "$pkg" > "verification/$(basename "$pkg").log" 2>&1
+    dotnet nuget verify --all --verbosity detailed --certificate-fingerprint {cert.upper()} "$pkg" > "verification/$(basename "$pkg").log" 2>&1
 done
-""", "verify.log")
+dotnet Signer/bin/Release/net10.0/Signer.dll inspect signed > timestamps.jsonl
+""", "verify.log", mounts=[timestamp_mount(work, sdk)])
     records = {}
-    for new in (work / "signed").glob("*.nupkg"):
+    for line in (work / "timestamps.jsonl").read_text().splitlines():
+        identity = json.loads(line)
+        name = identity.pop("file")
+        require(Path(name).name == name and name not in records, "时间戳记录重复或路径越界")
+        new = work / "signed" / name
         log = work / "verification" / (new.name + ".log")
-        identity = verify_log(log.read_text(), cert)
+        reported = verify_log(log.read_text(), cert.upper(), tsa=tsa.upper())
+        stamp = check_timestamp(identity, cert, tsa, start, end)
+        require(stamp.replace(microsecond=0) == reported, f"{name} 时间戳与 NuGet 不符")
         compare_packages(work / "unsigned" / new.name, new)
-        records[new.name] = identity | {"signatureSha256": member_digests(new)[SIGNATURE],
-                                        "verifiedSha256": sha256(new), "logSha256": sha256(log)}
+        records[name] = identity | {"kind": "test-author", "signatureSha256": member_digests(new)[SIGNATURE],
+                                    "verifiedSha256": sha256(new), "logSha256": sha256(log)}
     require(records.keys() == {f.name for f in (work / "unsigned").iterdir()}, "签后副本集合不符")
     return records
 
@@ -244,6 +283,7 @@ def sign_batch(args):
     (out / "feed").mkdir()
     shutil.copytree(source / "symbols", out / "symbols")
     shutil.copyfile(work / "signed/author.pem", out / "author.pem")
+    shutil.copyfile(work / "signed/tsa.pem", out / "tsa.pem")
     for name, row in rows.items():
         original = source / row["nupkg"]["path"]
         target = out / row["nupkg"]["path"]
@@ -264,6 +304,8 @@ def sign_batch(args):
     manifest["evidence"] = {"sdk": SDK, "image": args.image, "pairs": pairs,
                             "engineLogSha256": sha256(work / "engine.log"),
                             "apiLogSha256": sha256(work / "compatibility.log"),
+                            "signingWindow": read_json(work / "window.json"),
+                            "timestampPublicCertificateSha256": sha256(out / "tsa.pem"),
                             "portable": {p.name: sha256(p) for p in (out / "portable").iterdir()},
                             "publicCertificateSha256": sha256(out / "author.pem")}
     write_json(out / "manifest.json", manifest)
@@ -280,7 +322,11 @@ def selected(folder, expected):
     require(re.fullmatch("[a-f0-9]{64}", data["buildManifestSha256"]), "缺少制备摘要")
     pem = folder / "author.pem"
     require(sha256(pem) == data["evidence"]["publicCertificateSha256"], "测试公证书摘要不符")
-    fingerprint = digest(ssl.PEM_cert_to_DER_cert(pem.read_text())).hexdigest()
+    fingerprint = public_fingerprint(pem)
+    tsa = folder / "tsa.pem"
+    require(sha256(tsa) == data["evidence"]["timestampPublicCertificateSha256"], "时间戳公证书摘要不符")
+    tsa_fingerprint = public_fingerprint(tsa)
+    window = data["evidence"]["signingWindow"]
     require({p.name: sha256(p) for p in (folder / "portable").iterdir()} == data["evidence"]["portable"],
             "消费工程或文件集合不符")
     for sub, kind in (("feed", "nupkg"), ("symbols", "snupkg")):
@@ -301,8 +347,9 @@ def selected(folder, expected):
                     require(sig["kind"] == "repository" and sig["certificateSha256"] == ENGINE_CERT.lower()
                             and sha256(path) == SIGNED_ENGINE, "引擎签名不符")
                 else:
-                    require(sig["kind"] == "test-author" and sig["certificateSha256"] == fingerprint
-                            and sig["verifiedSha256"] == recorded["sha256"],
+                    check_timestamp(sig, fingerprint, tsa_fingerprint, datetime.fromisoformat(window["startUtc"]),
+                                    datetime.fromisoformat(window["endUtc"]))
+                    require(sig["kind"] == "test-author" and sig["verifiedSha256"] == recorded["sha256"],
                             f"{name} 作者不符")
                 require(row["dependencies"] == expected_deps(original[name, "nupkg"], versions),
                         f"{name} 原始声明不符")
@@ -419,11 +466,13 @@ def consume(args):
             require(not controlled(name), f"第三方源出现受控包 {name}")
     (work / "signed").mkdir()
     shutil.copyfile(folder / "author.pem", work / "signed/author.pem")
+    shutil.copyfile(folder / "tsa.pem", work / "signed/tsa.pem")
     shutil.copytree(folder / "portable", work / "probe")
     feed, external = Path("/feed"), Path("/external")
     config(work / "NuGet.Config", feed, external, rows)
-    sandbox(work, args.sdk, args.image, TRUST + COLD_RUN, "consume.log",
-            mounts=[(folder / "feed", feed), (args.external, external)])
+    output = sandbox(work, args.sdk, args.image, TRUST + COLD_RUN, "consume.log",
+                     mounts=[(folder / "feed", feed), (args.external, external), timestamp_mount(work, args.sdk)])
+    require(not re.search(r"\bNU3\d{3}\b", output), "消费日志存在 NuGet 签名问题")
     check_consumption(rows, work, args.external)
     selected(folder, args.sha256)
     print("隔离环境内已核 27 件、40 条受控边、签后实物与实际调用。")
