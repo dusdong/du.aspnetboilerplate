@@ -2,7 +2,7 @@
 
 ## Why
 
-[本机换版推演](../../specs/local-release-rehearsal/spec.md)能列出 Mit14 从预览到稳定版本的依赖变化，[源码验证](../../../docs/maintenance/local-106-validation.md)能检验 Stable 的行为。两者都没有给出使用稳定版本号的真实归档。维护者还需要确认打包后的依赖、程序集、来源和符号，并将同一批文件交给签名与消费验证。
+[本机换版推演](../../../specs/local-release-rehearsal/spec.md)能列出 Mit14 从预览到稳定版本的依赖变化，[源码验证](../../../../docs/maintenance/local-106-validation.md)能检验 Stable 的行为。两者都没有给出使用稳定版本号的真实归档。维护者还需要确认打包后的依赖、程序集、来源和符号，并将同一批文件交给签名与消费验证。
 
 ## What Changes
 
@@ -19,7 +19,7 @@
 
 ### Modified Capabilities
 
-- `release-candidate-verification` 增补 10.6 稳定候选从隔离制备到签名前交接的要求。沿用[统一组件](../../specs/unified-mit-components/spec.md)和[观测](../../specs/framework-observability/spec.md)的行为约定。
+- `release-candidate-verification` 增补 10.6 稳定候选从隔离制备到签名前交接的要求。沿用[统一组件](../../../specs/unified-mit-components/spec.md)和[观测](../../../specs/framework-observability/spec.md)的行为约定。
 
 ## Impact
 

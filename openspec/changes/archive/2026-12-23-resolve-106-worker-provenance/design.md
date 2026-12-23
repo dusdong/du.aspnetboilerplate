@@ -2,7 +2,7 @@
 
 ## Context
 
-发行仓 `458755433` 固定经典仓 `77dfbdab8`。引入提交 `7f0e896ee` 的历史引文指向 94pm。既有[来源核对要求](../../specs/unified-mit-components/spec.md)继续适用。签后 `Du.Abp.Extension 0.2.0-preview.2` 的 `lib/net10.0/Abp.Extension.dll` 提供对照。先核包和 DLL 摘要与签后记录，再提取对调用者可见的元数据。
+发行仓 `458755433` 固定经典仓 `77dfbdab8`。引入提交 `7f0e896ee` 的历史引文指向 94pm。既有[来源核对要求](../../../specs/unified-mit-components/spec.md)继续适用。签后 `Du.Abp.Extension 0.2.0-preview.2` 的 `lib/net10.0/Abp.Extension.dll` 提供对照。先核包和 DLL 摘要与签后记录，再提取对调用者可见的元数据。
 
 ## Goals / Non-Goals
 
@@ -17,7 +17,7 @@
 
 ### 限定本次决定的适用范围
 
-以经典仓相对路径到 SHA-256 的六项 JSON 表为审查单位，包含上述五个类型文件和 `AbpExtensionModule.cs`。批准表 SHA-256 为 `ae981c19c51a650e511d5c60c3d5f4654323205ca41f027c4de8c8c65c079033`。独立保留批准摘要，核对登记来源提交及[制备输入](../prepare-106-stable-packages/design.md)，不得从待验目录自行产生批准依据。
+以经典仓相对路径到 SHA-256 的六项 JSON 表为审查单位，包含上述五个类型文件和 `AbpExtensionModule.cs`。批准表 SHA-256 为 `ae981c19c51a650e511d5c60c3d5f4654323205ca41f027c4de8c8c65c079033`。独立保留批准摘要，核对登记来源提交及[制备输入](../2026-12-23-prepare-106-stable-packages/design.md)，不得从待验目录自行产生批准依据。
 
 分别记录历史材料的许可缺口、独立实施过程、受接口及框架契约约束的相同表达、保留的署名与通知，以及新源码公开提交、纳入正式候选输入和离线验证的适用范围。旧实现复用、第三方捆绑再许可与正式发行均不在此范围。签发前由维护者复查来源、摘要和随包用语，发现输入或通知变化、新争议、实质相似证据或旧实现回流时停止沿用并重审。
 
