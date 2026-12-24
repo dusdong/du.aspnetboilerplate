@@ -1,0 +1,107 @@
+{
+  "archives": [
+    {
+      "bytes": null,
+      "entryKey": "otel-main",
+      "fileName": "Du.Abp.OpenTelemetry.0.2.0.nupkg",
+      "kind": "nupkg",
+      "path": "feed/Du.Abp.OpenTelemetry.0.2.0.nupkg",
+      "sha256": null,
+      "status": "missing-independent-revised-archive"
+    },
+    {
+      "bytes": null,
+      "entryKey": "otel-symbols",
+      "fileName": "Du.Abp.OpenTelemetry.0.2.0.snupkg",
+      "kind": "snupkg",
+      "path": "symbols/Du.Abp.OpenTelemetry.0.2.0.snupkg",
+      "sha256": null,
+      "status": "missing-independent-revised-archive"
+    }
+  ],
+  "batchId": "106-open-telemetry-revision-20261224",
+  "candidateStatus": "offline-preparation-only",
+  "dependencies": {
+    "direct": {
+      "AspectInjector": "2.9.0",
+      "Du.Abp": "[10.6.0]",
+      "Hangfire.Core": "1.8.25",
+      "Microsoft.Bcl.Cryptography": "11.0.1",
+      "Microsoft.Data.SqlClient": "8.0.0",
+      "OpenTelemetry.Exporter.OpenTelemetryProtocol": "1.22.0",
+      "OpenTelemetry.Extensions.Hosting": "1.22.0",
+      "OpenTelemetry.Instrumentation.AspNetCore": "1.22.0",
+      "OpenTelemetry.Instrumentation.Hangfire": "1.22.0-beta.1",
+      "OpenTelemetry.Instrumentation.Http": "1.22.0",
+      "OpenTelemetry.Instrumentation.SqlClient": "1.22.0"
+    },
+    "hangfireInstrumentation": {
+      "action": "retain-exact-version",
+      "deletionAllowed": false,
+      "id": "OpenTelemetry.Instrumentation.Hangfire",
+      "replacementAllowed": false,
+      "source": "Mit14 preview dependency declaration in eng/mit14-preview/inventory.json",
+      "version": "1.22.0-beta.1"
+    },
+    "source": "eng/prepare_106_stable_packages.py:expected_deps and eng/mit14-preview/inventory.json"
+  },
+  "frozenDigests": {
+    "independentLockSha256": null,
+    "mainPackageSha256": null,
+    "newRevisionManifestSha256": null,
+    "parentManifestSha256": "40ed1967f141b326525acd1fb1d6284883ba453caafc1e62314219b5f917bc41",
+    "status": "not-computable-without-mother-and-independent-inputs",
+    "symbolsPackageSha256": null
+  },
+  "historicalReference": {
+    "isNewBatchDigest": "no",
+    "locallyVerified": "no",
+    "registeredRevisionManifestSha256": "b3f7063cce833d4e7030f5d34d2d0f833c46e85d89a47ab3ec25bbbe029dc105",
+    "source": "eng/rehearse_106_stable_release.py:BATCHES[revised] and docs/maintenance/106-stable-rehearsal.md"
+  },
+  "parentManifest": {
+    "availability": "not-present-in-current-checkout",
+    "draft": "docs/maintenance/106-open-telemetry-revision-parent-manifest.draft.json",
+    "sha256": "40ed1967f141b326525acd1fb1d6284883ba453caafc1e62314219b5f917bc41"
+  },
+  "prohibitions": [
+    "no-upload",
+    "no-tag-change",
+    "no-release-change",
+    "no-default-version-change",
+    "no-ledger-overwrite",
+    "no-special-upload-path",
+    "no-outer-retry",
+    "no-skip-duplicate"
+  ],
+  "schema": "du.aspnetboilerplate.106-open-telemetry-revision-manifest-draft.v1",
+  "scope": {
+    "newSequenceAssignment": null,
+    "package": "Du.Abp.OpenTelemetry",
+    "parentSequenceReferences": [
+      13,
+      14
+    ],
+    "productionBaseCommit": "9ef84628b87b93579accc0766de9cf542bc49cd8",
+    "reason": "恢复稳定候选中被移除的 Hangfire 自动作业跨度与许可说明，仅修订观测包对",
+    "sourceRepository": "https://github.com/dusdong/aspnetboilerplate.git",
+    "version": "0.2.0"
+  },
+  "status": "blocked-missing-independent-inputs",
+  "verification": {
+    "currentReleaseClassicPointer": "a910ecf9719ae91bbc538d534ad225432159e0bc",
+    "entrypoint": "python3 -B eng/prepare_106_stable_packages.py revise",
+    "firstFailure": "versions input path is absent in the current checkout when revise was probed",
+    "followup": "python3 -B eng/prepare_106_stable_packages.py verify",
+    "parentProductionClassicPointer": "9ef84628b87b93579accc0766de9cf542bc49cd8",
+    "pointerDrift": "present; revise must stop until the production baseline is independently restored",
+    "requiredInputs": [
+      "PARENT",
+      "VERSIONS",
+      "REFERENCE",
+      "EXTERNAL",
+      "LOCK"
+    ],
+    "verifiedNow": false
+  }
+}

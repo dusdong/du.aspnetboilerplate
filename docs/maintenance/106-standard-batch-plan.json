@@ -1,0 +1,1555 @@
+{
+  "schema": 1,
+  "scope": "local-only-standard-batch-preparation",
+  "generatedFrom": {
+    "releaseHead": "a256e47624531161680315588ae0a90da9ee1924",
+    "inventoryPath": "eng/stable_106_inventory.json",
+    "inventorySha256": "66467da7e61d964a5541d2363a3cc0d6e549bafeb284f0179ff53d60d2b01f1d",
+    "manifestSha256": "40ed1967f141b326525acd1fb1d6284883ba453caafc1e62314219b5f917bc41",
+    "sourceManifestSha256": "ad6d2586ed273f8401ffa010732ea2938a4302bee94efc13f8955948c84f72f0",
+    "versionsSha256": "03950c3955bf3ef74f7a5c7274676af374fec47c1309a7dfcf9e40c4a4e1994e",
+    "releaseCommit": "5b5ff94e47972f9ed437152d36a6977805a24ab7",
+    "toolSha256": {
+      "eng/prepare_106_stable_packages.py": "cca85cff9e9e382124a10dc5985c2875f7c78414d12830309c462efa44bc59d2",
+      "eng/release_plan.py": "e83a20b65df6885964de4478ce4ecdd6c25990d3de4c3cc1c42c501c6046d21a"
+    }
+  },
+  "selection": {
+    "archiveSequences": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51,
+      52
+    ],
+    "excludedArchiveSequences": [
+      1,
+      2,
+      13,
+      14
+    ],
+    "excludedReasons": {
+      "1-2": "首件 Du.Abp 仍为 D 未知，原意向未决",
+      "13-14": "Du.Abp.OpenTelemetry 原序号，已有修订版，须另批换批"
+    },
+    "pairCount": 24,
+    "archiveCount": 48,
+    "expectedManifestArchiveCount": 52
+  },
+  "availability": {
+    "checkedRoot": "/Volumes/程序开发/Framework_abp/du.aspnetboilerplate.workspace/du.aspnetboilerplate",
+    "expectedMaterialDirectories": [
+      "feed",
+      "symbols"
+    ],
+    "feedDirectoryPresent": false,
+    "symbolsDirectoryPresent": false,
+    "availableArchiveCount": 0,
+    "status": "blocked-materials-missing",
+    "blockingReasons": [
+      "冻结索引只在仓内提供元数据，当前发行仓没有 48 件目标 feed/symbols 原件",
+      "独立 versions.json、selected manifest.json 和原件交接目录不在当前发行仓"
+    ]
+  },
+  "pairs": [
+    {
+      "order": 1,
+      "sequence": [
+        3,
+        4
+      ],
+      "id": "Du.Abp.AspNetCore.SignalR",
+      "version": "10.6.0",
+      "main": {
+        "path": "feed/Du.Abp.AspNetCore.SignalR.10.6.0.nupkg",
+        "bytes": 17557,
+        "sha256": "237f8feca5c3b85fb78891ae35675c4235d732e79219adf9c7782daff44e60ec",
+        "materialPresentInCheckout": false
+      },
+      "symbols": {
+        "path": "symbols/Du.Abp.AspNetCore.SignalR.10.6.0.snupkg",
+        "bytes": 21062,
+        "sha256": "e7de83e0445ceac148729ee37c10d1b517754b6c8b3f67e7317e550daaa1151f",
+        "materialPresentInCheckout": false
+      },
+      "directDependencies": [
+        {
+          "consumerSequence": 3,
+          "consumer": "Du.Abp.AspNetCore.SignalR",
+          "dependency": "Du.Abp",
+          "version": "[10.6.0]",
+          "dependencySequence": 1,
+          "source": "excluded-or-external",
+          "state": "excluded-first-package"
+        }
+      ],
+      "preflight": {
+        "metadata": "pass",
+        "mainBeforeSymbols": true,
+        "sha256AndByteClaims": "pass",
+        "material": "blocked-missing-in-checkout",
+        "dependencyPrerequisites": "blocked-unavailable-materials",
+        "upload": "not-authorized-and-not-run"
+      }
+    },
+    {
+      "order": 2,
+      "sequence": [
+        5,
+        6
+      ],
+      "id": "Du.Abp.Castle.Log4Net",
+      "version": "10.6.0",
+      "main": {
+        "path": "feed/Du.Abp.Castle.Log4Net.10.6.0.nupkg",
+        "bytes": 12730,
+        "sha256": "a03cd83642ac065ceab016b2f8e888d88019cc59ccd9fcea1e187e9f1331a9b0",
+        "materialPresentInCheckout": false
+      },
+      "symbols": {
+        "path": "symbols/Du.Abp.Castle.Log4Net.10.6.0.snupkg",
+        "bytes": 12514,
+        "sha256": "deb110c4801f7e6e6af7603674515a978474f22a4860a4f4771ec3c357c21863",
+        "materialPresentInCheckout": false
+      },
+      "directDependencies": [
+        {
+          "consumerSequence": 5,
+          "consumer": "Du.Abp.Castle.Log4Net",
+          "dependency": "Du.Abp",
+          "version": "[10.6.0]",
+          "dependencySequence": 1,
+          "source": "excluded-or-external",
+          "state": "excluded-first-package"
+        }
+      ],
+      "preflight": {
+        "metadata": "pass",
+        "mainBeforeSymbols": true,
+        "sha256AndByteClaims": "pass",
+        "material": "blocked-missing-in-checkout",
+        "dependencyPrerequisites": "blocked-unavailable-materials",
+        "upload": "not-authorized-and-not-run"
+      }
+    },
+    {
+      "order": 3,
+      "sequence": [
+        7,
+        8
+      ],
+      "id": "Du.Abp.EntityFramework.Common",
+      "version": "10.6.0",
+      "main": {
+        "path": "feed/Du.Abp.EntityFramework.Common.10.6.0.nupkg",
+        "bytes": 14541,
+        "sha256": "a7be3692d0f190b406bc4312b48e932b99fd9450592ffdcf33b574665908e2a6",
+        "materialPresentInCheckout": false
+      },
+      "symbols": {
+        "path": "symbols/Du.Abp.EntityFramework.Common.10.6.0.snupkg",
+        "bytes": 14928,
+        "sha256": "1943f54fec14f1747bfb816fb853797711bedf0752bc99a599b3a6a684c7fa6a",
+        "materialPresentInCheckout": false
+      },
+      "directDependencies": [
+        {
+          "consumerSequence": 7,
+          "consumer": "Du.Abp.EntityFramework.Common",
+          "dependency": "Du.Abp",
+          "version": "[10.6.0]",
+          "dependencySequence": 1,
+          "source": "excluded-or-external",
+          "state": "excluded-first-package"
+        }
+      ],
+      "preflight": {
+        "metadata": "pass",
+        "mainBeforeSymbols": true,
+        "sha256AndByteClaims": "pass",
+        "material": "blocked-missing-in-checkout",
+        "dependencyPrerequisites": "blocked-unavailable-materials",
+        "upload": "not-authorized-and-not-run"
+      }
+    },
+    {
+      "order": 4,
+      "sequence": [
+        9,
+        10
+      ],
+      "id": "Du.Abp.HangFire.AspNetCore",
+      "version": "0.2.0",
+      "main": {
+        "path": "feed/Du.Abp.HangFire.AspNetCore.0.2.0.nupkg",
+        "bytes": 13235,
+        "sha256": "eef8eb72c3d4f70a4531467975a48b87091ed4494bdc56a616121eea23b523af",
+        "materialPresentInCheckout": false
+      },
+      "symbols": {
+        "path": "symbols/Du.Abp.HangFire.AspNetCore.0.2.0.snupkg",
+        "bytes": 16592,
+        "sha256": "53d76348d50b7e505e26ff1c4c1de86e2f9b4723d92701e74435e77586a8f8ac",
+        "materialPresentInCheckout": false
+      },
+      "directDependencies": [
+        {
+          "consumerSequence": 9,
+          "consumer": "Du.Abp.HangFire.AspNetCore",
+          "dependency": "Du.Abp",
+          "version": "[10.6.0]",
+          "dependencySequence": 1,
+          "source": "excluded-or-external",
+          "state": "excluded-first-package"
+        }
+      ],
+      "preflight": {
+        "metadata": "pass",
+        "mainBeforeSymbols": true,
+        "sha256AndByteClaims": "pass",
+        "material": "blocked-missing-in-checkout",
+        "dependencyPrerequisites": "blocked-unavailable-materials",
+        "upload": "not-authorized-and-not-run"
+      }
+    },
+    {
+      "order": 5,
+      "sequence": [
+        11,
+        12
+      ],
+      "id": "Du.Abp.MailKit",
+      "version": "0.2.0",
+      "main": {
+        "path": "feed/Du.Abp.MailKit.0.2.0.nupkg",
+        "bytes": 15523,
+        "sha256": "197fb7103b2ace5c36c9019b42087fbb737a885173e33586dee69ed58849ddd2",
+        "materialPresentInCheckout": false
+      },
+      "symbols": {
+        "path": "symbols/Du.Abp.MailKit.0.2.0.snupkg",
+        "bytes": 15327,
+        "sha256": "ed91e291237d05fad652bb384d2d320b0bfbdbb73fff2816cfeac7875eaf2664",
+        "materialPresentInCheckout": false
+      },
+      "directDependencies": [
+        {
+          "consumerSequence": 11,
+          "consumer": "Du.Abp.MailKit",
+          "dependency": "Du.Abp",
+          "version": "[10.6.0]",
+          "dependencySequence": 1,
+          "source": "excluded-or-external",
+          "state": "excluded-first-package"
+        }
+      ],
+      "preflight": {
+        "metadata": "pass",
+        "mainBeforeSymbols": true,
+        "sha256AndByteClaims": "pass",
+        "material": "blocked-missing-in-checkout",
+        "dependencyPrerequisites": "blocked-unavailable-materials",
+        "upload": "not-authorized-and-not-run"
+      }
+    },
+    {
+      "order": 6,
+      "sequence": [
+        15,
+        16
+      ],
+      "id": "Du.Abp.RedisCache",
+      "version": "0.2.0",
+      "main": {
+        "path": "feed/Du.Abp.RedisCache.0.2.0.nupkg",
+        "bytes": 25371,
+        "sha256": "73d45eee55ec59cfa83edc10076f25dcb31df705b11f8bb0e817d9c9b518da11",
+        "materialPresentInCheckout": false
+      },
+      "symbols": {
+        "path": "symbols/Du.Abp.RedisCache.0.2.0.snupkg",
+        "bytes": 21856,
+        "sha256": "6eefb7864e00e2a800acff866f58199653e92c086d2f1832404a0af190176646",
+        "materialPresentInCheckout": false
+      },
+      "directDependencies": [
+        {
+          "consumerSequence": 15,
+          "consumer": "Du.Abp.RedisCache",
+          "dependency": "Du.Abp",
+          "version": "[10.6.0]",
+          "dependencySequence": 1,
+          "source": "excluded-or-external",
+          "state": "excluded-first-package"
+        }
+      ],
+      "preflight": {
+        "metadata": "pass",
+        "mainBeforeSymbols": true,
+        "sha256AndByteClaims": "pass",
+        "material": "blocked-missing-in-checkout",
+        "dependencyPrerequisites": "blocked-unavailable-materials",
+        "upload": "not-authorized-and-not-run"
+      }
+    },
+    {
+      "order": 7,
+      "sequence": [
+        17,
+        18
+      ],
+      "id": "Du.Abp.Web.Common",
+      "version": "10.6.0",
+      "main": {
+        "path": "feed/Du.Abp.Web.Common.10.6.0.nupkg",
+        "bytes": 53760,
+        "sha256": "69cf9b2a4f918135d96bf1b50225820b81a0b2816694eabaae7f53590b5c47d5",
+        "materialPresentInCheckout": false
+      },
+      "symbols": {
+        "path": "symbols/Du.Abp.Web.Common.10.6.0.snupkg",
+        "bytes": 58876,
+        "sha256": "b48b26dfc3df4f14acd2e0c9d763a379848feaef32337fa41e48c1a56dbe1608",
+        "materialPresentInCheckout": false
+      },
+      "directDependencies": [
+        {
+          "consumerSequence": 17,
+          "consumer": "Du.Abp.Web.Common",
+          "dependency": "Du.Abp",
+          "version": "[10.6.0]",
+          "dependencySequence": 1,
+          "source": "excluded-or-external",
+          "state": "excluded-first-package"
+        }
+      ],
+      "preflight": {
+        "metadata": "pass",
+        "mainBeforeSymbols": true,
+        "sha256AndByteClaims": "pass",
+        "material": "blocked-missing-in-checkout",
+        "dependencyPrerequisites": "blocked-unavailable-materials",
+        "upload": "not-authorized-and-not-run"
+      }
+    },
+    {
+      "order": 8,
+      "sequence": [
+        19,
+        20
+      ],
+      "id": "Du.Abp.Zero.Common",
+      "version": "10.6.0",
+      "main": {
+        "path": "feed/Du.Abp.Zero.Common.10.6.0.nupkg",
+        "bytes": 145688,
+        "sha256": "b69d0d0677e120acc41ab73eef8cadc18411b2517fbb3bdf9c0f0187e1607d06",
+        "materialPresentInCheckout": false
+      },
+      "symbols": {
+        "path": "symbols/Du.Abp.Zero.Common.10.6.0.snupkg",
+        "bytes": 105576,
+        "sha256": "ce78ac383847ec770a11c35ef2c9e1b11778c12688a836a665afd5e477abcebf",
+        "materialPresentInCheckout": false
+      },
+      "directDependencies": [
+        {
+          "consumerSequence": 19,
+          "consumer": "Du.Abp.Zero.Common",
+          "dependency": "Du.Abp",
+          "version": "[10.6.0]",
+          "dependencySequence": 1,
+          "source": "excluded-or-external",
+          "state": "excluded-first-package"
+        }
+      ],
+      "preflight": {
+        "metadata": "pass",
+        "mainBeforeSymbols": true,
+        "sha256AndByteClaims": "pass",
+        "material": "blocked-missing-in-checkout",
+        "dependencyPrerequisites": "blocked-unavailable-materials",
+        "upload": "not-authorized-and-not-run"
+      }
+    },
+    {
+      "order": 9,
+      "sequence": [
+        21,
+        22
+      ],
+      "id": "Du.AutoMapper.Collection",
+      "version": "11.0.2",
+      "main": {
+        "path": "feed/Du.AutoMapper.Collection.11.0.2.nupkg",
+        "bytes": 20977,
+        "sha256": "0c2cee3d0c133d439f4d26d4b491751f2483219e4147bee1b0c2b06f7bb0dfbf",
+        "materialPresentInCheckout": false
+      },
+      "symbols": {
+        "path": "symbols/Du.AutoMapper.Collection.11.0.2.snupkg",
+        "bytes": 26756,
+        "sha256": "56bc994564d931a4b2a66a7e4207a78a127a192ed28fcafd0041b5840183baca",
+        "materialPresentInCheckout": false
+      },
+      "directDependencies": [
+        {
+          "consumerSequence": 21,
+          "consumer": "Du.AutoMapper.Collection",
+          "dependency": "Du.AutoMapper",
+          "version": "[14.0.2]",
+          "dependencySequence": null,
+          "source": "reuse",
+          "state": "reused-engine"
+        }
+      ],
+      "preflight": {
+        "metadata": "pass",
+        "mainBeforeSymbols": true,
+        "sha256AndByteClaims": "pass",
+        "material": "blocked-missing-in-checkout",
+        "dependencyPrerequisites": "blocked-unavailable-materials",
+        "upload": "not-authorized-and-not-run"
+      }
+    },
+    {
+      "order": 10,
+      "sequence": [
+        23,
+        24
+      ],
+      "id": "Du.Abp.AspNetCore",
+      "version": "10.6.0",
+      "main": {
+        "path": "feed/Du.Abp.AspNetCore.10.6.0.nupkg",
+        "bytes": 67957,
+        "sha256": "357b6b18f41d87702068ca1b15c3eb0a01263921a8fbf9638b7cd6f71ed1e539",
+        "materialPresentInCheckout": false
+      },
+      "symbols": {
+        "path": "symbols/Du.Abp.AspNetCore.10.6.0.snupkg",
+        "bytes": 99028,
+        "sha256": "cb939910afd3f88a358ccc5fba8dfbed9bdb8e1a4546683b25cd2e6a4f7e87f9",
+        "materialPresentInCheckout": false
+      },
+      "directDependencies": [
+        {
+          "consumerSequence": 23,
+          "consumer": "Du.Abp.AspNetCore",
+          "dependency": "Du.Abp",
+          "version": "[10.6.0]",
+          "dependencySequence": 1,
+          "source": "excluded-or-external",
+          "state": "excluded-first-package"
+        },
+        {
+          "consumerSequence": 23,
+          "consumer": "Du.Abp.AspNetCore",
+          "dependency": "Du.Abp.Web.Common",
+          "version": "[10.6.0]",
+          "dependencySequence": 17,
+          "source": "selected",
+          "state": "selected-prerequisite"
+        }
+      ],
+      "preflight": {
+        "metadata": "pass",
+        "mainBeforeSymbols": true,
+        "sha256AndByteClaims": "pass",
+        "material": "blocked-missing-in-checkout",
+        "dependencyPrerequisites": "blocked-unavailable-materials",
+        "upload": "not-authorized-and-not-run"
+      }
+    },
+    {
+      "order": 11,
+      "sequence": [
+        25,
+        26
+      ],
+      "id": "Du.Abp.AutoMapper",
+      "version": "10.6.0",
+      "main": {
+        "path": "feed/Du.Abp.AutoMapper.10.6.0.nupkg",
+        "bytes": 17770,
+        "sha256": "a40a1321598b40a09ecfae62167bc999bf530490bd361deb042133419ce50505",
+        "materialPresentInCheckout": false
+      },
+      "symbols": {
+        "path": "symbols/Du.Abp.AutoMapper.10.6.0.snupkg",
+        "bytes": 18937,
+        "sha256": "2678c5baaef562c1a263244d3e1528ad0611745ce0125428e80e61aa5fa8b935",
+        "materialPresentInCheckout": false
+      },
+      "directDependencies": [
+        {
+          "consumerSequence": 25,
+          "consumer": "Du.Abp.AutoMapper",
+          "dependency": "Du.Abp",
+          "version": "[10.6.0]",
+          "dependencySequence": 1,
+          "source": "excluded-or-external",
+          "state": "excluded-first-package"
+        },
+        {
+          "consumerSequence": 25,
+          "consumer": "Du.Abp.AutoMapper",
+          "dependency": "Du.AutoMapper",
+          "version": "[14.0.2]",
+          "dependencySequence": null,
+          "source": "reuse",
+          "state": "reused-engine"
+        },
+        {
+          "consumerSequence": 25,
+          "consumer": "Du.Abp.AutoMapper",
+          "dependency": "Du.AutoMapper.Collection",
+          "version": "[11.0.2]",
+          "dependencySequence": 21,
+          "source": "selected",
+          "state": "selected-prerequisite"
+        }
+      ],
+      "preflight": {
+        "metadata": "pass",
+        "mainBeforeSymbols": true,
+        "sha256AndByteClaims": "pass",
+        "material": "blocked-missing-in-checkout",
+        "dependencyPrerequisites": "blocked-unavailable-materials",
+        "upload": "not-authorized-and-not-run"
+      }
+    },
+    {
+      "order": 12,
+      "sequence": [
+        27,
+        28
+      ],
+      "id": "Du.Abp.EntityFrameworkCore",
+      "version": "10.6.0",
+      "main": {
+        "path": "feed/Du.Abp.EntityFrameworkCore.10.6.0.nupkg",
+        "bytes": 56040,
+        "sha256": "80464a014fe87aff306520eae74779a4f6f8ddfdabf5bf2e8d9b9ce110d09cff",
+        "materialPresentInCheckout": false
+      },
+      "symbols": {
+        "path": "symbols/Du.Abp.EntityFrameworkCore.10.6.0.snupkg",
+        "bytes": 53412,
+        "sha256": "f664233770f0eb480ffc2d4758d899e32faf4390782fbb10856b41d48d5e82d8",
+        "materialPresentInCheckout": false
+      },
+      "directDependencies": [
+        {
+          "consumerSequence": 27,
+          "consumer": "Du.Abp.EntityFrameworkCore",
+          "dependency": "Du.Abp.EntityFramework.Common",
+          "version": "[10.6.0]",
+          "dependencySequence": 7,
+          "source": "selected",
+          "state": "selected-prerequisite"
+        }
+      ],
+      "preflight": {
+        "metadata": "pass",
+        "mainBeforeSymbols": true,
+        "sha256AndByteClaims": "pass",
+        "material": "blocked-missing-in-checkout",
+        "dependencyPrerequisites": "blocked-unavailable-materials",
+        "upload": "not-authorized-and-not-run"
+      }
+    },
+    {
+      "order": 13,
+      "sequence": [
+        29,
+        30
+      ],
+      "id": "Du.Abp.Zero.Ldap",
+      "version": "0.2.0",
+      "main": {
+        "path": "feed/Du.Abp.Zero.Ldap.0.2.0.nupkg",
+        "bytes": 19283,
+        "sha256": "c0e0790c37ad9fc515e6a6dc754f2608524d5ad1d0e1b8c336bcdf103685507a",
+        "materialPresentInCheckout": false
+      },
+      "symbols": {
+        "path": "symbols/Du.Abp.Zero.Ldap.0.2.0.snupkg",
+        "bytes": 15650,
+        "sha256": "ecd959e6f2f0cf9b6aaf5f53353c74b06c6ceb7a6944fe0a92949da606d9871b",
+        "materialPresentInCheckout": false
+      },
+      "directDependencies": [
+        {
+          "consumerSequence": 29,
+          "consumer": "Du.Abp.Zero.Ldap",
+          "dependency": "Du.Abp.Zero.Common",
+          "version": "[10.6.0]",
+          "dependencySequence": 19,
+          "source": "selected",
+          "state": "selected-prerequisite"
+        }
+      ],
+      "preflight": {
+        "metadata": "pass",
+        "mainBeforeSymbols": true,
+        "sha256AndByteClaims": "pass",
+        "material": "blocked-missing-in-checkout",
+        "dependencyPrerequisites": "blocked-unavailable-materials",
+        "upload": "not-authorized-and-not-run"
+      }
+    },
+    {
+      "order": 14,
+      "sequence": [
+        31,
+        32
+      ],
+      "id": "Du.Abp.ZeroCore",
+      "version": "10.6.0",
+      "main": {
+        "path": "feed/Du.Abp.ZeroCore.10.6.0.nupkg",
+        "bytes": 154166,
+        "sha256": "b0cf32f0a982991afb1e6a7ed281fcba3f0db18c04c235761d4971b5f2dbc0a0",
+        "materialPresentInCheckout": false
+      },
+      "symbols": {
+        "path": "symbols/Du.Abp.ZeroCore.10.6.0.snupkg",
+        "bytes": 76806,
+        "sha256": "95bd0f413d6c0b24bccb0aad56d2d0cd7f68f50e0c2f98dc55fd2eabc47bc1ef",
+        "materialPresentInCheckout": false
+      },
+      "directDependencies": [
+        {
+          "consumerSequence": 31,
+          "consumer": "Du.Abp.ZeroCore",
+          "dependency": "Du.Abp.Zero.Common",
+          "version": "[10.6.0]",
+          "dependencySequence": 19,
+          "source": "selected",
+          "state": "selected-prerequisite"
+        }
+      ],
+      "preflight": {
+        "metadata": "pass",
+        "mainBeforeSymbols": true,
+        "sha256AndByteClaims": "pass",
+        "material": "blocked-missing-in-checkout",
+        "dependencyPrerequisites": "blocked-unavailable-materials",
+        "upload": "not-authorized-and-not-run"
+      }
+    },
+    {
+      "order": 15,
+      "sequence": [
+        33,
+        34
+      ],
+      "id": "Du.Abp.Extension",
+      "version": "0.2.0",
+      "main": {
+        "path": "feed/Du.Abp.Extension.0.2.0.nupkg",
+        "bytes": 82633,
+        "sha256": "17656705d796ba2824d26c3f6f71231732c6a345d67d5b07b2764d0d385dcf73",
+        "materialPresentInCheckout": false
+      },
+      "symbols": {
+        "path": "symbols/Du.Abp.Extension.0.2.0.snupkg",
+        "bytes": 106914,
+        "sha256": "13d858d2797739310bce0ea9b704836e30183102e1c2e0d3d1911b366d6dc876",
+        "materialPresentInCheckout": false
+      },
+      "directDependencies": [
+        {
+          "consumerSequence": 33,
+          "consumer": "Du.Abp.Extension",
+          "dependency": "Du.Abp.AutoMapper",
+          "version": "[10.6.0]",
+          "dependencySequence": 25,
+          "source": "selected",
+          "state": "selected-prerequisite"
+        },
+        {
+          "consumerSequence": 33,
+          "consumer": "Du.Abp.Extension",
+          "dependency": "Du.Abp.Zero.Common",
+          "version": "[10.6.0]",
+          "dependencySequence": 19,
+          "source": "selected",
+          "state": "selected-prerequisite"
+        }
+      ],
+      "preflight": {
+        "metadata": "pass",
+        "mainBeforeSymbols": true,
+        "sha256AndByteClaims": "pass",
+        "material": "blocked-missing-in-checkout",
+        "dependencyPrerequisites": "blocked-unavailable-materials",
+        "upload": "not-authorized-and-not-run"
+      }
+    },
+    {
+      "order": 16,
+      "sequence": [
+        35,
+        36
+      ],
+      "id": "Du.Abp.HtmlSanitizer",
+      "version": "0.2.0",
+      "main": {
+        "path": "feed/Du.Abp.HtmlSanitizer.0.2.0.nupkg",
+        "bytes": 16809,
+        "sha256": "cbd253094776dd3d435da2946c9860ee62f7f0ea7e60cff33171b55c416afa65",
+        "materialPresentInCheckout": false
+      },
+      "symbols": {
+        "path": "symbols/Du.Abp.HtmlSanitizer.0.2.0.snupkg",
+        "bytes": 22064,
+        "sha256": "2d7ac1beac6a3274ddf7e92baa7169c4403af2e2cb99c4d052040df401b0a295",
+        "materialPresentInCheckout": false
+      },
+      "directDependencies": [
+        {
+          "consumerSequence": 35,
+          "consumer": "Du.Abp.HtmlSanitizer",
+          "dependency": "Du.Abp",
+          "version": "[10.6.0]",
+          "dependencySequence": 1,
+          "source": "excluded-or-external",
+          "state": "excluded-first-package"
+        },
+        {
+          "consumerSequence": 35,
+          "consumer": "Du.Abp.HtmlSanitizer",
+          "dependency": "Du.Abp.AspNetCore",
+          "version": "[10.6.0]",
+          "dependencySequence": 23,
+          "source": "selected",
+          "state": "selected-prerequisite"
+        }
+      ],
+      "preflight": {
+        "metadata": "pass",
+        "mainBeforeSymbols": true,
+        "sha256AndByteClaims": "pass",
+        "material": "blocked-missing-in-checkout",
+        "dependencyPrerequisites": "blocked-unavailable-materials",
+        "upload": "not-authorized-and-not-run"
+      }
+    },
+    {
+      "order": 17,
+      "sequence": [
+        37,
+        38
+      ],
+      "id": "Du.Abp.Serilog",
+      "version": "0.2.0",
+      "main": {
+        "path": "feed/Du.Abp.Serilog.0.2.0.nupkg",
+        "bytes": 23954,
+        "sha256": "29d5cb5ee2eeff86186261edb5b3392401403d5d9aba714b1815646642271a84",
+        "materialPresentInCheckout": false
+      },
+      "symbols": {
+        "path": "symbols/Du.Abp.Serilog.0.2.0.snupkg",
+        "bytes": 26047,
+        "sha256": "e49f8dda4111e50e8f816ec3f516a2f4529e8bf29504ea8335312dbc0b4789ee",
+        "materialPresentInCheckout": false
+      },
+      "directDependencies": [
+        {
+          "consumerSequence": 37,
+          "consumer": "Du.Abp.Serilog",
+          "dependency": "Du.Abp.AspNetCore",
+          "version": "[10.6.0]",
+          "dependencySequence": 23,
+          "source": "selected",
+          "state": "selected-prerequisite"
+        }
+      ],
+      "preflight": {
+        "metadata": "pass",
+        "mainBeforeSymbols": true,
+        "sha256AndByteClaims": "pass",
+        "material": "blocked-missing-in-checkout",
+        "dependencyPrerequisites": "blocked-unavailable-materials",
+        "upload": "not-authorized-and-not-run"
+      }
+    },
+    {
+      "order": 18,
+      "sequence": [
+        39,
+        40
+      ],
+      "id": "Du.Abp.ZeroCore.EntityFrameworkCore",
+      "version": "10.6.0",
+      "main": {
+        "path": "feed/Du.Abp.ZeroCore.EntityFrameworkCore.10.6.0.nupkg",
+        "bytes": 41875,
+        "sha256": "5b3214eca3bf815ef333f2c4d7eabdf8f20bd2b01bd969fb3247b51c0b0222b8",
+        "materialPresentInCheckout": false
+      },
+      "symbols": {
+        "path": "symbols/Du.Abp.ZeroCore.EntityFrameworkCore.10.6.0.snupkg",
+        "bytes": 31005,
+        "sha256": "dbbe5a9662c8a5f92ef2aba9c7fc77fdc5d033f4e8bf8515b8a72aea4347c256",
+        "materialPresentInCheckout": false
+      },
+      "directDependencies": [
+        {
+          "consumerSequence": 39,
+          "consumer": "Du.Abp.ZeroCore.EntityFrameworkCore",
+          "dependency": "Du.Abp.EntityFrameworkCore",
+          "version": "[10.6.0]",
+          "dependencySequence": 27,
+          "source": "selected",
+          "state": "selected-prerequisite"
+        },
+        {
+          "consumerSequence": 39,
+          "consumer": "Du.Abp.ZeroCore.EntityFrameworkCore",
+          "dependency": "Du.Abp.ZeroCore",
+          "version": "[10.6.0]",
+          "dependencySequence": 31,
+          "source": "selected",
+          "state": "selected-prerequisite"
+        }
+      ],
+      "preflight": {
+        "metadata": "pass",
+        "mainBeforeSymbols": true,
+        "sha256AndByteClaims": "pass",
+        "material": "blocked-missing-in-checkout",
+        "dependencyPrerequisites": "blocked-unavailable-materials",
+        "upload": "not-authorized-and-not-run"
+      }
+    },
+    {
+      "order": 19,
+      "sequence": [
+        41,
+        42
+      ],
+      "id": "Du.Abp.ZeroCore.OpenIddict",
+      "version": "0.2.0",
+      "main": {
+        "path": "feed/Du.Abp.ZeroCore.OpenIddict.0.2.0.nupkg",
+        "bytes": 55351,
+        "sha256": "2c75d5d25a0aff5f8c2758fc0da8818347b606806cce9491c9abf0c5e96c2241",
+        "materialPresentInCheckout": false
+      },
+      "symbols": {
+        "path": "symbols/Du.Abp.ZeroCore.OpenIddict.0.2.0.snupkg",
+        "bytes": 42263,
+        "sha256": "ea3af3fb6d63f1073edbc6d7e330d333533c337655ff1cd0cc339ff4813a560f",
+        "materialPresentInCheckout": false
+      },
+      "directDependencies": [
+        {
+          "consumerSequence": 41,
+          "consumer": "Du.Abp.ZeroCore.OpenIddict",
+          "dependency": "Du.Abp.ZeroCore",
+          "version": "[10.6.0]",
+          "dependencySequence": 31,
+          "source": "selected",
+          "state": "selected-prerequisite"
+        }
+      ],
+      "preflight": {
+        "metadata": "pass",
+        "mainBeforeSymbols": true,
+        "sha256AndByteClaims": "pass",
+        "material": "blocked-missing-in-checkout",
+        "dependencyPrerequisites": "blocked-unavailable-materials",
+        "upload": "not-authorized-and-not-run"
+      }
+    },
+    {
+      "order": 20,
+      "sequence": [
+        43,
+        44
+      ],
+      "id": "Du.Abp.AspNetCore.OpenIddict",
+      "version": "0.2.0",
+      "main": {
+        "path": "feed/Du.Abp.AspNetCore.OpenIddict.0.2.0.nupkg",
+        "bytes": 28578,
+        "sha256": "d5c2b88bc3b36f44bf54b926ea2370997ffcff610a3c6568dae37eee010fde0e",
+        "materialPresentInCheckout": false
+      },
+      "symbols": {
+        "path": "symbols/Du.Abp.AspNetCore.OpenIddict.0.2.0.snupkg",
+        "bytes": 31275,
+        "sha256": "d9a2b058f6ad73e9c630dc7e17a306e1f6a6e64c295d83adf833fb890a06f441",
+        "materialPresentInCheckout": false
+      },
+      "directDependencies": [
+        {
+          "consumerSequence": 43,
+          "consumer": "Du.Abp.AspNetCore.OpenIddict",
+          "dependency": "Du.Abp.AspNetCore",
+          "version": "[10.6.0]",
+          "dependencySequence": 23,
+          "source": "selected",
+          "state": "selected-prerequisite"
+        },
+        {
+          "consumerSequence": 43,
+          "consumer": "Du.Abp.AspNetCore.OpenIddict",
+          "dependency": "Du.Abp.ZeroCore",
+          "version": "[10.6.0]",
+          "dependencySequence": 31,
+          "source": "selected",
+          "state": "selected-prerequisite"
+        },
+        {
+          "consumerSequence": 43,
+          "consumer": "Du.Abp.AspNetCore.OpenIddict",
+          "dependency": "Du.Abp.ZeroCore.OpenIddict",
+          "version": "[0.2.0]",
+          "dependencySequence": 41,
+          "source": "selected",
+          "state": "selected-prerequisite"
+        }
+      ],
+      "preflight": {
+        "metadata": "pass",
+        "mainBeforeSymbols": true,
+        "sha256AndByteClaims": "pass",
+        "material": "blocked-missing-in-checkout",
+        "dependencyPrerequisites": "blocked-unavailable-materials",
+        "upload": "not-authorized-and-not-run"
+      }
+    },
+    {
+      "order": 21,
+      "sequence": [
+        45,
+        46
+      ],
+      "id": "Du.Abp.SqlSugar",
+      "version": "0.2.0",
+      "main": {
+        "path": "feed/Du.Abp.SqlSugar.0.2.0.nupkg",
+        "bytes": 47109,
+        "sha256": "d6af8024253cd01b5b771fa8f79607913bc8b8429c75db2944cfda73270bafa5",
+        "materialPresentInCheckout": false
+      },
+      "symbols": {
+        "path": "symbols/Du.Abp.SqlSugar.0.2.0.snupkg",
+        "bytes": 52457,
+        "sha256": "0668206ee2a56806b2117894ae20a57a259a818dfd6ed95d830afcbe81953c89",
+        "materialPresentInCheckout": false
+      },
+      "directDependencies": [
+        {
+          "consumerSequence": 45,
+          "consumer": "Du.Abp.SqlSugar",
+          "dependency": "Du.Abp",
+          "version": "[10.6.0]",
+          "dependencySequence": 1,
+          "source": "excluded-or-external",
+          "state": "excluded-first-package"
+        },
+        {
+          "consumerSequence": 45,
+          "consumer": "Du.Abp.SqlSugar",
+          "dependency": "Du.Abp.Extension",
+          "version": "[0.2.0]",
+          "dependencySequence": 33,
+          "source": "selected",
+          "state": "selected-prerequisite"
+        }
+      ],
+      "preflight": {
+        "metadata": "pass",
+        "mainBeforeSymbols": true,
+        "sha256AndByteClaims": "pass",
+        "material": "blocked-missing-in-checkout",
+        "dependencyPrerequisites": "blocked-unavailable-materials",
+        "upload": "not-authorized-and-not-run"
+      }
+    },
+    {
+      "order": 22,
+      "sequence": [
+        47,
+        48
+      ],
+      "id": "Du.Abp.Web.Extension",
+      "version": "0.2.0",
+      "main": {
+        "path": "feed/Du.Abp.Web.Extension.0.2.0.nupkg",
+        "bytes": 9838,
+        "sha256": "3adca3db91d94863b5497649b7fb77dd2108290070b5750bd1e2d962c8239516",
+        "materialPresentInCheckout": false
+      },
+      "symbols": {
+        "path": "symbols/Du.Abp.Web.Extension.0.2.0.snupkg",
+        "bytes": 18488,
+        "sha256": "34f331041ee3e0938b1b33296b29a27fe100f2eb9205d7cbf810f58ee601142e",
+        "materialPresentInCheckout": false
+      },
+      "directDependencies": [
+        {
+          "consumerSequence": 47,
+          "consumer": "Du.Abp.Web.Extension",
+          "dependency": "Du.Abp.AspNetCore",
+          "version": "[10.6.0]",
+          "dependencySequence": 23,
+          "source": "selected",
+          "state": "selected-prerequisite"
+        },
+        {
+          "consumerSequence": 47,
+          "consumer": "Du.Abp.Web.Extension",
+          "dependency": "Du.Abp.Extension",
+          "version": "[0.2.0]",
+          "dependencySequence": 33,
+          "source": "selected",
+          "state": "selected-prerequisite"
+        }
+      ],
+      "preflight": {
+        "metadata": "pass",
+        "mainBeforeSymbols": true,
+        "sha256AndByteClaims": "pass",
+        "material": "blocked-missing-in-checkout",
+        "dependencyPrerequisites": "blocked-unavailable-materials",
+        "upload": "not-authorized-and-not-run"
+      }
+    },
+    {
+      "order": 23,
+      "sequence": [
+        49,
+        50
+      ],
+      "id": "Du.Abp.ZeroCore.OpenIddict.EntityFrameworkCore",
+      "version": "0.2.0",
+      "main": {
+        "path": "feed/Du.Abp.ZeroCore.OpenIddict.EntityFrameworkCore.0.2.0.nupkg",
+        "bytes": 45792,
+        "sha256": "20905935317bc93d99fb0a2d4991010911b34a17cf962be6d310e716f3a6e22e",
+        "materialPresentInCheckout": false
+      },
+      "symbols": {
+        "path": "symbols/Du.Abp.ZeroCore.OpenIddict.EntityFrameworkCore.0.2.0.snupkg",
+        "bytes": 25045,
+        "sha256": "67be5afc2c73288b5a9dd674273a46a980f1bb0e52d8032b49b0d074d7928a8b",
+        "materialPresentInCheckout": false
+      },
+      "directDependencies": [
+        {
+          "consumerSequence": 49,
+          "consumer": "Du.Abp.ZeroCore.OpenIddict.EntityFrameworkCore",
+          "dependency": "Du.Abp.Zero.Common",
+          "version": "[10.6.0]",
+          "dependencySequence": 19,
+          "source": "selected",
+          "state": "selected-prerequisite"
+        },
+        {
+          "consumerSequence": 49,
+          "consumer": "Du.Abp.ZeroCore.OpenIddict.EntityFrameworkCore",
+          "dependency": "Du.Abp.ZeroCore.EntityFrameworkCore",
+          "version": "[10.6.0]",
+          "dependencySequence": 39,
+          "source": "selected",
+          "state": "selected-prerequisite"
+        },
+        {
+          "consumerSequence": 49,
+          "consumer": "Du.Abp.ZeroCore.OpenIddict.EntityFrameworkCore",
+          "dependency": "Du.Abp.ZeroCore.OpenIddict",
+          "version": "[0.2.0]",
+          "dependencySequence": 41,
+          "source": "selected",
+          "state": "selected-prerequisite"
+        }
+      ],
+      "preflight": {
+        "metadata": "pass",
+        "mainBeforeSymbols": true,
+        "sha256AndByteClaims": "pass",
+        "material": "blocked-missing-in-checkout",
+        "dependencyPrerequisites": "blocked-unavailable-materials",
+        "upload": "not-authorized-and-not-run"
+      }
+    },
+    {
+      "order": 24,
+      "sequence": [
+        51,
+        52
+      ],
+      "id": "Du.Abp.Infrastructure",
+      "version": "0.2.0",
+      "main": {
+        "path": "feed/Du.Abp.Infrastructure.0.2.0.nupkg",
+        "bytes": 20360,
+        "sha256": "f651ca2b805e34d9d975eb9d38f934c0323d80ea04ea84cba561bdcf0abad43f",
+        "materialPresentInCheckout": false
+      },
+      "symbols": {
+        "path": "symbols/Du.Abp.Infrastructure.0.2.0.snupkg",
+        "bytes": 31919,
+        "sha256": "3993876259fde2def4be64381ad4bba04ace228c0b7b14d6b93e5c15d9c47b99",
+        "materialPresentInCheckout": false
+      },
+      "directDependencies": [
+        {
+          "consumerSequence": 51,
+          "consumer": "Du.Abp.Infrastructure",
+          "dependency": "Du.Abp.AspNetCore",
+          "version": "[10.6.0]",
+          "dependencySequence": 23,
+          "source": "selected",
+          "state": "selected-prerequisite"
+        },
+        {
+          "consumerSequence": 51,
+          "consumer": "Du.Abp.Infrastructure",
+          "dependency": "Du.Abp.EntityFrameworkCore",
+          "version": "[10.6.0]",
+          "dependencySequence": 27,
+          "source": "selected",
+          "state": "selected-prerequisite"
+        },
+        {
+          "consumerSequence": 51,
+          "consumer": "Du.Abp.Infrastructure",
+          "dependency": "Du.Abp.Extension",
+          "version": "[0.2.0]",
+          "dependencySequence": 33,
+          "source": "selected",
+          "state": "selected-prerequisite"
+        },
+        {
+          "consumerSequence": 51,
+          "consumer": "Du.Abp.Infrastructure",
+          "dependency": "Du.Abp.SqlSugar",
+          "version": "[0.2.0]",
+          "dependencySequence": 45,
+          "source": "selected",
+          "state": "selected-prerequisite"
+        }
+      ],
+      "preflight": {
+        "metadata": "pass",
+        "mainBeforeSymbols": true,
+        "sha256AndByteClaims": "pass",
+        "material": "blocked-missing-in-checkout",
+        "dependencyPrerequisites": "blocked-unavailable-materials",
+        "upload": "not-authorized-and-not-run"
+      }
+    }
+  ],
+  "dependencies": [
+    {
+      "consumerSequence": 3,
+      "consumer": "Du.Abp.AspNetCore.SignalR",
+      "dependency": "Du.Abp",
+      "version": "[10.6.0]",
+      "dependencySequence": 1,
+      "source": "excluded-or-external",
+      "state": "excluded-first-package"
+    },
+    {
+      "consumerSequence": 5,
+      "consumer": "Du.Abp.Castle.Log4Net",
+      "dependency": "Du.Abp",
+      "version": "[10.6.0]",
+      "dependencySequence": 1,
+      "source": "excluded-or-external",
+      "state": "excluded-first-package"
+    },
+    {
+      "consumerSequence": 7,
+      "consumer": "Du.Abp.EntityFramework.Common",
+      "dependency": "Du.Abp",
+      "version": "[10.6.0]",
+      "dependencySequence": 1,
+      "source": "excluded-or-external",
+      "state": "excluded-first-package"
+    },
+    {
+      "consumerSequence": 9,
+      "consumer": "Du.Abp.HangFire.AspNetCore",
+      "dependency": "Du.Abp",
+      "version": "[10.6.0]",
+      "dependencySequence": 1,
+      "source": "excluded-or-external",
+      "state": "excluded-first-package"
+    },
+    {
+      "consumerSequence": 11,
+      "consumer": "Du.Abp.MailKit",
+      "dependency": "Du.Abp",
+      "version": "[10.6.0]",
+      "dependencySequence": 1,
+      "source": "excluded-or-external",
+      "state": "excluded-first-package"
+    },
+    {
+      "consumerSequence": 15,
+      "consumer": "Du.Abp.RedisCache",
+      "dependency": "Du.Abp",
+      "version": "[10.6.0]",
+      "dependencySequence": 1,
+      "source": "excluded-or-external",
+      "state": "excluded-first-package"
+    },
+    {
+      "consumerSequence": 17,
+      "consumer": "Du.Abp.Web.Common",
+      "dependency": "Du.Abp",
+      "version": "[10.6.0]",
+      "dependencySequence": 1,
+      "source": "excluded-or-external",
+      "state": "excluded-first-package"
+    },
+    {
+      "consumerSequence": 19,
+      "consumer": "Du.Abp.Zero.Common",
+      "dependency": "Du.Abp",
+      "version": "[10.6.0]",
+      "dependencySequence": 1,
+      "source": "excluded-or-external",
+      "state": "excluded-first-package"
+    },
+    {
+      "consumerSequence": 21,
+      "consumer": "Du.AutoMapper.Collection",
+      "dependency": "Du.AutoMapper",
+      "version": "[14.0.2]",
+      "dependencySequence": null,
+      "source": "reuse",
+      "state": "reused-engine"
+    },
+    {
+      "consumerSequence": 23,
+      "consumer": "Du.Abp.AspNetCore",
+      "dependency": "Du.Abp",
+      "version": "[10.6.0]",
+      "dependencySequence": 1,
+      "source": "excluded-or-external",
+      "state": "excluded-first-package"
+    },
+    {
+      "consumerSequence": 23,
+      "consumer": "Du.Abp.AspNetCore",
+      "dependency": "Du.Abp.Web.Common",
+      "version": "[10.6.0]",
+      "dependencySequence": 17,
+      "source": "selected",
+      "state": "selected-prerequisite"
+    },
+    {
+      "consumerSequence": 25,
+      "consumer": "Du.Abp.AutoMapper",
+      "dependency": "Du.Abp",
+      "version": "[10.6.0]",
+      "dependencySequence": 1,
+      "source": "excluded-or-external",
+      "state": "excluded-first-package"
+    },
+    {
+      "consumerSequence": 25,
+      "consumer": "Du.Abp.AutoMapper",
+      "dependency": "Du.AutoMapper",
+      "version": "[14.0.2]",
+      "dependencySequence": null,
+      "source": "reuse",
+      "state": "reused-engine"
+    },
+    {
+      "consumerSequence": 25,
+      "consumer": "Du.Abp.AutoMapper",
+      "dependency": "Du.AutoMapper.Collection",
+      "version": "[11.0.2]",
+      "dependencySequence": 21,
+      "source": "selected",
+      "state": "selected-prerequisite"
+    },
+    {
+      "consumerSequence": 27,
+      "consumer": "Du.Abp.EntityFrameworkCore",
+      "dependency": "Du.Abp.EntityFramework.Common",
+      "version": "[10.6.0]",
+      "dependencySequence": 7,
+      "source": "selected",
+      "state": "selected-prerequisite"
+    },
+    {
+      "consumerSequence": 29,
+      "consumer": "Du.Abp.Zero.Ldap",
+      "dependency": "Du.Abp.Zero.Common",
+      "version": "[10.6.0]",
+      "dependencySequence": 19,
+      "source": "selected",
+      "state": "selected-prerequisite"
+    },
+    {
+      "consumerSequence": 31,
+      "consumer": "Du.Abp.ZeroCore",
+      "dependency": "Du.Abp.Zero.Common",
+      "version": "[10.6.0]",
+      "dependencySequence": 19,
+      "source": "selected",
+      "state": "selected-prerequisite"
+    },
+    {
+      "consumerSequence": 33,
+      "consumer": "Du.Abp.Extension",
+      "dependency": "Du.Abp.AutoMapper",
+      "version": "[10.6.0]",
+      "dependencySequence": 25,
+      "source": "selected",
+      "state": "selected-prerequisite"
+    },
+    {
+      "consumerSequence": 33,
+      "consumer": "Du.Abp.Extension",
+      "dependency": "Du.Abp.Zero.Common",
+      "version": "[10.6.0]",
+      "dependencySequence": 19,
+      "source": "selected",
+      "state": "selected-prerequisite"
+    },
+    {
+      "consumerSequence": 35,
+      "consumer": "Du.Abp.HtmlSanitizer",
+      "dependency": "Du.Abp",
+      "version": "[10.6.0]",
+      "dependencySequence": 1,
+      "source": "excluded-or-external",
+      "state": "excluded-first-package"
+    },
+    {
+      "consumerSequence": 35,
+      "consumer": "Du.Abp.HtmlSanitizer",
+      "dependency": "Du.Abp.AspNetCore",
+      "version": "[10.6.0]",
+      "dependencySequence": 23,
+      "source": "selected",
+      "state": "selected-prerequisite"
+    },
+    {
+      "consumerSequence": 37,
+      "consumer": "Du.Abp.Serilog",
+      "dependency": "Du.Abp.AspNetCore",
+      "version": "[10.6.0]",
+      "dependencySequence": 23,
+      "source": "selected",
+      "state": "selected-prerequisite"
+    },
+    {
+      "consumerSequence": 39,
+      "consumer": "Du.Abp.ZeroCore.EntityFrameworkCore",
+      "dependency": "Du.Abp.EntityFrameworkCore",
+      "version": "[10.6.0]",
+      "dependencySequence": 27,
+      "source": "selected",
+      "state": "selected-prerequisite"
+    },
+    {
+      "consumerSequence": 39,
+      "consumer": "Du.Abp.ZeroCore.EntityFrameworkCore",
+      "dependency": "Du.Abp.ZeroCore",
+      "version": "[10.6.0]",
+      "dependencySequence": 31,
+      "source": "selected",
+      "state": "selected-prerequisite"
+    },
+    {
+      "consumerSequence": 41,
+      "consumer": "Du.Abp.ZeroCore.OpenIddict",
+      "dependency": "Du.Abp.ZeroCore",
+      "version": "[10.6.0]",
+      "dependencySequence": 31,
+      "source": "selected",
+      "state": "selected-prerequisite"
+    },
+    {
+      "consumerSequence": 43,
+      "consumer": "Du.Abp.AspNetCore.OpenIddict",
+      "dependency": "Du.Abp.AspNetCore",
+      "version": "[10.6.0]",
+      "dependencySequence": 23,
+      "source": "selected",
+      "state": "selected-prerequisite"
+    },
+    {
+      "consumerSequence": 43,
+      "consumer": "Du.Abp.AspNetCore.OpenIddict",
+      "dependency": "Du.Abp.ZeroCore",
+      "version": "[10.6.0]",
+      "dependencySequence": 31,
+      "source": "selected",
+      "state": "selected-prerequisite"
+    },
+    {
+      "consumerSequence": 43,
+      "consumer": "Du.Abp.AspNetCore.OpenIddict",
+      "dependency": "Du.Abp.ZeroCore.OpenIddict",
+      "version": "[0.2.0]",
+      "dependencySequence": 41,
+      "source": "selected",
+      "state": "selected-prerequisite"
+    },
+    {
+      "consumerSequence": 45,
+      "consumer": "Du.Abp.SqlSugar",
+      "dependency": "Du.Abp",
+      "version": "[10.6.0]",
+      "dependencySequence": 1,
+      "source": "excluded-or-external",
+      "state": "excluded-first-package"
+    },
+    {
+      "consumerSequence": 45,
+      "consumer": "Du.Abp.SqlSugar",
+      "dependency": "Du.Abp.Extension",
+      "version": "[0.2.0]",
+      "dependencySequence": 33,
+      "source": "selected",
+      "state": "selected-prerequisite"
+    },
+    {
+      "consumerSequence": 47,
+      "consumer": "Du.Abp.Web.Extension",
+      "dependency": "Du.Abp.AspNetCore",
+      "version": "[10.6.0]",
+      "dependencySequence": 23,
+      "source": "selected",
+      "state": "selected-prerequisite"
+    },
+    {
+      "consumerSequence": 47,
+      "consumer": "Du.Abp.Web.Extension",
+      "dependency": "Du.Abp.Extension",
+      "version": "[0.2.0]",
+      "dependencySequence": 33,
+      "source": "selected",
+      "state": "selected-prerequisite"
+    },
+    {
+      "consumerSequence": 49,
+      "consumer": "Du.Abp.ZeroCore.OpenIddict.EntityFrameworkCore",
+      "dependency": "Du.Abp.Zero.Common",
+      "version": "[10.6.0]",
+      "dependencySequence": 19,
+      "source": "selected",
+      "state": "selected-prerequisite"
+    },
+    {
+      "consumerSequence": 49,
+      "consumer": "Du.Abp.ZeroCore.OpenIddict.EntityFrameworkCore",
+      "dependency": "Du.Abp.ZeroCore.EntityFrameworkCore",
+      "version": "[10.6.0]",
+      "dependencySequence": 39,
+      "source": "selected",
+      "state": "selected-prerequisite"
+    },
+    {
+      "consumerSequence": 49,
+      "consumer": "Du.Abp.ZeroCore.OpenIddict.EntityFrameworkCore",
+      "dependency": "Du.Abp.ZeroCore.OpenIddict",
+      "version": "[0.2.0]",
+      "dependencySequence": 41,
+      "source": "selected",
+      "state": "selected-prerequisite"
+    },
+    {
+      "consumerSequence": 51,
+      "consumer": "Du.Abp.Infrastructure",
+      "dependency": "Du.Abp.AspNetCore",
+      "version": "[10.6.0]",
+      "dependencySequence": 23,
+      "source": "selected",
+      "state": "selected-prerequisite"
+    },
+    {
+      "consumerSequence": 51,
+      "consumer": "Du.Abp.Infrastructure",
+      "dependency": "Du.Abp.EntityFrameworkCore",
+      "version": "[10.6.0]",
+      "dependencySequence": 27,
+      "source": "selected",
+      "state": "selected-prerequisite"
+    },
+    {
+      "consumerSequence": 51,
+      "consumer": "Du.Abp.Infrastructure",
+      "dependency": "Du.Abp.Extension",
+      "version": "[0.2.0]",
+      "dependencySequence": 33,
+      "source": "selected",
+      "state": "selected-prerequisite"
+    },
+    {
+      "consumerSequence": 51,
+      "consumer": "Du.Abp.Infrastructure",
+      "dependency": "Du.Abp.SqlSugar",
+      "version": "[0.2.0]",
+      "dependencySequence": 45,
+      "source": "selected",
+      "state": "selected-prerequisite"
+    }
+  ],
+  "summary": {
+    "pairMetadataComplete": true,
+    "archiveMetadataComplete": true,
+    "dependencyEdgesFromSelectedMains": 39,
+    "materialPreflightPassed": false,
+    "uploadPerformed": false,
+    "releaseStateChanged": false
+  }
+}

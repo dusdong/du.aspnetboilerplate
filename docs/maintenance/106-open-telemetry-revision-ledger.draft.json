@@ -1,0 +1,71 @@
+{
+  "actionsAllowed": false,
+  "batchId": "106-open-telemetry-revision-20261224",
+  "blockingFacts": [
+    "母本定稿目录和独立修订包目录不在当前工作树",
+    "VERSIONS、REFERENCE、EXTERNAL、LOCK 独立输入缺失",
+    "当前发行仓经典仓指针 a910ecf9719ae91bbc538d534ad225432159e0bc 与定稿生产指针 9ef84628b87b93579accc0766de9cf542bc49cd8 不同",
+    "当前账本草案不继承原序号 13–14 的意向或回执"
+  ],
+  "entries": [
+    {
+      "approvalSha256": null,
+      "entryKey": "otel-main",
+      "intentId": null,
+      "kind": "nupkg",
+      "ledgerSequence": null,
+      "packageId": "Du.Abp.OpenTelemetry",
+      "receiptSha256": null,
+      "sourceSequenceReference": 13,
+      "sourceSequenceReferenceReadOnly": true,
+      "status": "blocked",
+      "upload": {
+        "allowed": false,
+        "cli": "dotnet nuget push",
+        "endpoint": "https://api.nuget.org/v3/index.json",
+        "skipDuplicate": false
+      },
+      "version": "0.2.0"
+    },
+    {
+      "approvalSha256": null,
+      "entryKey": "otel-symbols",
+      "intentId": null,
+      "kind": "snupkg",
+      "ledgerSequence": null,
+      "packageId": "Du.Abp.OpenTelemetry",
+      "receiptSha256": null,
+      "sourceSequenceReference": 14,
+      "sourceSequenceReferenceReadOnly": true,
+      "status": "blocked",
+      "upload": {
+        "allowed": false,
+        "cli": "dotnet nuget push",
+        "endpoint": "https://api.nuget.org/v3/index.json",
+        "skipDuplicate": false
+      },
+      "version": "0.2.0"
+    }
+  ],
+  "ledgerId": "106-open-telemetry-revision-20261224-ledger",
+  "manifestSha256": null,
+  "parentManifestSha256": "40ed1967f141b326525acd1fb1d6284883ba453caafc1e62314219b5f917bc41",
+  "recoveryRequirements": [
+    "取得独立母本目录并以 40ed1967f141b326525acd1fb1d6284883ba453caafc1e62314219b5f917bc41 验证",
+    "取得完整版本表、离线源和独立 LOCK 摘要",
+    "恢复与母本一致的生产提交和工具对象后运行 revise",
+    "运行 verify 并独立核对主包、符号包、PDB、CodeView、Source Link 和依赖闭包",
+    "另获维护者发行授权后才可创建真实意向"
+  ],
+  "schema": "du.aspnetboilerplate.106-open-telemetry-revision-ledger-draft.v1",
+  "sequencePolicy": {
+    "newLedgerSequencesAssigned": false,
+    "originalSequences": [
+      13,
+      14
+    ],
+    "originalSequencesReadOnly": true,
+    "overwriteOriginalLedger": false
+  },
+  "status": "blocked"
+}

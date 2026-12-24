@@ -1,0 +1,79 @@
+{
+  "batchKind": "final",
+  "boundary": {
+    "newLedgerEntryRequired": "yes",
+    "originalSequenceMayBeRead": "yes",
+    "originalSequenceMayBeReusedOrOverwritten": "no"
+  },
+  "dependencies": {
+    "direct": {
+      "AspectInjector": "2.9.0",
+      "Du.Abp": "[10.6.0]",
+      "Hangfire.Core": "1.8.25",
+      "Microsoft.Bcl.Cryptography": "11.0.1",
+      "Microsoft.Data.SqlClient": "8.0.0",
+      "OpenTelemetry.Exporter.OpenTelemetryProtocol": "1.22.0",
+      "OpenTelemetry.Extensions.Hosting": "1.22.0",
+      "OpenTelemetry.Instrumentation.AspNetCore": "1.22.0",
+      "OpenTelemetry.Instrumentation.Hangfire": "1.22.0-beta.1",
+      "OpenTelemetry.Instrumentation.Http": "1.22.0",
+      "OpenTelemetry.Instrumentation.SqlClient": "1.22.0"
+    },
+    "source": "eng/prepare_106_stable_packages.py:expected_deps + eng/mit14-preview/inventory.json",
+    "status": "declared-and-code-derived; package bytes not re-read"
+  },
+  "gitlinks": {
+    "AutoMapper.Collection": "90e6ec340acfae283c1d532e40ea7284f63b935f",
+    "aspnetboilerplate": "9ef84628b87b93579accc0766de9cf542bc49cd8"
+  },
+  "manifest": {
+    "availability": "not-present-in-current-checkout",
+    "locallyVerified": false,
+    "sha256": "40ed1967f141b326525acd1fb1d6284883ba453caafc1e62314219b5f917bc41",
+    "source": "eng/prepare_106_stable_packages.py:FINAL_MANIFEST_SHA"
+  },
+  "package": {
+    "baseCommit": "9ef84628b87b93579accc0766de9cf542bc49cd8",
+    "id": "Du.Abp.OpenTelemetry",
+    "nupkg": {
+      "bytes": 32614,
+      "dll": {
+        "path": "lib/net10.0/Abp.OpenTelemetry.dll",
+        "sha256": "52a54a0825b15e5bd7f7fe0a220682caf7d37e6290d506ca49fa250c9708cffc"
+      },
+      "members": {
+        "Du.Abp.OpenTelemetry.nuspec": "c9f756cb010185464248a762f71d5a2c15ee8516773078b119ed41591231fb4d",
+        "LICENSE.md": "fe55051d4a8e61590423141cd12fd1f6c12a97317fab0ae413a3439cdb7313af",
+        "README.md": "ecb147dc66a7a73f3e0ad60f9d5516374b091f43c0588334240398e2416c8783",
+        "TERMS.txt": "ad0f73417210e1e9b7fa8b878a2ac659aee49076240cb00bd9529341f0f6fd8c",
+        "[Content_Types].xml": "b44f8ff3e29eff84b3a8c21937eb9893ca2e3d06117108b5f2e057030d3fc890",
+        "_rels/.rels": "4a19ee3b0079f67132a937a0c0685c88086e5bbcac4ebfd16bf1d478549ac3f7",
+        "abp_nupkg.png": "79ca83a62039be42c787c60592f246ae23f776fe823e0596338c6c364bcf06ee",
+        "inputs.json": "826d3ec5aedcb94b3ba646e046972853909d071c77511c062d933fd61f7a194d",
+        "lib/net10.0/Abp.OpenTelemetry.dll": "52a54a0825b15e5bd7f7fe0a220682caf7d37e6290d506ca49fa250c9708cffc",
+        "lib/net10.0/Abp.OpenTelemetry.xml": "cc72b6bc100a53d9c341464cab6ae4dd473b5f13dddedafd16b7e2ca20d2880a",
+        "package/services/metadata/core-properties/nuget.psmdcp": "1f213855ba777e191d5911147774832f82760ff3a85eb3b2eb7745bcd2a0909f"
+      },
+      "path": "feed/Du.Abp.OpenTelemetry.0.2.0.nupkg",
+      "sha256": "9ae1003e9745d2caf4e0285c2b48cdd44a4e76fa425700cca1b5dc655c2c6e07"
+    },
+    "repository": "https://github.com/dusdong/aspnetboilerplate.git",
+    "snupkg": {
+      "bytes": 27202,
+      "path": "symbols/Du.Abp.OpenTelemetry.0.2.0.snupkg",
+      "pdb": {
+        "path": "lib/net10.0/Abp.OpenTelemetry.pdb",
+        "sha256": "cca0ff8058a5ea29206490f2bc75f7ae50c718abd640c251fab4a8be7b9bd717"
+      },
+      "sha256": "63bc4d87df2f09df0e51b5837d82e815dcbf16d5fb0c324f6d8b5b6a35dab0b7"
+    },
+    "sourceSequenceReferences": [
+      13,
+      14
+    ],
+    "version": "0.2.0"
+  },
+  "releaseCommit": "5b5ff94e47972f9ed437152d36a6977805a24ab7",
+  "schema": "du.aspnetboilerplate.106-open-telemetry-parent-manifest-draft.v1",
+  "status": "blocked-missing-parent-artifact"
+}
