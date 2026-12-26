@@ -1,5 +1,16 @@
 # 10.6 稳定版单件发行与失败查证
 
+**2026-12-26 UTC（东八区 12 月 27 日）单库验收完成。** [Du.Abp.Castle.Log4Net 10.6.0](https://www.nuget.org/packages/Du.Abp.Castle.Log4Net/10.6.0) 的第 5、6 件分别受理并公开核验通过，禁止重发。见[安装、摘要和断点复核](106-release-readiness.md#log4net-单库验收)。原账仍为 **2/52，首阻 3**。独立已验 `[5, 6]`，没有下一件许可。
+
+| 定稿位置 | 稳定仅登录 | 单件首次运行 | 受理与续验 |
+| --- | --- | --- | --- |
+| 5 主包 | [51968803283](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/51968803283) | [52013775575](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/52013775575) | 一次 HTTP 201，按原意向从 404 续验至 `verified` |
+| 6 符号 | [52014972760](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/52014972760) | [52016819075](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/52016819075) | 一次 HTTP 201，按原意向从 404 续验至 `verified` |
+
+两件分别核准，使用[同一发行仓执行提交](https://github.com/dusdong/du.aspnetboilerplate/commit/f570d51b77b4ba6f00f07d706d4ef3444869104a)和 SDK 10.0.405。重启复核第 6 件返回已验，前后 176 份文件的摘要清单一致，复用旧登录申请被拒。遇索引延迟时保留回执，先按[独立入口](#按前置先行的单库主符对)只读查看状态，确需续验时另获授权后对原末件执行 `reconcile`。本次未补发，未演练正式重投。
+
+### 早期观察与原批限制
+
 **2026-12-26 接续说明**　先看[当前公开观察与定稿队列](106-standard-batch-plan.md)。Du.Abp 和 SignalR 10.6.0 主包、符号包均可下载，OpenTelemetry 0.2.0 主包可下载。已占用版本只续验。当前可用性、某次上传是否受理、正式账本能否接续分别核实。[正式任务 3.2](../../openspec/changes/prepare-106-stable-publishing/tasks.md)仍未关闭。
 
 [原首件运行](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/51251262443)的一次 PUT 返回 HTTP 400，未保留明确拒绝响应。该次尝试的历史分类仍为 D。下文保留其查证与风险决定规则，不得对已公开首件再次发起恢复上传。不得用公开观察改写原尝试，也不得要求先补全旧尝试才能承认当前下载事实。

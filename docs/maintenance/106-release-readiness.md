@@ -1,5 +1,67 @@
 # 10.6 材料、公开实物与消费复核
 
+## Log4Net 单库验收
+
+**2026-12-26 UTC（东八区 12 月 27 日）**　[Du.Abp.Castle.Log4Net 10.6.0](https://www.nuget.org/packages/Du.Abp.Castle.Log4Net/10.6.0) 的公开主包、符号和单库消费均已核实。仅增量核验第 5、6 件，[正式运行和恢复记录](106-stable-publishing.md)单列。原连续进度仍为 2/52，首阻 3。
+
+### 安装与冷还原
+
+macOS ARM64、SDK 10.0.405、`net10.0`，只直引本包。首次国内节点索引滞后，报 `NU1102`。待精确版本可见后用新空缓存重新还原，锁定 34 包，含 Du.Abp 10.6.0 和 log4net 3.6.0。仅配置 nuget.org，编译通过并实际加载 `Abp.Castle.Log4Net.dll`。在空目录使用以下命令复核。
+
+```sh
+dotnet new console --framework net10.0 --no-restore
+dotnet add package Du.Abp.Castle.Log4Net --version '[10.6.0]' --no-restore
+export NUGET_PACKAGES="$(mktemp -d)"
+dotnet restore --source https://api.nuget.org/v3/index.json --no-http-cache --use-lock-file
+```
+
+### 日志和断点
+
+只在测试项目中用以下示例替换 `Program.cs`，从项目根执行 `dotnet build --no-restore` 和 `dotnet run --no-build`。预期只读回当次 INFO 标记，DEBUG 被过滤。
+
+```csharp
+using Abp.Castle.Logging.Log4Net;
+
+File.WriteAllText("probe.config", """
+    <log4net><appender name="file" type="log4net.Appender.FileAppender">
+      <file value="probe.log"/><appendToFile value="false"/>
+      <layout type="log4net.Layout.PatternLayout"><conversionPattern value="%level %message%newline"/></layout>
+    </appender><root><level value="INFO"/><appender-ref ref="file"/></root></log4net>
+    """);
+var factory = new Log4NetLoggerFactory("probe.config", false);
+var logger = factory.Create("audit");
+var marker = Guid.NewGuid().ToString("N");
+logger.Info(marker);
+logger.Debug("debug");
+try
+{
+    factory.Create(null as string);
+    throw new Exception("未拒绝空日志名称");
+}
+catch (ArgumentNullException e) when (e.ParamName == "name") { }
+var line = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "probe.log")).Trim();
+if (line != $"INFO {marker}") throw new Exception("日志读回不符");
+Console.WriteLine(line);
+```
+
+1. 按公开 DLL 的调试标识和校验和向 `https://symbols.nuget.org/download/symbols` 取 PDB。服务暂时返回 404 时，可从[同版符号归档](https://www.nuget.org/api/v2/symbolpackage/du.abp.castle.log4net/10.6.0)提取 `lib/net10.0/Abp.Castle.Log4Net.pdb`。核对下表摘要后，把 PDB 放在测试输出的同名 DLL 旁。服务恢复后单独核验服务返回的字节。
+2. 用 [生产源码](https://github.com/dusdong/aspnetboilerplate/blob/9ef84628b87b93579accc0766de9cf542bc49cd8/src/Abp.Castle.Log4Net/Castle/Logging/Log4Net/Log4NetLoggerFactory.cs#L57)在 `Log4NetLoggerFactory.Create(string)` 第 57 行设断点。正常写入后，测试故意传入空名称才会命中。继续运行，捕获预期异常，核日志和退出码。
+3. 实测用 netcoredbg 3.2.0-1092，分别加载公开归档和符号服务的 PDB，两次均命中第 57 行并继续至退出 0。三份源文件与嵌入内容一致。未验 IDE 自动取符号、其他平台或生产宿主。
+
+### 实物 SHA-256
+
+公开主包通过 nuget.org 仓库验签。除新增签名外，9 个成员与冻结输入一致。
+
+| 对象 | SHA-256 |
+| --- | --- |
+| 主包上传 | `a03cd83642ac065ceab016b2f8e888d88019cc59ccd9fcea1e187e9f1331a9b0` |
+| 签后主包下载 | `73cf6d249b1002d320c68b6ab90115ac6103365495eb8f1d445c82288634e2c8` |
+| 符号归档上传和下载 | `deb110c4801f7e6e6af7603674515a978474f22a4860a4f4771ec3c357c21863` |
+| `Abp.Castle.Log4Net.dll` | `f297d6a47b36143e8793686a5de6b0f7c44543efefebe3085fe52b4b55bd0914` |
+| 两种来源的 PDB | `6f5482d3f2e49cf378b4af6f359500092460476a84880177091c27f013b77245` |
+
+## 早期三主包和两符号快照
+
 **2026-12-26，已验证部分公开消费，整线仍待验收。** 生产默认保持 `v10.5.4`。先看[逐件队列和下载摘要](106-standard-batch-plan.md)，再按下表选择证据。任何结果都不授予写入权限。
 
 | 复核对象 | 本次通过范围 | 不能据此认定 |

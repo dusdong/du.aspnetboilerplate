@@ -1,6 +1,6 @@
 # Du.Abp 日常发行与异常恢复
 
-**当前 10.6 仍按[单件发行指南](106-stable-publishing.md)操作。** [P1 联验](106-release-readiness.md)已完成固定材料的只读核验和隔离回放。[正式账本](106-next-release-preparation.md)连续核至第 2 件，第 3、4 件已可下载，必须依次核实归属、在途及单件核准。原序列不能重发、跳号或由观察补账。仅定稿 5、6 按[单库顺序例外](106-stable-publishing.md#按前置先行的单库主符对)独立评估，5 已验再评 6。
+**当前 10.6 仍按[单件发行指南](106-stable-publishing.md)操作。** [P1 联验](106-release-readiness.md)已完成固定材料的只读核验和隔离回放。[正式账本](106-next-release-preparation.md)连续核至第 2 件，第 3、4 件已可下载，必须依次核实归属、在途及单件核准。原序列不能重发、跳号或由观察补账。仅定稿 5、6 按[单库顺序例外](106-stable-publishing.md#按前置先行的单库主符对)独立验收通过，原进度不变。
 
 **新批次目前仅支持离线隔离。** 发行仓提供 [Python 接口](release-contract.md)，下文动作名表示职责。新工具不提供正式发送或公开续验开关。10.6 第 3、4 件和原第 13、14 件禁发，当前没有获准发送的后件。
 
@@ -95,6 +95,6 @@ python3 -B -m unittest discover -s eng/tests -p test_release_compatibility.py -v
 
 ## 8. 本轮边界
 
-- [10.6 正式任务 3.2](../../openspec/changes/prepare-106-stable-publishing/tasks.md)未完成。5–6 各八步仅为假设前四件已验的回放。原 13–14 永久保留原件、禁止发送或替换，独立修订另账封存、另批关联。[第 14 位专项](../../openspec/changes/prepare-106-independent-symbol-release/proposal.md)仅提案。
-- 本批主包和符号包仍各自核准。[同源符号对照](release-symbols.md)已比较归档大小、冷还原及本地栈，真实断点、服务故障和消费者需求待核，P2.4 未决，继续独立符号。
+- [10.6 正式任务 3.2](../../openspec/changes/prepare-106-stable-publishing/tasks.md)未完成。5–6 各八步为早期假设前四件已验的回放，后续单库正式验收另列。原 13–14 永久保留原件、禁止发送或替换，独立修订另账封存、另批关联。[第 14 位专项](../../openspec/changes/prepare-106-independent-symbol-release/proposal.md)仅提案。
+- 本批主包和符号包仍各自核准。[同源符号对照](release-symbols.md)已比较归档大小、冷还原及本地栈，[Log4Net 单库](106-release-readiness.md#log4net-单库验收)已用独立符号命中真实断点。同源方案的调试与故障对照、消费者需求仍待核，P2.4 未决，继续独立符号。
 - 本次演练不授权账户访问、联系支持、登记、上传、标签、草稿、Release、默认版本或生产切换。生产默认仍为 `v10.5.4`。
