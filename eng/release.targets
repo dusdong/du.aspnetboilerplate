@@ -1,0 +1,47 @@
+<Project>
+  <!-- 只导入本次独占目录内的已核映射。外部包维持已验声明，内部工程改用精确主包。 -->
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <DebugType>portable</DebugType>
+    <EmbedAllSources>true</EmbedAllSources>
+    <EnableSourceControlManagerQueries>false</EnableSourceControlManagerQueries>
+    <EnableSourceLink>false</EnableSourceLink>
+    <SourceLink>$(ReleaseInputs)/sources.json</SourceLink>
+    <DeterministicSourcePaths>false</DeterministicSourcePaths>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageIconUrl />
+  </PropertyGroup>
+  <ItemGroup>
+    <None Remove="../../LICENSE.md;../../nupkg/abp_nupkg.png"/>
+    <None Include="$(ReleaseInputs)/files/*" Pack="true" PackagePath="/" />
+    <ProjectReference Remove="@(ProjectReference)" />
+  </ItemGroup>
+  <Import Project="$(ReleaseInputs)/dependencies.targets" />
+  <Target Name="CandidateIdentity" BeforeTargets="CollectPackageReferences;PrepareForBuild;GenerateNuspec">
+    <Error Condition="Exists('$(ReleaseRoot)/.git') or '$(ReleaseRoot)' == '' or '@(ProjectReference)' != '' or '$(PackageId)' != 'Du.$(MSBuildProjectName)'"
+           Text="仅可在独占导出目录使用精确包引用制备。" />
+    <WriteLinesToFile File="$(ReleaseInputs)/identity.txt" Lines="$(AssemblyName)|$(RootNamespace)|$(PackageId)|$(PackageVersion)" Overwrite="true" />
+  </Target>
+  <!-- 与经典仓检查器共用虚拟路径和编织后调试标识约束。 -->
+  <Target Name="CandidateAttributes" BeforeTargets="GenerateTargetFrameworkMonikerAttribute">
+    <PropertyGroup>
+      <TargetFrameworkMonikerAssemblyAttributesPath>$(IntermediateOutputPath)$(MSBuildProjectName).FrameworkAttributes.cs</TargetFrameworkMonikerAssemblyAttributesPath>
+    </PropertyGroup>
+  </Target>
+  <Target Name="CandidateMap" BeforeTargets="CoreCompile" DependsOnTargets="_SetPathMapFromSourceRoots">
+    <PropertyGroup>
+      <_Obj>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)'))</_Obj>
+      <PathMap>$(_Obj)=/_generated/$(MSBuildProjectName)/,$(ReleaseRoot)/=/_/</PathMap>
+    </PropertyGroup>
+    <ItemGroup>
+      <EmbeddedFiles Include="@(Compile)" Condition="$([System.String]::Copy('%(Compile.FullPath)').StartsWith('$(_Obj)'))" />
+    </ItemGroup>
+  </Target>
+  <Target Name="CandidateFody" BeforeTargets="CopyFilesToOutputDirectory" Condition="Exists('$(MSBuildProjectDirectory)/FodyWeavers.xml')">
+    <Exec Command="dotnet &quot;$(ReleaseInspector)&quot; --normalize-fody-codeview &quot;@(IntermediateAssembly->'%(FullPath)')&quot; &quot;$(_Obj)$(TargetName).pdb&quot;" />
+  </Target>
+</Project>

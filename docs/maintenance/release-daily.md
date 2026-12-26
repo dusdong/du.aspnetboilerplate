@@ -1,0 +1,80 @@
+# 日常进度与隔离执行
+
+[交接契约 v1](release-contract.md) 的 P2.5 只处理已冻结的隔离批次，沿用[独立主符](release-candidate.md)和原计划。可先单独用[日常读者](../../eng/release_progress.py)核连续性，再用[执行器](../../eng/release_publish.py)演练。旧批授权、账本、工作流及正式工具不接收这些材料。
+
+## 读进度
+
+发行仓根执行以下命令，分别验证[独立读者样例](../../eng/tests/test_release_progress.py)与[执行样例](../../eng/tests/test_release_publish.py)。
+
+```sh
+python3 -B -m unittest discover -s eng/tests -p test_release_progress.py -v
+python3 -B -m unittest discover -s eng/tests -p test_release_publish.py -v
+```
+
+读者样例的 `fixture(root)` 在测试临时目录生成可复核的原件，停在临时权限取得后。输入和登记由样例生成，仅用于测试。日常调用方使用独立登记的根与原始字节摘要，在受控模块路径中固定导入工具。
+
+```python
+import release_progress
+from release_contract import require_entry
+
+status = require_entry(release_progress, "status")
+view = status(view_inputs, view_pins, roots={"ledger": state})
+```
+
+- 必需角色为 `manifest, plan, policy`。有独立账本快照时加 `ledger` 并传对应目录，读者核对快照与原账、事件回执和隔离归档。另传 `evidence` 时给出相应根，逐字核对本地预检与批准的绑定。仅读冻结范围时用 `roots={}`，不传账本，两个前缀均为 `null`。缺原件、异批、空账、时间倒序、跳步、孤证或同位置不同字节均阻断，不会重建。
+- `attempts` 按包键列意向、相对目录、事件和分阶段事实。每条事件有 UTC 时间、状态、序号、摘要、意向、回执路径和原字节 SHA-256。阶段依次为 `preflight, intent, dispatch, credential, permit, start, cliReceipt, revoked, acceptance`，索引延迟另记 `pending`，验收依次为 `observation, signature, consumer, closure`。启动或响应不明时可只剩撤销事实，禁止补造 CLI 结果或受理。出错后按最后有证据的阶段和阻断原因查原件。
+- `acceptance, availability, consumption` 给出隔离范围和时间，`simulatedPrefix` 只数逐件闭合的连续段。`firstBlock` 定位首件，`nextAction` 仅供选择查证、续验或显式接续。正常查看返回同一报告，严格查看遇阻断退出 1。无正式进度，`verifiedPrefix` 恒为 `null`。隔离消费按已核对的本地联合回执覆盖各件，未验公开消费、账户策略、仓库签名和真实符号服务。
+
+## 一次批准与一次发送许可
+
+沿用 P2.3 的七角色和 `plan, candidate, manifest`，另加原字节 `evidence`（验收根的 `evidence/preflight.json`）、独立 `approval` 与 `authorization`。各角色都需登记原始 SHA-256，两个新文档用 `release_contract.encode` 编码。调用方独立核实维护者决定、工具来源、目录唯一性和批准摘要。执行器不提供自行批准入口。
+
+两个文档共有 `schemaVersion=1, target="isolated", publisher="isolated-maintainer", batchId, manifestSha256, policySha256, executionCommit`，执行提交来自登记的发行仓。字段样例见测试的 `registration`。
+
+| 文档 | 额外字段 |
+| --- | --- |
+| 候选批准 `approval` | `preflightSha256` 绑定本地实测原件，`tools` 列[执行工具集合](../../eng/release_daily.py) `DAILY_TOOLS` 各相对路径和独立摘要。制备工具仍用原计划登记，不改写已验输入 |
+| 操作许可 `authorization` | `approvalSha256, action, items, validFrom, validUntil`。UTC 秒格式，左闭右开。正常 `publish` 一次覆盖精确有序的全部拟发件，各行仅有 `sequence, packageId, version, kind, sha256`。也可限连续部分，失效或越界后须显式另批。续验 `verify` 单独绑定已受理的那一件 |
+
+登记的五个只读根为 `source, baseline, feed, candidate, evidence`，后两个分别是制备与本地验收目录。所有根及 `state` 都使用无链接、互不包含的绝对路径。每批只登记一个预建空目录 `state`，末段等于 `manifest.batchId`。后续必须沿用，不能换目录或清空。每次 `work` 都是另一个尚未创建的新目录。
+
+```python
+import release_publish
+
+publish = require_entry(release_publish, "publish")
+result = publish(execution_inputs, execution_pins, roots=roots, work=attempt_dir, state=state)
+```
+
+执行器对批次目录加非阻塞排他锁，当前须有 POSIX 目录锁能力。锁内重读原账，复核原计划、工具、制备、主符归档、冷验与回退的命令、缓存、实载和行为。每件核当前许可、执行指针、工具及实物，先持久化唯一意向和回执位置，再分派首次运行。启动前复核，临时权限只在进程内产生，按件释放。未决在途、冲突、已占用、丢失回执和未完成前置阻断后件。回执独占写入，账本用同步落盘的追加快照原子替换。写入不明或出现未引用原件时保留现场，停止写入。
+
+共享 `r5_oidc.push_archive` 构造官方命令、核 SDK、主包禁附送符号、核逐请求和退出。只允许本地执行 `dotnet --version`，上传进程由隔离目录收件替代，无正式开关。分别核 CLI 完整结果、替身受理登记和回读字节，按主符核 DLL、PDB 及本地实测原件。演练的 `signature` 只表达离线固定摘要和公开验签未核，不能解释为正式签名通过。`result.json` 或 `failure.json` 在本次工作目录，`events` 只列本次新增记录，`ledgerSha256` 供调用方另存。硬中断可能只留下原件，应先只读核账。
+
+## 索引延迟和重入
+
+已受理后可显式运行隔离续验。将操作许可换为单件 `verify`，给出固定账本目录。此函数只读原账并另存 `continuation.json`。正式 `release_verify.verify(scope="public")` 保持阻断。需要演练延迟时，仅在测试的首次调用中替换 `release_publish.indexed` 让索引暂不可见，见 `Publishing.pending`。
+
+```python
+verify = require_entry(release_publish, "verify")
+proof = verify(read_inputs, read_pins, roots=roots | {"ledger": state},
+               work=check_dir, scope="isolated")
+# 调用方另存并核对续验原件及摘要，重入时使用仍有效的 publish 许可。
+resumed = publish(resume_inputs, resume_pins, roots=roots | {"continuation": check_dir},
+                  work=resume_dir, state=state)
+```
+
+重入另传角色 `continuation` 的原件和独立摘要，锁内核原意向、受理回执、续验许可、时间、字节和本次操作许可。只补缺失记录，已补的同一结果重入不会追加。未开始件仍须满足当前许可和全部前置。没有明确受理的原意向只查证，不能用另一次日常许可重发。P3 可直接读取 `attempts[].facts` 和原始回执定位首败，另行核恢复条件。恢复与历史分型见[旧账和隔离恢复](release-recovery.md)。
+
+## 两组实物隔离联验
+
+2026-12-26，发行仓 `a22aee443` 工作树、经典仓 `a910ecf97`，macOS ARM64、Python 3.14.7、SDK 10.0.405。两组使用相同的制备工具登记和独立执行工具摘要。新工具尚未提交，执行时核原字节。沿用各自的[候选与冷验](release-candidate.md)原件，重新核对生产来源、实际包内依赖、主符与调试身份、还原缓存、输出和进程实载。未重新打包或重跑宿主。下表仅列完成的两次隔离演练。
+
+| 实物 | 原制备与复用 | 候选及回退各自冷还原 | 隔离进度 | 替身进程与模拟请求 |
+| --- | --- | --- | --- | --- |
+| 日志补丁 `10.6.1` | 日志打包一次，核心 `10.6.0` 主符仅复用 | 34 包 | 2/2 | 2 次进程、4 次请求 |
+| 核心联动 `10.6.2` | 核心、SignalR、日志各打包一次 | 35 包 | 6/6 | 6 次进程、12 次请求 |
+
+每次完整演练分别使用一份独立候选批准和一次有界批次发送许可，逐件人工审批、手工造账和额外制备均为零。每件先查服务索引，再模拟调用主包或符号端点，依次记录 200、201 和进程退出 0。逐件对照意向、首次运行、放行、受理登记、撤销、回读与本地联合消费。两组既有冷验均覆盖工作单元、租户和日志，第二组另核 SignalR 两次回环连接。
+
+多件批次另保留首次未完成的隔离现场。错误清单摘要在写入前被拒绝。随后首次演练的首件已放行，SDK 版本检查后没有上传启动记录，30 秒后记录撤销。回执只显示通用失败，无法确认底层异常。独立同配置查询成功。原账为 `UNKNOWN`，同账重入零新增、零启动，下一步为查证。不得在该环境重发或换账接续。
+
+为测试索引延迟，另在独立的离线环境对原冻结实物重新核准演练，未沿用首次运行或接管原账。核心主包获受理后索引暂不可见，模拟前缀为 0，首阻断为 `PENDING_PUBLIC_INDEX`。无续验证据的重入保持原账。另批单件读取许可，`verify` 单独保存回执，原账字节不变。重入 `publish` 只给首件补齐四条核验记录，后五件各启动一次。再次重入没有新增事件。所有进度仅限隔离目标，正式前缀仍未知，未核账户、公开验签、真实符号服务、公开消费或正式发送。

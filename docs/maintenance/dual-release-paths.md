@@ -2,9 +2,17 @@
 
 **当前 10.6 仍按[单件发行指南](106-stable-publishing.md)操作。** [P1 联验](106-release-readiness.md)已完成固定材料的只读核验和隔离回放。[正式账本](106-next-release-preparation.md)连续核至第 2 件，第 3、4 件已可下载，必须依次核实归属、在途及单件核准。不能重发、跳号或由观察补账。两件均成立才可重评 5，5 已验再评 6。
 
-**下文是新批次的目标流程。** [P2、P3 尚未实施](../../openspec/changes/define-dual-release-paths/tasks.md)。动作名用于说明职责。现有命令和实测范围见[10.6 复跑说明](106-release-readiness.md)和[逐件队列](106-standard-batch-plan.md)。
+**新批次目前仅支持离线隔离。** 发行仓提供 [Python 接口](release-contract.md)，下文动作名表示职责。新工具不提供正式发送或公开续验开关。10.6 第 3、4 件和原第 13、14 件禁发，当前没有获准发送的后件。
 
-## 1. 路径总览
+| 要做的事 | 入口和可核范围 |
+| --- | --- |
+| 选件和制备 | [受控计划](release-selection.md)先核变更与闭包，再做[候选制备和本地冷验](release-candidate.md)。日志补丁一对、核心联动三对用真实未签包核候选及回退，后一组含 SignalR 回环重连 |
+| 查看或演练日常进度 | [日常读者与执行器](release-daily.md)核同一冻结批次。上述两组沿用原冷验回执，传输、受理和回读为隔离替身。只计 `simulatedPrefix`，正式 `verifiedPrefix` 仍为空 |
+| 核历史或处理中断 | [旧账与单件恢复](release-recovery.md)分开读取旧格式与隔离记录。恢复、补记和中断矩阵用合成样例。原账不动，已受理只续验，恢复再次失败只查证 |
+
+[分项实测](../../openspec/changes/define-dual-release-paths/tasks.md)不抵扣下文的正式验收矩阵。10.6 另见[复跑说明](106-release-readiness.md)和[逐件队列](106-standard-batch-plan.md)。
+
+## 1. 目标流程
 
 | 维护者的操作 | 工具应给出的结果 |
 | --- | --- |
@@ -38,6 +46,19 @@
 
 - 当前核验用 `release_readiness.py`、`observe_106*.py`、`consume_106_ready.py`。匿名取件、在线验签和真实消费会访问外部或写本地证据，须显式选择。
 - 当前正式入口 `publish_106_stable.py` 负责本批意向及账本。`existing_106*.py` 处理既存凭据，`rehearse_106_transition.py` 只演练特定过渡。普通补丁不经过这些历史分支。
+
+### 按组停写和复核
+
+1. 停止对受影响批次发起新操作，核对在途执行与权限失效记录，未明则保持停发。保留原始工具、登记摘要、候选、账本目录、失败和孤立回执。按组撤下调用方的写入口，保留共享依赖，不删除模块或切换账本。
+2. 停日常组时撤下 `release_publish.publish/verify`，不再制备或生成新验收件。用 `release_progress.status` 读取原意向和首个阻断。已有恢复记录时同时停恢复组，撤下 `release_recovery.publish/verify`，用原日常账和恢复账调用 `release_recovery.inspect/prepare`，核新旧意向与首败。不得省略恢复账或另开目录。
+3. 读者缺失、摘要不符或引用不连续即停。已记意向尚无受理依据时只查证，禁止降级、重派或重传。旧批按原提交、原输入和原命令复验，旧写者不得接管新账。停写期间连补记也不执行。
+
+在发行仓根用以下命令复验。[回退样例](../../eng/tests/test_release_rollback.py)在意向落盘后模拟撤下函数，核查两类原件字节、关联、零新增请求及无恢复计划。[兼容样例](../../eng/tests/test_release_compatibility.py)另核旧命令和禁发。此处演练调用边界，未切换线上工作流。
+
+```sh
+python3 -B -m unittest discover -s eng/tests -p test_release_rollback.py -v
+python3 -B -m unittest discover -s eng/tests -p test_release_compatibility.py -v
+```
 
 ## 4. 命名规范
 
@@ -75,5 +96,5 @@
 ## 8. 本轮边界
 
 - [10.6 正式任务 3.2](../../openspec/changes/prepare-106-stable-publishing/tasks.md)未完成。5–6 各八步仅为假设前四件已验的回放。原 13–14 永久保留原件、禁止发送或替换，独立修订另账封存、另批关联。[第 14 位专项](../../openspec/changes/prepare-106-independent-symbol-release/proposal.md)仅提案。
-- 本批主包和符号包仍各自核准。未来再用真实断点、源码定位、包体积和符号服务需求比较主包含 PDB 与 Source Link 和独立符号方案。现行要求继续有效。
-- 规划不授权账户访问、联系支持、登记、上传、标签、草稿、Release、默认版本或生产切换。生产默认仍为 `v10.5.4`。
+- 本批主包和符号包仍各自核准。[同源符号对照](release-symbols.md)已比较归档大小、冷还原及本地栈，真实断点、服务故障和消费者需求待核，P2.4 未决，继续独立符号。
+- 本次演练不授权账户访问、联系支持、登记、上传、标签、草稿、Release、默认版本或生产切换。生产默认仍为 `v10.5.4`。

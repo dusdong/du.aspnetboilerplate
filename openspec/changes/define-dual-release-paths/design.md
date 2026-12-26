@@ -2,7 +2,7 @@
 
 ## 设计冻结边界
 
-2026-12-26 续订本提案。原 P0 已完成设计，P1 仅完成[固定输入与调用方联验](tasks.md)。以下新批次契约尚未实施。10.6 定稿继续按[正式单件规则](../../../docs/maintenance/106-stable-publishing.md)执行，不迁移授权、索引或进度。现行[候选](../../specs/release-candidate-verification/spec.md)和[公开发行](../../specs/public-package-release/spec.md)要求优先。若新方案需改变强制条款，先明确适用批次并另行完成对应规范变更，不能用配置覆盖。
+2026-12-26 续订本提案。原 P0 已完成设计，P1 仅完成[固定输入与调用方联验](tasks.md)。下文为目标契约。已实现的[隔离流程及停写步骤](../../../docs/maintenance/dual-release-paths.md)涵盖新批选件、实包制备与本地冷验、模拟日常执行、单件恢复和兼容读取。P2.4 未决，独立符号不变。正式托管、公开续验和真实发送均未接入新批。10.6 定稿继续按[正式单件规则](../../../docs/maintenance/106-stable-publishing.md)执行，不迁移授权、索引或进度。现行[候选](../../specs/release-candidate-verification/spec.md)和[公开发行](../../specs/public-package-release/spec.md)要求优先。若新方案需改变强制条款，先明确适用批次并另行完成对应规范变更，不能用配置覆盖。
 
 ## 目标和原则
 

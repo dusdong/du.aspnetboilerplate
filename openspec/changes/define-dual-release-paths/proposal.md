@@ -15,7 +15,7 @@ Du.Abp 已经具备冻结包、单件授权、官方 NuGet CLI、公开回读和
 
 ## Scope
 
-本轮仅更新发行仓文档、设计、增量规范和后续任务。P1 的[已验范围](../../../docs/maintenance/106-release-readiness.md)不扩大。P2、P3 尚未实施。[10.6 单件授权](../prepare-106-stable-publishing/proposal.md)和[既存登记](../../specs/public-package-release/spec.md)继续按原规则执行，不能套用新批授权。[第 14 位独立符号](../prepare-106-independent-symbol-release/proposal.md)只处于提案阶段。
+P1 的[已验范围](../../../docs/maintenance/106-release-readiness.md)不扩大。P2、P3 已按[分项任务](tasks.md)实施隔离工具与回归。两组候选完成本地实包冷验，发送与恢复仅演练。P2.4 未决，保留独立符号。[10.6 单件授权](../prepare-106-stable-publishing/proposal.md)和[既存登记](../../specs/public-package-release/spec.md)继续按原规则执行，不能套用新批授权。[第 14 位独立符号](../prepare-106-independent-symbol-release/proposal.md)只处于提案阶段。
 
 ## Out of Scope
 
@@ -36,4 +36,4 @@ Du.Abp 已经具备冻结包、单件授权、官方 NuGet CLI、公开回读和
 
 ## Impact
 
-后续按[实际调用链](design.md#现有工具职责)分组迁移发行仓工具。候选来自经典框架及适用的 AutoMapper、AutoMapper.Collection 等组件，以纯包 .NET 消费者和受影响的代表宿主验收 NuGet 主包、调试符号及传递依赖。下个版本、基线提交、包数、符号选择和支持范围须由当批确定。本轮不改七个子模块、npm 流程、依赖、工作流、冻结材料或正式账本，不授予任何外部操作权限。
+按[实际调用链](design.md#现有工具职责)保留历史入口，新批能力与旧写者隔离。候选来自经典框架及适用的 AutoMapper、AutoMapper.Collection 等组件，以纯包 .NET 消费者和受影响的代表宿主验收 NuGet 主包、调试符号及传递依赖。下个版本、基线提交、包数、符号选择和支持范围须由当批确定。本轮不改七个子模块、npm 流程、依赖、工作流、冻结材料或正式账本，不授予任何外部操作权限。

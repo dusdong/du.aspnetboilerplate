@@ -6,7 +6,7 @@
 
 | 任务 | 入口 |
 | --- | --- |
-| 规划下一版 NuGet 日常发行或异常恢复 | [维护者操作路径与当前边界](maintenance/dual-release-paths.md) · [跨版本迁移设计](../openspec/changes/define-dual-release-paths/design.md) · [待实施任务](../openspec/changes/define-dual-release-paths/tasks.md) |
+| 演练新批次 NuGet 发行与恢复 | [操作与停写](maintenance/dual-release-paths.md) · [Python 契约](maintenance/release-contract.md) · [日常进度](maintenance/release-daily.md) · [旧账与恢复](maintenance/release-recovery.md) · [分项验收](../openspec/changes/define-dual-release-paths/tasks.md) |
 | 单人核对发行准备与换版影响 | [本机只读预演与源码证据](maintenance/release-plan.md) · [审阅 Mit14 发行账本](maintenance/release-ledger.md) |
 | 核对 10.6 当前可用范围和开发任务 | [逐件公开结果与待核范围](maintenance/106-standard-batch-plan.md) · [实物、验签与消费复跑](maintenance/106-release-readiness.md) · [只读核验归档](../openspec/changes/archive/2026-12-26-verify-106-release-readiness/tasks.md) |
 | 规划 10.6 下一步 | [日常发行、恢复与逐件准备](maintenance/106-next-release-preparation.md) · [已公开件接续验收](../openspec/changes/archive/2026-12-26-enable-106-release-continuation/tasks.md) |
