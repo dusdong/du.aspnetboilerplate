@@ -40,6 +40,8 @@ python3 -B "$tool" --selected "$SELECTED" --versions "$VERSIONS" --records "$REC
 
 ## 观测修订与接续
 
+本节限工具内置的演练批。实际公开主包对应[另一份独立修订](106-open-telemetry-revision-batch.md)，不能直接作为下列 `--batch revised` 或接续工具的输入。
+
 `--batch original`（默认）、`--batch final` 与 `--batch revised` 各用不同的演练目录。观测修订签前清单 SHA-256 为 `b3f7063cce833d4e7030f5d34d2d0f833c46e85d89a47ab3ec25bbbe029dc105`。逐件演练只模拟一个完整序列，不能据此判断正式账本进度。
 
 [接续核对](../../eng/rehearse_106_transition.py)另读旧正式账本的完整副本。指定签前定稿目录 `PARENT`、[修订目录](prepare-106-stable-packages.md#从定稿派生观测修订) `REVISED`、同一版本表和独占的 `LEDGER_COPY`。保留原目录中全部回执，禁止空账本或演练记录替代。
@@ -50,3 +52,5 @@ python3 -B eng/rehearse_106_transition.py --parent "$PARENT" --revised "$REVISED
 ```
 
 退出成功仅表示核对完成。旧索引须等于正式固定索引，修订只允许第 13、14 件改变。未决项返回 `blocked` 和 `next=null`。仅已验且字节相同的连续前缀可在模拟中跳过。已验件变化、错批或重排时停止。该命令不创建新账本、不授予恢复权限。旧标签、草稿及正式索引继续只对应原定稿。
+
+若副本含[既存凭据或修订引用](106-stable-publishing.md#重启与下一件)，必须按原相对位置保留同级证明与独立账本。过渡演练只沿用同字节标准件，遇到独立修订与内置演练批不兼容时明确拒绝，不替代正式接续。

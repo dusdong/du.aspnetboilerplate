@@ -6,7 +6,9 @@
 
 后续版本按[受控发行流程](npm-package-release.md#后续版本的受控流程)准备。真实 OIDC 暂存、维护者批准和公开复验仍待[下一批验收](npm-automation.md#逐批顺序)。`abp-web-resources` 继续使用上游 `6.1.0`，按[两仓来源](../compatibility/angular-ecosystem.md#web-resources-分发维护登记)维护，独立发行暂缓。
 
-[10.6 新线](unified-framework-source.md)已开始本地实施，将统一五个扩展与映射包的生产来源。下列版本与回退入口继续按原批次使用。
+[10.6 统一源码](unified-framework-source.md)与公开包分开验收。当前优先核对[稳定版逐件可用范围](106-standard-batch-plan.md)和[已有材料的接续条件](../../openspec/changes/archive/2026-12-26-verify-106-release-readiness/proposal.md)。沿用定稿和独立观测修订，主符分验，正式操作继续按[本批单件规则](106-stable-publishing.md)分别核准。下列版本与回退入口继续按原批次使用。
+
+下一阶段按[双路径设计](dual-release-paths.md)把换版所需的包、依赖、版本与符号决定移到受控数据。普通补丁只制备有变化的闭包，沿用件只复验。目标是同一套工具从计划走到验收，维护者一次授权冻结范围，工具逐件执行，异常立即停发。[P2 日常发行与 P3 恢复](../../openspec/changes/define-dual-release-paths/tasks.md)均待实施，不调整本批账本和授权。
 
 R5 的 .NET 10 框架沿 10.x 发行。当前稳定组合为 `v10.5.4`。`10.6.0` 系列从首个预发布起仅面向 `net10.0`。11.x 预留给 .NET 11，短期无发行排期。此前编号为 `11.0.0-preview.1` 的 .NET 10 批次已撤回。[运行时支持政策](r5-runtime-support-policy.md) · [撤回记录](framework-preview-withdrawal.md) · [下一轮 R5 工作计划](du-abp-maintenance-plan.md#下一轮-r5-工作计划)
 

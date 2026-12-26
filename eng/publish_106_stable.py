@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """10.6 定稿单件放行。仅 submit 可派发，只有登记的托管作业能执行 push。"""
 
-from contextlib import suppress
-import fcntl
+from contextlib import nullcontext, suppress
 from hashlib import sha256 as digest
 from http.client import HTTPException, HTTPSConnection
 import json
@@ -131,7 +130,16 @@ class Release(hosted.Release):
     def head(self, expected):
         return login.check_main(expected)
 
+    def permit_new(self, sequence):
+        # SignalR 有外部上传历史，后续 404 也不能视作首次发送。原观测附件不对应已公开修订。
+        require(sequence not in (3, 4, 13, 14), "已知公开件或原观测附件禁止新申请和发送，只可查证")
+
     def approval(self, values):
+        approval = self.historical_approval(values)
+        self.permit_new(approval["sequence"])
+        return approval
+
+    def historical_approval(self, values):
         selected = {key: values[key] for key in hosted.INPUTS.values() if key != "intent"}
         for key in ("workflowCommit", "tagCommit", "tagObject"):
             oidc.commit_sha(selected[key])
@@ -291,9 +299,10 @@ class Release(hosted.Release):
 
 
 class Ledger:
-    def __init__(self, release, work):
+    def __init__(self, release, work, *, initializing=False):
         self.release = release
         self.work = work
+        self.initializing = initializing
         self.path = work / "ledger.json"
         self.records = []
         self.intents, self.runs, self.logins = set(), set(), set()
@@ -301,12 +310,17 @@ class Ledger:
             require(release.identity["scope"] == "offline-106-simulation",
                     "本批已有正式意向，须使用原账本，禁止从空目录重新提交")
             return
-        state = load(self.path)
+        from existing_106 import check_revisions, regular, validate_entry
+        self.ledger_sha = sha256(regular(self.path))
+        state = load(self.path, self.ledger_sha)
         self.records = state.pop("records")
         require(state == release.identity and isinstance(self.records, list) and 1 <= len(self.records) <= 52,
                 "正式账本身份不符")
         names = list(release.items)
         for index, entry in enumerate(self.records):
+            if "recordType" in entry:
+                validate_entry(self, index + 1, entry)
+                continue
             # 同序号原件仅保留一次，先验原件及其独立回执，再验本次记录。
             if "recovery" in entry:
                 prior = entry["recovery"]["prior"]
@@ -314,14 +328,21 @@ class Ledger:
                 self.validate_attempt(prior, names[index])
             self.validate_attempt(entry, names[index])
             require(entry["status"] == "verified" or index == len(self.records) - 1, "未决项后不能继续")
+        check_revisions(self)
         require({p.name for p in work.iterdir()} <= {"ledger.json", "ledger.lock"} |
                 {f"evidence-{ticket}" for ticket in self.intents}, "正式目录混入其他记录")
+
+    def complete_prefix(self):
+        # 只有构造时通过了分型校验的前缀才参与选件，旧 13、14 仅供查证。
+        return all((index not in (13, 14) or entry.get("recordType") == "revisionReference")
+                   and ("recordType" in entry or entry["status"] == "verified")
+                   for index, entry in enumerate(self.records, 1))
 
     def validate_attempt(self, entry, name):
         release = self.release
         binding = entry["binding"]
         ticket = binding["intent"]
-        approval = release.approval(binding)
+        approval = release.historical_approval(binding)
         require(hosted.valid_intent(ticket) and ticket not in self.intents and binding["fileName"] == name
                 and entry["receipt"] == f"evidence-{ticket}"
                 and type(entry["permitAttempted"]) is bool
@@ -351,6 +372,13 @@ class Ledger:
                     and receipt["evidence"] == entry["observation"]
                     and load(directory / "receipt.json") == receipt["public"], "回执与原意向不符")
             if status == "verified":
+                # 重启须检查原末次指针以外的回执，不能由较晚的成功掩盖冲突。
+                for previous in self.history(entry, receipt["facts"], current=directory):
+                    old = previous["public"]
+                    require(old["status"] == "pending" or
+                            old["status"] == "verified" and self.same_public(old, receipt["public"]),
+                            "历史公开实物与末次回执冲突")
+                    require(not previous["accepted"] or receipt["accepted"] is True, "历史受理记录被改写")
                 if "existing" in receipt:
                     link = receipt["existing"]
                     self.check_existing(entry, link, receipt["facts"], receipt["public"])
@@ -468,7 +496,7 @@ class Ledger:
                     and previous["proofSha256"] is None, "历史回执已有受理、实物或冲突，停止恢复")
         source = self.proof(prior, facts, proof_sha, outcome="not-sent" if unsent else "not-accepted",
                             receipt_sha=prior["receiptSha256"])
-        require(approval == self.release.approval(old) | {"workflowCommit": approval["workflowCommit"],
+        require(approval == self.release.historical_approval(old) | {"workflowCommit": approval["workflowCommit"],
                                                          "loginRun": approval["loginRun"]}
                 and approval["workflowCommit"] not in (old["workflowCommit"], old["tagCommit"])
                 and approval["loginRun"] not in (old["loginRun"], old["runId"]),
@@ -480,6 +508,10 @@ class Ledger:
 
     def recovery_plan(self, approval, proof_sha):
         require(self.records, "恢复必须使用原正式账本，禁止从空目录重投")
+        require("recordType" not in self.records[-1], "既存凭据和修订引用不可恢复")
+        self.release.permit_new(self.records[-1]["binding"]["sequence"])
+        require(all(row.get("recordType") == "revisionReference" for row in self.records[12:14]),
+                "原观测附件不能作为后件恢复的前置")
         link = self.recovery(self.records[-1], approval, proof_sha)
         require(link.get("source") != "nuget.org-protocol", "历史协议证明只可复核，不得用于新计划或提交")
         return approval | {"recovery": link}
@@ -510,7 +542,7 @@ class Ledger:
         if args.not_accepted_sha256 is not None:
             expected = self.recovery_plan(expected, args.not_accepted_sha256)
         else:
-            require(not self.records or self.records[-1]["status"] == "verified",
+            require(self.complete_prefix(),
                     "末件未验，须按原意向查证。仅确证未发送或受理前拒绝后可另批恢复一次")
             require(expected["sequence"] == len(self.records) + 1, "只放行首个未登记项")
         require(approval == expected and args.approval_sha256 == digest(encoded(expected)).hexdigest(),
@@ -566,7 +598,8 @@ class Ledger:
         return 0
 
     def reconcile(self, args):
-        require(self.records and self.records[-1]["binding"]["fileName"] == args.archive,
+        require(self.records and "recordType" not in self.records[-1]
+                and self.records[-1]["binding"]["fileName"] == args.archive,
                 "只查账本末件原意向")
         entry = self.records[-1]
         if entry["status"] == "verified":
@@ -651,6 +684,8 @@ class Ledger:
 def main(argv=None):
     parser = Parser(description=__doc__, allow_abbrev=False)
     commands = parser.add_subparsers(dest="command", required=True)
+    import existing_106 as existing
+    existing.add_commands(commands)
     for command in ("prepare", "check-write", "push"):
         commands.add_parser(command)
     plan = commands.add_parser("plan", allow_abbrev=False)
@@ -669,12 +704,16 @@ def main(argv=None):
     reconcile.add_argument("--archive", required=True)
     reconcile.add_argument("--proof", type=Path)
     reconcile.add_argument("--proof-sha256")
+    subject = ""
     try:
         arguments = sys.argv[1:] if argv is None else argv
         flags = [arg.split("=")[0] for arg in arguments if arg.startswith("--")]
         require(len(flags) == len(set(flags)), "禁止重复参数")
         args = parser.parse_args(arguments)
         release = Release()
+        if args.command in existing.COMMANDS:
+            subject = f"位置 {args.sequence} "
+            return existing.execute(release, args)
         if args.command == "plan":
             fields = {key: getattr(args, arg) for arg, key in hosted.INPUTS.items() if arg != "intent"}
             approval = release.approval(fields)
@@ -688,17 +727,16 @@ def main(argv=None):
             return release.runner(args.command)
         if args.command == "reconcile":
             require(bool(args.proof) == bool(args.proof_sha256), "补证须同时提供独立摘要")
-        work = args.work.resolve(strict=True)
-        require(not args.work.is_symlink() and work.is_dir(), "须指定原有独立账本目录")
-        require(not (work / "ledger.lock").is_symlink(), "账本锁不能经链接替换")
-        with (work / "ledger.lock").open("a") as lock:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            ledger = Ledger(release, work)
-            return ledger.submit(args) if args.command == "submit" else ledger.reconcile(args)
+        work = existing.directory(args.work.absolute())
+        with existing.locked(work):
+            revision = existing.revision_root(work)
+            with existing.locked(revision) if revision.exists() else nullcontext():
+                ledger = Ledger(release, work)
+                return ledger.submit(args) if args.command == "submit" else ledger.reconcile(args)
     except (Invalid, VerificationError) as error:
-        print(f"稳定单件操作停止：{error}", file=sys.stderr)
-    except (OSError, HTTPException, KeyError, ValueError, TypeError, AttributeError, subprocess.SubprocessError) as error:
-        print(f"稳定单件操作停止：{type(error).__name__}，已有意向请查原记录", file=sys.stderr)
+        print(f"稳定单件操作停止：{subject}{error}", file=sys.stderr)
+    except (OSError, HTTPException, KeyError, IndexError, OverflowError, BadZipFile, ParseError, ValueError, TypeError, AttributeError, subprocess.SubprocessError) as error:
+        print(f"稳定单件操作停止：{subject}{type(error).__name__}，已有意向请查原记录", file=sys.stderr)
     return 1
 
 

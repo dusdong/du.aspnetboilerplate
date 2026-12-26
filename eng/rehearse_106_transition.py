@@ -39,13 +39,20 @@ def compare(old, revised):
 def checkpoint(old, revised, records):
     """未决项没有下一件，已验证的连续前缀仅能沿用相同字节。"""
     compare(old, revised)
+    book = records if isinstance(records, hosted.Ledger) else None
+    if book is not None:
+        records = book.records
     require(1 <= len(records) <= 52, "缺少原账本或条目超限")
     archives = revised["archives"]
     result = SCOPE | {"parent": old["manifestSha256"], "revision": revised["manifestSha256"],
                       "changed": [13, 14], "unchanged": 50, "next": None}
     for index, entry in enumerate(records):
-        binding = entry["binding"]
         item = old["archives"][index]
+        if "recordType" in entry:
+            require(book is not None and entry["recordType"] == "existingEvidence" and item == archives[index],
+                    "新凭据须经完整账本复核，独立修订不兼容内置演练批")
+            continue
+        binding = entry["binding"]
         require(binding["manifestSha256"] == old["manifestSha256"] and binding["sequence"] == index + 1
                 and binding["fileName"] == Path(item["path"]).name and binding["uploadSha256"] == item["sha256"],
                 "旧批绑定、次序或摘要不符")
@@ -60,7 +67,7 @@ def checkpoint(old, revised, records):
 def inspect(parent, revised, versions, ledger):
     old = inventory(parent, versions)
     require(old == hosted.load(hosted.INDEX, hosted.INDEX_SHA), "原定稿与托管索引不符")
-    records = hosted.Ledger(hosted.Release(), ledger.resolve()).records
+    records = hosted.Ledger(hosted.Release(), ledger.resolve())
     return checkpoint(old, inventory(revised, versions, batch="revised"), records)
 
 

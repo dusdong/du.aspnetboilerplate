@@ -233,6 +233,15 @@ class Exercise(unittest.TestCase):
         return self.cli("reconcile", "--work", self.work, "--archive", item["fileName"], *args)
 
     def test_all(self):
+        # 仅回放交付前原 52 件历史路径。现行入口无此开关，另测禁发及混合前缀。
+        def historical_prefix(book):
+            return all(row["status"] == "verified" for row in book.records)
+
+        with patch.object(stable.Release, "permit_new", return_value=None), \
+                patch.object(stable.Ledger, "complete_prefix", historical_prefix):
+            self.historical_52()
+
+    def historical_52(self):
         for item in self.items:
             with self.subTest(name=item["fileName"]):
                 self.assertEqual(self.submit(item), 0)
@@ -252,6 +261,50 @@ class Exercise(unittest.TestCase):
         self.assertEqual(self.services.pushes, list(self.release.items))
         self.assertEqual(self.services.writes, ["POST", "PATCH", "PUSH"] * 52)
         self.assertEqual([row["status"] for row in self.ledger().records], ["verified"] * 52)
+
+    def test_current(self):
+        from test_existing_106 import Session, isolated
+        # 验收新顺序时只替换取证和手工输入。标准件使用原演练实际定稿及同一受控 CLI。
+        self.revision = self.bundle
+        isolated(self)
+        expected = []
+        for item in self.items:
+            n = item["sequence"]
+            if n in (3, 4, 13, 14):
+                self.assertTrue(self.release.target_absent(item, {"status": "pending",
+                    "symbols" if n % 2 == 0 else "main": {"observations": [{"httpStatus": 404}]}}))
+                before = self.services.writes.copy()
+                values = self.ledger().records[0]["binding"] | {"fileName": item["fileName"]}
+                old = self.release.historical_approval(values)
+                file = self.directory / f"old-{n}.json"
+                file.write_bytes(stable.encoded(old))
+                self.assertEqual(self.cli("submit", "--work", self.work, "--bundle", self.bundle,
+                    "--versions", self.versions, "--approval", file, "--approval-sha256", sha256(file)), 1)
+                with self.assertRaises(stable.VerificationError):
+                    self.release.approval(values)
+                if n in (3, 4):
+                    Session(self, n).complete()
+                else:
+                    Session(self, n, "seal").complete()
+                    self.assertEqual(len(self.ledger().records), n - 1)
+                    Session(self, n, "link").complete()
+                self.assertEqual(self.services.writes, before)
+                self.assertEqual(self.check(item), 1)
+            else:
+                self.assertEqual(self.submit(item), 0)
+                if n == 5:
+                    self.assertEqual(self.submit(self.items[5]), 1)
+                for action in ("prepare", "check-write", "push"):
+                    self.assertEqual(self.runner(action), 0)
+                self.services.completed[self.run_id] = "success"
+                self.services.expose(item)
+                self.assertEqual(self.check(item), 0)
+                expected.append(item["fileName"])
+            self.assertEqual(len(self.ledger().records), n)
+        self.assertEqual(self.services.pushes, expected)
+        self.assertEqual(self.services.writes, ["POST", "PATCH", "PUSH"] * 48)
+        self.assertTrue(self.ledger().complete_prefix())
+        self.assertEqual([row["sequence"] for row in self.ledger().records if "recordType" in row], [3, 4, 13, 14])
 
     def test_wrong_material_or_occupied(self):
         item = self.items[0]

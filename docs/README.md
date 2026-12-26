@@ -6,11 +6,14 @@
 
 | 任务 | 入口 |
 | --- | --- |
+| 规划下一版 NuGet 日常发行或异常恢复 | [维护者操作路径与当前边界](maintenance/dual-release-paths.md) · [跨版本迁移设计](../openspec/changes/define-dual-release-paths/design.md) · [待实施任务](../openspec/changes/define-dual-release-paths/tasks.md) |
 | 单人核对发行准备与换版影响 | [本机只读预演与源码证据](maintenance/release-plan.md) · [审阅 Mit14 发行账本](maintenance/release-ledger.md) |
+| 核对 10.6 当前可用范围和开发任务 | [逐件公开结果与待核范围](maintenance/106-standard-batch-plan.md) · [实物、验签与消费复跑](maintenance/106-release-readiness.md) · [只读核验归档](../openspec/changes/archive/2026-12-26-verify-106-release-readiness/tasks.md) |
+| 规划 10.6 下一步 | [日常发行、恢复与逐件准备](maintenance/106-next-release-preparation.md) · [已公开件接续验收](../openspec/changes/archive/2026-12-26-enable-106-release-continuation/tasks.md) |
 | 提交前验证 10.6 源码 | [本机维护构建、ARM64 复跑与覆盖范围](maintenance/local-106-validation.md) |
 | 核对 10.6 稳定候选 | [制备与独立冻结签前输入](maintenance/prepare-106-stable-packages.md) · [说明定稿与新批演练](maintenance/106-final-materials.md) · [原批与冻结后新批的隔离签名及实包消费](maintenance/106-signed-consumption.md) |
 | 演练 10.6 稳定候选发行步骤 | [原批逐件演练](maintenance/106-stable-rehearsal.md) · [独立的仅登录检查](maintenance/106-stable-login.md) · [定稿批托管发行准备](maintenance/106-stable-publishing.md) |
-| 管理日常发行和异常恢复路径 | [双发行路径设计冻结](maintenance/dual-release-paths.md) · [10.6 标准包发行矩阵](maintenance/106-standard-batch-plan.md) · [OpenTelemetry 修订批](maintenance/106-open-telemetry-revision-batch.md) · [历史符号异常登记](maintenance/historical-symbol-anomalies-20261224.md) |
+| 查证 10.6 已有尝试、既存件或修订件 | [正式单件规则](maintenance/106-stable-publishing.md) · [OpenTelemetry 修订批](maintenance/106-open-telemetry-revision-batch.md) · [历史符号异常登记](maintenance/historical-symbol-anomalies-20261224.md) |
 | 复跑 Angular 21 和 22 适配器隔离验证 | [固定来源实测与锁摘要](maintenance/npm-13.1.0.md#六组独立消费) · [冻结与核验归档](maintenance/npm-candidate.md) · [全名和别名六组消费](maintenance/npm-consumer.md) |
 | 安装经典 Angular 适配器 | [公开安装与回退](maintenance/npm-consumer.md#从-npmjs-安装) · [13.1.0 首发回执和公开锁](maintenance/npm-13.1.0.md#首发回执) · [身份、兼容矩阵和归档交接](maintenance/npm-package-release.md) · [首发提案归档](../openspec/changes/archive/2026-12-17-establish-independent-npm-release/proposal.md) · [发行规范](../openspec/specs/npm-package-release/spec.md) · [任务](../openspec/changes/archive/2026-12-17-establish-independent-npm-release/tasks.md) |
 | 准备适配器后续版本 | [启用状态](maintenance/npm-package-release.md#后续版本的受控流程) · [批次复核](maintenance/npm-automation.md) · [自动化规范](../openspec/specs/npm-publishing-automation/spec.md) · [基础归档](../openspec/changes/archive/2026-12-17-automate-npm-package-publishing/proposal.md) · [验证规范](../openspec/specs/npm-publishing-verification/spec.md) · [验证工具交付](../openspec/changes/archive/2026-12-23-improve-npm-publishing-verification/evidence.md#分仓交付) · [真实发行验收](../openspec/changes/validate-trusted-npm-release/proposal.md) · [原任务和场景对照](maintenance/npm-automation.md#自动化变更对照) · [组件操作手册](../abp-ng2-module/PUBLISH.MD) |
@@ -159,6 +162,8 @@ git submodule status
 ## OpenSpec
 
 主仓使用 `openspec-cn` 的 `spec-driven` 工作流。项目约束和制品规则见 [OpenSpec 配置](../openspec/config.yaml)。
+
+2026-12-26，10.6 的[只读核验](../openspec/changes/archive/2026-12-26-verify-106-release-readiness/tasks.md)和[既存登记的本地实施与隔离验收](../openspec/changes/archive/2026-12-26-enable-106-release-continuation/tasks.md)已同步稳定规范并归档。正式账本连续核至第 2 件，[第 3、4 件](maintenance/106-stable-publishing.md#signalr-两件各需准备什么)仍待逐件查证和核准。[正式发行任务 3.2](../openspec/changes/prepare-106-stable-publishing/tasks.md)未完成，[第 14 位独立符号专项](../openspec/changes/prepare-106-independent-symbol-release/tasks.md)仅为提案。
 
 2026-12-23，10.6 [原布局仅登录](../openspec/changes/archive/2026-12-23-verify-106-stable-login/tasks.md)、[原批离线演练](../openspec/changes/archive/2026-12-23-rehearse-106-stable-release/tasks.md)和[说明定稿与联合验收](../openspec/changes/archive/2026-12-23-finalize-106-package-materials/tasks.md)已同步规范并归档。[稳定版单件发行准备](../openspec/changes/prepare-106-stable-publishing/tasks.md)仍在进行。旧提交的登录回执不适用于新增写入作业后的最终提交，正式发行与公开签后消费尚未验收。
 

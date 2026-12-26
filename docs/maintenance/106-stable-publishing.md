@@ -1,14 +1,16 @@
 # 10.6 稳定版单件发行与失败查证
 
-[观测修订](106-stable-rehearsal.md#观测修订与接续)仅供本地验收。本文的正式索引、标签和草稿仍绑定原定稿。原首件未决时保持停发，不得用修订批覆盖附件或另起账本。
+**2026-12-26 接续说明**　先看[当前公开观察与定稿队列](106-standard-batch-plan.md)。Du.Abp 和 SignalR 10.6.0 主包、符号包均可下载，OpenTelemetry 0.2.0 主包可下载。已占用版本只续验。当前可用性、某次上传是否受理、正式账本能否接续分别核实。[正式任务 3.2](../../openspec/changes/prepare-106-stable-publishing/tasks.md)仍未关闭。
 
-**Du.Abp 10.6.0 主包尚未发布，未获上传批准。** [首件运行](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/51251262443)只发出一次 PUT，返回 HTTP 400，未保留明确拒绝响应，仍归 **D 未知**。原意向为 `pending`，`accepted=false` 仅表示尚未证实受理。原放行标记保留，符号及其余归档共 51 件未放行。[任务 3.2](../../openspec/changes/prepare-106-stable-publishing/tasks.md)未完成。
+[原首件运行](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/51251262443)的一次 PUT 返回 HTTP 400，未保留明确拒绝响应。该次尝试的历史分类仍为 D。下文保留其查证与风险决定规则，不得对已公开首件再次发起恢复上传。不得用公开观察改写原尝试，也不得要求先补全旧尝试才能承认当前下载事实。
 
-共用 CLI 的工程交付与实际发行分开。交付后在对应提交重新运行本机源码验证和严格预检。预检使用预览账本，只能证明该批的本地检查结果。正式首件仍按原意向查证，保留原标签、草稿、附件及放行标记。仅登录、恢复和后续发行分别核准，禁止用上传探测受理状态。
+预览账本的本机预检仅说明对应输入。稳定登录、单件放行与异常恢复分别核准。保留原标签、草稿、附件及放行标记，禁止用上传探测受理状态。只读准备不运行会写本地账本的 `reconcile`。
 
 [仅登录检查](../../eng/check_106_stable_login.py)分列两组指针。附注标签、索引和账本核生产提交 `9ef84628b`，工作流提交核执行指针 `a910ecf97`。两者 `src` 树相同。经典仓指针再变须重新核准。
 
-**第 13、14 件（Du.Abp.OpenTelemetry 0.2.0）不得按原批申请。** 两件已有修订版，指针检查不再阻断它们，须先另批换批方案。
+**第 13、14 件（Du.Abp.OpenTelemetry 0.2.0）不得按原批申请。** [独立修订](106-open-telemetry-revision-batch.md)的符号单列待核。不得替换原附件、跳过连续序号、重发主包或重开原批账本。
+
+先区分有无原意向。无原意向时使用[单件登记](#已公开且无原意向的单件登记)，已有意向才适用下表。
 
 ## 先查原件，再决定下一步
 
@@ -50,11 +52,11 @@
 set -eu
 python3 -E -S -B eng/stable_106_inventory.py "$BUNDLE" "$VERSIONS" > "$OUT/index.json"
 cmp eng/stable_106_inventory.json "$OUT/index.json"
-python3 -E -S -B -m unittest -v eng.tests.test_106_stable_publishing eng.tests.test_106_stable_login eng.tests.test_next_major_hosted_titles eng.tests.test_release_ledger
+python3 -E -S -B -m unittest -v eng.tests.test_existing_106 eng.tests.test_106_stable_publishing eng.tests.test_106_stable_login eng.tests.test_next_major_hosted_titles eng.tests.test_release_ledger
 python3 -E -S -B eng/tests/rehearse_106_hosted.py "$BUNDLE" "$VERSIONS" "$OUT/simulation" -v
 ```
 
-演练隔离进程环境，GitHub、OIDC 结果、网络、NuGet 签名和调试标识检查均用替身。新件使用真实归档、成员和 PDB 字节。复用引擎用原已签主包，原符号摘要单列模拟。模拟记录标明 `offline-106-simulation`，禁止移入正式账本。
+历史 52 件离线回放仅在测试中模拟旧版选件限制。现行演练另核 50 个标准位置和两个修订引用，3、4、13、14 零派发和上传。既存路径使用合成证明，定稿和独立修订实物另验。演练隔离进程环境，GitHub、OIDC 结果、网络、NuGet 签名和调试标识检查均用替身。新件使用真实归档、成员和 PDB 字节。复用引擎用原已签主包，原符号摘要单列模拟。模拟记录标明 `offline-106-simulation`，禁止移入正式账本。
 
 ### 单独复跑真实 CLI 回环测试
 
@@ -65,6 +67,84 @@ python3 -E -S -B eng/tests/rehearse_106_cli.py --sdk "$SDK" --image "$IMAGE" --o
 ```
 
 脚本不拉取镜像。断网容器只启用 HTTP 回环，使用临时 HOME 并禁用 ASP.NET 开发证书。主符合成包同目录，凭据使用占位值。超时用例缩短至 1 秒。核退出码与 `$OUT/cli/<种类>-<场景>/result.json`，分开看 `processes`、`gets`、`puts`、首次结果 `first` 和二次拒绝 `second`。回环实收次数不代表线上行为。未验真实 HTTPS 服务、托管身份、正式签后实物或公开消费。
+
+## 已公开且无原意向的单件登记
+
+**2026-12-26 仅完成隔离验收。** 原账本复核至 2，首件旧失败和后次恢复均保留。原账本没有该件意向不代表没有尝试。普通发送门禁会把最后一次 404 识别为当前不可见，故当前入口对 3、4 和原 13、14 的新底稿、提交、恢复及 runner 全部禁发。旧意向只按原绑定查证。
+
+**当前停止在核实第 3 件。** 官方归属原件、完整渠道与在途、当前草稿和单件核准尚缺。首轮取件、账户访问、联系支持、正式登记、修订建账及关联均需分别授权。无授权不执行下列操作。已有原意向只走上文 A–E，不能转用无意向登记。公开下载和观察报告不能直接入账。
+
+| 操作 | 适用位置 | 成功的唯一结果 |
+| --- | --- | --- |
+| `register` | 2–12、15–52 的首个缺位，首条必须为已验真实尝试 | 原账本追加一条 `existingEvidence`，保留旧受理事实，不生成上传意向 |
+| `seal` | 已验至 12 且修订主包已公开时选 13，已关联 13 且同批符号也公开时才选 14 | 只在独立修订账本封存该键的绑定及完整凭据，不推进原序列 |
+| `link` | 同一位置已封存且原序列确无该引用 | 另批关联一条 `revisionReference`，保留原附件和两本事实分工 |
+
+### SignalR 两件各需准备什么
+
+| 时点 | 单人维护者逐件核对 |
+| --- | --- |
+| 可提前整理，按原字节复验 | 第 3 件主包保留 201、退出 0 的 CLI 原文及退出文件。第 4 件符号分开保留首次 403、退出 1 和另次 201、退出 0。逐次核实际归档、提交摘要、请求与终态。仅复用能对应本件和相同输入的真实公开消费原件。取得官方历史原件后，人工核实每次请求的归属、首败终结无冲突及成功件与冻结批次的对应关系。 |
+| 每件两轮，每轮重新取证 | 首轮取件结束后准备 `proof.json`，锁内第二轮取件结束后准备 `recheck.json`。每轮刷新官方当前状态和下列七类渠道，排除在途与冲突。每件单独核准窗口、底稿和末次核查摘要。第 3 件通过后，第 4 件须另开目录，重新执行两轮并另行核准。 |
+
+不能假定官方提供逐次证明。历史原件可帮助核对归属，不能改写获取时间充当当轮复查。无法逐次证实或不能在独占窗口内完成复查和提交时停止。
+
+### 每次一件，分步操作
+
+在发行仓根使用 Bash。沿用上文 `BUNDLE` 和 `VERSIONS`，另设 `REVISION` 为[独立修订](106-open-telemetry-revision-batch.md)目录，`LEDGER` 为原正式目录，`CASE` 为本件本次独占、尚不存在、位于账本与材料之外的绝对路径。各目录不得含链接。每个操作开新目录。示例只选第 3 件。
+
+```bash
+set -euC
+umask 077
+mkdir "$CASE"
+args=(--work "$LEDGER" --bundle "$BUNDLE" --versions "$VERSIONS"
+      --revision "$REVISION" --sequence 3 --action register)
+python3 -E -S -B eng/publish_106_stable.py observe-existing "${args[@]}" --output "$CASE/first"
+```
+
+首轮只读原账本及远端，使用原只读 GitHub 查询及匿名 NuGet GET。核标签、草稿、52 个附件和标记、实物与前置，独立保存工具及服务回执。需可用的 .NET SDK 10.0.405。未覆盖账户操作授权，不办理身份交换。失败保留目录，不在原目录重跑。签后主包须精确 Listed、仓库验签、时间戳、所有者、生产来源及成员对账。符号必须同时取得同版归档与公开 DLL 指向的服务 PDB，核 CodeView、校验和、嵌源及 Source Link。仅本地 PDB 匹配不能通过。
+
+按下节保留原件，人工独立核对 `$CASE/proof.json` 的 SHA-256 并提供 `PROOF_SHA`。缺证时停止。离线计划只读，禁止从输出自动生成授权。
+
+```bash
+args+=(--proof "$CASE/proof.json" --proof-sha256 "$PROOF_SHA")
+python3 -E -S -B eng/publish_106_stable.py plan-existing "${args[@]}" > "$CASE/plan.json"
+```
+
+独立核准该件、操作、批次、窗口、原件、账本快照和底稿原始字节摘要 `PLAN_SHA`。独占窗口须覆盖提交结束，前提是其他主体或系统都不会发送。中断或遗漏时停止。以下命令**写本地账本**，对外只读。登记、封存、关联均不得借用上一步许可。
+
+```bash
+python3 -E -S -B eng/publish_106_stable.py record-existing "${args[@]}" \
+  --approval "$CASE/plan.json" --approval-sha256 "$PLAN_SHA" --recheck "$CASE/recheck.json"
+```
+
+锁内再次独立取件。见第二轮摘要后，另在同一私有目录刷新全部通道及官方原件，形成下述 `recheck.json`，独立核准后只向终端输入该文件的 64 位小写十六进制 SHA-256 并按回车（LF 或 CRLF）。等待上限为本次核准窗口剩余时间，分段输入不续期。到期、EOF 前缺换行、过长、无输入或取消均停止并释放锁，不提交账本。提交前再读账本、证据、标签及全部附件标记。任一轮不符即停。返回 0 只说明该项操作通过，不会启动下一件。非零须保留首败、回执和孤证，先查是否已落盘，禁止立即重跑。
+
+### 证据字段与人工界限
+
+JSON 使用 UTF-8，以下字段均必填，禁止额外字段、重复键、链接、越界、重复引用和含凭据原件。时间为 UTC ISO 8601，摘要为 64 位小写十六进制。原件引用均为 `{reference, bytes, sha256}`，按索引所在目录的相对路径、实际字节数和独立 SHA-256 核准。不同原件分开存放。路径段限英数开头及英数、点、短横线、下划线。字段细节见[证明校验器](../../eng/existing_106_proof.py)。
+
+1. `proof.json` 含 `schemaVersion` 数字 1、`action`、`operator` 核准人、`subject`、`window`、`first`、`official`、`channels`、`attempts`、`consumption`。核准 `first/observation.json` 原始字节并用 `first` 引用。精确核实其中 `binding.subject` 后作为 `subject`，含序号、包 ID、版本、种类、文件名、有效长度、归档和清单摘要。首次 `seal` 13 另加 `initialization` 原件引用，须独立确认固定根、从未建账且无其他意向，并专门批准建立该修订账本。
+2. `window` 列 `historyFrom, exclusiveFrom, checkedThrough, expiresAt`。覆盖最早可能发送之前至当轮核查截止。独占开始不得晚于首轮，截止不得早于该轮结束。已过期或不能保证独占即停。
+3. `attempts` 按时间逐进程列 `channel, operation, at, sha256, stdout, exitCode, exitFile, requests`。操作与请求标识分别唯一，逐件核实际提交摘要、精确 UTC 和主包禁附带符号。原始 CLI 输出及退出码文件用 `stdout`、`exitFile` 引用。每次目标请求按序列 `{id, status}`，状态为 HTTP 整数。保留索引 GET 及 SDK 内部重试原文。每个进程的首个 PUT 前须有且仅有一行 `Pushing <fileName> to 'https://www.nuget.org/api/v2/package'...`，符号端点改为 `/api/v2/symbolpackage`。逐次核完整文件名（含精确版本、扩展名）和目标。缺行、重复、混入其他归档或目标不符均拒绝。仅文件名无法证明实际送出的字节，须另核提交摘要与官方原件。3、4 和修订主包的已知外部历史必须保留，修订主包亦为 201、退出 0。协议仍按上文判定。现入口仅支持有可核 CLI 原件的历史，未知、历史冲突、其他类型请求无法对账均停止。
+4. `official` 包含 `source`（仅 `nuget.org-publisher` 或 `nuget.org-support`）、`locator` 可复查定位、`obtainedAt`、`subject`、`publisher`、`events` 和 `original` 原件引用。事件逐一对应目标请求 `{id, status, outcome}`，此前各次须可证 `closed-no-conflict`，末次须唯一指向当前公开件 `current`。403 本身不能证明整次未受理。旧符号可用时仍可能有新请求，必须另核。官方身份须确指该类归档，不能只用所有者、主包关联用户、邮件署名或工单号。
+5. `channels` 必须分别列 `local-cli, other-cli, web, actions-oidc, automation, other, nuget`。每项含完整主体列表 `subjects`、`locator`、`from`、`through`（统一为本轮核查截止）、从 1 到 `totalPages` 的整数 `pages` 数组、`totalPages`、布尔 `complete`、空数组 `pending` 和 `conflicts`、按尝试顺序列出的 `requestIds` 及 `original` 原件引用。服务端列全部请求，客户端分别列本渠道请求。覆盖所有设备、发件人、权限、审批、排队、重跑、定时、重试、暂存、处理及索引状态，不能只查一个工作流。
+6. `consumption` 列 `subject`、`original` 实际消费原件引用、`checks`。依次核实 `official-cold-restore, graph, loaded, behavior`，修订再核 `hangfire, otlp`。维护者须确认实际来源、闭包、进程实载和调用，不能以替身、本地消费或检查名称代替原件。
+7. `recheck.json` 含 `schemaVersion` 数字 1、`planSha256, secondSha256, checkedThrough, official, channels`。按同一历史起点延长至第二轮结束后的共同截止点，独立留存本次官方和通道原件。新事件、任何在途、覆盖或主体变化均停止。
+
+两轮均按以下口径填写七类渠道。
+
+- 服务实际分页时保留全部页。无分页的完整单份响应按一份记 `pages=[1]`、`totalPages=1`，在 `locator` 注明实际无分页并保留可复查定位，不能虚构服务页。
+- 未使用的渠道也要有可复核的完整空查询，或能证明整个核查窗口内该渠道无法发送的控制或授权原件。列明有依据的实际核查责任主体 `subjects`，填 `requestIds=[]`。无从核查、主体无依据或缺原件均停止。
+- 各渠道 `through` 统一填本轮 `checkedThrough`，只能取各方实际覆盖区间的交集。覆盖须连续追溯至 `historyFrom`。本轮取件结束后取得官方原件，`obtainedAt` 不得晚于共同截止。任一渠道覆盖不足就重新核实或停止，不得把最后查询时间套用于其他渠道。
+
+**维护者负责真实性与完整性。** 程序核时间、原始字节和结构绑定、CLI 请求及处理对应、历史下限和实际回读，不能证明后台文件真实、所有通道均已披露或最后一次读取到提交之间无人发送。必须直接核实官方原件和唯一事件如何连接实际提交件、冻结批次和当前公开件。不能预设后台提供本地批号、事件标识、留存范围或跨通道否定证明。缺必要原件即保持阻断。
+
+### 重启与下一件
+
+- 标准登记先存同级 `continuation-*` 目录，再仅追加一条凭据。新行不能走旧查账或恢复。3 通过后只核 4，4 通过后仅可重评 5，5 未验不得申请 6。
+- [独立修订](106-open-telemetry-revision-batch.md)固定使用同级 `106-open-telemetry-revision-20261224-ledger`。保留草案不变。先锁原账本再锁修订账本，非阻塞独占。按 13 封存、13 另批关联、14 封存、14 另批关联逐步执行。每步重新完成全部取证和核准。封存对象与关联索引 `link-*.json` 及凭据均须保留，原账本仅保存七字段顺序引用。14 绑定 13 的封存摘要。符号未公开或仅有 404 时不能登记或发送。两份引用均可重验才重评 15。
+- 写入中断先使用兼容读取器复核两本及同级原件。孤立文件不计已验。已封存且确无引用时只允许另批同一凭据的关联。若已留下首份 `link-<引用行摘要>.json`，须连同各次孤立凭据原封保留，复核完整索引链。另批时核新底稿 `snapshots.previousLinkSha256` 等于上次索引原字节摘要，重新核实并另存 `link-<引用行摘要>-<上次索引摘要>.json`。禁止手动改名、删除或覆盖。已有相同引用不再写。首键初始化只留下目录、证据丢失、状态不明或损坏均冻结，不创建替代账本。可停用新入口并修复读者，禁止删行、覆盖原件、降级写入、重派或更换附件。
 
 ## 查账与接续
 
@@ -111,6 +191,8 @@ python3 -E -S -B eng/tests/rehearse_106_cli.py --sdk "$SDK" --image "$IMAGE" --o
 **旧协议证明只核历史。** 按原提交、原运行及摘要复核既有 `STABLE106_PUT` 与 `nuget.org-protocol` 记录。不得用于新恢复计划、审批或提交，也不得从 CLI 输出或回环测试补造旧记录。旧首件缺协议头的缺陷已复现，原响应正文缺失。
 
 ### 原首件的风险决定
+
+> 以下仅用于解释原运行的历史处理。目标版本已可下载，不得复用原决定或再次提交。
 
 仅适用于运行 51251262443 的原意向。入口固定其绑定摘要，并核原提交使用的是漏协议头的发送入口。换成其他件、意向或发送入口都会拒绝。
 

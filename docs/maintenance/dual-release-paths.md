@@ -1,80 +1,55 @@
-# Du.Abp 双发行路径设计冻结
+# Du.Abp 日常发行与异常恢复
 
-状态为 **P0 设计冻结，尚未实现统一入口**。
+**当前 10.6 仍按[单件发行指南](106-stable-publishing.md)操作。** [P1 联验](106-release-readiness.md)已完成固定材料的只读核验和隔离回放。[正式账本](106-next-release-preparation.md)连续核至第 2 件，第 3、4 件已可下载，必须依次核实归属、在途及单件核准。不能重发、跳号或由观察补账。两件均成立才可重评 5，5 已验再评 6。
 
-本文定义日常发行和异常恢复的长期工程契约。它服务于单人维护场景，重点是减少入口分叉和重复查找，同时保留逐件审批、严格摘要、主包与符号包分离以及真实消费验收。
+**下文是新批次的目标流程。** [P2、P3 尚未实施](../../openspec/changes/define-dual-release-paths/tasks.md)。动作名用于说明职责。现有命令和实测范围见[10.6 复跑说明](106-release-readiness.md)和[逐件队列](106-standard-batch-plan.md)。
 
 ## 1. 路径总览
 
-日常发行按以下顺序推进。
+| 维护者的操作 | 工具应给出的结果 |
+| --- | --- |
+| 选定版本，查看 `plan` | 列出相对已验基线的变化、受影响的依赖与消费者、要制备或沿用的精确版本及原因。没有发行变化时结束 |
+| 确认范围后 `build`、`verify` | 只制备缺少的合格候选。按独立摘要核实物、来源、签名用途、调试信息和实际消费。生成可核准的冻结清单和缺项 |
+| 核对候选，一次授权后 `publish` | 仅在核准窗口内按冻结顺序逐件记录意向、上传、回读和验收。正常路径逐包人工审批为零，工具留账 |
+| 随时查看 `status` | 直接显示已完成范围、首个受阻件、原因、证据位置和下一步。中断后先查原件，不重建或重发 |
+| 异常才用 `recover` | 先只读查证。已受理只续验，未知或冲突则停。完整尝试明确未受理且全部恢复条件满足时，另批同件一次 |
 
-```text
-PLANNED -> PREFLIGHTED -> AUTHORIZED -> UPLOADING
-  -> ACCEPTED -> PUBLIC_VERIFIED -> CONSUMER_VERIFIED -> CLOSED
-```
+例如，若某补丁（假设为 `10.6.1`，未排期）只改一个叶包且原依赖仍兼容，就沿用已验依赖，只制备该包和按策略要求的符号。若改动的是核心包，须检查所有受影响的精确引用，递归纳入必须换版的下游，再验证实际还原图。两种情况都不按上批件数全发，也不套用上批的特殊序号。
 
-异常状态进入查证路径。
+### 当前版本能否使用
 
-```text
-UNKNOWN | CONFLICT | PENDING_PUBLIC_INDEX | RECOVERY_REQUIRED
-  -> INSPECT_HISTORY -> RECONCILE -> RECOVERY_AUTHORIZED
-  -> UPLOADING_ONCE -> ACCEPTED -> PUBLIC_VERIFIED
-  -> CONSUMER_VERIFIED -> CLOSED
-```
-
-`BLOCKED`、`UNKNOWN`、`CONFLICT` 和 `PENDING_PUBLIC_INDEX` 都会停止后续件。状态只能由证据推动，不能由脚本直接跳转。
+| 问题 | 所需证据 |
+| --- | --- |
+| 能否下载、信任和使用 | 精确登记、Listed、主符各自下载及摘要，再看验签、载荷、PDB、源码、冷还原、进程实载和代表调用 |
+| 哪一次上传获受理 | 逐次核原意向、目标请求、官方处理结果和当前实物归属。缺原件则标未证实，保留已证实的可用范围 |
+| 本次能否写入 | 另核前置、账户策略、权限、目标占用、其他通道及在途、有效授权和独占窗口。仅有 404、没有账本记录或能下载均不授予许可 |
 
 ## 2. 清单和证据
 
-每个批次使用 `<batch>-manifest.json` 和 `<batch>-ledger.json`。每个包条目包含包 ID、精确版本、`main` 或 `symbols` kind、文件名、大小、SHA-256、源码提交、依赖、状态和证据引用。符号条目另外包含同版主包引用和 PDB 的路径、摘要、GUID、stamp、age。
+版本计划列出产品版本、变更范围、精确依赖、复用关系、符号策略与应验场景。冻结的 `<batch>-manifest.json` 绑定实物和来源，独立核准其摘要。执行事件和原件另存，由 `<batch>-ledger.json` 引用。工具生成材料与索引，维护者不手工造账。清单不能给自己授权、选择任意执行命令或停用强制检查。
 
-清单不保存 API key、OIDC token、私有绝对路径、响应正文或 `latest` 一类不可追溯标识。运行原件放在批次独占目录，草稿、账本和证据分开保存。
+日常授权只覆盖指定批次、摘要、目标、操作、精确包键及顺序和有效期。每次写前重核，漂移、过期、占用、在途、索引延迟、结果不明或中断都停止后续件。
+
+**已受理但索引延迟时**，先看 `status`。显式 `verify` 续验公开实物和消费，另存证据，不推进正式账本。显式重入 `publish` 时，工具在独占窗口核对原账、续验原件和适用授权，只补齐获准的核验记录，不再派发该件。只有从未启动的余件仍获明确授权且满足全部准入条件时才可继续。授权失效另批，结果不明或冲突仍停。
 
 ## 3. 工具分工
 
-| 工具 | 设计定位 |
-| --- | --- |
-| `prepare_106_stable_packages.py` | 10.6 历史制备和验证，继续兼容 |
-| `release_plan.py` | 发行矩阵、依赖和来源的只读计划检查 |
-| `verify_106_signed_consumption.py` | 签名包和真实消费验收 |
-| `zero_workspace.py --check` | 工作区、来源和 gitlink 只读检查 |
-| `r5_oidc.py` | OIDC 和官方 `dotnet nuget push` 适配器 |
-| `publish_106_stable.py` | 10.6 正式账本、单件恢复和外部事实核对 |
-| `eng/du.py` | 后续薄路由入口，当前仅为设计契约 |
+发行仓提供可独立运行的计划、制备、核验、上传适配、账本与恢复能力。通用选件与拓扑排序只在发行仓定义，调用方提供输入和证据，负责路由与展示。各工具按[调用链分组迁移](../../openspec/changes/define-dual-release-paths/design.md#现有工具职责)。
 
-统一入口不复制上传、OIDC、账本、公开回读或消费实现。NuGet key 只在运行时注入，使用后撤销。
+- 当前核验用 `release_readiness.py`、`observe_106*.py`、`consume_106_ready.py`。匿名取件、在线验签和真实消费会访问外部或写本地证据，须显式选择。
+- 当前正式入口 `publish_106_stable.py` 负责本批意向及账本。`existing_106*.py` 处理既存凭据，`rehearse_106_transition.py` 只演练特定过渡。普通补丁不经过这些历史分支。
 
 ## 4. 命名规范
 
-- 新 Python 工具使用 `snake_case.py`
-- 新测试使用 `test_<subject>.py`
-- 计划、验证、上传、查账和关闭分别使用 `plan`、`preflight`、`publish`、`reconcile` 和 `close`
-- 证据目录使用 `<batch>-<package>-<kind>-<timestamp>/`
-- 草稿使用 `.draft.json`
-- 主包和符号包使用明确 `kind` 字段或目录
-- 不新增 `final.py`、`new.py`、`fix2.py`、`latest.json` 等不可追溯名称
-- 10.6 历史文件保持原名，不因本规范批量重命名
+常规工具按职责命名，使用 `snake_case.py` 和 `test_<subject>.py`，不含产品版本号，不复制上一版脚本。批次、版本和种类进入数据和证据目录。保留旧脚本、Actions 和原件。
 
 ## 5. 统一入口契约
 
-未来入口建议使用以下命令。
-
-```text
-python3 eng/du.py release plan
-python3 eng/du.py release preflight --batch <batch-id>
-python3 eng/du.py release status --batch <batch-id>
-python3 eng/du.py release publish --package <package-id> --kind main
-python3 eng/du.py release publish --package <package-id> --kind symbols
-python3 eng/du.py release recover inspect --package <package-id>
-python3 eng/du.py release recover prepare --package <package-id>
-python3 eng/du.py release recover publish --package <package-id>
-```
-
-`plan`、`preflight`、`status`、`recover inspect` 和 `recover prepare` 默认只读。`recover prepare` 只输出恢复计划，不持久化意向。维护者按现有账本规则取得授权并保存一次性意向后，才可调用 `recover publish`。写入命令必须发现包级授权、有效意向、目标和运行时凭据。入口不得修改标签、草稿、Release、默认版本或生产指针。
+`plan`、`preflight`、`status`、`final-audit`、`evidence-index` 继续只读，沿用原输出与退出码。`recover inspect` 和 `recover prepare` 只展示事实与计划。当前的 `reconcile` 会写本地账本，不能由只读操作触发。实际恢复须显式 `recover publish`。动作边界与回退见[设计](../../openspec/changes/define-dual-release-paths/design.md#薄入口契约)。
 
 ## 6. ABP Framework 的借鉴边界
 
-Du.Abp 采用 ABP 的阶段化入口、构建与打包分层、版本清单驱动和官方 NuGet CLI。Du.Abp 保留逐件审批、主包和符号包独立、短期凭据、摘要核对、公开回读和真实消费验收。`--skip-duplicate`、脚本层自动重试、本地 key 文件和自动公开 Release 不纳入本设计。
+采用阶段化组织、构建与上传分离、版本清单和官方 NuGet CLI。保留主符分别验收、运行时短期凭据、独立摘要和公开源实测。禁止跳重、外层自动重试、本地密钥文件和自动公开 Release。
 
 ## 7. 验收矩阵
 
@@ -82,20 +57,23 @@ Du.Abp 采用 ABP 的阶段化入口、构建与打包分层、版本清单驱�
 
 | 阶段 | 必须通过的证据 |
 | --- | --- |
-| 计划和预检 | 清单格式、包身份、来源提交、依赖闭包、包摘要、PDB、Source Link 和工作区检查 |
-| 授权和上传 | 包级意向、短期 key、官方源、固定 SDK `10.0.405`、官方 CLI 参数、单件进程和允许响应。主包接受 201 或 202，符号包接受 201 |
-| 公开回读 | Registration、下载、仓库签名、成员对账、符号下载、PDB 摘要和调试标识 |
-| 消费和关闭 | 干净缓存真实消费、还原摘要、运行结果、key 撤销和无范围外写入 |
+| 计划和预检 | 独立清单、生产和执行提交、gitlink、依赖闭包、实际 nuspec、包摘要、PDB、Source Link 和候选冷验 |
+| 授权和上传 | 有界授权、逐件意向及放行、短期凭据、固定 SDK 和官方源。一次最多启动一个 CLI 进程。核退出 0 和完整目标响应，主包 201 或 202，符号 201 |
+| 公开回读 | 受理事实、Registration、下载、可信仓库签名和成员对账。独立符号另核同版 DLL、符号归档、服务 PDB 和调试标识 |
+| 消费和关闭 | 独立空缓存、实际还原图、加载和行为、适用集成与回退、凭据撤销或失效、无范围外写入 |
 
 ### 异常恢复路径
 
-| 阶段 | 必须通过的证据 |
-| --- | --- |
-| 查证 | 原账本、原意向、CLI 回执、上传次数、Registration、下载和官方事实 |
-| 恢复准入 | 明确未受理、精确摘要、目标未占用、一次性授权和恢复意向 |
-| 恢复上传 | 只启动一次官方 CLI，失败或未知立即停发 |
-| 关闭 | 公开主包、符号、PDB、消费和原始历史均可对账 |
+保留首败、全部请求、意向及证据。只有原完整尝试明确未受理、摘要一致、目标未占用、无在途和冲突且另获同件一次授权才可恢复。恢复先记新意向再消耗一次放行。再次失败或未知只查证，关闭仍须完成适用的公开回读和消费。
+
+### 签名按用途分开处理
+
+- 正式输入沿用[冻结未签件与公开仓库签名](106-signed-consumption.md)。[NuGet 仓库签名](https://learn.microsoft.com/en-us/nuget/reference/signed-packages-reference)覆盖上传到 nuget.org 的包。下载后验证其来源、所有者、可信链、时间戳和载荷。
+- 另按目标包核[账户证书设置和指定签名者](https://learn.microsoft.com/en-us/nuget/nuget-org/package-signing-certificates)。未核时保留待核项，继续离线准备。只有明确强制或另有已批准策略时才进入正式作者签名评估，另审材料与授权。
+- 隔离测试作者签名须遵守[候选签名规范](../../openspec/specs/release-candidate-verification/spec.md)，使用临时 TSA 和可复核的 RFC 3161 时间戳。`NU3027` 阻止测试交接，测试副本严禁上传。
 
 ## 8. 本轮边界
 
-本轮只建立设计文档和 OpenSpec 产物。没有修改脚本或工作流，没有上传、提交或推送，没有修改冻结件、正式账本、标签、草稿、Release、默认版本或生产状态。后续实现必须先完成 P1 只读整合，再进入任何真实上传。
+- [10.6 正式任务 3.2](../../openspec/changes/prepare-106-stable-publishing/tasks.md)未完成。5–6 各八步仅为假设前四件已验的回放。原 13–14 永久保留原件、禁止发送或替换，独立修订另账封存、另批关联。[第 14 位专项](../../openspec/changes/prepare-106-independent-symbol-release/proposal.md)仅提案。
+- 本批主包和符号包仍各自核准。未来再用真实断点、源码定位、包体积和符号服务需求比较主包含 PDB 与 Source Link 和独立符号方案。现行要求继续有效。
+- 规划不授权账户访问、联系支持、登记、上传、标签、草稿、Release、默认版本或生产切换。生产默认仍为 `v10.5.4`。

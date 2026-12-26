@@ -2,7 +2,7 @@
 
 ## 设计冻结边界
 
-本变更冻结长期发行设计，不实施代码和外部写入。现有 10.6 历史入口继续按照其原 OpenSpec 和正式账本运行。新设计用于后续日常发行和新的异常恢复批次，待实现阶段逐项接入并按实测结果更新。
+2026-12-26 续订本提案。原 P0 已完成设计，P1 仅完成[固定输入与调用方联验](tasks.md)。以下新批次契约尚未实施。10.6 定稿继续按[正式单件规则](../../../docs/maintenance/106-stable-publishing.md)执行，不迁移授权、索引或进度。现行[候选](../../specs/release-candidate-verification/spec.md)和[公开发行](../../specs/public-package-release/spec.md)要求优先。若新方案需改变强制条款，先明确适用批次并另行完成对应规范变更，不能用配置覆盖。
 
 ## 目标和原则
 
@@ -12,11 +12,11 @@
 
 - 先计划和预检，再授权和上传。
 - 状态由证据推动，不由脚本意愿推动。
-- 日常路径可以批次编排，上传仍按包逐件记录。
+- 日常路径一次核准有界批次，工具逐件执行并记录，异常恢复单独核准。
 - 异常路径停止后续件，沿用原意向查证。
 - 官方 CLI 是唯一 NuGet 上传实现。
 - API key 只在运行时注入，使用后撤销。
-- 设计优先复用现有工具，统一入口只做路由和门禁。
+- 复用现有工具，发行仓执行门禁，调用方传递输入与证据并展示结果。
 
 ## 两条路径的状态模型
 
@@ -33,7 +33,7 @@ PLANNED
   -> CLOSED
 ```
 
-任一阶段遇到输入缺失、身份漂移、摘要变化、目标冲突或验收失败，转入 `BLOCKED`。进程中断、服务响应缺失或官方索引暂不可见时转入 `UNKNOWN` 或 `PENDING_PUBLIC_INDEX`。这些状态都停止后续件。
+任一阶段遇到输入缺失、身份漂移、摘要变化或验收失败，转入 `BLOCKED`。目标冲突记为 `CONFLICT`。进程中断、服务响应缺失或官方索引暂不可见时转入 `UNKNOWN` 或 `PENDING_PUBLIC_INDEX`。这些状态都停止后续件。
 
 ### 异常恢复
 
@@ -41,23 +41,42 @@ PLANNED
 UNKNOWN | CONFLICT | PENDING_PUBLIC_INDEX | RECOVERY_REQUIRED
   -> INSPECT_HISTORY
   -> RECONCILE
-  -> RECOVERY_AUTHORIZED
-  -> UPLOADING_ONCE
-  -> ACCEPTED
+  -> 已受理只续验 | 未决继续停发 | 明确未受理且另批后 RECOVERY_AUTHORIZED
+
+RECOVERY_AUTHORIZED -> UPLOADING_ONCE -> ACCEPTED
   -> PUBLIC_VERIFIED
   -> CONSUMER_VERIFIED
   -> CLOSED
 ```
 
-`INSPECT_HISTORY` 和 `RECONCILE` 是只读阶段。只有原完整尝试有明确未受理事实、目标未占用、摘要仍匹配并取得新的同件授权，才进入 `RECOVERY_AUTHORIZED`。`UPLOADING_ONCE` 消耗一次性意向。恢复再次失败或结果不明时回到查证状态，不产生第二次自动上传。
+`INSPECT_HISTORY` 和 `RECONCILE` 不向包源写入。现有 10.6 `reconcile` 会写本地正式账本和回执，只读入口只能读取其既有输出。只有原完整尝试有明确未受理事实、目标未占用、摘要仍匹配并取得新的同件授权，才进入 `RECOVERY_AUTHORIZED`。`UPLOADING_ONCE` 消耗一次性意向。恢复再次失败或结果不明时回到查证状态，不产生第二次自动上传。
+
+### 当前可用性与写入进度
+
+按精确版本分别汇总材料、匿名观察、验签与内容、真实消费和正式动作。观察结果不直接触发状态转换。某版能下载可以独立证明，旧回执缺失不抹去该事实。同版出现公开件时只续验，未核归属或内容冲突时停发。只有需要追查具体上传或恢复时才要求对应意向及历史证据。
+
+后续版本从当批计划与版本表计算范围，分别标明新件、沿用件、独立修订和已明确延期或不计划的符号。未决不能自动转为延期。已承诺的必需项不因统计范围变化而取消。当前 10.6 保留 26 对目标，另有一个只复用的引擎。
 
 ### 状态存储
 
-状态记录采用追加式事件思路。当前状态可以由清单中的最后一条有效事件计算得到，但历史事件、原意向、CLI 启动事实和外部回执必须保留。任何工具不得用新的结果覆盖原始失败事实。
+状态记录采用追加式事件思路。当前状态由冻结清单和账本中连续、可复核的事件计算得到，但历史事件、原意向、CLI 启动事实和外部回执必须保留。任何工具不得用新的结果覆盖原始失败事实。
 
 ## 发行清单契约
 
-清单采用 JSON。顶层字段如下。
+### 从版本计划到冻结实物
+
+1. 比较已验基线与目标版本表。以包映射、源码提交、gitlink、项目和依赖锁差异确定起点，分开列生产与执行身份、TFM、包 ID、程序集、公共类型和消费者。保持 `Du.` 仅改变 PackageId，保留 `Abp.*`、AssemblyName 与 RootNamespace。
+2. 按目标组递归核受影响的反向依赖。新版本导致精确边失效时纳入下游，直到不再变化。正向补齐还原和消费所需闭包。给每件标注新制、复用或独立修订及原因，区分上传集合与验证集合。丢边、循环前置、版本冲突或范围不明先停。无发行变化输出空上传集合。
+3. 按拓扑排定发行前置，同版符号跟随已核主包。发行前置、主符实际 nuspec 声明、制备图和消费图分别核对。以独立固定的源码、工具链、锁和原件身份判断复用，输入一致且证据有效时不重复构建。若同版已冻结但摘要不同，保留两份差异并停，禁止重建替换。
+4. 受控版本数据列批次、包键及数量、依赖、符号决定、角色、来源、工具和独立摘要。数量和顺序必须与实际闭包及实物双向核对。历史例外按固定批次及独立身份隔离，不能由新计划挑选。计划只含数据，校验、可信来源、状态机、授权和禁发约束由工具强制。拒绝未知格式、重复键、路径越界、可执行指令和关闭校验的字段。
+
+### 符号策略的决定条件
+
+10.6 仍须独立主符。后续先用同一来源的候选对比主包携带 Portable PDB 与 Source Link、独立 `.snupkg` 两种方案。记录主包及合计字节数、冷还原开销、用户是否依赖符号服务器、发布和故障恢复步骤。用干净调试环境分别实测命中断点、堆栈、按提交定位源码与校验和、服务可用和不可用时的行为，核无制包机路径。仅归档内存在 PDB 不能证明服务可用。保留实测和决定依据，未决定、缺证或现行规范要求独立符号时不能减少必需项。
+
+### 冻结清单
+
+计划是制备输入，候选核验后由工具生成不可变 JSON，独立核准原始字节摘要。清单中的状态和证据仅为初值或预留位置，后续授权、尝试和结果都在外部追加，不能修改清单或从其中读取许可。顶层字段如下。
 
 | 字段 | 作用 |
 | --- | --- |
@@ -67,21 +86,21 @@ UNKNOWN | CONFLICT | PENDING_PUBLIC_INDEX | RECOVERY_REQUIRED
 | `product` | `Du.Abp` |
 | `releaseLine` | 发行线，例如 `10.6` 或 `0.2` |
 | `createdAt` | UTC 创建时间 |
-| `source` | 工作区提交、发行仓提交和 gitlink |
+| `source` | 发行仓提交、生产组件提交和 gitlink |
 | `toolchain` | .NET SDK、Python 和 OpenSpec 版本 |
 | `sourcePolicy` | 仓库、分支、标签和生产或执行指针 |
 | `packages` | 主包和符号包条目 |
-| `policies` | 重复、重试、符号分离和外部写入策略 |
+| `policies` | 已登记的符号决定等策略引用，不得弱化强制检查 |
 
-每个 `packages` 条目至少包含以下字段。
+每个 `packages` 条目至少包含以下字段。以下展示字段结构，占位值不能作为实际输入。
 
 ```json
 {
   "sequence": 1,
-  "packageId": "Du.Abp.AspNetCore.SignalR",
+  "packageId": "Du.Abp",
   "version": "10.6.0",
   "kind": "main",
-  "fileName": "Du.Abp.AspNetCore.SignalR.10.6.0.nupkg",
+  "fileName": "Du.Abp.10.6.0.nupkg",
   "bytes": 0,
   "sha256": "<64 位小写十六进制>",
   "sourceCommit": "<40 位提交>",
@@ -92,7 +111,7 @@ UNKNOWN | CONFLICT | PENDING_PUBLIC_INDEX | RECOVERY_REQUIRED
   "status": "PLANNED",
   "evidence": {
     "preflight": "evidence/preflight.json",
-    "authorization": "evidence/authorization.json",
+    "authorization": null,
     "cliReceipt": null,
     "acceptance": null,
     "consumer": null,
@@ -101,76 +120,82 @@ UNKNOWN | CONFLICT | PENDING_PUBLIC_INDEX | RECOVERY_REQUIRED
 }
 ```
 
+新格式须以独立版本计划摘要绑定制备范围，按包键标注角色、独立修订的母本和实际入选件，区分发行前置与依赖。旧格式按原字段读取，不为兼容补造值。
+
 符号条目把 `kind` 设为 `symbols`，`mainPackage` 指向同批同 ID 同版本的主包条目，并补充 `pdb.path`、`pdb.sha256`、`pdb.guid`、`pdb.stamp` 和 `pdb.age`。清单不保存凭据、私有绝对路径、响应正文或未经固定的最新文件名。
 
 ## 工具职责和长期入口
 
 ### 现有工具职责
 
-| 工具 | 现有职责 | 长期定位 |
+以下按依赖顺序迁移。先用固定证据验证原路径，再从调用处提取无版本号的能力。在基础材料核验之上，将九个版本相关脚本分为观察、消费、既存、正式与过渡四组。
+
+| 组 | 当前调用与隐藏的固定输入 | 通用部分及保留边界 |
 | --- | --- | --- |
-| `prepare_106_stable_packages.py` | 10.6 签前材料制备、验证和修订 | 历史批次制备器，保留兼容 |
-| `release_plan.py` | 发行矩阵、依赖和源码预检 | 通用计划与只读预检能力来源 |
-| `verify_106_signed_consumption.py` | 签名包和真实消费验证 | 消费验收实现，后续抽取通用接口 |
-| `zero_workspace.py --check` | 工作区、来源和 gitlink 只读核对 | 工作区级前置检查 |
-| `r5_oidc.py` | OIDC、草稿附件、官方 CLI 上传 | 唯一 NuGet 上传适配器 |
-| `publish_106_stable.py` | 10.6 单件账本、恢复和外部事实核对 | 历史正式账本适配器 |
+| 基础材料 | `release_readiness.py` 经 `check_106_stable_login.py`、`prepare_106_stable_packages.py`、`stable_106_inventory.py` 取指针、版本表和索引，间接用 `release_plan.py`、`rehearse_106_stable_release.py`。还有 `stable106.targets`、历史工具摘要和生产树差异 | 提取计划、制备与核验输入。53 件、27 主、40 边、原索引与修订锁仅用于历史复验。`release_readiness_simulation.py` 只消费显式输入做内存回放，不能写账 |
+| 观察三件 | `observe_106_fetch.py` 从固定索引选择匿名 GET 目标，`observe_106.py` 组合抓取结构与 `observe_106_inspect.py`，依赖 `next_major_public.py`、`r4_public_release.py`、签后工具、检查器项目和 `inspect-next-major.cs` | 目标、归档和调试身份按批提供。联网取件、构建检查器及在线验签须显式执行，离线复核只读原件 |
+| 消费一件 | `consume_106_ready.py` 调用 `verify_106_signed_consumption.py`、`verify_unified_consumer.py` 与制备常量，组合 `signed-106/Probe.cs`、`ready-106/Scenarios.cs`、修订锁和单独测试驱动 | 按受影响组件选择真实探针，分开本地冷验、公开消费与回放。保留原输入、断言和未覆盖项 |
+| 既存三件 | `existing_106.py` 依赖材料核验、`existing_106_proof.py` 和 `existing_106_public.py`，后两者复用观察、签名、OIDC 辅助及既有放行数据。与正式入口双向引用账本及分型校验 | 先隔离共用只读校验，再迁移写者。已知外部尝试、七渠道两轮证明、原序列和独立修订双账本仅在适用历史路径使用 |
+| 正式与过渡两件 | `publish_106_stable.py` 复用登录、`next_major_hosted.py`、公开核验与 `r5_oidc.py`，读账时加载既存校验。`rehearse_106_transition.py` 读取其 Ledger、定稿索引及内置演练母本和修订 | 提取共用单件执行和恢复判定。旧草稿、52 件、3/4/13/14 禁发、历史意向及内置过渡演练留原路径。演练修订不能替代独立修订 |
+
+[现行 Actions](../../../.github/workflows/publish-next-major-preview.yml) 的稳定仅登录检查调用 `check_106_stable_login.py`，预览使用 `next_major_hosted.py`，稳定作业按 `publish_106_stable.py prepare`、OIDC 登录、`check-write`、`push` 运行，最终委托 `r5_oidc.push_archive`。迁移先覆盖三作业四种模式（预览和稳定各自仅登录、发布）及共享上传器的 R5 调用。原工作流按固定提交和摘要核对身份，保留其名称、参数、权限及隔离，不直接接收新批次。新批托管接入须另测授权绑定，不得放宽原入口。
 
 ### 薄入口契约
 
-未来统一入口建议为 `eng/du.py`。它只路由和展示状态，具体命令如下。
+发行仓提供独立可调用的工具与结构化结果。通用选件、依赖闭包和拓扑排序只在发行仓定义。调用方提供输入与证据，统一路由和展示。发行仓不另建总入口，也不依赖调用方仓库。以下为动作语义，不承诺已有新命令。
 
-```text
-python3 eng/du.py release plan
-python3 eng/du.py release preflight --batch <batch-id>
-python3 eng/du.py release status --batch <batch-id>
-python3 eng/du.py release publish --package <package-id> --kind main
-python3 eng/du.py release publish --package <package-id> --kind symbols
-python3 eng/du.py release recover inspect --package <package-id>
-python3 eng/du.py release recover prepare --package <package-id>
-python3 eng/du.py release recover publish --package <package-id>
-```
+| 动作 | 输入、结果与副作用 |
+| --- | --- |
+| `plan` | 读取版本计划、基线和已有材料，输出选件差异、顺序、预期验证与缺项，不写文件 |
+| `build` | 仅在明确执行时把需要制备的候选、来源和摘要写入新目录，复用项不重建 |
+| `verify` | 分开离线复核、显式联网取件与实包消费。显式候选验收产生证据和待核准清单，公开续验另存证据，不推进正式账本或签发许可 |
+| `publish` | 先核已有进度。已受理件仅补记核验，未开始件按授权逐件执行。不得自动触发恢复 |
+| `status` | 分列可用性、尝试归属、可写性、首个阻断、原件位置与下一动作，未核项保留未知 |
+| `recover` | `inspect`、`prepare` 仅读已有回执并输出查证和恢复计划，只有显式 `publish` 可消耗另批的一次恢复授权 |
 
-前三个命令默认只读。`publish` 只在清单、包级意向、授权和运行时凭据齐备时委托底层适配器。`recover publish` 需要一次性恢复意向，不能由日常 `publish` 隐式触发。命令行不接收 API key 或 token 参数。
+兼容原 `plan/preflight/status/final-audit/evidence-index` 的参数、输出、只读与退出语义。只读时不联网、不构建、不加写锁、不落账或代跑 `reconcile`，索引只向标准输出提供。合法 `status` 查看成功为 0，`--strict` 同内容遇阻断为 1，其他检查通过 0、阻断 1，非法输入 2。底层旧命令保留各自退出码，不能把返回 0 当成允许发送。
 
 ## 日常发行流程
 
-1. `release plan` 读取版本、依赖、来源和目标，生成 `<batch>-manifest.json`。
-2. `release preflight` 调用 `zero_workspace.py --check`、`release_plan.py`、包内容检查、PDB 和 Source Link 检查，写入预检证据。
-3. 维护者取得包范围的短期 key，在运行环境中注入 `NUGET_API_KEY`。符号包需要独立的符号权限或同等短期凭据。
-4. 用固定 SDK `10.0.405` 逐件执行官方 `dotnet nuget push`。主包显式使用 `--no-symbols`，不使用 `--skip-duplicate`，不由外层脚本重试。
-5. 读取 CLI 结果和目标响应。主包只接受 HTTP 201 或 202，符号包只接受 HTTP 201。结果不明就停发并进入查证。
-6. 回读 Registration、Flat Container、Gallery、仓库签名和包成员。符号包另读符号下载、PDB 摘要和调试标识。
-7. 用独立空缓存做真实消费。消费的包源只包含规定源，实际还原文件摘要与公开下载摘要对账。
-8. 撤销 key，写入关闭证据。只有主包、符号包和消费证据都闭合，批次才关闭。
+1. 查看计划并确认版本及范围。显式制备和核验，工具输出冻结清单、独立证据索引和仍缺条件。核标签与来源、工具版本、所有者、许可、签名策略、登录、前置及实物。预检只读已有结果。
+2. 维护者对候选作决定，一次明确核准批次 ID、冻结清单独立 SHA-256、目标源、发布身份、执行提交、动作、包键（ID、精确版本、种类）、逐件摘要及顺序、起止时间。核准与清单分存，不含凭据，不得跨批、扩件、调序、延时或用于恢复。常规逐包人工审批为零。
+3. 工具独占本批写入窗口。每件重读连续前缀，核授权、候选、前置公开验证和当前占用、冲突及在途。先持久化唯一意向和回执位置，再绑定唯一首次运行及一次放行。主符各自取得所需短期权限，凭据只在运行时提供。紧邻启动再次核准入，任何漂移即停，不能由登录成功推断授权。
+4. 固定经验证的 SDK（10.6 为 `10.0.405`）和官方源。消耗放行后至多启动一次官方 `dotnet nuget push`。主包加 `--no-symbols`，符号单独发送。禁跳重、脚本重试或切换上传器。保留启动、退出与 SDK 内每次请求。退出 0、完整响应序列无冲突且主包目标末次 201/202 或符号目标末次 201 才算 CLI 成功。
+5. 分核受理与公开实物。主包查 Registration、Listed、下载、仓库签名、所有者、时间戳、吊销和除新增签名外全部成员。独立符号另核同版公开 DLL、符号归档、服务 PDB、调试身份与源码。核过前置才可轮到下一件。
+6. 按已就绪闭包在独立空缓存用官方源核实下载摘要、闭包、编译、输出、进程实载和代表调用。保留必要的宿主集成、升级与回退。每件验收可引用覆盖该件的联合原件，不重复同一验证。按件通过不能抵扣整线验收。成功、失败或中断均核临时凭据撤销或失效。未齐必需项不能关闭。
+
+### 已受理件的续验与接续
+
+索引延迟时保留受理事实，停止后件。显式 `verify` 复核公开实物和消费，另存绑定冻结摘要、包键、原意向和受理回执的证据。显式重入 `publish` 时，先确认排他和独立有效的操作许可，锁内重读原账、核对续验原件和摘要。对已受理件只追加获准且尚缺的核验记录，不再建意向、派发、放行或上传。追加前后中断均从原账复核，已有相同记录不重复写。落盘不明、归属不清或冲突即停。仅在前置通过且有效授权明确覆盖时，才可继续从未开始的余件。许可失效另批，不能用续验证据授权发送。
 
 ## 异常恢复流程
 
-1. 立即冻结后续件，保留原始清单、意向、附件和 CLI 回执。
-2. `release recover inspect` 只读检查历史运行、原上传次数、Registration、下载、目标占用和发布者事实。
+1. 立即停止后续件，保留原始清单、意向、附件、首败和全部回执。重启先只读重放，落盘不明或孤证不得新建替代账本。
+2. `release recover inspect` 只读检查已有历史、上传次数、Registration、下载、占用和发布者证据。需刷新事实须显式取证。
 3. `reconcile` 区分未发送、受理前拒绝、已受理、受理未知、公开索引延迟和冲突。
-4. 明确已受理时续验公开和消费。该路径不再次上传。
-5. 明确未受理且所有恢复条件成立时，先由只读入口输出同件一次性恢复计划。维护者按现有账本规则取得授权并持久化恢复意向，再调用恢复上传入口。
-6. 只启动一次官方 CLI。恢复失败或再次未知时停止，继续查证，不自动重传。
-7. 公开和消费验收成功后关闭恢复件，原始账本历史字段保持不变。
+4. 明确已受理只续验公开和消费。同版占用不重发。无意向或缺官方证明时可报告可用性，不能把公开实物倒推为原尝试成功，不能补造意向。归属、在途或冲突未排除即停。
+5. 明确未受理且所有恢复条件成立时，先由只读入口输出同件一次性恢复计划。维护者另行核准同件恢复和证据摘要。
+6. 显式 `recover publish` 复核原失败与新旧绑定、同件摘要、目标空闲、无在途、有效窗口和独立凭据。工具持久化新意向后消耗单件放行，至多启动一次官方 CLI。失败或再次未知只查新意向，不再恢复。
+7. 公开和消费验收成功后关闭恢复件，原始账本历史字段保持不变。剩余未发件另核连续性和日常授权，原授权已失效或超范围须重新核准，恢复不自动续发。
 
 ## 命名和目录规范
 
-新增工具使用 `snake_case.py`，新增测试使用 `test_<subject>.py`。动作词保持单一含义，`prepare` 只制备，`verify` 只核验，`publish` 只负责获准上传，`reconcile` 只查账和对账，`close` 只关闭已通过的批次。
+新增常规工具不得带产品版本号或按版本复制。新增工具使用 `snake_case.py`，新增测试使用 `test_<subject>.py`。面向调用方的动作见薄入口契约。内部阶段另用 `reconcile` 表示查账和对账，`close` 只关闭已通过的批次。
 
-推荐的私有运行目录布局如下。
+批次使用唯一清单和账本。单件原件保存在独占目录，以下为示意。
 
 ```text
-.local-runs/<batch>-<package>-<kind>-<timestamp>/
+.local-runs/<batch>/
   <batch>-manifest.json
   <batch>-ledger.json
-  intent/<intent-id>.json
-  evidence/preflight.json
   evidence/authorization.json
-  evidence/cli-receipt.json
-  evidence/acceptance.json
-  evidence/consumer.json
-  evidence/closure.json
+  <batch>-<package>-<kind>-<timestamp>/
+    intent/<intent-id>.json
+    evidence/preflight.json
+    evidence/cli-receipt.json
+    evidence/acceptance.json
+    evidence/consumer.json
+    evidence/closure.json
   drafts/<batch>.draft.json
 ```
 
@@ -190,16 +215,16 @@ python3 eng/du.py release recover publish --package <package-id>
 
 ### P1 只读整合
 
-实现 `release plan`、`release preflight` 和 `release status` 的薄路由，读取现有工具结果并生成清单，不执行外部写入。用历史 10.6 和新建演练记录验证状态机。
+已为调用方提供固定批次结果，见[10.6 实测](../../../docs/maintenance/106-release-readiness.md)。其他版本仅验证聚合，未验通用制备或上传。
 
 ### P2 日常路径接入
 
-接入包级授权、运行时 key、官方 CLI 和公开回读。先以单件新版本演练，确认消费验收后再扩大批次。
+先迁移计划、核验及实包消费，再接有界授权和逐件执行。P2.5 先提供独立的日常事件读取契约，按包键和意向返回连续前缀、受理与核验进度、证据引用、阻断和下一动作。P2.6 直接据此验收，无需等待 P3.1 的历史登记迁移。用不同版本和包数验证同一工具不改源码即可处理普通补丁与多件批次。真实发送另批。
 
 ### P3 异常恢复接入
 
-接入一次性恢复意向、查账和恢复上传。使用合成失败记录演练未知、冲突、索引延迟和再次失败路径，不动历史正式账本。
+在 P2 逐件事件与兼容读者通过后，用隔离证据验中断、冲突、索引延迟、一次恢复和再次失败。按[任务及分层验收](tasks.md)留原件。
 
 ## 回退
 
-后续实现若未通过任一验收矩阵，可停用统一入口，继续使用现有历史入口。设计文档和清单格式保留，已产生的历史证据不删除。任何外部写入仍按原授权边界处理。
+按组停用新路径，历史批次用原提交、原命令和原输入复验。已写新记录时保留兼容读取器，先停写并只读核查。旧写者不得接管新账本，不能降级、删除原件、回滚进度、重派或重传。回退不触发标签、草稿、Release、默认版本或生产变更。

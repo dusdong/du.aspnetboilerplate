@@ -1,0 +1,77 @@
+# 10.6 材料、公开实物与消费复核
+
+**2026-12-26，已验证部分公开消费，整线仍待验收。** 生产默认保持 `v10.5.4`。先看[逐件队列和下载摘要](106-standard-batch-plan.md)，再按下表选择证据。任何结果都不授予写入权限。
+
+| 复核对象 | 本次通过范围 | 不能据此认定 |
+| --- | --- | --- |
+| 定稿与[独立修订](106-open-telemetry-revision-batch.md) | 每批 27 个主包、26 个新符号。仅观测主符不同，另 51 件相同。定稿索引复算逐字节相同 | 重建同版可替换，或本次已重做隔离作者签名 |
+| 公开归档 | Du.Abp、SignalR 10.6.0 和 OpenTelemetry 0.2.0 主包通过仓库验签及成员核对。前两件另有公开符号归档 | 观测符号已公开，或任一公开符号服务已实测可调试 |
+| 公开联合消费 | 一个纯包入口同时直引以上三件，核 53 个还原包、2 条受控精确边和 6 个实际加载的 DLL | 三组独立安装、27 包公开全量、生产宿主兼容 |
+| 本地候选消费 | 两轮独立冷验各 187 包、40 条受控精确边、27 个受控程序集自然实载和 9 个关键第三方 DLL | 新件已签后验收，或外部服务和多进程均通过 |
+| 发行接续 | 用真实身份模拟前四件连续已验的假设，5–6 各回放八步。未决、中断、错序和修订均可阻断 | 正式账本已有此前缀，或第 5 件可发送 |
+
+## 在发行仓根复跑
+
+以下命令使用当前核验源码。普通克隆不含交接归档、原始回执和本机测试源。准备完整仓库、七个子模块及所需历史 Git 对象。实测 Python 3.14.7、Git、Ruby，消费及验签使用 macOS 27.2.1 Arm64、SDK 10.0.405、.NET 10.0.16。输入路径用实际绝对路径。所有摘要由独立交接固定，不把待验文件自算值当核准值。原件、私有路径和日志不随文档公开。
+
+### 1. 离线核材料
+
+`FINAL` 为[定稿目录](106-stable-publishing.md#定稿与离线复核)，`VERSIONS` 为同批版本表文件，`REVISION` 为独立观测修订目录。不得使用内置演练批 `--batch revised`。
+
+```sh
+export GIT_NO_LAZY_FETCH=1 GIT_ALLOW_PROTOCOL="" GIT_TERMINAL_PROMPT=0
+python3 -E -S -B eng/release_readiness.py \
+  --final "$FINAL" --revision "$REVISION" --versions "$VERSIONS"
+```
+
+核 `materialsVerified`、53 行 `items`、40 条 `controlledEdges` 及生产与执行指针。主符各有发行前置和实际 nuspec，制备图与消费者还原分开，复用引擎无本批制备图。独立修订只引用原位置。退出 0 仅表示材料通过，`consumerRestore` 仍为 `unchecked`。错批实测退出 1，查首个 `differences`，不采用部分结果。参数错误退出 2。
+
+### 2. 离线复核公开证据
+
+`EVIDENCE` 指向同一轮包含抓取、验签和配对原件的目录，`EVIDENCE_SHA` 对应其中的 `evidence.json`。该步骤复核已有原件，不联网重验当前信任。
+
+```sh
+python3 -E -S -B eng/observe_106.py review --evidence "$EVIDENCE" \
+  --sha256 "$EVIDENCE_SHA" --final "$FINAL" --revision "$REVISION"
+```
+
+逐包看登记、Listed、主符各自 HTTP 结果及摘要，再核 `main.signature.state`、`symbols.pairing.state` 和 `origin`。退出 0 可同时存在 404、未知项或本地配对。缺下载不代表目标可写。错用抓取摘要复核验签回执会失败。
+
+若需**另起联网观察**，先选父目录已存在、目标尚不存在的 `NEW_EVIDENCE`。第一步匿名 GET 并保存新原件。独立核准 `capture.json` 的 `CAPTURE_SHA` 后才做第二步。第二步会创建检查目录、编译检查器并在线验签。随后用本轮新目录和独立核准的 `evidence.json` 摘要执行上面的 review。中断保留原件，换新目录重来。
+
+```sh
+python3 -E -S -B eng/observe_106_fetch.py --output "$NEW_EVIDENCE"
+```
+
+```sh
+python3 -E -S -B eng/observe_106.py inspect --evidence "$NEW_EVIDENCE" \
+  --sha256 "$CAPTURE_SHA" --final "$FINAL" --revision "$REVISION"
+```
+
+本轮 02:46:33–02:48:38 UTC 通过发行仓登记的全球 CDN 请求 V3，符号经 V2 端点取件。26 组中另 23 组登记和主包、24 组符号返回 404。随后三主包均通过 NuGet 默认信任及在线吊销模式，核官方签名索引、所有者、仓库和时间戳链、内容摘要与除新增签名外全部成员。未独立抓取 CRL/OCSP 或另解时间戳令牌。三组均核调试标识、校验和、嵌源和 Source Link 映射，观测件配对来源为本地。未实测远程源码下载、符号服务调试、账户策略或在途请求。
+
+### 3. 本地候选冷验与重放
+
+按[纯包消费说明](../../eng/ready-106/README.md)准备修订锁对应的第三方平面源 `EXTERNAL`、三个固定测试驱动 `DRIVERS` 及全新输出路径 `WORK`。本地仅取修订观测主件，其余沿用定稿，含复用引擎 14.0.2。
+
+```sh
+python3 -E -S -B eng/consume_106_ready.py run --work "$WORK" \
+  --final "$FINAL" --revision "$REVISION" --external "$EXTERNAL" --drivers "$DRIVERS"
+```
+
+原件复核保留工作目录原位置，传独立交接的 `report.json` 摘要 `REPORT_SHA`。
+
+```sh
+python3 -E -S -B eng/consume_106_ready.py replay --work "$WORK" \
+  --revision "$REVISION" --sha256 "$REPORT_SHA"
+```
+
+两轮均核还原、编译、实际执行、缓存归档、运行资产、输出和进程实载。实测映射更新与 SQL 投影、清洗、后台作业插桩、日志、SignalR 消息、SQLite 事务及租户过滤。回环 OpenIddict 使用合成身份和临时密钥，PKCE 授权码、兑换与刷新返回 302/200/200。Redis 仅实调适配器，用字典替代 `IDatabase`，未验服务或 TTL。LDAP 只核设置，邮件只核内存转换，SqlSugar 只核映射属性。未验生产数据库、实际业务宿主、双进程及其他平台。
+
+## 公开联合消费的复核边界
+
+本轮另用独立空缓存和仅配置 `https://api.nuget.org/v3/index.json` 的 `net10.0` 消费者，精确直引三件及测试驱动 Hangfire.InMemory 1.0.0。三份缓存主包与独立验签归档逐字节相同。直接探测服务索引曾得到转向 `nuget.azure.cn` 的 302，未跟踪还原器内部每次跳转，不能据配置推断流量仅经全球节点。
+
+复核时对照两个扩展各自到 Du.Abp [10.6.0] 的边。还原图 53 包，运行清单 51 包。差额 System.ComponentModel.Annotations 5.0.0 与 System.Security.Cryptography.Pkcs 10.0.15 由共享框架提供，本进程未加载。三件受控 DLL 与三个作业相关 DLL 均核实际加载路径、上下文和摘要。实测模块启动、注入、工作单元、租户切换、两次 WebSocket 握手与消息往返，主动断开后重连，未测自动故障重试。真实 Hangfire 作业通过回环 OTLP 收到一次跨度，未导出参数标记。
+
+联合消费者仅有本轮实测记录，仓内未提供该样例的一键重跑入口。上面的 `run` 只跑本地组合，`review` 只复核公开实物。后续按[发行准备清单](106-next-release-preparation.md)补缺件和整线消费。无原意向的已公开件见[接续设计](../../openspec/changes/archive/2026-12-26-enable-106-release-continuation/design.md)，原 13–14 禁止发送或替换附件。工具不改变[正式单件放行规则](106-stable-publishing.md)。
