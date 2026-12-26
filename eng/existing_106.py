@@ -13,7 +13,7 @@ from uuid import uuid4
 import existing_106_public as public
 from existing_106_proof import (Originals, digest, exact, json_bytes, now, read, ref, regular, same,
                                 sync_dir, utc, verify_proof, verify_recheck, write)
-from publish_106_stable import INDEX_SHA, MANIFEST_SHA, Ledger, encoded, load, write_durable_json
+from publish_106_stable import INDEX_SHA, MANIFEST_SHA, PAIR_ROOT, Ledger, encoded, load, write_durable_json
 import release_readiness as readiness
 from verify import VerificationError, require, sha256
 
@@ -56,6 +56,7 @@ def directory(path):
 @contextmanager
 def locked(path):
     directory(path)
+    require(path.name != PAIR_ROOT, "请指定原账本，独立记录只使用原锁")
     lock = path / "ledger.lock"
     require(not lock.is_symlink(), "账本锁不能经链接替换")
     if lock.exists():
@@ -151,11 +152,11 @@ def folder(parent, name):
     return directory(parent / name)
 
 
-def observation(book, root, raw, binding, destination=None):
+def observation(book, root, raw, binding, snapshots, destination=None):
     data = json_bytes(raw)
     exact(data, "binding startedAt finishedAt draft files")
     same(data["binding"], binding, "在线证据非本次件或前缀")
-    public.validate_draft(book, binding["subject"]["sequence"] - 1, data["draft"])
+    public.validate_draft(book, binding["subject"]["sequence"] - 1, data["draft"], snapshots.get("pairRefs", []))
     require(utc(data["startedAt"]) <= utc(data["finishedAt"]) and type(data["files"]) is list and data["files"],
             "取证时间或原件索引不符")
     store = Originals(root, destination)
@@ -171,7 +172,7 @@ def prepare(book, binding, raw, root, snapshots, at, destination=None):
     first = proof["first"]
     require(first["reference"] == "first/observation.json", "首轮应使用独立 first 目录")
     first_raw = store.get(first)
-    data, summary = observation(book, directory(root / "first"), first_raw, binding,
+    data, summary = observation(book, directory(root / "first"), first_raw, binding, snapshots,
                                 destination / "first" if destination else None)
     requests = verify_proof(proof, store, binding, data, at)
     plan = {"binding": binding, "operator": proof["operator"], "window": proof["window"],
@@ -181,7 +182,7 @@ def prepare(book, binding, raw, root, snapshots, at, destination=None):
 
 
 def check_second(book, path, raw, plan):
-    data, verified = observation(book, path, raw, plan["binding"])
+    data, verified = observation(book, path, raw, plan["binding"], plan["snapshots"])
     require(digest(encoded(data["draft"])) == plan["draftSha256"], "原草稿或附件漂移")
     same(verified, plan["verified"], "两次独立取件、验签或符号不一致")
     return data
@@ -195,7 +196,8 @@ def check_evidence(book, root, expected, binding, previous=None):
             read(root / "binding.json", evidence["bindingSha256"]) == encoded(binding), "封存凭据绑定不符")
     plan_raw = read(root / "plan.json", evidence["planSha256"])
     snapshots = json_bytes(plan_raw)["snapshots"]
-    exact(snapshots, "ledgerSha256 revisionSha256 rootSha256" + (" previousLinkSha256" if previous else ""))
+    exact(snapshots, "ledgerSha256 revisionSha256 rootSha256" + (" previousLinkSha256" if previous else "")
+          + (" pairRefs" if "pairRefs" in snapshots else ""))
     require(snapshots.get("previousLinkSha256") == previous, "底稿未绑定前次关联索引")
     require(all(re.fullmatch("[0-9a-f]{64}", value) for value in (snapshots["ledgerSha256"], snapshots["rootSha256"])),
             "审批快照摘要格式不符")
@@ -266,6 +268,8 @@ def snapshots(book, binding):
     result = {"rootSha256": digest(os.fsencode(book.work)), "ledgerSha256": digest(current),
               "revisionSha256": sha256(regular(root / "ledger.json"))
               if root.exists() and not book.initializing else None}
+    if book.pair:
+        result["pairRefs"] = book.pair.verified_refs()
     if binding["action"] == "link":
         previous = link_indexes(book, binding["sealed"])
         if previous:
@@ -275,6 +279,8 @@ def snapshots(book, binding):
 
 def choose(book, args):
     n = args.sequence
+    if book.pair:
+        require(n in (3, 4) and book.pair.complete_prefix(), "独立记录待验或尚未关联，禁止重复登记或越过")
     if args.action == "link" and n in KEYS and len(book.records) >= n:
         require(book.records[n - 1].get("recordType") != "revisionReference", "同一修订引用已复核存在，不重复登记")
     require(book.records and book.complete_prefix() and n == len(book.records) + 1, "仅可处理连续已验后的第一件")
@@ -416,7 +422,8 @@ def execute(release, args):
     binding = choose(book, args)
     if args.command == "observe-existing":
         parent = directory(args.output.absolute().parent)
-        forbidden = [args.work, revision_root(args.work), args.bundle.absolute(), args.revision.absolute()]
+        forbidden = [args.work, revision_root(args.work), args.work.parent / PAIR_ROOT,
+                     args.bundle.absolute(), args.revision.absolute()]
         require(not any(parent.is_relative_to(p) for p in forbidden), "首轮输出须独立于账本和材料")
         check_materials(args)
         print("首轮摘要", digest(public.capture(book, args, binding, args.output)))

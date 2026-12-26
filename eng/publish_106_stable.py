@@ -213,13 +213,16 @@ class Release(hosted.Release):
         require(result["total_count"] == len(runs) and len(matches) == 1, "原派发无唯一运行，保留意向")
         return oidc.github_id(matches[0])
 
-    def draft(self, binding):
+    def draft(self, binding, *, labels=None):
         draft = oidc.github(f"releases/{binding['draftId']}")
         require(draft["prerelease"] is False and draft["target_commitish"] == binding["tagCommit"],
                 "草稿发布类型或目标不符")
         assets = oidc.draft_assets(binding["draftId"], self.batch, lengths=self.lengths)
         ids = {name: oidc.github_id(row["id"]) for name, row in assets.items()}
         require(ids[binding["fileName"]] == binding["assetId"], "本件附件 ID 已变")
+        if labels is not None:
+            require({name: "" if row.get("label") is None else row["label"] for name, row in assets.items()} == labels,
+                    "原账或独立记录的草稿标记漂移")
         asset = assets[binding["fileName"]]
         require(asset.get("label") is None or isinstance(asset["label"], str), "附件放行标记格式不符")
         return asset, digest(encoded(ids)).hexdigest()
@@ -298,12 +301,17 @@ class Release(hosted.Release):
         return 0
 
 
+PAIR_ROOT = "release-pair"
+PAIR_POSITIONS = (5, 6)
+
+
 class Ledger:
     def __init__(self, release, work, *, initializing=False):
         self.release = release
         self.work = work
         self.initializing = initializing
         self.path = work / "ledger.json"
+        self.pair = None
         self.records = []
         self.intents, self.runs, self.logins = set(), set(), set()
         if {p.name for p in work.iterdir()} <= {"ledger.lock"}:
@@ -316,21 +324,31 @@ class Ledger:
         self.records = state.pop("records")
         require(state == release.identity and isinstance(self.records, list) and 1 <= len(self.records) <= 52,
                 "正式账本身份不符")
+        has_pair = os.path.lexists(work.parent / PAIR_ROOT)
+        require(not has_pair or 2 <= len(self.records) <= 4, "独立记录与原账本重叠或缺前置")
         names = list(release.items)
         for index, entry in enumerate(self.records):
             if "recordType" in entry:
+                require(not has_pair or index >= 2, "独立记录缺原始主符尝试")
                 validate_entry(self, index + 1, entry)
                 continue
-            # 同序号原件仅保留一次，先验原件及其独立回执，再验本次记录。
-            if "recovery" in entry:
-                prior = entry["recovery"]["prior"]
-                require("recovery" not in prior, "禁止再次恢复")
-                self.validate_attempt(prior, names[index])
-            self.validate_attempt(entry, names[index])
+            self.validate_row(entry, names[index])
+            if has_pair and index == 1:
+                # 第 3、4 件的历史草稿可能已经包含独立放行标记。
+                from release_pair import PairLedger
+                self.pair = PairLedger(self)
             require(entry["status"] == "verified" or index == len(self.records) - 1, "未决项后不能继续")
         check_revisions(self)
         require({p.name for p in work.iterdir()} <= {"ledger.json", "ledger.lock"} |
                 {f"evidence-{ticket}" for ticket in self.intents}, "正式目录混入其他记录")
+
+    def validate_row(self, entry, name):
+        # 同序号原件仅保留一次，先验原件及其独立回执，再验本次记录。
+        if "recovery" in entry:
+            prior = entry["recovery"]["prior"]
+            require("recovery" not in prior, "禁止再次恢复")
+            self.validate_attempt(prior, name)
+        self.validate_attempt(entry, name)
 
     def complete_prefix(self):
         # 只有构造时通过了分型校验的前缀才参与选件，旧 13、14 仅供查证。
@@ -535,16 +553,27 @@ class Ledger:
     def save(self):
         write_durable_json(self.path, self.release.identity | {"records": self.records})
 
+    def plan(self, fields, proof_sha):
+        approval = self.release.approval(fields)
+        require(not self.pair, "已有独立记录，原序列尚未关联，不可再发")
+        if proof_sha is not None:
+            return self.recovery_plan(approval, proof_sha)
+        require(self.complete_prefix(),
+                "末件未验，须按原意向查证。仅确证未发送或受理前拒绝后可另批恢复一次")
+        require(approval["sequence"] == len(self.records) + 1, "只放行首个未登记项")
+        return approval
+
+    def expected_labels(self):
+        return None
+
+    def github_writer(self):
+        require(os.environ.get("GH_TOKEN"), "未提供本次 GitHub 身份")
+        return github_write
+
     def submit(self, args):
         release = self.release
         approval = load(args.approval, args.approval_sha256)
-        expected = release.approval(approval)
-        if args.not_accepted_sha256 is not None:
-            expected = self.recovery_plan(expected, args.not_accepted_sha256)
-        else:
-            require(self.complete_prefix(),
-                    "末件未验，须按原意向查证。仅确证未发送或受理前拒绝后可另批恢复一次")
-            require(expected["sequence"] == len(self.records) + 1, "只放行首个未登记项")
+        expected = self.plan(approval, args.not_accepted_sha256)
         require(approval == expected and args.approval_sha256 == digest(encoded(expected)).hexdigest(),
                 "须由维护者独立核准本件底稿及摘要")
         require(expected["loginRun"] not in self.runs, "仅登录与上传运行号重复")
@@ -552,14 +581,15 @@ class Ledger:
         link = expected.pop("recovery", None)
         old_label = link["priorPermit"] if link else ""
         name = expected["fileName"]
-        require(os.environ.get("GH_TOKEN"), "未提供本次 GitHub 身份")
+        write = self.github_writer()
         from stable_106_inventory import inventory
         require(inventory(args.bundle.resolve(), args.versions) == load(INDEX, INDEX_SHA), "输入与定稿索引不符")
         if link:
             self.check_prior_run(link)
         release.check_login(expected)
         release.release_tag(expected)
-        asset, assets_sha = release.draft(expected)
+        labels = self.expected_labels()
+        asset, assets_sha = release.draft(expected, labels=labels)
         binding = expected | {"intent": uuid4().hex, "assetsSha256": assets_sha}
         require(self.same_draft(binding) and (asset.get("label") or "") == old_label, "草稿附件或原放行标记不符")
         ticket = binding["intent"]
@@ -578,7 +608,7 @@ class Ledger:
         self.save()
         print(f"已登记 {ticket}，只可按原意向查账", flush=True)
         inputs = hosted.event_inputs(binding) | {"mode": MODE}
-        dispatched = github_write(hosted.DISPATCH_PATH, "POST", {"ref": "main", "inputs": inputs})
+        dispatched = write(hosted.DISPATCH_PATH, "POST", {"ref": "main", "inputs": inputs})
         run_id = oidc.github_id(dispatched["workflow_run_id"])
         require(run_id not in self.runs | self.logins and run_id != binding["loginRun"], "派发返回重复运行号，须查证新意向")
         binding["runId"] = run_id
@@ -589,10 +619,10 @@ class Ledger:
         release.head(binding["workflowCommit"])
         entry["permitAttempted"] = True
         self.save()
-        asset, current = release.draft(binding)
+        asset, current = release.draft(binding, labels=labels)
         require(current == assets_sha and (asset.get("label") or "") == old_label, "附件或原标记在派发期间变化")
         label = permit(binding)
-        result = github_write(f"releases/assets/{binding['assetId']}", "PATCH", {"label": label})
+        result = write(f"releases/assets/{binding['assetId']}", "PATCH", {"label": label})
         require(result["label"] == label and oidc.github_id(result["id"]) == binding["assetId"], "放行回读不符")
         print(f"已放行首次运行 {binding['runId']}，尚待查证受理与公开实物")
         return 0
@@ -681,20 +711,14 @@ class Ledger:
         return {"verified": 0, "pending": 2, "matched": 1, "conflict": 1}[status]
 
 
-def main(argv=None):
-    parser = Parser(description=__doc__, allow_abbrev=False)
-    commands = parser.add_subparsers(dest="command", required=True)
-    import existing_106 as existing
-    existing.add_commands(commands)
-    for command in ("prepare", "check-write", "push"):
-        commands.add_parser(command)
+def add_single_commands(commands, *, require_work=False):
     plan = commands.add_parser("plan", allow_abbrev=False)
     for name in hosted.INPUTS.keys() - {"intent"}:
         plan.add_argument("--" + name.replace("_", "-"), required=True)
     submit = commands.add_parser("submit", allow_abbrev=False)
     reconcile = commands.add_parser("reconcile", allow_abbrev=False)
     for command in (plan, submit, reconcile):
-        command.add_argument("--work", type=Path, required=command != plan)
+        command.add_argument("--work", type=Path, required=require_work or command != plan)
     for command in (plan, submit):
         command.add_argument("--not-accepted-sha256", help="人工恢复须独立核准未发送或未受理证明记录的 SHA-256")
     submit.add_argument("--bundle", type=Path, required=True)
@@ -704,19 +728,39 @@ def main(argv=None):
     reconcile.add_argument("--archive", required=True)
     reconcile.add_argument("--proof", type=Path)
     reconcile.add_argument("--proof-sha256")
+
+
+def parse_args(parser, argv):
+    arguments = sys.argv[1:] if argv is None else argv
+    flags = [arg.split("=")[0] for arg in arguments if arg.startswith("--")]
+    require(len(flags) == len(set(flags)), "禁止重复参数")
+    args = parser.parse_args(arguments)
+    if args.command == "reconcile":
+        require(bool(args.proof) == bool(args.proof_sha256), "补证须同时提供独立摘要")
+    return args
+
+
+def plan_fields(args):
+    return {key: getattr(args, arg) for arg, key in hosted.INPUTS.items() if arg != "intent"}
+
+
+def main(argv=None):
+    parser = Parser(description=__doc__, allow_abbrev=False)
+    commands = parser.add_subparsers(dest="command", required=True)
+    import existing_106 as existing
+    existing.add_commands(commands)
+    for command in ("prepare", "check-write", "push"):
+        commands.add_parser(command)
+    add_single_commands(commands)
     subject = ""
     try:
-        arguments = sys.argv[1:] if argv is None else argv
-        flags = [arg.split("=")[0] for arg in arguments if arg.startswith("--")]
-        require(len(flags) == len(set(flags)), "禁止重复参数")
-        args = parser.parse_args(arguments)
+        args = parse_args(parser, argv)
         release = Release()
         if args.command in existing.COMMANDS:
             subject = f"位置 {args.sequence} "
             return existing.execute(release, args)
         if args.command == "plan":
-            fields = {key: getattr(args, arg) for arg, key in hosted.INPUTS.items() if arg != "intent"}
-            approval = release.approval(fields)
+            approval = release.approval(plan_fields(args))
             if args.work is not None or args.not_accepted_sha256 is not None:
                 require(args.work and args.work.is_dir() and not args.work.is_symlink(), "恢复计划须指定原账本目录")
                 ledger = Ledger(release, args.work.resolve())
@@ -725,8 +769,6 @@ def main(argv=None):
             return 0
         if args.command in ("prepare", "check-write", "push"):
             return release.runner(args.command)
-        if args.command == "reconcile":
-            require(bool(args.proof) == bool(args.proof_sha256), "补证须同时提供独立摘要")
         work = existing.directory(args.work.absolute())
         with existing.locked(work):
             revision = existing.revision_root(work)

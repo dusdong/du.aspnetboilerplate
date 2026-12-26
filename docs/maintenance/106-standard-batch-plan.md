@@ -66,6 +66,6 @@
 ## 从哪里接续
 
 1. 已可见同版只核对，禁止覆盖或重发。[NuGet 发布协议](https://learn.microsoft.com/en-us/nuget/api/package-publish-resource)规定相同 ID 和版本会被拒绝。404 不能证明既往尝试未受理，也不能保证当前可写。
-2. 第 5–6 件是下一组离线预检样例。先核 `Du.Abp [10.6.0]` 公开签名、冻结输入和第 1–4 件的接续条件。正式入口要求已验连续前缀，不能从本表直接跳到第 5 件。
+2. 第 5–6 件按[单库顺序例外](106-stable-publishing.md#按前置先行的单库主符对)独立记录。先核 `Du.Abp [10.6.0]` 公开签名和冻结输入，第 5 件验收后再评第 6 件。原连续前缀不变，本表不授予放行许可。
 3. 独立修订不替换原索引及附件。不能证明接续时记录受限位置，保留既有账本。见[只读核验结果](../../openspec/changes/archive/2026-12-26-verify-106-release-readiness/tasks.md)和[下一步逐件清单](106-next-release-preparation.md)，真实写入按[单件流程](106-stable-publishing.md)另行批准。
 4. 后续版本按各自版本表和包范围重复核验。按[双路径设计](dual-release-paths.md)分别处理日常发行、失败查证和单件关闭，标签、Release、默认版本与生产独立决策。

@@ -24,26 +24,37 @@ def draft(book):
     ids = {name: oidc.github_id(row["id"]) for name, row in rows.items()}
     labels = {name: "" if row.get("label") is None else row["label"] for name, row in rows.items()}
     snapshot = {"ids": ids, "labels": labels}
-    validate_draft(book, len(book.records), snapshot)
+    validate_draft(book, len(book.records), snapshot, book.pair.verified_refs() if book.pair else [])
     return snapshot
 
 
-def validate_draft(book, count, snapshot):
+def validate_draft(book, count, snapshot, pair_refs):
     exact(snapshot, "ids labels")
     first = book.records[0]["binding"]
     ids = snapshot["ids"]
     require(ids.keys() == book.release.items.keys() and digest(encoded(ids)) == first["assetsSha256"]
             and len(set(ids.values())) == 52 and all(oidc.github_id(i) == i for i in ids.values()),
             "首件草稿的 52 个附件 ID 已变")
-    labels = dict.fromkeys(ids, "")
-    for row in book.records[:count]:
+    # 复核历史时只使用当时已验的独立记录，后续标记不能倒推到旧草稿。
+    require(type(pair_refs) is list, "独立记录引用格式不符")
+    independent = book.pair.records[:len(pair_refs)] if book.pair else []
+    same(pair_refs, [digest(encoded(row)) for row in independent if row["status"] == "verified"],
+         "草稿的独立放行依据缺失或与本次记录不符")
+    labels = expected_labels(book.records[:count] + independent, book.release.items, ids=ids)
+    same(snapshot["labels"], labels, "草稿放行标记与账本不符")
+
+
+def expected_labels(records, names, *, ids=None):
+    labels = dict.fromkeys(names, "")
+    for row in records:
         if "recordType" not in row:
             binding = row["binding"]
             name = binding["fileName"]
-            require(ids[name] == binding["assetId"], "历史草稿附件错绑")
+            if ids is not None:
+                require(ids[name] == binding["assetId"], "历史草稿附件错绑")
             if row["permitAttempted"]:
                 labels[name] = permit(binding)
-    same(snapshot["labels"], labels, "草稿放行标记与账本不符")
+    return labels
 
 
 def pdb_urls(debug):
