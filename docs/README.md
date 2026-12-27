@@ -7,7 +7,7 @@
 | 任务 | 入口 |
 | --- | --- |
 | 演练新批次 NuGet 发行与恢复 | [操作与停写](maintenance/dual-release-paths.md) · [Python 契约](maintenance/release-contract.md) · [日常进度](maintenance/release-daily.md) · [旧账与恢复](maintenance/release-recovery.md) · [分项验收](../openspec/changes/define-dual-release-paths/tasks.md) |
-| 验收 10.6 普通组件 | [第 9–12 件操作和消费](maintenance/106-component-acceptance.md) · [续验与报告](maintenance/106-item-verification.md) · [消费工具开发任务](../openspec/changes/verify-106-component-consumption/tasks.md) |
+| 验收 10.6 普通组件 | [单件询问范本](maintenance/106-release-approvals.md) · [第 9–12 件操作和消费](maintenance/106-component-acceptance.md) · [续验与报告](maintenance/106-item-verification.md) · [消费工具开发任务](../openspec/changes/verify-106-component-consumption/tasks.md) |
 | 核对独立修订与新批边界 | [第 13 位修订主包实测](maintenance/106-open-telemetry-revision-batch.md) · [第 14 位独立符号提案](../openspec/changes/prepare-106-independent-symbol-release/proposal.md) · [新批有界续验隔离结果](../openspec/changes/bound-release-verification/tasks.md) |
 | 单人核对发行准备与换版影响 | [本机只读预演与源码证据](maintenance/release-plan.md) · [审阅 Mit14 发行账本](maintenance/release-ledger.md) |
 | 核对 10.6 当前可用范围和开发任务 | [逐件公开结果与待核范围](maintenance/106-standard-batch-plan.md) · [实物、验签与消费复跑](maintenance/106-release-readiness.md) · [只读核验归档](../openspec/changes/archive/2026-12-26-verify-106-release-readiness/tasks.md) |

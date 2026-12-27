@@ -279,6 +279,35 @@ class PreflightTests(unittest.TestCase):
         self.assertEqual(result["scope"]["item"]["path"], "symbols/Du.Abp.HangFire.AspNetCore.0.2.0.snupkg")
         self.assertEqual(result["observations"]["target"]["symbols"], [404])
 
+    def test_symbol_needs_its_own_login_report_and_approval(self):
+        case = self.case
+        main = self.invoke()[0] / "report.json"
+        self.runs.append(self.run_row(1200))
+        output, planned = self.invoke(before=main)
+        # 用主包的实际预检底稿推进合成前缀，外部写入仍只进夹具。
+        with patch.object(stable.Ledger, "save", SAVE), patch.object(stable, "github_write", case.write):
+            case.invoke("submit", "--bundle", self.bundle, "--versions", self.versions,
+                        "--approval", output / "approval.json", "--approval-sha256", planned["approvalSha256"],
+                        cli=stable.main)
+            case.indexed.add(9)
+            case.invoke("reconcile", "--archive", case.names[8], cli=stable.main)
+
+        stable.Release.verify_public.return_value = {"status": "verified", "version": "0.2.0"}
+        symbol = self.invoke(10)[0] / "report.json"
+        self.assertEqual(self.invoke(10, before=symbol, code=1)[1]["stage"], "ledger")
+        self.runs.append(self.run_row(1300))
+        self.assertEqual(self.invoke(10, before=main, login="1300", code=1)[1]["stage"], "login-scope")
+        target, report = self.invoke(10, before=symbol, login="1300")
+        approval = target / "approval.json"
+        self.assertEqual(report["beforeSha256"], sha256(symbol))
+        self.assertEqual(report["approvalSha256"], sha256(approval))
+        self.assertEqual(stable.load(approval)["loginRun"], "1300")
+        before = sha256(case.path)
+        case.invoke("submit", "--bundle", self.bundle, "--versions", self.versions,
+                    "--approval", approval, "--approval-sha256", planned["approvalSha256"], cli=stable.main, code=1)
+        self.assertEqual(sha256(case.path), before)
+        stable.github_write.assert_not_called()
+
     def test_output_cannot_touch_book_or_overwrite(self):
         for target in (self.case.work / "new", self.case.folder / "new", self.bundle / "new", self.root):
             with redirect_stdout(StringIO()):

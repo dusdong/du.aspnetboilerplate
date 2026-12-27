@@ -291,6 +291,17 @@ class PairTests(unittest.TestCase):
         self.assertEqual(entry["permitAttempted"], method == "PATCH")
         self.invoke("submit", *args, cli=stable.main, code=1)
         writes = ["POST", "PATCH"] if method == "PATCH" else ["POST"]
+        # 模拟首次运行已结束但受理未证实。重入只准查原末件，不能补发丢失的请求。
+        self.facts = {"success": False}
+        with patch.object(stable.Release, "unique_run", return_value="805") as lookup:
+            self.invoke("reconcile", "--archive", self.names[7], cli=stable.main, code=1)
+            self.invoke("reconcile", "--archive", self.names[6], cli=stable.main, code=2)
+        self.assertEqual(lookup.call_count, 1 if method == "POST" else 0)
+        book = self.ledger()
+        current = book.records[-1]
+        self.assertEqual(current["binding"], entry["binding"] | {"runId": "805"})
+        self.assertEqual(current["status"], "pending")
+        self.assertFalse(pair.check_receipt(book, current)["accepted"])
         self.assertEqual(gh.call_count, 1 + len(writes))
         self.assertEqual(self.calls, ["POST", "PATCH"] * 2 + writes)
 

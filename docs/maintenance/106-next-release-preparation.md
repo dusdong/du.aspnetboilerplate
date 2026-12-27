@@ -24,7 +24,7 @@ shasum -a 256 "$BEFORE/report.json"
 
 `evidenceSha256` 覆盖仅由 `githubChecks`、`observations` 两字段构成的对象。按原入口 `encoded` 规则对键排序、保留中文、缩进两空格并追加一个换行，以 UTF-8 字节复算。登录后命令自动核对。原始签名日志、临时文件和响应正文不留存。`scope` 中的运行、标记、附件 ID 和环境策略摘要仅用于快照比对。离线回读可核对当次结果，无法重新验签或重建远端历史。
 
-维护者另核 `outstanding` 所列的强制作者签名及发布策略、精确 ID 所有者和权限、全部渠道在途与独占窗口。核准本件范围、报告原文及摘要后，另行授权同提交的 `stable-login-only`。本命令不发起登录。取得本件新运行号 `LOGIN_RUN` 后使用原核定值 `BEFORE_SHA256`，不得临时重算替换。
+第 9–12 件可按[单件询问范本](106-release-approvals.md)合并询问。维护者另核 `outstanding` 所列的强制作者签名及发布策略、精确 ID 所有者和权限、全部渠道在途与独占窗口。核准本件范围、报告原文及摘要后，分别授权本件同提交的 `stable-login-only` 和成功后的预检。本命令不发起登录。取得本件新运行号 `LOGIN_RUN` 后使用原核定值 `BEFORE_SHA256`，不得临时重算替换。
 
 ```sh
 python3 -B eng/stable_106_preflight.py --work "$LEDGER" --bundle "$BUNDLE" \
