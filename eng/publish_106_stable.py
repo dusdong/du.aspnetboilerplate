@@ -591,8 +591,19 @@ class Ledger:
         return self.pair.expected_labels() if self.pair else None
 
     def github_writer(self):
-        require(os.environ.get("GH_TOKEN"), "未提供本次 GitHub 身份")
-        return github_write
+        if os.environ.get("GH_TOKEN"):
+            return github_write
+        # 在意向落盘前选定唯一写入方式，全程由 gh 管理现有凭据。
+        result = subprocess.run(["gh", "api", "--hostname", "github.com", "--method", "GET",
+                                 "-H", "X-GitHub-Api-Version: 2026-03-10", "user", "--jq", ".login"],
+                                stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=45)
+        require(result.returncode == 0 and result.stdout.strip() == oidc.OWNER.encode(),
+                "GitHub CLI 当前登录身份与核准的发布者不符或未能核实")
+
+        def write(endpoint, method, data):
+            return oidc.github(endpoint, method=method, data=data, include_status=True, timeout=90)
+
+        return write
 
     def submit(self, args):
         release = self.release

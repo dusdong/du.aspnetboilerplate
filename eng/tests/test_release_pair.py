@@ -60,7 +60,8 @@ class PairTests(unittest.TestCase):
 
     def write(self, path, method, data):
         self.calls.append(method)
-        entry = self.ledger().pair.records[-1]
+        book = self.ledger()
+        entry = book.records[-1] if len(book.records) > 6 else book.pair.records[-1]
         if method == "POST":
             self.assertNotIn("runId", entry["binding"])
             self.assertEqual(data["inputs"]["intent"], entry["binding"]["intent"])
@@ -116,7 +117,7 @@ class PairTests(unittest.TestCase):
         self.indexed.add(n)
         self.reconcile(n)
 
-    def use_cli(self, *, login="dusdong", lost=False, status=200):
+    def use_cli(self, *, login="dusdong", lost=None, status=200, sequence=5):
         os.environ.pop("GH_TOKEN")
         self.enterContext(patch.object(stable, "github_write", side_effect=AssertionError("禁止切换写入方式")))
         self.enterContext(patch.object(stable.oidc, "github", self.github))
@@ -128,17 +129,76 @@ class PairTests(unittest.TestCase):
             self.assertEqual(options["stderr"], subprocess.DEVNULL)
             if method == "GET":
                 self.assertEqual(command[8:], ["user", "--jq", ".login"])
-                self.assertFalse(self.folder.exists())
+                if sequence == 5:
+                    self.assertFalse(self.folder.exists())
+                else:
+                    self.assertEqual(len(self.ledger().records), sequence - 1)
                 return subprocess.CompletedProcess(command, 0, stdout=(login + "\n").encode())
-            endpoint = {"POST": stable.hosted.DISPATCH_PATH, "PATCH": "releases/assets/305"}[method]
+            endpoint = {"POST": stable.hosted.DISPATCH_PATH, "PATCH": f"releases/assets/{300 + sequence}"}[method]
             self.assertEqual(command[8:], ["repos/" + stable.oidc.REPO + "/" + endpoint, "--input", "-", "--include"])
             result = self.write(endpoint, method, json.loads(options["input"]))
-            if lost:
+            if lost == method:
                 raise subprocess.TimeoutExpired(command, 45)
             raw = f"HTTP/2.0 {status}\r\n\r\n".encode() + stable.encoded(result)
             return subprocess.CompletedProcess(command, 0, stdout=raw)
 
         return self.enterContext(patch.object(subprocess, "run", side_effect=gh))
+
+    def standard_args(self):
+        self.prepare_links()
+        self.link(5)
+        self.link(6)
+        # 新意向落盘不改变远端草稿，只有 PATCH 才会添加标记。
+        self.enterContext(patch.object(fixture, "sample_draft", return_value=fixture.sample_draft(self.ledger())))
+        return self.submit_args(stable.encoded(self.plan_args_for_seven()).decode())
+
+    def test_standard_cli_after_pair_links(self):
+        args = self.standard_args()
+        gh = self.use_cli(sequence=7)
+        self.invoke("submit", *args, cli=stable.main)
+        self.assertEqual(gh.call_count, 3)
+        self.assertEqual(self.calls, ["POST", "PATCH"] * 3)
+        self.assertEqual(self.ledger().records[-1]["binding"]["runId"], "805")
+
+    def test_standard_cli_unverified_before_intent(self):
+        args = self.standard_args()
+        before = self.path.read_bytes()
+        gh = self.use_cli(sequence=7, login="other")
+        self.invoke("submit", *args, cli=stable.main, code=1)
+        gh.side_effect = FileNotFoundError("gh")
+        self.invoke("submit", *args, cli=stable.main, code=1)
+        self.assertEqual(gh.call_count, 2)
+        self.assertEqual(self.path.read_bytes(), before)
+        self.assertEqual(self.calls, ["POST", "PATCH"] * 2)
+
+    def standard_lost_response(self, method):
+        args = self.standard_args()
+        gh = self.use_cli(sequence=7, lost=method)
+        self.invoke("submit", *args, cli=stable.main, code=1)
+        self.assertEqual(len(self.ledger().records), 7)
+        entry = self.ledger().records[-1]
+        self.assertEqual(entry["status"], "intent")
+        self.assertEqual(entry["binding"].get("runId"), "805" if method == "PATCH" else None)
+        self.assertEqual(entry["permitAttempted"], method == "PATCH")
+        self.invoke("submit", *args, cli=stable.main, code=1)
+        writes = ["POST", "PATCH"] if method == "PATCH" else ["POST"]
+        self.assertEqual(gh.call_count, 1 + len(writes))
+        self.assertEqual(self.calls, ["POST", "PATCH"] * 2 + writes)
+
+    def test_standard_cli_lost_dispatch(self):
+        self.standard_lost_response("POST")
+
+    def test_standard_cli_lost_permit(self):
+        self.standard_lost_response("PATCH")
+
+    def test_standard_explicit_identity_never_switches_to_cli(self):
+        args = self.standard_args()
+        with patch.object(subprocess, "run", side_effect=AssertionError), patch.object(
+                stable, "github_write", side_effect=VerificationError("模拟派发失败")) as write:
+            self.invoke("submit", *args, cli=stable.main, code=1)
+            self.invoke("submit", *args, cli=stable.main, code=1)
+        write.assert_called_once()
+        self.assertEqual(write.call_args.args[1], "POST")
 
     def test_cli_login_and_single_dispatch(self):
         gh = self.use_cli()
@@ -154,7 +214,7 @@ class PairTests(unittest.TestCase):
         self.assertFalse(self.folder.exists() or self.calls)
 
     def test_cli_lost_dispatch_only_reconciles(self):
-        gh = self.use_cli(lost=True)
+        gh = self.use_cli(lost="POST")
         args = self.submit_args(self.plan(5))
         self.invoke("submit", *args, code=1)
         self.assertIsNone(self.status()["records"][0]["runId"])

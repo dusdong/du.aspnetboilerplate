@@ -25,6 +25,8 @@
 
 先区分有无原意向。第 5、6 件按[单库例外](#按前置先行的单库主符对)单独复核。其他已公开件无原意向时使用[单件登记](#已公开且无原意向的单件登记)，已有意向才适用下表。
 
+原队列和单库的 `submit` 提供 `GH_TOKEN` 时沿用原写入方式。未提供时，先用 `gh auth status --hostname github.com` 确认当前账户。工具在登记意向前通过 `gh api` 仅核登录名为 `dusdong`，无法核实时不登记意向、不派发。核实后沿用现有 CLI 身份派发和放行。无需导出令牌。两种方式均只选一次，异常后不切换方式或重发。GitHub 身份检查不能替代稳定仅登录或单件授权。
+
 ## 按前置先行的单库主符对
 
 [顺序例外](../../openspec/changes/archive/2026-12-27-allow-fixed-pair-release/proposal.md)仅限定稿第 5、6 件 Du.Abp.Castle.Log4Net 10.6.0。先行时，第 5 件依赖已验的第 1 件，第 6 件依赖已验的第 5 件。两件分别核准、登录并使用同一冻结索引、原标签、草稿及托管作业。现已完成独立验收，旧许可不再使用。
@@ -45,8 +47,6 @@ python3 -B eng/release_pair.py status --work "$LEDGER"
 | `plan` | 传 `--archive` 精确文件名和 `--workflow-commit --tag-commit --tag-object --draft-id --asset-id --login-run` 各自的值。只核本地身份，将标准输出原样存为新底稿。另核远端附件 ID、占用、权限、在途、前置和授权 |
 | `submit` | 仅获准后传 `--bundle --versions --approval --approval-sha256` 各自的值。先核全部定稿及草稿标记，记录意向后才派发。返回 0 只表示放行完成 |
 | `reconcile` | 另获准后传 `--archive` 查独立末件，按原判据可配对传 `--proof` 和 `--proof-sha256`。写入本地证据，返回 0 表示已验，2 待查，1 停止。须分开核实际消费、符号服务、断点及凭据失效 |
-
-单库 `submit` 提供 `GH_TOKEN` 时沿用原写入方式。未提供时，先用 `gh auth status --hostname github.com` 确认当前账户。工具在登记意向前通过 `gh api` 仅核登录名为 `dusdong`，再沿用现有 CLI 身份派发和放行。无需导出令牌。两种方式均只选一次，异常后不切换方式或重发。GitHub 身份检查不能替代稳定仅登录或单件授权。
 
 写入沿用原 `ledger.lock`，在同级固定 `release-pair/ledger.json` 保存原序号的意向和查账索引。保留同目录回执、原账同级的门禁与证明原件。禁止另建、搬移、覆盖或重开目录。中断先看 `status`，未明只查原意向，禁止重复派发、放行或启动。仅有下文 A、B 的明确证明且另行获批时，才可在本入口的 `plan` 和 `submit` 分别附 `--not-accepted-sha256` 申请同件一次恢复。
 
