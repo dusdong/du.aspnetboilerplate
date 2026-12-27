@@ -71,7 +71,9 @@ python3 -B eng/stable_106_preflight.py --work "$LEDGER" --bundle "$BUNDLE" \
 | 1–2 | Du.Abp 已连续核验 | 保留首败、恢复与原始回执，不发起新操作 |
 | 3–4 | SignalR [匿名验收通过](106-release-readiness.md#signalr-单库验收)，逐请求官方归属和处理未知 | 已按[版本 2](106-stable-publishing.md#signalr-实物验收)分别核准登记。保留两份独立证据，不重发 |
 | 5–6 | Log4Net [两件已独立受理、核验](106-release-readiness.md#log4net-单库验收) | 已按[单件关联](106-stable-publishing.md#按原序号逐件关联)分别追加 5、6 的 `pairReference`。保留独立原件和两份引用 |
-| 7–12 | EntityFramework.Common、HangFire.AspNetCore、MailKit | 按实时首阻逐件核前置、当前目标与授权，已验件不重发，连续至 12 停下核修订 |
+| 7–8 | EntityFramework.Common | 按原意向复核，已验件不重发 |
+| 9–10 | HangFire.AspNetCore | 先核主包和实际作业，再单独评估符号。记录[交付和操作成本](106-component-acceptance.md) |
+| 11–12 | MailKit | 同一流程复验另一组件，核内存邮件转换。连续至 12 停下核修订 |
 | 13 | [独立修订主包](106-open-telemetry-revision-batch.md)可取，未封存、未关联 | 原件禁发。按下节核 `otel-main`，先封存、另批关联 |
 | 14 | 没有可核的独立符号交付证明 | 原件禁发。按[条件分支](#第-14-位的条件分支)核 `otel-symbols`，不得跳过 |
 | 15–52 | 其余 19 对保留原队列 | 核清两份修订引用及前 14 位后才重评 15。复用 Du.AutoMapper 14.0.2 和原符号，不重传 |
@@ -85,6 +87,8 @@ python3 -B eng/stable_106_preflight.py --work "$LEDGER" --bundle "$BUNDLE" \
 [匿名验收和复读](106-open-telemetry-revision-batch.md#独立匿名验收与复读)已通过，封存及关联各需新首轮与核准。仅适用于已公开的 `otel-main`，不含符号，不产生发送许可。
 
 ### 第 14 位的条件分支
+
+**准备与执行分开。** 第 10 件验收后，在第 11、12 件期间可先整理已有材料、查证缺口及独立暂存的可行性。外部查证须另获授权。此时不建修订账、不暂存、不发起登录或发送。旧观察不替代当次核验。只有确需发送时才安排专项实现和隔离回归，正式操作仍需先关联 13。
 
 **目前停在查证。** 2026-12-27 02:07 UTC 同版主包 Listed、HTTP 200，符号归档和三条服务 PDB 路径均为 404，不能据此断定未发送。原附件与修订符号同名、摘要不同。现行工具按原索引和草稿取件，不能发送该修订。[既存登记](../../openspec/changes/archive/2026-12-26-enable-106-release-continuation/design.md)处理已公开实物。[独立符号专项提案](../../openspec/changes/prepare-106-independent-symbol-release/design.md)仅设计确需发送时的处理，不提供执行许可。
 

@@ -8,6 +8,7 @@
 2. **提交。** 独立核准本件操作、`approval.json` 原文和摘要后，才可用原账执行一次 [`publish_106_stable.py submit`](../../eng/publish_106_stable.py)。[单件放行](#一次放行的范围)成功后仍须核实受理。
 3. **续验。** 原运行明确成功且另获本地查账写入许可时，可显式执行 [`stable_106_verify.py wait`](106-item-verification.md#可选续验)，只查同一末件。未知或冲突时停止，保留现场。
 4. **报告。** 按[离线报告](106-item-verification.md#离线报告)用 `stable_106_verify.py report` 复核已固定的脱敏原件。缺公开材料时另行安排[匿名取件与源码核对](106-item-verification.md#匿名取件与源码)。报告不改账、不授权发送。
+5. **验收。** 另核[第 9–12 件的实际消费与关闭证据](106-component-acceptance.md)。原账已验但消费失败时，保留进度并停止后件，只补验所缺部分。操作成本另记。
 
 ## 原批历史与操作边界
 

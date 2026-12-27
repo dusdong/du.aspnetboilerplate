@@ -18,6 +18,8 @@
 
 ## 1. 目标流程
 
+**近期优先设计新批如何接入真实托管。** 先用[两个普通组件](106-component-acceptance.md)测量原批的人工作业，再按[接入任务](../../openspec/changes/define-dual-release-paths/tasks.md#p4-新批正式接入准备)核对接口与缺口。下表是目标能力。原 10.6 批次照常逐件核准，不等待这项设计。
+
 | 维护者的操作 | 工具应给出的结果 |
 | --- | --- |
 | 选定版本，查看 `plan` | 列出相对已验基线的变化、受影响的依赖与消费者、要制备或沿用的精确版本及原因。没有发行变化时结束 |
@@ -74,7 +76,14 @@ python3 -B -m unittest discover -s eng/tests -p test_release_compatibility.py -v
 
 ## 6. ABP Framework 的借鉴边界
 
-采用阶段化组织、构建与上传分离、版本清单和官方 NuGet CLI。保留主符分别验收、运行时短期凭据、独立摘要和公开源实测。禁止跳重、外层自动重试、本地密钥文件和自动公开 Release。
+对照 ABP Framework [11.0.1](https://github.com/abpframework/abp/releases/tag/11.0.1) 的公开源码，采用维护者选版本、工具按清单执行的分工。公开脚本能说明各环节的职责，不能据此断言每次正式发布均无人值守。
+
+| 可核对的实现 | Du.Abp 的选择 |
+| --- | --- |
+| [发行总入口](https://github.com/abpframework/abp/blob/11.0.1/deploy/_run_all.ps1#L37-L44)串联构建、打包和发布，[项目清单](https://github.com/abpframework/abp/blob/11.0.1/nupkg/common.ps1#L92)供打包遍历 | 保留同一入口和阶段划分。按各包精确版本与变更闭包选件，既有件只验。Git、标签、草稿、Release 与部署另决 |
+| [批量上传脚本](https://github.com/abpframework/abp/blob/11.0.1/nupkg/push_packages.ps1#L58-L99)记录失败并含跳重和外层重试 | 保留官方 CLI，逐件记意向、进程、请求及公开结果。遇未知或冲突停后件，禁止跳重和外层自动重试 |
+| [公共构建属性](https://github.com/abpframework/abp/blob/11.0.1/common.props#L14-L25)允许主包带 PDB 并使用 Source Link | 作为[后续版本符号对照](release-symbols.md)的一组输入。10.6 保留独立符号 |
+| [发布后更新版本](https://github.com/abpframework/abp/blob/11.0.1/.github/workflows/update-versions.yml)由 Release 事件触发 | 新批拟按已核清单和账本生成版本摘要与下一步。公开版本提示与正式验收证据分开，禁止从事件自批进度 |
 
 ## 7. 验收矩阵
 

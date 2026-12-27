@@ -104,3 +104,5 @@ python3 -ESB eng/stable_106_verify.py report \
 - `upload.credential` 与可选的 `login.credential` 分别按成功交换步骤完成时间加一小时，给出[NuGet 受信发布政策](https://learn.microsoft.com/en-us/nuget/nuget-org/trusted-publishing)下的保守上界 `policyUpperBound.latestExpiry`。该值未经实测，实际到期时间 `expiresAt` 仍为空，不读取凭据或根据本机时钟判断失效。
 - `public` 分列公开验签、符号归档、服务 PDB 与调试身份。原 `sourceLink.remoteSource=unchecked` 保持不变，顶层 `remoteSource` 独立报告远程源码结果。未覆盖 IDE、实际消费或生产验收。
 - `sha256` 索引关键原件，公开原件的逐文件摘要见已核 `observation.json`。当前连续进度和 `nextToCheck` 仅提示复核，`actionsAllowed=false`。
+
+以第 9 件为例，`ledgerStatus=verified` 后还要核实用户能从公开源安装组件并实际执行后台作业。见[两组公开消费](106-component-acceptance.md#两组公开消费)。[账外汇总](106-component-acceptance.md#公开验收命令模板)独立于本命令，不改历史报告字段。

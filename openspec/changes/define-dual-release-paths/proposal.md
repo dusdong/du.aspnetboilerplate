@@ -12,6 +12,7 @@ Du.Abp 已经具备冻结包、单件授权、官方 NuGet CLI、公开回读和
 - 以 `plan/build/verify/publish/status/recover` 约定动作与结果，发行仓独立提供选件、拓扑排序及执行能力，调用方只提供输入与证据、路由和展示。保留既有只读语义。
 - 新批日常路径拟一次授权冻结清单，逐件自动留意向、放行和验收，常规不逐包人工审批。授权与凭据分开。未知先停，明确未受理才可另批一次恢复。
 - 以不同版本、不同包数和普通补丁验证操作成本，分开记录模拟、候选和公开实包消费、真实发送与生产状态。符号分发选择须先实测再决定。
+- 续用既有日常路径，近期补齐[新批正式接入准备](tasks.md#p4-新批正式接入准备)。对照普通组件的实际操作，确定托管侧所需输入、现有隔离证据的限度、按件关闭与整批报告。此次只规划，不为隔离入口增加线上开关。
 
 ## Scope
 
@@ -28,7 +29,7 @@ P1 的[已验范围](../../../docs/maintenance/106-release-readiness.md)不扩�
 
 ### New Capabilities
 
-- `dual-release-paths` 定义日常发行、异常恢复及共用的只读证据视图。10.6 具体核验见[候选核验变更](../archive/2026-12-26-verify-106-release-readiness/proposal.md)。
+- `dual-release-paths` 定义日常发行、异常恢复、按版本汇总及共用的只读证据视图。10.6 原序列另见[普通组件验收](../verify-106-component-consumption/proposal.md)和[候选核验](../archive/2026-12-26-verify-106-release-readiness/proposal.md)。
 
 ### Modified Capabilities
 
