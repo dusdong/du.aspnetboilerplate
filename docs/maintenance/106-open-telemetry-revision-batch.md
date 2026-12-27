@@ -2,6 +2,15 @@
 
 **2026-12-26**　[Du.Abp.OpenTelemetry 0.2.0](https://www.nuget.org/packages/Du.Abp.OpenTelemetry/0.2.0) 主包已 Listed。公开下载与独立修订件逐成员一致，仅新增仓库签名。符号下载返回 404，尚未确认公开可取。主包只续验，符号须独立核对。详见[整线观察](106-standard-batch-plan.md)。
 
+## 先核主包，再核符号
+
+| 位置 | 现行规则 | 开发边界 |
+| --- | --- | --- |
+| 13，`otel-main` | 主包已有公开实物。原账至 12 且两账无对应意向后，按版本 1 独立核准封存，再另批关联。仅封存时前缀仍为 12 | [主包交付证明](../../openspec/changes/verify-106-otel-main-delivery/design.md)拟复用 SignalR 的当次核查方式，保留双锁、实物复取、初始化证明和修订身份。未实施 |
+| 14，`otel-symbols` | 只在 13 已关联后核同批符号。原 13、14 禁发。已有意向查原链，已公开无意向走适用的既存登记，缺证停止 | [独立符号专项](../../openspec/changes/prepare-106-independent-symbol-release/design.md)仅设计确需发送时的处理。主包证明不能替代符号回执、服务 PDB 或发送条件 |
+
+核实两份 `revisionReference` 后只可重评 15。跟随[逐件计划](106-next-release-preparation.md#第-13-位修订主包)区分已观察事实、当前工具和待开发能力。
+
 ## 选择正确的材料
 
 | 角色 | manifest.json 的 SHA-256 | 用途 |

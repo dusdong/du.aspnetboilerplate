@@ -1,16 +1,18 @@
 # Du.Abp 日常发行与异常恢复
 
-**当前 10.6 仍按[单件发行指南](106-stable-publishing.md)操作。** [P1 联验](106-release-readiness.md)已完成固定材料的只读核验和隔离回放。[正式账本](106-next-release-preparation.md)连续核至第 2 件，第 3、4 件已可下载，必须依次核实归属、在途及单件核准。原序列不能重发、跳号或由观察补账。仅定稿 5、6 按[单库顺序例外](106-stable-publishing.md#按前置先行的单库主符对)独立验收通过，原进度不变。
+**当前 10.6 仍按[单件发行指南](106-stable-publishing.md)操作。** [P1 联验](106-release-readiness.md)已完成固定材料的只读核验和隔离回放。[正式账本](106-next-release-preparation.md)连续核至第 2 件，第 3、4 件已可下载，可按[SignalR 实物验收](106-stable-publishing.md#signalr-实物验收)逐件核交付、当前异常与核准，历史归属仍未知。原序列不能重发、跳号或由观察补账。仅定稿 5、6 按[单库顺序例外](106-stable-publishing.md#按前置先行的单库主符对)独立验收通过，原进度不变。原账连续核至 4 后，须[逐件关联](106-stable-publishing.md#按原序号逐件关联)并回读两条引用，才可重评第 7 件。
 
 **新批次目前仅支持离线隔离。** 发行仓提供 [Python 接口](release-contract.md)，下文动作名表示职责。新工具不提供正式发送或公开续验开关。10.6 第 3、4 件和原第 13、14 件禁发，当前没有获准发送的后件。
 
 | 要做的事 | 入口和可核范围 |
 | --- | --- |
-| 选件和制备 | [受控计划](release-selection.md)先核变更与闭包，再做[候选制备和本地冷验](release-candidate.md)。日志补丁一对、核心联动三对用真实未签包核候选及回退，后一组含 SignalR 回环重连 |
+| 选件和制备 | [受控计划](release-selection.md)先核变更与闭包，再做[候选制备和本地冷验](release-candidate.md)。日志补丁一对、核心联动三对用真实未签包核候选及回退，后一组含 SignalR 主动关闭后再次连接 |
 | 查看或演练日常进度 | [日常读者与执行器](release-daily.md)核同一冻结批次。上述两组沿用原冷验回执，传输、受理和回读为隔离替身。只计 `simulatedPrefix`，正式 `verifiedPrefix` 仍为空 |
 | 核历史或处理中断 | [旧账与单件恢复](release-recovery.md)分开读取旧格式与隔离记录。恢复、补记和中断矩阵用合成样例。原账不动，已受理只续验，恢复再次失败只查证 |
 
 [分项实测](../../openspec/changes/define-dual-release-paths/tasks.md)不抵扣下文的正式验收矩阵。10.6 另见[复跑说明](106-release-readiness.md)和[逐件队列](106-standard-batch-plan.md)。
+
+[新批续验提案](../../openspec/changes/bound-release-verification/proposal.md)只扩展[隔离检查](release-daily.md#索引延迟时的边界)。主包和符号各启动一次、保留六轮观察是待测目标。旧批第 13 位另按[修订主包提案](../../openspec/changes/verify-106-otel-main-delivery/proposal.md)准备验收。两项尚未实施，不影响前六件逐件接续。
 
 ## 1. 目标流程
 
@@ -95,6 +97,6 @@ python3 -B -m unittest discover -s eng/tests -p test_release_compatibility.py -v
 
 ## 8. 本轮边界
 
-- [10.6 正式任务 3.2](../../openspec/changes/prepare-106-stable-publishing/tasks.md)未完成。5–6 各八步为早期假设前四件已验的回放，后续单库正式验收另列。原 13–14 永久保留原件、禁止发送或替换，独立修订另账封存、另批关联。[第 14 位专项](../../openspec/changes/prepare-106-independent-symbol-release/proposal.md)仅提案。
+- [10.6 正式任务 3.2](../../openspec/changes/prepare-106-stable-publishing/tasks.md)未完成。5–6 各八步为早期假设前四件已验的回放，后续单库正式验收另列。原 13–14 永久保留原件、禁止发送或替换，[第 13 位](106-next-release-preparation.md#第-13-位修订主包)按独立修订另账封存、另批关联。[第 14 位专项](../../openspec/changes/prepare-106-independent-symbol-release/proposal.md)仅提案。
 - 本批主包和符号包仍各自核准。[同源符号对照](release-symbols.md)已比较归档大小、冷还原及本地栈，[Log4Net 单库](106-release-readiness.md#log4net-单库验收)已用独立符号命中真实断点。同源方案的调试与故障对照、消费者需求仍待核，P2.4 未决，继续独立符号。
 - 本次演练不授权账户访问、联系支持、登记、上传、标签、草稿、Release、默认版本或生产切换。生产默认仍为 `v10.5.4`。

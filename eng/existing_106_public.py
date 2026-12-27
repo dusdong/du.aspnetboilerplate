@@ -92,7 +92,7 @@ def capture(book, args, binding, root):
     """每轮在新目录独立取件。构建和签名工具使用隔离环境。"""
     root.mkdir(mode=0o700)
     start = now().isoformat()
-    snapshot = draft(book)
+    snapshot = draft(book) if book is not None else None
     selected = args.revision if args.sequence in (13, 14) else args.bundle
     write(root / "manifest.json", (selected / "manifest.json").read_bytes())
     client = public.OfficialNuGet(20)

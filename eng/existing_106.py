@@ -11,6 +11,7 @@ from time import monotonic
 from uuid import uuid4
 
 import existing_106_public as public
+import signalr_delivery as signalr
 from existing_106_proof import (Originals, digest, exact, json_bytes, now, read, ref, regular, same,
                                 sync_dir, utc, verify_proof, verify_recheck, write)
 from publish_106_stable import INDEX_SHA, MANIFEST_SHA, PAIR_ROOT, Ledger, encoded, load, write_durable_json
@@ -39,6 +40,7 @@ def add_commands(commands):
         cmd.add_argument("--sequence", type=int, required=True)
         if name == "observe-existing":
             cmd.add_argument("--output", type=Path, required=True)
+            cmd.add_argument("--delivery", type=Path, help="仅登记 3、4 时显式选择版本 2，指定匿名验收目录")
         else:
             cmd.add_argument("--proof", type=Path, required=True)
             cmd.add_argument("--proof-sha256", required=True)
@@ -168,17 +170,20 @@ def observation(book, root, raw, binding, snapshots, destination=None):
 def prepare(book, binding, raw, root, snapshots, at, destination=None):
     proof = json_bytes(raw)
     store = Originals(root, destination)
-    require("official" in proof and "channels" in proof, "缺官方归属原件或全部通道在途核查")
+    delivery = proof.get("schemaVersion") == 2
+    require(delivery or "official" in proof and "channels" in proof, "缺官方归属原件或全部通道在途核查")
     first = proof["first"]
     require(first["reference"] == "first/observation.json", "首轮应使用独立 first 目录")
     first_raw = store.get(first)
     data, summary = observation(book, directory(root / "first"), first_raw, binding, snapshots,
                                 destination / "first" if destination else None)
-    requests = verify_proof(proof, store, binding, data, at)
     plan = {"binding": binding, "operator": proof["operator"], "window": proof["window"],
             "proofSha256": digest(raw), "observedAt": data["finishedAt"], "firstSha256": digest(first_raw),
             "draftSha256": digest(encoded(data["draft"])), "verified": summary, "snapshots": snapshots}
-    return plan, proof, requests
+    if delivery:
+        plan["delivery"] = signalr.verify_proof(book, proof, store, binding, data, summary, at)
+        return plan, proof, None
+    return plan, proof, verify_proof(proof, store, binding, data, at)
 
 
 def check_second(book, path, raw, plan):
@@ -215,8 +220,8 @@ def check_evidence(book, root, expected, binding, previous=None):
     second = directory(root / "second")
     data = check_second(book, second, read(second / "observation.json", evidence["secondSha256"]), plan)
     final = directory(root / "final")
-    verify_recheck(Originals(final), read(final / "recheck.json", evidence["recheckSha256"]),
-                   evidence["planSha256"], evidence["secondSha256"], data, proof, requests, checked)
+    recheck(Originals(final), read(final / "recheck.json", evidence["recheckSha256"]),
+            evidence["planSha256"], evidence["secondSha256"], data, proof, requests, checked)
     return evidence
 
 
@@ -279,8 +284,7 @@ def snapshots(book, binding):
 
 def choose(book, args):
     n = args.sequence
-    if book.pair:
-        require(n in (3, 4) and book.pair.complete_prefix(), "独立记录待验或尚未关联，禁止重复登记或越过")
+    book.require_standard(n)
     if args.action == "link" and n in KEYS and len(book.records) >= n:
         require(book.records[n - 1].get("recordType") != "revisionReference", "同一修订引用已复核存在，不重复登记")
     require(book.records and book.complete_prefix() and n == len(book.records) + 1, "仅可处理连续已验后的第一件")
@@ -335,6 +339,14 @@ def ask_recheck(second_sha, expires):
         os.set_blocking(fd, blocking)
 
 
+def recheck(store, raw, plan_sha, second_sha, data, proof, requests, at):
+    if proof["schemaVersion"] == 2:
+        require(utc(data["finishedAt"]) <= at, "第二轮尚未结束")
+        signalr.confirm(raw, plan_sha, utc(data["startedAt"]), proof, at)
+    else:
+        verify_recheck(store, raw, plan_sha, second_sha, data, proof, requests, at)
+
+
 def persist_observation(book, args, root, plan, proof, requests):
     binding = plan["binding"]
     raw = read(args.approval, args.approval_sha256)
@@ -345,12 +357,13 @@ def persist_observation(book, args, root, plan, proof, requests):
     second = root / "second"
     second_raw = public.capture(book, args, binding, second)
     data = check_second(book, second, second_raw, plan)
-    recheck_sha = ask_recheck(digest(second_raw), plan["window"]["expiresAt"])
+    recheck_sha = (args.confirmation_sha if proof["schemaVersion"] == 2 else
+                   ask_recheck(digest(second_raw), plan["window"]["expiresAt"]))
     final = root / "final"
     final.mkdir()
     check = read(args.recheck, recheck_sha)
-    verify_recheck(Originals(args.recheck.parent, final), check, args.approval_sha256,
-                   digest(second_raw), data, proof, requests, now())
+    recheck(Originals(args.recheck.parent, final), check, args.approval_sha256,
+            digest(second_raw), data, proof, requests, now())
     write(final / "recheck.json", check)
     evidence = {"type": "existingEvidence", "bindingSha256": digest(encoded(binding)),
                 "planSha256": args.approval_sha256, "proofSha256": args.proof_sha256,
@@ -402,9 +415,9 @@ def commit(book, args, parent):
     require(read(args.approval, args.approval_sha256) == encoded(plan), "提交前底稿已变")
     previous = plan["snapshots"].get("previousLinkSha256")
     evidence = check_evidence(current, root, evidence_sha, binding, previous)
-    verify_recheck(Originals(args.recheck.parent), read(args.recheck, evidence["recheckSha256"]),
-                   args.approval_sha256, evidence["secondSha256"], load(root / "second/observation.json"),
-                   proof, requests, now())
+    recheck(Originals(args.recheck.parent), read(args.recheck, evidence["recheckSha256"]),
+            args.approval_sha256, evidence["secondSha256"], load(root / "second/observation.json"),
+            proof, requests, now())
     same(snapshots(current, binding), plan["snapshots"], "提交前账本漂移")
     require(utc(evidence["checkedAt"]) <= now() < utc(plan["window"]["expiresAt"]), "独占窗口失效")
     append(current, binding, root, evidence_sha, args.approval_sha256, previous)
@@ -425,16 +438,28 @@ def execute(release, args):
         forbidden = [args.work, revision_root(args.work), args.work.parent / PAIR_ROOT,
                      args.bundle.absolute(), args.revision.absolute()]
         require(not any(parent.is_relative_to(p) for p in forbidden), "首轮输出须独立于账本和材料")
+        if args.delivery:
+            require(args.action == "register" and args.sequence in (3, 4) and args.output.name == "first"
+                    and not (parent / "proof.json").exists(), "交付证明仅限 3、4 单件新目录的 first")
+            directory(args.delivery)
         check_materials(args)
-        print("首轮摘要", digest(public.capture(book, args, binding, args.output)))
+        raw = public.capture(book, args, binding, args.output)
+        print("首轮摘要", digest(raw))
+        if args.delivery:
+            print("交付证明摘要", signalr.proof_for(book, binding, args.delivery, args.output, raw))
     else:
-        plan = plan_for(book, args)[0]
+        plan, proof, _ = plan_for(book, args)
         check_materials(args)
         if args.command == "plan-existing":
             print(encoded(plan).decode(), end="")
             return 0
         require(args.command == "record-existing" and read(args.approval, args.approval_sha256) == encoded(plan),
                 "未独立核准本次单件底稿")
+        if proof["schemaVersion"] == 2:
+            check = regular(args.recheck).read_bytes()
+            at = now()
+            signalr.confirm(check, args.approval_sha256, at, proof, at)
+            args.confirmation_sha = digest(check)
         with locked(args.work):
             parent = revision_root(args.work)
             if args.action == "seal" and args.sequence == 13:

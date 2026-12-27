@@ -49,7 +49,8 @@ def checkpoint(old, revised, records):
     for index, entry in enumerate(records):
         item = old["archives"][index]
         if "recordType" in entry:
-            require(book is not None and entry["recordType"] == "existingEvidence" and item == archives[index],
+            require(book is not None and entry["recordType"] in ("existingEvidence", "pairReference")
+                    and item == archives[index],
                     "新凭据须经完整账本复核，独立修订不兼容内置演练批")
             continue
         binding = entry["binding"]
@@ -60,6 +61,8 @@ def checkpoint(old, revised, records):
             require(index == len(records) - 1, "未决后存在后续条目")
             return result | {"verified": index, "blocked": index + 1, "status": entry["status"]}
         require(item == archives[index], "已核件与修订件不同，禁止沿用")
+    if book and book.pair and len(records) + 1 in hosted.PAIR_POSITIONS:
+        return result | {"verified": len(records), "blocked": len(records) + 1, "status": "pair-reference-required"}
     return result | {"verified": len(records), "status": "simulation-only",
                      "next": archives[len(records)] if len(records) < len(archives) else None}
 

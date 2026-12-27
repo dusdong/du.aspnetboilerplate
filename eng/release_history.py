@@ -110,8 +110,11 @@ def _project(book, pins):
                               linkIndexSha256=existing.link_indexes(book, ref)))
         if not linked:
             reason = "SEALED_NOT_LINKED"
+    pair = book.pair.progress() if book.pair else {}
     if prefix == len(records) and prefix + 1 in (3, 4):
         reason = "EXISTING_EVIDENCE_REQUIRED"
+    elif book.pair and prefix + 1 in stable.PAIR_POSITIONS:
+        reason = "PAIR_REFERENCE_REQUIRED" if pair["nextLinkSequence"] else "PAIR_VERIFICATION_REQUIRED"
     elif prefix == len(records) and prefix + 1 in existing.KEYS and reason == "NO_RECORD":
         reason = "REVISION_REFERENCE_REQUIRED"
     first = _scope(items[prefix]) | dict(reason=reason) if prefix < len(items) else None
@@ -124,7 +127,7 @@ def _project(book, pins):
                 verifiedPrefix=None if simulated else prefix, simulatedPrefix=prefix if simulated else None,
                 blocked=bool(first), firstBlock=first, blockers=[reason] if first else [],
                 nextAction=action if first else None, actionsAllowed=False, writeOperations=False,
-                externalReads=False, externalWrites=False)
+                externalReads=False, externalWrites=False, **pair)
 
 
 def status(inputs, pins, *, roots):
@@ -140,6 +143,8 @@ def status(inputs, pins, *, roots):
         book = stable.Ledger(stable.Release(), root)
         require(book.ledger_sha == pins["legacyLedger"], "history.ledger")
         report = _project(book, pins)
+        if book.pair:
+            book.pair.unchanged()
         _snapshot(inputs, pins, root)
         return report
     except InvalidInput:

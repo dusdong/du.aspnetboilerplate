@@ -11,7 +11,7 @@ from xml.etree.ElementTree import ParseError
 from zipfile import BadZipFile
 
 import existing_106 as existing
-from existing_106_proof import digest, regular, same, sync_dir
+from existing_106_proof import digest, read, regular, same, sync_dir
 import publish_106_stable as stable
 from release_contract import Blocked
 import release_history
@@ -23,6 +23,10 @@ from verify import VerificationError, require, sha256
 PREFIX_SHA = "6cae376e4b555c90e5722e17030055a0d60b1ddd065eb3d6fca0d1faff1c1409"
 
 
+# 两件正式受理并验收后固定。只限制新操作，不以今天的整账摘要复核历史快照。
+VERIFIED_PAIR_SHA = "633eef07cc8c48ef3aa73a59983758afa18766393d9d76684938d9cf76f65dcc"
+
+
 def check_receipt(book, row):
     folder = book.work / row["receipt"] / row["observation"]
     result = stable.load(regular(folder / "result.json"), row["receiptSha256"])
@@ -31,6 +35,7 @@ def check_receipt(book, row):
             release_history._payload(folder, book.release.packages[row["binding"]["packageId"]], result)
         except Blocked as error:
             raise VerificationError("已验公开原件与冻结身份不符") from error
+    return result
 
 
 class PairLedger(stable.Ledger):
@@ -42,12 +47,14 @@ class PairLedger(stable.Ledger):
         self.work = origin.work.parent / stable.PAIR_ROOT
         self.path = self.work / "ledger.json"
         self.records = []
+        self.receipts = {}
+        self.pair = None
         self.ledger_sha = None
         self.intents, self.runs, self.logins = origin.intents.copy(), origin.runs.copy(), origin.logins.copy()
         prefix = self.release.identity | {"records": origin.records[:2]}
         require(origin.work.name == "ledger" and self.release.identity["scope"] == existing.SCOPE
-                and 2 <= len(origin.records) <= 4 and digest(stable.encoded(prefix)) == PREFIX_SHA
-                and all(row.get("recordType") == "existingEvidence" for row in origin.records[2:]),
+                and 2 <= len(origin.records) and digest(stable.encoded(prefix)) == PREFIX_SHA
+                and all(row.get("recordType") == "existingEvidence" for row in origin.records[2:4]),
                 "须从原正式账本已验的两件和原批身份接续，不可混批、跳号或重开")
         regular(origin.work / "ledger.lock")
         for row in origin.records[:2]:
@@ -70,6 +77,60 @@ class PairLedger(stable.Ledger):
             require(entry["status"] == "verified" or index == len(self.records) - 1, "主包未验不可继续")
         allowed = {"ledger.json"} | {f"evidence-{ticket}" for ticket in self.intents - origin.intents}
         require({p.name for p in self.work.iterdir()} <= allowed, "独立记录混入其他文件")
+
+    def current(self):
+        return self.release.identity["scope"] == "offline-106-simulation" or self.ledger_sha == VERIFIED_PAIR_SHA
+
+    def require_current(self):
+        require(self.current(), "本对已经公开，须核实原独立账，禁止重开或降级写入")
+
+    def linkable(self, sequence):
+        if sequence not in stable.PAIR_POSITIONS or sequence - 5 >= len(self.records):
+            return False
+        row = self.records[sequence - 5]
+        if row["status"] != "verified":
+            return False
+        # 已存在实物的归属不能替代原尝试受理，旧格式也没有保存外部补证的位置。
+        result = self.receipts[row["binding"]["intent"]]
+        return result["accepted"] is True and result["facts"]["success"] is True and result["proofSha256"] is None
+
+    def link_plan(self, sequence):
+        """重建单件关联底稿。历史引用只绑定它之前的原序列和独立的这一行。"""
+        require(self.linkable(sequence), "独立件缺少已核受理或公开原件")
+        row = self.records[sequence - 5]
+        binding = row["binding"]
+        prefix = self.release.identity | {"records": self.origin.records[:sequence - 1]}
+        reference = dict(recordType="pairReference", ledgerId=stable.PAIR_ROOT, sequence=sequence,
+                         entrySha256=digest(stable.encoded(row)), receiptSha256=row["receiptSha256"])
+        return dict(action="link", sequence=sequence, fileName=binding["fileName"], intent=binding["intent"],
+                    uploadSha256=binding["uploadSha256"], inventorySha256=stable.INDEX_SHA,
+                    prefixSha256=digest(stable.encoded(prefix)), pairIdentitySha256=digest(stable.encoded(self.identity)),
+                    reference=reference)
+
+    @staticmethod
+    def reference(plan):
+        return plan["reference"] | {"planSha256": digest(stable.encoded(plan))}
+
+    def validate_reference(self, sequence, row):
+        same(row, self.reference(self.link_plan(sequence)), "独立引用与原位置、凭据或关联底稿不符")
+
+    def link(self, args, plan):
+        require(read(args.approval, args.approval_sha256) == stable.encoded(plan), "须另行核准本件关联底稿原文及摘要")
+        self.unchanged()
+        row = self.reference(plan)
+        self.origin.records.append(row)
+        self.origin.save()
+        after = stable.Ledger(self.release, self.origin.work)
+        same(after.records[-1], row, "原账关联回读不符")
+        require(after.pair.ledger_sha == self.ledger_sha, "关联期间独立账已变")
+        return after.pair.status()
+
+    def progress(self):
+        verified = [row["binding"]["sequence"] for row in self.records if row["status"] == "verified"]
+        linked = [r["sequence"] for r in self.origin.records if r.get("recordType") == "pairReference"]
+        n = len(self.origin.records) + 1
+        return dict(pairVerified=verified, pairLinked=linked, pairLedgerSha256=self.ledger_sha,
+                    nextLinkSequence=n if self.current() and self.linkable(n) else None)
 
     def verified_refs(self):
         require(self.complete_prefix(), "独立意向尚未核实")
@@ -102,7 +163,7 @@ class PairLedger(stable.Ledger):
         evidence = self.work / entry["receipt"]
         require(not evidence.is_symlink(), "独立原件路径不能经链接替换")
         if entry["status"] != "intent":
-            check_receipt(self, entry)
+            self.receipts[entry["binding"]["intent"]] = check_receipt(self, entry)
 
     def plan(self, fields, proof_sha):
         approval = self.release.approval(fields)
@@ -140,19 +201,22 @@ class PairLedger(stable.Ledger):
             binding = row.get("binding", {})
             accepted = None
             if "observation" in row:
-                path = self.work / row["receipt"] / row["observation"] / "result.json"
-                accepted = stable.load(path, row["receiptSha256"])["accepted"]
+                accepted = self.receipts[binding["intent"]]["accepted"]
             rows.append({key: item[key] for key in ("sequence", "packageId", "version", "kind", "fileName", "sha256")}
                         | {key: binding.get(key) for key in ("intent", "runId", "loginRun")}
                         | {"status": row.get("status", "unrecorded"), "accepted": accepted})
-        verified = [row["sequence"] for row in rows if row["status"] == "verified"]
         current = next((row for row in rows if row["status"] != "verified"), None)
-        prefix = len(self.origin.records)
-        return dict(verifiedPrefix=prefix, total=len(self.release.items), firstBlock=prefix + 1,
-                    ledgerSha256=self.origin.ledger_sha, pairLedgerSha256=self.ledger_sha,
-                    pairVerified=verified, records=rows, actionsAllowed=False,
-                    nextSequence=current["sequence"] if current else None,
-                    nextAction=("plan" if current["status"] == "unrecorded" else "reconcile") if current else None)
+        prefix = self.origin.verified_prefix()
+        total = len(self.release.items)
+        report = dict(verifiedPrefix=prefix, total=total, firstBlock=prefix + 1 if prefix < total else None,
+                      ledgerSha256=self.origin.ledger_sha, **self.progress(), records=rows, actionsAllowed=False,
+                      nextSequence=None, nextAction=None)
+        if not self.current():
+            report["diagnostic"] = "独立账缺失或摘要不符，仅供查看历史。请核对原独立账，禁止重开。"
+        elif current:
+            report.update(nextSequence=current["sequence"],
+                          nextAction="plan" if current["status"] == "unrecorded" else "reconcile")
+        return report
 
 
 def main(argv=None):
@@ -160,19 +224,37 @@ def main(argv=None):
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("status", allow_abbrev=False).add_argument("--work", type=Path, required=True)
     stable.add_single_commands(commands, require_work=True)
+    for name in ("plan-link", "link"):
+        command = commands.add_parser(name, allow_abbrev=False)
+        command.add_argument("--work", type=Path, required=True)
+        command.add_argument("--sequence", type=int, choices=stable.PAIR_POSITIONS, required=True)
+        if name == "link":
+            command.add_argument("--approval", type=Path, required=True)
+            command.add_argument("--approval-sha256", required=True)
     try:
         args = stable.parse_args(parser, argv)
         work = existing.directory(args.work.absolute())
         regular(work / "ledger.lock")
-        writing = args.command in ("submit", "reconcile")
+        writing = args.command in ("submit", "reconcile", "link")
         with existing.locked(work) if writing else nullcontext():
             origin = stable.Ledger(stable.Release(), work)
             pair = origin.pair or PairLedger(origin)
-            if writing:
+            if args.command != "status":
+                pair.require_current()
+            if args.command in ("submit", "reconcile"):
                 return pair.submit(args) if args.command == "submit" else pair.reconcile(args)
-            report = pair.status() if args.command == "status" else pair.plan(
-                stable.plan_fields(args), args.not_accepted_sha256)
-            pair.unchanged()
+            if args.command in ("plan-link", "link"):
+                require(args.sequence == len(origin.records) + 1 and origin.complete_prefix(),
+                        "只能逐件关联连续已验后的第一件，不可跳号或重复")
+                report = pair.link_plan(args.sequence)
+            elif args.command == "status":
+                report = pair.status()
+            else:
+                report = pair.plan(stable.plan_fields(args), args.not_accepted_sha256)
+            if args.command == "link":
+                report = pair.link(args, report)
+            else:
+                pair.unchanged()
             print(stable.encoded(report).decode(), end="")
             return 0
     except (Invalid, VerificationError) as error:

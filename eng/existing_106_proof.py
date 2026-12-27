@@ -89,13 +89,14 @@ class Originals:
         self.destination = destination
         self.used = set()
 
-    def get(self, item):
+    def get(self, item, *, allow_empty=False):
         exact(item, "reference bytes sha256")
         name = item["reference"]
         require(re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9._-]*(?:/[a-zA-Z0-9][a-zA-Z0-9._-]*)*", name)
                 and name.casefold() not in self.used, "原件路径越界、重复或含别名")
         self.used.add(name.casefold())
-        raw = read(self.root / name, item["sha256"])
+        path = self.root / name
+        raw = regular(path).read_bytes() if allow_empty else read(path, item["sha256"])
         same(item, ref(name, raw), "原件长度或摘要不符")
         if self.destination:
             path = self.destination / name
@@ -108,13 +109,26 @@ class Originals:
         return raw
 
 
+def cli_events(subject, output, code):
+    symbol = subject["kind"] == "snupkg"
+    target = "symbol-push" if symbol else "package-push"
+    endpoint = "https://www.nuget.org/api/v2/" + ("symbolpackage" if symbol else "package")
+    expected = f"Pushing {subject['fileName']} to '{endpoint}'..."
+    # HTTP 分类只区分目标种类，不能证明该进程实际选择的文件名。
+    identities = [line.strip() for line in output.splitlines()
+                  if re.search(r"\bPushing\b|\.s?nupkg\b", line, re.I)]
+    require(identities == [expected] and output.index(expected) < output.find("PUT "),
+            "外部 CLI 缺唯一归档身份、目标不符或混入其他件")
+    parsed, result = r5_oidc.cli_result(output, symbol, code)
+    events = [e["status"] for e in parsed if e["phase"] == target]
+    return events, result
+
+
 def history(store, subject, attempts, window):
     """每次进程和每个 PUT 分列，409、错目标、缺响应等不能被后续成功掩盖。"""
     require(type(attempts) is list and attempts, "缺外部尝试及请求原件")
     requests = {}
     operations, known = set(), []
-    symbol = subject["kind"] == "snupkg"
-    target = "symbol-push" if symbol else "package-push"
     previous = utc(window["historyFrom"])
     for index, item in enumerate(attempts):
         exact(item, "channel operation at sha256 stdout exitCode exitFile requests")
@@ -129,15 +143,7 @@ def history(store, subject, attempts, window):
         require(type(code) is int and store.get(item["exitFile"]).decode().strip() in
                 (str(code), "exit_code=" + str(code)), "进程退出原件不符")
         output = store.get(item["stdout"]).decode()
-        endpoint = "https://www.nuget.org/api/v2/" + ("symbolpackage" if symbol else "package")
-        expected = f"Pushing {subject['fileName']} to '{endpoint}'..."
-        # HTTP 分类只区分目标种类，不能证明该进程实际选择的文件名。
-        identities = [line.strip() for line in output.splitlines()
-                      if re.search(r"\bPushing\b|\.s?nupkg\b", line, re.I)]
-        require(identities == [expected] and output.index(expected) < output.find("PUT "),
-                "外部 CLI 缺唯一归档身份、目标不符或混入其他件")
-        parsed, result = r5_oidc.cli_result(output, symbol, code)
-        events = [e["status"] for e in parsed if e["phase"] == target]
+        events, result = cli_events(subject, output, code)
         require(result == ("success" if index == len(attempts) - 1 else "failed")
                 and type(item["requests"]) is list and len(events) == len(item["requests"]) > 0,
                 "外部 CLI 请求、退出结果或冲突未核清")

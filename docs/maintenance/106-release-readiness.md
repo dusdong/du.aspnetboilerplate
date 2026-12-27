@@ -1,5 +1,19 @@
 # 10.6 材料、公开实物与消费复核
 
+## SignalR 单库验收
+
+2026-12-27，使用 [`verify-signalr`](106-stable-publishing.md#signalr-实物验收)对 [Du.Abp.AspNetCore.SignalR 10.6.0](https://www.nuget.org/packages/Du.Abp.AspNetCore.SignalR/10.6.0) 完成匿名验收。下面只记录本次公开实物和实际调用。正式账本仍在第 2 件。
+
+| 证据 | 实测结果 | 范围 |
+| --- | --- | --- |
+| 主包 | Listed，仓库验签、时间戳、所有者、来源及冻结成员通过。签后 SHA-256 为 `cdaa999d858ac8395d9f2b5ff2dc77da6234385b25248608cd0a9610c55df0b7` | CLI 留存 HTTP 201、退出 0。官方逐请求归属与处理未知 |
+| 冷消费 | SDK 10.0.405、`net10.0`、仅 nuget.org。空缓存直引 SignalR 与 Log4Net 10.6.0，传递引入同版核心，共还原 35 包。工作单元、日志、编译和实载通过 | 数量描述本次实际还原。三份受控 DLL 按冻结摘要核实 |
+| 回环 | [探针](../../eng/release-probe/Program.cs)先与一个连接握手、执行 Echo 并正常关闭，再新建连接重复，ID 不同 | 未测并发连接、异常断线自动重连或会话恢复 |
+| 符号 | 同版主包与同一消费原件复验通过。归档、DLL、CodeView、校验和及服务 PDB 匹配，PDB SHA-256 为 `84e075132b0aaa9e4a8f02e76324a4c2e9dbd20e26eaa76f6f129d0fe6ef5916` | 保留首次 HTTP 403、退出 1 和另次 HTTP 201、退出 0。不推断哪次提交对应现件 |
+| Source Link | 映射和嵌源已核。另按 PDB 指向的[生产提交](https://github.com/dusdong/aspnetboilerplate/commit/9ef84628b87b93579accc0766de9cf542bc49cd8)取回源码，首轮匹配 6 份，补取超时项后共 8/8 摘要相符 | 命令自身仍报 `remoteSource=unchecked`。未验 IDE 自动下载或断点 |
+
+离线复读不执行归档内程序。错位、缺首败、替换服务 PDB 均被拒绝。接续演练复用了匿名原件，正式草稿、账户、再次取件与账本均为替身。原账未新增凭据，未重测整线。
+
 ## Log4Net 单库验收
 
 **2026-12-26 UTC（东八区 12 月 27 日）**　[Du.Abp.Castle.Log4Net 10.6.0](https://www.nuget.org/packages/Du.Abp.Castle.Log4Net/10.6.0) 的公开主包、符号和单库消费均已核实。仅增量核验第 5、6 件，[正式运行和恢复记录](106-stable-publishing.md)单列。原连续进度仍为 2/52，首阻 3。
@@ -66,7 +80,7 @@ Console.WriteLine(line);
 
 | 复核对象 | 本次通过范围 | 不能据此认定 |
 | --- | --- | --- |
-| 定稿与[独立修订](106-open-telemetry-revision-batch.md) | 每批 27 个主包、26 个新符号。仅观测主符不同，另 51 件相同。定稿索引复算逐字节相同 | 重建同版可替换，或本次已重做隔离作者签名 |
+| 定稿与[独立修订](106-open-telemetry-revision-batch.md) | 每批 27 个主包、26 个新符号。仅观测主符不同，原序列其余 50 件和复用引擎相同。定稿索引复算逐字节相同 | 重建同版可替换，或本次已重做隔离作者签名 |
 | 公开归档 | Du.Abp、SignalR 10.6.0 和 OpenTelemetry 0.2.0 主包通过仓库验签及成员核对。前两件另有公开符号归档 | 观测符号已公开，或任一公开符号服务已实测可调试 |
 | 公开联合消费 | 一个纯包入口同时直引以上三件，核 53 个还原包、2 条受控精确边和 6 个实际加载的 DLL | 三组独立安装、27 包公开全量、生产宿主兼容 |
 | 本地候选消费 | 两轮独立冷验各 187 包、40 条受控精确边、27 个受控程序集自然实载和 9 个关键第三方 DLL | 新件已签后验收，或外部服务和多进程均通过 |

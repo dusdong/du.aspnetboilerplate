@@ -132,6 +132,8 @@ class Release(hosted.Release):
 
     def permit_new(self, sequence):
         # SignalR 有外部上传历史，后续 404 也不能视作首次发送。原观测附件不对应已公开修订。
+        if self.identity["scope"] == "stable-106-publishing":
+            require(sequence not in PAIR_POSITIONS, "已公开的独立件只可按原序号关联，禁止新申请和发送")
         require(sequence not in (3, 4, 13, 14), "已知公开件或原观测附件禁止新申请和发送，只可查证")
 
     def approval(self, values):
@@ -325,9 +327,12 @@ class Ledger:
         require(state == release.identity and isinstance(self.records, list) and 1 <= len(self.records) <= 52,
                 "正式账本身份不符")
         has_pair = os.path.lexists(work.parent / PAIR_ROOT)
-        require(not has_pair or 2 <= len(self.records) <= 4, "独立记录与原账本重叠或缺前置")
+        require(not has_pair or len(self.records) >= 2, "独立记录缺原账前置")
         names = list(release.items)
         for index, entry in enumerate(self.records):
+            if self.pair and index + 1 in PAIR_POSITIONS:
+                self.pair.validate_reference(index + 1, entry)
+                continue
             if "recordType" in entry:
                 require(not has_pair or index >= 2, "独立记录缺原始主符尝试")
                 validate_entry(self, index + 1, entry)
@@ -337,6 +342,8 @@ class Ledger:
                 # 第 3、4 件的历史草稿可能已经包含独立放行标记。
                 from release_pair import PairLedger
                 self.pair = PairLedger(self)
+                self.runs.update(self.pair.runs)
+                self.logins.update(self.pair.logins)
             require(entry["status"] == "verified" or index == len(self.records) - 1, "未决项后不能继续")
         check_revisions(self)
         require({p.name for p in work.iterdir()} <= {"ledger.json", "ledger.lock"} |
@@ -350,11 +357,24 @@ class Ledger:
             self.validate_attempt(prior, name)
         self.validate_attempt(entry, name)
 
-    def complete_prefix(self):
+    def verified_prefix(self):
         # 只有构造时通过了分型校验的前缀才参与选件，旧 13、14 仅供查证。
-        return all((index not in (13, 14) or entry.get("recordType") == "revisionReference")
-                   and ("recordType" in entry or entry["status"] == "verified")
-                   for index, entry in enumerate(self.records, 1))
+        for index, entry in enumerate(self.records, 1):
+            if ((index in (13, 14) and entry.get("recordType") != "revisionReference")
+                    or ("recordType" not in entry and entry["status"] != "verified")):
+                return index - 1
+        return len(self.records)
+
+    def complete_prefix(self):
+        return self.verified_prefix() == len(self.records)
+
+    def require_standard(self, sequence):
+        if self.pair:
+            self.pair.require_current()
+            require(self.pair.complete_prefix(), "独立记录待验，不可继续")
+        if sequence >= 5 and (self.pair or self.release.identity["scope"] == "stable-106-publishing"):
+            require(sequence > 6 and self.pair and len(self.records) >= 6,
+                    "第 5、6 件只可逐件关联，禁止重发、补登记或越过")
 
     def validate_attempt(self, entry, name):
         release = self.release
@@ -365,6 +385,9 @@ class Ledger:
                 and entry["receipt"] == f"evidence-{ticket}"
                 and type(entry["permitAttempted"]) is bool
                 and public.HEX_SHA256.fullmatch(binding["assetsSha256"]), "账本意向、顺序或审批不符")
+        if self.pair:
+            require(ticket not in self.pair.intents and binding["loginRun"] not in self.pair.logins,
+                    "不得复用独立意向或登录")
         self.intents.add(ticket)
         require(binding["loginRun"] not in self.runs, "仅登录与上传运行号重复")
         self.logins.add(binding["loginRun"])
@@ -555,7 +578,8 @@ class Ledger:
 
     def plan(self, fields, proof_sha):
         approval = self.release.approval(fields)
-        require(not self.pair, "已有独立记录，原序列尚未关联，不可再发")
+        self.require_standard(approval["sequence"])
+        require(not self.pair or approval["loginRun"] not in self.pair.logins, "不得复用独立登录")
         if proof_sha is not None:
             return self.recovery_plan(approval, proof_sha)
         require(self.complete_prefix(),
@@ -564,7 +588,7 @@ class Ledger:
         return approval
 
     def expected_labels(self):
-        return None
+        return self.pair.expected_labels() if self.pair else None
 
     def github_writer(self):
         require(os.environ.get("GH_TOKEN"), "未提供本次 GitHub 身份")
@@ -593,7 +617,7 @@ class Ledger:
         binding = expected | {"intent": uuid4().hex, "assetsSha256": assets_sha}
         require(self.same_draft(binding) and (asset.get("label") or "") == old_label, "草稿附件或原放行标记不符")
         ticket = binding["intent"]
-        require(ticket not in self.intents, "新意向与历史重复")
+        require(ticket not in self.intents and (not self.pair or ticket not in self.pair.intents), "新意向与历史重复")
         # 前置检查不产生意向，失败时保留检查材料，不能污染账本。
         evidence = self.work.parent / f"gate-{ticket}"
         release.gate(release.item(name), evidence)
@@ -749,6 +773,7 @@ def main(argv=None):
     commands = parser.add_subparsers(dest="command", required=True)
     import existing_106 as existing
     existing.add_commands(commands)
+    existing.signalr.add_command(commands)
     for command in ("prepare", "check-write", "push"):
         commands.add_parser(command)
     add_single_commands(commands)
@@ -756,6 +781,8 @@ def main(argv=None):
     try:
         args = parse_args(parser, argv)
         release = Release()
+        if args.command == "verify-signalr":
+            return existing.signalr.execute(release, args)
         if args.command in existing.COMMANDS:
             subject = f"位置 {args.sequence} "
             return existing.execute(release, args)

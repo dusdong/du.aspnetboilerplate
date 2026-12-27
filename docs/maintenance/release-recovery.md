@@ -9,7 +9,9 @@
 - [Ledger](../../eng/publish_106_stable.py) 验证原意向、回执、既存登记和有序修订引用。读者复核已验主包的下载、签名成员、冻结成员及验签日志，已验符号另核 DLL 和 PDB。只读离线原件，不刷新签名信任或公开可用性。历史回执若仅以摘要引用任意目录中的额外受理补证，当前无法定位原件，停止核验。
 - `records` 按原位置列出尝试、既存凭据或引用。`attempts` 只列真实类型的尝试，一次恢复保留嵌套的 `recovery.prior`、原证明摘要、来源和原结论。`accepted` 保留原值，假值不能推断整次未受理。曾接受残余风险的维护者决定不能用作其他件的证明。
 - `revisions` 分别列出修订封存、七字段原引用、关联索引链末摘要和是否已关联。第 13、14 位原附件不抵扣修订。只封存或只有孤立关联索引时不计入连续前缀。内置过渡演练仍按[原入口](../../eng/rehearse_106_transition.py)核专用母本和演练修订。
-- `verifiedPrefix`、`firstBlock` 和 `nextAction` 仅报告可核范围。原账连续核至 2 时，第 3 件停在 `EXISTING_EVIDENCE_REQUIRED`。第 3、4 件均须按原规则分别登记。原件禁止重发，任何位置无记录都不授予发送权。
+- `verifiedPrefix`、`firstBlock` 和 `nextAction` 仅报告可核范围。原账至 2 时首阻为 3，原因是 `EXISTING_EVIDENCE_REQUIRED`。3、4 可按[版本 2](106-stable-publishing.md#signalr-实物验收)分别登记。未知的历史归属与处理保留原值。
+- 独立 Log4Net 账本按同级原位置复核。`pairVerified` 列独立已验，`pairLinked` 列原账已关联。到 4 或 5 时核 `nextLinkSequence`，只可[另批关联](106-stable-publishing.md#按原序号逐件关联)相应的 5 或 6。`pairReference` 不增加 `attempts`。缺账、原件错绑或摘要冲突时查证，禁止创建新意向。
+- 合法追加会改变原账整文件摘要。重启先看 `release_pair.py status` 并核此前的记录和本件新增引用或凭据。旧登记摘要继续保护旧快照，新快照须另核，不得用文件当前值自动刷新。
 
 ## 新批先查证
 

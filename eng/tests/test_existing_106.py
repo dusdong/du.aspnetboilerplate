@@ -210,6 +210,20 @@ class ExistingTests(unittest.TestCase):
         for i in range(2, n + 1):
             self.seed(i)
 
+    def test_delivery_schema_is_not_a_fallback_for_other_positions(self):
+        for n, action in ((2, "register"), (13, "seal")):
+            if n == 13:
+                self.prefix(12)
+            session = Session(self, n, action)
+            before = self.path.read_bytes()
+            proof = {k: session.data[k] for k in ("first", "window", "subject", "action")}
+            proof.update(schemaVersion=2, inputs={}, operator=self.release.identity["publisher"])
+            self.assertEqual(session.prepare(proof), 1)
+            self.assertEqual(session.command("observe-existing", "--output", session.root / "new",
+                                             "--delivery", session.root), 1)
+            self.assertEqual(session.prepare(), 0)
+            self.assertEqual(before, self.path.read_bytes())
+
     def test_runner_rejects_historical_targets_before_gate(self):
         self.prefix(14)
         path = self.work.parent / "event.json"

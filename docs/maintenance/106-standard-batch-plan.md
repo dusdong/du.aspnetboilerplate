@@ -2,6 +2,8 @@
 
 **2026-12-26 UTC（东八区 12 月 27 日）单库增量。** 第 5、6 件 [Du.Abp.Castle.Log4Net 10.6.0](https://www.nuget.org/packages/Du.Abp.Castle.Log4Net/10.6.0) 主包与符号归档现均已公开核验，符号服务和断点通过。见[安装与摘要](106-release-readiness.md#log4net-单库验收)、[正式回执和恢复](106-stable-publishing.md)。独立已验 `[5, 6]`，原连续进度 **2/52，首阻 3**。禁止重发或据此放开第 7 件。
 
+**2026-12-27，SignalR 增量。** 第 3、4 件[匿名实物及功能验收](106-release-readiness.md#signalr-单库验收)通过，待分别核准登记。下表中的 GET 结果固定于原采样，单库增量不改旧快照。
+
 ## 原始观察快照
 
 以下三主包、两符号统计和逐件表保留首次观察结果。表内第 5、6 件的 `404 / 404` 仅反映发布前状态。本次未重新核验全部 26 对。
@@ -71,7 +73,7 @@
 
 ## 从哪里接续
 
-1. 已可见同版只核对，禁止覆盖或重发。[NuGet 发布协议](https://learn.microsoft.com/en-us/nuget/api/package-publish-resource)规定相同 ID 和版本会被拒绝。404 不能证明既往尝试未受理，也不能保证当前可写。
-2. 第 5–6 件按[单库顺序例外](106-stable-publishing.md#按前置先行的单库主符对)独立记录。已先核 `Du.Abp [10.6.0]` 公开签名和冻结输入，验收第 5 件后再核第 6 件。原连续前缀不变，本表不授予放行许可。
+1. 已占用的同版只核对，禁止覆盖或重发。[主包协议](https://learn.microsoft.com/en-us/nuget/api/package-publish-resource)与[符号协议](https://learn.microsoft.com/en-us/nuget/api/symbol-package-publish-resource)不同。同版符号允许多次提交，当前下载不能证明具体请求的归属。404 也不能证明可写。
+2. 第 3、4 件按 [SignalR 版本 2](106-stable-publishing.md#signalr-实物验收)逐件登记，连续至 4 后仅可按原位置[关联独立已验的 5、6](106-stable-publishing.md#按原序号逐件关联)。核至 6 只重评 7，本表不授予许可。
 3. 独立修订不替换原索引及附件。不能证明接续时记录受限位置，保留既有账本。见[只读核验结果](../../openspec/changes/archive/2026-12-26-verify-106-release-readiness/tasks.md)和[下一步逐件清单](106-next-release-preparation.md)，真实写入按[单件流程](106-stable-publishing.md)另行批准。
 4. 后续版本按各自版本表和包范围重复核验。按[双路径设计](dual-release-paths.md)分别处理日常发行、失败查证和单件关闭，标签、Release、默认版本与生产独立决策。

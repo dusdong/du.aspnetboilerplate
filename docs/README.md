@@ -7,9 +7,10 @@
 | 任务 | 入口 |
 | --- | --- |
 | 演练新批次 NuGet 发行与恢复 | [操作与停写](maintenance/dual-release-paths.md) · [Python 契约](maintenance/release-contract.md) · [日常进度](maintenance/release-daily.md) · [旧账与恢复](maintenance/release-recovery.md) · [分项验收](../openspec/changes/define-dual-release-paths/tasks.md) |
+| 查看待开发的 NuGet 验收方案 | [第 13 位修订主包](../openspec/changes/verify-106-otel-main-delivery/proposal.md) · [第 14 位独立符号](../openspec/changes/prepare-106-independent-symbol-release/proposal.md) · [新批有界续验](../openspec/changes/bound-release-verification/proposal.md) |
 | 单人核对发行准备与换版影响 | [本机只读预演与源码证据](maintenance/release-plan.md) · [审阅 Mit14 发行账本](maintenance/release-ledger.md) |
 | 核对 10.6 当前可用范围和开发任务 | [逐件公开结果与待核范围](maintenance/106-standard-batch-plan.md) · [实物、验签与消费复跑](maintenance/106-release-readiness.md) · [只读核验归档](../openspec/changes/archive/2026-12-26-verify-106-release-readiness/tasks.md) |
-| 规划 10.6 下一步 | [日常发行、恢复与逐件准备](maintenance/106-next-release-preparation.md) · [已公开件接续验收](../openspec/changes/archive/2026-12-26-enable-106-release-continuation/tasks.md) |
+| 规划 10.6 下一步 | [日常发行、恢复与逐件准备](maintenance/106-next-release-preparation.md) · [SignalR 验收](maintenance/106-release-readiness.md#signalr-单库验收) · [逐件关联](maintenance/106-stable-publishing.md#按原序号逐件关联) |
 | 提交前验证 10.6 源码 | [本机维护构建、ARM64 复跑与覆盖范围](maintenance/local-106-validation.md) |
 | 核对 10.6 稳定候选 | [制备与独立冻结签前输入](maintenance/prepare-106-stable-packages.md) · [说明定稿与新批演练](maintenance/106-final-materials.md) · [原批与冻结后新批的隔离签名及实包消费](maintenance/106-signed-consumption.md) |
 | 演练 10.6 稳定候选发行步骤 | [原批逐件演练](maintenance/106-stable-rehearsal.md) · [独立的仅登录检查](maintenance/106-stable-login.md) · [定稿批托管发行准备](maintenance/106-stable-publishing.md) |
@@ -163,7 +164,11 @@ git submodule status
 
 主仓使用 `openspec-cn` 的 `spec-driven` 工作流。项目约束和制品规则见 [OpenSpec 配置](../openspec/config.yaml)。
 
-2026-12-26，10.6 的[只读核验](../openspec/changes/archive/2026-12-26-verify-106-release-readiness/tasks.md)和[既存登记的本地实施与隔离验收](../openspec/changes/archive/2026-12-26-enable-106-release-continuation/tasks.md)已同步稳定规范并归档。正式账本连续核至第 2 件，[第 3、4 件](maintenance/106-stable-publishing.md#signalr-两件各需准备什么)仍待逐件查证和核准。[正式发行任务 3.2](../openspec/changes/prepare-106-stable-publishing/tasks.md)未完成，[第 14 位独立符号专项](../openspec/changes/prepare-106-independent-symbol-release/tasks.md)仅为提案。
+2026-12-27，[公开发行规范](../openspec/specs/public-package-release/spec.md)已同步 [SignalR 版本 2](maintenance/106-stable-publishing.md#signalr-实物验收)和 [Log4Net 逐件关联](maintenance/106-stable-publishing.md#按原序号逐件关联)的本地规则。正式连续 2/52，3、4 尚未登记，5、6 独立已验尚未关联。[正式任务 3.2](../openspec/changes/prepare-106-stable-publishing/tasks.md)未完成。
+
+待开发的范围分为[修订主包证明](../openspec/changes/verify-106-otel-main-delivery/proposal.md)、[独立符号专项](../openspec/changes/prepare-106-independent-symbol-release/proposal.md)和[新批有界续验](../openspec/changes/bound-release-verification/proposal.md)。前两项各按修订键独立核实，后一项只在隔离批次验证。
+
+2026-12-26，10.6 的[只读核验](../openspec/changes/archive/2026-12-26-verify-106-release-readiness/tasks.md)和[既存登记的本地实施与隔离验收](../openspec/changes/archive/2026-12-26-enable-106-release-continuation/tasks.md)已同步稳定规范并归档。
 
 2026-12-23，10.6 [原布局仅登录](../openspec/changes/archive/2026-12-23-verify-106-stable-login/tasks.md)、[原批离线演练](../openspec/changes/archive/2026-12-23-rehearse-106-stable-release/tasks.md)和[说明定稿与联合验收](../openspec/changes/archive/2026-12-23-finalize-106-package-materials/tasks.md)已同步规范并归档。[稳定版单件发行准备](../openspec/changes/prepare-106-stable-publishing/tasks.md)仍在进行。旧提交的登录回执不适用于新增写入作业后的最终提交，正式发行与公开签后消费尚未验收。
 

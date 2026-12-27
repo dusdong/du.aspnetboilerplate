@@ -2,13 +2,15 @@
 
 ## Context
 
-[正式入口](../../../eng/publish_106_stable.py)按文件名从原定稿重建审批。`Release.draft` 核 52 件，`Ledger.same_draft` 固定首条草稿和附件 ID 集合，`submit` 按记录数取下一件。`Release.verify_public` 默认核原主包成员和 PDB。直接给同名的新附件会同时破坏取件、查账和后续前缀校验。[过渡演练](../../../eng/rehearse_106_transition.py)直接读取 `binding` 和 `status`，其 `revised` 也指向另一批。
+[正式入口](../../../eng/publish_106_stable.py)按文件名从原定稿重建审批。`Release.draft` 核 52 件，`Ledger.same_draft` 固定首条草稿和附件 ID 集合，`submit` 按记录数取下一件。`Release.verify_public` 默认核原主包成员和 PDB。直接给同名的新附件会同时破坏取件、查账和后续前缀校验。[过渡演练](../../../eng/rehearse_106_transition.py)已在复核整本后识别 `existingEvidence` 和 `pairReference`。其 `revised` 指向内置演练批，拒绝独立修订引用。
 
 2026-12-26 的[公开核验](../../../docs/maintenance/106-release-readiness.md)只证实公开 DLL 与本地修订 PDB 匹配。符号归档 404 不能证明无请求、无在途或无冲突。当前停止在查证，不能从观察报告生成正式凭据。
 
 ## Goals / Non-Goals
 
 仅设计 `otel-symbols` 尚未公开且确需发送时的处理。[既存登记](../archive/2026-12-26-enable-106-release-continuation/design.md)的修订账本、两种新行和连续性校验已通过隔离验收。本专项拟为同一修订账本增加真实尝试。沿用[正式指南](../../../docs/maintenance/106-stable-publishing.md)中原账本原位续作的限制，禁止用新目录重开原批。独立修订有自己的批次身份，不能提交标准件。不得以本案启动原 13、原 14、修订主包、其他符号或第 15 件。
+
+原账连续至 12 后，须按现行既存规则独立封存并关联第 13 位，再评估本专项。[修订主包证明提案](../verify-106-otel-main-delivery/proposal.md)拟简化的仅是 `otel-main` 的两次证明。即使该提案实施，第 14 位仍须独立核实原意向、官方归属、在途、实际符号交付与发送条件。两个变更的共同读者须兼容已封存的主包证明。
 
 ## Decisions
 
