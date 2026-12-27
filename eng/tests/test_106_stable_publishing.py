@@ -219,3 +219,109 @@ class StablePublishingTests(unittest.TestCase):
             connection.request.assert_called_once()
             self.assertFalse(any(name.lower().startswith("x-nuget") for name in connection.request.call_args.args[3]))
             connection.close.assert_called_once()
+
+
+class StableSymbolGateTests(unittest.TestCase):
+    def setUp(self):
+        self.enterContext(patch.object(socket.socket, "connect", side_effect=AssertionError("禁止联网")))
+        self.enterContext(patch.object(oidc, "push_archive", side_effect=AssertionError("禁止上传")))
+        self.enterContext(patch.object(stable, "github_write", side_effect=AssertionError("禁止写入")))
+        self.root = Path(self.enterContext(TemporaryDirectory())).resolve()
+        self.release = stable.Release()
+        self.item = list(self.release.items.values())[7]
+        self.url = "https://www.nuget.org/api/v2/symbolpackage/du.abp.entityframework.common/10.6.0"
+        package = self.release.packages[self.item["packageId"]]
+        self.pdb = Path(package["dll"]["path"]).with_suffix(".pdb").name
+        package["pdb"]["sha256"] = stable.digest(b"pdb").hexdigest()
+        self.client = self.enterContext(patch.object(stable.public, "OfficialNuGet")).return_value
+        self.client.get.side_effect = self.get
+        dotnet = self.enterContext(patch.object(stable.public, "Dotnet")).return_value
+        dotnet.symbol.return_value = {"name": self.pdb, "guid": "Ab12", "checksum": "SHA256:test"}
+        zipfile = self.enterContext(patch.object(stable.public, "ZipFile"))
+        zipfile.return_value.__enter__.return_value.read.return_value = b"dll"
+        self.main = self.enterContext(patch.object(stable.public, "verify_main"))
+        self.archive_status = self.pdb_status = 404
+        self.archive_route = self.url
+
+    def get(self, url, headers=None):
+        if headers is None:
+            self.assertEqual(url, self.url)
+            status, route = self.archive_status, self.archive_route
+        else:
+            self.assertEqual(headers, {"SymbolChecksum": "SHA256:test", "SymbolChecksumValidationSupported": "1"})
+            self.assertTrue(url.startswith(stable.public.SYMBOLS + "/"))
+            self.assertEqual(url.rsplit("/", 1)[1].lower(), self.pdb.lower())
+            status, route = self.pdb_status, url
+        if status is None:
+            raise TimeoutError("private")
+        return {"url": url, "effectiveUrl": route, "httpStatus": status}, b"pdb" if status == 200 else None
+
+    def test_archive_and_pdb_matrix(self):
+        for archive in (404, 200, 403, 409, 429, 503, None):
+            for pdb in (404, 200, 403, 409, 429, 503, None):
+                with self.subTest(archive=archive, pdb=pdb):
+                    self.archive_status, self.pdb_status = archive, pdb
+                    evidence = self.root / f"{archive}-{pdb}"
+                    if archive == pdb == 404:
+                        self.release.gate(self.item, evidence)
+                    else:
+                        with self.assertRaises(TimeoutError if pdb is None else VerificationError):
+                            self.release.gate(self.item, evidence)
+                    self.assertEqual(stable.load(evidence / "symbol-archive.json")["httpStatus"], archive)
+                    self.assertEqual(self.main.call_args.args[3:5], (self.item["packageId"], "10.6.0"))
+                    path = evidence / "target" / ("interrupted.json" if pdb is None else "receipt.json")
+                    record = stable.load(path)
+                    self.assertEqual(record["symbols"]["debug"]["name"], self.pdb)
+                    observations = record["symbols"]["observations"]
+                    if pdb is None:
+                        self.assertEqual(record["error"], "TimeoutError")
+                        self.assertNotIn("private", path.read_text())
+                    else:
+                        self.assertEqual([event["httpStatus"] for event in observations], [pdb] * (3 if pdb == 404 else 1))
+
+    def test_wrong_archive_route_or_wrong_pdb_never_clears(self):
+        for statuses in ([], [200, 404], [503, 404], [None, 404]):
+            events = [{"httpStatus": status} for status in statuses]
+            self.assertFalse(self.release.target_absent(self.item, {"status": "pending", "symbols": {"observations": events}}))
+        self.archive_route = "https://globalcdn.nuget.org/symbol-packages/another.snupkg"
+        with self.assertRaises(VerificationError):
+            self.release.gate(self.item, self.root / "other")
+        self.archive_route = self.url
+        self.pdb_status = 200
+        self.release.packages[self.item["packageId"]]["pdb"]["sha256"] = "a" * 64
+        with self.assertRaises(VerificationError):
+            self.release.gate(self.item, self.root / "conflict")
+        self.assertEqual(stable.load(self.root / "conflict/target/receipt.json")["status"], "failed")
+
+    def test_runner_never_clears_occupied_symbol(self):
+        head = "1" * 40
+        binding = self.release.approval({"fileName": self.item["fileName"], "workflowCommit": head,
+            "tagCommit": "2" * 40, "tagObject": "3" * 40, "draftId": "200", "assetId": "308", "loginRun": "108"})
+        binding.update(intent="b" * 32, runId="808", assetsSha256="c" * 64)
+        event = self.root / "event.json"
+        event.write_bytes(stable.encoded({"inputs": stable.hosted.event_inputs(binding) | {"mode": stable.MODE}}))
+        env = {"GITHUB_EVENT_PATH": str(event), "GITHUB_REPOSITORY": oidc.REPO, "GITHUB_REF": "refs/heads/main",
+               "GITHUB_EVENT_NAME": "workflow_dispatch", "GITHUB_RUN_ATTEMPT": "1", "GITHUB_JOB": stable.MODE,
+               "GITHUB_WORKFLOW_REF": f"{oidc.REPO}/{stable.login.WORKFLOW}@refs/heads/main",
+               "GITHUB_RUN_ID": binding["runId"], "GITHUB_SHA": head, "GITHUB_WORKFLOW_SHA": head}
+        self.enterContext(patch.dict(os.environ, env, clear=True))
+        for method in ("check_login", "release_tag", "head", "check_file"):
+            self.enterContext(patch.object(self.release, method))
+        self.enterContext(patch.object(subprocess, "check_output", return_value=head))
+        self.enterContext(patch.object(oidc, "download_asset"))
+        self.enterContext(patch.object(self.release, "run", return_value={"status": "in_progress"}))
+        self.enterContext(patch.object(self.release, "draft",
+            return_value=({"label": stable.permit(binding)}, binding["assetsSha256"])))
+        for action, permit in (("prepare", "permit.json"), ("check-write", "write-cleared.json")):
+            with self.subTest(action=action):
+                root = self.root / action
+                root.mkdir()
+                os.environ["RUNNER_TEMP"] = str(root)
+                if action == "check-write":
+                    self.archive_status = 404
+                    self.assertEqual(self.release.runner("prepare"), 0)
+                self.archive_status = 200
+                with self.assertRaisesRegex(VerificationError, "符号归档"):
+                    self.release.runner(action)
+                self.assertFalse((root / stable.MODE / permit).exists())
+                self.assertEqual(stable.load(root / stable.MODE / action / "symbol-archive.json")["httpStatus"], 200)

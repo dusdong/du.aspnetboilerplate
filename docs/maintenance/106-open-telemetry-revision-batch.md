@@ -1,6 +1,8 @@
 # 10.6 OpenTelemetry 独立修订批
 
-**2026-12-27，正式连续 6/52。** 第 3、4 件 SignalR 已逐件登记两条 `existingEvidence`，第 5、6 件 Log4Net 已逐件关联两条 `pairReference`。新进程复核通过，四件均未重发。首阻为第 7 件，只可重评，尚未获操作许可。
+修订的封存与关联须另核原账及修订账。正式进度以[原账只读状态入口](106-next-release-preparation.md)复核结果为准。
+
+**2026-12-27 关联完成时的历史快照**　原账连续核至 6/52。第 3、4 件 SignalR 已逐件登记两条 `existingEvidence`，第 5、6 件 Log4Net 已逐件关联两条 `pairReference`。新进程复核通过，四件均未重发。当时首阻为第 7 件，只可重评，未获操作许可。
 
 **2026-12-27 02:07 UTC**　[Du.Abp.OpenTelemetry 0.2.0](https://www.nuget.org/packages/Du.Abp.OpenTelemetry/0.2.0) 主包已 Listed。公开下载与独立修订件逐成员一致，仅新增仓库签名。主包 HTTP 200。符号归档及三条服务 PDB 路径均返回 404，不能据此推断从未发送。主包只续验，符号须独立核对。详见[整线观察](106-standard-batch-plan.md)。
 

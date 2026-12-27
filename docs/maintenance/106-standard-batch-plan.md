@@ -1,6 +1,8 @@
 # 10.6 标准队列与公开核对
 
-**2026-12-27，正式连续 6/52。** 第 3、4 件 SignalR 已逐件登记两条 `existingEvidence`，第 5、6 件 Log4Net 已逐件关联两条 `pairReference`。新进程复核通过，四件均未重发。当前只评估第 7 件 `Du.Abp.EntityFramework.Common 10.6.0`，其直接前置第 1 件已验，第 7 件尚未放行。
+队列表和 GET 结果只记录定稿顺序及采样事实。正式进度以[原账只读状态入口](106-next-release-preparation.md)复核结果为准。
+
+**2026-12-27 关联完成时的历史快照**　原账连续核至 6/52。第 3、4 件 SignalR 已逐件登记两条 `existingEvidence`，第 5、6 件 Log4Net 已逐件关联两条 `pairReference`。新进程复核通过，四件均未重发。当时只评估第 7 件 `Du.Abp.EntityFramework.Common 10.6.0`，其直接前置第 1 件已验，第 7 件尚未放行。
 
 **先行核验时的进度。** 2026-12-26 UTC（东八区 12 月 27 日），第 5、6 件 [Du.Abp.Castle.Log4Net 10.6.0](https://www.nuget.org/packages/Du.Abp.Castle.Log4Net/10.6.0) 主包、符号归档、符号服务和断点通过核验。当时独立已验 `[5, 6]`，原连续进度为 2/52，首阻 3。见[安装与摘要](106-release-readiness.md#log4net-单库验收)、[正式回执和恢复](106-stable-publishing.md)。2026-12-27，第 3、4 件通过[匿名实物及功能验收](106-release-readiness.md#signalr-单库验收)，随后分别获准登记。以下 GET 结果保留原采样。
 
@@ -74,6 +76,6 @@
 ## 从哪里接续
 
 1. 已占用的同版只核对，禁止覆盖或重发。[主包协议](https://learn.microsoft.com/en-us/nuget/api/package-publish-resource)与[符号协议](https://learn.microsoft.com/en-us/nuget/api/symbol-package-publish-resource)不同。同版符号允许多次提交，当前下载不能证明具体请求的归属。404 也不能证明可写。
-2. 第 3、4 件的 [SignalR 版本 2 登记](106-stable-publishing.md#signalr-实物验收)与[第 5、6 件关联](106-stable-publishing.md#按原序号逐件关联)均已完成。保留原件，不重复登记或关联。第 7 件仍须核当前目标和单件授权。
+2. 第 3、4 件的 [SignalR 版本 2 登记](106-stable-publishing.md#signalr-实物验收)与[第 5、6 件关联](106-stable-publishing.md#按原序号逐件关联)均已完成。保留原件，不重复登记或关联。后续按原账首阻核对目标、意向和单件授权。
 3. 原 13、14 禁发，不替换原索引及附件。第 13 位[独立修订主包匿名验收与复读](106-open-telemetry-revision-batch.md#独立匿名验收与复读)已通过，尚未封存或关联。连续核至 12 且两账无对应意向后，才可分别核准封存和关联。第 14 位仍须[单独查证](106-next-release-preparation.md#第-14-位的条件分支)。2026-12-27 02:07 UTC，符号归档和三条服务 PDB 路径均返回 404，不能据此推断未发送或可补传。第 14 位未验，禁止越至 15。见[只读核验结果](../../openspec/changes/archive/2026-12-26-verify-106-release-readiness/tasks.md)和[下一步逐件清单](106-next-release-preparation.md)，真实写入按[单件流程](106-stable-publishing.md)另行批准。
 4. 后续版本按各自版本表和包范围重复核验。按[双路径设计](dual-release-paths.md)分别处理日常发行、失败查证和单件关闭，标签、Release、默认版本与生产独立决策。

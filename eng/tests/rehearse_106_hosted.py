@@ -147,6 +147,9 @@ class Offline(base.Services):
                 self.observations[public.package_url(name, item["version"])] = data.getvalue()
 
     def get(self, url, headers=None):
+        if url.startswith("https://www.nuget.org/api/v2/symbolpackage/"):
+            self.log(nuget=url, status=404)
+            return {"url": url, "effectiveUrl": url, "httpStatus": 404}, None
         self.observations["symbols"] = self.observations.get(url.split("/")[-1].lower())
         return super().get(url, headers)
 

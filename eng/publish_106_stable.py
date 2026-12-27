@@ -248,12 +248,51 @@ class Release(hosted.Release):
                 record["symbols"]["sourceCommit"] = package["baseCommit"]
         except public.Pending:
             record["status"] = "pending"
+        except (OSError, HTTPException, subprocess.SubprocessError) as error:
+            record.update(status="interrupted", error=type(error).__name__)
+            with suppress(OSError):
+                write_durable_json(directory / "interrupted.json", record)
+            raise
         except (VerificationError, BadZipFile, ParseError, ValueError, KeyError):
             record["status"] = "failed"
         else:
             record["status"] = "verified"
         write_durable_json(directory / "receipt.json", record)
         return record
+
+    def target_absent(self, item, result):
+        if item["kind"] != "snupkg":
+            return super().target_absent(item, result)
+        observations = result.get("symbols", {}).get("observations", [])
+        return result["status"] == "pending" and bool(observations) and all(
+            type(event.get("httpStatus")) is int and event["httpStatus"] == 404 for event in observations)
+
+    def gate(self, item, evidence):
+        if item["kind"] != "snupkg":
+            return super().gate(item, evidence)
+
+        # 归档与符号服务可能不同步，分别取证。预览及已受理件的查账不经过此检查。
+        from observe_106_fetch import urls
+        evidence.mkdir(mode=0o700)
+        name = item["fileName"]
+        url = urls(item["packageId"], item["version"])[name]
+        archive = {"url": url, "recordedAt": timestamp(), "httpStatus": None}
+        try:
+            response, data = public.OfficialNuGet(20).get(url)
+        except (OSError, HTTPException, VerificationError) as error:
+            archive["error"] = type(error).__name__
+        else:
+            archive["requestedUrl"] = response.get("url")
+            archive["httpStatus"] = response.get("httpStatus")
+            archive["effectiveUrl"] = response.get("effectiveUrl")
+            if data is not None:
+                archive.update(bytes=len(data), sha256=digest(data).hexdigest())
+        write_durable_json(evidence / "symbol-archive.json", archive)
+        super().gate(item, evidence)
+        require(type(archive["httpStatus"]) is int and archive["httpStatus"] == 404 and "bytes" not in archive
+                and archive["requestedUrl"] == url
+                and archive["effectiveUrl"] in (url, "https://globalcdn.nuget.org/symbol-packages/" + name.lower()),
+                f"{name} 符号归档未明确返回 404，停止并核对归档及服务 PDB 回执")
 
     def runner(self, action):
         key = os.environ.pop("NUGET_API_KEY", None)
@@ -717,27 +756,52 @@ class Ledger:
                     "独立原始补证缺失或冲突")
             proof_sha = args.proof_sha256
         accepted = entry["permitAttempted"] and (facts["success"] or bool(proof_sha))
-        evidence = folder / uuid4().hex
-        observed = self.release.readback(self.release.item(args.archive), evidence)
+        from existing_106_proof import sync_dir
+        if not folder.exists():
+            folder.mkdir(mode=0o700)
+            sync_dir(self.work)
+        # 先核完所有正式观察，包含目录已提交但账本尚未切换指针的记录。
+        history = list(self.history(entry, facts))
+        for old in history:
+            require(old["public"]["status"] in ("verified", "pending", "failed")
+                    and type(old["accepted"]) is bool and (not old["accepted"] or accepted)
+                    and old["proofSha256"] in (None, proof_sha), "历史状态、受理或补证不符，请核实原件及摘要")
+
+        observation = uuid4().hex
+        staged = self.work.parent / f"readback-{ticket}-{observation}"
+        evidence = folder / observation
+        require(not os.path.lexists(evidence), "查证目录已存在")
+        observed = self.release.readback(self.release.item(args.archive), staged)
+        require(staged.resolve() == staged and observed == load(staged / "receipt.json")
+                and observed["status"] in ("pending", "verified", "failed"), "本轮读回与回执不符")
         status = "pending"
-        if observed["status"] == "verified":
+        if observed["status"] == "failed" or any(old["public"]["status"] == "failed" for old in history):
+            status = "conflict"
+        elif observed["status"] == "verified":
             status = "verified" if accepted or existing else "matched"
             # 单有实物匹配可申请核定归属。曾有内容冲突则不能用后一次成功覆盖。
-            for old in self.history(entry, facts, current=evidence):
+            for old in history:
                 prior = old["public"]
-                if prior["status"] == "failed" or (prior["status"] == "verified" and not self.same_public(prior, observed)):
+                if prior["status"] == "verified" and not self.same_public(prior, observed):
                     status = "conflict"
                     break
-        elif observed["status"] == "failed":
-            status = "conflict"
         receipt = {"binding": binding, "facts": facts, "proofSha256": proof_sha, "accepted": accepted,
-                   "public": observed, "status": status, "evidence": evidence.name}
+                   "public": observed, "status": status, "evidence": observation}
         if existing and status == "verified":
             receipt["existing"] = existing
-        # 每次查证独占目录，原账本指向的回执始终可读，最后原子切换指向。
-        path = evidence / "result.json"
+        # 先持久化本轮完整回执，再原子提交目录。未完成的取件留在账外供查证。
+        for original in staged.iterdir():
+            if original.is_file():
+                with original.open("rb") as stream:
+                    os.fsync(stream.fileno())
+        path = staged / "result.json"
         write_durable_json(path, receipt)
-        entry.update(status=status, observation=evidence.name, receiptSha256=sha256(path))
+        receipt_sha = sha256(path)
+        require(load(path, receipt_sha) == receipt and not os.path.lexists(evidence), "本轮回执或提交位置已变")
+        staged.rename(evidence)
+        sync_dir(folder)
+        sync_dir(staged.parent)
+        entry.update(status=status, observation=observation, receiptSha256=receipt_sha)
         self.save()
         basis = "已证实受理" if accepted else "原尝试受理待查"
         if "existing" in receipt:

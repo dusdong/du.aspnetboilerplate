@@ -1,6 +1,17 @@
 # 10.6 稳定版单件发行与失败查证
 
-**2026-12-27，正式连续 6/52。** 第 3、4 件 SignalR 已逐件登记两条 `existingEvidence`，第 5、6 件 Log4Net 已逐件关联两条 `pairReference`。新进程复核通过，四件均未重发。首阻为第 7 件，只可重评，尚未获操作许可。
+## 原定稿单件操作索引
+
+先从[原账只读状态入口](106-next-release-preparation.md)核实连续进度、首阻和两账摘要。首阻已有意向时只按原意向[查账](#查账与接续)，不要重新提交。以下适用于原定稿普通单件，各步均不自动放行下一步。
+
+1. **预检。** 核实账户签名策略并获准读取远端后，按[下一件只读预检](106-next-release-preparation.md#原定稿下一件只读预检)核目标和前置。另核权限、在途与独占窗口。单独获准完成同提交的稳定仅登录后，再次预检取得本件底稿。
+2. **提交。** 独立核准本件操作、`approval.json` 原文和摘要后，才可用原账执行一次 [`publish_106_stable.py submit`](../../eng/publish_106_stable.py)。[单件放行](#一次放行的范围)成功后仍须核实受理。
+3. **续验。** 原运行明确成功且另获本地查账写入许可时，可显式执行 [`stable_106_verify.py wait`](106-item-verification.md#可选续验)，只查同一末件。未知或冲突时停止，保留现场。
+4. **报告。** 按[离线报告](106-item-verification.md#离线报告)用 `stable_106_verify.py report` 复核已固定的脱敏原件。缺公开材料时另行安排[匿名取件与源码核对](106-item-verification.md#匿名取件与源码)。报告不改账、不授权发送。
+
+## 原批历史与操作边界
+
+**2026-12-27 关联完成时的历史快照**　原账连续核至 6/52。第 3、4 件 SignalR 已逐件登记两条 `existingEvidence`，第 5、6 件 Log4Net 已逐件关联两条 `pairReference`。新进程复核通过，四件均未重发。当时首阻为第 7 件，只可重评，未获操作许可。
 
 ### 已独立交付的 Log4Net
 
@@ -27,6 +38,12 @@
 
 原队列和单库的 `submit` 提供 `GH_TOKEN` 时沿用原写入方式。未提供时，先用 `gh auth status --hostname github.com` 确认当前账户。工具在登记意向前通过 `gh api` 仅核登录名为 `dusdong`，无法核实时不登记意向、不派发。核实后沿用现有 CLI 身份派发和放行。无需导出令牌。两种方式均只选一次，异常后不切换方式或重发。GitHub 身份检查不能替代稳定仅登录或单件授权。
 
+### 正式符号占用检查
+
+原队列的 `submit`、托管 `prepare` 和 `check-write` 各自重新检查。先按精确 ID 和版本匿名 GET 官方 `/api/v2/symbolpackage/<小写 ID>/<版本>`，再按原规则验签并核对同版主包，从公开 DLL 的 CodeView 调试标识与校验和查询符号服务。**只有符号归档和全部适用 PDB 路径均明确返回 404，才通过此项。** 例如归档已可下载、服务 PDB 仍为 404 时必须停止。双 404 也不能排除在途请求、证明未受理或替代单件授权。
+
+本机查看原账同级的 `gate-<意向号>/`，托管查看本次 `stable-publish/prepare/` 或 `stable-publish/check-write/`。核 `symbol-archive.json` 的来源、时间、HTTP 状态和已取得字节的摘要，以及 `target/receipt.json` 的主包与服务请求。取件异常时核已有文件及 `interrupted.json`，无完整结果即停。保留现场。检查未通过时本机不登记、不派发，托管不写该步放行文件。已登记的意向只查原记录。
+
 ## 按前置先行的单库主符对
 
 [顺序例外](../../openspec/changes/archive/2026-12-27-allow-fixed-pair-release/proposal.md)仅限定稿第 5、6 件 Du.Abp.Castle.Log4Net 10.6.0。先行时，第 5 件依赖已验的第 1 件，第 6 件依赖已验的第 5 件。两件分别核准、登录并使用同一冻结索引、原标签、草稿及托管作业。现已完成独立验收，旧许可不再使用。
@@ -37,7 +54,7 @@
 python3 -B eng/release_pair.py status --work "$LEDGER"
 ```
 
-- `verifiedPrefix`、`total` 和 `firstBlock` 描述原连续进度，先行时为 2/52、首阻 3，登记与关联后为 6/52、首阻 7。`pairVerified` 仅列独立已验序号。`records` 分行列出 5、6 的身份、状态、意向、登录、运行和受理依据。没有查账回执时 `accepted=null`，`false` 表示尚无该次受理依据，不能推断明确拒绝。
+- `verifiedPrefix`、`total` 和 `firstBlock` 描述原连续进度，先行时为 2/52、首阻 3，2026-12-27 完成关联时为 6/52、首阻 7。`pairVerified` 仅列独立已验序号。`records` 分行列出 5、6 的身份、状态、意向、登录、运行和受理依据。没有查账回执时 `accepted=null`，`false` 表示尚无该次受理依据，不能推断明确拒绝。
 - `nextSequence`、`nextAction` 只给出待核动作。两件已验时均为空。状态输出不授予操作许可。缺账、来源变化、未明的在途请求、占用或冲突均须停发。
 
 下表保留先行发行时的操作。两件已验后，正式入口禁止为第 5、6 件生成上传申请或再次发送。正式旧快照缺独立账或其摘要不符时，`status` 保留可读历史，`diagnostic` 提示核对原独立账，`nextSequence`、`nextAction`、`nextLinkSequence` 均为空。禁止另建、回退到旧快照写入或补登记。
@@ -54,7 +71,7 @@ python3 -B eng/release_pair.py status --work "$LEDGER"
 
 ### 按原序号逐件关联
 
-[本地关联](../../openspec/changes/archive/2026-12-27-link-verified-release-pair/proposal.md)只追加原件引用。当前 `pairLinked=[5,6]`、`nextLinkSequence=null`，两份引用均已复核，禁止重做。以下保留先行时 `pairLinked=[]` 的接续步骤。原账连续核至 4 后，先核 `status` 的 `nextLinkSequence=5`，检查本件文件名、原意向、受理和公开核验。下例的 `PLAN` 指向账外新文件。
+[本地关联](../../openspec/changes/archive/2026-12-27-link-verified-release-pair/proposal.md)只追加原件引用。2026-12-27 完成关联时 `pairLinked=[5,6]`、`nextLinkSequence=null`，两份引用均已复核，禁止重做。以下保留先行时 `pairLinked=[]` 的接续步骤。原账连续核至 4 后，先核 `status` 的 `nextLinkSequence=5`，检查本件文件名、原意向、受理和公开核验。下例的 `PLAN` 指向账外新文件。
 
 ```sh
 python3 -B eng/release_pair.py plan-link --work "$LEDGER" --sequence 5 > "$PLAN"
@@ -66,7 +83,7 @@ python3 -B eng/release_pair.py plan-link --work "$LEDGER" --sequence 5 > "$PLAN"
 python3 -B eng/release_pair.py link --work "$LEDGER" --sequence 5 --approval "$PLAN" --approval-sha256 "$APPROVED_SHA256"
 ```
 
-中断先查 `status`。已在 `pairLinked` 的位置不重写。未追加时复核原件和原核准仍有效方可重试，冲突即停。只有第 5 件关联通过且 `nextLinkSequence=6`，才可将两条命令的序号分别改为 6，另存并单独核准新底稿。两件均已关联后只可重新评估第 7 件，没有自动推进或上传许可。停用入口时保留兼容读者及全部原件。
+中断先查 `status`。已在 `pairLinked` 的位置不重写。未追加时复核原件和原核准仍有效方可重试，冲突即停。只有第 5 件关联通过且 `nextLinkSequence=6`，才可将两条命令的序号分别改为 6，另存并单独核准新底稿。当时两件关联完成后只允许重评第 7 件，未自动推进或授予上传许可。停用入口时保留兼容读者及全部原件。
 
 ## 先查原件，再决定下一步
 
@@ -241,7 +258,7 @@ JSON 使用 UTF-8，以下字段均必填，禁止额外字段、重复键、链
 
 ### 重启与下一件
 
-- 标准登记先存同级 `continuation-*` 目录，再仅追加一条凭据。新行不能走旧查账或恢复。3 通过后只核 4，4 通过后只能按原序号分别关联已验的 5、6。每次重启核原身份、此前所有记录与新增行。两份引用齐全后只重评 7。
+- 标准登记先存同级 `continuation-*` 目录，再仅追加一条凭据。新行不能走旧查账或恢复。3 通过后只核 4，4 通过后只能按原序号分别关联已验的 5、6。每次重启核原身份、此前所有记录与新增行。两份引用齐全后仍须按原账核首阻，不能据此跳过未决意向。
 - [独立修订](106-open-telemetry-revision-batch.md)固定使用同级 `106-open-telemetry-revision-20261224-ledger`。保留草案不变。先锁原账本再锁修订账本，非阻塞独占。按 13 封存、13 另批关联、14 封存、14 另批关联逐步执行。每步重新完成全部取证和核准。封存对象与关联索引 `link-*.json` 及凭据均须保留，原账本仅保存七字段顺序引用。14 绑定 13 的封存摘要。符号未公开或仅有 404 时不能登记或发送。两份引用均可重验才重评 15。
 - 写入中断先使用兼容读取器复核两本及同级原件。孤立文件不计已验。已封存且确无引用时只允许另批同一凭据的关联。若已留下首份 `link-<引用行摘要>.json`，须连同各次孤立凭据原封保留，复核完整索引链。另批时核新底稿 `snapshots.previousLinkSha256` 等于上次索引原字节摘要，重新核实并另存 `link-<引用行摘要>-<上次索引摘要>.json`。禁止手动改名、删除或覆盖。已有相同引用不再写。首键初始化只留下目录、证据丢失、状态不明或损坏均冻结，不创建替代账本。可停用新入口并修复读者，禁止删行、覆盖原件、降级写入、重派或更换附件。
 
@@ -250,6 +267,11 @@ JSON 使用 UTF-8，以下字段均必填，禁止额外字段、重复键、链
 [正式入口](../../eng/publish_106_stable.py)的 `--work` 指向原正式账本目录，下文记作 `LEDGER`。禁止新建、清空或改用副本提交。保留同级 `gate-*` 取证目录。目录、回执或运行身份不完整时停止。
 
 获准后用 `reconcile --work <原账本目录> --archive <末件文件名>`，首次查证不加证明。缺运行号时按同一提交和意向标题查唯一首次运行。查账对外只读，**会写本地查证记录并更新原账本**。核对末件的 `status` 和 `<receipt>/<observation>/result.json`，不要只看退出码。
+
+每轮在原账同级的 `readback-<意向号>-<观察号>/` 独占取件。核 `receipt.json` 和 `result.json` 后在同一文件系统内原子移入原来的 `<receipt>/<observation>/`，再切换账本指针。不要删除、改名或自行补写任何中断材料。
+
+- 取件或写回执中断时，账外材料只供排查。保留旧指针，核清现场后只可另获准查同一原意向。
+- 若观察已提交但指针尚未切换，先核所有正式观察。未被指针引用的完整记录也受历史冲突及受理检查约束，不能据此直接认定已验。正式目录缺件或冲突须停下查证，禁止移到暂存区规避检查。历史原件及已验件不迁移。
 
 | 查账结果 | 退出码 | 下一步 |
 | --- | --- | --- |

@@ -56,6 +56,8 @@ class PairTests(unittest.TestCase):
         self.enterContext(patch.object(stable.Release, "readback", side_effect=self.readback))
         self.enterContext(patch.object(stable.Release, "verify_public", return_value={
             "status": "verified", "version": "10.6.0"}))
+        self.archive = self.enterContext(patch.object(stable.public, "OfficialNuGet")).return_value
+        self.archive.get.side_effect = lambda url: ({"url": url, "effectiveUrl": url, "httpStatus": 404}, None)
         self.error = self.enterContext(redirect_stderr(StringIO()))
 
     def write(self, path, method, data):
@@ -84,6 +86,9 @@ class PairTests(unittest.TestCase):
         state = "verified" if item["sequence"] in self.indexed else "pending"
         result = {"packageId": item["packageId"], "version": item["version"], "status": state,
                   "manifestSha256": stable.MANIFEST_SHA, "main": {"observations": [{"httpStatus": 404}]}}
+        if state == "verified":
+            result["main"].update(downloadSha256=item["sha256"], repository={}, signatureMemberSha256="a" * 64,
+                                  memberListSha256="b" * 64, signature={})
         if item["kind"] == "snupkg":
             result["symbols"] = result["main"]
         (directory / "receipt.json").write_bytes(stable.encoded(result))
@@ -151,6 +156,110 @@ class PairTests(unittest.TestCase):
         # 新意向落盘不改变远端草稿，只有 PATCH 才会添加标记。
         self.enterContext(patch.object(fixture, "sample_draft", return_value=fixture.sample_draft(self.ledger())))
         return self.submit_args(stable.encoded(self.plan_args_for_seven()).decode())
+
+    def start_seven(self):
+        self.invoke("submit", *self.standard_args(), cli=stable.main)
+        self.check_seven(2)
+        return self.work / self.ledger().records[-1]["receipt"]
+
+    def check_seven(self, code):
+        self.invoke("reconcile", "--archive", self.names[6], cli=stable.main, code=code)
+        self.assertEqual(self.calls, ["POST", "PATCH"] * 3)
+
+    def test_interrupted_readback_then_restart(self):
+        folder = self.start_seven()
+        original = self.path.read_bytes()
+        pending, = folder.iterdir()
+
+        def timeout(item, directory):
+            directory.mkdir(parents=True)
+            self.partial = directory / "partial"
+            self.partial.write_bytes(b"offline")
+            raise TimeoutError
+
+        with patch.object(stable.Release, "readback", side_effect=timeout):
+            self.check_seven(1)
+        self.assertEqual(self.path.read_bytes(), original)
+        self.assertEqual(list(folder.iterdir()), [pending])
+        self.indexed.add(7)
+        self.check_seven(0)
+        after = self.path.read_bytes()
+        with patch.object(stable.Release, "readback", side_effect=AssertionError):
+            self.check_seven(0)
+        self.assertEqual(self.path.read_bytes(), after)
+        self.assertEqual(self.partial.read_bytes(), b"offline")
+        self.assertEqual(len(list(folder.iterdir())), 2)
+
+    def test_interrupted_result_then_restart(self):
+        folder = self.start_seven()
+        original = self.path.read_bytes()
+        self.indexed.add(7)
+
+        def interrupt(path, record):
+            self.assertEqual(path.name, "result.json")
+            self.partial = path
+            path.write_bytes(b"{")
+            raise OSError
+
+        with patch.object(stable, "write_durable_json", side_effect=interrupt):
+            self.check_seven(1)
+        self.assertEqual(self.path.read_bytes(), original)
+        self.assertEqual(len(list(folder.iterdir())), 1)
+        self.check_seven(0)
+        self.assertEqual(self.partial.read_bytes(), b"{")
+        self.assertEqual(self.ledger().verified_prefix(), 7)
+
+    def test_committed_observation_before_pointer_then_restart(self):
+        folder = self.start_seven()
+        original = self.path.read_bytes()
+        self.indexed.add(7)
+        with patch.object(stable.Ledger, "save", side_effect=OSError):
+            self.check_seven(1)
+        self.assertEqual(self.path.read_bytes(), original)
+        records = {path: sha256(path) for path in folder.glob("*/result.json")}
+        self.assertEqual(len(records), 2)
+        self.assertEqual(self.ledger().verified_prefix(), 6)
+        self.check_seven(0)
+        self.assertEqual({path: sha256(path) for path in records}, records)
+        self.assertEqual(self.ledger().verified_prefix(), 7)
+
+    def test_unreferenced_conflict_and_damaged_history_block(self):
+        folder = self.start_seven()
+        pending, = folder.iterdir()
+
+        def conflict(item, directory):
+            result = self.readback(item, directory) | {"status": "failed"}
+            (directory / "receipt.json").write_bytes(stable.encoded(result))
+            return result
+
+        with patch.object(stable.Release, "readback", side_effect=conflict), patch.object(
+                stable.Ledger, "save", side_effect=OSError):
+            self.check_seven(1)
+        self.check_seven(1)
+        self.assertEqual(self.ledger().records[-1]["status"], "conflict")
+        self.indexed.add(7)
+        self.check_seven(1)
+        self.assertEqual(self.ledger().records[-1]["status"], "conflict")
+        before = self.path.read_bytes()
+        damaged = folder / ("a" * 32)
+        damaged.mkdir()
+        self.check_seven(1)
+        self.assertEqual(self.path.read_bytes(), before)
+        self.assertTrue((pending / "result.json").is_file())
+        self.assertEqual(list(damaged.iterdir()), [])
+
+    def test_archive_visible_pdb_missing_stops_standard_before_intent(self):
+        self.start_seven()
+        self.indexed.add(7)
+        self.check_seven(0)
+        approval = self.release.approval(self.plan_args_for_seven() | {
+            "fileName": self.names[7], "loginRun": "108", "assetId": "308"})
+        args = self.submit_args(stable.encoded(approval).decode())
+        self.archive.get.side_effect = lambda url: ({"url": url, "effectiveUrl": url, "httpStatus": 200}, b"archive")
+        before = self.path.read_bytes()
+        self.invoke("submit", *args, cli=stable.main, code=1)
+        self.assertEqual(self.path.read_bytes(), before)
+        self.assertEqual(self.calls, ["POST", "PATCH"] * 3)
 
     def test_standard_cli_after_pair_links(self):
         args = self.standard_args()

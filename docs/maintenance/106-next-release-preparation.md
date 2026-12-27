@@ -1,6 +1,38 @@
 # 10.6 下一步发行准备
 
-**2026-12-27，正式连续 6/52。** 第 3、4 件 SignalR 已逐件登记两条 `existingEvidence`，第 5、6 件 Log4Net 已逐件关联两条 `pairReference`。新进程复核通过，四件均未重发。首阻为第 7 件，只可重评，尚未获操作许可。[正式任务 3.2](../../openspec/changes/prepare-106-stable-publishing/tasks.md)未完成，生产默认保留 `v10.5.4`。
+**正式进度以原账实时复核为准。** 在发行仓根使用下方唯一的状态入口。核 `verifiedPrefix`、`firstBlock`、`pairLinked`、两账摘要及诊断。首阻可能已有未决意向，此时只按原意向查证。进度和预检都不授予操作许可。[正式任务 3.2](../../openspec/changes/prepare-106-stable-publishing/tasks.md)未完成，生产默认保留 `v10.5.4`。
+
+```sh
+python3 -B eng/release_pair.py status --work "$LEDGER"
+```
+
+**历史快照**　2026-12-27 原账核到 6/52、首阻 7 时，第 3、4 件 SignalR 已分别登记两条 `existingEvidence`，第 5、6 件 Log4Net 已逐件关联两条 `pairReference`，四件均未重发。其他说明中的同次数字也只表示当时状态。
+
+## 原定稿下一件只读预检
+
+只在已获准读取远端、已核实账户签名策略后执行。用干净的发行仓 `main`、本机原有 Git 对象、Python 3.12、SDK 10.0.405 和已登录的 `gh`。以下以第 9 件为例，只有实时状态确认前 8 件已验且第 9 件无意向，才按该序号核 `Du.Abp.HangFire.AspNetCore 0.2.0` 主包。不得从提示自动切换序号。先独立确认期望的完整发行仓提交 `HEAD_SHA`。用原账目录 `LEDGER`、定稿目录 `BUNDLE` 及冻结版本表文件 `VERSIONS` 的真实绝对路径。输出指向账本批次目录、发行仓和定稿目录以外尚不存在的独占目录，父目录须已存在。
+
+```sh
+python3 -B eng/stable_106_preflight.py --work "$LEDGER" --bundle "$BUNDLE" \
+  --versions "$VERSIONS" --sequence 9 --workflow-commit "$HEAD_SHA" --output "$BEFORE" &&
+shasum -a 256 "$BEFORE/report.json"
+```
+
+检查退出码 0、`status=observed` 和 `actionsAllowed=false`。报告的 `scope` 包含两账摘要、冻结索引与选件、原草稿和标签、各发布工作流、全量运行摘要、环境及生产和执行七针。按索引从 `feed` 或 `symbols` 取件。原门禁验签前置，主包核下载与精确登记，符号核同版主包、[归档及服务 PDB](106-stable-publishing.md#正式符号占用检查)。`observations` 仅保留脱敏结果和证据摘要。404 不能证明无在途。
+
+**离线复核**　`report.json` 内的 `githubChecks` 逐轮记录 UTC 时间、各发布工作流的页数、运行总数和未完成数，以及草稿附件数、已标记数和目标空标记结果。`observations` 保留已取得的前置和目标回执事实，包括包版本、状态、HTTP 响应码及可用的签名结果。失败时只读已取得的部分，缺项不能当作零或通过。
+
+`evidenceSha256` 覆盖仅由 `githubChecks`、`observations` 两字段构成的对象。按原入口 `encoded` 规则对键排序、保留中文、缩进两空格并追加一个换行，以 UTF-8 字节复算。登录后命令自动核对。原始签名日志、临时文件和响应正文不留存。`scope` 中的运行、标记、附件 ID 和环境策略摘要仅用于快照比对。离线回读可核对当次结果，无法重新验签或重建远端历史。
+
+维护者另核 `outstanding` 所列的强制作者签名及发布策略、精确 ID 所有者和权限、全部渠道在途与独占窗口。核准本件范围、报告原文及摘要后，另行授权同提交的 `stable-login-only`。本命令不发起登录。取得本件新运行号 `LOGIN_RUN` 后使用原核定值 `BEFORE_SHA256`，不得临时重算替换。
+
+```sh
+python3 -B eng/stable_106_preflight.py --work "$LEDGER" --bundle "$BUNDLE" \
+  --versions "$VERSIONS" --sequence 9 --workflow-commit "$HEAD_SHA" --output "$AFTER" \
+  --login-run "$LOGIN_RUN" --before "$BEFORE/report.json" --before-sha256 "$BEFORE_SHA256"
+```
+
+仅允许队列新增这一个首次成功的稳定仅登录。核同提交、互斥步骤、两账未用及原范围未变。运行本身未携带序号，仍须人工确认登录批准对应本件。退出码 0 且 `status=planned` 时，`approval.json` 和报告内的 `approvalSha256` 可供[原单件入口](106-stable-publishing.md)独立核准。须另批本件操作及摘要。两次观察均不锁账、不改标记、不提交。检查失败、退出非零或报告不完整均停用本轮材料，查看 `stage`、错误类型及已取得的观察，不覆盖原输出。中断时保管残留临时文件，不公开运行目录。主包已验后才另核符号，禁止复用登录或底稿。
 
 ## I 日常发行自动化
 
@@ -39,7 +71,7 @@
 | 1–2 | Du.Abp 已连续核验 | 保留首败、恢复与原始回执，不发起新操作 |
 | 3–4 | SignalR [匿名验收通过](106-release-readiness.md#signalr-单库验收)，逐请求官方归属和处理未知 | 已按[版本 2](106-stable-publishing.md#signalr-实物验收)分别核准登记。保留两份独立证据，不重发 |
 | 5–6 | Log4Net [两件已独立受理、核验](106-release-readiness.md#log4net-单库验收) | 已按[单件关联](106-stable-publishing.md#按原序号逐件关联)分别追加 5、6 的 `pairReference`。保留独立原件和两份引用 |
-| 7–12 | EntityFramework.Common、HangFire.AspNetCore、MailKit | 连续至 6 只重评 7。按原规则逐件核前置、当前目标与授权，连续至 12 停下核修订 |
+| 7–12 | EntityFramework.Common、HangFire.AspNetCore、MailKit | 按实时首阻逐件核前置、当前目标与授权，已验件不重发，连续至 12 停下核修订 |
 | 13 | [独立修订主包](106-open-telemetry-revision-batch.md)可取，未封存、未关联 | 原件禁发。按下节核 `otel-main`，先封存、另批关联 |
 | 14 | 没有可核的独立符号交付证明 | 原件禁发。按[条件分支](#第-14-位的条件分支)核 `otel-symbols`，不得跳过 |
 | 15–52 | 其余 19 对保留原队列 | 核清两份修订引用及前 14 位后才重评 15。复用 Du.AutoMapper 14.0.2 和原符号，不重传 |
