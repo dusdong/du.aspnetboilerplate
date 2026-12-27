@@ -104,3 +104,15 @@ class ReleaseContractTests(unittest.TestCase):
             else:
                 parsed = contract.checked_inputs(docs, pins, required={"manifest"})
                 self.assertEqual(2, parsed["manifest"]["schemaVersion"])
+
+    def test_wait_is_an_independent_capability(self):
+        module = ModuleType("sample")
+        module.API_VERSION = contract.API_VERSION
+        module.verify = module.publish = self.fail
+        with self.assertRaises(contract.Blocked):
+            contract.require_entry(module, "wait_for_index")
+        module.wait_for_index = self.fail
+        self.assertIs(contract.require_entry(module, "wait_for_index"), module.wait_for_index)
+        module.API_VERSION = True
+        with self.assertRaises(contract.Blocked):
+            contract.require_entry(module, "wait_for_index")

@@ -112,7 +112,15 @@ def capture(book, args, binding, root):
             require(sha256(symbols) == (public.OLD_SYMBOL if row["reused"] else row["snupkg"]["sha256"]),
                     "公开符号归档与冻结实物不一致")
     write(root / "resources.json", encoded(resources))
-    tools.inspect(root, sha256(root / "resources.json"), pairs)
+    inspection_pairs = []
+    for key, row, main, symbols, inputs in pairs:
+        if binding.get("localPair") == key:
+            # 仅独立匿名验收核本地修订 PDB，不把它当成公开符号或请求符号服务。
+            symbols = main.parent / "local.snupkg"
+            write(symbols, (selected / row["snupkg"]["path"]).read_bytes())
+            require(sha256(symbols) == row["snupkg"]["sha256"], "本地修订符号与清单不符")
+        inspection_pairs.append((key, row, main, symbols, inputs))
+    tools.inspect(root, sha256(root / "resources.json"), inspection_pairs)
     for key, row, main, symbols, _ in pairs:
         if symbols:
             debug = load(root / "inspection" / key / "debug.log")
@@ -200,5 +208,14 @@ def verify_downloads(root, binding, observation):
     for row in [*resources.values(), *(load(p) for p in root.glob("*/*.get.json"))]:
         require(utc(observation["startedAt"]) <= utc(row["startedAt"]) <= utc(row["observedAt"])
                 <= utc(observation["finishedAt"]), "GET 证据超出本次窗口")
-    return {key: verified_pair(root, (key, *pair), inspection, inspection["packages"][key], fingerprints)
-            for key, *pair in target_rows(root, binding)}
+    results = {}
+    for pair in target_rows(root, binding):
+        key, row, main, _, inputs = pair
+        receipt = inspection["packages"][key]
+        results[key] = verified_pair(root, pair, inspection, receipt, fingerprints)
+        if binding.get("localPair") == key:
+            symbols = main.parent / "local.snupkg"
+            require(sha256(symbols) == row["snupkg"]["sha256"], "本地修订符号摘要不符")
+            local = (key, row, main, symbols, inputs)
+            results[key]["localPair"] = check.pairing(work, binding["subject"]["packageId"], local, inspection, receipt)
+    return results

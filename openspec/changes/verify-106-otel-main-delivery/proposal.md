@@ -2,12 +2,12 @@
 
 ## Why
 
-[独立修订](../../../docs/maintenance/106-open-telemetry-revision-batch.md)的主包已公开，曾通过仓库验签、真实 Hangfire 作业和回环 OTLP 验证。该结果无法证明每个历史请求的官方归属。当前 `seal` 和 `link` 都只接受版本 1 的官方记录和完整渠道覆盖。只简化封存会让维护者在关联时再次遇到同一缺口。
+[独立修订](../../../docs/maintenance/106-open-telemetry-revision-batch.md)的主包已公开，曾通过仓库验签、真实 Hangfire 作业和回环 OTLP 验证。该结果无法证明每个历史请求的官方归属。原有 `seal` 和 `link` 都只接受版本 1 的官方记录和完整渠道覆盖。只简化封存会让维护者在关联时再次遇到同一缺口。
 
 ## What Changes
 
 - 为 `Du.Abp.OpenTelemetry 0.2.0` 的 `otel-main` 增加可提前运行的匿名验收及离线复读。按实际修订清单、锁、签后主包与消费原件核实交付。
-- 拟让第 13 位的 `seal` 和 `link` 显式选择版本 2。复用已有当次核查和复取规则，新增修订身份、首次建账依据与封存绑定的分支。分别核准，分别复取。官方归属与处理终态未知时原样保留。
+- 让第 13 位的 `seal` 和 `link` 显式选择版本 2。复用已有当次核查和复取规则，新增修订身份、首次建账依据与封存绑定的分支。分别核准，分别复取。官方归属与处理终态未知时原样保留。
 - 第 14 位继续按[独立符号专项](../prepare-106-independent-symbol-release/proposal.md)分流。禁止发送修订主包、改动原附件或自动关联。
 
 ## Capabilities

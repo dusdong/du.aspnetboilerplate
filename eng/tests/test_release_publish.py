@@ -380,3 +380,364 @@ class LocalEvidence(unittest.TestCase):
             with self.assertRaises(Blocked):
                 publish.consumed(*args)
             path.write_bytes(original)
+
+
+class BoundedVerification(unittest.TestCase):
+    def setUp(self):
+        self.sample = sample = Publishing()
+        self.addCleanup(sample.doCleanups)
+        sample.setUp()
+        self.at = 0
+        self.sleeps = []
+        self.enterContext(patch.object(publish, "monotonic_ns", side_effect=lambda: int(self.at * 10**9)))
+        self.sleep = self.enterContext(patch.object(publish, "sleep", side_effect=self.advance))
+        self.start = daily.now()
+        self.roots = sample.roots | dict(ledger=sample.state)
+        self.permit = sample.docs["authorization"]
+        self.begin(0)
+
+    def advance(self, seconds):
+        from datetime import timedelta
+        self.sleeps.append(seconds)
+        self.at += seconds
+        daily.now.return_value = (daily.timestamp(self.start) + timedelta(seconds=self.at)).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+    def begin(self, index):
+        s = self.sample
+        s.docs.pop("continuation", None)
+        s.roots.pop("continuation", None)
+        s.docs["authorization"] = self.permit | dict(items=self.permit["items"][index:index + 1])
+        with patch.object(publish, "indexed", return_value=False):
+            self.assertEqual(s.run_batch()["nextAction"], "verify")
+        self.per_item = s.docs | dict(authorization=s.docs["authorization"] | dict(action="verify"))
+        self.before = s.path.read_bytes()
+        self.options = dict(roots=self.roots, scope="isolated", ledger_sha256=digest(self.before),
+                            started_ns=publish.monotonic_ns(), started_at=daily.now(), wait_seconds=200)
+
+    def wait(self, **options):
+        self.folder = self.sample.work()
+        result = publish.wait_for_index(*fixtures.inputs(self.per_item), work=self.folder, **(self.options | options))
+        self.assertIsNone(result["verifiedPrefix"])
+        self.assertTrue(result["writeOperations"])
+        self.assertFalse(result["externalReads"] or result["externalWrites"])
+        summary = result["wait"]
+        index = (self.folder / summary["index"]).read_bytes()
+        self.assertEqual(digest(index), summary["indexSha256"])
+        self.records = []
+        for ref in _json(index, "index")["observations"]:
+            original = (self.folder / ref["path"]).read_bytes()
+            self.assertEqual(_json(original, "round")["startSha256"], digest((self.folder / "start.json").read_bytes()))
+            self.assertEqual(digest(original), ref["sha256"])
+            self.records.append(_json(original, "round"))
+        self.assertEqual(len(self.records), summary["rounds"])
+        self.assertEqual(self.sample.path.read_bytes(), self.before)
+        self.assertFalse((self.folder / "continuation.json").exists())
+        return result
+
+    def commit(self, result):
+        self.dest = self.sample.work()
+        return publish.verify(*fixtures.inputs(self.per_item), roots=self.roots, scope="isolated", work=self.dest,
+                              wait=result)
+
+    def locked(self, result):
+        with publish.exclusive(self.sample.root), publish.exclusive(self.sample.state):
+            return self.commit(result)
+
+    def test_two_plus_four_then_one_locked_recheck_per_item(self):
+        for index, archive, service in ((0, [False, True], []), (1, [False, False, True, True], [False, True])):
+            if index:
+                self.begin(index)
+            s = self.sample
+            uploads = s.requests.call_count
+            with (patch.object(publish, "indexed", side_effect=archive) as a,
+                  patch.object(publish, "symbol_visible", side_effect=service) as p):
+                result = self.wait()
+            self.assertFalse(result["blocked"])
+            self.assertEqual([r["checks"]["index"] for r in self.records], archive)
+            self.assertEqual([r["checks"]["servicePdb"] for r in self.records if "servicePdb" in r["checks"]], service)
+            self.assertEqual(result["wait"]["queries"], a.call_count + p.call_count)
+            self.assertEqual(result["wait"]["rounds"], 2 if not index else 4)
+            with (patch.object(publish, "indexed", wraps=publish.indexed) as a,
+                  patch.object(publish, "symbol_visible", wraps=publish.symbol_visible) as p):
+                proof = self.locked(result)
+            self.assertEqual((a.call_count, p.call_count), (1, index))
+            self.assertEqual(s.path.read_bytes(), self.before)
+            s.roots["continuation"] = self.dest
+            s.docs["continuation"] = proof["continuation"]
+            resumed = s.run_batch()
+            self.assertEqual([e["stage"] for e in resumed["events"]], list(daily.VERIFY))
+            self.assertEqual(s.run_batch()["events"], [])
+            self.assertEqual(s.requests.call_count, uploads)
+            self.assertEqual(s.view()["simulatedPrefix"], index + 1)
+        self.assertEqual(self.sleeps, [5, 5, 10, 20])
+
+    def test_startup_cost_backoff_cap_and_timeout(self):
+        self.advance(3)
+        self.sleeps.clear()
+        with patch.object(publish, "indexed", return_value=False) as probe:
+            result = self.wait(wait_seconds=145)
+            self.assertEqual(self.sleeps, [5, 10, 20, 40, 60, 7])
+            self.assertEqual(probe.call_count, 6)
+            self.assertEqual(result["wait"]["status"], "timeout")
+            self.assertEqual(result["wait"]["elapsedNs"], 145 * 10**9)
+            self.assertTrue(result["blocked"])
+            with self.assertRaises(Blocked):
+                self.locked(result)
+            self.assertFalse(self.dest.exists())
+            prior = self.folder
+            retry = self.wait(wait_seconds=145)
+            self.assertEqual(retry["wait"]["rounds"], 0)
+            self.assertNotEqual(self.folder, prior)
+            self.assertTrue((prior / "index.json").exists())
+            self.assertEqual(probe.call_count, 6)
+
+    def test_permission_expires_before_budget_or_before_write(self):
+        self.per_item["authorization"]["validUntil"] = "2026-01-10T00:00:03Z"
+        with patch.object(publish, "indexed", return_value=False) as probe:
+            result = self.wait()
+        self.assertEqual(result["wait"]["status"], "timeout")
+        self.assertEqual(self.sleeps, [3])
+        probe.assert_called_once()
+        self.assertEqual(self.sample.requests.call_count, 1)
+        self.per_item["authorization"]["validUntil"] = "2026-01-10T00:00:05Z"
+        ready = self.wait()
+        original = publish.observe
+
+        def expire(*args):
+            self.advance(2)
+            return original(*args)
+
+        with patch.object(publish, "observe", expire), self.assertRaises(Blocked):
+            self.locked(ready)
+        self.assertFalse(self.dest.exists())
+        self.assertEqual(self.sample.path.read_bytes(), self.before)
+
+    def test_deadline_after_probe_cannot_issue_proof(self):
+        def late(*args):
+            self.advance(5)
+            return True
+
+        with patch.object(publish, "indexed", late):
+            result = self.wait(wait_seconds=5)
+        self.assertEqual(result["wait"]["status"], "timeout")
+        self.assertEqual(self.records[0]["checks"], dict(index=True))
+        self.assertEqual(self.records[0]["result"], "timeout")
+        self.assertTrue(result["blocked"])
+        self.sleep.assert_not_called()
+
+    def test_deadline_after_lock_and_before_write(self):
+        ready = self.wait(wait_seconds=5)
+        self.advance(5)
+        with patch.object(publish, "indexed", side_effect=AssertionError), self.assertRaises(Blocked):
+            self.locked(ready)
+        self.assertFalse(self.dest.exists())
+
+    def test_invalid_input_or_wrong_permission_creates_nothing(self):
+        from release_contract import InvalidInput
+        with patch.object(publish, "indexed", side_effect=AssertionError):
+            for value in (0, True, -1, "3", 1.5):
+                with self.assertRaises(InvalidInput):
+                    self.wait(wait_seconds=value)
+                self.assertFalse(self.folder.exists())
+            for changes in (dict(scope="public"), dict(ledger_sha256="0"*64)):
+                with self.assertRaises(Blocked):
+                    self.wait(**changes)
+                self.assertFalse(self.folder.exists())
+            for override in (dict(action="publish"), dict(action="recover"), dict(validUntil=self.start),
+                             dict(items=self.permit["items"]), dict(items=self.permit["items"][1:])):
+                self.per_item["authorization"] = self.permit | dict(action="verify") | override
+                with self.assertRaises(Blocked):
+                    self.wait()
+                self.assertFalse(self.folder.exists())
+
+    def test_missing_original_and_conflict_are_not_pending(self):
+        registration, = self.sample.state.glob("*/registration.json")
+        with patch.object(publish, "indexed", side_effect=AssertionError):
+            registration.rename(self.sample.root / "held")
+            with self.assertRaises(Blocked):
+                self.wait()
+            self.assertFalse(self.folder.exists())
+        self.sleep.assert_not_called()
+
+    def test_unknown_probe_result_and_consumer_failure_stop(self):
+        for failure in ("404", 409, None, "NU1102", OSError("private-path"), Blocked("verify.conflict")):
+            with patch.object(publish, "indexed", side_effect=[failure]) as probe:
+                result = self.wait()
+            probe.assert_called_once()
+            self.assertEqual(result["wait"]["status"], "blocked")
+            self.assertEqual(self.records[0]["result"], "blocked")
+            self.assertNotIn("private-path", str(result))
+            if failure in ("404", 409, "NU1102"):
+                self.assertIn(str(failure), self.records[0]["reason"])
+        with (patch.object(publish, "local_proof", side_effect=Blocked("consumer.runtime")),
+              patch.object(publish, "indexed", side_effect=AssertionError)):
+            result = self.wait()
+        self.assertEqual((result["wait"]["reason"], result["wait"]["queries"]), ("consumer.runtime", 0))
+        self.sleep.assert_not_called()
+
+    def test_cancel_and_clock_reversal_end_wait(self):
+        def rollback(_):
+            daily.now.return_value = "2026-01-09T23:59:59Z"
+
+        for effect in (KeyboardInterrupt(), rollback):
+            self.sleep.side_effect = effect
+            with patch.object(publish, "indexed", return_value=False) as probe:
+                result = self.wait()
+            self.assertEqual(result["wait"]["status"], "blocked")
+            self.assertEqual(result["wait"]["rounds"], 1)
+            probe.assert_called_once()
+        self.assertEqual(self.sample.requests.call_count, 1)
+
+    def test_competing_process_can_take_both_locks_during_sleep(self):
+        import os
+        code = """import fcntl, os, sys
+fds = [os.open(folder, os.O_RDONLY | os.O_DIRECTORY) for folder in sys.argv[1:]]
+for fd in fds:
+    fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+"""
+
+        def competing(seconds):
+            args = [sys.executable, "-ESB", "-c", code, str(self.sample.root), str(self.sample.state)]
+            pid = os.posix_spawn(sys.executable, args, {"TMPDIR": str(self.sample.root)})
+            self.assertEqual(os.waitpid(pid, 0), (pid, 0))
+            self.advance(seconds)
+
+        self.sleep.side_effect = competing
+        with patch.object(publish, "indexed", side_effect=[False, True]):
+            result = self.wait()
+        self.assertEqual(result["wait"]["status"], "ready")
+        self.sleep.assert_called_once()
+        with publish.exclusive(self.sample.state), publish.exclusive(self.sample.root), self.assertRaises(Blocked):
+            self.commit(result)
+        self.assertFalse(self.dest.exists())
+        with self.assertRaises(Blocked):
+            self.commit(result)
+        with publish.exclusive(self.sample.root), self.assertRaises(Blocked):
+            self.wait()
+        self.assertFalse(self.folder.exists())
+
+    def test_other_writer_closes_item_before_relock(self):
+        result = self.wait()
+        self.sample.verify()
+        self.assertEqual(self.sample.run_batch()["simulatedPrefix"], 1)
+        after = self.sample.path.read_bytes()
+        with self.assertRaises(Blocked):
+            self.locked(result)
+        self.assertFalse(self.dest.exists())
+        self.assertEqual(self.sample.path.read_bytes(), after)
+        self.assertEqual(self.sample.requests.call_count, 1)
+
+    def test_drift_or_missing_observation_before_relock(self):
+        result = self.wait()
+        original = self.folder / "round-00000001.json"
+        for path in (self.sample.roots["source"] / "eng/release_daily.py",
+                     self.sample.roots["candidate"] / self.sample.docs["candidate"]["packages"][0]["path"],
+                     self.sample.path, original):
+            prior = path.read_bytes()
+            path.write_bytes(b"{}")
+            with self.assertRaises((Blocked, publish.InvalidInput)):
+                self.locked(result)
+            self.assertFalse(self.dest.exists())
+            path.write_bytes(prior)
+
+    def test_receipt_disappears_mid_probe(self):
+        def missing(*args):
+            receipt, = self.sample.state.glob("*/acceptance.json")
+            receipt.rename(self.sample.root / "held")
+            return False
+
+        with patch.object(publish, "indexed", missing):
+            result = self.wait()
+        self.assertEqual(result["wait"]["status"], "blocked")
+        self.assertEqual(result["wait"]["queries"], 1)
+        self.sleep.assert_not_called()
+
+    def test_unfinished_observation_and_duplicate_proof_never_overwrite(self):
+        original = publish.durable
+
+        def crash(path, data):
+            original(path, data)
+            if path.name != "start.json":
+                raise Crash
+
+        with patch.object(publish, "durable", crash), self.assertRaises(Crash):
+            self.wait()
+        self.assertTrue((self.folder / "round-00000001.json").exists())
+        self.assertFalse((self.folder / "index.json").exists())
+        result = self.wait()
+        with patch.object(publish, "durable", crash), self.assertRaises(Crash):
+            self.locked(result)
+        proof = self.dest / "continuation.json"
+        before = proof.read_bytes()
+        with publish.exclusive(self.sample.root), publish.exclusive(self.sample.state), self.assertRaises(Blocked):
+            publish.verify(*fixtures.inputs(self.per_item), roots=self.roots, scope="isolated", work=self.dest,
+                           wait=result)
+        self.assertEqual(proof.read_bytes(), before)
+        self.assertEqual(self.sample.path.read_bytes(), self.before)
+        self.assertEqual(self.sample.requests.call_count, 1)
+
+    def test_exact_deadline_during_directory_reservation(self):
+        ready = self.wait(wait_seconds=2)
+        original = publish.reserve
+
+        def late(*args):
+            original(*args)
+            self.advance(2)
+
+        with patch.object(publish, "reserve", late), self.assertRaises(Blocked):
+            self.locked(ready)
+        self.assertFalse(self.dest.exists())
+        self.assertEqual(self.sample.path.read_bytes(), self.before)
+
+    def test_partial_append_after_wait_requires_unchanged_proof(self):
+        s = self.sample
+        response = self.locked(self.wait())
+        s.docs["continuation"] = response["continuation"]
+        s.roots["continuation"] = self.dest
+        original = publish.Ledger.record
+        for stage in daily.VERIFY:
+            for after in (False, True):
+                def crash(ledger, item, intent, current, facts):
+                    self.assertEqual(current, stage)
+                    if after:
+                        original(ledger, item, intent, current, facts)
+                    raise Crash
+
+                with patch.object(publish.Ledger, "record", crash), self.assertRaises(Crash):
+                    s.run_batch()
+                self.assertEqual(s.requests.call_count, 1)
+        self.assertEqual(s.run_batch()["events"], [])
+        self.assertEqual([e["stage"] for e in s.view()["attempts"][0]["events"]], list(daily.STAGES))
+        self.assertEqual(s.requests.call_count, 1)
+
+    def test_index_becomes_unavailable_during_locked_recheck(self):
+        result = self.wait()
+        with patch.object(publish, "indexed", return_value=False) as probe, self.assertRaises(Blocked):
+            self.locked(result)
+        probe.assert_called_once()
+        self.sleep.assert_not_called()
+        self.assertFalse(self.dest.exists())
+        self.assertEqual(self.sample.path.read_bytes(), self.before)
+
+    def test_aged_proof_and_wait_report_never_authorize_publish(self):
+        s = self.sample
+        result = self.wait()
+        self.assertEqual(s.run_batch()["events"], [])
+        proof = self.locked(result)
+        s.roots["continuation"] = self.dest
+        s.docs["continuation"] = proof["continuation"]
+        self.advance(s.docs["policy"]["maxEvidenceAgeSeconds"] + 1)
+        self.assertEqual(s.run_batch()["events"], [])
+        self.assertEqual(s.path.read_bytes(), self.before)
+        self.assertEqual(s.requests.call_count, 1)
+
+    def test_tool_drift_during_sleep_blocks_second_query(self):
+        def drift(_):
+            (self.sample.roots["source"] / "eng/release_publish.py").write_bytes(b"drift")
+        self.sleep.side_effect = drift
+        with patch.object(publish, "indexed", return_value=False) as probe:
+            result = self.wait()
+        probe.assert_called_once()
+        self.assertIn("daily.tool", result["wait"]["reason"])
+        self.assertEqual(result["wait"]["status"], "blocked")
+        self.assertEqual(self.sample.requests.call_count, 1)

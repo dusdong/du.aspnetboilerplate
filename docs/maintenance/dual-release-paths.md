@@ -1,6 +1,6 @@
 # Du.Abp 日常发行与异常恢复
 
-**当前 10.6 仍按[单件发行指南](106-stable-publishing.md)操作。** [P1 联验](106-release-readiness.md)已完成固定材料的只读核验和隔离回放。[正式账本](106-next-release-preparation.md)连续核至第 2 件，第 3、4 件已可下载，可按[SignalR 实物验收](106-stable-publishing.md#signalr-实物验收)逐件核交付、当前异常与核准，历史归属仍未知。原序列不能重发、跳号或由观察补账。仅定稿 5、6 按[单库顺序例外](106-stable-publishing.md#按前置先行的单库主符对)独立验收通过，原进度不变。原账连续核至 4 后，须[逐件关联](106-stable-publishing.md#按原序号逐件关联)并回读两条引用，才可重评第 7 件。
+**当前 10.6 仍按[单件发行指南](106-stable-publishing.md)操作。** [正式账本](106-next-release-preparation.md)已复核至 **6/52**。第 3、4 件按[SignalR 实物验收](106-stable-publishing.md#signalr-实物验收)逐件登记，历史请求归属仍未知。第 5、6 件按[单库顺序例外](106-stable-publishing.md#按前置先行的单库主符对)独立验收后已[逐件关联](106-stable-publishing.md#按原序号逐件关联)。重评第 7 件未获发送许可。原序列不能重发、跳号或由观察补账。
 
 **新批次目前仅支持离线隔离。** 发行仓提供 [Python 接口](release-contract.md)，下文动作名表示职责。新工具不提供正式发送或公开续验开关。10.6 第 3、4 件和原第 13、14 件禁发，当前没有获准发送的后件。
 
@@ -12,7 +12,7 @@
 
 [分项实测](../../openspec/changes/define-dual-release-paths/tasks.md)不抵扣下文的正式验收矩阵。10.6 另见[复跑说明](106-release-readiness.md)和[逐件队列](106-standard-batch-plan.md)。
 
-[新批续验提案](../../openspec/changes/bound-release-verification/proposal.md)只扩展[隔离检查](release-daily.md#索引延迟时的边界)。主包和符号各启动一次、保留六轮观察是待测目标。旧批第 13 位另按[修订主包提案](../../openspec/changes/verify-106-otel-main-delivery/proposal.md)准备验收。两项尚未实施，不影响前六件逐件接续。
+[新批续验](../../openspec/changes/bound-release-verification/proposal.md)只扩展[隔离检查](release-daily.md#索引延迟时的边界)。可在单件许可内有界等待，按轮留证，锁内重验后由维护者另行启动补记。旧批第 13 位的当次交付证明正按[修订主包提案](../../openspec/changes/verify-106-otel-main-delivery/proposal.md)实施，已支持的范围见[独立修订手册](106-open-telemetry-revision-batch.md)。
 
 ## 1. 目标流程
 
@@ -52,7 +52,7 @@
 ### 按组停写和复核
 
 1. 停止对受影响批次发起新操作，核对在途执行与权限失效记录，未明则保持停发。保留原始工具、登记摘要、候选、账本目录、失败和孤立回执。按组撤下调用方的写入口，保留共享依赖，不删除模块或切换账本。
-2. 停日常组时撤下 `release_publish.publish/verify`，不再制备或生成新验收件。用 `release_progress.status` 读取原意向和首个阻断。已有恢复记录时同时停恢复组，撤下 `release_recovery.publish/verify`，用原日常账和恢复账调用 `release_recovery.inspect/prepare`，核新旧意向与首败。不得省略恢复账或另开目录。
+2. 停日常组时一并撤下 `release_publish.publish/verify/wait_for_index`，不再制备、写观察或生成新验收件。用 `release_progress.status` 读取原意向和首个阻断。已有恢复记录时同时停恢复组，撤下 `release_recovery.publish/verify`，用原日常账和恢复账调用 `release_recovery.inspect/prepare`，核新旧意向与首败。不得省略恢复账或另开目录。
 3. 读者缺失、摘要不符或引用不连续即停。已记意向尚无受理依据时只查证，禁止降级、重派或重传。旧批按原提交、原输入和原命令复验，旧写者不得接管新账。停写期间连补记也不执行。
 
 在发行仓根用以下命令复验。[回退样例](../../eng/tests/test_release_rollback.py)在意向落盘后模拟撤下函数，核查两类原件字节、关联、零新增请求及无恢复计划。[兼容样例](../../eng/tests/test_release_compatibility.py)另核旧命令和禁发。此处演练调用边界，未切换线上工作流。

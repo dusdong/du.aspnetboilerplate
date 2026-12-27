@@ -41,6 +41,10 @@
 
 [日常续验](release-daily.md#索引延迟和重入)使用 `release_publish.verify`。[恢复续验](release-recovery.md#已受理恢复件只续验和补记)使用 `release_recovery.verify`，另传精确 `item` 和两本账。均限定 `scope="isolated"`，只分存续验回执。补记须另核许可并重入对应的 `publish`，恢复件关闭后余件另评。
 
+[单件等待](release-daily.md#索引延迟时的边界)仅供新批日常隔离续验。固定导入 `release_publish.wait_for_index(inputs, pins, *, roots, work, scope, wait_seconds, ledger_sha256, started_ns, started_at)`，角色与单件 `verify` 相同，`scope="isolated"`，`roots` 含原账根。另传正整数秒、首次核账的原字节 SHA-256、启动时单调纳秒与 UTC 秒字符串。等待目录和最终证明目录均由执行器独占新建，与原账目录同级且互不复用。调用方以候选根的父目录为批次锁目录。
+
+返回共用报告及 `ledgerSha256`、`wait`。后者列 `bindings, batchId, item, intentId, acceptanceSha256, ledgerSha256`、起止与时限、`status, reason, stage, rounds, queries, elapsedNs, directory, index, indexSha256`。只有本次 `ready` 才可在先批次后原账的两把锁内复核原登记及所有绑定，向原 `release_publish.verify` 加传 `wait=report`。就绪本身不授权，`timeout` 和 `blocked` 均停止。无完整报告的中断保留原件，调用方按实际目录报告写入，不得用报告替代 `continuation`。
+
 冻结清单沿用[字段约定](../../openspec/changes/define-dual-release-paths/design.md#冻结清单)，在 `source.planSha256` 绑定计划，包条目增 `sourceRole`。复用在计划中单列，不占发送序号。核主符各自 nuspec、同版前序 `mainPackage`、PDB 与 Source Link。核准固定该清单的原字节和验收范围。许可另绑批次、摘要、主体、目标、动作、执行与策略身份、精确有序件和摘要、有效窗口。仅工具写账，运行时凭据不经接口。
 
 报告含 `schemaVersion, bindings, blocked, blockers, writeOperations, externalReads, externalWrites`。日常与恢复事件逐件列 `sequence`、包键、`intentId, status, at, evidence`，分列派发、放行、进程退出、逐请求结果、受理、回读、验收和撤销，保留首败。状态各范围列来源、UTC 观察时间、分子和分母。缺正式依据时 `verifiedPrefix=null`，不从行数或下载补齐。只读操作不联网、不读凭据、不加写锁、不创建文件。

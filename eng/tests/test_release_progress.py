@@ -160,3 +160,17 @@ class ProgressTests(unittest.TestCase):
         self.docs["policy"]["symbols"] = "none"
         with self.assertRaises(Blocked):
             self.view()
+
+    def test_verify_permission_binds_one_item_and_excludes_right_endpoint(self):
+        manifest = self.docs["manifest"]
+        _, pins = inputs(self.docs)
+        start, end = "2026-01-02T00:00:00Z", "2026-01-02T00:00:05Z"
+        approval, auth = registration(manifest, pins | dict(evidence="e"*64),
+                                      dict.fromkeys(daily.DAILY_TOOLS, "f"*64), start, end, action="verify", count=1)
+        first, second = manifest["packages"]
+        daily.permission(manifest, pins, approval, auth, first, start, "verify")
+        for item, at, override in ((second, start, {}), (first, end, {}), (first, start, dict(action="publish")),
+                                   (first, start, dict(items=[daily.scope(first), daily.scope(second)]))):
+            with self.assertRaises(Blocked):
+                daily.permission(manifest, pins, approval, auth | override, item, at, "verify")
+        self.assertEqual(self.view()["nextAction"], "inspect")

@@ -12,6 +12,7 @@ from uuid import uuid4
 
 import existing_106_public as public
 import signalr_delivery as signalr
+import otel_delivery as otel
 from existing_106_proof import (Originals, digest, exact, json_bytes, now, read, ref, regular, same,
                                 sync_dir, utc, verify_proof, verify_recheck, write)
 from publish_106_stable import INDEX_SHA, MANIFEST_SHA, PAIR_ROOT, Ledger, encoded, load, write_durable_json
@@ -40,7 +41,8 @@ def add_commands(commands):
         cmd.add_argument("--sequence", type=int, required=True)
         if name == "observe-existing":
             cmd.add_argument("--output", type=Path, required=True)
-            cmd.add_argument("--delivery", type=Path, help="仅登记 3、4 时显式选择版本 2，指定匿名验收目录")
+            cmd.add_argument("--delivery", type=Path, help="登记 3、4 或封存、关联修订主包 13 时显式选择版本 2")
+            cmd.add_argument("--initialization", type=Path, help="仅版本 2 封存 13 时提供独立初始化授权原件")
         else:
             cmd.add_argument("--proof", type=Path, required=True)
             cmd.add_argument("--proof-sha256", required=True)
@@ -181,7 +183,10 @@ def prepare(book, binding, raw, root, snapshots, at, destination=None):
             "proofSha256": digest(raw), "observedAt": data["finishedAt"], "firstSha256": digest(first_raw),
             "draftSha256": digest(encoded(data["draft"])), "verified": summary, "snapshots": snapshots}
     if delivery:
-        plan["delivery"] = signalr.verify_proof(book, proof, store, binding, data, summary, at)
+        if binding["subject"]["sequence"] == 13:
+            plan["delivery"] = otel.verify_proof(book, proof, store, binding, data, summary, at, snapshots)
+        else:
+            plan["delivery"] = signalr.verify_proof(book, proof, store, binding, data, summary, at)
         return plan, proof, None
     return plan, proof, verify_proof(proof, store, binding, data, at)
 
@@ -438,15 +443,26 @@ def execute(release, args):
         forbidden = [args.work, revision_root(args.work), args.work.parent / PAIR_ROOT,
                      args.bundle.absolute(), args.revision.absolute()]
         require(not any(parent.is_relative_to(p) for p in forbidden), "首轮输出须独立于账本和材料")
+        revision = args.sequence == 13 and args.action in ("seal", "link")
+        require(bool(args.initialization) == bool(args.delivery and revision and args.action == "seal"),
+                "仅版本 2 封存 13 须另给独立初始化授权")
         if args.delivery:
-            require(args.action == "register" and args.sequence in (3, 4) and args.output.name == "first"
-                    and not (parent / "proof.json").exists(), "交付证明仅限 3、4 单件新目录的 first")
+            require((revision or args.action == "register" and args.sequence in (3, 4))
+                    and args.output.name == "first" and not (parent / "proof.json").exists(),
+                    "交付证明仅限 3、4 登记或修订主包 13 封存、关联")
             directory(args.delivery)
+            if revision:
+                require(not any(parent.iterdir()), "须为修订主包本次操作提供独立空目录")
+                delivery = otel.check_delivery(book, binding, args)
         check_materials(args)
         raw = public.capture(book, args, binding, args.output)
         print("首轮摘要", digest(raw))
         if args.delivery:
-            print("交付证明摘要", signalr.proof_for(book, binding, args.delivery, args.output, raw))
+            if revision:
+                proof_sha = otel.proof_for(book, binding, args, raw, snapshots(book, binding), delivery)
+            else:
+                proof_sha = signalr.proof_for(book, binding, args.delivery, args.output, raw)
+            print("交付证明摘要", proof_sha)
     else:
         plan, proof, _ = plan_for(book, args)
         check_materials(args)

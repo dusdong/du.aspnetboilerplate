@@ -1,8 +1,23 @@
 # 10.6 材料、公开实物与消费复核
 
+**2026-12-27，正式连续 6/52。** 第 3、4 件 SignalR 已逐件登记两条 `existingEvidence`，第 5、6 件 Log4Net 已逐件关联两条 `pairReference`。新进程复核通过，四件均未重发。首阻为第 7 件，只可重评，尚未获操作许可。
+
+## OpenTelemetry 修订主包验收
+
+2026-12-27 以 SDK 10.0.405 和实际修订件运行 [`verify-otel-main`](106-open-telemetry-revision-batch.md#独立匿名验收与复读)，新进程离线复读与初验报告逐字节一致。只验证当前交付。未办理封存、关联或发送。
+
+| 项目 | 核验结果 |
+| --- | --- |
+| 主包 | Du.Abp.OpenTelemetry 0.2.0 和前置 Du.Abp 10.6.0 精确 Listed、签名、时间戳、所有者、来源及冻结载荷通过。修订主包签前 SHA-256 为 `ea04461f571cf9ff0f8acbd24af004a6066e7768fad803ed2598a580dcc7497c`，签后为 `1b04a66fc26cfe6222615dcc52631f230a5949936fce2a6c47d4dc70e0a19902` |
+| 冷消费 | [纯包探针](../../eng/otel-probe/Program.cs)仅直引修订主包及 Hangfire.InMemory 1.0.0，仅配置 nuget.org。空缓存还原 52 包，运行清单 50 包。核编译、输出与默认上下文实际加载。核心 DLL、修订 DLL、Hangfire.Core 1.8.25、测试存储和 OpenTelemetry.Instrumentation.Hangfire 1.22.0-beta.1 均一致 |
+| 实际作业 | Hangfire 作业状态为 `Succeeded`。动态回环收到唯一完成跨度。核插桩作用域与版本、作业 ID、trace ID、span ID 和作业内核心 UTC 时钟调用，参数标记未出现在 OTLP 原文中 |
+| 符号 | 公开 DLL 与本地修订 PDB 的 CodeView、校验和、8 个嵌源文档与 Source Link 映射通过。02:07 UTC 同版主包 Listed、HTTP 200，符号归档与三条服务 PDB 路径均 404。不能由此推断未发送，未核远程调试或源码下载 |
+
+原 CLI 仅有一次主包 201、退出 0 和不带符号的原件，未保留独立错误流。官方归属和处理终态未知。该次探针未验证生产宿主、外部存储、真实正式账本或第 14 位。
+
 ## SignalR 单库验收
 
-2026-12-27，使用 [`verify-signalr`](106-stable-publishing.md#signalr-实物验收)对 [Du.Abp.AspNetCore.SignalR 10.6.0](https://www.nuget.org/packages/Du.Abp.AspNetCore.SignalR/10.6.0) 完成匿名验收。下面只记录本次公开实物和实际调用。正式账本仍在第 2 件。
+2026-12-27，使用 [`verify-signalr`](106-stable-publishing.md#signalr-实物验收)对 [Du.Abp.AspNetCore.SignalR 10.6.0](https://www.nuget.org/packages/Du.Abp.AspNetCore.SignalR/10.6.0) 完成匿名验收。下面只记录本次公开实物和实际调用。采样时正式账本在第 2 件。
 
 | 证据 | 实测结果 | 范围 |
 | --- | --- | --- |
@@ -16,7 +31,7 @@
 
 ## Log4Net 单库验收
 
-**2026-12-26 UTC（东八区 12 月 27 日）**　[Du.Abp.Castle.Log4Net 10.6.0](https://www.nuget.org/packages/Du.Abp.Castle.Log4Net/10.6.0) 的公开主包、符号和单库消费均已核实。仅增量核验第 5、6 件，[正式运行和恢复记录](106-stable-publishing.md)单列。原连续进度仍为 2/52，首阻 3。
+**2026-12-26 UTC（东八区 12 月 27 日）**　[Du.Abp.Castle.Log4Net 10.6.0](https://www.nuget.org/packages/Du.Abp.Castle.Log4Net/10.6.0) 的公开主包、符号和单库消费均已核实。仅增量核验第 5、6 件，[正式运行和恢复记录](106-stable-publishing.md)单列。采样时原连续进度为 2/52，首阻 3。
 
 ### 安装与冷还原
 

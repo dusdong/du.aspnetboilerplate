@@ -1,6 +1,8 @@
 """只在本地目录运行的日常演练。无正式路由、外联或真实凭据入口。"""
 
 from contextlib import contextmanager
+from contextvars import ContextVar
+from time import monotonic_ns, sleep
 import os
 import secrets
 import subprocess
@@ -11,7 +13,7 @@ from zipfile import BadZipFile
 
 import release_daily as daily
 import release_progress as progress
-from release_contract import API_VERSION, Blocked, checked_inputs, encode
+from release_contract import API_VERSION, Blocked, InvalidInput, checked_inputs, encode
 from release_local import HUB, PLAN, TFM, asset, check_scope, reserve
 from release_mapping import _json, check_sources, check_tools, digest, fields, read, require, valid
 from release_selection import check_frozen_scope
@@ -164,6 +166,9 @@ def sync(folder):
         os.close(fd)
 
 
+_locks = ContextVar("release_locks", default=())
+
+
 @contextmanager
 def exclusive(state):
     try:
@@ -176,7 +181,11 @@ def exclusive(state):
             fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except OSError:
             raise Blocked("隔离批次无法取得排他锁") from None
-        yield
+        token = _locks.set(_locks.get() + ((state, fd),))
+        try:
+            yield
+        finally:
+            _locks.reset(token)
     finally:
         os.close(fd)
 
@@ -368,24 +377,205 @@ def accepted_event(attempt):
     return next(e for e in attempt["events"] if e["stage"] == "acceptance")
 
 
-def verify(inputs, pins, *, roots, work, scope):
-    """只读已受理的隔离意向，续验另存。正式公开验证仍由原契约阻断。"""
+def symbol_visible(folder, item):
+    """只模拟本地服务可见性。公开服务和签名仍未核验。"""
+    raw = read(folder, item["fileName"], "verify.symbols")
+    pdb = item["pdb"]
+    require(daily.member(raw, pdb["path"], "pdb") == pdb["sha256"], "verify.pdb")
+    return True
+
+
+class _Expired(Blocked):
+    pass
+
+
+class _Budget:
+    def __init__(self, authorization, started_at, started_ns, seconds):
+        valid(type(seconds) is int and seconds > 0 and type(started_ns) is int and started_ns >= 0, "wait.budget")
+        self.start = self.tick = started_ns
+        self.at = started_at
+        self.until = authorization["validUntil"]
+        window = int((daily.timestamp(self.until) - daily.timestamp(started_at)).total_seconds())
+        self.deadline = started_ns + min(seconds, window) * 10**9
+
+    def check(self):
+        at, tick = daily.now(), monotonic_ns()
+        require(tick >= self.tick and daily.timestamp(at) >= daily.timestamp(self.at), "wait.clock")
+        self.at, self.tick = at, tick
+        remaining = min((self.deadline - tick) / 10**9,
+                        (daily.timestamp(self.until) - daily.timestamp(at)).total_seconds())
+        if remaining <= 0:
+            raise _Expired("authorization.expired" if at >= self.until else "wait.deadline")
+        return remaining
+
+
+def _accepted(inputs, pins, roots, scope):
     if scope != "isolated":
         raise Blocked("隔离执行器不提供正式公开验证")
     valid(isinstance(roots, dict) and "ledger" in roots, "verify.ledger")
     state = roots["ledger"]
-    roots = {k: v for k, v in roots.items() if k != "ledger"}
+    base = {k: v for k, v in roots.items() if k != "ledger"}
+    docs = validate(inputs, pins, base, state, "verify")
+    ledger = Ledger(docs, pins, state)
+    require(ledger.attempts, "verify.intent")
+    attempt = ledger.attempts[-1]
+    require("acceptance" in attempt["facts"] and "observation" not in attempt["facts"], "verify.acceptance")
+    item = ledger.manifest["packages"][attempt["sequence"] - 1]
+    return ledger, item, attempt, base
+
+
+def _identity(ledger, item, attempt):
+    return dict(schemaVersion=API_VERSION, target="isolated", bindings=dict(ledger.pins),
+                batchId=ledger.manifest["batchId"], ledgerSha256=digest(encode(ledger.data)),
+                item=daily.scope(item), intentId=attempt["intentId"],
+                acceptanceSha256=accepted_event(attempt)["evidence"]["sha256"])
+
+
+def _visible(ledger, item, checks, budget):
+    folder = ledger.state / ledger.attempts[-1]["directory"]
+    for key, probe in (("index", indexed), ("servicePdb", symbol_visible)):
+        if key == "servicePdb" and item["kind"] != "symbols":
+            break
+        if budget:
+            budget.check()
+        checks[key] = None
+        value = probe(folder, item)
+        if type(value) in (int, str) and str(value) in ("404", "409", "NU1102"):
+            raise Blocked("verify." + key + "." + str(value))
+        require(type(value) is bool, "verify." + key)
+        checks[key] = value
+        if not value:
+            return False
+    return True
+
+
+def _save(work, name, document):
+    raw = encode(document)
+    durable(work / name, raw)
+    return dict(path=name, sha256=digest(raw))
+
+
+def _wait(ledger, item, inputs, roots, work, binding, budget):
+    records = []
+    start = _save(work, "start.json", binding)
+    delay, queries = 5, 0
+
+    def record(checks, result, reason=None):
+        n = len(records) + 1
+        entry = dict(sequence=n, at=budget.at, elapsedNs=budget.tick - budget.start, checks=checks,
+                     result=result, reason=reason, startSha256=start["sha256"])
+        records.append(_save(work, f"round-{n:08d}.json", entry))
+
+    stage = "preflight"
     try:
-        docs = validate(inputs, pins, roots, state, "verify")
-        ledger = Ledger(docs, pins, state)
-        require(ledger.attempts, "verify.intent")
-        attempt = ledger.attempts[-1]
-        require("acceptance" in attempt["facts"] and "observation" not in attempt["facts"], "verify.acceptance")
+        budget.check()
+        local_proof(inputs, ledger.pins, ledger.docs, roots)
+        while True:
+            stage = "binding"
+            budget.check()
+            ledger.reload()
+            check_current(ledger.docs, ledger.pins, roots, item, "verify")
+            budget.check()
+            checks = {}
+            stage = "visibility"
+            try:
+                ready = _visible(ledger, item, checks, budget)
+                # 探针返回 False 期间也可能丢失登记或归档，必须先排除原件变化。
+                ledger.reload()
+                budget.check()
+            finally:
+                queries += len(checks)
+            reason = "ready" if ready else "pending"
+            stage = "record"
+            record(checks, reason)
+            stage = "visibility-complete"
+            remaining = budget.check()
+            if ready:
+                status = "ready"
+                break
+            stage = "sleep"
+            sleep(min(delay, remaining))
+            delay = min(60, delay * 2)
+    except (RuntimeError, ValueError, OSError, VerificationError, KeyError, TypeError, IndexError, AttributeError,
+            BadZipFile, ET.ParseError, KeyboardInterrupt) as error:
+        if stage == "record" and isinstance(error, (OSError, KeyboardInterrupt)):
+            raise
+        status = "timeout" if isinstance(error, _Expired) else "blocked"
+        reason = str(error) if isinstance(error, (Blocked, InvalidInput)) else type(error).__name__
+        if stage == "visibility":
+            record(checks, status, reason)
+    summary = binding | dict(startSha256=start["sha256"], status=status, reason=reason, stage=stage,
+                             rounds=len(records), queries=queries, endedAt=budget.at,
+                             elapsedNs=budget.tick - budget.start)
+    index = _save(work, "index.json", summary | dict(observations=records))
+    return dict(schemaVersion=API_VERSION, target="isolated", bindings=dict(ledger.pins),
+                writeOperations=True, externalReads=False, externalWrites=False, verifiedPrefix=None,
+                ledgerSha256=binding["ledgerSha256"], blocked=status != "ready",
+                blockers=[] if status == "ready" else [reason],
+                wait=summary | dict(index=index["path"], indexSha256=index["sha256"]))
+
+
+def wait_for_index(inputs, pins, *, roots, work, scope, wait_seconds, ledger_sha256, started_ns, started_at):
+    """锁外观察已受理的同一件。调用方从启动起计时，另在两把锁内重入 verify。"""
+    require(not _locks.get(), "wait.locked")
+    try:
+        ledger, item, attempt, base = _accepted(inputs, pins, roots, scope)
+        docs = ledger.docs
+        identity = _identity(ledger, item, attempt)
+        require(identity["ledgerSha256"] == ledger_sha256, "wait.ledger")
+        daily.permission(ledger.manifest, pins, docs["approval"], docs["authorization"], item, started_at, "verify")
+        budget = _Budget(docs["authorization"], started_at, started_ns, wait_seconds)
+        require(work.parent == ledger.state.parent and started_at >= accepted_event(attempt)["at"], "wait.origin")
+        binding = identity | dict(directory=work.name, startedAt=started_at, startedNs=started_ns,
+                                  waitSeconds=wait_seconds, validUntil=budget.until, deadlineNs=budget.deadline)
+        reserve(work, roots)
+        sync(work.parent)
+        return _wait(ledger, item, inputs, base, work, binding, budget)
+    except (OSError, KeyError, TypeError, IndexError, AttributeError, VerificationError) as error:
+        raise Blocked("隔离等待材料不完整或落盘状态不明，请查原件") from error
+
+
+def _resume(wait, ledger, item, attempt, roots, work):
+    state = ledger.state
+    locked = _locks.get()
+    require(tuple(path for path, _ in locked) == (roots["candidate"].parent, state)
+            and all(os.path.samestat(path.stat(), os.fstat(fd)) for path, fd in locked), "verify.locks")
+    summary = wait["wait"]
+    require(wait["blocked"] is False and summary["status"] == "ready" and work.parent == state.parent,
+            "verify.wait")
+    identity = _identity(ledger, item, attempt)
+    daily.same(subset(summary, identity), identity, "verify.identity")
+    folder = state.parent / summary["directory"]
+    require(folder.parent == state.parent and folder.resolve() == folder and folder != state, "verify.directory")
+    raw = read(folder, "index.json", "verify.wait")
+    require(digest(raw) == summary["indexSha256"], "verify.indexSha256")
+    index = _json(raw, "verify.wait")
+    records = index.pop("observations")
+    daily.same(summary, index | dict(index="index.json", indexSha256=digest(raw)), "verify.wait")
+    require(records and len(records) == index["rounds"], "verify.rounds")
+    require(digest(read(folder, "start.json", "verify.start")) == index["startSha256"], "verify.start")
+    for ref in records:
+        require(digest(read(folder, ref["path"], "verify.round")) == ref["sha256"], "verify.round")
+    budget = _Budget(ledger.docs["authorization"], index["startedAt"], index["startedNs"], index["waitSeconds"])
+    require(budget.deadline == index["deadlineNs"], "verify.deadline")
+    budget.tick += index["elapsedNs"]
+    budget.at = index["endedAt"]
+    budget.check()
+    return budget
+
+
+def verify(inputs, pins, *, roots, work, scope, wait=None):
+    """只读已受理的隔离意向，续验另存。正式公开验证仍由原契约阻断。"""
+    try:
+        ledger, item, attempt, roots = _accepted(inputs, pins, roots, scope)
+        docs, state = ledger.docs, ledger.state
+        budget = _resume(wait, ledger, item, attempt, roots, work) if wait is not None else None
         accepted = accepted_event(attempt)
-        item = ledger.manifest["packages"][attempt["sequence"] - 1]
         local_proof(inputs, pins, docs, roots)
         check_current(docs, pins, roots, item, "verify")
-        require(indexed(state / attempt["directory"], item), "verify.index")
+        require(_visible(ledger, item, {}, budget), "verify.index")
+        if budget:
+            budget.check()
         observed = observe(ledger, item)
         proof = dict(schemaVersion=1, target="isolated", manifestSha256=pins["manifest"], item=daily.scope(item),
                      intentId=attempt["intentId"], acceptanceSha256=accepted["evidence"]["sha256"],
@@ -393,8 +583,19 @@ def verify(inputs, pins, *, roots, work, scope):
                      **daily.conclusions(observed, pins["evidence"]))
         progress.check_continuation(ledger.manifest, pins, docs["approval"], item, accepted, observed, proof, daily.now())
         ledger.reload()
+        raw = encode(proof)
+        if budget:
+            check_current(docs, pins, roots, item, "verify")
+            budget.check()
         reserve(work, roots | {"ledger": state})
-        durable(work / "continuation.json", encode(proof))
+        if budget:
+            try:
+                budget.check()
+            except (Blocked, InvalidInput, KeyboardInterrupt):
+                # 仅释放本次刚占用的空目录。已开始写入的现场一律保留。
+                work.rmdir()
+                raise
+        durable(work / "continuation.json", raw)
         return dict(schemaVersion=API_VERSION, bindings=dict(pins), target="isolated", blocked=False, blockers=[],
                     writeOperations=True, externalReads=False, externalWrites=False, verifiedPrefix=None,
                     continuation=proof, continuationSha256=digest(encode(proof)), ledgerSha256=digest(encode(ledger.data)))

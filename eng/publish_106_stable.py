@@ -774,6 +774,7 @@ def main(argv=None):
     import existing_106 as existing
     existing.add_commands(commands)
     existing.signalr.add_command(commands)
+    existing.otel.add_command(commands)
     for command in ("prepare", "check-write", "push"):
         commands.add_parser(command)
     add_single_commands(commands)
@@ -781,6 +782,8 @@ def main(argv=None):
     try:
         args = parse_args(parser, argv)
         release = Release()
+        if args.command == "verify-otel-main":
+            return existing.otel.execute(release, args)
         if args.command == "verify-signalr":
             return existing.signalr.execute(release, args)
         if args.command in existing.COMMANDS:

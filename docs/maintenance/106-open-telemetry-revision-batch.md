@@ -1,15 +1,31 @@
 # 10.6 OpenTelemetry 独立修订批
 
-**2026-12-26**　[Du.Abp.OpenTelemetry 0.2.0](https://www.nuget.org/packages/Du.Abp.OpenTelemetry/0.2.0) 主包已 Listed。公开下载与独立修订件逐成员一致，仅新增仓库签名。符号下载返回 404，尚未确认公开可取。主包只续验，符号须独立核对。详见[整线观察](106-standard-batch-plan.md)。
+**2026-12-27，正式连续 6/52。** 第 3、4 件 SignalR 已逐件登记两条 `existingEvidence`，第 5、6 件 Log4Net 已逐件关联两条 `pairReference`。新进程复核通过，四件均未重发。首阻为第 7 件，只可重评，尚未获操作许可。
+
+**2026-12-27 02:07 UTC**　[Du.Abp.OpenTelemetry 0.2.0](https://www.nuget.org/packages/Du.Abp.OpenTelemetry/0.2.0) 主包已 Listed。公开下载与独立修订件逐成员一致，仅新增仓库签名。主包 HTTP 200。符号归档及三条服务 PDB 路径均返回 404，不能据此推断从未发送。主包只续验，符号须独立核对。详见[整线观察](106-standard-batch-plan.md)。
 
 ## 先核主包，再核符号
 
 | 位置 | 现行规则 | 开发边界 |
 | --- | --- | --- |
-| 13，`otel-main` | 主包已有公开实物。原账至 12 且两账无对应意向后，按版本 1 独立核准封存，再另批关联。仅封存时前缀仍为 12 | [主包交付证明](../../openspec/changes/verify-106-otel-main-delivery/design.md)拟复用 SignalR 的当次核查方式，保留双锁、实物复取、初始化证明和修订身份。未实施 |
+| 13，`otel-main` | 主包已有公开实物。原账至 12 且两账无对应意向后，可用版本 1，或显式选择版本 2 独立核准封存，再另批关联。仅封存时前缀仍为 12 | [主包交付证明](../../openspec/changes/verify-106-otel-main-delivery/design.md)按本次公开件和实际作业核查。保留双锁、实物复取、初始化证明和修订身份 |
 | 14，`otel-symbols` | 只在 13 已关联后核同批符号。原 13、14 禁发。已有意向查原链，已公开无意向走适用的既存登记，缺证停止 | [独立符号专项](../../openspec/changes/prepare-106-independent-symbol-release/design.md)仅设计确需发送时的处理。主包证明不能替代符号回执、服务 PDB 或发送条件 |
 
 核实两份 `revisionReference` 后只可重评 15。跟随[逐件计划](106-next-release-preparation.md#第-13-位修订主包)区分已观察事实、当前工具和待开发能力。
+
+## 独立匿名验收与复读
+
+在发行仓根准备原定稿目录 `BUNDLE`、修订目录 `REVISION` 及 `VERSIONS`，按下表固定摘要核实。另需包含原 `push.log`、`push.exit`、`push.meta` 三件的 `CLI` 目录和不存在的输出目录 `D13`。均使用绝对路径，不经链接。需要七个子模块及历史 Git 对象、SDK 10.0.405、官方 NuGet 匿名读取及动态回环端口。证据目录包含原始私有路径，应独立保管。
+
+```bash
+tool=(python3 -ESB eng/publish_106_stable.py verify-otel-main)
+"${tool[@]}" --bundle "$BUNDLE" --revision "$REVISION" --versions "$VERSIONS" --cli "$CLI" --output "$D13"
+"${tool[@]}" --replay "$D13"
+```
+
+[核验器](../../eng/otel_delivery.py)固定三件独立指纹，核一次主包 201、退出 0、目标、文件名、提交摘要、未附送符号及无重试标记。原件没有独立错误流，不推断其为空，不得补造。额外尝试、异物或缺件均停止。主包及前置独立核 Listed、仓库签名、时间戳、所有者、来源与冻结成员。本地修订 PDB 另核配对。[实际消费](106-release-readiness.md#opentelemetry-修订主包验收)只使用 nuget.org 冷还原。匿名验收无需账户、草稿或账本，不会触发上传。
+
+复读只读同一目录内的材料、CLI、下载、签名日志、依赖图、锁、进程及 OTLP 原件，按固定身份重算。不会联网、启动工具或执行证据内的代码，也不会重新检查证书当前信任。失败保留首轮，复验另起新目录。正式封存和关联另按[两次单件操作](106-stable-publishing.md#修订主包的版本-2-证明)独立核准。
 
 ## 选择正确的材料
 
@@ -65,7 +81,7 @@ python3 -E -S -B eng/prepare_106_stable_packages.py verify \
 
 初次只读复验通过，未重新制包、签名或上传。当时待核公开主包的可信签名和实际消费，按公开 DLL 读取 CodeView、校验和及调试标识，匹配修订 PDB 和 Source Link。另查符号是否在途、目标是否占用、现有工具能否绑定独立修订。任何缺证均不得推定可补传。需要调整单件写入路径时另提变更，不建立特殊上传分支。
 
-## 同日后续验收
+## 2026-12-26 后续验收
 
 [三件公开联合消费](106-release-readiness.md)中，观测主包已通过仓库验签，实载 DLL 的 SHA-256 为 `6652db1492a7dfeb59c18b096082025fc0b88818da7f80c05cb54e4174524586`，与本地 27 包组合一致。实测 Hangfire 插桩与回环 OTLP 作业跨度。公开 DLL 的调试标识、校验和、嵌源及 Source Link 映射与**本地修订 PDB** 匹配。公开符号仍未取得，未实测远程调试和源码下载。
 

@@ -1,6 +1,6 @@
 # 10.6 稳定版单件发行与失败查证
 
-**2026-12-27，正式连续 2/52。** [SignalR 匿名验收](106-release-readiness.md#signalr-单库验收)已通过，先按[单件登记](#每次一件分步操作)核 3，再另批核 4。[Log4Net](106-release-readiness.md#log4net-单库验收) 独立已验 `[5,6]`，尚未关联。核至 4 后才可[逐件关联](#按原序号逐件关联)。这四件不再发送。核至 6 后只重评 7。
+**2026-12-27，正式连续 6/52。** 第 3、4 件 SignalR 已逐件登记两条 `existingEvidence`，第 5、6 件 Log4Net 已逐件关联两条 `pairReference`。新进程复核通过，四件均未重发。首阻为第 7 件，只可重评，尚未获操作许可。
 
 ### 已独立交付的 Log4Net
 
@@ -35,7 +35,7 @@
 python3 -B eng/release_pair.py status --work "$LEDGER"
 ```
 
-- `verifiedPrefix`、`total` 和 `firstBlock` 描述原连续进度，当前为 2/52、首阻 3。`pairVerified` 仅列独立已验序号。`records` 分行列出 5、6 的身份、状态、意向、登录、运行和受理依据。没有查账回执时 `accepted=null`，`false` 表示尚无该次受理依据，不能推断明确拒绝。
+- `verifiedPrefix`、`total` 和 `firstBlock` 描述原连续进度，先行时为 2/52、首阻 3，登记与关联后为 6/52、首阻 7。`pairVerified` 仅列独立已验序号。`records` 分行列出 5、6 的身份、状态、意向、登录、运行和受理依据。没有查账回执时 `accepted=null`，`false` 表示尚无该次受理依据，不能推断明确拒绝。
 - `nextSequence`、`nextAction` 只给出待核动作。两件已验时均为空。状态输出不授予操作许可。缺账、来源变化、未明的在途请求、占用或冲突均须停发。
 
 下表保留先行发行时的操作。两件已验后，正式入口禁止为第 5、6 件生成上传申请或再次发送。正式旧快照缺独立账或其摘要不符时，`status` 保留可读历史，`diagnostic` 提示核对原独立账，`nextSequence`、`nextAction`、`nextLinkSequence` 均为空。禁止另建、回退到旧快照写入或补登记。
@@ -54,7 +54,7 @@ python3 -B eng/release_pair.py status --work "$LEDGER"
 
 ### 按原序号逐件关联
 
-[本地关联](../../openspec/changes/archive/2026-12-27-link-verified-release-pair/proposal.md)只追加原件引用。当前 `pairLinked=[]`、`nextLinkSequence=null`，尚未达到关联条件。原账连续核至 4 后，先核 `status` 的 `nextLinkSequence=5`，检查本件文件名、原意向、受理和公开核验。下例的 `PLAN` 指向账外新文件。
+[本地关联](../../openspec/changes/archive/2026-12-27-link-verified-release-pair/proposal.md)只追加原件引用。当前 `pairLinked=[5,6]`、`nextLinkSequence=null`，两份引用均已复核，禁止重做。以下保留先行时 `pairLinked=[]` 的接续步骤。原账连续核至 4 后，先核 `status` 的 `nextLinkSequence=5`，检查本件文件名、原意向、受理和公开核验。下例的 `PLAN` 指向账外新文件。
 
 ```sh
 python3 -B eng/release_pair.py plan-link --work "$LEDGER" --sequence 5 > "$PLAN"
@@ -128,7 +128,7 @@ python3 -E -S -B eng/tests/rehearse_106_cli.py --sdk "$SDK" --image "$IMAGE" --o
 
 第 3、4 件在原账本无意向，保留全部已知 CLI 记录。第 5、6 件已经独立交付。即使后续取件为 404，普通计划、提交、恢复和 runner 均禁止发送 3–6 和原 13–14。旧意向只按原绑定查证。
 
-**当前停止在第 3 件，未正式登记。** 仍需核当前草稿、已知在途与异常、独占窗口及单件核准。首轮取件、账户访问、联系支持、正式登记、修订建账及关联均需分别授权。无授权不执行下列操作。已有原意向只走上文 A–E，不能转用无意向登记。公开下载和观察报告不能直接入账。
+**第 3、4 件已登记，以下保留办理步骤。** 每次既存登记须核当次草稿、已知在途与异常、独占窗口及单件核准。首轮取件、账户访问、联系支持、正式登记、修订建账及关联均需分别授权。无授权不执行下列操作。已有原意向只走上文 A–E，不能转用无意向登记。公开下载和观察报告不能直接入账。
 
 | 操作 | 适用位置 | 成功的唯一结果 |
 | --- | --- | --- |
@@ -138,7 +138,7 @@ python3 -E -S -B eng/tests/rehearse_106_cli.py --sdk "$SDK" --image "$IMAGE" --o
 
 ### SignalR 实物验收
 
-仅原批 Du.Abp.AspNetCore.SignalR 10.6.0 第 3、4 件可按[当前交付证明](../../openspec/changes/archive/2026-12-27-verify-signalr-delivery/proposal.md)登记。保留主包 201、退出 0，符号首次 403、退出 1 和另次 201、退出 0 的三组本地原件。官方逐请求归属、处理终态仍为 `unknown`，不能从公开实物反推 403 对应的整次操作未受理。无须先取得客服回复或七渠道全历史。有在途、冲突、异常替换、可疑发布，或无法核实本次操作范围时停止，针对异常另查。
+原批标准件仅 Du.Abp.AspNetCore.SignalR 10.6.0 第 3、4 件可按[当前交付证明](../../openspec/changes/archive/2026-12-27-verify-signalr-delivery/proposal.md)登记。保留主包 201、退出 0，符号首次 403、退出 1 和另次 201、退出 0 的三组本地原件。官方逐请求归属、处理终态仍为 `unknown`，不能从公开实物反推 403 对应的整次操作未受理。无须先取得客服回复或七渠道全历史。有在途、冲突、异常替换、可疑发布，或无法核实本次操作范围时停止，针对异常另查。
 
 **匿名技术验收**在发行仓根运行，仅用公开 NuGet 源和本机动态回环端口，无需账户、账本或草稿。`BUNDLE` 为原定稿，`D3`、`D4` 各为独占新目录。三个 `*_CLI` 是对应进程输出的绝对路径前缀，工具分别补上 `.stdout.txt`、`.stderr.txt` 和 `.exit`。空错误输出文件也须保留。使用 .NET SDK 10.0.405。
 
@@ -152,9 +152,37 @@ tool=(python3 -ESB eng/publish_106_stable.py verify-signalr)
 
 先核 Listed、签名、时间戳、所有者、载荷和依赖。再用[原探针](../../eng/release-probe/Program.cs)的 `SIGNALR` 模式，从空缓存仅还原公开包，直引 SignalR 和 Log4Net 的精确 10.6.0，传递引用同版核心。核还原图、编译、进程实载、工作单元、日志及两次独立 WebSocket 握手和 Echo，每次主动关闭后再新建连接。未测并发、故障自动重连或会话恢复。第 4 件另核精确符号归档、DLL、服务 PDB、调试标识、嵌源与 Source Link。`--reuse` 复核并保留同一主包消费原件，省略则重新冷验。`--replay` 离线重读原件，不运行其中的二进制。四条命令均不登记或放行。
 
+### 修订主包的版本 2 证明
+
+仅限第 13 位独立修订 `otel-main` 的 `seal` 与 `link`。先做[匿名验收](106-open-telemetry-revision-batch.md#独立匿名验收与复读)，保留 `D13`。原序列连续至 12 且两账无对应意向后，才能分别启动独占首轮并逐件核准。两步仅共享同一签后件的消费证据及已知 CLI 原件。每次独立核查实际队列、发布、冲突与可疑操作，官方归属及处理仍记为 `unknown`。
+
+**首次封存。** 先确认原持久路径、修订账从未建立及无意向的实际依据，并单独核准初始化。在本次空目录外保留 UTF-8 JSON 原件 `INIT`，字段严格如下。不得用目录暂缺推断从未建账。
+
+- `action=seal`，`batchId=106-open-telemetry-revision-20261224`，`ledgerId=106-open-telemetry-revision-20261224-ledger`，`entryKey=otel-main`，`operator` 为本批维护者。
+- `originalRoot` 为原账目录绝对路径，`ledgerSha256` 为已核至 12 的原账文件原始摘要。按[修订登记表](106-open-telemetry-revision-batch.md#选择正确的材料)填 `parentManifestSha256`、`revisionManifestSha256`，`toolsCommit` 为修订工具提交 `9d4a2959d1aad7830e5b9ca86d3975300b95c131`。按[实测签后件](106-release-readiness.md#opentelemetry-修订主包验收)填 `publicMainSha256`。
+- `reviewed` 记录真实可复查依据。确认事实和授权后，`neverCreated`、`noIntent`、`authorizeCreation` 才能为布尔值 `true`。
+
+用下节同一套变量和 Bash 步骤，以下替代其中的第 3 件首轮。每次选择一个操作，`CASE` 须为该操作独占的新目录。
+
+```bash
+set -euC
+umask 077
+mkdir "$CASE"
+args=(--work "$LEDGER" --bundle "$BUNDLE" --versions "$VERSIONS"
+      --revision "$REVISION" --sequence 13 --action seal)
+python3 -ESB eng/publish_106_stable.py observe-existing "${args[@]}" --output "$CASE/first" \
+  --delivery "$D13" --initialization "$INIT"
+```
+
+再按下节逐项核准证明、底稿与当前确认，执行本次 `record-existing`。先锁原账，再锁固定同级修订账，锁内自动复取，核草稿、标记与两账。只封存修订账，原前缀保持 12。首键中断仅余目录或原件不全时停下，禁止另建目录接管。
+
+**另批关联。** 确认已封存后换新 `CASE`，上例改为 `--action link` 并移除 `--initialization "$INIT"`。重新执行首轮、证明、单件核准与当前确认。核准绑定两账快照、封存摘要、同一签后主包和前次关联索引。锁内先存索引，再追加唯一七字段引用。上次仅有完整索引且确无引用时须绑定旧索引另批接续，不能复用旧首轮。结果不明、断链或冲突均停止。已有引用只读复核，不重复写。重启通过才算至 13，第 14 位另核，禁止跳至 15。
+
+**回退。** 停止生成新证明，保留支持版本 1、SignalR 3–4、Log4Net 5–6 和 13 的读者。已封存的凭据、索引和账本原样保留。旧版工具不能读取新证明，调用方应独立核准兼容读者的输入摘要，不改旧指纹。
+
 ### 每次一件，分步操作
 
-在发行仓根使用 Bash。沿用上文 `BUNDLE` 和 `VERSIONS`，另设 `REVISION` 为[独立修订](106-open-telemetry-revision-batch.md)目录，`LEDGER` 为原正式目录，`CASE` 为本件本次独占、尚不存在、位于账本与材料之外的绝对路径。各目录不得含链接。每个操作开新目录。示例只选第 3 件。
+在发行仓根使用 Bash。沿用上文 `BUNDLE` 和 `VERSIONS`，另设 `REVISION` 为[独立修订](106-open-telemetry-revision-batch.md)目录，`LEDGER` 为原正式目录，`CASE` 为本件本次独占、尚不存在、位于账本与材料之外的绝对路径。各目录不得含链接。每个操作开新目录。下例保留已完成的第 3 件步骤，不可重复办理。
 
 ```bash
 set -euC
@@ -165,7 +193,7 @@ args=(--work "$LEDGER" --bundle "$BUNDLE" --versions "$VERSIONS"
 python3 -E -S -B eng/publish_106_stable.py observe-existing "${args[@]}" --output "$CASE/first" --delivery "$D3"
 ```
 
-**正式登记准备**须另获授权。上例显式选用版本 2，生成独立的 `$CASE/proof.json`。第 3 件登记通过后，第 4 件才可换用新目录、序号 4 和 `--delivery "$D4"`。[修订主包新证明](../../openspec/changes/verify-106-otel-main-delivery/proposal.md)尚未实施。旧格式及其他位置省略 `--delivery`，按下文版本 1 提供证明，失败不自动切换。
+**正式登记准备**须另获授权。上例显式选用版本 2，生成独立的 `$CASE/proof.json`。第 3 件登记通过后，第 4 件才可换用新目录、序号 4 和 `--delivery "$D4"`。第 13 位另按[修订主包步骤](#修订主包的版本-2-证明)操作。旧格式及其他位置省略 `--delivery`，按下文版本 1 提供证明，失败不自动切换。
 
 首轮只读原账本及远端，使用原只读 GitHub 查询及匿名 NuGet GET。核标签、草稿、52 个附件和标记、实物与前置，独立保存工具及服务回执。需可用的 .NET SDK 10.0.405。未覆盖账户操作授权，不办理身份交换。失败保留目录，不在原目录重跑。签后主包须精确 Listed、仓库验签、时间戳、所有者、生产来源及成员对账。符号必须同时取得同版归档与公开 DLL 指向的服务 PDB，核 CodeView、校验和、嵌源及 Source Link。仅本地 PDB 匹配不能通过。
 
@@ -191,7 +219,7 @@ python3 -E -S -B eng/publish_106_stable.py record-existing "${args[@]}" \
 
 ### 证据字段与人工界限
 
-以下为版本 1，其他位置和独立修订仍须满足全部要求。
+以下为版本 1。除明确选择版本 2 的第 3、4 件登记和第 13 位封存、关联外，仍须满足全部要求。
 
 JSON 使用 UTF-8，以下字段均必填，禁止额外字段、重复键、链接、越界、重复引用和含凭据原件。时间为 UTC ISO 8601，摘要为 64 位小写十六进制。原件引用均为 `{reference, bytes, sha256}`，按索引所在目录的相对路径、实际字节数和独立 SHA-256 核准。不同原件分开存放。路径段限英数开头及英数、点、短横线、下划线。字段细节见[证明校验器](../../eng/existing_106_proof.py)。
 

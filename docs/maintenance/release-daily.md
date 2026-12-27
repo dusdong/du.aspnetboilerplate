@@ -66,9 +66,50 @@ resumed = publish(resume_inputs, resume_pins, roots=roots | {"continuation": che
 
 ## 索引延迟时的边界
 
-当前一次 `verify` 只检查一次隔离目标。`indexed` 核本地登记和归档，不能证明公开符号服务可用。未通过时先核原意向、受理回执、实物与许可。缺原件或发现冲突立即查证，不能当成暂时不可见。
+不带等待参数的 `verify` 仍只做一次隔离核验。显式等待使用同一件有效的 `verify` 许可。开始时记下 `started_ns = time.monotonic_ns()` 和 `started_at = release_daily.now()`，包括初次核账及随后取锁的耗时。固定导入下列能力，缺失立即阻断。调用方先在批次锁内核对当前登记、原件、已受理末件、许可、工具和原账摘要。已有证明或引用断裂时不得启动。
 
-[有界续验设计](../../openspec/changes/bound-release-verification/design.md)尚未实施。拟在同一单件许可内观察多轮，等待时不持写锁，超时只存观察。就绪后须重新取锁、核准原绑定及剩余时限，再按现有流程生成证明。验收分别统计启动、查询和补记。不得用隔离样本推断公开实测结果。
+```python
+wait_for_index = require_entry(release_publish, "wait_for_index")
+verify = require_entry(release_publish, "verify")
+read_roots = roots | {"ledger": state}
+# 已释放批次锁。wait_dir 和 check_dir 均为 state 同级的独占新目录。
+report = wait_for_index(read_inputs, read_pins, roots=read_roots, work=wait_dir,
+                        scope="isolated", wait_seconds=seconds, ledger_sha256=ledger_sha256,
+                        started_ns=started_ns, started_at=started_at)
+if not report["blocked"] and report["wait"]["status"] == "ready":
+    with release_publish.exclusive(roots["candidate"].parent), release_publish.exclusive(state):
+        # 调用方在两把锁内重读全部登记、原账、输入、许可和证明位置，与启动快照比对。
+        # 仅在全部一致时使用重读后的原件，禁止直接信任等待报告。
+        proof = verify(read_inputs, read_pins, roots=read_roots, work=check_dir,
+                       scope="isolated", wait=report)
+        # 锁内核返回绑定、原账未变和 continuation.json 原字节，再独立保存证明引用。
+```
+
+只有 `indexed` 明确返回 `False` 或符号归档可见后 `symbol_visible` 明确报告延迟，且原件仍完好，才按 5、10、20、40、60 秒退避，此后每次最多 60 秒。每轮检查受理原件、工具与当前绑定，按请求时限和许可右端点中更早者截断，时钟回拨、取消、缺件、冲突、未知响应及消费检查失败均停止。错误码不能证明延迟。`symbol_visible` 默认读取本地 PDB，测试可替换其可见性，公开符号服务仍未核验。
+
+每次独存 `start.json`、`round-00000001.json` 等原件，最终 `index.json` 逐条引用摘要。`wait.rounds` 是可复核的观察轮次，`queries` 按实际索引查询和符号服务替身查询计数。最终锁内重验另计一次，主包查索引，符号先查索引再查服务替身。超时或受阻不生成证明。观察独存可核原件后另启一次，禁止复用上次就绪报告。若证明或其引用只落一边，保留现场并查证。成功也须显式另行 `publish` 才能补记。停用等待后，原单次入口和进度读者继续可用，旧批及恢复入口不接受等待参数。
+
+## 有界续验实物对照
+
+2026-12-27，发行仓基线 `86e7df61f`、经典仓 `a910ecf97`，macOS ARM64、Python 3.14.7、SDK 10.0.405。[执行器摘要与回归结果](../../openspec/changes/bound-release-verification/tasks.md#发行侧定向验收)对应本次候选。使用真实本地包、独立冷验和实际命令入口，时钟及离线服务用替身。
+
+日志补丁制备 `10.6.1` 主符一对，复用核心 `10.6.0`。单次和等待模式使用相同候选字节，各自验收、核准和建账。联动组制备核心、SignalR、日志 `10.6.2` 三对。三组的候选与 `10.6.0` 回退均独立冷还原、编译、运行。补丁各还原 34 包，联动各 35 包。核对主符、依赖图、缓存、程序集实载、工作单元、租户切换与日志。联动组另核 SignalR 回环收发、关闭及重连。
+
+| 补丁主符 | 单次续验 | 有界等待 |
+| --- | ---: | ---: |
+| 显式启动次数，主包 + 符号 | 2 + 4 | 1 + 1 |
+| 观察轮次，主包 + 符号 | 2 + 4 | 2 + 4 |
+| 观察查询，主包 + 符号 | 2 + 6 | 2 + 6 |
+| 双锁复核次数 / 额外查询 | 0 / 0 | 2 / 3 |
+| 候选核准 / 许可确认 | 1 / 3 | 1 / 3 |
+| 隔离前缀 | 2/2 | 2/2 |
+| 完成后重入新增事件 | 0 | 0 |
+
+主包索引延迟一轮。符号索引延迟两轮，第三轮归档可取但服务替身仍未就绪，第四轮才通过。等待模式模拟休眠 5 + 35 秒，续验查询从 8 次增至 11 次，不能据启动次数推断真实耗时。两种模式在显式 `publish` 内各另查索引 4 次。续验不改账，主符各显式补记 4 条，手写证明 0 份。
+
+联动组首件依次注入超时、409 和取锁失败，三次均保留观察，未占用证明位置。显式重启后两轮就绪。四次启动共查 5 次，锁内另查 1 次。首次补记 `observation`、`signature` 后许可到期，余件未启动。用过期许可重入新增 0 条。另行确认新许可后只补 `consumer`、`closure`，余五件各启动一次，隔离前缀达到 6/6，再入新增 0 条。
+
+三组逐件核对，受理后新增意向、派发、凭据、放行、上传进程和目标 PUT 均为 0。正式 `verifiedPrefix` 均为 `null`。未外联，未验证公开签名、真实符号服务、IDE、公开消费或正式交付。
 
 ## 两组实物隔离联验
 
