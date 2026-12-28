@@ -126,6 +126,15 @@ class Publishing(unittest.TestCase):
         self.assertEqual(self.path.read_bytes(), before)
         self.assertEqual(self.requests.call_count, 2)
 
+    def test_old_loop_finishes_then_dispatches_suffix(self):
+        self.pending()
+        self.verify()
+        result = self.run_batch()
+        self.assertEqual([(e["sequence"], e["stage"]) for e in result["events"]],
+                         [(1, s) for s in daily.VERIFY] +
+                         [(2, s) for s in daily.STAGES if s != "pending"])
+        self.assertEqual([c.args[0] for c in self.requests.call_args_list], ["main", "symbols"])
+
     def test_delayed_verify_and_publish_append_only(self):
         self.pending()
         self.verify()

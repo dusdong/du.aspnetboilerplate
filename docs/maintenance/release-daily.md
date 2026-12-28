@@ -125,3 +125,66 @@ if not report["blocked"] and report["wait"]["status"] == "ready":
 多件批次另保留首次未完成的隔离现场。错误清单摘要在写入前被拒绝。随后首次演练的首件已放行，SDK 版本检查后没有上传启动记录，30 秒后记录撤销。回执只显示通用失败，无法确认底层异常。独立同配置查询成功。原账为 `UNKNOWN`，同账重入零新增、零启动，下一步为查证。不得在该环境重发或换账接续。
 
 为测试索引延迟，另在独立的离线环境对原冻结实物重新核准演练，未沿用首次运行或接管原账。核心主包获受理后索引暂不可见，模拟前缀为 0，首阻断为 `PENDING_PUBLIC_INDEX`。无续验证据的重入保持原账。另批单件读取许可，`verify` 单独保存回执，原账字节不变。重入 `publish` 只给首件补齐四条核验记录，后五件各启动一次。再次重入没有新增事件。所有进度仅限隔离目标，正式前缀仍未知，未核账户、公开验签、真实符号服务、公开消费或正式发送。
+
+## 普通日志补丁的一对隔离验收
+
+[成对入口](../../eng/release_component.py)只接受新制 `Du.Abp.Castle.Log4Net` 补丁和已验的 `Du.Abp` 前置，目标固定为 `isolated`。归档、命令、冷验、日志和实载均核原件。SDK 只实际执行 `dotnet --version`，上传进程、凭据、占用与索引均为本地替身。没有正式模式、外联、工作流派发或真实登录。10.6 原定稿仍按原工具处理，第 10 件暂停，原 13、14 禁发，生产默认保持 `v10.5.4`。
+
+### 凭登记接手
+
+在发行仓根使用原候选的 Python 和 SDK，本次样本为 Python 3.14.7 和 SDK 10.0.405。需要可用的目录排他锁和同一台机器的单调时钟。先从独立交接取得候选根 `RUNS`、登记根的父目录 `BASE`、本组目录名，以及该组的 `BATCH REG ANSWER` 三项。三项分别是完整批号、登记原文字节的 SHA-256、两行答复原文字节的 SHA-256。禁止从待验目录现算摘要替代独立依据。三组分别使用不同的新登记，原候选完全只读。已运行过的目录不能再当新批。
+
+以下以交接中每行 `组名 BATCH REG ANSWER` 的 `inputs.txt` 为例。由登记方独立交付并核对该文件。每次切换组先选对应的一行，核批号及两份摘要，`RUNS` 固定为原制备输入根。用 Bash 或 zsh，在同一组内保持参数不变，每条命令都是独立 Python 进程。
+
+```sh
+umask 077
+export GIT_ALLOW_PROTOCOL=file GIT_NO_LAZY_FETCH=1 GIT_TERMINAL_PROMPT=0
+export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE=1
+# 正常取第 1 行。仅主包改用 2p，中断改用 3p。
+read -r GROUP BATCH REG ANSWER < <(sed -n '1p' "$BASE/inputs.txt")
+args=(--directory "$BASE/$GROUP" --runs "$RUNS" --batch "$BATCH" --registration-sha256 "$REG" --answer-sha256 "$ANSWER")
+python3 -ESB eng/release_component.py status "${args[@]}"
+```
+
+`status` 在未完成时退出 1，核两行的 ID、版本、种类、前置、归档相对位置、长度和摘要、许可及预算。初次无事件时进度未证，核对 `reviewCandidate` 指向主包，核对 `identity`、诊断记录、`diagnosticCurrent=true`、本次 UTC 许可及独占窗口仍有效。已授权正常路径只需一次 `run`，不手填归档、不传递中间回执、不逐件再问。
+
+| 组 | 依次执行的动作 | 预期退出及原件 |
+| --- | --- | --- |
+| 正常 | `run`、`status` | 0、0。两行独立核准，主包及符号各一意向、首次运行、交换、放行和进程。模拟前缀 2 |
+| 仅主包 | `run`、`status` | 1、1。符号 `actions=[]`，仅主包关闭，模拟前缀 1，符号所有发送阶段均为 0 |
+| 受理后中断 | 下方中断组命令 | 1、1、1、1、0、0。原意向不变，只补主包，重复补记零新增。独立复核通过后显式评估符号 |
+
+正常或仅主包组执行以下命令。不要用 `&&` 跳过受阻后的复读。
+
+```sh
+python3 -ESB eng/release_component.py run "${args[@]}"
+python3 -ESB eng/release_component.py status "${args[@]}"
+```
+
+中断组使用第 3 行的新目录。仅此组在主包受理和计时起点已落盘后主动返回。重启先查 `status`，核原受理、意向、处置和剩余预算。只在原许可、窗口和原件均有效时执行下一条。实际中断位置不明时先查证。
+
+```sh
+python3 -ESB eng/release_component.py run "${args[@]}" --interrupt-after-acceptance
+python3 -ESB eng/release_component.py status "${args[@]}"
+python3 -ESB eng/release_component.py resume-main "${args[@]}"
+python3 -ESB eng/release_component.py append-main "${args[@]}"
+python3 -ESB eng/release_component.py symbols "${args[@]}"
+python3 -ESB eng/release_component.py status "${args[@]}"
+```
+
+`resume-main`、`resume-symbols` 只续验原受理件。`append-main`、`append-symbols` 要求已有完整证明及独立引用，不发起等待、查证或派发。遇到未知、409、孤立原件、登记或锁变化、查证失败、撤销及预算耗尽立即停止。不得清空、换目录、重起计时或改用旧整批命令。停用时设置 `DU_RELEASE_DISABLE_COMPONENT=1`，或由登记方在本组放置 `revoked`、`disabled` 或 `conflict` 标记。保留全部原件，复读仍可查交付事实，禁新动作。
+
+### 按停点处理
+
+- 每件按账中原上传启动时点核独立诊断的适用性，保留已证实的关闭。当前 `diagnosticCurrent` 只说明本次复核时诊断是否仍有效。过窗、撤销或诊断超龄时不再启动动作。缺历史诊断原件或当时绑定不符时保留能核实的受理，独立关闭未证。不要把账本前缀当作处置依据。
+- `NOT_APPROVED` 先查具体行的动作。发送前至少需 `send, audit`。受理后查证需 `verify, wait, observe, consume, audit`，已有续验证明时另核 `append, close`。只批发送和处置时，受理后等待另批。不能直接续验。不得把旧的建议或已落证明作为许可。
+- `PROOF_ORPHAN`、`WAIT_ORPHAN` 或 `WAIT_STOPPED` 时只查证原件。`DIAGNOSTIC_EXPIRED` 时先停，另核诊断及适用范围。缺少当前证据时不推荐新件。停用、撤销或窗口到期时，先按当前限制处理，不用历史诊断更新现行授权。
+
+### 登记方准备及证据
+
+- 依据[交接契约](release-contract.md)，独立核来源、工具、候选批准、策略、受信时钟和唯一位置。运行目录与候选、工具分离，仅允许核准者管理。登记目录下预建批号同名空目录存放原事件账。该账按 [日常读者](../../eng/release_progress.py) 重放。登记、许可及佐证不进入原候选。禁止复制现行许可或旧批证据生成新批准。
+- `registration.json` 固定 `schemaVersion=1`、`batchId`、`target=isolated`、`runsSha256`、`directorySha256`（各自规范绝对路径的文件系统字节摘要）、`reviewSha256`、`requestSha256`（独立输入登记原件）、`tools`、`identity`、`source=isolated-audit-A`、`allowEquivalent`。工具集及身份见 [TOOLS、IDENTITY](../../eng/release_component.py)。工作流、固定动作、策略、来源或身份不明先停。原审阅和输入登记分别解析冻结角色、离线源与候选位置。
+- 首次须另批零上传隔离诊断。`diagnose.json` 与后续答复均含 `schemaVersion=1, registrationSha256, validFrom, validUntil, exclusiveUntil`，时点使用 UTC 秒。诊断另含 `action=diagnose`，用其独立摘要替换命令中答复摘要，运行 `diagnose`。先核独立诊断及处置原件再核准两行，预置组三份诊断已分别完成，不能重做。过期、异常、身份变化或无等价批准时停下另决，不得挪用运行或自行续期。
+- `answer.json` 另含 `diagnosticSha256` 和顺序固定的两行 `items`。每行精确绑定 [row](../../eng/release_component.py) 的身份和件信息，逐项决定 `actions` 内的 `send, verify, wait, append, observe, consume, audit, close`，分别指定 `skipDiagnostic`、正整数 `seconds`、`rounds`。空数组拒绝该行。候选批准和答复分存，原文摘要由独立渠道固定。省诊断仍须验证先前单独核准的等价诊断及处置。仅发送而缺处置权限不启动。
+- 受理后保存原绑定、账本摘要、UTC 和单调计时起点，等待不持写锁，取批次和原账锁后重核。只有本地明确延迟可退避。预算包含首次观察、取锁与复验，重启保留原截止。等待未闭合、证明与引用只落一方、时钟或独占窗口异常均停查。敏感凭据不落盘。替身 A 采集器只观察本次进程临时值已清空，分别固定角色、运行、时序和摘要。真实实测字段始终为空，[B 和 C](release-credential-evidence.md) 均不能填补。
+- 机器结果和 `summary` 同源。分开读 `firstBlock`（原事件账）、`firstUnclosed`（逐件独立依据）、`reviewCandidate`（仅可另评）、`reason`、`nextAction`、`items[].refs` 及 `cost`。相对引用从登记目录解析。原账闭合不替代独立关闭。`actionsAllowed=false`、`verifiedPrefix=null`。记录每次命令、退出和首败，保留个人有效用时未知值。CLI 退出 0 表示本动作范围通过，1 表示受阻或仍有未关件，2 表示命令格式错误。

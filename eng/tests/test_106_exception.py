@@ -94,6 +94,29 @@ class HistoricalTests(unittest.TestCase):
     def joint(self, pin, **extra):
         return exception.review_joint(self.book, self.args, batch="sample", approval_sha256=pin, **self.paths, **extra)
 
+    def test_no_successor_after_historical_decision_or_inventory_drift(self):
+        pin = self.decide()
+        summary = self.paths["summary"].read_bytes()
+        calls = list(self.case.case.calls)
+        self.assertEqual((len(self.book.records), self.book.verified_prefix()), (9, 9))
+        self.assertEqual(self.review(pin)["pausedSequence"], 10)
+        with self.assertRaises(VerificationError):
+            gate.prerequisite(self.book, 10, self.args)
+        # 只注入第十个意向，不运行预检、计划或提交。第九件仍是连续前缀末件。
+        self.book.records.append(dict(status="intent"))
+        self.assertEqual((len(self.book.records), self.book.verified_prefix()), (10, 9))
+        with self.assertRaises(VerificationError):
+            self.review(pin)
+        self.book.records.pop()
+        for marker in (self.book.work / "extra.lock", self.root / "revoked"):
+            with self.subTest(marker=marker.name):
+                marker.touch()
+                with self.assertRaises(VerificationError):
+                    self.review(pin)
+                marker.unlink()
+        self.assertEqual(self.paths["summary"].read_bytes(), summary)
+        self.assertEqual(self.case.case.calls, calls)
+
     def test_joint_reuses_only_its_own_review(self):
         pin = self.decide()
         with patch.object(gate, "review", wraps=gate.review) as review, \

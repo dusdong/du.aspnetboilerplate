@@ -271,6 +271,19 @@ class IsolatedCredentialTests(unittest.TestCase):
         return dict(decision=decision, approved_decision=model.pin(decision), close=close,
                     approved_close=model.pin(close))
 
+    def test_issuer_elapsed_is_not_disposition_under_current_rules(self):
+        for role in acceptance.ROLES:
+            self.proof[role] = dict(exchange=model.exchange(self.report, role), source="issuer",
+                                    conflict=False, expiresAt=self.at)
+        for when, elapsed in (("2026-01-01T02:04:59.999999Z", False), (self.at, True)):
+            with self.subTest(when=when):
+                result = self.simulate(review_utc=when)
+                self.assertFalse(result["simulatedClosed"])
+                for role in acceptance.ROLES:
+                    self.assertEqual(result["roles"][role], dict(evidence="B", elapsed=elapsed, eligible=False))
+        with patch.dict(self.proof["upload"]["exchange"], jobId="wrong"), self.assertRaises(VerificationError):
+            self.simulate()
+
     def test_issuer_boundary_and_conflicting_sources(self):
         for role in acceptance.ROLES:
             self.proof[role] = dict(exchange=model.exchange(self.report, role), source="issuer", conflict=False,
