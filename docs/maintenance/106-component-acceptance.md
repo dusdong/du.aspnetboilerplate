@@ -209,6 +209,7 @@ python3 -ESB eng/stable_106_acceptance.py --work "$WORK" \
 - `items` 只追加已登记的 10–12，沿用旧单件字段，`missingDisposition=null`。关闭时仍须核准范围、独立底稿、报告、消费及 `scope.txt`。新 `close.json` 沿用旧版其余字段，移除 `login` 和 `upload`，增加 `rule="stable-106-10-12-issuer-v1"` 和 `issuerSha256`。两项凭据分别由同目录的 `issuer.json` 取证，不接受自填时限或旧观察文件。符号只复用同版主包消费，仍核整包、PDB、源码及签后主包一致。
 - 每件[仅登录](106-stable-login.md)独立指定冻结归档名。获准后，登录前后预检、计划和提交都使用同一轮索引，后检重核登录来源。提交在原锁内、保存意向前后、派发和标记放行前重核，已落意向只按原绑定查证。任何失败、取消或不明都不得重发。第 12 件后只转独立修订评估。
 - 另获只读授权后，用 `python3 -B eng/stable_106_verify.py issuer --binding "$BINDING" --binding-sha256 "$BINDING_SHA"` 核两次成功交换和独立时钟。仅成功时将脱敏输出保存为新 `issuer.json`，另行核准摘要。两次期限均届满后才可形成依据。保持原运行和原件可读，不导出完整日志。
+- `issuer` 退出 1 且标准输出为空时，只有标准错误明确提示“签发期限尚未届满”并列出最早复核 UTC 才可按等待处理。时间取两份已核期限中较晚者，七位小数向上取整至微秒。到时另获只读许可后重核原件。其他错误停下查证，不估算时点、不补发。等待期间不生成 `issuer.json`，不关闭或续办下一件。
 - 离线 `stable_106_acceptance.py` 会核本地记录和绑定，后件签发来源仍为 `unchecked`。另获远端读取许可后追加 `--verify-issuer`，每次重读首次运行、作业、步骤、唯一交换事件及独立时钟。受控前置同样重读。只有 `term-elapsed` 表示按签发期限已届期，`observation=null` 表示实际失效或撤销未知。旧版 `summary` 和旧例外读者不处理这项新决定。证据超出保留期、无法确认来源或时钟时停下查证。
 
 本次只验证本地复核和隔离替身。实际 GitHub 作业、签发和新增公开消费未执行。详见[提案与验证](../../openspec/changes/continue-106-approved-items/tasks.md)。

@@ -209,6 +209,56 @@ class IssuerTests(unittest.TestCase):
                 self.assertEqual(verify.main(args), 1)
                 self.assertFalse(out.getvalue())
 
+    def test_issuer_waits_only_for_two_verified_terms(self):
+        path = self.root / "binding.json"
+        path.write_bytes(stable.encoded(self.binding))
+        args = ["issuer", "--binding", str(path), "--binding-sha256", issuer.digest(path.read_bytes())]
+        login, upload = self.job("login", stable.login.MODE), self.job("upload", stable.MODE)
+        upload[2]["id"] = 901
+        login[3]["expires"] = "2026-01-01T02:00:00.0000001+00:00"
+        clock = self.enterContext(patch.object(issuer, "clock", return_value=utc("2026-01-01T02:00:00Z")))
+        self.enterContext(patch.object(issuer, "source"))
+        self.enterContext(patch.object(stable.Release, "run", side_effect=lambda b, login_only:
+                                     (login if login_only else upload)[0]))
+        self.enterContext(patch.object(stable.oidc, "github", side_effect=lambda endpoint:
+                                     (login if "/111/" in endpoint else upload)[1]))
+
+        def evidence(job, prefix):
+            return (AT + " " + prefix + json.dumps((login if job == "900" else upload)[3])).encode()
+
+        self.enterContext(patch.object(issuer, "job_line", side_effect=evidence))
+
+        def invoke(code):
+            with redirect_stdout(StringIO()) as out, redirect_stderr(StringIO()) as err:
+                self.assertEqual(verify.main(args), code)
+            if code:
+                self.assertEqual(out.getvalue(), "")
+                return err.getvalue()
+            self.assertEqual(err.getvalue(), "")
+            return json.loads(out.getvalue())
+
+        self.assertEqual(invoke(1), "签发期限尚未届满，最早复核时间 2026-01-01T02:00:00.000001Z，禁止重发\n")
+        clock.return_value = utc("2026-01-01T02:00:00.000001Z")
+        proof = invoke(0)
+        self.assertEqual(set(proof), {"clock", "observedAt", "actionsAllowed", "bindingSha256", "login", "upload"})
+        self.assertFalse(proof["actionsAllowed"])
+        self.assertEqual(proof["observedAt"], clock.return_value.isoformat())
+        stopped = "无法核实托管作业依据，停止关闭\n"
+        clock.return_value = utc("2025-12-31T23:59:59Z")
+        self.assertEqual(invoke(1), stopped)
+        clock.return_value = utc(AT)
+        with patch.dict(upload[3], expires="2026-01-01T03:00:00.0000000Z"):
+            self.assertEqual(invoke(1), "签发期限尚未届满，最早复核时间 2026-01-01T03:00:00Z，禁止重发\n")
+        with patch.dict(login[3], completedAt="2026-01-01T00:00:00.123456Z"):
+            clock.return_value = utc("2026-01-01T00:01:00Z")
+            self.assertEqual(invoke(1), stopped)
+        with patch.dict(upload[3], role="login"):
+            self.assertEqual(invoke(1), stopped)
+        with patch.object(issuer, "job_line", side_effect=RuntimeError("offline-exception")):
+            self.assertEqual(invoke(1), stopped)
+        clock.side_effect = RuntimeError("offline-exception")
+        self.assertEqual(invoke(1), stopped)
+
     def test_clock_requires_one_fresh_independent_date(self):
         self.response.headers.get_all.return_value = ["Date"]
         self.response.getheader.side_effect = lambda key, default=None: (

@@ -179,8 +179,13 @@ def main(argv=None):
         if args.command == "wait":
             return wait(args)
         if args.command in ("issuer", "cli"):
+            from stable_106_issuer import TermPending
             try:
                 proof = report.execute(args)
+            except TermPending as pending:
+                until = pending.until.isoformat().replace("+00:00", "Z")
+                print(f"签发期限尚未届满，最早复核时间 {until}，禁止重发", file=sys.stderr)
+                return 1
             except Exception:
                 print("无法核实托管作业依据，停止关闭", file=sys.stderr)
                 return 1

@@ -14,7 +14,7 @@ from urllib.parse import urlsplit
 from existing_106_proof import digest, exact, json_bytes, now, read, same, utc
 import publish_106_stable as stable
 import r5_oidc as oidc
-from verify import require
+from verify import VerificationError, require
 
 SOURCE = "https://www.nuget.org/api/v2/token"
 CLOCK = "https://api.github.com/rate_limit"
@@ -178,14 +178,27 @@ def source(release, binding):
         release.check_source(binding["workflowCommit"], path)
 
 
+class TermPending(VerificationError):
+    """仅在两次签发事件和独立时钟都核实后报告等待。"""
+
+    def __init__(self, until):
+        super().__init__("签发期限尚未届满")
+        self.until = until
+
+
 def collect(release, binding):
     source(release, binding)
     runs = {role: fetch(release, binding, role) for role in ROLES}
     require(runs["login"]["jobId"] != runs["upload"]["jobId"]
-            and utc(runs["login"]["stepCompletedAt"]) <= utc(runs["upload"]["stepStartedAt"]),
+            and utc(runs["login"]["stepCompletedAt"]) <= utc(runs["upload"]["stepStartedAt"])
+            and utc(runs["login"]["event"]["completedAt"]) <= utc(runs["upload"]["event"]["startedAt"]),
             "仅登录与上传作业或时序不符")
     observed = clock()
-    require(all(observed >= expiry(row["event"]["expires"]) for row in runs.values()), "签发期限尚未届满")
+    require(all(observed >= max(utc(row["stepCompletedAt"]), utc(row["event"]["completedAt"]))
+                for row in runs.values()), "独立时钟早于作业或交换完成")
+    until = max(expiry(row["event"]["expires"]) for row in runs.values())
+    if observed < until:
+        raise TermPending(until)
     return dict(bindingSha256=digest(stable.encoded(binding)), clock=CLOCK,
                 observedAt=observed.isoformat(), actionsAllowed=False, **runs)
 

@@ -27,6 +27,9 @@ MODE = "stable-publish"
 INDEX = Path(__file__).with_name("stable_106_inventory.json")
 INDEX_SHA = "66467da7e61d964a5541d2363a3cc0d6e549bafeb284f0179ff53d60d2b01f1d"
 MANIFEST_SHA = "40ed1967f141b326525acd1fb1d6284883ba453caafc1e62314219b5f917bc41"
+ISSUER_TAG = ("stable-106-publishing", "v10.6.0", "ff34460deb454d4f17b9b98e0a43a156269de783",
+              "c4cad97d4135b82da2eafc8b6e5f55027754e58d")
+ISSUER_WORKFLOW = ("08d6ad8390d0cfbac65f4bed184095212892435d", "6d427c69ef68e8789338f7b0f8d8c533dd6fb0d2")
 CHECKOUT = "检出本次运行的主仓提交"
 ISSUE_LOGIN = "核验单件登录签发期限"
 ISSUE_PUSH = "核验签发期限并上传单个冻结归档"
@@ -131,6 +134,21 @@ class Release(hosted.Release):
 
     def head(self, expected):
         return login.check_main(expected)
+
+    def workflow_transition(self, binding):
+        # 预检只有归档名，序号和实物身份均取自独立固定的原批索引。首件草稿仍按首件核。
+        item = self.item(binding.get("fileName"))
+        if item["sequence"] not in (10, 11, 12):
+            return None
+        tag = self.identity["scope"], self.batch.tag, binding["tagObject"], binding["tagCommit"]
+        require(tag == ISSUER_TAG and binding["workflowCommit"] != binding["tagCommit"],
+                "限定签发须接续原批附注标签")
+        if binding.keys() - {"fileName", "workflowCommit", "tagCommit", "tagObject", "draftId"}:
+            require({"draftId", "assetId", "loginRun"} <= binding.keys(), "限定签发的单件绑定不完整")
+            expected = self.historical_approval(binding)
+            require(encoded({k: binding.get(k) for k in expected}) == encoded(expected),
+                    "限定签发的单件绑定与冻结身份不符")
+        return ISSUER_WORKFLOW
 
     def permit_new(self, sequence):
         # SignalR 有外部上传历史，后续 404 也不能视作首次发送。原观测附件不对应已公开修订。

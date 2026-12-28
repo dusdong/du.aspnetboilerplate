@@ -124,6 +124,10 @@ class Release:
         oidc.check_gitlinks(expected, expected=self.links)
         return expected
 
+    def workflow_transition(self, binding):
+        # 默认沿用标签的工作流，只有登记了精确新旧文件的批次可以替换。
+        return None
+
     def release_tag(self, binding):
         head, target, expected = (oidc.commit_sha(binding[key])
                                   for key in ("workflowCommit", "tagCommit", "tagObject"))
@@ -133,15 +137,19 @@ class Release:
             require(relation["merge_base_commit"]["sha"] == self.frozen_main and relation["status"] == "ahead",
                     "附注 tag 须接续候选 Git 接入提交")
         oidc.check_gitlinks(target, expected=self.links)
+        transition = self.workflow_transition(binding)
         if head != target:
             relation = oidc.github(f"compare/{target}...{head}?per_page=1")
             require(relation["merge_base_commit"]["sha"] == target and relation["status"] == "ahead",
                     "获核准工作流提交须接续原附注 tag 的提交")
             original = oidc.github(f"contents/{WORKFLOW_PATH}?ref={target}")
             current = oidc.github(f"contents/{WORKFLOW_PATH}?ref={head}")
-            require(original["type"] == current["type"] == "file" and
-                    oidc.commit_sha(original["sha"]) == oidc.commit_sha(current["sha"]),
-                    "接续提交须保留原 tag 的工作流文件")
+            require(original["type"] == current["type"] == "file", "工作流须为文件")
+            blobs = oidc.commit_sha(original["sha"]), oidc.commit_sha(current["sha"])
+            if transition is None:
+                require(blobs[0] == blobs[1], "接续提交须保留原 tag 的工作流文件")
+            else:
+                require(blobs == transition, "接续工作流与核准的新旧文件不符")
 
     def draft(self, binding):
         assets = oidc.draft_assets(binding["draftId"], self.batch, lengths=self.lengths, prerelease=True)

@@ -22,7 +22,8 @@ LOCATION = "fd61178b5d645fc7d93ec48fa709cf4f742c0af493ae3f807f0c597d12d2b6f1"
 
 def reader_sha():
     files = ("stable_106_continue.py", "stable_106_exception.py", "stable_106_issuer.py",
-             "check_106_stable_login.py", "stable_106_verify.py", "r5_oidc.py", "ready-106/Component.cs")
+             "check_106_stable_login.py", "stable_106_verify.py", "next_major_hosted.py", "r5_oidc.py",
+             "ready-106/Component.cs")
     tools = {name: sha256(regular(Path(__file__).parent / name)) for name in files}
     return digest(stable.encoded(tools | dict(reader=gate.reader_sha(), workflow=sha256(
         regular(stable.ROOT / stable.login.WORKFLOW)))))
