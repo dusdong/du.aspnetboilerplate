@@ -4,7 +4,7 @@
 
 **2026-12-27 关联完成时的历史快照**　原账连续核至 6/52。第 3、4 件按[SignalR 实物验收](106-stable-publishing.md#signalr-实物验收)逐件登记，历史请求归属仍未知。第 5、6 件按[单库顺序例外](106-stable-publishing.md#按前置先行的单库主符对)独立验收后已[逐件关联](106-stable-publishing.md#按原序号逐件关联)。当时仅可重评第 7 件，未获发送许可。
 
-**新批次只支持离线隔离。** [Python 接口](release-contract.md)没有正式发送或公开续验开关。下文动作名表示职责。[主符执行提案](../../openspec/changes/simplify-component-release-execution/proposal.md)拟先核处置来源，再按一次答复分别执行两项许可。正式接入另审。10.6 第 3、4 件及原 13、14 件禁发。
+**新批次只支持离线隔离。** [Python 接口](release-contract.md)没有正式发送或公开续验开关。下文动作名表示职责。[普通主符对隔离执行](release-daily.md#普通日志补丁的一对隔离验收)已接入。先核逐运行处置来源，再按一次答复分别核主包和符号许可。主包未关闭时不得启动符号。正式试点尚未准入。10.6 第 3、4 件及原 13、14 件禁发。
 
 | 要做的事 | 入口和可核范围 |
 | --- | --- |
@@ -18,7 +18,7 @@
 
 ## 1. 目标流程
 
-**P4 只做新批正式接入准备。** 原批先按[第 9–12 件询问范本](106-release-approvals.md)逐件核准并测量成本。新批已在[P4 隔离对照](#p4-隔离对照)中接收[逐件准入样本](../../openspec/changes/gate-release-on-item-acceptance/design.md)，用同一未关闭件验证后件零启动。再比较[凭据逐件等待和批末复核](release-credential-evidence.md#窗口与吞吐量)的隔离结果。下表是后续版本的目标，须按[接入任务](../../openspec/changes/define-dual-release-paths/tasks.md#p4-新批正式接入准备)隔离验证，正式试点另批。
+**P4 只做新批正式接入准备。** 原批先按[第 9–12 件询问范本](106-release-approvals.md)逐件核准并测量成本。新批已在[P4 隔离对照](#p4-隔离对照)中接收[逐件准入样本](../../openspec/changes/archive/2026-12-28-gate-release-on-item-acceptance/design.md)，用同一未关闭件验证后件零启动。再比较[凭据逐件等待和批末复核](release-credential-evidence.md#窗口与吞吐量)的隔离结果。下表是后续版本的目标，须按[接入任务](../../openspec/changes/define-dual-release-paths/tasks.md#p4-新批正式接入准备)隔离验证，正式试点另批。
 
 | 维护者的操作 | 工具应给出的结果 |
 | --- | --- |

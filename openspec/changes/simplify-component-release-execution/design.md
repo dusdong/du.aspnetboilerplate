@@ -7,7 +7,7 @@
 | 已有责任 | 本次只补的衔接 |
 | --- | --- |
 | [原定稿单件发行](../prepare-106-stable-publishing/proposal.md)、[预检](../archive/2026-12-28-prepare-106-item-preflight/proposal.md)、[合并询问](../streamline-106-release-approvals/proposal.md) | 沿用身份、互斥和单件上传约束。新批核准绑定已冻结的两行，不给旧批预批未知底稿 |
-| [受理件核验](../archive/2026-12-28-verify-106-accepted-item/proposal.md)、[实际消费](../verify-106-component-consumption/proposal.md)、[单件准入](../gate-release-on-item-acceptance/proposal.md) | 复用各自的证据判据，增加事前来源检查和同次执行的交接。保留原报告、历史例外和准入读者 |
+| [受理件核验](../archive/2026-12-28-verify-106-accepted-item/proposal.md)、[实际消费](../verify-106-component-consumption/proposal.md)、[单件准入](../archive/2026-12-28-gate-release-on-item-acceptance/proposal.md) | 复用各自的证据判据，增加事前来源检查和同次执行的交接。保留原报告、历史例外和准入读者 |
 | [P4](../define-dual-release-paths/design.md#p4-新批正式接入准备)、[有界续验](../bound-release-verification/proposal.md) | 复用选件、许可、锁、状态、单件证明和恢复约束。只把一对普通件的许可落实到调用和回执，验证无人工接力。旧隔离入口仍须显式分步调用，普通叶对使用[独立入口](../../../eng/release_component.py) |
 
 ## Goals / Non-Goals

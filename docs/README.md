@@ -8,7 +8,7 @@
 | --- | --- |
 | 确认 10.6 还能做什么 | [只读核两账和首阻](maintenance/106-next-release-preparation.md) · [第 9 件独立例外与第 10 件暂停](maintenance/106-component-acceptance.md#第-9-件独立历史例外) · [凭据证据与准入](maintenance/release-credential-evidence.md) |
 | 核对 10.6 普通组件原流程 | [逐件询问](maintenance/106-release-approvals.md) · [第 9–12 件验收](maintenance/106-component-acceptance.md) · [续验与报告](maintenance/106-item-verification.md) |
-| 演练后续批次 | [离线操作与停写](maintenance/dual-release-paths.md) · [日常进度](maintenance/release-daily.md) · [旧账与恢复](maintenance/release-recovery.md) · [主符一次核准提案，尚未接入](../openspec/changes/simplify-component-release-execution/proposal.md) |
+| 演练后续批次 | [离线操作与停写](maintenance/dual-release-paths.md) · [日常进度](maintenance/release-daily.md) · [旧账与恢复](maintenance/release-recovery.md) · [普通主符对隔离验收](maintenance/release-daily.md#普通日志补丁的一对隔离验收) |
 | 核对独立修订与新批边界 | [第 13 位修订主包实测](maintenance/106-open-telemetry-revision-batch.md) · [第 14 位独立符号提案](../openspec/changes/prepare-106-independent-symbol-release/proposal.md) · [新批有界续验隔离结果](../openspec/changes/bound-release-verification/tasks.md) |
 | 单人核对发行准备与换版影响 | [本机只读预演与源码证据](maintenance/release-plan.md) · [审阅 Mit14 发行账本](maintenance/release-ledger.md) |
 | 核对 10.6 当前可用范围和开发任务 | [逐件公开结果与待核范围](maintenance/106-standard-batch-plan.md) · [实物、验签与消费复跑](maintenance/106-release-readiness.md) · [只读核验归档](../openspec/changes/archive/2026-12-26-verify-106-release-readiness/tasks.md) |
@@ -166,11 +166,11 @@ git submodule status
 
 主仓使用 `openspec-cn` 的 `spec-driven` 工作流。项目约束见 [OpenSpec 配置](../openspec/config.yaml)。
 
-[第 9 件离线复核](../openspec/changes/gate-release-on-item-acceptance/tasks.md)保留原汇总缺证，仅按[限定历史例外](maintenance/106-component-acceptance.md#第-9-件独立历史例外)关闭，两次凭据的实际处置仍未知。第 10 件暂停，原 13、14 禁发。默认组合仍为 `v10.5.4`。
+[第 9 件离线复核](../openspec/changes/archive/2026-12-28-gate-release-on-item-acceptance/tasks.md)保留原汇总缺证，仅按[限定历史例外](maintenance/106-component-acceptance.md#第-9-件独立历史例外)关闭，两次凭据的实际处置仍未知。第 10 件暂停，原 13、14 禁发。默认组合仍为 `v10.5.4`。
 
-2026-12-28，[公开发行规范](../openspec/specs/public-package-release/spec.md)已同步[单件只读预检](../openspec/changes/archive/2026-12-28-prepare-106-item-preflight/tasks.md)、[原定稿受理件续验与离线报告](../openspec/changes/archive/2026-12-28-verify-106-accepted-item/tasks.md)及[第 13 位修订主包交付证明](../openspec/changes/archive/2026-12-28-verify-106-otel-main-delivery/tasks.md)。封存和关联须分别核准，主包验收不能证明第 14 位符号可用。
+2026-12-28，[公开发行规范](../openspec/specs/public-package-release/spec.md)已同步[单件只读预检](../openspec/changes/archive/2026-12-28-prepare-106-item-preflight/tasks.md)、[原定稿受理件续验与离线报告](../openspec/changes/archive/2026-12-28-verify-106-accepted-item/tasks.md)、[单件关闭与后件准入](../openspec/specs/public-package-release/spec.md#requirement-后件准入同时依赖正式进度和适用的关闭结果)及[第 13 位修订主包交付证明](../openspec/changes/archive/2026-12-28-verify-106-otel-main-delivery/tasks.md)。封存和关联须分别核准，主包验收不能证明第 14 位符号可用。
 
-[独立符号专项](../openspec/changes/prepare-106-independent-symbol-release/proposal.md)仍待实施。[新批有界续验](../openspec/changes/bound-release-verification/tasks.md)仅通过隔离验证，[主符执行提案](../openspec/changes/simplify-component-release-execution/proposal.md)尚未接入。以下进度仅指各日期的历史快照。
+[独立符号专项](../openspec/changes/prepare-106-independent-symbol-release/proposal.md)仍待实施。[新批有界续验](../openspec/changes/bound-release-verification/tasks.md)仅通过隔离验证。P1 已接入[新批普通主符对的隔离执行](../openspec/changes/simplify-component-release-execution/tasks.md#2026-12-28-发行仓隔离复验)，一次核准中主包与符号许可各自独立。P2 [正式试点](../openspec/changes/simplify-component-release-execution/tasks.md#5-正式试点须另决)尚未准入。以下进度仅指各日期的历史快照。
 
 2026-12-27，[公开发行规范](../openspec/specs/public-package-release/spec.md)已同步 [SignalR 版本 2](maintenance/106-stable-publishing.md#signalr-实物验收)和 [Log4Net 逐件关联](maintenance/106-stable-publishing.md#按原序号逐件关联)的本地规则。正式连续 2/52，3、4 尚未登记，5、6 独立已验尚未关联。[正式任务 3.2](../openspec/changes/prepare-106-stable-publishing/tasks.md)未完成。
 

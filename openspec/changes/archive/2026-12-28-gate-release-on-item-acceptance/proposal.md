@@ -2,13 +2,13 @@
 
 ## Why
 
-正式账本可以先于消费和凭据核验达到 `verified`。[现行回放](../streamline-106-release-approvals/evidence.md#13-怎样续验)依靠操作者在其他入口前停手，而且项目固定的登录动作没有输出逐次到期时间。需要让维护者能查明缺什么，并让程序在前件未关闭时拒绝启动后件。
+正式账本可以先于消费和凭据核验达到 `verified`。[现行回放](../../streamline-106-release-approvals/evidence.md#13-怎样续验)依靠操作者在其他入口前停手，而且项目固定的登录动作没有输出逐次到期时间。需要让维护者能查明缺什么，并让程序在前件未关闭时拒绝启动后件。
 
 ## What Changes
 
-- 在[单件验收](../verify-106-component-consumption/proposal.md)之上增加逐运行凭据证据分类。保留现行实测规则，设计有来源的签发期限核验和受限历史例外，均需明确启用依据。详见[决策表](../../../docs/maintenance/release-credential-evidence.md)。
+- 在[单件验收](../../verify-106-component-consumption/proposal.md)之上增加逐运行凭据证据分类。保留现行实测规则，设计有来源的签发期限核验和受限历史例外，均需明确启用依据。详见[决策表](../../../../docs/maintenance/release-credential-evidence.md)。
 - 增加只读准入判断，区分账本首阻与首个未关闭件。在下一件预检、底稿及正式提交入口复用判断，锁内重新核对。仅登录的外部手工入口单列覆盖边界。
-- 先用第 9–12 件验证主符复用、独立运行和跨组件停止。未覆盖的后续场景须先明确其验收规则。将同一阻断样本交给[新批 P4](../define-dual-release-paths/tasks.md#p4-新批正式接入准备)做隔离对照。
+- 先用第 9–12 件验证主符复用、独立运行和跨组件停止。未覆盖的后续场景须先明确其验收规则。将同一阻断样本交给[新批 P4](../../define-dual-release-paths/tasks.md#p4-新批正式接入准备)做隔离对照。
 - 拟在第 9 件[同次只读复核](design.md#同次只读复核)中只做一次普通验收，分别返回原始缺证和独立历史决定。保留原调用、旧汇总的独立重算和全部写前检查。新接口须另核来源后才能接入。
 
 ## Capabilities
