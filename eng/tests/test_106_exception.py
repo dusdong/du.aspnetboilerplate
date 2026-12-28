@@ -91,6 +91,141 @@ class HistoricalTests(unittest.TestCase):
     def review(self, pin):
         return exception.review(self.book, self.args, batch="sample", approval_sha256=pin, **self.paths)
 
+    def joint(self, pin, **extra):
+        return exception.review_joint(self.book, self.args, batch="sample", approval_sha256=pin, **self.paths, **extra)
+
+    def test_joint_reuses_only_its_own_review(self):
+        pin = self.decide()
+        with patch.object(gate, "review", wraps=gate.review) as review, \
+                patch.object(gate.consume, "summary", wraps=gate.consume.summary) as summary:
+            before = gate.review(self.book, self.args), self.review(pin)
+            self.assertEqual((review.call_count, summary.call_count), (2, 3))
+            for _ in range(2):
+                review.reset_mock()
+                summary.reset_mock()
+                current, decision = self.joint(pin)
+                self.assertEqual((review.call_count, summary.call_count), (1, 2))
+                self.assertEqual(stable.encoded((current, decision)), stable.encoded(before))
+                self.assertEqual(current["firstUnclosed"]["missing"],
+                                 ["login.disposition", "upload.disposition", "close"])
+                self.assertFalse(current["actionsAllowed"] or decision["actionsAllowed"])
+                self.assertEqual(decision["pausedSequence"], 10)
+                self.assertIsNone(decision["reviewCandidate"])
+        for key, value in (("current", before[0]), ("review", gate.review), ("cache", {})):
+            with self.subTest(key=key), self.assertRaises(TypeError):
+                self.joint(pin, **{key: value})
+        with self.assertRaises(VerificationError):
+            gate.prerequisite(self.book, 10, self.args)
+
+    def test_joint_separates_initial_exception_failure(self):
+        expected = gate.review(self.book, self.args)
+
+        def unchecked(pin):
+            current, decision = self.joint(pin)
+            self.assertEqual(current, expected)
+            self.assertEqual(decision["status"], "unchecked")
+            self.assertTrue(decision["reason"])
+            self.assertFalse(decision["actionsAllowed"])
+            self.assertNotIn(str(self.root), json.dumps(decision))
+
+        pin = self.decide()
+        unchecked(None)
+        unchecked("a" * 64)
+        unchecked(self.decide(proof=dict(intent="wrong")))
+        # 自洽的核准摘要也不能替代旧汇总的字节比较。
+        self.paths["summary"].write_bytes(self.paths["summary"].read_bytes() + b" ")
+        unchecked(self.decide(proof=dict(summarySha256=sha256(self.paths["summary"]))))
+        self.paths["approval"].unlink()
+        unchecked(pin)
+
+    def test_joint_rejects_changes_during_read(self):
+        pin = self.decide()
+        original = gate.review
+        for path in (*self.paths.values(), self.args.acceptance, self.root / "record.txt", self.main / "approval.json",
+                     self.main / "report.json", self.case.sample.args.receipt / "receipt.json",
+                     self.book.work / "ledger.lock", self.case.case.folder / "extra.lock",
+                     self.main / "login-observation.txt", self.main / "upload-observation.txt", self.main / "close.json",
+                     self.root / "revoked", self.root / "conflict"):
+            saved = path.read_bytes() if path.exists() else None
+
+            def change(*args):
+                result = original(*args)
+                if saved is None:
+                    path.touch()
+                elif path.name == "ledger.lock":
+                    path.unlink()
+                else:
+                    path.write_bytes(saved + b" ")
+                return result
+
+            try:
+                with self.subTest(name=path.name), patch.object(gate, "review", change), self.assertRaises(gate.consume.ERRORS):
+                    self.joint(pin)
+            finally:
+                if saved is None:
+                    path.unlink(missing_ok=True)
+                else:
+                    path.write_bytes(saved)
+
+    def test_joint_rejects_conflicting_replay(self):
+        pin = self.decide()
+        original = gate.consume.summary
+        seen = []
+
+        def conflict(*args):
+            old = original(*args)
+            if seen:
+                old["firstFailure"] = dict(status="failed")
+            seen.append(old)
+            return old
+
+        with patch.object(gate.consume, "summary", conflict), self.assertRaises(VerificationError):
+            self.joint(pin)
+        self.assertEqual(len(seen), 2)
+
+    def test_joint_detects_restored_input_and_clock_rollback(self):
+        pin = self.decide()
+        original = gate.review
+
+        def restore(*args):
+            result = original(*args)
+            path = self.paths["rule"]
+            raw = path.read_bytes()
+            path.write_bytes(raw + b" ")
+            path.write_bytes(raw)
+            return result
+
+        with patch.object(gate, "review", restore), self.assertRaises(VerificationError):
+            self.joint(pin)
+        with patch.object(exception, "now", side_effect=[utc("2026-01-01T03:00:00Z"), utc("2026-01-01T02:59:59Z")]):
+            with self.assertRaisesRegex(VerificationError, "回退"):
+                self.joint(pin)
+        self.assertEqual(self.joint(pin)[1]["status"], "closed-by-exception")
+        (self.root / "revoked").touch()
+        self.book = self.case.case.ledger()
+        self.assertEqual(self.joint(pin)[1]["status"], "unchecked")
+
+    def test_joint_rejects_changed_reader(self):
+        pin = self.decide()
+        self.assertIn("stable_106_preflight.py", gate.READERS)
+        original = gate.review
+        for source in (Path(gate.__file__).with_name("stable_106_preflight.py"), Path(exception.__file__)):
+            changed = False
+
+            def review(*args):
+                nonlocal changed
+                result = original(*args)
+                changed = True
+                return result
+
+            def checksum(path):
+                return "0" * 64 if changed and path == source else sha256(path)
+
+            with self.subTest(source=source), patch.object(gate, "review", review), \
+                    patch.object(gate, "sha256", checksum), patch.object(exception, "sha256", checksum), \
+                    self.assertRaises(VerificationError):
+                self.joint(pin)
+
     def test_independent_result_does_not_open_successor(self):
         pin = self.decide()
         before = gate.review(self.book, self.args)

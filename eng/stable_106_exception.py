@@ -1,6 +1,7 @@
 """仅供受信调用方离线复核第 9 件历史决定，不接入发行或后件准入。"""
 
 from datetime import timedelta
+from pathlib import Path
 from types import SimpleNamespace
 
 from existing_106_proof import digest, exact, json_bytes, now, read, regular, same, text, utc
@@ -35,15 +36,18 @@ def _decisions(approval, approval_sha256, rule, close, evidence):
 def _history(book):
     # 连空锁文件也属于原清单。遍历错误向上传递，拒绝链接和额外文件。
     root = book.work.parent
-    files = {}
+    files, stamps = {}, {}
     pending = [gate.directory(root / name) for name in ("ledger", gate.stable.PAIR_ROOT)]
     while pending:
-        for path in pending.pop().iterdir():
+        folder = pending.pop()
+        stamps[folder] = _stamp(folder)
+        for path in folder.iterdir():
             if path.is_dir():
                 pending.append(gate.directory(path))
             else:
+                stamps[path] = _stamp(path)
                 files[path.relative_to(root).as_posix()] = sha256(regular(path))
-    return files
+    return files, stamps
 
 
 def _scope(book, report, post, observed):
@@ -85,33 +89,87 @@ def _roles(report, observed):
     return facts, result
 
 
-def _no_conflict(approval, main):
-    for folder, names in ((approval.parent, ("revoked", "conflict")),
-                          (main, ("close.json", "login-observation.txt", "upload-observation.txt"))):
-        for name in names:
-            try:
-                (folder / name).lstat()
-            except FileNotFoundError:
-                continue
-            require(False, "历史决定已停用或出现新依据，须独立重核")
+def _stamp(path):
+    try:
+        info = path.lstat()
+    except FileNotFoundError:
+        return None
+    return info.st_dev, info.st_ino, info.st_ctime_ns, info.st_mtime_ns, info.st_size
+
+
+def _snapshot(book, paths, markers):
+    # 同名换件或写回原字节也可能改变文件身份或目录时间。缺件、空锁和停用标记都参与比较。
+    files, stamps = _history(book)
+    for path in paths:
+        stamps[path] = _stamp(path)
+    # 独立复读本层直接使用的原件。调用方另核实际加载来源及传递依赖。
+    originals = {path: sha256(regular(path)) for path in paths if path.is_file() and not path.is_symlink()}
+    return SimpleNamespace(files=files, stamps=stamps, originals=originals, conflicts=[_stamp(path) for path in markers],
+                           tool=sha256(regular(Path(__file__))), reader=gate.reader_sha())
 
 
 def review(book, args, *, batch, approval_sha256, approval, rule, close, evidence, summary, audit, post_scope):
-    """成功仅返回本件独立结论。调用方须核准来源、批号、时钟与有效摘要，失败时保留旧缺项。"""
+    """旧调用只返回独立结论，未核准仍抛错。"""
+    _, result = _review(book, args, batch, approval_sha256, approval, rule, close, evidence, summary, audit,
+                        post_scope, joint=False)
+    return result
+
+
+def review_joint(book, args, *, batch, approval_sha256, approval, rule, close, evidence, summary, audit, post_scope):
+    """受信调用方须另核工具来源和原件快照。返回普通验收、独立决定。读中漂移时两者均不可用。"""
+    return _review(book, args, batch, approval_sha256, approval, rule, close, evidence, summary, audit,
+                   post_scope, joint=True)
+
+
+def _unchecked(reason):
+    return dict(status="unchecked", reason=reason, actionsAllowed=False, reviewCandidate=None, pausedSequence=10)
+
+
+def _review(book, args, batch, approval_sha256, approval, rule, close, evidence, summary, audit, post_scope, *, joint):
     started = now()
-    decision, proof = _decisions(approval, approval_sha256, rule, close, evidence)
-    observed, recorded = utc(proof["observedAt"]), utc(decision["recordedAt"])
-    require(observed <= recorded <= started, "复核或核准时点不可信")
     require(book.release.identity["scope"] == SCOPE and book.release.batch.tag == "v10.6.0"
             and len(book.records) == book.verified_prefix() == 9, "仅限原批第 9 件")
     entry = json_bytes(read(args.acceptance, args.acceptance_sha256))["items"]["9"]
     root = gate.directory(args.evidence_root.absolute())
     main = gate.directory(gate.relative(root, entry["report"]))
     receipt = gate.directory(gate.relative(root, entry["consumption"]))
-    _no_conflict(approval, main)
-    history = json_bytes(read(audit, proof["auditSha256"]))
-    same(_history(book), history, "两账历史清单不符")
+    record = gate.relative(root, entry["missingDisposition"]["reference"])
+    markers = (approval.parent / "revoked", approval.parent / "conflict", main / "close.json",
+               main / "login-observation.txt", main / "upload-observation.txt")
+    paths = (approval.parent, main, args.acceptance, main / "report.json", main / "approval.json",
+             receipt / "receipt.json", record, approval, rule, close, evidence, summary, audit, post_scope)
+    before = _snapshot(book, paths, markers)
     current = gate.review(book, args)
+    try:
+        require(not any(before.conflicts), "历史决定已停用或出现新依据，须独立重核")
+        decision, proof = _decisions(approval, approval_sha256, rule, close, evidence)
+        observed, recorded = utc(proof["observedAt"]), utc(decision["recordedAt"])
+        require(observed <= recorded <= started, "复核或核准时点不可信")
+        same(before.files, json_bytes(read(audit, proof["auditSha256"])), "两账历史清单不符")
+        post = json_bytes(read(post_scope, proof["postScopeSha256"]))
+        accepted = _check(book, args, batch, current, entry, main, record, decision, proof, post, observed)
+        saved = read(summary, proof["summarySha256"])
+    except gate.consume.ERRORS as error:
+        if not joint:
+            raise
+        # 只隔离例外材料的初始缺失或不符，禁止向上游暴露原件名及正文。
+        result = _unchecked("历史决定或依据未通过复核：" + type(error).__name__)
+    else:
+        old = _replay(book, entry, main, receipt)
+        require(not old["complete"] and old["firstFailure"] is None
+                and old["consumption"] == current["items"]["9"]["consumption"], "同次复核结果冲突")
+        if saved != gate.stable.encoded(old):
+            require(joint, "旧汇总字节不符")
+            result = _unchecked("旧汇总字节不符")
+        else:
+            result = _closed(proof, accepted, approval_sha256, decision, old)
+    require(before == _snapshot(book, paths, markers) and current["readerSha256"] == before.reader,
+            "复核期间工具或原件变化")
+    require(now() >= started, "复核时钟回退")
+    return current, result
+
+
+def _check(book, args, batch, current, entry, main, record_path, decision, proof, post, observed):
     item = current["items"]["9"]
     require(not current["failed"] and not current["complete"] and current["reviewCandidate"] is None
             and current["firstBlock"]["reason"] == "NO_RECORD" and item["accepted"] is True
@@ -123,10 +181,9 @@ def review(book, args, *, batch, approval_sha256, approval, rule, close, evidenc
     original = json_bytes(read(main / "approval.json", row["approvalSha256"]))
     same(original, book.release.historical_approval(binding), "原审批与原账错绑")
     missing = entry["missingDisposition"]
-    record = read(gate.relative(root, missing["reference"]), missing["sha256"]).decode()
+    record = read(record_path, missing["sha256"]).decode()
     require(all(value in record for value in (binding["intent"], row["approvalSha256"], book.ledger_sha)),
             "原授权或历史定位不符")
-    post = json_bytes(read(post_scope, proof["postScopeSha256"]))
     _scope(book, report, post, observed)
     roles, accepted = _roles(report, observed)
     same(decision["roles"], {k: v["run"] for k, v in roles.items()}, "未分别核准两次原运行")
@@ -139,23 +196,20 @@ def review(book, args, *, batch, approval_sha256, approval, rule, close, evidenc
                      indexSha256=args.acceptance_sha256, recordSha256=missing["sha256"],
                      auditSha256=proof["auditSha256"], postScopeSha256=proof["postScopeSha256"],
                      observedAt=proof["observedAt"], roles=roles), "例外与第 9 件原件或交换依据错绑")
+    return accepted
 
+
+def _replay(book, entry, main, receipt):
     # 复读原始报告与签后消费，逐字节比对旧汇总，禁止将独立结论写回。
     options = SimpleNamespace(command="summary", sequence=9, main=main, main_sha256=entry["reportSha256"],
                               main_close=None, receipt=receipt, receipt_sha256=entry["consumptionSha256"])
     old = gate.consume.summary(options, book)
     old.update(ledgerSha256=book.ledger_sha, pairLedgerSha256=book.pair.ledger_sha)
-    require(not old["complete"] and old["firstFailure"] is None and old["consumption"] == item["consumption"]
-            and read(summary, proof["summarySha256"]) == gate.stable.encoded(old), "旧汇总或消费已变化")
-    same(_history(book), history, "复核期间两账历史变化")
-    for path, pin in ((args.acceptance, args.acceptance_sha256), (main / "approval.json", row["approvalSha256"]),
-                      (gate.relative(root, missing["reference"]), missing["sha256"]),
-                      (post_scope, proof["postScopeSha256"]), (audit, proof["auditSha256"])):
-        read(path, pin)
-    _decisions(approval, approval_sha256, rule, close, evidence)
-    _no_conflict(approval, main)
-    require(now() >= started, "复核时钟回退")
-    return dict(status="closed-by-exception", sequence=9, intent=binding["intent"], roles=accepted,
+    return old
+
+
+def _closed(proof, accepted, approval_sha256, decision, old):
+    return dict(status="closed-by-exception", sequence=9, intent=proof["intent"], roles=accepted,
                 approvalSha256=approval_sha256, ruleSha256=decision["ruleSha256"], closeSha256=decision["closeSha256"],
                 evidenceSha256=decision["evidenceSha256"], recordedAt=decision["recordedAt"],
                 observedAt=proof["observedAt"], actionsAllowed=False, reviewCandidate=None, pausedSequence=10,

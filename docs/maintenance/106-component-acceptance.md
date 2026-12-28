@@ -198,6 +198,23 @@ decision = stable_106_exception.review(
 - 成功返回 `status=closed-by-exception`。每个角色保留 `evidence=C`、`disposition=missing` 和政策上界。旧 `replay` 退出 0、`summary` 退出 2，仍为 `complete=false`、`close.status=missing`、`effort=unchecked`。独立结果保持 `pausedSequence=10`、`reviewCandidate=null`、`actionsAllowed=false`。不得把例外摘要作为 `--main-close`，不得据此启动预检、登录或提交。
 - 撤销时从调用方停用受信摘要，在独立核准记录同目录追加 `revoked` 标记。冲突时追加 `conflict`。保留历史决定和全部原件。任一标记、另有观察或旧格式关闭原件、绑定不符、时钟回退都会阻断复核。调用方捕获 `stable_106_consume.ERRORS` 后只保留可独立证明的旧事实，禁止沿用缓存结论。沿用旧读者不解除后件暂停。
 
+### 同次只读复核
+
+需要同时查看普通缺项和历史决定时，调用方先独立核准新版读者、原批与输入，再在同一离线进程中调用一次。参数沿用上节的七份原件路径、批号和独立摘要。缺肯定答复时仍指定应在的位置，传入 `approval_sha256=None`。不得从原件自算核准值。
+
+```python
+ordinary, decision = stable_106_exception.review_joint(
+    book, args, batch=batch, approval_sha256=trusted_pin,
+    approval=approval, rule=rule, close=close, evidence=evidence,
+    summary=summary, audit=audit, post_scope=post_scope,
+)
+```
+
+- `ordinary` 保留 [普通验收](../../eng/stable_106_acceptance.py)原结果。仅由读者内部执行一次 `gate.review`。独立判断仍从原报告和签后消费重算旧汇总，补入两账摘要，按原编码逐字节比对。原批第 9 件有效路径合计两次 `consume.summary`。不得向接口传验收结论、回调或缓存。
+- `decision` 成功时与原独立结果相同。初始缺核准、错绑、撤销或冲突时返回 `status=unchecked` 与脱敏 `reason`。不得由普通结果补出独立决定。读中检测到变化、时钟回拨或两次复核冲突时抛错，整次作废。无锁复读无法排除未观察到的瞬时变化。两种结果都不授权，后件仍暂停。
+- 调用方须在加载前从独立登记取得精确提交、接口、工具及依赖摘要，在返回前再次核实实载来源与输入。包括动态导入、读取的配置、定稿索引、消费探针及全部 `READERS`，其中 `stable_106_preflight.py` 只参与摘要。调用方另核原批、完整原件、可信时钟和核准有效性。读者核两账全清单、直接原件、缺失项和停用标记，保留原 `readerSha256` 口径。等待后、写前及锁内仍走原入口独立重验。
+- 未提供联合接口或明确停用时，仅在原提交及原指纹仍可独立验证时，按原绑定分别调用 `gate.review` 和 `stable_106_exception.review`，共两次验收、三次汇总。原指纹不能认可新版。发现漂移不得换版本重试。初始仅例外来源不符时禁用该读者，只展示独立可证的普通结果。普通验收依赖不符时两项均未核。
+
 ## 隔离实测与限制
 
 2026-12-27 在 macOS 27.2.1 Arm64、Python 3.14.7、SDK 10.0.405、.NET 10.0.16 以定稿清单 `40ed1967…bc41` 和两组独占空缓存运行并分别重启回放。按 [固定探针](../../eng/ready-106/Component.cs) 和[图与实载复核](../../eng/component_106_probe.py) 核对。
