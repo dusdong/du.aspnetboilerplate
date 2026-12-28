@@ -1,6 +1,6 @@
 # 10.6 下一步发行准备
 
-**正式进度以原账实时复核为准。** 在发行仓根核 `verifiedPrefix`、`firstBlock`、`pairLinked`、两账摘要及诊断。首阻已有未决意向时只按原意向查证。若首阻无记录，再按[单件验收指南](106-component-acceptance.md)核适用前件是否已关。进度和预检都不授予操作许可。[正式任务 3.2](../../openspec/changes/prepare-106-stable-publishing/tasks.md)未完成，生产默认保留 `v10.5.4`。
+**第 10 件暂停，原 13、14 禁发，生产默认 `v10.5.4`。** [正式任务 3.2](../../openspec/changes/prepare-106-stable-publishing/tasks.md)未完成。先在发行仓根用原账目录 `LEDGER` 核 `verifiedPrefix`、`firstBlock`、`pairLinked` 和两账摘要。已有意向只查原绑定，首阻无记录也须另核[前件准入](106-component-acceptance.md#只读准入与独立索引)。
 
 ```sh
 python3 -B eng/release_pair.py status --work "$LEDGER"
@@ -10,7 +10,7 @@ python3 -B eng/release_pair.py status --work "$LEDGER"
 
 ## 原定稿下一件只读预检
 
-**下方第 9 件命令仅示范历史前提。** 若已验到 9 且[关闭依据](release-credential-evidence.md)不全，不能重做第 9 件，也不能将示例序号替换为 10 继续。先明确拟申请件的证据取得方式和有效窗口。第 10–12 件两次预检均须追加[只读准入的五个选项](106-component-acceptance.md#只读准入与独立索引)。检查本地前件时失败，远端预检和登录均须停止。
+**以下是第 9 件原操作示例。** [原批历史例外](106-component-acceptance.md#第-9-件独立历史例外)不产生后件资格。禁止重做第 9 件或把示例改为 10 执行。第 10–12 件两次预检均须追加[只读准入的五个选项](106-component-acceptance.md#只读准入与独立索引)。本地前件检查未通过时，远端预检和登录均须停止。
 
 只在已获准读取远端、已核实账户签名策略后执行。用干净的发行仓 `main`、本机原有 Git 对象、Python 3.12、SDK 10.0.405 和已登录的 `gh`。以下以第 9 件为例，只有实时状态确认前 8 件已验且第 9 件无意向，才按该序号核 `Du.Abp.HangFire.AspNetCore 0.2.0` 主包。不得从提示自动切换序号。先独立确认期望的完整发行仓提交 `HEAD_SHA`。用原账目录 `LEDGER`、定稿目录 `BUNDLE` 及冻结版本表文件 `VERSIONS` 的真实绝对路径。输出指向账本批次目录、发行仓和定稿目录以外尚不存在的独占目录，父目录须已存在。
 

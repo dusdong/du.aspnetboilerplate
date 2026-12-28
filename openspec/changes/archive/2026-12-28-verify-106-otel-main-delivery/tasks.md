@@ -4,7 +4,7 @@
 
 ## 1. 核对输入
 
-- [x] 1.1 固定发行仓工具提交、七个 gitlink、[修订基线](../../../docs/maintenance/106-open-telemetry-revision-batch.md)及实际 CLI 原件，核对精确依赖、来源和既有联合消费覆盖。原件不足时列出缺口。
+- [x] 1.1 固定发行仓工具提交、七个 gitlink、[修订基线](../../../../docs/maintenance/106-open-telemetry-revision-batch.md)及实际 CLI 原件，核对精确依赖、来源和既有联合消费覆盖。原件不足时列出缺口。
 - [x] 1.2 用替身验证变更前 13 的两个动作拒绝版本 2，保留旧证明、SignalR 3、4 及 Log4Net 5、6 读者的回归基线。
 
 ## 2. 先验交付，再接修订
@@ -22,7 +22,7 @@
 ## 2026-12-27 本地验收
 
 - 基线为发行仓 `86e7df61f1139a961b0f9b972720cd10cf1d7022` 和其中七个 gitlink。复算 53 件材料及 40 条受控边。旧读者的 `seal`、`link` 均拒绝版本 2，原四套 48 项通过。
-- [匿名验收](../../../docs/maintenance/106-release-readiness.md#opentelemetry-修订主包验收)实测双主包、独立冷消费、核心时钟、作业与回环 OTLP。CLI 仅有三件原件，无单列 stderr。第 14 位仍未证明公开可取。
+- [匿名验收](../../../../docs/maintenance/106-release-readiness.md#opentelemetry-修订主包验收)实测双主包、独立冷消费、核心时钟、作业与回环 OTLP。CLI 仅有三件原件，无单列 stderr。第 14 位仍未证明公开可取。
 - 追加 `test_otel_delivery`、`test_otel_probe` 两套后定向 58 项通过。另用新进程只读复核两套隔离双账，版本 1 与版本 2 均核至 13、首阻 14，禁网、禁止子进程及写入。首次实验的临时目录随进程清理，保留该失败后改用隔离持久目录复测。模拟不代表真实核准。
-- 已核查历史入口的兼容影响。加载新读者的调用方须另核新增模块和入口摘要，原版本指纹原样保留。回退方式见[指南](../../../docs/maintenance/106-stable-publishing.md#修订主包的版本-2-证明)。发行仓 OpenSpec 全量严格校验 32/32 通过。主审复核实物时，离线复读与初验报告逐字节一致，修改副本的 `traces.pb` 后复读被拒。模拟双账的两个版本均只读停在第 14 位。
-- 主审联合验收中，含恢复的专项 84/84 通过，`CONF-01` 49/49 通过。发行仓维护回归共 1086 项，1085 项通过，因缺少核定的本机 Linux 镜像与 SDK，跳过 [`test_real_sign_and_reject`](../../../eng/tests/test_verify_106_signed_consumption.py) 1 项。各组覆盖有重叠，不累加。
+- 已核查历史入口的兼容影响。加载新读者的调用方须另核新增模块和入口摘要，原版本指纹原样保留。回退方式见[指南](../../../../docs/maintenance/106-stable-publishing.md#修订主包的版本-2-证明)。发行仓 OpenSpec 全量严格校验 32/32 通过。主审复核实物时，离线复读与初验报告逐字节一致，修改副本的 `traces.pb` 后复读被拒。模拟双账的两个版本均只读停在第 14 位。
+- 主审联合验收中，含恢复的专项 84/84 通过，`CONF-01` 49/49 通过。发行仓维护回归共 1086 项，1085 项通过，因缺少核定的本机 Linux 镜像与 SDK，跳过 [`test_real_sign_and_reject`](../../../../eng/tests/test_verify_106_signed_consumption.py) 1 项。各组覆盖有重叠，不累加。

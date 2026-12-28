@@ -1,10 +1,10 @@
 # Du.Abp 日常发行与异常恢复
 
-**10.6 原定稿**　先用[原账只读状态入口](106-next-release-preparation.md)核实进度与首阻，再按[单件操作索引](106-stable-publishing.md#原定稿单件操作索引)分步核准。原序列不能重发、跳号或由观察补账。
+**10.6 原定稿。** [核两账与首阻](106-next-release-preparation.md)，按[单件规则](106-stable-publishing.md#原定稿单件操作索引)分步核准。第 9 件仅按[历史例外](106-component-acceptance.md#第-9-件独立历史例外)关闭，第 10 件暂停。禁止重发、跳号或凭观察补账。
 
 **2026-12-27 关联完成时的历史快照**　原账连续核至 6/52。第 3、4 件按[SignalR 实物验收](106-stable-publishing.md#signalr-实物验收)逐件登记，历史请求归属仍未知。第 5、6 件按[单库顺序例外](106-stable-publishing.md#按前置先行的单库主符对)独立验收后已[逐件关联](106-stable-publishing.md#按原序号逐件关联)。当时仅可重评第 7 件，未获发送许可。
 
-**新批次目前仅支持离线隔离。** 发行仓提供 [Python 接口](release-contract.md)，下文动作名表示职责。新工具不提供正式发送或公开续验开关。10.6 第 3、4 件和原第 13、14 件禁发，隔离结果不授予任何后件发送许可。
+**新批次只支持离线隔离。** [Python 接口](release-contract.md)没有正式发送或公开续验开关。下文动作名表示职责。[主符执行提案](../../openspec/changes/simplify-component-release-execution/proposal.md)拟先核处置来源，再按一次答复分别执行两项许可。正式接入另审。10.6 第 3、4 件及原 13、14 件禁发。
 
 | 要做的事 | 入口和可核范围 |
 | --- | --- |
@@ -14,7 +14,7 @@
 
 [分项实测](../../openspec/changes/define-dual-release-paths/tasks.md)不抵扣下文的正式验收矩阵。10.6 另见[复跑说明](106-release-readiness.md)和[逐件队列](106-standard-batch-plan.md)。
 
-[新批续验](../../openspec/changes/bound-release-verification/proposal.md)只扩展[隔离检查](release-daily.md#索引延迟时的边界)。可在单件许可内有界等待，按轮留证，锁内重验后由维护者另行启动补记。旧批第 13 位的当次交付证明正按[修订主包提案](../../openspec/changes/verify-106-otel-main-delivery/proposal.md)实施，已支持的范围见[独立修订手册](106-open-telemetry-revision-batch.md)。
+[新批续验](../../openspec/changes/bound-release-verification/proposal.md)只扩展[隔离检查](release-daily.md#索引延迟时的边界)。可在单件许可内有界等待，按轮留证，锁内重验后由维护者另行启动补记。旧批第 13 位已支持[修订主包交付证明](../../openspec/changes/archive/2026-12-28-verify-106-otel-main-delivery/tasks.md)。封存和关联须分别核准，见[独立修订手册](106-open-telemetry-revision-batch.md)。
 
 ## 1. 目标流程
 

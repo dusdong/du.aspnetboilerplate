@@ -1,6 +1,6 @@
 # 10.6 第 9–12 件怎样减少重复询问
 
-先看[两账和首阻](106-next-release-preparation.md)。第 9、10 件 HangFire 先行，第 11、12 件 MailKit 复验。每次只评首个合格件，已有意向只查原绑定。以下是询问范本，执行仍按[原单件操作索引](106-stable-publishing.md#原定稿单件操作索引)。
+**原批每件分别核准，两次交换分别取证。** 先核[两账和首阻](106-next-release-preparation.md)。[第 9 件例外](106-component-acceptance.md#第-9-件独立历史例外)只适用原件，第 10 件仍暂停。下列范本配合[单件操作](106-stable-publishing.md#原定稿单件操作索引)使用。[一次核准主符两项](../../openspec/changes/simplify-component-release-execution/design.md#一次核准与逐件执行)仅为新批提案。
 
 ## 同一窗口只问一次外部情况
 
