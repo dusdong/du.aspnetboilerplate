@@ -1,8 +1,10 @@
 # 10.6 第 9–12 件验收指南
 
-**先看[两账状态](106-next-release-preparation.md)，再核上一件的关闭证据。** 原账已验、用户可以实际使用、操作成本达标分别记录。第 9 件可验证普通主包发布，第 10 件才补齐组件符号。第 11、12 件用另一组件复验同一流程。
+**先看[两账状态](106-next-release-preparation.md)，再核上一件的关闭证据。** 账本进度、实际使用、关闭和操作成本分别记录。第 9 件验主包，第 10 件才补齐组件符号。第 11、12 件用另一组件复验同一流程。
 
-现有[单件操作](106-stable-publishing.md#原定稿单件操作索引)可以预检、提交、续验和生成报告。[共用消费工具](../../eng/stable_106_consume.py)提供运行、离线复核与逐件汇总，缺项保留待验。不要用整线本地消费、隔离批次或底层 Hangfire 的运行结果填补公开证据。
+现有[单件操作](106-stable-publishing.md#原定稿单件操作索引)负责预检、提交、续验和报告。[共用消费工具](../../eng/stable_106_consume.py)负责运行、离线复核和汇总。[只读准入](#只读准入与独立索引)复用原消费与关闭检查，约束第 10–12 件的受控入口。原 `summary` 保持既有格式和退出码。[第 9 件独立历史例外](#第-9-件独立历史例外)只给出本件关闭决定，第 10 件仍暂停。
+
+例如原账已验至 9，首阻 10 为 `NO_RECORD`。如果第 9 件的签后件、作业和消费均通过，但关闭依据缺失，仍只补第 9 件。第 10 件不能启动预检或登录。第 10 件未关也不能凭第 11 件已有隔离消费结果继续。
 
 ## 每件怎样验
 
@@ -76,6 +78,8 @@ python3 -ESB eng/stable_106_consume.py replay --sequence "$N" \
   --receipt "$OUT" --receipt-sha256 "$CONSUMPTION_SHA"
 ```
 
+**先核[凭据证据来源](release-credential-evidence.md#证据与决定)。** 以下为现行规则，仅接受实际观察。若只有签发到期值、政策上界或无法定位的页面提示，省略相应关闭摘要，保留原状态。不能为了完成格式填写 `expired` 或 `revoked`。单件报告不能证明整线公开消费、其他组件或实际宿主通过。
+
 每件的 `close.json` 使用以下字段。替换所有示意值后，独立核准整文件 SHA-256 为 `MAIN_CLOSE` 或 `SYMBOL_CLOSE`。两件均须逐项重新核准，只有 `consumptionSha256` 指向同一份主包消费回执。
 
 ```json
@@ -132,7 +136,67 @@ python3 -ESB eng/stable_106_consume.py summary --sequence "$SYMBOL_N" \
 | `matched` | 公开实物匹配，原意向对应的归属仍待核，返回 2 |
 | `conflict` | 原受理事实单列，报告失败并列入 `firstFailure`，返回 1。人工核查冲突，不用后续成功覆盖 |
 
-上述情形都禁止重发和操作后件。失败和重跑分目录保存。即使 `complete=true`，`actionsAllowed` 仍为假，`effort` 另行记录。停用时不调用本入口，沿用原报告及本页逐项人工验收，不回退原账。
+上述情形都禁止重发和操作后件。失败和重跑分目录保存。即使 `complete=true`，`actionsAllowed` 仍为假，`effort` 另行记录。停用时保留原报告和逐项核对依据，暂停新操作，不回退原账。
+
+## 只读准入与独立索引
+
+在发行仓使用 [stable_106_acceptance.py](../../eng/stable_106_acceptance.py)。先核准执行提交及其读者、冻结索引和两账摘要。将本次复核的原件相对路径与独立摘要写入**新的账外索引**，原索引和历史报告保持原样。下例只展示第 9 件待关时的结构。以实际核准值替换占位，禁止从输出反填通过状态。
+
+```json
+{
+  "schemaVersion": 1,
+  "inventorySha256": "<本批冻结索引摘要>",
+  "ledgerSha256": "<当前原账摘要>",
+  "pairLedgerSha256": "<独立账摘要>",
+  "items": {
+    "9": {
+      "report": "job/main",
+      "reportSha256": "<报告摘要>",
+      "consumption": "job/consumer",
+      "consumptionSha256": "<消费回执摘要>",
+      "closeSha256": null,
+      "missingDisposition": {
+        "reference": "job/review.txt",
+        "sha256": "<独立复核原件摘要>",
+        "runs": {"login": "<仅登录号>", "upload": "<上传号>"}
+      }
+    }
+  }
+}
+```
+
+- 索引仅列已登记的第 9–12 件。每个序号使用唯一对象，精确件键由冻结索引给出。缺整件原件时省略该序号。未取得消费时把两项消费字段都设为 `null`。符号对象省略这两个字段，程序仅复用同批同版主包的签后件和消费回执。路径相对已核准的 `EVIDENCE_ROOT`，每段以英文字母或数字开头，只含字母、数字、点、下划线和连字符，禁止链接及上跳。
+- `missingDisposition` 仅用于定位已另核的缺证角色。引用脱敏的核查记录，`runs` 只列明确缺证的角色。工具复核原件摘要、角色和其中的运行号，核查结论的语义和来源由维护者在核准索引前确认。没有逐角色材料时设为 `null`，此时缺关闭只报 `close`。取得实测依据后另批 `close.json` 的完整摘要，填入 `closeSha256`，同时将 `missingDisposition` 设为 `null`。
+- `ACCEPTANCE_SHA` 是独立核准的索引原文字节摘要。禁止以当前目录自报摘要代替，禁止只凭旧底稿重新批准。维护者须先确认原意向、两份运行事实、实测时钟、适用性及决定仍有效。时钟或依据不可信时停用该索引。新记录按新时点另立索引，重用历史报告及其原始快照。新旧目录都应只读保留。
+
+```sh
+python3 -ESB eng/stable_106_acceptance.py --work "$WORK" \
+  --ledger-sha256 "$CURRENT_SHA" --pair-ledger-sha256 "$PAIR_SHA" \
+  --evidence-root "$EVIDENCE_ROOT" --acceptance "$ACCEPTANCE" --acceptance-sha256 "$ACCEPTANCE_SHA"
+```
+
+退出 0 表示已登记的适用范围关闭，2 表示待补验或未决，1 表示输入、冲突或复核失败，130 表示中断。核对 `batch`、`inventorySha256`、两账、索引及读者摘要，分开读 `firstBlock` 和 `firstUnclosed`。`checkedRange` 仅描述本次第 9–12 件中已查范围，超出部分未核。具体件的 `credentials` 保留原报告的交换时段、作业、提交与政策上界，`disposition` 单列观察结果或缺口，`effort` 仍为 `unchecked`。按该索引复读第 9 件仍缺两项实测处置及旧格式关闭依据，`reviewCandidate=null`。补齐后只可另评唯一后件，`actionsAllowed` 始终为假。到 12 转独立修订评估，原 13、14 禁发，其他普通件须先定义适用规则。
+
+第 10–12 件的登录前后预检、直接 `plan` 和 `submit` 都须携带以上同组五个选项及 `--work`。第 9 件直接计划也须提供原账。前后两次预检的 `scope.acceptance`、新底稿及新增普通意向的 `acceptance` 固定两账、索引与读者摘要。这个本地字段不进入托管事件或放行标记。登录前核对最新结果，另批本件仅登录，后检再次核实。原工作流不携件号，平台手动派发须人工遵守停点。独占窗口、权限、当前队列、前置、实际登录及逐件发送批准仍须另核。
+
+提交按原锁顺序重读，登记前变化时停止。意向落盘后、派发和标记前复核原前缀及已落意向。发现变化只查原意向，已经发出的请求无法撤回。历史查账、同件补证和按原规则的恢复不依赖新索引。停用时停止新的普通件操作，保留索引、原报告和两账，沿用原读者查证。不得借旧命令绕过准入。
+
+## 第 9 件独立历史例外
+
+[独立读者](../../eng/stable_106_exception.py)不提供发行命令。仅由已核准来源的离线程序调用。用先前的 `book` 和 `args`（同 `stable_106_acceptance.review`），保留原读者的结果，按下例另行复核。
+
+```python
+decision = stable_106_exception.review(
+    book, args, batch=batch, approval_sha256=trusted_pin,
+    approval=approval, rule=rule, close=close, evidence=evidence,
+    summary=summary, audit=audit, post_scope=post_scope,
+)
+```
+
+- `batch` 是调用方独立登记的原批号。其余文件参数均为无链接的 `Path`。`approval` 为独立核准记录，须由核准者先确认启用规则、两次原运行均采信、批准本件关闭及适用条件仍成立，才能登记整份肯定答复的 SHA-256 为 `trusted_pin`。无可信 UTC、来源不能确认或存在新冲突时停用。禁止用文件自算值替代登记，程序不解读自然语言授权。
+- `rule`、`close`、`evidence` 分别为规则底稿、本件关闭底稿与证据清单。核准记录固定三份摘要，关闭底稿另核规则和清单，规则限定原件和两个角色。`summary` 为未改的旧汇总，`audit` 为两账全部文件的相对路径与 SHA-256 对照，`post_scope` 为原操作后范围观察。程序按原索引重验签后件及消费，核原审批、放行标记、唯一目标、队列、历史与交换时点。原授权和范围外写入为零的判断还依赖核准者对原记录和所查渠道的核实。
+- 成功返回 `status=closed-by-exception`。每个角色保留 `evidence=C`、`disposition=missing` 和政策上界。旧 `replay` 退出 0、`summary` 退出 2，仍为 `complete=false`、`close.status=missing`、`effort=unchecked`。独立结果保持 `pausedSequence=10`、`reviewCandidate=null`、`actionsAllowed=false`。不得把例外摘要作为 `--main-close`，不得据此启动预检、登录或提交。
+- 撤销时从调用方停用受信摘要，在独立核准记录同目录追加 `revoked` 标记。冲突时追加 `conflict`。保留历史决定和全部原件。任一标记、另有观察或旧格式关闭原件、绑定不符、时钟回退都会阻断复核。调用方捕获 `stable_106_consume.ERRORS` 后只保留可独立证明的旧事实，禁止沿用缓存结论。沿用旧读者不解除后件暂停。
 
 ## 隔离实测与限制
 

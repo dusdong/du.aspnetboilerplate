@@ -1,6 +1,6 @@
 # 10.6 下一步发行准备
 
-**正式进度以原账实时复核为准。** 在发行仓根使用下方唯一的状态入口。核 `verifiedPrefix`、`firstBlock`、`pairLinked`、两账摘要及诊断。首阻可能已有未决意向，此时只按原意向查证。进度和预检都不授予操作许可。[正式任务 3.2](../../openspec/changes/prepare-106-stable-publishing/tasks.md)未完成，生产默认保留 `v10.5.4`。
+**正式进度以原账实时复核为准。** 在发行仓根核 `verifiedPrefix`、`firstBlock`、`pairLinked`、两账摘要及诊断。首阻已有未决意向时只按原意向查证。若首阻无记录，再按[单件验收指南](106-component-acceptance.md)核适用前件是否已关。进度和预检都不授予操作许可。[正式任务 3.2](../../openspec/changes/prepare-106-stable-publishing/tasks.md)未完成，生产默认保留 `v10.5.4`。
 
 ```sh
 python3 -B eng/release_pair.py status --work "$LEDGER"
@@ -9,6 +9,8 @@ python3 -B eng/release_pair.py status --work "$LEDGER"
 **历史快照**　2026-12-27 原账核到 6/52、首阻 7 时，第 3、4 件 SignalR 已分别登记两条 `existingEvidence`，第 5、6 件 Log4Net 已逐件关联两条 `pairReference`，四件均未重发。其他说明中的同次数字也只表示当时状态。
 
 ## 原定稿下一件只读预检
+
+**下方第 9 件命令仅示范历史前提。** 若已验到 9 且[关闭依据](release-credential-evidence.md)不全，不能重做第 9 件，也不能将示例序号替换为 10 继续。先明确拟申请件的证据取得方式和有效窗口。第 10–12 件两次预检均须追加[只读准入的五个选项](106-component-acceptance.md#只读准入与独立索引)。检查本地前件时失败，远端预检和登录均须停止。
 
 只在已获准读取远端、已核实账户签名策略后执行。用干净的发行仓 `main`、本机原有 Git 对象、Python 3.12、SDK 10.0.405 和已登录的 `gh`。以下以第 9 件为例，只有实时状态确认前 8 件已验且第 9 件无意向，才按该序号核 `Du.Abp.HangFire.AspNetCore 0.2.0` 主包。不得从提示自动切换序号。先独立确认期望的完整发行仓提交 `HEAD_SHA`。用原账目录 `LEDGER`、定稿目录 `BUNDLE` 及冻结版本表文件 `VERSIONS` 的真实绝对路径。输出指向账本批次目录、发行仓和定稿目录以外尚不存在的独占目录，父目录须已存在。
 
@@ -72,11 +74,11 @@ python3 -B eng/stable_106_preflight.py --work "$LEDGER" --bundle "$BUNDLE" \
 | 3–4 | SignalR [匿名验收通过](106-release-readiness.md#signalr-单库验收)，逐请求官方归属和处理未知 | 已按[版本 2](106-stable-publishing.md#signalr-实物验收)分别核准登记。保留两份独立证据，不重发 |
 | 5–6 | Log4Net [两件已独立受理、核验](106-release-readiness.md#log4net-单库验收) | 已按[单件关联](106-stable-publishing.md#按原序号逐件关联)分别追加 5、6 的 `pairReference`。保留独立原件和两份引用 |
 | 7–8 | EntityFramework.Common | 按原意向复核，已验件不重发 |
-| 9–10 | HangFire.AspNetCore | 先核主包和实际作业，再单独评估符号。记录[交付和操作成本](106-component-acceptance.md) |
+| 9–10 | HangFire.AspNetCore | 已核主包及实际作业。第 9 件按[独立历史例外](106-component-acceptance.md#第-9-件独立历史例外)关闭，仍缺两次实测处置，第 10 件符号暂停 |
 | 11–12 | MailKit | 同一流程复验另一组件，核内存邮件转换。连续至 12 停下核修订 |
 | 13 | [独立修订主包](106-open-telemetry-revision-batch.md)可取，未封存、未关联 | 原件禁发。按下节核 `otel-main`，先封存、另批关联 |
 | 14 | 没有可核的独立符号交付证明 | 原件禁发。按[条件分支](#第-14-位的条件分支)核 `otel-symbols`，不得跳过 |
-| 15–52 | 其余 19 对保留原队列 | 核清两份修订引用及前 14 位后才重评 15。复用 Du.AutoMapper 14.0.2 和原符号，不重传 |
+| 15–52 | 其余 19 对保留原队列 | 核清两份修订引用及前 14 位后才重评 15。逐对列出受控前置、主包消费、符号与整线覆盖。现有 9–12 场景不自动适用。复用 Du.AutoMapper 14.0.2 和原符号，不重传 |
 
 ### 第 13 位修订主包
 

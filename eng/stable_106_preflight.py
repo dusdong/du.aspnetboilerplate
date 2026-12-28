@@ -74,6 +74,10 @@ def candidate(args, report):
     require(book.pair and book.pair.progress()["pairLinked"] == [5, 6], "缺少两份有效关联")
     if args.login_run:
         require(oidc.github_id(args.login_run) not in book.runs | book.logins, "运行号已用")
+    binding = {}
+    if args.sequence >= 10:
+        report["stage"] = "acceptance"
+        binding["acceptance"] = stable.acceptance_binding(book, args.sequence, args)
     item = list(release.items.values())[prefix]
     report["stage"] = "inventory"
     index = stable.load(stable.INDEX, stable.INDEX_SHA)
@@ -86,7 +90,7 @@ def candidate(args, report):
     release.check_file(regular(args.bundle / item["path"]), item)
     return book, item, dict(ledgerSha256=book.ledger_sha, **book.pair.progress(),
                            inventorySha256=stable.INDEX_SHA, versionsSha256=index["versionsSha256"],
-                           manifestSha256=stable.MANIFEST_SHA, productionCommit=package["baseCommit"], item=item)
+                           manifestSha256=stable.MANIFEST_SHA, productionCommit=package["baseCommit"], item=item, **binding)
 
 
 def pages(endpoint, field):
@@ -232,6 +236,10 @@ def inspect(args, report):
     checkout(oidc.commit_sha(args.workflow_commit))
     report["stage"] = "ledger"
     book, item, local = candidate(args, report)
+    if args.login_run and "acceptance" in local:
+        report["stage"] = "login-scope"
+        before = stable.load(regular(args.before), args.before_sha256)
+        same(before["scope"]["acceptance"], local["acceptance"], "登录前验收依据变化")
     hosted = remote(args, book, item, report)
     scope = report["scope"] = local | hosted
     fields = hosted["fields"]
@@ -261,9 +269,13 @@ def inspect(args, report):
     checkout(args.workflow_commit)
     current.pair.unchanged()
     if args.login_run:
-        raw = stable.encoded(current.plan(fields, None))
+        plan = current.plan(fields, None, inputs=args)
+        same(plan.get("acceptance"), local.get("acceptance"), "生成底稿前验收依据变化")
+        raw = stable.encoded(plan)
         report.update(loginRun=args.login_run, approvalSha256=write(args.output / "approval.json", raw))
         return "planned"
+    if "acceptance" in local:
+        same(stable.acceptance_binding(current, args.sequence, args), local["acceptance"], "登录前验收依据变化")
     return "observed"
 
 
@@ -273,6 +285,7 @@ def main(argv=None):
     for key in ("work", "bundle", "versions", "output"):
         parser.add_argument("--" + key, type=Path, required=True)
     parser.add_argument("--sequence", type=int, choices=range(1, 53), metavar="1..52", required=True)
+    stable.add_acceptance_options(parser)
     parser.add_argument("--workflow-commit", required=True)
     parser.add_argument("--login-run")
     parser.add_argument("--before", type=Path)

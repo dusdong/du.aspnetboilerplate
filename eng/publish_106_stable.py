@@ -346,6 +346,19 @@ PAIR_ROOT = "release-pair"
 PAIR_POSITIONS = (5, 6)
 
 
+def add_acceptance_options(parser, *, required=False):
+    for option in ("acceptance", "evidence-root"):
+        parser.add_argument("--" + option, type=Path, required=required)
+    for option in ("acceptance-sha256", "ledger-sha256", "pair-ledger-sha256"):
+        parser.add_argument("--" + option, required=required)
+
+
+def acceptance_binding(book, sequence, args, *, recorded=False):
+    # 只在普通后件入口加载新增读者，历史查账及托管作业不依赖新增材料。
+    from stable_106_acceptance import prerequisite
+    return prerequisite(book, sequence, args, recorded=recorded)
+
+
 class Ledger:
     def __init__(self, release, work, *, initializing=False):
         self.release = release
@@ -478,6 +491,13 @@ class Ledger:
             link = entry["recovery"]
             approval["recovery"] = self.recovery(link["prior"], approval, link["proofSha256"])
             require(link == approval["recovery"], "恢复关联或旧标记不符")
+        if "acceptance" in entry:
+            fields.add("acceptance")
+            evidence = entry["acceptance"]
+            require(10 <= approval["sequence"] <= 12 and "recovery" not in entry
+                    and evidence.keys() == {"ledgerSha256", "pairLedgerSha256", "acceptanceSha256", "readerSha256"}
+                    and all(public.HEX_SHA256.fullmatch(pin) for pin in evidence.values()), "前件验收绑定不符")
+            approval["acceptance"] = evidence
         require(entry.keys() == fields and digest(encoded(approval)).hexdigest() == entry["approvalSha256"],
                 "账本条目字段或审批摘要不符")
 
@@ -615,7 +635,7 @@ class Ledger:
     def save(self):
         write_durable_json(self.path, self.release.identity | {"records": self.records})
 
-    def plan(self, fields, proof_sha):
+    def plan(self, fields, proof_sha, *, inputs=None):
         approval = self.release.approval(fields)
         self.require_standard(approval["sequence"])
         require(not self.pair or approval["loginRun"] not in self.pair.logins, "不得复用独立登录")
@@ -624,6 +644,10 @@ class Ledger:
         require(self.complete_prefix(),
                 "末件未验，须按原意向查证。仅确证未发送或受理前拒绝后可另批恢复一次")
         require(approval["sequence"] == len(self.records) + 1, "只放行首个未登记项")
+        if approval["sequence"] >= 9:
+            require(approval["loginRun"] not in self.logins | self.runs, "不得复用登录或上传运行号")
+        if approval["sequence"] >= 10:
+            approval["acceptance"] = acceptance_binding(self, approval["sequence"], inputs)
         return approval
 
     def expected_labels(self):
@@ -647,12 +671,20 @@ class Ledger:
     def submit(self, args):
         release = self.release
         approval = load(args.approval, args.approval_sha256)
-        expected = self.plan(approval, args.not_accepted_sha256)
+        options = {"inputs": args} if approval["sequence"] >= 10 else {}
+        expected = self.plan(approval, args.not_accepted_sha256, **options)
         require(approval == expected and args.approval_sha256 == digest(encoded(expected)).hexdigest(),
                 "须由维护者独立核准本件底稿及摘要")
         require(expected["loginRun"] not in self.runs, "仅登录与上传运行号重复")
         # 恢复关联仅用于本地审批与查账，不能改变 runner 由事件重建的绑定。
         link = expected.pop("recovery", None)
+        acceptance = expected.pop("acceptance", None)
+
+        def recheck(*, recorded=False):
+            if acceptance:
+                require(acceptance_binding(self, expected["sequence"], args, recorded=recorded) == acceptance
+                        and load(args.approval, args.approval_sha256) == approval, "审批或前件验收依据变化，停止后续动作")
+
         old_label = link["priorPermit"] if link else ""
         name = expected["fileName"]
         write = self.github_writer()
@@ -674,6 +706,9 @@ class Ledger:
         release.head(binding["workflowCommit"])
         entry = {"binding": binding, "approvalSha256": args.approval_sha256, "createdAt": timestamp(),
                  "status": "intent", "receipt": f"evidence-{ticket}", "permitAttempted": False}
+        if acceptance:
+            entry["acceptance"] = acceptance
+            recheck()
         if link:
             entry["recovery"] = link
             self.records[-1] = entry
@@ -682,6 +717,7 @@ class Ledger:
         self.save()
         print(f"已登记 {ticket}，只可按原意向查账", flush=True)
         inputs = hosted.event_inputs(binding) | {"mode": MODE}
+        recheck(recorded=True)
         dispatched = write(hosted.DISPATCH_PATH, "POST", {"ref": "main", "inputs": inputs})
         run_id = oidc.github_id(dispatched["workflow_run_id"])
         require(run_id not in self.runs | self.logins and run_id != binding["loginRun"], "派发返回重复运行号，须查证新意向")
@@ -691,11 +727,13 @@ class Ledger:
                 "首次运行已终止或不符")
         release.release_tag(binding)
         release.head(binding["workflowCommit"])
+        recheck(recorded=True)
         entry["permitAttempted"] = True
         self.save()
         asset, current = release.draft(binding, labels=labels)
         require(current == assets_sha and (asset.get("label") or "") == old_label, "附件或原标记在派发期间变化")
         label = permit(binding)
+        recheck(recorded=True)
         result = write(f"releases/assets/{binding['assetId']}", "PATCH", {"label": label})
         require(result["label"] == label and oidc.github_id(result["id"]) == binding["assetId"], "放行回读不符")
         print(f"已放行首次运行 {binding['runId']}，尚待查证受理与公开实物")
@@ -819,6 +857,8 @@ def add_single_commands(commands, *, require_work=False):
     for command in (plan, submit, reconcile):
         command.add_argument("--work", type=Path, required=require_work or command != plan)
     for command in (plan, submit):
+        if not require_work:
+            add_acceptance_options(command)
         command.add_argument("--not-accepted-sha256", help="人工恢复须独立核准未发送或未受理证明记录的 SHA-256")
     submit.add_argument("--bundle", type=Path, required=True)
     submit.add_argument("--versions", type=Path, required=True)
@@ -866,10 +906,10 @@ def main(argv=None):
             return existing.execute(release, args)
         if args.command == "plan":
             approval = release.approval(plan_fields(args))
-            if args.work is not None or args.not_accepted_sha256 is not None:
-                require(args.work and args.work.is_dir() and not args.work.is_symlink(), "恢复计划须指定原账本目录")
-                ledger = Ledger(release, args.work.resolve())
-                approval = ledger.recovery_plan(approval, args.not_accepted_sha256)
+            if args.work is not None or args.not_accepted_sha256 is not None or approval["sequence"] >= 9:
+                require(args.work, "普通件和恢复计划须指定原账本目录")
+                ledger = Ledger(release, existing.directory(args.work.absolute()))
+                approval = ledger.plan(approval, args.not_accepted_sha256, inputs=args)
             print(encoded(approval).decode(), end="")
             return 0
         if args.command in ("prepare", "check-write", "push"):

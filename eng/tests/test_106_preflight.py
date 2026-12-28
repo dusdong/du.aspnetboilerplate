@@ -15,6 +15,7 @@ sys.path[:0] = [str(Path(__file__).resolve().parents[1]), str(Path(__file__).res
 try:
     import publish_106_stable as stable
     import stable_106_preflight as check
+    import stable_106_acceptance as acceptance
     import test_release_pair as pair
     from verify import VerificationError, sha256
 finally:
@@ -262,7 +263,39 @@ class PreflightTests(unittest.TestCase):
         self.case.folder.rename(self.case.root / "parked")
         self.assertEqual(self.invoke(code=1)[1]["stage"], "ledger")
 
+    def test_unclosed_blocks_every_controlled_entry(self):
+        case = self.case
+        with patch.object(stable.Ledger, "save", SAVE), patch.object(stable, "github_write", case.write):
+            self.advance(9)
+        stable.Release.verify_public.return_value = {"status": "verified", "version": "0.2.0"}
+        fields = case.plan_args_for_seven() | dict(fileName=case.names[9], assetId="310", loginRun="110")
+        approval = stable.encoded(case.release.approval(fields))
+        argv = ["plan", "--archive", case.names[9], "--login-run", "110", "--tag-commit", "2" * 40,
+                "--tag-object", "3" * 40, "--workflow-commit", "1" * 40, "--draft-id", "200", "--asset-id", "310"]
+        with self.subTest(entry="plan without work"), redirect_stdout(StringIO()) as out:
+            self.assertEqual(stable.main(argv), 1)
+            self.assertEqual(out.getvalue(), "")
+        with self.subTest(entry="direct plan"), self.assertRaises(VerificationError):
+            case.ledger().plan(fields, None)
+        with self.subTest(entry="preflight"), patch.object(check, "remote", wraps=check.remote) as remote:
+            self.invoke(10, code=1)
+            remote.assert_not_called()
+        stable.Release.check_login.reset_mock()
+        with self.subTest(entry="submit"), patch.object(stable.oidc, "push_archive") as push:
+            case.invoke("submit", *case.submit_args(approval.decode()), cli=stable.main, code=1)
+            stable.Release.check_login.assert_not_called()
+            stable.Ledger.save.assert_not_called()
+            stable.github_write.assert_not_called()
+            push.assert_not_called()
+            self.assertEqual(case.ledger().verified_prefix(), 9)
+
+    def assume_closed_main(self):
+        # 下列旧测试只验证符号的远端约束。完整的准入复核由单独的合成双账测试覆盖。
+        return self.enterContext(patch.object(acceptance, "prerequisite", return_value={
+            key: "f" * 64 for key in ("ledgerSha256", "pairLedgerSha256", "readerSha256", "acceptanceSha256")}))
+
     def test_symbol_archive_and_service(self):
+        self.assume_closed_main()
         # 只在离线夹具中构造已验主包，随后重新禁止写入。
         with patch.object(stable.Ledger, "save", SAVE), patch.object(stable, "github_write", self.case.write):
             self.advance(9)
@@ -280,6 +313,7 @@ class PreflightTests(unittest.TestCase):
         self.assertEqual(result["observations"]["target"]["symbols"], [404])
 
     def test_symbol_needs_its_own_login_report_and_approval(self):
+        self.assume_closed_main()
         case = self.case
         main = self.invoke()[0] / "report.json"
         self.runs.append(self.run_row(1200))

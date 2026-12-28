@@ -117,22 +117,23 @@ class HandoffTests(unittest.TestCase):
         self.item(9)
 
     def downloads(self, root, binding, observation):
-        result = {probe.JOB + ".0.2.0": dict(downloadSha256=self.archives[probe.JOB])}
+        name = binding["subject"]["packageId"]
+        result = {name + ".0.2.0": dict(downloadSha256=self.archives[name])}
         if binding["subject"]["kind"] == "nupkg":
             return result | {"Du.Abp.10.6.0": dict(downloadSha256=self.archives[probe.CORE])}
-        row = self.release.packages[probe.JOB]
-        result[probe.JOB + ".0.2.0"].update(symbolsSha256=binding["subject"]["uploadSha256"],
+        row = self.release.packages[name]
+        result[name + ".0.2.0"].update(symbolsSha256=binding["subject"]["uploadSha256"],
             dllSha256=row["dll"]["sha256"], pdbSha256=row["pdb"]["sha256"], sourceLink=dict(remoteSource="unchecked"),
-            debug={"name": "Abp.HangFire.AspNetCore.pdb"})
+            debug={"name": name.removeprefix("Du.") + ".pdb"})
         return result
 
     def item(self, n):
-        self.seed(n)
+        self.seed(n, login=str(700 + n))
         book = self.ledger()
         row = book.records[-1]
-        symbol = n == 10
+        symbol = n % 2 == 0
+        name = row["binding"]["packageId"]
         self.b = row["binding"]
-        self.b["loginRun"] = str(700 + n)
         approval = self.release.historical_approval(self.b)
         row["approvalSha256"] = digest(stable.encoded(approval))
         self.upload_files()
@@ -142,7 +143,7 @@ class HandoffTests(unittest.TestCase):
         folder = self.work / row["receipt"] / row["observation"]
         receipt = stable.load(folder / "result.json")
         public = receipt["public"]
-        public["main"] = dict(downloadSha256=self.archives[probe.JOB])
+        public["main"] = dict(downloadSha256=self.archives[name])
         root = self.args.symbol if symbol else self.args.main
         root.mkdir()
         evidence = root / "public"
@@ -150,11 +151,11 @@ class HandoffTests(unittest.TestCase):
         files = [accepted.fixture.original(evidence, "main.nupkg")]
         remote = None
         if symbol:
-            data = self.downloads(evidence, {"subject": self.b}, {})[probe.JOB + ".0.2.0"]
+            data = self.downloads(evidence, {"subject": self.b}, {})[name + ".0.2.0"]
             public["symbols"].update(data)
             files.extend([accepted.fixture.original(evidence, "service.pdb"),
                           accepted.fixture.original(evidence, "component.snupkg")])
-            key = probe.JOB + ".0.2.0"
+            key = name + ".0.2.0"
             (evidence / key).mkdir()
             (evidence / key / "symbol-service.json").write_bytes(stable.encoded([dict(httpStatus=200)]))
             source = evidence / "inspection" / key
@@ -196,9 +197,9 @@ class HandoffTests(unittest.TestCase):
     def complete_main(self):
         entry = self.args.main
         item = stable.load(entry / "report.json")
-        data = self.inspect(entry, probe.JOB, self.archives, dict(reportSha256=self.args.main_sha256,
+        data = self.inspect(entry, item["binding"]["packageId"], self.archives, dict(reportSha256=self.args.main_sha256,
                             binding=item["binding"], receiptSha256=item["sha256"]["receipt"]))
-        self.args.receipt = self.root / "retry"
+        self.args.receipt = self.root / ("retry-" + entry.name)
         self.args.receipt.mkdir()
         receipt = self.args.receipt / "receipt.json"
         receipt.write_bytes(stable.encoded(data))
