@@ -1,0 +1,227 @@
+"""原批第 10–12 件。同进程交换，只从托管首次作业采集签发期限。"""
+
+from datetime import datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
+from functools import cache
+from http.client import HTTPSConnection
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+from urllib.parse import urlsplit
+
+from existing_106_proof import digest, exact, json_bytes, now, read, same, utc
+import publish_106_stable as stable
+import r5_oidc as oidc
+from verify import require
+
+SOURCE = "https://www.nuget.org/api/v2/token"
+CLOCK = "https://api.github.com/rate_limit"
+RULE = "stable-106-10-12-issuer-v1"
+PREFIX = "STABLE106_ISSUER "
+ROLES = ("login", "upload")
+
+
+def expiry(value):
+    # NuGetGallery 的 O 格式有七位小数。向上取整至微秒，避免提前认定届期。
+    match = re.fullmatch(r"(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{6})(\d)(Z|\+00:00)", value)
+    require(match, "签发时点不是 UTC")
+    return utc(match[1] + "Z") + timedelta(microseconds=int(match[2] != "0"))
+
+
+def request(host, method, path, bearer, body=None):
+    require(re.fullmatch(r"[A-Za-z0-9._~-]+", bearer), "交换身份格式不符")
+    connection = HTTPSConnection(host, timeout=30)
+    try:
+        connection.request(method, path, body, {"Authorization": "Bearer " + bearer,
+                           "User-Agent": "nuget/login-action", "Content-Type": "application/json"})
+        with connection.getresponse() as response:
+            require(response.status == 200, "交换响应不符")
+            raw = response.read(65537)
+            require(len(raw) <= 65536, "交换响应过大")
+            return json_bytes(raw)
+    finally:
+        connection.close()
+
+
+def exchange():
+    # 只在固定作业内调用，不使用代理、重定向、重试或外部可配置的 NuGet 地址。
+    url = urlsplit(os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"])
+    require(url.scheme == "https" and re.fullmatch(r"[a-z0-9-]+(?:\.[a-z0-9-]+)*\.actions\.githubusercontent\.com",
+            url.netloc) and url.path.startswith("/") and url.query and not url.fragment
+            and "audience" not in url.query.lower(), "OIDC 端点不符")
+    token = request(url.netloc, "GET", url.path + "?" + url.query + "&audience=https%3A%2F%2Fwww.nuget.org",
+                    os.environ.pop("ACTIONS_ID_TOKEN_REQUEST_TOKEN"))
+    result = request("www.nuget.org", "POST", "/api/v2/token", token["value"],
+                     json.dumps(dict(username=oidc.OWNER, tokenType="ApiKey")).encode())
+    exact(result, "apiKey expires tokenType")
+    require(result["tokenType"] == "ApiKey" and re.fullmatch(r"[A-Za-z0-9._~-]+", result["apiKey"])
+            and expiry(result["expires"]) > now(), "签发响应不符")
+    return result["apiKey"], result["expires"]
+
+
+def identity(binding, role):
+    require(role in ROLES and binding["sequence"] in (10, 11, 12), "期限规则仅限原三件及指定角色")
+    key = {k: binding[k] for k in ("workflowCommit", "sequence", "fileName", "uploadSha256")}
+    return key | dict(rule=RULE, source=SOURCE, role=role, runAttempt=1,
+                      runId=binding["loginRun" if role == "login" else "runId"],
+                      bindingSha256=None if role == "login" else digest(stable.encoded(binding)))
+
+
+def issue(binding, role):
+    expected = identity(binding, role)
+    # 独占标记先于唯一交换。中断即消耗，不将原响应、密钥或异常交给工作流输出。
+    (Path(os.environ["RUNNER_TEMP"]) / "stable106-issue").touch(exist_ok=False)
+    start = now()
+    key, expires = exchange()
+    end = now()
+    require(start <= end < expiry(expires), "交换时序不符")
+    event = expected | dict(expires=expires, startedAt=start.isoformat(), completedAt=end.isoformat())
+    print(PREFIX + json.dumps(event, sort_keys=True, separators=(",", ":")), flush=True)
+    return key, expires
+
+
+def hosted():
+    try:
+        release = stable.Release()
+        if os.environ["GITHUB_JOB"] == stable.login.MODE:
+            checked = stable.login.check_head()
+            item = release.item(checked["archive"])
+            issue(dict(sequence=item["sequence"], workflowCommit=checked["workflowCommit"],
+                       fileName=item["fileName"], uploadSha256=item["sha256"], loginRun=checked["runId"]), "login")
+            return 0
+        return release.runner("issue")
+    except Exception:
+        # 第三方 HTTP、解析或进程异常可能携带响应、URL 或密钥。
+        print("稳定版交换或写入未完成，只能查证原运行")
+        return 1
+
+
+def clock():
+    connection = HTTPSConnection("api.github.com", timeout=15)
+    try:
+        connection.request("GET", "/rate_limit", headers={"User-Agent": "du-106", "Cache-Control": "no-cache"})
+        with connection.getresponse() as response:
+            require(response.status == 200 and len(response.headers.get_all("Date", [])) == 1
+                    and response.getheader("Age", "0") == "0", "缺独立 UTC")
+            value = parsedate_to_datetime(response.getheader("Date"))
+            require(value.tzinfo == timezone.utc and abs(now() - value) < timedelta(minutes=1), "复核时钟不可信")
+            return value
+    finally:
+        connection.close()
+
+
+def check(event, binding, role, job, start, end):
+    exact(event, "rule source role runAttempt runId workflowCommit sequence fileName uploadSha256 "
+                 "bindingSha256 expires startedAt completedAt")
+    expected = identity(binding, role)
+    same({k: event[k] for k in expected}, expected, "签发事件错绑")
+    until = expiry(event["expires"])
+    require(utc(start) <= utc(event["startedAt"]) <= utc(event["completedAt"]) < utc(end) + timedelta(seconds=1)
+            and utc(event["completedAt"]) < until and utc(end) < until, "交换、作业或签发时序不符")
+    return dict(event=event, jobId=oidc.github_id(job), stepStartedAt=start, stepCompletedAt=end)
+
+
+@cache
+def log_options():
+    # 先在本机判定参数支持，避免按错误码重新请求同一份日志。
+    help_text = subprocess.run(["gh", "api", "--help"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                               timeout=10, env=os.environ | {"NO_COLOR": "1", "GH_NO_UPDATE_NOTIFIER": "1"})
+    require(help_text.returncode == 0, "无法核实作业日志读取方式")
+    flag = "--allow-escape-sequences"
+    return (flag,) if flag.encode() in help_text.stdout.split() else ()
+
+
+def job_line(job_id, prefix):
+    # 只有本管道可接收完整日志。按 LF/CRLF 分行，不能用控制字符把可疑目标行切成合法片段。
+    require(prefix in (PREFIX, "NUGET_CLI "), "日志类型不符")
+    result = subprocess.run(["gh", "api", *log_options(), "--hostname", "github.com", "--method", "GET",
+                             f"repos/{oidc.REPO}/actions/jobs/{oidc.github_id(job_id)}/logs"],
+                            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=45)
+    require(result.returncode == 0, "托管作业日志不可读")
+    marker = prefix.encode()
+    require(result.stdout.count(marker) == 1, "作业证据缺失或不唯一")
+    line = next(raw for raw in result.stdout.replace(b"\r\n", b"\n").split(b"\n") if marker in raw)
+    require(re.fullmatch(rb"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,7})?Z " + marker + rb"[ -~]+", line),
+            "目标行时间、标记或字符不符")
+    return line
+
+
+def fetch(release, binding, role, *, with_facts=False):
+    login = role == "login"
+    run = release.run(binding, login_only=login)
+    require(run["status"] == "completed" and run["conclusion"] == "success", "首次运行未成功")
+    jobs = oidc.github(f"actions/runs/{run['id']}/attempts/1/jobs")
+    facts = release.job_facts(jobs, run["conclusion"], login_only=login)
+    step_name = stable.ISSUE_LOGIN if login else stable.ISSUE_PUSH
+    require(facts["success"] and [step_name, "success"] in facts["steps"], "缺受信交换步骤")
+    job, = [j for j in jobs["jobs"] if str(j["id"]) == facts["jobId"]]
+    step, = [s for s in job["steps"] if s["name"] == step_name]
+    # 只读 attempts/1/jobs，运行当前轮次另由 release.run 核实。作业响应若也返回轮次，不得有冲突。
+    require(job["run_id"] == run["id"] and job.get("run_attempt", 1) == 1
+            and job["head_sha"] == binding["workflowCommit"]
+            and utc(run["created_at"]) <= utc(step["started_at"]) <= utc(step["completed_at"]) <= utc(run["updated_at"]),
+            "作业与运行或时段不符")
+    timestamp, _, raw = job_line(facts["jobId"], PREFIX).split(b" ", 2)
+    event = json_bytes(raw)
+    logged = datetime.fromisoformat(timestamp.decode())
+    require(utc(step["started_at"]) <= logged and utc(event["completedAt"]) - timedelta(seconds=1) <= logged
+            < utc(step["completed_at"]) + timedelta(seconds=1), "签发事件时点不符")
+    claim = check(event, binding, role, facts["jobId"], step["started_at"], step["completed_at"])
+    return facts | dict(issuer=claim) if with_facts else claim
+
+
+def source(release, binding):
+    for path in (stable.login.WORKFLOW, "eng/stable_106_issuer.py", "eng/publish_106_stable.py",
+                 "eng/check_106_stable_login.py"):
+        release.check_source(binding["workflowCommit"], path)
+
+
+def collect(release, binding):
+    source(release, binding)
+    runs = {role: fetch(release, binding, role) for role in ROLES}
+    require(runs["login"]["jobId"] != runs["upload"]["jobId"]
+            and utc(runs["login"]["stepCompletedAt"]) <= utc(runs["upload"]["stepStartedAt"]),
+            "仅登录与上传作业或时序不符")
+    observed = clock()
+    require(all(observed >= expiry(row["event"]["expires"]) for row in runs.values()), "签发期限尚未届满")
+    return dict(bindingSha256=digest(stable.encoded(binding)), clock=CLOCK,
+                observedAt=observed.isoformat(), actionsAllowed=False, **runs)
+
+
+def verify(path, pin, report, *, live=False):
+    proof = json_bytes(read(path, pin))
+    binding = report["binding"]
+    exact(proof, "login upload bindingSha256 actionsAllowed observedAt clock")
+    observed = utc(proof["observedAt"])
+    require(proof["bindingSha256"] == digest(stable.encoded(binding)) and proof["clock"] == CLOCK
+            and proof["actionsAllowed"] is False and observed <= now(), "原件、签发来源或复核时间不符")
+    if live:
+        release = stable.Release()
+        source(release, binding)
+    for role in ROLES:
+        run = report[role]
+        claim = proof[role]
+        credential = run["credential"]
+        expected = check(claim["event"], binding, role, run["jobId"], credential["stepStartedAt"],
+                         credential["stepCompletedAt"])
+        same(claim, expected, "作业或签发证据不符")
+        require(observed >= expiry(claim["event"]["expires"]), "期限尚未届满")
+        if live:
+            same(fetch(release, binding, role), claim, "与托管原件不符")
+    require(proof["login"]["jobId"] != proof["upload"]["jobId"]
+            and utc(proof["login"]["stepCompletedAt"]) <= utc(proof["upload"]["stepStartedAt"]),
+            "两次交换的作业或顺序不符")
+    logged = datetime.fromisoformat(report["upload"]["loggedAt"])
+    exchange = proof["upload"]["event"]
+    require(utc(exchange["completedAt"]) <= logged < expiry(exchange["expires"]), "签发、上传或届期时序冲突")
+    if live:
+        verified_at = clock()
+        require(verified_at >= observed, "复核时钟回退")
+        proof["observedAt"] = verified_at.isoformat()
+    return proof
+
+
+if __name__ == "__main__":
+    raise SystemExit(hosted())

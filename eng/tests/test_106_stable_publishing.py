@@ -38,6 +38,13 @@ class StablePublishingTests(unittest.TestCase):
             "github.run_attempt == '1'", "github.ref == 'refs/heads/main'", "github.sha == inputs.workflow_commit",
             "inputs.mode == 'stable-publish'", *(f"inputs.{arg}" for arg in stable.hosted.INPUTS if arg != "workflow_commit")])
         steps = job["steps"]
+        self.assertEqual(steps.pop(), {"name": stable.ISSUE_PUSH,
+                            "if": "steps.prepare.outputs.exchange == 'issuer'",
+                            "env": {"GH_TOKEN": "${{ github.token }}"},
+                            "run": "python3 -B eng/stable_106_issuer.py"})
+        self.assertEqual(steps[2].pop("id"), "prepare")
+        for step in steps[3:]:
+            self.assertEqual(step.pop("if"), "steps.prepare.outputs.exchange == 'legacy'")
         self.assertEqual([step["name"] for step in steps], stable.PUSH_STEPS)
         previous = {step["name"]: step for step in jobs[oidc.JOB]["steps"]}
         for i in (0, 3, 4):

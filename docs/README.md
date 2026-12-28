@@ -6,7 +6,7 @@
 
 | 任务 | 入口 |
 | --- | --- |
-| 确认 10.6 还能做什么 | [只读核两账和首阻](maintenance/106-next-release-preparation.md) · [第 9 件独立例外与第 10 件暂停](maintenance/106-component-acceptance.md#第-9-件独立历史例外) · [凭据证据与准入](maintenance/release-credential-evidence.md) |
+| 确认 10.6 还能做什么 | [只读核两账和首阻](maintenance/106-next-release-preparation.md) · [第 9 件独立例外与后件续接](maintenance/106-component-acceptance.md#原批限定续接) · [凭据证据与准入](maintenance/release-credential-evidence.md) |
 | 核对 10.6 普通组件原流程 | [逐件询问](maintenance/106-release-approvals.md) · [第 9–12 件验收](maintenance/106-component-acceptance.md) · [续验与报告](maintenance/106-item-verification.md) |
 | 演练后续批次 | [离线操作与停写](maintenance/dual-release-paths.md) · [日常进度](maintenance/release-daily.md) · [旧账与恢复](maintenance/release-recovery.md) · [普通主符对隔离验收](maintenance/release-daily.md#普通日志补丁的一对隔离验收) |
 | 核对独立修订与新批边界 | [第 13 位修订主包实测](maintenance/106-open-telemetry-revision-batch.md) · [第 14 位独立符号提案](../openspec/changes/prepare-106-independent-symbol-release/proposal.md) · [新批有界续验隔离结果](../openspec/changes/bound-release-verification/tasks.md) |
@@ -166,7 +166,7 @@ git submodule status
 
 主仓使用 `openspec-cn` 的 `spec-driven` 工作流。项目约束见 [OpenSpec 配置](../openspec/config.yaml)。
 
-[第 9 件离线复核](../openspec/changes/archive/2026-12-28-gate-release-on-item-acceptance/tasks.md)保留原汇总缺证，仅按[限定历史例外](maintenance/106-component-acceptance.md#第-9-件独立历史例外)关闭，两次凭据的实际处置仍未知。第 10 件暂停，原 13、14 禁发。默认组合仍为 `v10.5.4`。
+[第 9 件离线复核](../openspec/changes/archive/2026-12-28-gate-release-on-item-acceptance/tasks.md)保留原汇总缺证，仅按[限定历史例外](maintenance/106-component-acceptance.md#第-9-件独立历史例外)关闭，两次凭据的实际处置仍未知。第 10 件须按[限定续接](maintenance/106-component-acceptance.md#原批限定续接)另核，原 13、14 禁发。默认组合仍为 `v10.5.4`。
 
 2026-12-28，[公开发行规范](../openspec/specs/public-package-release/spec.md)已同步[单件只读预检](../openspec/changes/archive/2026-12-28-prepare-106-item-preflight/tasks.md)、[原定稿受理件续验与离线报告](../openspec/changes/archive/2026-12-28-verify-106-accepted-item/tasks.md)、[单件关闭与后件准入](../openspec/specs/public-package-release/spec.md#requirement-后件准入同时依赖正式进度和适用的关闭结果)及[第 13 位修订主包交付证明](../openspec/changes/archive/2026-12-28-verify-106-otel-main-delivery/tasks.md)。封存和关联须分别核准，主包验收不能证明第 14 位符号可用。
 

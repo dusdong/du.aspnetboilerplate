@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""10.6 原定稿单件。wait 写本地查账记录，capture 和 sources 仅匿名取件，report 离线只读。"""
+"""10.6 原定稿单件。wait 写本地查账记录，capture 和 sources 匿名取件，cli 和 issuer 只读取证，report 离线复核。"""
 
 from contextlib import contextmanager, nullcontext
 from http.client import HTTPException
@@ -147,7 +147,7 @@ def wait(args):
 def main(argv=None):
     parser = stable.Parser(description=__doc__, allow_abbrev=False)
     commands = parser.add_subparsers(dest="command", required=True)
-    for name in ("wait", "capture", "sources", "report"):
+    for name in ("wait", "capture", "sources", "report", "issuer", "cli"):
         command = commands.add_parser(name, allow_abbrev=False)
         files = ["binding"]
         if name in ("wait", "report"):
@@ -162,6 +162,8 @@ def main(argv=None):
             command.add_argument("--bundle", type=Path, required=True)
         if name in ("sources", "report"):
             files.append("public")
+        if name == "cli":
+            files.append("run")
         if name == "report":
             files.extend(("cli", "run"))
             command.add_argument("--login", type=Path)
@@ -176,6 +178,14 @@ def main(argv=None):
         args = stable.parse_args(parser, argv)
         if args.command == "wait":
             return wait(args)
+        if args.command in ("issuer", "cli"):
+            try:
+                proof = report.execute(args)
+            except Exception:
+                print("无法核实托管作业依据，停止关闭", file=sys.stderr)
+                return 1
+            print((proof if args.command == "cli" else stable.encoded(proof)).decode(), end="")
+            return 0
         print(stable.encoded(report.execute(args)).decode(), end="")
         return 0
     except Expired:

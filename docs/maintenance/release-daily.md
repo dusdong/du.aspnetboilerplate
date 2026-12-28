@@ -128,7 +128,7 @@ if not report["blocked"] and report["wait"]["status"] == "ready":
 
 ## 普通日志补丁的一对隔离验收
 
-[成对入口](../../eng/release_component.py)只接受新制 `Du.Abp.Castle.Log4Net` 补丁和已验的 `Du.Abp` 前置，目标固定为 `isolated`。归档、命令、冷验、日志和实载均核原件。SDK 只实际执行 `dotnet --version`，上传进程、凭据、占用与索引均为本地替身。没有正式模式、外联、工作流派发或真实登录。10.6 原定稿仍按原工具处理，第 10 件暂停，原 13、14 禁发，生产默认保持 `v10.5.4`。
+[成对入口](../../eng/release_component.py)只接受新制 `Du.Abp.Castle.Log4Net` 补丁和已验的 `Du.Abp` 前置，目标固定为 `isolated`。归档、命令、冷验、日志和实载均核原件。SDK 只实际执行 `dotnet --version`，上传进程、凭据、占用与索引均为本地替身。没有正式模式、外联、工作流派发或真实登录。10.6 原定稿仍按原工具处理，第 10 件须按[限定续接](106-component-acceptance.md#原批限定续接)另核，原 13、14 禁发，生产默认保持 `v10.5.4`。
 
 ### 凭登记接手
 

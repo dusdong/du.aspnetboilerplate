@@ -135,6 +135,8 @@ class HandoffTests(unittest.TestCase):
         name = row["binding"]["packageId"]
         self.b = row["binding"]
         approval = self.release.historical_approval(self.b)
+        if "acceptance" in row:
+            approval["acceptance"] = row["acceptance"]
         row["approvalSha256"] = digest(stable.encoded(approval))
         self.upload_files()
         if symbol:

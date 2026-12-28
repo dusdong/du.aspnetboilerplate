@@ -44,14 +44,18 @@ def check_head():
     run_id = oidc.github_id(env["GITHUB_RUN_ID"])
     inputs = read_json(Path(env["GITHUB_EVENT_PATH"]))["inputs"]
     require(isinstance(inputs, dict) and inputs.get("mode") == MODE
-            and all(value == "" for key, value in inputs.items() if key not in ("mode", "workflow_commit")),
-            "稳定版仅登录只接受模式和核准提交")
+            and all(value == "" for key, value in inputs.items() if key not in ("mode", "workflow_commit", "archive")),
+            "稳定版仅登录不接受上传参数")
+    archive = inputs.get("archive", "")
+    if archive:
+        from publish_106_stable import Release
+        require(Release().item(archive)["sequence"] in (10, 11, 12), "仅限三件定稿逐件登录")
     head = oidc.commit_sha(inputs.get("workflow_commit"))
     require(env["GITHUB_SHA"] == env["GITHUB_WORKFLOW_SHA"] == head
             and subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip() == head,
             "运行、工作流或检出提交与核准提交不符")
     check_main(head)
-    return {"runId": run_id, "runAttempt": 1, "workflow": WORKFLOW, "workflowCommit": head,
+    return {**({"archive": archive} if archive else {}), "runId": run_id, "runAttempt": 1, "workflow": WORKFLOW, "workflowCommit": head,
             "gitlinks": EXECUTION_GITLINKS, "productionGitlinks": GITLINKS}
 
 

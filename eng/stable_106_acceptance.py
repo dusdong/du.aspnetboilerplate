@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""10.6 第 9–12 件只读复核。只接受独立核准的原格式实测关闭，不执行取件或登录。"""
+"""10.6 第 9–12 件只读复核。原格式实测及有限续接。默认离线，不执行登录。"""
 
 import os
 from pathlib import Path
@@ -140,6 +140,19 @@ def review(book, args, *, recorded=False):
     total = len(book.release.items)
     through = min(12, len(book.records) - int(recorded))
     rows = items(book, index["items"], root, through)
+    assessment = assess(book, rows, recorded=recorded)
+    read(args.acceptance, args.acceptance_sha256)
+    book.pair.unchanged()
+    require(reader == reader_sha(), "验收读者变化")
+    checked = {"from": 9, "through": through} if through >= 9 else dict(status="unchecked")
+    return identity | dict(batch=book.release.batch.tag, acceptanceSha256=args.acceptance_sha256,
+                           readerSha256=reader, actionsAllowed=False, verifiedPrefix=prefix, total=total,
+                           checkedRange=checked, effort="unchecked", items=rows, **assessment)
+
+
+def assess(book, rows, *, recorded=False):
+    prefix = book.verified_prefix()
+    total = len(book.release.items)
     failed = any(facts[name]["status"] == "failed" for facts in rows.values()
                  for name in ("report", "consumption", "close"))
     first = next((key(book, row["sequence"]) | dict(missing=row["missing"])
@@ -157,15 +170,8 @@ def review(book, args, *, recorded=False):
     candidate = None
     if not recorded and not first and 8 <= prefix < 12 and block["reason"] == "NO_RECORD":
         candidate = key(book, prefix + 1)
-    read(args.acceptance, args.acceptance_sha256)
-    book.pair.unchanged()
-    require(reader == reader_sha(), "验收读者变化")
-    checked = {"from": 9, "through": through} if through >= 9 else dict(status="unchecked")
-    return identity | dict(batch=book.release.batch.tag, acceptanceSha256=args.acceptance_sha256,
-                           readerSha256=reader, actionsAllowed=False, verifiedPrefix=prefix, total=total,
-                           checkedRange=checked, firstBlock=block, firstUnclosed=first, reviewCandidate=candidate,
-                           complete=bool(rows) and first is None and book.complete_prefix() and prefix <= 12,
-                           failed=failed, effort="unchecked", items=rows)
+    return dict(firstBlock=block, firstUnclosed=first, reviewCandidate=candidate,
+                complete=bool(rows) and first is None and book.complete_prefix() and prefix <= 12, failed=failed)
 
 
 def prerequisite(book, sequence, args, *, recorded=False):
@@ -173,13 +179,21 @@ def prerequisite(book, sequence, args, *, recorded=False):
     require(args and book.ledger_sha == args.ledger_sha256, "缺原账独立摘要或原账已变")
     current = stable.Ledger(stable.Release(), directory(book.work))
     same(current.records, book.records, "原账已变")
-    result = review(current, args, recorded=recorded)
+    version = json_bytes(read(args.acceptance, args.acceptance_sha256))["schemaVersion"]
+    if version == 2:
+        from stable_106_continue import review as continuation
+        result = continuation(current, args, recorded=recorded, live=True)
+    else:
+        require(not any("historySha256" in row.get("acceptance", {}) for row in current.records[9:]),
+                "已有续接意向，禁止切回旧索引")
+        result = review(current, args, recorded=recorded)
     if recorded:
         require(len(current.records) == sequence and current.records[-1]["status"] == "intent"
                 and result["verifiedPrefix"] == sequence - 1 and not result["firstUnclosed"], "只可查证原意向")
     else:
         same(result["reviewCandidate"], key(current, sequence), "前件尚未关闭或非唯一候选")
-    return {k: result[k] for k in ("acceptanceSha256", "ledgerSha256", "pairLedgerSha256", "readerSha256")}
+    names = ("acceptanceSha256", "ledgerSha256", "pairLedgerSha256", "readerSha256")
+    return {k: result[k] for k in names + (("historySha256",) if version == 2 else ())}
 
 
 def main(argv=None):
@@ -187,15 +201,21 @@ def main(argv=None):
     parser.set_defaults(command="acceptance")
     parser.add_argument("--work", type=Path, required=True)
     stable.add_acceptance_options(parser, required=True)
+    parser.add_argument("--verify-issuer", action="store_true", help="仅续接索引，显式从托管来源和独立时钟只读核实")
     try:
         args = stable.parse_args(parser, argv)
         book = stable.Ledger(stable.Release(), directory(args.work.absolute()))
-        result = review(book, args)
+        if json_bytes(read(args.acceptance, args.acceptance_sha256))["schemaVersion"] == 2:
+            from stable_106_continue import review as continuation
+            result = continuation(book, args, live=args.verify_issuer)
+        else:
+            require(not args.verify_issuer, "旧验收索引不支持签发期限")
+            result = review(book, args)
         print(stable.encoded(result).decode(), end="")
         return 1 if result["failed"] else 0 if result["complete"] else 2
     except KeyboardInterrupt:
         return 130
-    except consume.ERRORS as error:
+    except (*consume.ERRORS, stable.HTTPException) as error:
         print("验收输入或原件无法复核，停止后件：" + type(error).__name__, file=sys.stderr)
         return 1
 

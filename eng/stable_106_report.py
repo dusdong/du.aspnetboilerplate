@@ -63,6 +63,13 @@ def run_evidence(release, binding, run, *, login_only=False):
     facts = release.job_facts(dict(jobs=jobs, total_count=len(jobs)), run["conclusion"], login_only=login_only)
     require(facts["success"] is True, "原作业未成功")
     steps = {s["name"]: s for job in jobs if job["name"] == mode for s in job["steps"]}
+    scoped = stable.ISSUE_LOGIN if login_only else stable.ISSUE_PUSH
+    if scoped in steps and steps[scoped]["conclusion"] == "success":
+        step = steps[scoped]
+        require(binding["sequence"] in (10, 11, 12) and utc(run["createdAt"]) <= utc(step["startedAt"])
+                <= utc(step["completedAt"]) <= utc(run["updatedAt"]), "签发步骤超出核准范围")
+        return facts, steps, dict(stepStartedAt=step["startedAt"], stepCompletedAt=step["completedAt"],
+                                  lifetime="unknown", expiresAt=None, issuer="unchecked")
     exchange = steps[stable.EXCHANGE]
     end = utc(exchange["completedAt"])
     require(utc(run["createdAt"]) <= utc(exchange["startedAt"]) <= end <= utc(run["updatedAt"]),
@@ -77,15 +84,16 @@ def run_evidence(release, binding, run, *, login_only=False):
 def upload(release, binding, run, raw):
     """只读单条脱敏日志与 gh run view 导出的作业。SDK 进程内可有多次请求。"""
     facts, steps, credential = run_evidence(release, binding, run)
-    push = steps[oidc.PUSH_STEP]
+    push_name = stable.ISSUE_PUSH if "stepStartedAt" in credential else oidc.PUSH_STEP
+    push = steps[push_name]
     lines = raw.decode().splitlines()
     require(len(lines) == 1, "须提供且仅提供一条原始脱敏 CLI 记录")
-    match = re.fullmatch(re.escape(stable.MODE + "\t" + oidc.PUSH_STEP + "\t") +
+    match = re.fullmatch(re.escape(stable.MODE + "\t" + push_name + "\t") +
                          r"(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,7})?Z) NUGET_CLI (.+)", lines[0])
     require(match, "须提供原上传步骤的一条脱敏 CLI 记录")
     # 作业步骤时间只精确到秒，日志可精确到秒以下。
     logged = datetime.fromisoformat(match[1])
-    require(utc(credential["exchangeCompletedAt"]) <= utc(push["startedAt"])
+    require(utc(credential.get("exchangeCompletedAt", push["startedAt"])) <= utc(push["startedAt"])
             <= logged < utc(push["completedAt"]) + timedelta(seconds=1)
             <= utc(run["updatedAt"]) + timedelta(seconds=1), "交换、上传或 CLI 时间不符")
     cli = json_bytes(match[2])
@@ -197,6 +205,25 @@ def output_path(path, source):
 def execute(args):
     release = stable.Release()
     binding = subject(args, release)
+    if args.command == "cli":
+        from stable_106_issuer import job_line, source
+        require(binding["sequence"] in (10, 11, 12), "不适用单件签发路径")
+        run = json_bytes(read(args.run, args.run_sha256))
+        facts, _, _ = run_evidence(release, binding, run)
+        require([stable.ISSUE_PUSH, "success"] in facts["steps"], "不是限定三件的上传作业")
+        source(release, binding)
+        same(release.facts(binding), facts, "本次上传作业事实不符")
+        line = job_line(facts["jobId"], "NUGET_CLI ")
+        raw = (stable.MODE + "\t" + stable.ISSUE_PUSH + "\t").encode() + line + b"\n"
+        upload(release, binding, run, raw)
+        payload = line.split(b" ", 2)[2]
+        require(json.dumps(json_bytes(payload), sort_keys=True, separators=(",", ":")).encode() == payload,
+                "CLI 脱敏事件编码不符")
+        return raw
+    if args.command == "issuer":
+        from stable_106_issuer import collect
+        require(binding["sequence"] in (10, 11, 12), "不适用期限规则")
+        return collect(release, binding)
     if args.command == "capture":
         stable.load(regular(args.bundle / "manifest.json"), stable.MANIFEST_SHA)
         args.sequence = binding["sequence"]
@@ -221,6 +248,9 @@ def execute(args):
     book = open_book(release, existing.directory(args.work.absolute()), args.ledger_sha256, binding)
     row = book.records[binding["sequence"] - 1]
     require(row["status"] == "verified", "原账尚未核验通过")
+    if "historySha256" in row.get("acceptance", {}):
+        require(login and all("stepStartedAt" in run["credential"] for run in (login, cli)),
+                "须使用已核单件签发步骤")
     receipt = release_pair.check_receipt(book, row)
     accepted(receipt)
     same(facts, receipt["facts"], "查账事实与托管运行不符")

@@ -56,8 +56,13 @@ class WorkflowTests(unittest.TestCase):
         self.assertCountEqual([part.strip() for part in job["if"].split("&&")], [
             "github.repository == 'dusdong/du.aspnetboilerplate'", "github.event_name == 'workflow_dispatch'",
             "github.run_attempt == '1'", "github.ref == 'refs/heads/main'", "github.sha == inputs.workflow_commit",
-            "inputs.mode == 'stable-login-only'", *(f"!inputs.{key}" for key in UPLOAD_FIELDS)])
-        checkout, before, login, nonempty, after = job["steps"]
+            "inputs.mode == 'stable-login-only'", *(f"!inputs.{key}" for key in UPLOAD_FIELDS - {"archive"})])
+        checkout, before, login, nonempty, issuer, after = job["steps"]
+        self.assertEqual(login.pop("if"), "!inputs.archive")
+        self.assertEqual(nonempty.pop("if"), "!inputs.archive")
+        self.assertEqual(issuer, {"name": "核验单件登录签发期限", "if": "inputs.archive",
+                                  "env": {"GH_TOKEN": "${{ github.token }}"},
+                                  "run": "python3 -B eng/stable_106_issuer.py"})
         preview = {step["name"]: step for step in original["jobs"]["publish"]["steps"]}
         self.assertEqual(checkout, preview["检出本次运行的主仓提交"])
         self.assertEqual(login, preview["交换 NuGet OIDC 凭据"])

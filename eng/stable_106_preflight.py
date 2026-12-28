@@ -165,7 +165,12 @@ def remote(args, book, item, report):
             "发布环境不符")
     policy = {key: env[key] for key in ("protection_rules", "deployment_branch_policy")}
     release.head(head)
-    release.check_source(head, stable.login.WORKFLOW)
+    if "historySha256" in report.get("scope", {}).get("acceptance", {}):
+        from stable_106_issuer import source, clock
+        source(release, dict(workflowCommit=head))
+        clock()
+    else:
+        release.check_source(head, stable.login.WORKFLOW)
     report["stage"] = "queues"
     check = dict(startedAt=stable.timestamp())
     report["githubChecks"].append(check)
@@ -240,6 +245,7 @@ def inspect(args, report):
         report["stage"] = "login-scope"
         before = stable.load(regular(args.before), args.before_sha256)
         same(before["scope"]["acceptance"], local["acceptance"], "登录前验收依据变化")
+    report["scope"] = local
     hosted = remote(args, book, item, report)
     scope = report["scope"] = local | hosted
     fields = hosted["fields"]

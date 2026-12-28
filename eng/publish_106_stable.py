@@ -28,6 +28,8 @@ INDEX = Path(__file__).with_name("stable_106_inventory.json")
 INDEX_SHA = "66467da7e61d964a5541d2363a3cc0d6e549bafeb284f0179ff53d60d2b01f1d"
 MANIFEST_SHA = "40ed1967f141b326525acd1fb1d6284883ba453caafc1e62314219b5f917bc41"
 CHECKOUT = "检出本次运行的主仓提交"
+ISSUE_LOGIN = "核验单件登录签发期限"
+ISSUE_PUSH = "核验签发期限并上传单个冻结归档"
 EXCHANGE = "交换 NuGet OIDC 凭据"
 LOGIN_STEPS = [CHECKOUT, "登录前核对稳定版提交和七个 gitlink", EXCHANGE, oidc.CHECK_STEP,
                "登录后复核稳定版提交和七个 gitlink"]
@@ -177,6 +179,10 @@ class Release(hosted.Release):
         require(all(other["conclusion"] == "skipped" and other["steps"] == [] for other in jobs.values()),
                 "互斥作业未明确跳过")
         expected = LOGIN_STEPS if login_only else PUSH_STEPS
+        issued_step = ISSUE_LOGIN if login_only else ISSUE_PUSH
+        scoped = [s for s in job["steps"] if s["name"] == issued_step]
+        if scoped:
+            expected = expected[:-1] + [issued_step, expected[-1]] if login_only else expected + [issued_step]
         relevant = [step for step in job["steps"] if step["name"] in expected]
         # 只忽略 runner 自动添加的外围步骤，未知步骤不得从查证事实中消失。
         names = [step["name"] for step in job["steps"]]
@@ -188,15 +194,26 @@ class Release(hosted.Release):
             require(conclusion == job["conclusion"] == "failure"
                     and all(step["conclusion"] in ("success", "skipped") for step in job["steps"]
                             if step["name"] not in expected), "原运行或步骤未核实失败终态")
+        skipped = set()
+        if scoped:
+            skipped = ({issued_step} if scoped[0]["conclusion"] == "skipped" else
+                       {EXCHANGE, oidc.CHECK_STEP} if login_only else set(PUSH_STEPS[3:]))
         success = (conclusion == job["conclusion"] == "success"
                    and [step["name"] for step in relevant] == expected
-                   and all(step["status"] == "completed" and step["conclusion"] == "success" for step in relevant))
+                   and all(step["conclusion"] == ("skipped" if step["name"] in skipped else "success")
+                           for step in relevant))
+        if skipped == {issued_step}:
+            relevant = [step for step in relevant if step["name"] != issued_step]
         require(not login_only or success, "同提交的稳定仅登录缺少有效步骤或结果")
         return {"jobId": oidc.github_id(job["id"]), "result": job["conclusion"], "success": success,
                 "steps": [[step["name"], step["conclusion"]] for step in relevant]}
 
     def check_login(self, binding):
         head = self.head(binding["workflowCommit"])
+        if binding.get("fileName") and self.item(binding["fileName"])["sequence"] in (10, 11, 12):
+            from stable_106_issuer import fetch, source
+            source(self, binding)
+            return fetch(self, self.historical_approval(binding), "login", with_facts=True)
         self.check_source(head, login.WORKFLOW)
         return self.facts(binding, login_only=True)
 
@@ -294,7 +311,7 @@ class Release(hosted.Release):
                 and archive["effectiveUrl"] in (url, "https://globalcdn.nuget.org/symbol-packages/" + name.lower()),
                 f"{name} 符号归档未明确返回 404，停止并核对归档及服务 PDB 回执")
 
-    def runner(self, action):
+    def runner(self, action, *, issued=None):
         key = os.environ.pop("NUGET_API_KEY", None)
         env = os.environ
         event = load(Path(env["GITHUB_EVENT_PATH"]))["inputs"]
@@ -310,16 +327,21 @@ class Release(hosted.Release):
                 "意向或检出身份不符")
         binding = self.approval(selected) | {"intent": selected["intent"], "runId": oidc.github_id(env["GITHUB_RUN_ID"])}
         item = self.item(binding["fileName"])
+        scoped = binding["sequence"] in (10, 11, 12)
+        require(action == "prepare" or scoped == (action == "issue" or issued is not None),
+                "交换路径与目标不符")
         directory = Path(env["RUNNER_TEMP"]) / MODE
         path = directory / item["fileName"]
         self.check_login(binding)
         self.release_tag(binding)
         require(self.run(binding)["status"] == "in_progress", "本次单件运行状态不符")
-        for attempt in range(16 if action == "prepare" else 1):
+        # 续件派发后仍要只读重验前件托管来源。仅延长首轮等待标记的时间，不重试写入或交换。
+        attempts = (61 if scoped else 16) if action == "prepare" else 1
+        for attempt in range(attempts):
             asset, binding["assetsSha256"] = self.draft(binding)
             if asset.get("label") == permit(binding):
                 break
-            if attempt < 15 and action == "prepare":
+            if attempt + 1 < attempts:
                 time.sleep(3)
         else:
             raise VerificationError("附件缺少本件本次放行")
@@ -331,11 +353,25 @@ class Release(hosted.Release):
         self.check_file(path, item)
         if action != "prepare":
             require(load(ready) == binding, "实物或放行已变")
+        if issued is not None:
+            require(issued[0] == binding, "交换后换件或运行变化")
+        if action == "issue":
+            from stable_106_issuer import issue
+            credential = (binding, *issue(binding, "upload"))
+            self.runner("check-write", issued=credential)
+            return self.runner("push", issued=credential)
         if action in ("prepare", "check-write"):
             self.gate(item, directory / action)
             self.head(head)
             write_durable_json(ready if action == "prepare" else cleared, binding)
+            if action == "prepare" and "GITHUB_OUTPUT" in env:
+                with open(env["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+                    print("exchange=" + ("issuer" if scoped else "legacy"), file=output)
         else:
+            if issued is not None:
+                from stable_106_issuer import expiry, now
+                _, key, expires = issued
+                require(now() < expiry(expires), "上传期限已届满")
             require(action == "push" and load(cleared) == binding and key, "未获登录后写入放行")
             self.head(head)
             return oidc.push_archive(path, item["sha256"], once=True, binding=binding, api_key=key)
@@ -495,7 +531,9 @@ class Ledger:
             fields.add("acceptance")
             evidence = entry["acceptance"]
             require(10 <= approval["sequence"] <= 12 and "recovery" not in entry
-                    and evidence.keys() == {"ledgerSha256", "pairLedgerSha256", "acceptanceSha256", "readerSha256"}
+                    and evidence.keys() in ({"ledgerSha256", "pairLedgerSha256", "acceptanceSha256", "readerSha256"},
+                                            {"ledgerSha256", "pairLedgerSha256", "acceptanceSha256", "readerSha256",
+                                             "historySha256"})
                     and all(public.HEX_SHA256.fullmatch(pin) for pin in evidence.values()), "前件验收绑定不符")
             approval["acceptance"] = evidence
         require(entry.keys() == fields and digest(encoded(approval)).hexdigest() == entry["approvalSha256"],
@@ -640,6 +678,8 @@ class Ledger:
         self.require_standard(approval["sequence"])
         require(not self.pair or approval["loginRun"] not in self.pair.logins, "不得复用独立登录")
         if proof_sha is not None:
+            require(approval["sequence"] not in (10, 11, 12)
+                    and len(self.records) not in (10, 11, 12), "原三件只可查证，禁止重发")
             return self.recovery_plan(approval, proof_sha)
         require(self.complete_prefix(),
                 "末件未验，须按原意向查证。仅确证未发送或受理前拒绝后可另批恢复一次")
@@ -648,6 +688,8 @@ class Ledger:
             require(approval["loginRun"] not in self.logins | self.runs, "不得复用登录或上传运行号")
         if approval["sequence"] >= 10:
             approval["acceptance"] = acceptance_binding(self, approval["sequence"], inputs)
+            if "historySha256" in approval["acceptance"]:
+                self.release.check_login(approval)
         return approval
 
     def expected_labels(self):
@@ -680,8 +722,10 @@ class Ledger:
         link = expected.pop("recovery", None)
         acceptance = expected.pop("acceptance", None)
 
-        def recheck(*, recorded=False):
+        def recheck(*, recorded=False, before_write=False):
             if acceptance:
+                if before_write and "historySha256" in acceptance:
+                    require(release.check_login(expected) == checked_login, "本件仅登录证据已变")
                 require(acceptance_binding(self, expected["sequence"], args, recorded=recorded) == acceptance
                         and load(args.approval, args.approval_sha256) == approval, "审批或前件验收依据变化，停止后续动作")
 
@@ -692,7 +736,7 @@ class Ledger:
         require(inventory(args.bundle.resolve(), args.versions) == load(INDEX, INDEX_SHA), "输入与定稿索引不符")
         if link:
             self.check_prior_run(link)
-        release.check_login(expected)
+        checked_login = release.check_login(expected)
         release.release_tag(expected)
         labels = self.expected_labels()
         asset, assets_sha = release.draft(expected, labels=labels)
@@ -708,7 +752,7 @@ class Ledger:
                  "status": "intent", "receipt": f"evidence-{ticket}", "permitAttempted": False}
         if acceptance:
             entry["acceptance"] = acceptance
-            recheck()
+            recheck(before_write=True)
         if link:
             entry["recovery"] = link
             self.records[-1] = entry
@@ -717,12 +761,13 @@ class Ledger:
         self.save()
         print(f"已登记 {ticket}，只可按原意向查账", flush=True)
         inputs = hosted.event_inputs(binding) | {"mode": MODE}
-        recheck(recorded=True)
+        recheck(recorded=True, before_write=True)
         dispatched = write(hosted.DISPATCH_PATH, "POST", {"ref": "main", "inputs": inputs})
         run_id = oidc.github_id(dispatched["workflow_run_id"])
         require(run_id not in self.runs | self.logins and run_id != binding["loginRun"], "派发返回重复运行号，须查证新意向")
         binding["runId"] = run_id
         self.save()
+        recheck(recorded=True)
         require(release.run(binding, await_identity=True)["status"] in ("queued", "pending", "waiting", "in_progress"),
                 "首次运行已终止或不符")
         release.release_tag(binding)
@@ -730,10 +775,11 @@ class Ledger:
         recheck(recorded=True)
         entry["permitAttempted"] = True
         self.save()
+        recheck(recorded=True)
         asset, current = release.draft(binding, labels=labels)
         require(current == assets_sha and (asset.get("label") or "") == old_label, "附件或原标记在派发期间变化")
         label = permit(binding)
-        recheck(recorded=True)
+        recheck(recorded=True, before_write=True)
         result = write(f"releases/assets/{binding['assetId']}", "PATCH", {"label": label})
         require(result["label"] == label and oidc.github_id(result["id"]) == binding["assetId"], "放行回读不符")
         print(f"已放行首次运行 {binding['runId']}，尚待查证受理与公开实物")

@@ -62,6 +62,22 @@ REPO=dusdong/du.aspnetboilerplate
 FIELDS=attempt,conclusion,createdAt,displayTitle,event,headBranch,headSha,jobs,status,updatedAt,url
 RUN_ID=$(jq -er '.runId | select(test("^[1-9][0-9]*$"))' "$BINDING")
 gh run view "$RUN_ID" --repo "github.com/$REPO" --json "$FIELDS" > "$RUN"
+shasum -a 256 "$RUN" "$BINDING" "$WORK/ledger.json" "$PUBLIC/observation.json"
+```
+
+**原批[限定续接](106-component-acceptance.md#原批限定续接)三件。** 独立核准绑定和本件运行文件的摘要后，用下列命令读取已核作业。命令只输出通过原 `report.upload` 复核的唯一脱敏行，已带 `stable-publish` 和“核验签发期限并上传单个冻结归档”两个制表符分隔的字段，直接供下节的 `--cli` 使用。退出非零时停用本轮输出。另取同件仅登录与签发依据。
+
+```bash
+python3 -B eng/stable_106_verify.py cli --binding "$BINDING" --binding-sha256 "$BINDING_SHA" \
+  --run "$RUN" --run-sha256 "$RUN_SHA" > "$CLI"
+shasum -a 256 "$CLI"
+```
+
+单条 CLI 取证和签发期限取证共用内存过滤器。先通过本机 `gh api --help` 判断选项支持，只在内部管道按需使用 `--allow-escape-sequences`。每次核验只请求该作业日志一次。其他行可有终端转义，目标行包含控制字符、额外字段、重复标记或时序错绑时拒绝。不把带该选项的命令输出到终端、文件或调试日志。
+
+**原步骤的历史示例。** 仅旧步骤“上传单个冻结归档”适用。若 CLI 拒绝日志则停止，不要取消终端保护。上面三件跳过本段。
+
+```bash
 JOB_ID=$(jq -er 'select(.attempt == 1 and .conclusion == "success")
   | [.jobs[] | select(.name == "stable-publish" and .conclusion == "success")]
   | select(length == 1) | .[0] | select([.steps[] | select(.name == "上传单个冻结归档"
@@ -74,7 +90,7 @@ printf 'stable-publish\t上传单个冻结归档\t%s\n' "$LINE" > "$CLI"
 shasum -a 256 "$RUN" "$CLI" "$BINDING" "$WORK/ledger.json" "$PUBLIC/observation.json"
 ```
 
-作业日志原行从 UTC 时间开始。上述命令按已核作业名和步骤名加上 `gh run view --log` 的展示前缀，保留时间及 CLI 原文。若需同时复核本件的仅登录运行，在同一环境另取 `LOGIN`。符号件还需固定 `remote.json`。
+作业日志原行从 UTC 时间开始。上述历史命令按已核作业名和步骤名加上 `gh run view --log` 的展示前缀，保留时间及 CLI 原文。若需同时复核本件的仅登录运行，在同一环境另取 `LOGIN`。符号件还需固定 `remote.json`。
 
 ```bash
 LOGIN_ID=$(jq -er '.loginRun | select(test("^[1-9][0-9]*$"))' "$BINDING")
@@ -101,7 +117,8 @@ python3 -ESB eng/stable_106_verify.py report \
 报告只读，不执行下载或验签工具。可追加 `--login "$LOGIN" --login-sha256 "$LOGIN_SHA"` 复核同提交的原仅登录运行。历史源码回执可单独指定 `--remote`，其 `evidence` 相对 `--sources-root` 解析。原件缺失、绑定或实物不符即非零退出。成功时标准输出为 JSON。
 
 - `accepted` 与 `ledgerStatus` 分列原运行受理与原账终态。`upload` 按所供原件列运行、CLI 启动数、目标请求数、逐请求 HTTP 和退出码。
-- `upload.credential` 与可选的 `login.credential` 分别按成功交换步骤完成时间加一小时，给出[NuGet 受信发布政策](https://learn.microsoft.com/en-us/nuget/nuget-org/trusted-publishing)下的保守上界 `policyUpperBound.latestExpiry`。该值未经实测，实际到期时间 `expiresAt` 仍为空，不读取凭据或根据本机时钟判断失效。
+- 续接三件必须同时指定 `--login` 及独立摘要。报告记录签发步骤时段，`issuer=unchecked`，另用 [issuer 命令及验收入口](106-component-acceptance.md#原批限定续接)核实来源、届期和关闭。
+- 旧版 `upload.credential` 与可选的 `login.credential` 分别按成功交换步骤完成时间加一小时，给出[NuGet 受信发布政策](https://learn.microsoft.com/en-us/nuget/nuget-org/trusted-publishing)下的保守上界 `policyUpperBound.latestExpiry`。该值未经实测，实际到期时间 `expiresAt` 仍为空，不读取凭据或根据本机时钟判断失效。
 - `public` 分列公开验签、符号归档、服务 PDB 与调试身份。原 `sourceLink.remoteSource=unchecked` 保持不变，顶层 `remoteSource` 独立报告远程源码结果。未覆盖 IDE、实际消费或生产验收。
 - `sha256` 索引关键原件，公开原件的逐文件摘要见已核 `observation.json`。当前连续进度和 `nextToCheck` 仅提示复核，`actionsAllowed=false`。
 

@@ -47,7 +47,7 @@ jobs:
       github.repository == 'dusdong/du.aspnetboilerplate' &&
       github.event_name == 'workflow_dispatch' && github.run_attempt == '1' &&
       github.ref == 'refs/heads/main' && github.sha == inputs.workflow_commit &&
-      inputs.mode == 'stable-login-only' && !inputs.archive && !inputs.draft_id && !inputs.asset_id &&
+      inputs.mode == 'stable-login-only' && !inputs.draft_id && !inputs.asset_id &&
       !inputs.intent && !inputs.login_run && !inputs.tag_commit && !inputs.tag_object
     environment: nuget-r5
     runs-on: ubuntu-24.04
@@ -68,15 +68,23 @@ jobs:
         run: python3 -B eng/check_106_stable_login.py
 
       - name: 交换 NuGet OIDC 凭据
+        if: '!inputs.archive'
         id: nuget
         uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1
         with:
           user: dusdong
 
       - name: 核对 OIDC 登录
+        if: '!inputs.archive'
         env:
           NUGET_API_KEY: ${{ steps.nuget.outputs.NUGET_API_KEY }}
         run: test -n "$NUGET_API_KEY"
+
+      - name: 核验单件登录签发期限
+        if: inputs.archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B eng/stable_106_issuer.py
 
       - name: 登录后复核稳定版提交和七个 gitlink
         env:
@@ -199,28 +207,39 @@ jobs:
           skip-lts-prepass: true
 
       - name: 核对单件放行和冻结实物
+        id: prepare
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 -B eng/publish_106_stable.py prepare
 
       - name: 交换 NuGet OIDC 凭据
+        if: steps.prepare.outputs.exchange == 'legacy'
         id: nuget
         uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1
         with:
           user: dusdong
 
       - name: 核对 OIDC 登录
+        if: steps.prepare.outputs.exchange == 'legacy'
         env:
           NUGET_API_KEY: ${{ steps.nuget.outputs.NUGET_API_KEY }}
         run: test -n "$NUGET_API_KEY"
 
       - name: 登录后复核写入条件
+        if: steps.prepare.outputs.exchange == 'legacy'
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 -B eng/publish_106_stable.py check-write
 
       - name: 上传单个冻结归档
+        if: steps.prepare.outputs.exchange == 'legacy'
         env:
           GH_TOKEN: ${{ github.token }}
           NUGET_API_KEY: ${{ steps.nuget.outputs.NUGET_API_KEY }}
         run: python3 -B eng/publish_106_stable.py push
+
+      - name: 核验签发期限并上传单个冻结归档
+        if: steps.prepare.outputs.exchange == 'issuer'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B eng/stable_106_issuer.py

@@ -1,6 +1,6 @@
 # 10.6 下一步发行准备
 
-**第 10 件暂停，原 13、14 禁发，生产默认 `v10.5.4`。** [正式任务 3.2](../../openspec/changes/prepare-106-stable-publishing/tasks.md)未完成。先在发行仓根用原账目录 `LEDGER` 核 `verifiedPrefix`、`firstBlock`、`pairLinked` 和两账摘要。已有意向只查原绑定，首阻无记录也须另核[前件准入](106-component-acceptance.md#只读准入与独立索引)。
+**第 10 件仅在[限定续接](106-component-acceptance.md#原批限定续接)通过且获准后预检，原 13、14 禁发，生产默认 `v10.5.4`。** [正式任务 3.2](../../openspec/changes/prepare-106-stable-publishing/tasks.md)未完成。先在发行仓根用原账目录 `LEDGER` 核 `verifiedPrefix`、`firstBlock`、`pairLinked` 和两账摘要。已有意向只查原绑定，首阻无记录也须另核[前件准入](106-component-acceptance.md#只读准入与独立索引)。
 
 ```sh
 python3 -B eng/release_pair.py status --work "$LEDGER"
@@ -10,7 +10,7 @@ python3 -B eng/release_pair.py status --work "$LEDGER"
 
 ## 原定稿下一件只读预检
 
-**以下是第 9 件原操作示例。** [原批历史例外](106-component-acceptance.md#第-9-件独立历史例外)不产生后件资格。禁止重做第 9 件或把示例改为 10 执行。第 10–12 件两次预检均须追加[只读准入的五个选项](106-component-acceptance.md#只读准入与独立索引)。本地前件检查未通过时，远端预检和登录均须停止。
+**以下是第 9 件原操作示例。** [原批历史例外](106-component-acceptance.md#第-9-件独立历史例外)不产生后件资格。禁止重做第 9 件或把示例改为 10 执行。第 10–12 件须按[限定续接](106-component-acceptance.md#原批限定续接)准备第二版索引，两次预检均须追加[只读准入的五个选项](106-component-acceptance.md#只读准入与独立索引)。本地前件检查未通过时，远端预检和登录均须停止。
 
 只在已获准读取远端、已核实账户签名策略后执行。用干净的发行仓 `main`、本机原有 Git 对象、Python 3.12、SDK 10.0.405 和已登录的 `gh`。以下以第 9 件为例，只有实时状态确认前 8 件已验且第 9 件无意向，才按该序号核 `Du.Abp.HangFire.AspNetCore 0.2.0` 主包。不得从提示自动切换序号。先独立确认期望的完整发行仓提交 `HEAD_SHA`。用原账目录 `LEDGER`、定稿目录 `BUNDLE` 及冻结版本表文件 `VERSIONS` 的真实绝对路径。输出指向账本批次目录、发行仓和定稿目录以外尚不存在的独占目录，父目录须已存在。
 
@@ -34,7 +34,7 @@ python3 -B eng/stable_106_preflight.py --work "$LEDGER" --bundle "$BUNDLE" \
   --login-run "$LOGIN_RUN" --before "$BEFORE/report.json" --before-sha256 "$BEFORE_SHA256"
 ```
 
-仅允许队列新增这一个首次成功的稳定仅登录。核同提交、互斥步骤、两账未用及原范围未变。运行本身未携带序号，仍须人工确认登录批准对应本件。退出码 0 且 `status=planned` 时，`approval.json` 和报告内的 `approvalSha256` 可供[原单件入口](106-stable-publishing.md)独立核准。须另批本件操作及摘要。两次观察均不锁账、不改标记、不提交。检查失败、退出非零或报告不完整均停用本轮材料，查看 `stage`、错误类型及已取得的观察，不覆盖原输出。中断时保管残留临时文件，不公开运行目录。主包已验后才另核符号，禁止复用登录或底稿。
+仅允许队列新增这一个首次成功的稳定仅登录。核同提交、互斥步骤、两账未用及原范围未变。第 9 件的原运行未携带序号。续接三件必须用归档名绑定本件，仍须人工确认登录批准对应本件。退出码 0 且 `status=planned` 时，`approval.json` 和报告内的 `approvalSha256` 可供[原单件入口](106-stable-publishing.md)独立核准。须另批本件操作及摘要。两次观察均不锁账、不改标记、不提交。检查失败、退出非零或报告不完整均停用本轮材料，查看 `stage`、错误类型及已取得的观察，不覆盖原输出。中断时保管残留临时文件，不公开运行目录。主包已验后才另核符号，禁止复用登录或底稿。
 
 ## I 日常发行自动化
 
@@ -74,7 +74,7 @@ python3 -B eng/stable_106_preflight.py --work "$LEDGER" --bundle "$BUNDLE" \
 | 3–4 | SignalR [匿名验收通过](106-release-readiness.md#signalr-单库验收)，逐请求官方归属和处理未知 | 已按[版本 2](106-stable-publishing.md#signalr-实物验收)分别核准登记。保留两份独立证据，不重发 |
 | 5–6 | Log4Net [两件已独立受理、核验](106-release-readiness.md#log4net-单库验收) | 已按[单件关联](106-stable-publishing.md#按原序号逐件关联)分别追加 5、6 的 `pairReference`。保留独立原件和两份引用 |
 | 7–8 | EntityFramework.Common | 按原意向复核，已验件不重发 |
-| 9–10 | HangFire.AspNetCore | 已核主包及实际作业。第 9 件按[独立历史例外](106-component-acceptance.md#第-9-件独立历史例外)关闭，仍缺两次实测处置，第 10 件符号暂停 |
+| 9–10 | HangFire.AspNetCore | 已核主包及实际作业。第 9 件按[独立历史例外](106-component-acceptance.md#第-9-件独立历史例外)关闭，仍缺两次实测处置，第 10 件符号须按续接规则另核 |
 | 11–12 | MailKit | 同一流程复验另一组件，核内存邮件转换。连续至 12 停下核修订 |
 | 13 | [独立修订主包](106-open-telemetry-revision-batch.md)可取，未封存、未关联 | 原件禁发。按下节核 `otel-main`，先封存、另批关联 |
 | 14 | 没有可核的独立符号交付证明 | 原件禁发。按[条件分支](#第-14-位的条件分支)核 `otel-symbols`，不得跳过 |
