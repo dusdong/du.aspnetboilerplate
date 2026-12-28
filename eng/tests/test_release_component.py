@@ -115,6 +115,11 @@ class PairTests(unittest.TestCase):
                 self.grant()
                 self.assertTrue(self.call()["blocked"])
         self.grant()
+        workflow = self.case.roots["source"] / component.WORKFLOW
+        original = workflow.read_bytes()
+        workflow.write_bytes(original + b"\n")
+        self.assertEqual(self.call()["reason"], "WORKFLOW_CHANGED")
+        workflow.write_bytes(original)
         (self.case.roots["source"] / "eng/release_publish.py").write_text("changed")
         self.assertTrue(self.call()["blocked"])
         self.assertEqual(self.records, [])
