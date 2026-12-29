@@ -1,0 +1,55 @@
+--- Scenarios.cs
++++ Scenarios.cs
+@@ -103,0 +104,11 @@
++    private static void ExpectFailure(Action verify, string step)
++    {
++        try { verify(); }
++        catch (InvalidOperationException e) when (e.Message == step)
++        {
++            Console.WriteLine($"反例已拒绝 {step}");
++            return;
++        }
++        throw new InvalidOperationException($"反例未拒绝 {step}");
++    }
++
+@@ -167,0 +179,12 @@
++        var tenants = db.Tenants.AsNoTracking().OrderBy(t => t.Id)
++            .Select(t => new { t.Id, t.Name, t.TenancyName }).ToArray();
++        void VerifyTenants() => Check(tenants.Length == 2 && tenants.Select((t, i) =>
++            t.Id == i + 1 && t.Name == $"tenant{i + 1}" && t.TenancyName == $"tenant{i + 1}").All(ok => ok),
++            "租户精确回读");
++        VerifyTenants();
++        var firstTenant = tenants[0];
++        tenants[0] = new { firstTenant.Id, Name = "wrong", firstTenant.TenancyName };
++        ExpectFailure(VerifyTenants, "租户精确回读");
++        tenants[0] = firstTenant;
++        Console.WriteLine(JsonSerializer.Serialize(tenants));
++
+@@ -285,0 +309,8 @@
++        var observed = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
++        var key = new object();
++        host.Use(async (context, next) =>
++        {
++            await next(context);
++            if (context.Request.Path == "/state")
++                observed.SetResult(context.Items[key] is Func<bool> released && released());
++        });
+@@ -286,0 +318,15 @@
++        host.Use(async (context, next) =>
++        {
++            if (context.Request.Path == "/state")
++            {
++                var active = units.Current;
++                Check(active != null && !active.IsDisposed, "请求内实例");
++                var events = new List<string>();
++                active.Completed += (_, _) => events.Add("completed");
++                active.Disposed += (_, _) => events.Add("disposed");
++                bool Released() => active.IsDisposed && events.SequenceEqual(["completed", "disposed"]);
++                context.Items[key] = (Func<bool>)Released;
++                ExpectFailure(() => Check(Released(), "请求工作单元释放"), "请求工作单元释放");
++            }
++            await next(context);
++        });
+@@ -294,0 +341,2 @@
++        Check(await observed.Task.WaitAsync(TimeSpan.FromSeconds(15)), "请求工作单元释放");
++        Console.WriteLine("同一请求工作单元已完成并释放");

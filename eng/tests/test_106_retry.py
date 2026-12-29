@@ -300,6 +300,18 @@ class RetryTests(unittest.TestCase):
             self.submit()
         self.assertEqual(self.sample.path.read_bytes(), b"moved")
 
+    def test_creation_remains_limited_to_the_original_tenth_row(self):
+        self.submit()
+        book = self.sample.ledger()
+        with self.assertRaisesRegex(VerificationError, "只可查证"):
+            retry.original(book, self.args)
+        with self.assertRaisesRegex(VerificationError, "恢复仅限"):
+            retry.recovery(book, book.records[-1], self.fields, self.diagnostic)
+        book.records.append(dict(status="intent"))
+        with self.assertRaisesRegex(VerificationError, "恢复仅限"):
+            retry.recovery(book, self.prior, self.fields, self.diagnostic)
+        self.assertEqual(self.sample.calls, ["POST", "PATCH"])
+
     def test_reject_mixed_login_and_stale_prior(self):
         for change in (dict(loginRun=self.prior["binding"]["loginRun"]), dict(assetId="504"), dict(sequence=11)):
             with self.assertRaises(VerificationError):

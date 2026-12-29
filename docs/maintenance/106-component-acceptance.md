@@ -23,7 +23,7 @@
 | --- | --- | --- |
 | 9 | `Du.Abp.HangFire.AspNetCore [0.2.0]`，测试另引 `Hangfire.InMemory [1.0.0]`。通过组件的 [`HangfireBackgroundJobManager`](../../eng/ready-106/Scenarios.cs#L259) 入队 | 非空作业号、同一作业成功终态、参数 `42` 的执行结果和耗时。超时或只证明底层客户端可用均失败 |
 | 10 | 同版独立符号，另核前置主包。预检时归档和所有适用 PDB 地址必须都明确为 404，仍须排除在途 | 独立报告、公开 PDB 与源码结果，引用第 9 件有效消费回执 |
-| 11 | `Du.Abp.MailKit [0.2.0]`，通过[邮件转换](../../eng/ready-106/Scenarios.cs#L202)生成 MIME 消息 | 核对主题、收件人及正文。无 SMTP 连接，不声明真实邮件投递 |
+| 11 | `Du.Abp.MailKit [0.2.0]`，通过[邮件转换](../../eng/ready-106/Component.cs)生成 MIME 消息 | 核对主题、收件人及正文。无 SMTP 连接，不声明真实邮件投递 |
 | 12 | 采用第 10 件相同的符号检查，绑定 MailKit 自身运行和同版主包 | 独立报告和第 11 件消费依据。到 12 后停下，转入[独立修订](106-next-release-preparation.md#第-13-位修订主包) |
 
 两组都要实载并核对 `Du.Abp [10.6.0]` 和对应组件。复用消费结果须同批同版、主包和 DLL 摘要一致，依赖图、环境、场景及证据仍适用。条件变化时重验受影响部分。主包不等待尚未发布的符号，符号不得借用主包的登录、许可或受理结果。
@@ -49,6 +49,20 @@ python3 -ESB eng/stable_106_consume.py replay --sequence 11 \
 ```
 
 `JOB_SHA`、`MAIL_SHA` 均为独立核准的 `receipt.json` SHA-256。用 `shasum -a 256 "$JOB_DIR/receipt.json" "$MAIL_DIR/receipt.json"` 与交接值逐项对照。`files` 为相对原目录的摘要索引，保留整个目录和原路径。复核重算探针、命令、时序、日志和退出码、实际还原图、归档、运行图、输出、进程实载和调用断言。不得将待验目录自报的摘要直接当作信任依据。隔离结果始终为 `scope=isolated`。
+
+### 隔离主符配对
+
+复用上面的第 11 件消费目录与独立摘要。同一[配对测试入口](../../eng/tests/inspect_106_component.py)也支持第 9 件。按主包序号从冻结索引取紧邻符号，不接收自选归档。使用禁网环境、含生产提交 Git 对象的经典仓和新建目录。仅 `inspect` 编译两份固定检查器。完成后独立核对 `PAIR_DIR/proof.json` 与原件，另行固定 `PAIR_SHA`，再启动新进程复读。
+
+```sh
+python3 -ESB eng/tests/inspect_106_component.py inspect --sequence 11 \
+  --bundle "$BUNDLE" --receipt "$MAIL_DIR" --receipt-sha256 "$MAIL_SHA" --output "$PAIR_DIR"
+python3 -ESB eng/tests/inspect_106_component.py replay --sequence 11 \
+  --bundle "$BUNDLE" --receipt "$MAIL_DIR" --receipt-sha256 "$MAIL_SHA" \
+  --proof "$PAIR_DIR" --proof-sha256 "$PAIR_SHA"
+```
+
+2026-12-29 UTC，macOS ARM64、SDK 10.0.405、.NET 10.0.16。第 11 件空缓存还原 37 个包，运行清单 36 个包，另一个由共享框架提供。编译零警告、零错误。[固定探针](../../eng/ready-106/Component.cs)实际加载核心库与邮件组件，内存转换的主题、正文及唯一收件人分别为 `probe`、`body`、`b@example.invalid`。未连接 SMTP。第 12 件归档的 PDB 与实载 DLL 的 CodeView、age 和校验和一致，6 份嵌源与 Source Link 映射的 8 个 Git 对象均核至生产提交 `9ef84628b87b93579accc0766de9cf542bc49cd8`。两次复读同文。签前隔离结果不抵扣公开签名、符号服务、远端源码或签后消费。
 
 ### 公开验收命令模板
 
@@ -213,6 +227,15 @@ python3 -ESB eng/stable_106_acceptance.py --work "$WORK" \
 - 离线 `stable_106_acceptance.py` 会核本地记录和绑定，后件签发来源仍为 `unchecked`。另获远端读取许可后追加 `--verify-issuer`，每次重读首次运行、作业、步骤、唯一交换事件及独立时钟。受控前置同样重读。只有 `term-elapsed` 表示按签发期限已届期，`observation=null` 表示实际失效或撤销未知。旧版 `summary` 和旧例外读者不处理这项新决定。证据超出保留期、无法确认来源或时钟时停下查证。
 
 本次只验证本地复核和隔离替身。实际 GitHub 作业、签发和新增公开消费未执行。详见[提案与验证](../../openspec/changes/continue-106-approved-items/tasks.md)。
+
+## 普通主符接入前的缺口
+
+**正式仍停在第 10 件。** 最小接入范围是原读者的历史重验和普通前置，保留工作流、三件签发规则与一次性写入顺序。以下仅供后续另审。
+
+1. [预检选件](../../eng/stable_106_preflight.py)和 [Ledger.plan、_submit](../../eng/publish_106_stable.py)都经 `acceptance_binding` 调用 [prerequisite](../../eng/stable_106_acceptance.py)。第二版索引走 [continue.review](../../eng/stable_106_continue.py)。用已恢复十行的合成第二版索引实测，九行历史复算只剔除恢复意向的目录，首次失败目录仍在，先报“两账原始清单不符”。其后逐行规则也明确排除恢复行。直接传隔离第三版会进入第一版检查并拒绝。禁止改签旧索引。
+2. 即使跳过上述阻断，保存第 11 行后重开 `Ledger` 仍在 [retry.recovery](../../eng/stable_106_retry.py) 的十行限制停止，影响登记后复核、查账、报告和消费。应把[已隔离验证的原时点复算](../../eng/stable_106_successor.py)用于唯一历史关联，另验完整当前账和独立账。创建仍限原十行首败，禁止再次恢复。正式读者须显式接收另行登记的前件索引及工具来源。保存后只认同一意向，不重选。锁内、保存前后、派发和放行前继续复核，禁止把隔离读者直接接入写路径。
+3. 第 11 件须验第 10 件独立关闭及第 1 件 `Du.Abp [10.6.0]` 签后归档。第 12 件须验第 11 件独立关闭、同版主包签后摘要和适用消费回执。两个签发角色各核首次和当前运行、作业、步骤及期限，另取可信时间。[签发读者](../../eng/stable_106_issuer.py)的 `source` 对照原执行提交的工作流、签发、发布及登录检查四份文件与本地内容。若后续改动这些文件，须按原提交单独重验历史来源，不能用新执行文件冒充旧文件。
+4. 保持[工作流有向过渡](106-stable-publishing.md#原批三件工作流过渡)与两套七针。原标签的工作流对象 `08d6ad83`、本地执行树的 `6d427c69` 符合限定过渡。仍缺当前托管身份、队列、草稿、权限、独占窗口、逐件登录与审批等现场证据。标题迟到、日志不可读或写响应未知都只查证原意向。到 12 停，原 13、14 禁发。
 
 ## 原第十件恢复关闭
 
