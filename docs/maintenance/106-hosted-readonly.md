@@ -1,6 +1,6 @@
 # 原批第十件的托管诊断
 
-仅处理 `Du.Abp.HangFire.AspNetCore.0.2.0.snupkg` 的首次准备失败。复用[原发布工作流](../../.github/workflows/publish-next-major-preview.yml)和[维护回归的手动作业](../../.github/workflows/verify-maintenance-python.yml)。不需要独立控制方、生产登记或控制分支写入。保留[旧版历史](https://github.com/dusdong/du.aspnetboilerplate/blob/b74063cb5f332907d73cb7897926d9ea941260e5/docs/maintenance/106-hosted-readonly.md)。
+**该件已核验，以下记录仅供复核，禁止再次启动。** 仅处理 `Du.Abp.HangFire.AspNetCore.0.2.0.snupkg` 的首次准备失败。复用[原发布工作流](../../.github/workflows/publish-next-major-preview.yml)和[维护回归的手动作业](../../.github/workflows/verify-maintenance-python.yml)。不需要独立控制方、生产登记或控制分支写入。保留[旧版历史](https://github.com/dusdong/du.aspnetboilerplate/blob/b74063cb5f332907d73cb7897926d9ea941260e5/docs/maintenance/106-hosted-readonly.md)。
 
 ## 两处首败分别核查
 

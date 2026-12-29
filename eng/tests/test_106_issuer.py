@@ -254,10 +254,15 @@ class IssuerTests(unittest.TestCase):
         self.assertEqual(self.stdout.getvalue(), stable.MODE + "\t" + stable.ISSUE_PUSH + "\t" + line.decode())
         facts = self.release.job_facts(jobs, "success")
         with patch.object(issuer, "fetch", return_value={"jobId": facts["jobId"]}), \
-                patch.object(retry.preflight, "command", return_value=json.dumps(run)), \
+                patch.object(retry.preflight, "command", return_value=json.dumps(run)) as view, \
                 patch.object(issuer, "job_line", return_value=line.rstrip()):
             retry.verify_attempt(MagicMock(release=self.release), dict(binding=b, permitAttempted=True),
                                  facts, MagicMock(proof=None, proof_sha256=None))
+            self.assertNotIn("--attempt", view.call_args.args)
+            view.return_value = json.dumps(run | dict(attempt=2))
+            with self.assertRaises(VerificationError):
+                retry.verify_attempt(MagicMock(release=self.release), dict(binding=b, permitAttempted=True),
+                                     facts, MagicMock(proof=None, proof_sha256=None))
         for bad in (line + line, line[:-1] + b"\x1b[0m\n", prefix + encode(data | dict(extra="offline-exception")) + b"\n",
                     prefix + encode(data | dict(runId="999")) + b"\n"):
             with patch.object(stable.subprocess, "run", side_effect=self.logs(bad, True)), redirect_stdout(StringIO()) as out:

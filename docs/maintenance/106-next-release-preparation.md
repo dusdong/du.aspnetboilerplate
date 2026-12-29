@@ -1,6 +1,6 @@
 # 10.6 下一步发行准备
 
-**2026-12-29，原账十行，连续已验 9/52。第 10 件首次派发失败，原意向待核，禁止普通重提。** 原 13、14 禁发，生产默认 `v10.5.4`。[正式任务 3.2](../../openspec/changes/prepare-106-stable-publishing/tasks.md)未完成。在发行仓根用原账目录 `LEDGER` 查看 `verifiedPrefix`、`firstBlock`、`pairLinked` 和两账摘要。已验前缀只说明连续进度，首阻可能已有意向。
+**2026-12-29，连续已验 10/52。第 10 件符号已受理并验证，禁止重发。第 11 件未获准。** 原 13、14 禁发，生产默认 `v10.5.4`。[正式任务 3.2](../../openspec/changes/prepare-106-stable-publishing/tasks.md)未完成。在发行仓根用原账目录 `LEDGER` 查看 `verifiedPrefix`、`firstBlock`、`pairLinked` 和两账摘要。已验前缀只说明连续进度，首阻可能已有意向。
 
 ```sh
 python3 -B eng/release_pair.py status --work "$LEDGER"
@@ -10,14 +10,11 @@ python3 -B eng/release_pair.py status --work "$LEDGER"
 
 ## 第 10 件开发顺序
 
-第 10 件为 `Du.Abp.HangFire.AspNetCore.0.2.0.snupkg`。派发端五次检查未核到精确标题，托管端在准备阶段读取登录日志失败。两条上传路径明确跳过。原意向 `pending`，未尝试放行，未受理。具体读取失败原因未知。不得凭 404 推断全渠道未发送。
+[第 10 件](106-component-acceptance.md#原第十件恢复关闭)已核验。原意向保留首次准备失败、未放行和两条上传均跳过的证据。新意向关联该记录，使用同一份冻结符号，未重建或重发同版主包。
 
-按[ABP Framework 对照评审](../../openspec/changes/recover-106-unsent-item-10/design.md)撤回独立控制身份、控制分支写入、系统登记和分阶段许可。旧专用执行器与只读工作流已在本地移除。原符号包保持冻结。普通示例、旧审批及新批演练均不能用于重发。
-
-1. **核对原件。** 对照首次运行、三个作业、两条上传步骤、原意向和查账回执。原账或标记有变化时先查差异。
-2. **核对交付。** 复核[隔离验收](../../openspec/changes/recover-106-unsent-item-10/tasks.md#3-专项评审后的最小恢复)和执行提交。只使用[本件诊断入口](106-hosted-readonly.md#现场执行)。
-
-3. **现场分两次决定。** 同一维护者按[本件范围](106-release-approvals.md#未发送例外的核准顺序)先核准诊断，再据实际结果决定是否发送这一件。核验后停在 10，复盘并另审[后继兼容](../../openspec/changes/continue-106-approved-items/tasks.md#5-后继兼容评估)。
+1. 按[专项评审](../../openspec/changes/recover-106-unsent-item-10/design.md)撤下旧版控制系统及工作流，复用既有单件账本和托管作业。
+2. 首轮诊断复现日志读取失败。修复后重新获准，验证非终态标题、同提交登录事件、实际渠道和目标状态。按[实际归档](106-release-approvals.md#未发送例外的核准顺序)单独决定发送一次。
+3. [正式运行](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/52492318173)只有一次符号请求，返回 HTTP 201。只按该运行查账，不再使用诊断或发送入口。到 10 停止，后件须另审[后继兼容](../../openspec/changes/continue-106-approved-items/tasks.md#5-后继兼容评估)。
 
 ## 原定稿下一件只读预检
 
@@ -86,7 +83,7 @@ python3 -B eng/stable_106_preflight.py --work "$LEDGER" --bundle "$BUNDLE" \
 | 5–6 | Log4Net [两件已独立受理、核验](106-release-readiness.md#log4net-单库验收) | 已按[单件关联](106-stable-publishing.md#按原序号逐件关联)分别追加 5、6 的 `pairReference`。保留独立原件和两份引用 |
 | 7–8 | EntityFramework.Common | 按原意向复核，已验件不重发 |
 | 9 | HangFire.AspNetCore 主包及实际作业已验 | 仅按[历史例外](106-component-acceptance.md#第-9-件独立历史例外)关闭。两次凭据实际处置仍未知，禁止重发 |
-| 10 | 同版符号首次派发失败 | 按[本件准备顺序](#第-10-件开发顺序)独立核验，禁止旧索引重提 |
+| 10 | 同版符号首次准备失败，单件恢复后已关闭 | 保留[两次运行及独立验收](106-component-acceptance.md#原第十件恢复关闭)，禁止重发 |
 | 11–12 | MailKit 主符未获准 | 先验后继兼容与共用读者，再分别另评内存邮件转换、符号与源码。连续至 12 停下比较两组 |
 | 13 | [独立修订主包](106-open-telemetry-revision-batch.md)可取，未封存、未关联 | 原件禁发。按下节核 `otel-main`，先封存、另批关联 |
 | 14 | 没有可核的独立符号交付证明 | 原件禁发。按[条件分支](#第-14-位的条件分支)核 `otel-symbols`，不得跳过 |

@@ -1,6 +1,6 @@
 # 10.6 第 9–12 件怎样减少重复询问
 
-**原批每件分别核准，两次交换分别取证。** 先核[两账和首阻](106-next-release-preparation.md)。[第 9 件例外](106-component-acceptance.md#第-9-件独立历史例外)只适用原件，第 10 件已有待核意向，只按[未发送例外的核准顺序](#未发送例外的核准顺序)另评。下列范本配合[单件操作](106-stable-publishing.md#原定稿单件操作索引)使用。[一次核准主符两项](../../openspec/changes/simplify-component-release-execution/design.md#一次核准与逐件执行)仅适用于[新批普通主符对的隔离演练](release-daily.md#普通日志补丁的一对隔离验收)，正式试点尚未准入。
+**原批每件分别核准，两次交换分别取证。** 先核[两账和首阻](106-next-release-preparation.md)。[第 9 件例外](106-component-acceptance.md#第-9-件独立历史例外)只适用原件，第 10 件[两次决定](#未发送例外的核准顺序)已执行完毕，不能再次使用。下列范本配合[单件操作](106-stable-publishing.md#原定稿单件操作索引)使用。[一次核准主符两项](../../openspec/changes/simplify-component-release-execution/design.md#一次核准与逐件执行)仅适用于[新批普通主符对的隔离演练](release-daily.md#普通日志补丁的一对隔离验收)，正式试点尚未准入。
 
 ## 同一窗口只问一次外部情况
 

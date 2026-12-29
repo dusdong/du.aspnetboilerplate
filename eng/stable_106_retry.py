@@ -97,8 +97,8 @@ def verify_attempt(book, entry, facts, args):
     job = issuer.fetch(book.release, b, "upload")
     same(job["jobId"], facts["jobId"], "签发和查账作业不同")
     line = issuer.job_line(facts["jobId"], "NUGET_CLI ")
-    run = json.loads(preflight.command("gh", "run", "view", b["runId"], "--repo", oidc.REPO,
-                                      "--attempt", "1", "--json",
+    # 指定 --attempt 会把运行 URL 变成 /attempts/1。读取当前运行，由 run_evidence 核实仍为首次。
+    run = json.loads(preflight.command("gh", "run", "view", b["runId"], "--repo", oidc.REPO, "--json",
                                       "url,displayTitle,headSha,headBranch,event,status,attempt,conclusion,jobs,"
                                       "createdAt,updatedAt"))
     raw = (stable.MODE + "\t" + stable.ISSUE_PUSH + "\t").encode() + line
