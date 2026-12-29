@@ -55,7 +55,9 @@ class Round(stable.Release):
         require(self.result["success"] is True, "原运行未证实成功，只可人工查证")
         self.subject = stable.encoded(binding)
 
-    def facts(self, binding):
+    def facts(self, binding, *, prior_failure=False):
+        if prior_failure:
+            return super().facts(binding, prior_failure=True)
         require(self.subject == stable.encoded(binding), "查账绑定已变")
         return self.result
 
@@ -105,15 +107,11 @@ def check_once(work, expected, args, end):
             if row["status"] == "verified":
                 report.accepted(release_pair.check_receipt(book, row))
                 return True, expected
-            if "unsent" in row:
-                from stable_106_recover import wait_grant
-                args.recovery_wait = wait_grant(book, args)
             release.confirm(binding)
             check_observations(book, row)
             if time.monotonic() >= end:
                 raise Expired
-            code = book.reconcile(SimpleNamespace(archive=binding["fileName"], proof=None, proof_sha256=None,
-                                                   wait=args.recovery_wait))
+            code = book.reconcile(SimpleNamespace(archive=binding["fileName"], proof=None, proof_sha256=None))
             require(code in (0, 2), "公开核验冲突，保留本轮原件")
             result = release_pair.check_receipt(book, row)
             report.accepted(result)
@@ -124,8 +122,6 @@ def check_once(work, expected, args, end):
 
 def wait(args):
     require(1 <= args.seconds <= 1800 and 1 <= args.rounds <= 60, "总秒数须为 1–1800，轮数须为 1–60")
-    # 已消耗的续验许可仅在本次有限循环中复用，调用方复用参数也不能跨次沿用。
-    args = SimpleNamespace(**(vars(args) | {"recovery_wait": None}))
     with deadline(args.seconds) as end:
         work = existing.directory(args.work.absolute())
         regular(work / "ledger.lock")

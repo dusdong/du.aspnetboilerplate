@@ -1,6 +1,21 @@
 name: 维护工具 Python 回归
+run-name: ${{ github.event_name == 'workflow_dispatch' && format('登录诊断 {0}', inputs.intent) || github.event.head_commit.message }}
 
 on:
+  workflow_dispatch:
+    inputs:
+      workflow_commit:
+        description: 核准的 main 执行提交
+        type: string
+        required: true
+      login_run:
+        description: 第 10 件的仅登录运行号
+        type: string
+        required: true
+      intent:
+        description: 诊断编号
+        type: string
+        required: true
   push:
     branches: [main]
 
@@ -12,7 +27,31 @@ defaults:
     shell: bash
 
 jobs:
+  login-diagnostic:
+    if: >-
+      github.event_name == 'workflow_dispatch' && github.repository == 'dusdong/du.aspnetboilerplate' &&
+      github.ref == 'refs/heads/main' && github.run_attempt == '1' && github.sha == inputs.workflow_commit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - name: 检出本次运行的主仓提交
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: 只读核查登录签发事件
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 -B eng/stable_106_retry.py hosted
+          # 留出核对首次与当前运行标题的时间，终态才匹配不计通过。
+          sleep 15
+
   verify-maintenance-python:
+    if: github.event_name == 'push'
     runs-on: macos-26
     timeout-minutes: 10
     steps:

@@ -15,6 +15,7 @@ sys.path[:0] = [str(Path(__file__).resolve().parents[1]), str(Path(__file__).res
 try:
     import stable_106_issuer as issuer
     import stable_106_verify as verify
+    import stable_106_retry as retry
     import publish_106_stable as stable
     import test_106_continue as fixture
     from existing_106_proof import utc
@@ -147,7 +148,8 @@ class IssuerTests(unittest.TestCase):
     def logs(self, line, supported):
         def get(command, **options):
             self.assertEqual(options["stdout"], stable.subprocess.PIPE)
-            self.assertEqual(options["stderr"], stable.subprocess.DEVNULL)
+            self.assertEqual(options["stderr"], stable.subprocess.DEVNULL if command == ["gh", "api", "--help"]
+                             else stable.subprocess.PIPE)
             flag = "--allow-escape-sequences"
             if command == ["gh", "api", "--help"]:
                 return MagicMock(returncode=0, stdout=flag.encode() if supported else b"--include")
@@ -168,7 +170,7 @@ class IssuerTests(unittest.TestCase):
                 with self.assertRaises(VerificationError):
                     issuer.job_line("900", issuer.PREFIX)
                 self.assertEqual(pipe.call_count, 1)
-        with patch.object(stable.subprocess, "run", return_value=MagicMock(returncode=1, stdout=raw)) as pipe:
+        with patch.object(stable.subprocess, "run", return_value=MagicMock(returncode=1, stdout=raw, stderr=b"")) as pipe:
             with self.assertRaises(VerificationError):
                 issuer.job_line("900", issuer.PREFIX)
             self.assertEqual(pipe.call_count, 1)
@@ -203,6 +205,12 @@ class IssuerTests(unittest.TestCase):
         with patch.object(stable.subprocess, "run", side_effect=self.logs(line, True)):
             self.assertEqual(verify.main(args), 0)
         self.assertEqual(self.stdout.getvalue(), stable.MODE + "\t" + stable.ISSUE_PUSH + "\t" + line.decode())
+        facts = self.release.job_facts(jobs, "success")
+        with patch.object(issuer, "fetch", return_value={"jobId": facts["jobId"]}), \
+                patch.object(retry.preflight, "command", return_value=json.dumps(run)), \
+                patch.object(issuer, "job_line", return_value=line.rstrip()):
+            retry.verify_attempt(MagicMock(release=self.release), dict(binding=b, permitAttempted=True),
+                                 facts, MagicMock(proof=None, proof_sha256=None))
         for bad in (line + line, line[:-1] + b"\x1b[0m\n", prefix + encode(data | dict(extra="offline-exception")) + b"\n",
                     prefix + encode(data | dict(runId="999")) + b"\n"):
             with patch.object(stable.subprocess, "run", side_effect=self.logs(bad, True)), redirect_stdout(StringIO()) as out:
@@ -302,6 +310,16 @@ class IssuerTests(unittest.TestCase):
                     get.return_value.stdout = raw
                     with self.assertRaises((ValueError, VerificationError)):
                         issuer.fetch(self.release, self.binding, role)
+
+    def test_skipped_jobs_must_belong_to_same_run_before_log(self):
+        run, jobs, job, _, _ = self.job("login", stable.login.MODE)
+        with patch.object(self.release, "run", return_value=run), \
+                patch.object(stable.oidc, "github", return_value=jobs), \
+                patch.object(issuer, "job_line", side_effect=AssertionError("不得读取日志")):
+            for skipped in jobs["jobs"][1:]:
+                for drift in (dict(head_sha="0"*40), dict(run_id=3), dict(run_attempt=2), dict(id=job["id"])):
+                    with self.subTest(drift=drift), patch.dict(skipped, drift), self.assertRaises(VerificationError):
+                        issuer.fetch(self.release, self.binding, "login")
 
     def test_scoped_login_requires_current_identity_and_terminal_success(self):
         for sequence in (10, 11, 12):

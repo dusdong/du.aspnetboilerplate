@@ -62,12 +62,13 @@ def _attempt(book, row):
                       accepted=receipt["accepted"], publicStatus=receipt["public"]["status"])
         if "existing" in receipt:
             result["existing"] = receipt["existing"]
-    if "unsent" in row:
-        link = row["unsent"]
-        result["unsent"] = dict(prior=_attempt(book, link["prior"]), indexSha256=link["indexSha256"])
     if "recovery" in row:
         link = row["recovery"]
         prior = _attempt(book, link["prior"])
+        if link.get("source") == stable.RETRY_SOURCE:
+            result["recovery"] = dict(prior=prior, source=link["source"], outcome="not-sent",
+                                      diagnosisSha256=link["diagnosis"]["reportSha256"])
+            return result
         proof = book.work.parent / ("recovery-" + prior["intentId"]) / "proof.json"
         original = stable.load(proof, link["proofSha256"])
         result["recovery"] = dict(prior=prior, proofSha256=link["proofSha256"],

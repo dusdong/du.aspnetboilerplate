@@ -36,7 +36,8 @@ def open_book(release, work, expected, binding):
     require(book.ledger_sha == expected and n <= len(book.records) and book.verified_prefix() >= n - 1,
             "原账变化或缺少连续前置")
     row = book.records[n - 1]
-    require("recordType" not in row and "recovery" not in row and row["permitAttempted"] is True,
+    require("recordType" not in row and ("recovery" not in row or n == 10 and
+            row["recovery"].get("source") == stable.RETRY_SOURCE) and row["permitAttempted"] is True,
             "非普通放行意向，须按原流程查证")
     same(row["binding"], binding, "原账与指定单件不符")
     return book
@@ -248,7 +249,7 @@ def execute(args):
     book = open_book(release, existing.directory(args.work.absolute()), args.ledger_sha256, binding)
     row = book.records[binding["sequence"] - 1]
     require(row["status"] == "verified", "原账尚未核验通过")
-    if "unsent" in row or "historySha256" in row.get("acceptance", {}):
+    if "historySha256" in row.get("acceptance", {}) or "recovery" in row:
         require(login and all("stepStartedAt" in run["credential"] for run in (login, cli)),
                 "须使用已核单件签发步骤")
     receipt = release_pair.check_receipt(book, row)

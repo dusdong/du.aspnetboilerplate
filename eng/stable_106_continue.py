@@ -177,14 +177,14 @@ def binding(index, reader):
                 historySha256=APPROVAL)
 
 
-def review(book, args, *, recorded=False, live=False):
+def review(book, args, *, recorded=False, live=False, original_failure=False):
+    through = 9 if original_failure else len(book.records) - int(recorded)
     started = now()
     root = gate.directory(args.evidence_root.absolute())
     require(book.work.name == "ledger" and book.release.identity["scope"] == history.SCOPE
             and book.release.batch.tag == "v10.6.0" and 9 <= len(book.records) <= 12 and book.pair
             and book.pair.progress()["pairLinked"] == [5, 6], "非原批、原位置或核准范围")
     book.require_standard(10)
-    through = len(book.records) - int(recorded)
     raw = read(args.acceptance, args.acceptance_sha256)
     index = json_bytes(raw)
     same(index, dict(schemaVersion=2, ledgerSha256=args.ledger_sha256, pairLedgerSha256=args.pair_ledger_sha256,
@@ -217,10 +217,18 @@ def review(book, args, *, recorded=False, live=False):
     require(current.ledger_sha == files["ledger/ledger.json"] == prefix_sha(current, len(current.records)),
             "原账字节不符")
     rows, exception = replay(current, args, paths, decision, proof, entries["9"], files, started)
+    if original_failure:
+        require(len(current.records) == 10 and current.verified_prefix() == 9 and not index["items"]
+                and current.records[-1]["status"] == "pending"
+                and "recovery" not in current.records[-1], "只可重验原准备失败时的前件")
+        current.pair.unchanged()
+        require(before == snapshot(current, args, paths, entries), "复核期间原件变化")
+        return exception
+
     jobs = {r["jobId"] for r in rows["9"]["credentials"].values()}
     first = None
     for n, row in enumerate(current.records[9:], 10):
-        require("recordType" not in row and "recovery" not in row and "unsent" not in row and
+        require("recordType" not in row and "recovery" not in row and
                 all(previous.get("binding", {}).get("loginRun") != row["binding"]["loginRun"]
                     for previous in current.records[:n - 1]), "非合法普通追加或登录复用")
         prior = index | dict(ledgerSha256=prefix_sha(current, n - 1),
