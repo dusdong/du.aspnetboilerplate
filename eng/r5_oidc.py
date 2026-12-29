@@ -1,5 +1,6 @@
 """约束 R5 托管发行的运行身份、冻结输入和收据阶段。"""
 
+from contextvars import ContextVar
 from hashlib import sha256 as digest_bytes
 from dataclasses import dataclass
 import json
@@ -101,6 +102,15 @@ class GitHubHTTPError(VerificationError):
         super().__init__(f"GitHub API {method} {endpoint} 返回 HTTP {status}")
 
 
+# 只在专用提交的一次调用内设置。普通入口和托管作业继续使用原上限。
+request_budget = ContextVar("request_budget", default=None)
+
+
+def limited(seconds):
+    budget = request_budget.get()
+    return seconds if budget is None else budget.timeout(seconds)
+
+
 def github(endpoint, *, data=None, method="GET", download=None, timeout=45, include_status=False):
     command = ["gh", "api", "--hostname", "github.com", "--method", method,
                "-H", "X-GitHub-Api-Version: 2026-03-10", f"repos/{REPO}/{endpoint}"]
@@ -111,7 +121,7 @@ def github(endpoint, *, data=None, method="GET", download=None, timeout=45, incl
             command.append("--include")
         result = subprocess.run(command, input=None if data is None else json.dumps(data).encode(),
                                 stdout=subprocess.PIPE, stderr=subprocess.DEVNULL if include_status else None,
-                                timeout=timeout)
+                                timeout=limited(timeout))
         if include_status:
             # 以 gh 输出的 HTTP 状态行为准，忽略响应正文及 stderr 中的错误描述。
             response = re.split(rb"\r?\n\r?\n", result.stdout, maxsplit=1)

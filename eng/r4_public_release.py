@@ -65,7 +65,8 @@ def public_url(url):
 
 
 class NuGet:
-    def __init__(self, timeout):
+    def __init__(self, timeout, *, limit=None):
+        self.limit = limit
         self.timeout = timeout
         self.public = build_opener(NuGetRedirect())
         self.metadata = build_opener(NuGetRedirect(metadata=True))
@@ -75,7 +76,8 @@ class NuGet:
     def get(self, url, headers=None, metadata=False):
         client = self.metadata if metadata else self.public
         try:
-            response = client.open(Request(url, headers=headers or {}), timeout=self.timeout)
+            seconds = self.timeout if self.limit is None else self.limit(self.timeout)
+            response = client.open(Request(url, headers=headers or {}), timeout=seconds)
         except HTTPError as error:
             with error:
                 return {"url": url, "effectiveUrl": public_url(error.geturl()), "httpStatus": error.code,
@@ -176,7 +178,8 @@ def signature_report(output, fingerprints):
 
 
 class Dotnet:
-    def __init__(self, work, *, sdk_config=None):
+    def __init__(self, work, *, sdk_config=None, limit=None):
+        self.limit = limit
         self.work = work
         self.home = work / "inspector"
         self.tool = self.home / "bin/Release/net10.0/InspectDll.dll"
@@ -197,7 +200,8 @@ class Dotnet:
         else:
             env["DOTNET_CLI_UI_LANGUAGE"] = "en-US"
         result = subprocess.run(["dotnet", *map(str, args)], cwd=self.home, env=env,
-                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf-8", timeout=120)
+                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf-8",
+                                timeout=120 if self.limit is None else self.limit(120))
         log.write_text(result.stdout + f"\n退出码 {result.returncode}\n", encoding="utf-8")
         require(result.returncode == 0, f".NET 核验退出 {result.returncode}，证据 {log}")
         return result.stdout

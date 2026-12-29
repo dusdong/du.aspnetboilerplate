@@ -248,7 +248,7 @@ def execute(args):
     book = open_book(release, existing.directory(args.work.absolute()), args.ledger_sha256, binding)
     row = book.records[binding["sequence"] - 1]
     require(row["status"] == "verified", "原账尚未核验通过")
-    if "historySha256" in row.get("acceptance", {}):
+    if "unsent" in row or "historySha256" in row.get("acceptance", {}):
         require(login and all("stepStartedAt" in run["credential"] for run in (login, cli)),
                 "须使用已核单件签发步骤")
     receipt = release_pair.check_receipt(book, row)

@@ -220,7 +220,7 @@ def review(book, args, *, recorded=False, live=False):
     jobs = {r["jobId"] for r in rows["9"]["credentials"].values()}
     first = None
     for n, row in enumerate(current.records[9:], 10):
-        require("recordType" not in row and "recovery" not in row and
+        require("recordType" not in row and "recovery" not in row and "unsent" not in row and
                 all(previous.get("binding", {}).get("loginRun") != row["binding"]["loginRun"]
                     for previous in current.records[:n - 1]), "非合法普通追加或登录复用")
         prior = index | dict(ledgerSha256=prefix_sha(current, n - 1),

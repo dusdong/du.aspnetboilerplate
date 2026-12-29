@@ -176,6 +176,7 @@ def assess(book, rows, *, recorded=False):
 
 def prerequisite(book, sequence, args, *, recorded=False):
     require(10 <= sequence <= 12, "未定义后续件验收规则，原 13、14 禁发")
+    require(not any("unsent" in row for row in book.records), "专用恢复不产生后件准入")
     require(args and book.ledger_sha == args.ledger_sha256, "缺原账独立摘要或原账已变")
     current = stable.Ledger(stable.Release(), directory(book.work))
     same(current.records, book.records, "原账已变")
@@ -205,7 +206,10 @@ def main(argv=None):
     try:
         args = stable.parse_args(parser, argv)
         book = stable.Ledger(stable.Release(), directory(args.work.absolute()))
-        if json_bytes(read(args.acceptance, args.acceptance_sha256))["schemaVersion"] == 2:
+        if "unsent" in book.records[-1]:
+            from stable_106_recover import acceptance
+            result = acceptance(book, args, live=args.verify_issuer)
+        elif json_bytes(read(args.acceptance, args.acceptance_sha256))["schemaVersion"] == 2:
             from stable_106_continue import review as continuation
             result = continuation(book, args, live=args.verify_issuer)
         else:

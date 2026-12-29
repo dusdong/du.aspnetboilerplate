@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""10.6 定稿单件放行。仅 submit 可派发，只有登记的托管作业能执行 push。"""
+"""10.6 定稿单件放行。仅经核准的提交入口可派发，只有登记的托管作业能执行 push。"""
 
 from contextlib import nullcontext, suppress
 from hashlib import sha256 as digest
@@ -20,6 +20,7 @@ import next_major_public as public
 import r5_oidc as oidc
 from r4_public_release import timestamp
 from r5_public_release import write_durable_json
+from release_contract import Blocked
 from release_plan import Invalid, Parser
 from verify import ROOT, VerificationError, require, sha256
 
@@ -178,6 +179,9 @@ class Release(hosted.Release):
         title = oidc.run_title(login.MODE if login_only else MODE, "" if login_only else binding["intent"], self.batch)
         run = oidc.run_attempt(run_id, title, binding["workflowCommit"], batch=self.batch, await_identity=await_identity)
         current = oidc.github(f"actions/runs/{run_id}")
+        if binding.get("sequence") in (10, 11, 12):
+            from stable_106_issuer import checked_run
+            return checked_run(run, current, run_id, binding["workflowCommit"], title)
         require(str(current["id"]) == run_id and current["run_attempt"] == 1
                 and run["actor"]["login"] == oidc.OWNER, "运行已重跑或操作者不符")
         return run
@@ -238,7 +242,8 @@ class Release(hosted.Release):
     @staticmethod
     def check_source(head, path):
         original = oidc.github(f"contents/{path}?ref={head}")
-        blob = subprocess.check_output(["git", "hash-object", path], cwd=ROOT, text=True).strip()
+        options = {} if oidc.request_budget.get() is None else {"timeout": oidc.limited(45)}
+        blob = subprocess.check_output(["git", "hash-object", path], cwd=ROOT, text=True, **options).strip()
         require(original["type"] == "file" and original["sha"] == blob, "原工作流或发送入口与核准版本不符")
 
     def unique_run(self, binding):
@@ -268,8 +273,9 @@ class Release(hosted.Release):
         package = self.packages[name]
         require(reuse == (name == public.OLD_NAME), "复用件身份不符")
         directory.mkdir(parents=True)
-        client = public.OfficialNuGet(20)
-        dotnet = public.Dotnet(directory, sdk_config=public.SDK_CONFIG)
+        options = {} if oidc.request_budget.get() is None else {"limit": oidc.limited}
+        client = public.OfficialNuGet(20, **options)
+        dotnet = public.Dotnet(directory, sdk_config=public.SDK_CONFIG, **options)
         record = {"packageId": name, "version": package["version"], "manifestSha256": MANIFEST_SHA,
                   "recordedAt": timestamp(), "main": {}}
         try:
@@ -313,7 +319,8 @@ class Release(hosted.Release):
         url = urls(item["packageId"], item["version"])[name]
         archive = {"url": url, "recordedAt": timestamp(), "httpStatus": None}
         try:
-            response, data = public.OfficialNuGet(20).get(url)
+            options = {} if oidc.request_budget.get() is None else {"limit": oidc.limited}
+            response, data = public.OfficialNuGet(20, **options).get(url)
         except (OSError, HTTPException, VerificationError) as error:
             archive["error"] = type(error).__name__
         else:
@@ -455,7 +462,18 @@ class Ledger:
         require({p.name for p in work.iterdir()} <= {"ledger.json", "ledger.lock"} |
                 {f"evidence-{ticket}" for ticket in self.intents}, "正式目录混入其他记录")
 
+        if any("unsent" in row for row in self.records) or os.path.lexists(work.parent / "unsent-10.json"):
+            from stable_106_recover import restart
+            restart(self)
+
     def validate_row(self, entry, name):
+        if "unsent" in entry:
+            require(len(self.records) == 10 and self.records[-1] is entry and self.pair
+                    and not {"acceptance", "recovery"} & entry.keys(), "专用恢复只适用于原第十件")
+            prior = entry["unsent"]["prior"]
+            require(not {"unsent", "recovery", "recordType"} & prior.keys(), "禁止递归恢复")
+            self.validate_attempt(prior, name)
+            require(entry["binding"]["loginRun"] not in self.logins, "恢复不能复用登录")
         # 同序号原件仅保留一次，先验原件及其独立回执，再验本次记录。
         if "recovery" in entry:
             prior = entry["recovery"]["prior"]
@@ -545,6 +563,9 @@ class Ledger:
             link = entry["recovery"]
             approval["recovery"] = self.recovery(link["prior"], approval, link["proofSha256"])
             require(link == approval["recovery"], "恢复关联或旧标记不符")
+        if "unsent" in entry:
+            fields.add("unsent")
+            approval["unsent"] = entry["unsent"]
         if "acceptance" in entry:
             fields.add("acceptance")
             evidence = entry["acceptance"]
@@ -694,6 +715,7 @@ class Ledger:
     def plan(self, fields, proof_sha, *, inputs=None):
         approval = self.release.approval(fields)
         self.require_standard(approval["sequence"])
+        require(not any("unsent" in row for row in self.records), "专用恢复不授权后件")
         require(not self.pair or approval["loginRun"] not in self.pair.logins, "不得复用独立登录")
         if proof_sha is not None:
             require(approval["sequence"] not in (10, 11, 12)
@@ -713,7 +735,11 @@ class Ledger:
     def expected_labels(self):
         return self.pair.expected_labels() if self.pair else None
 
-    def github_writer(self):
+    def github_writer(self, *, timeout=None):
+        if timeout is not None:
+            # 专用验证使用已核同一 gh 身份，并将每次写请求限制在独立核准预算内。
+            return lambda endpoint, method, data: oidc.github(endpoint, method=method, data=data,
+                                                               include_status=True, timeout=timeout)
         if os.environ.get("GH_TOKEN"):
             return github_write
         # 在意向落盘前选定唯一写入方式，全程由 gh 管理现有凭据。
@@ -814,6 +840,10 @@ class Ledger:
         binding = entry["binding"]
         ticket = binding["intent"]
         link = entry.get("recovery")
+        recovery_check = None
+        if "unsent" in entry:
+            from stable_106_recover import reconcile
+            recovery_check, facts = reconcile(self, args)
         if link:
             self.check_prior_run(link)
         if "runId" not in binding:
@@ -821,7 +851,8 @@ class Ledger:
             require(binding["runId"] not in self.runs | self.logins, "回读运行号重复")
             self.release.run(binding)
             self.save()
-        facts = self.release.facts(binding)
+        if recovery_check is None:
+            facts = self.release.facts(binding)
         if link:
             asset, current = self.release.draft(binding)
             sent = any(name == oidc.PUSH_STEP and result != "skipped" for name, result in facts["steps"])
@@ -859,6 +890,8 @@ class Ledger:
             proof_sha = args.proof_sha256
         accepted = entry["permitAttempted"] and (facts["success"] or bool(proof_sha))
         from existing_106_proof import sync_dir
+        if recovery_check:
+            recovery_check()
         if not folder.exists():
             folder.mkdir(mode=0o700)
             sync_dir(self.work)
@@ -900,9 +933,13 @@ class Ledger:
         write_durable_json(path, receipt)
         receipt_sha = sha256(path)
         require(load(path, receipt_sha) == receipt and not os.path.lexists(evidence), "本轮回执或提交位置已变")
+        if recovery_check:
+            recovery_check(observed)
         staged.rename(evidence)
         sync_dir(folder)
         sync_dir(staged.parent)
+        if recovery_check:
+            recovery_check()
         entry.update(status=status, observation=observation, receiptSha256=receipt_sha)
         self.save()
         basis = "已证实受理" if accepted else "原尝试受理待查"
@@ -957,6 +994,9 @@ def main(argv=None):
     for command in ("prepare", "check-write", "push"):
         commands.add_parser(command)
     add_single_commands(commands)
+    recover = commands.add_parser("recover-unsent", allow_abbrev=False)
+    recover.add_argument("phase", choices=("review", "before", "after", "submit"))
+    recover.add_argument("--work", type=Path, required=True)
     subject = ""
     try:
         args = parse_args(parser, argv)
@@ -979,12 +1019,15 @@ def main(argv=None):
         if args.command in ("prepare", "check-write", "push"):
             return release.runner(args.command)
         work = existing.directory(args.work.absolute())
+        if args.command == "recover-unsent":
+            from stable_106_recover import execute
+            return execute(work, args.phase)
         with existing.locked(work):
             revision = existing.revision_root(work)
             with existing.locked(revision) if revision.exists() else nullcontext():
                 ledger = Ledger(release, work)
                 return ledger.submit(args) if args.command == "submit" else ledger.reconcile(args)
-    except (Invalid, VerificationError) as error:
+    except (Invalid, VerificationError, Blocked) as error:
         print(f"稳定单件操作停止：{subject}{error}", file=sys.stderr)
     except (OSError, HTTPException, KeyError, IndexError, OverflowError, BadZipFile, ParseError, ValueError, TypeError, AttributeError, subprocess.SubprocessError) as error:
         print(f"稳定单件操作停止：{subject}{type(error).__name__}，已有意向请查原记录", file=sys.stderr)

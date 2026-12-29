@@ -1,6 +1,6 @@
 # Du.Abp 日常发行与异常恢复
 
-**10.6 原定稿。** [核两账与首阻](106-next-release-preparation.md)，按[单件规则](106-stable-publishing.md#原定稿单件操作索引)分步核准。第 9 件仅按[历史例外](106-component-acceptance.md#第-9-件独立历史例外)关闭，第 10 件须按[限定续接](106-component-acceptance.md#原批限定续接)另核。禁止重发、跳号或凭观察补账。
+**10.6 原定稿。** [核两账与首阻](106-next-release-preparation.md)，按[单件规则](106-stable-publishing.md#原定稿单件操作索引)分步核准。第 9 件仅按[历史例外](106-component-acceptance.md#第-9-件独立历史例外)关闭，第 10 件首次派发失败，只能按[专用恢复条件](106-next-release-preparation.md#第-10-件开发顺序)另评。禁止重发、跳号或凭观察补账。
 
 **2026-12-27 关联完成时的历史快照**　原账连续核至 6/52。第 3、4 件按[SignalR 实物验收](106-stable-publishing.md#signalr-实物验收)逐件登记，历史请求归属仍未知。第 5、6 件按[单库顺序例外](106-stable-publishing.md#按前置先行的单库主符对)独立验收后已[逐件关联](106-stable-publishing.md#按原序号逐件关联)。当时仅可重评第 7 件，未获发送许可。
 

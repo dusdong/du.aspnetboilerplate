@@ -279,7 +279,8 @@ class IssuerTests(unittest.TestCase):
                       started_at=AT, completed_at=AT) for k in names]
         job = dict(steps=steps, name=mode, status="completed", conclusion="success", run_id=run_id,
                    run_attempt=1, head_sha=HEAD, id=900)
-        jobs = dict(total_count=3, jobs=[job] + [dict(steps=[], id=i, name=k, conclusion="skipped", status="completed")
+        jobs = dict(total_count=3, jobs=[job] + [dict(steps=[], id=i, name=k, conclusion="skipped", status="completed",
+                                                      head_sha=HEAD, run_id=run_id, run_attempt=1)
             for i, k in enumerate((stable.MODE, stable.login.MODE, stable.oidc.JOB), 1) if k != mode])
         event = fixture.event(self.binding, role, AT)
         line = (AT + " " + issuer.PREFIX + json.dumps(event) + "\n").encode()
@@ -301,6 +302,31 @@ class IssuerTests(unittest.TestCase):
                     get.return_value.stdout = raw
                     with self.assertRaises((ValueError, VerificationError)):
                         issuer.fetch(self.release, self.binding, role)
+
+    def test_scoped_login_requires_current_identity_and_terminal_success(self):
+        for sequence in (10, 11, 12):
+            binding = self.release.approval(self.binding | dict(fileName=self.names[sequence-1]))
+            self.binding = binding
+            run, jobs, _, _, line = self.job("login", stable.login.MODE)
+            repo = dict(full_name=stable.oidc.REPO)
+            run.update(head_sha=HEAD, path=stable.login.WORKFLOW, workflow_id=21, event="workflow_dispatch",
+                       repository=repo, head_repository=repo, actor=dict(login=stable.oidc.OWNER),
+                       triggering_actor=dict(login=stable.oidc.OWNER), run_attempt=1, head_branch="main",
+                       display_title=stable.oidc.run_title(stable.login.MODE, batch=self.release.batch))
+            for drift in ({}, dict(path="other"), dict(workflow_id=22), dict(head_sha="0"*40),
+                          dict(conclusion="failure"), dict(status="in_progress", conclusion=None),
+                          dict(head_repository=dict(full_name="other")), dict(event="push"),
+                          dict(head_branch="other"), dict(display_title="other"), dict(run_attempt=2)):
+                with self.subTest(sequence=sequence, drift=drift), patch.object(self.release, "check_source"), \
+                        patch.object(stable.oidc, "github", side_effect=[run, run | drift, jobs]), \
+                        patch.object(issuer, "job_line", return_value=line.strip()) as log:
+                    if drift:
+                        with self.assertRaises(VerificationError):
+                            self.release.check_login(binding)
+                        log.assert_not_called()
+                    else:
+                        self.assertTrue(self.release.check_login(binding)["success"])
+                        log.assert_called_once_with("900", issuer.PREFIX)
 
 
 if __name__ == "__main__":

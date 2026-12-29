@@ -62,6 +62,9 @@ def _attempt(book, row):
                       accepted=receipt["accepted"], publicStatus=receipt["public"]["status"])
         if "existing" in receipt:
             result["existing"] = receipt["existing"]
+    if "unsent" in row:
+        link = row["unsent"]
+        result["unsent"] = dict(prior=_attempt(book, link["prior"]), indexSha256=link["indexSha256"])
     if "recovery" in row:
         link = row["recovery"]
         prior = _attempt(book, link["prior"])

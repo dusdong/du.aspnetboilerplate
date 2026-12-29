@@ -1,5 +1,6 @@
 """原批第 10–12 件。同进程交换，只从托管首次作业采集签发期限。"""
 
+from contextvars import ContextVar
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from functools import cache
@@ -9,6 +10,7 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import time
 from urllib.parse import urlsplit
 
 from existing_106_proof import digest, exact, json_bytes, now, read, same, utc
@@ -21,6 +23,9 @@ CLOCK = "https://api.github.com/rate_limit"
 RULE = "stable-106-10-12-issuer-v1"
 PREFIX = "STABLE106_ISSUER "
 ROLES = ("login", "upload")
+ACTIVE = ("queued", "pending", "waiting", "in_progress")
+# 仅独立验证作业在一次 check_login 内设置。正式路径的命令、超时和证据语义均不变。
+log_observation = ContextVar("log_observation", default=None)
 
 
 def expiry(value):
@@ -99,7 +104,7 @@ def hosted():
 
 
 def clock():
-    connection = HTTPSConnection("api.github.com", timeout=15)
+    connection = HTTPSConnection("api.github.com", timeout=oidc.limited(15))
     try:
         connection.request("GET", "/rate_limit", headers={"User-Agent": "du-106", "Cache-Control": "no-cache"})
         with connection.getresponse() as response:
@@ -124,11 +129,13 @@ def check(event, binding, role, job, start, end):
 
 
 @cache
-def log_options():
+def log_options(*, include_status=False):
     # 先在本机判定参数支持，避免按错误码重新请求同一份日志。
     help_text = subprocess.run(["gh", "api", "--help"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
-                               timeout=10, env=os.environ | {"NO_COLOR": "1", "GH_NO_UPDATE_NOTIFIER": "1"})
+                               timeout=oidc.limited(10), env=os.environ | {"NO_COLOR": "1", "GH_NO_UPDATE_NOTIFIER": "1"})
     require(help_text.returncode == 0, "无法核实作业日志读取方式")
+    if include_status:
+        require(b"--include" in help_text.stdout.split(), "无法核实作业日志读取方式")
     flag = "--allow-escape-sequences"
     return (flag,) if flag.encode() in help_text.stdout.split() else ()
 
@@ -136,16 +143,79 @@ def log_options():
 def job_line(job_id, prefix):
     # 只有本管道可接收完整日志。按 LF/CRLF 分行，不能用控制字符把可疑目标行切成合法片段。
     require(prefix in (PREFIX, "NUGET_CLI "), "日志类型不符")
-    result = subprocess.run(["gh", "api", *log_options(), "--hostname", "github.com", "--method", "GET",
-                             f"repos/{oidc.REPO}/actions/jobs/{oidc.github_id(job_id)}/logs"],
-                            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=45)
-    require(result.returncode == 0, "托管作业日志不可读")
+    observation = log_observation.get()
+    job = oidc.github_id(job_id)
+    try:
+        options = log_options(include_status=True) if observation is not None else log_options()
+        command = ["gh", "api", *options]
+        if observation is not None:
+            require(prefix == PREFIX, "验证只可读取登录事件")
+            command.append("--include")
+            observation.before(job)
+            start = time.monotonic_ns()
+        result = subprocess.run([*command, "--hostname", "github.com", "--method", "GET",
+                                 f"repos/{oidc.REPO}/actions/jobs/{job}/logs"],
+                                stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=oidc.limited(45))
+        if observation is not None:
+            end = time.monotonic_ns()
+    except (subprocess.TimeoutExpired, TimeoutError):
+        raise VerificationError("托管作业日志读取超时") from None
+    except (OSError, subprocess.SubprocessError):
+        raise VerificationError("托管作业日志读取进程异常") from None
+    require(result.returncode == 0, "托管作业日志不可读：gh 非零退出")
+    body = result.stdout
+    if observation is not None:
+        # 只取同一 CLI 调用的最终响应。多段头、跳转状态或缺少头部均不可拼接成成功。
+        parts = re.split(rb"\r?\n\r?\n", body, maxsplit=1)
+        status = re.fullmatch(rb"HTTP/[0-9]+(?:\.[0-9]+)? ([1-5][0-9]{2})(?: [ -~]*)?", parts[0].splitlines()[0]
+                              if parts[0] else b"")
+        require(len(parts) == 2 and status and not re.search(rb"(?m)^HTTP/", parts[1])
+                and all(b":" in line and not line.startswith(b"HTTP/") for line in parts[0].splitlines()[1:]),
+                "日志响应状态不明")
+        observation.after(job, int(status[1]), start, end)
+        body = parts[1]
     marker = prefix.encode()
-    require(result.stdout.count(marker) == 1, "作业证据缺失或不唯一")
-    line = next(raw for raw in result.stdout.replace(b"\r\n", b"\n").split(b"\n") if marker in raw)
+    require(body.count(marker) == 1, "作业证据缺失或不唯一")
+    line = next(raw for raw in body.replace(b"\r\n", b"\n").split(b"\n") if marker in raw)
     require(re.fullmatch(rb"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,7})?Z " + marker + rb"[ -~]+", line),
             "目标行时间、标记或字符不符")
     return line
+
+
+def run_identity(run, number, head, path, workflow):
+    """只投影核验过的固定身份和待检查的标题、状态、结论。"""
+    expected = dict(id=int(number), run_attempt=1, head_branch="main", head_sha=head,
+                    event="workflow_dispatch", path=path, workflow_id=int(oidc.github_id(workflow)))
+    same({k: run[k] for k in expected}, expected, "首次或当前运行身份不符")
+    for key in ("repository", "head_repository"):
+        require(run[key]["full_name"] == oidc.REPO, "源仓漂移")
+    for key in ("actor", "triggering_actor"):
+        require(run[key]["login"] == oidc.OWNER, "操作者漂移")
+    return expected | dict(repository=dict(full_name=oidc.REPO), head_repository=dict(full_name=oidc.REPO),
+                           actor=dict(login=oidc.OWNER), triggering_actor=dict(login=oidc.OWNER),
+                           display_title=run["display_title"], status=run["status"], conclusion=run["conclusion"])
+
+
+def checked_run(first, current, number, head, title):
+    """三件共用，先核同一首次运行的两个端点，再允许取作业或放行。"""
+    observation = log_observation.get()
+    workflow = observation.approval["publishId"] if observation else first["workflow_id"]
+    created = utc(first["created_at"])
+    for row in (first, current):
+        run_identity(row, number, head, stable.login.WORKFLOW, workflow)
+        require(row["display_title"] == title and utc(row["created_at"]) == created
+                and created <= utc(row["updated_at"]), "首次或当前运行标题或时间不符")
+        if observation:
+            require(utc(row["updated_at"]) <= utc(observation.approval["approvedAt"]), "登录晚于核准")
+    if first["status"] == "completed":
+        require(current["status"] == "completed" and first["conclusion"] == current["conclusion"],
+                "首次与当前运行终态冲突")
+        # 两个端点更新时间可不同，签发步骤必须落在共同可证的时段。
+        return first | dict(updated_at=min(first["updated_at"], current["updated_at"], key=utc))
+    require(first["status"] in ACTIVE and current["status"] in ACTIVE
+            and ACTIVE.index(first["status"]) <= ACTIVE.index(current["status"])
+            and first["conclusion"] is current["conclusion"] is None, "运行状态回退或已终止")
+    return first
 
 
 def fetch(release, binding, role, *, with_facts=False):
@@ -156,13 +226,17 @@ def fetch(release, binding, role, *, with_facts=False):
     facts = release.job_facts(jobs, run["conclusion"], login_only=login)
     step_name = stable.ISSUE_LOGIN if login else stable.ISSUE_PUSH
     require(facts["success"] and [step_name, "success"] in facts["steps"], "缺受信交换步骤")
+    # 只读 attempts/1/jobs，两个跳过作业也须来自本次运行。若响应另含轮次则不得冲突。
+    ids = set()
+    for row in jobs["jobs"]:
+        same([row["run_id"], row.get("run_attempt", 1), row["head_sha"]],
+             [run["id"], 1, binding["workflowCommit"]], "作业与运行不符")
+        ids.add(oidc.github_id(row["id"]))
+    require(len(ids) == 3, "作业编号重复")
     job, = [j for j in jobs["jobs"] if str(j["id"]) == facts["jobId"]]
     step, = [s for s in job["steps"] if s["name"] == step_name]
-    # 只读 attempts/1/jobs，运行当前轮次另由 release.run 核实。作业响应若也返回轮次，不得有冲突。
-    require(job["run_id"] == run["id"] and job.get("run_attempt", 1) == 1
-            and job["head_sha"] == binding["workflowCommit"]
-            and utc(run["created_at"]) <= utc(step["started_at"]) <= utc(step["completed_at"]) <= utc(run["updated_at"]),
-            "作业与运行或时段不符")
+    require(utc(run["created_at"]) <= utc(step["started_at"]) <= utc(step["completed_at"]) <= utc(run["updated_at"]),
+            "作业与运行时段不符")
     timestamp, _, raw = job_line(facts["jobId"], PREFIX).split(b" ", 2)
     event = json_bytes(raw)
     logged = datetime.fromisoformat(timestamp.decode())

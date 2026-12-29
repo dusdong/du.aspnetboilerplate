@@ -51,7 +51,7 @@ def sdk_environment(folder):
 
 
 def command(*args):
-    return subprocess.check_output(args, cwd=ROOT, stderr=subprocess.DEVNULL, timeout=45, text=True).strip()
+    return subprocess.check_output(args, cwd=ROOT, stderr=subprocess.DEVNULL, timeout=oidc.limited(45), text=True).strip()
 
 
 def checkout(head):
@@ -98,6 +98,9 @@ def pages(endpoint, field):
     total = None
     page = 1
     while True:
+        window = oidc.request_budget.get()
+        if window is not None:
+            window.page(endpoint, page)
         data = oidc.github(f"{endpoint}?per_page=100&page={page}")
         if total is None:
             total = data["total_count"]
@@ -114,7 +117,7 @@ def pages(endpoint, field):
         page += 1
 
 
-def queues(head, login_run, check):
+def queues(head, login_run, check, *, recovery=None):
     local = {str(p.relative_to(ROOT)) for p in (ROOT / ".github/workflows").glob("publish-*.y*ml")}
     listed, count = pages("actions/workflows", "workflows")
     check.update(workflowPages=count, listed=len(listed), queues={})
@@ -137,6 +140,13 @@ def queues(head, login_run, check):
             runs[key] = {k: run[k] for k in ("path", "head_sha", "run_attempt", "conclusion", "updated_at")}
         check["queues"][path] = dict(pages=count, runs=len(rows),
                                      unfinished=sum(row["status"] != "completed" for row in rows.values()))
+        if recovery is not None and path == stable.login.WORKFLOW:
+            # 专用路径另存并逐项核实当前意向。旧队列必须仍逐字可复算。
+            current = recovery(rows)
+            if current:
+                run = rows[current]
+                check["recoveryRun"] = runs.pop(current)
+                check["queues"][path]["unfinished"] -= int(run["status"] != "completed")
     check["queuesCheckedAt"] = stable.timestamp()
     require(not any(row["unfinished"] for row in check["queues"].values()), "存在未结束的发布运行")
     if login_run:
@@ -147,7 +157,7 @@ def queues(head, login_run, check):
     return dict(workflows=identities, priorRuns=len(runs), priorRunsSha256=digest(stable.encoded(runs)))
 
 
-def remote(args, book, item, report):
+def remote(args, book, item, report, *, recovery=None, recovery_clock=None):
     head = args.workflow_commit
     release = book.release
     report["stage"] = "github"
@@ -168,13 +178,17 @@ def remote(args, book, item, report):
     if "historySha256" in report.get("scope", {}).get("acceptance", {}):
         from stable_106_issuer import source, clock
         source(release, dict(workflowCommit=head))
-        clock()
+        if recovery is None:
+            clock()
+        else:
+            recovery_clock()
     else:
         release.check_source(head, stable.login.WORKFLOW)
     report["stage"] = "queues"
     check = dict(startedAt=stable.timestamp())
     report["githubChecks"].append(check)
-    queue = queues(head, args.login_run, check)
+    queue = (queues(head, args.login_run, check) if recovery is None else
+             queues(head, None, check, recovery=recovery))
     report["stage"] = "tag"
     first = book.records[0]["binding"]
     fields = {key: first[key] for key in ("tagCommit", "tagObject", "draftId")}

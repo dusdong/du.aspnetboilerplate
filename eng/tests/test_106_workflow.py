@@ -167,8 +167,9 @@ class EntryTests(unittest.TestCase):
         self.enterContext(patch.object(stable.subprocess, "check_output", side_effect=self.git_command))
         self.binding = self.case.release.approval(dict(workflowCommit=HEAD, tagObject=self.git.tag,
             tagCommit=self.git.target, fileName=self.archive.name, loginRun="1200", draftId="200", assetId="310"))
-        _, self.jobs, job, _, line = jobs.IssuerTests.job(self, "login", stable.login.MODE)
-        job["head_sha"] = HEAD
+        _, self.jobs, _, _, line = jobs.IssuerTests.job(self, "login", stable.login.MODE)
+        for job in self.jobs["jobs"]:
+            job["head_sha"] = HEAD
         self.enterContext(patch.object(issuer, "job_line", return_value=line.strip()))
         self.options = ["--bundle", self.bundle, "--versions", self.versions]
         for k, value in vars(sample.options()).items():
@@ -207,6 +208,8 @@ class EntryTests(unittest.TestCase):
             title = stable.oidc.run_title(mode, intent, self.case.release.batch)
             repo = dict(full_name=stable.oidc.REPO)
             return dict(id=run_id, run_attempt=1, event="workflow_dispatch", head_branch="main",
+                        workflow_id=next(w["id"] for w in self.workflows if w["path"] == stable.login.WORKFLOW),
+                        triggering_actor=dict(login="dusdong"),
                         path=stable.login.WORKFLOW, head_sha=HEAD, display_title=title, repository=repo,
                         head_repository=repo, actor=dict(login="dusdong"), created_at=jobs.AT, updated_at=jobs.AT,
                         status="completed" if login else "in_progress", conclusion="success" if login else None)
@@ -244,6 +247,8 @@ class EntryTests(unittest.TestCase):
             result = self.case.write(*args)
             if drift == "after":
                 self.git.workflow[self.git.target] = "0" * 40
+            if drift == args[1]:
+                raise TimeoutError
             return result
 
         with patch.object(stable, "github_write", write):
@@ -288,6 +293,58 @@ class EntryTests(unittest.TestCase):
         self.assertEqual(self.git.refs.count(self.git.target), 2)
         self.assertFalse(row["permitAttempted"])
         self.assertEqual(row["status"], "intent")
+
+    def test_five_generic_titles_stop_after_dispatch(self):
+        def remote(endpoint, **kwargs):
+            run = self.github(endpoint, **kwargs)
+            if endpoint.endswith("/attempts/1") and run["id"] != 1200:
+                return run | dict(status="queued", display_title="Framework 10.6 预发布 NuGet")
+            return run
+
+        with patch.object(stable.oidc, "github", side_effect=remote), patch.object(stable.time, "sleep") as sleep:
+            self.submit(1)
+        self.assertEqual(sleep.call_count, 4)
+        self.assertEqual(self.case.calls[self.start:], ["POST"])
+        self.assertFalse(self.case.ledger().records[-1]["permitAttempted"])
+
+    def test_log_failure_after_dispatch_stops_before_patch(self):
+        initial = issuer.job_line.return_value
+        def log(*args):
+            if self.case.calls[self.start:]:
+                raise VerificationError("托管作业日志不可读：gh 非零退出")
+            return initial
+
+        with patch.object(issuer, "job_line", side_effect=log):
+            self.submit(1)
+        self.assertEqual(self.case.calls[self.start:], ["POST"])
+        self.assertTrue(self.case.ledger().records[-1]["permitAttempted"])
+
+    def test_dispatch_unknown_does_not_resend(self):
+        self.submit(1, drift="POST")
+        self.assertEqual(self.case.calls[self.start:], ["POST"])
+        row = self.case.ledger().records[-1]
+        self.assertNotIn("runId", row["binding"])
+        self.assertFalse(row["permitAttempted"])
+        self.assertEqual(row["status"], "intent")
+
+    def test_permit_unknown_does_not_resend(self):
+        self.submit(1, drift="PATCH")
+        self.assertEqual(self.case.calls[self.start:], ["POST", "PATCH"])
+        row = self.case.ledger().records[-1]
+        self.assertIn("runId", row["binding"])
+        self.assertTrue(row["permitAttempted"])
+        self.assertEqual(row["status"], "intent")
+
+    def test_current_upload_state_regression_rejects_permit(self):
+        def remote(endpoint, **kwargs):
+            run = self.github(endpoint, **kwargs)
+            if endpoint.startswith("actions/runs/") and endpoint.count("/") == 2 and run["id"] != 1200:
+                return run | dict(status="queued")
+            return run
+        with patch.object(stable.oidc, "github", side_effect=remote):
+            self.submit(1)
+        self.assertEqual(self.case.calls[self.start:], ["POST"])
+        self.assertFalse(self.case.ledger().records[-1]["permitAttempted"])
 
     def runner(self, *, drift=None):
         self.submit()
