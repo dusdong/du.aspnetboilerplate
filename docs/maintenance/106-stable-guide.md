@@ -1,0 +1,118 @@
+# Du.Abp 10.6.0 正式版指南草案
+
+**整线未验收，GitHub Release 未发布。** 生产默认仍用 [v10.5.4 完整组合](r5-public-install.md#webhook-出站保护安装)。本页展开[安装与说明草案](106-next-release-preparation.md#release-notes-草案未发布)，供隔离核验。包名链接只定位目标版本，能否使用取决于当次签后实物和消费结果。正式进度另查[单件状态](106-stable-publishing.md)。11、12 分件另批，**原 13、14 禁发**。
+
+## 精确版本
+
+[定稿依据](106-final-materials.md)与[冻结索引](../../eng/stable_106_inventory.json)给出 27 个身份、40 条受控直接依赖。下表按主包、符号位置列出目标版本和 [Mit14 预览起点](../../eng/mit14-preview/inventory.json)。最后一列指向直接前置的主包位置，不含第三方依赖。按需引用入口包，无须安装全部 27 个包或直接引用符号包。
+
+| 位置 | NuGet 目标 | 预览组合 | 正式目标 | 受控前置 |
+| --- | --- | --- | --- | --- |
+| 1–2 | [Du.Abp](https://www.nuget.org/packages/Du.Abp/10.6.0) | 10.6.0-preview.2 | 10.6.0 | — |
+| 3–4 | [Du.Abp.AspNetCore.SignalR](https://www.nuget.org/packages/Du.Abp.AspNetCore.SignalR/10.6.0) | 10.6.0-preview.2 | 10.6.0 | 1 |
+| 5–6 | [Du.Abp.Castle.Log4Net](https://www.nuget.org/packages/Du.Abp.Castle.Log4Net/10.6.0) | 10.6.0-preview.2 | 10.6.0 | 1 |
+| 7–8 | [Du.Abp.EntityFramework.Common](https://www.nuget.org/packages/Du.Abp.EntityFramework.Common/10.6.0) | 10.6.0-preview.2 | 10.6.0 | 1 |
+| 9–10 | [Du.Abp.HangFire.AspNetCore](https://www.nuget.org/packages/Du.Abp.HangFire.AspNetCore/0.2.0) | 0.2.0-preview.1 | 0.2.0 | 1 |
+| 11–12 | [Du.Abp.MailKit](https://www.nuget.org/packages/Du.Abp.MailKit/0.2.0) | 0.2.0-preview.1 | 0.2.0 | 1 |
+| 13–14 | [Du.Abp.OpenTelemetry](https://www.nuget.org/packages/Du.Abp.OpenTelemetry/0.2.0) | 0.2.0-preview.1 | 0.2.0 | 1 |
+| 15–16 | [Du.Abp.RedisCache](https://www.nuget.org/packages/Du.Abp.RedisCache/0.2.0) | 0.2.0-preview.1 | 0.2.0 | 1 |
+| 17–18 | [Du.Abp.Web.Common](https://www.nuget.org/packages/Du.Abp.Web.Common/10.6.0) | 10.6.0-preview.2 | 10.6.0 | 1 |
+| 19–20 | [Du.Abp.Zero.Common](https://www.nuget.org/packages/Du.Abp.Zero.Common/10.6.0) | 10.6.0-preview.2 | 10.6.0 | 1 |
+| 21–22 | [Du.AutoMapper.Collection](https://www.nuget.org/packages/Du.AutoMapper.Collection/11.0.2) | 11.0.2-preview.1 | 11.0.2 | 复用 |
+| 23–24 | [Du.Abp.AspNetCore](https://www.nuget.org/packages/Du.Abp.AspNetCore/10.6.0) | 10.6.0-preview.2 | 10.6.0 | 1、17 |
+| 25–26 | [Du.Abp.AutoMapper](https://www.nuget.org/packages/Du.Abp.AutoMapper/10.6.0) | 10.6.0-preview.2 | 10.6.0 | 1、复用、21 |
+| 27–28 | [Du.Abp.EntityFrameworkCore](https://www.nuget.org/packages/Du.Abp.EntityFrameworkCore/10.6.0) | 10.6.0-preview.2 | 10.6.0 | 7 |
+| 29–30 | [Du.Abp.Zero.Ldap](https://www.nuget.org/packages/Du.Abp.Zero.Ldap/0.2.0) | 0.2.0-preview.1 | 0.2.0 | 19 |
+| 31–32 | [Du.Abp.ZeroCore](https://www.nuget.org/packages/Du.Abp.ZeroCore/10.6.0) | 10.6.0-preview.2 | 10.6.0 | 19 |
+| 33–34 | [Du.Abp.Extension](https://www.nuget.org/packages/Du.Abp.Extension/0.2.0) | 0.2.0-preview.2 | 0.2.0 | 25、19 |
+| 35–36 | [Du.Abp.HtmlSanitizer](https://www.nuget.org/packages/Du.Abp.HtmlSanitizer/0.2.0) | 0.2.0-preview.1 | 0.2.0 | 1、23 |
+| 37–38 | [Du.Abp.Serilog](https://www.nuget.org/packages/Du.Abp.Serilog/0.2.0) | 0.2.0-preview.1 | 0.2.0 | 23 |
+| 39–40 | [Du.Abp.ZeroCore.EntityFrameworkCore](https://www.nuget.org/packages/Du.Abp.ZeroCore.EntityFrameworkCore/10.6.0) | 10.6.0-preview.2 | 10.6.0 | 27、31 |
+| 41–42 | [Du.Abp.ZeroCore.OpenIddict](https://www.nuget.org/packages/Du.Abp.ZeroCore.OpenIddict/0.2.0) | 0.2.0-preview.1 | 0.2.0 | 31 |
+| 43–44 | [Du.Abp.AspNetCore.OpenIddict](https://www.nuget.org/packages/Du.Abp.AspNetCore.OpenIddict/0.2.0) | 0.2.0-preview.1 | 0.2.0 | 23、31、41 |
+| 45–46 | [Du.Abp.SqlSugar](https://www.nuget.org/packages/Du.Abp.SqlSugar/0.2.0) | 0.2.0-preview.2 | 0.2.0 | 1、33 |
+| 47–48 | [Du.Abp.Web.Extension](https://www.nuget.org/packages/Du.Abp.Web.Extension/0.2.0) | 0.2.0-preview.2 | 0.2.0 | 23、33 |
+| 49–50 | [Du.Abp.ZeroCore.OpenIddict.EntityFrameworkCore](https://www.nuget.org/packages/Du.Abp.ZeroCore.OpenIddict.EntityFrameworkCore/0.2.0) | 0.2.0-preview.1 | 0.2.0 | 19、39、41 |
+| 51–52 | [Du.Abp.Infrastructure](https://www.nuget.org/packages/Du.Abp.Infrastructure/0.2.0) | 0.2.0-preview.2 | 0.2.0 | 23、27、33、45 |
+| 复用 | [Du.AutoMapper](https://www.nuget.org/packages/Du.AutoMapper/14.0.2) | 14.0.2 | 14.0.2 | — |
+
+**观测包按[独立修订](106-open-telemetry-revision-batch.md#选择正确的材料)核实。** 表中 13–14 只标位置。修订清单 SHA-256 为 `1fa3f456226e3dd3f65dfc2cda59e22affe184128f7bdf58baef6d44d04466ae`。同名原件、内置演练批和草案均不可替用。只认分别封存并顺序关联的 `otel-main` 和 `otel-symbols`。其余 50 件按原定稿，复用引擎及原符号只复核。已公开的修订主包只续验，符号的历史 404 无法证明从未发送。
+
+## 最小安装复核
+
+[2026-12-27 SignalR 实测](106-release-readiness.md#signalr-单库验收)使用 SDK 10.0.405、仅 nuget.org、空缓存，直引 `Du.Abp.AspNetCore.SignalR [10.6.0]` 与 `Du.Abp.Castle.Log4Net [10.6.0]`，传递解析同版核心。工作单元、日志和两次独立连接 Echo 通过，未验并发与异常重连。该记录只覆盖当时的组合。
+
+**2026-12-29 单核心示例离线复验通过。** 仅把下方配置的 nuget.org 替换为本地镜像，在禁网、全新目录和空缓存中用 SDK 10.0.405 还原 32 个包，Release 构建及运行退出码均为 0。SDK 另提示“验证工作负载时遇到问题”，未更新工作负载，未确认提示原因。
+
+- 资产图中的唯一受控包与锁文件均指向 Du.Abp 10.6.0。缓存主包与[历史签后归档](106-standard-batch-plan.md)的 SHA-256 均为 `c3bc37010cd45379d2000c2d64b5cf04b63748a5fc65d3859c4f327d17d3ed19`。其余 31 个还原归档逐个匹配定稿清单的外部依赖摘要。
+- 进程加载的是 Release 输出目录中的 Abp.dll。实载、输出文件和缓存包内 DLL 的 SHA-256 均匹配下方冻结值。本轮未重新验签，未验证当前公开可用性。
+
+**下面的公开源安装仍待复跑。** 先确认公开主包可匿名取得、验签及冻结成员匹配。在不继承仓库构建配置的全新空目录，用 POSIX shell 和 .NET SDK 10.0.405 执行。按次新建目录，禁止复用其他试验的缓存。
+
+```sh
+set -eu
+test "$(dotnet --version)" = 10.0.405
+export NUGET_PACKAGES="$PWD/packages" DOTNET_CLI_HOME="$PWD/home"
+unset NUGET_FALLBACK_PACKAGES
+cat > NuGet.Config <<'CONFIG'
+<configuration>
+  <packageSources><clear/><add key="nuget.org" value="https://api.nuget.org/v3/index.json"/></packageSources>
+  <fallbackPackageFolders><clear/></fallbackPackageFolders>
+</configuration>
+CONFIG
+cat > Probe.csproj <<'PROJECT'
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <DisableImplicitNuGetFallbackFolder>true</DisableImplicitNuGetFallbackFolder>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Du.Abp" Version="[10.6.0]" />
+  </ItemGroup>
+</Project>
+PROJECT
+cat > Program.cs <<'CS'
+var assembly = typeof(Abp.AbpException).Assembly;
+System.Console.WriteLine(assembly.Location);
+var hash = System.Security.Cryptography.SHA256.HashData(System.IO.File.ReadAllBytes(assembly.Location));
+System.Console.WriteLine(System.Convert.ToHexString(hash));
+CS
+dotnet restore Probe.csproj --configfile NuGet.Config --no-http-cache --use-lock-file
+dotnet build Probe.csproj -c Release --no-restore
+dotnet run --project Probe.csproj -c Release --no-build
+```
+
+对照 `packages.lock.json`、`obj/project.assets.json` 和还原日志，受控包应仅有 Du.Abp 10.6.0。将缓存主包与独立验签的公开下载比对 SHA-256。编译引用、输出与打印的实载 Abp.dll 均应匹配索引 `packages.Du.Abp.dll` 的 SHA-256（忽略大小写）`45874e6c9244b6ce8ac57b6ab66530136d7ee0703e4ebc629d8555ad953867b7`。失败保留日志并停止。此例只检查核心还原与加载。整线公开后，最小 Web 后端可另测 `Du.Abp.AspNetCore [10.6.0]` 和 `Du.Abp.EntityFrameworkCore [10.6.0]`，应同时解析同版核心、Web.Common 和 EntityFramework.Common。
+
+## 升级和回切演练
+
+两条路径均待实测。每条用独立副本，先跑通旧版，保存提交、SDK、精确包图和来源、锁文件、程序与迁移器、配置、迁移历史及可恢复的数据快照。记录租户、权限、关键读写与登录请求的预期结果，先验证备份可以还原。
+
+- **从 10.5.x 出发。** 先测 v10.5.4 的八个 10.5.4、三个 10.5.1 及映射 14.0.1、11.0.1。逐项目将宿主、迁移器及引用链对齐到 `net10.0`，按表升级十一款框架包和映射两包，按需引入独立组件。逐项核配置来源、连接目标和 Provider、认证地址与回调、租户、缓存前缀、后台任务及观测出口，替换为隔离目标。核迁移差异后先跑迁移器，再启动宿主。其他 10.5.x 补丁需分别取证。
+- **从 [10.6.0-preview.2 组合](mit14-preview-release.md#安装与回退)出发。** 按表替换项目或生效的集中版本文件中的所有直接引用。保留 14.0.2 引擎，分别替换集合与两组不同后缀的组件。撤出本地源、预览映射和维护包源码引用，在新目录冷还原并重建锁，审查差异后再以 `--locked-mode` 复核。任何受控包残留预览、旧版或其他来源即停止。其他预览逐批另验。
+
+两路都核新图、实载、迁移历史、原数据及同组请求，再主动演练正常回切和迁移中断恢复。停新进程与写入，隔离新增数据并核对去向，恢复匹配的数据点、旧配置、旧应用和迁移器、原源与锁，用旧工具核历史、读写和请求。预览回切仅回到隔离试用环境。记录失败步骤与恢复耗时，未恢复一致性前保持停写，禁止仅降包连接已迁移库。
+
+## Release Notes 草案（未发布）
+
+Du.Abp 10.6.0 的十一款框架包仅提供 `net10.0`，保留 `Abp` / `Abp.*` 命名空间、程序集名称和公共类型全名。`Du.` 用于 NuGet 包名。相较 v10.5.4，旧目标宿主需先完成 .NET 10 迁移。十四款组件独立编号 0.2.0，集合更新至 11.0.2，引擎沿用预览组合的 14.0.2。两款映射包的冻结 DLL 位于 `lib/net8.0`，不能据此扩大框架支持范围。按[映射指南](../compatibility/automapper.md)核配置、原对象更新、集合和查询投影。
+
+观测修订恢复 Hangfire 自动跨度及许可说明，仍依赖 `OpenTelemetry.Instrumentation.Hangfire 1.22.0-beta.1`。须复核实际依赖锁、许可、插桩输出及采用方对 beta 的限制。不能删依赖后声称通过。现有[分项实证](106-release-readiness.md)不能推及整线、任意平台、数据库、浏览器或升级路径。安装与回切见上文。
+
+发布前据下列检查回填实际日期、标签与源码固定链接、逐包校验附件、成功和失败组合、已知限制、两路回退结论及支持边界。所有安装步骤和脚本必须能从公开固定版本取得。未核项目保持待验。
+
+## 正式收尾条件
+
+以下均待执行，与[正式任务 3.2](../../openspec/changes/prepare-106-stable-publishing/tasks.md)同步核证。每一步分别记录输入、环境、命令、退出码、首败、复验和结论，前项通过不授予后项权限。
+
+1. **整线公开消费。** 52/52 逐件关闭后，从原址重启复核两账、两份修订引用及连续性。按[逐件场景](106-next-release-preparation.md#剩余组件准入与场景)核 26 对及复用引擎。逐件核来源、签前摘要、签后匿名下载摘要、签名与时间戳、冻结成员，按同版 DLL 的 CodeView、校验和核符号归档、服务 PDB、Source Link 和源码。分入口空缓存仅用 nuget.org，合并覆盖 40 条受控边及第三方闭包。核锁、缓存主包、编译、发布与实际加载，记录平台、SDK、运行时和 Provider。复跑安装示例和两路升级回切。另以普通用户身份从公开固定模板新装，核空测试库迁移、宿主 HTTP、租户与授权、授权码和刷新、双进程及真实业务。模板、单包与整线分列，缺项停止。
+2. **标签、附件与 Release。** 按[原定稿规则](106-stable-publishing.md)核附注 `v10.6.0` 对象 `ff34460deb454d4f17b9b98e0a43a156269de783`、目标 `c4cad97d4135b82da2eafc8b6e5f55027754e58d`、生产提交和七个 gitlink，另记执行提交。草稿应为 `draft=true`、`prerelease=false`，`target_commitish` 与目标完整 SHA 相同。核原 52 件 ID、名称、字节、摘要、状态和标记。**不得直接公开含原 13、14 的草稿。** 保留原件，另决可隔离的公开附件方案，逐项核有效修订、校验清单及说明，禁止同名覆盖、移动标签或拿签前包冒充公开下载。无法隔离即停。标签、附件、Release 分别获准后才执行相应动作。发布后匿名回读标签目标、正文、链接、附件清单及下载摘要，记录 Release ID 和时间。响应不明先查原操作。
+3. **默认版与维护线。** 公开回读及兼容、升级、恢复证据齐备后，分别决定框架与模板默认组合、维护线、支持范围及 Latest。记录生效版本、回退触发条件和原入口，复跑新旧指南。未决时保留原默认，生产切换独立决定。
+4. **归档。** 逐项对照任务和[公开发行规范](../../openspec/specs/public-package-release/spec.md)，依规范依赖顺序严格校验。受信登记保存版本、来源、工具、标签对象及目标、两账、报告与附件摘要，验证旧版可复读。仅公开脱敏结论，修订另增记录。缺证项保持活动，归档另决。
+
+## 下版维护手册（待本轮复盘）
+
+- **首次登记。** 汇总各阶段耗时、请求次数、人工等待、失败与未决项。选定新批路径，固定新版本表、来源提交、依赖图、构建工具、许可、附件及摘要，登记独立目录与恢复入口。复核新批策略、工作流和消费场景，在隔离副本验证正常、错序、重复、中断与重启。旧批授权、登录、例外和回执不得沿用。
+- **日常推进。** 先只读查首阻、前件关闭和在途记录，核对输入未变。[日常执行样例](release-daily.md)限隔离复验，P2 暂停。正式操作按新批各自准入与授权，分列受理、公开、消费和关闭。每件后重启核增量，记录耗时与剩余预算。
+- **停止与恢复。** 输入漂移、冲突、结果不明或预算耗尽立即停写，留存首败和原意向。按[查账与接续](106-stable-publishing.md#查账与接续)核适用规则。受理后仅续验，登记中断只补证，未知不重发。另批恢复前先以原工具复读，隔离复验停点和重入，确认未重复写入。复盘后更新实测成本和仍未覆盖的路径。
