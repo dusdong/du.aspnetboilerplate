@@ -10,7 +10,7 @@ import platform
 import subprocess
 import sys
 from pathlib import Path
-from tempfile import TemporaryDirectory
+from tempfile import TemporaryDirectory, gettempdir
 import time
 from types import SimpleNamespace
 from uuid import uuid4
@@ -387,7 +387,9 @@ class Review:
 
     def absent(self, item):
         package = self.book.release.packages[item["packageId"]]
-        with TemporaryDirectory() as folder, preflight.sdk_environment(folder):
+        # 仅在创建前解析系统临时目录的别名。门禁产生的回执仍须按原路径拒绝链接。
+        parent = Path(gettempdir()).resolve(strict=True)
+        with TemporaryDirectory(dir=parent) as folder, preflight.sdk_environment(folder):
             root = Path(folder) / "gate"
             self.book.release.gate(item, root)
             target = stable.load(regular(root / "target/receipt.json"))

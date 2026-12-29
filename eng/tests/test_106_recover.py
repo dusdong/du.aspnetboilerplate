@@ -13,6 +13,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+import tempfile
 import unittest
 from unittest.mock import patch
 
@@ -364,6 +365,17 @@ class RecoveryTests(unittest.TestCase):
         self.reboot(9)
         self.process("submit", 1)
         self.assertEqual(self.sent, ["POST", "PATCH"])
+
+    def test_before_with_symlinked_temporary_parent(self):
+        # macOS 的系统临时目录可能经 /var 指向 /private/var。
+        parent = self.root / "scratch"
+        parent.mkdir()
+        alias = self.root / "temporary"
+        alias.symlink_to(parent, target_is_directory=True)
+        with patch.object(tempfile, "tempdir", str(alias)):
+            self.before()
+        self.assertEqual(self.sent, [])
+        self.assertEqual(list(parent.iterdir()), [])
 
     def test_budget_drift_before_consume(self):
         self.approve()
