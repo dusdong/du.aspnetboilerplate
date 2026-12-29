@@ -47,6 +47,32 @@ report = plan(inputs, pins, roots=roots)
 
 包版本支持规范三段数字及 `-preview.N`。依赖先行，同层按包 ID 忽略大小写排序。主包前置按精确依赖，符号仅以前一同版主包为前置，二者各保留声明。请求变更或精确前置换版才允许升版。精确联动缺版本、同版输入漂移、未覆盖变更、丢边、环或多余换版均停止。场景入口的正向闭包内未变的主符归入 `reuse`，闭包外列为 `excluded`。无变化时 `upload=[]`、`checks.emptyReason="unchanged"`。
 
+## 依赖结构变化的边界
+
+第一版仍要求新旧受控依赖集合相同，已验基线覆盖原集合。核心换版带动下游只证明精确版本传播。第二版须显式使用 [release_topology](../../eng/release_topology.py) 的同名入口。七个原角色沿用原格式，独立登记新增的 `topology` 原字节及摘要、工具自身及所需依赖。`topology` 和计划使用 `schemaVersion=2`，不得把新版计划交给旧版制备或把原版许可移入新版。
+
+下例以三包隔离基线加上第四包。首发只相对于已核的隔离范围，不代表公开源不存在该包。此处没有变更旧包的直接引用。
+
+```json
+{
+  "schemaVersion": 2,
+  "firstRelease": ["Du.Abp.EntityFramework.Common"],
+  "changes": [],
+  "probes": {
+    "Du.Abp": "uow",
+    "Du.Abp.Castle.Log4Net": "log4net",
+    "Du.Abp.AspNetCore.SignalR": "signalr",
+    "Du.Abp.EntityFramework.Common": "dbcontext-matcher"
+  }
+}
+```
+
+- `project_tables` 另传 `topology=topology`。策略包集合扣除首发即为原清单的完整包集合。每个旧项目的受控引用必须与旧主符实物一致，首发不得伪造历史主符。新图从已核目标 Git 工程读取。仅解释静态直接引用及既有候选开关，拒绝缺映射、环、未核条件、外部声明变化和首发引入外部包。探针按已核程序集、根命名空间匹配，禁止输入指定执行代码。
+- 已有包增删受控前置时，`changes` 逐包列 `packageId, added, removed`，按 ID 排序，空侧用空数组。只列真实变化，直接与新旧图的差集对照。首发和改边须明确请求，旧包必须升版。按新图为所有受影响的下游提供精确新版本，计划 `topology.propagated` 列出各包直接受哪些前置换版影响。
+- `plan`、`confirmed_plan` 和 `check_frozen_scope` 仍逐次复核。选件通过只给出范围。冷还原、主符、实载及适用场景另按[跨版本验收](dual-release-paths.md#跨版本复用的验收条件)核实。
+
+在发行仓执行 `python3 -B -m unittest discover -s eng/tests -p test_release_topology.py -v`。增删边和多层传播使用模拟 Git 与合成实物，在测试内登记样本探针，不扩展实际执行器的探针集合。
+
 ## 确认与冻结
 
 `confirmed_plan(inputs, pins, roots=roots)` 另收独立确认的 `plan`，重算并逐字节核对。制备阶段可直接复用。冻结范围复核用 `check_frozen_scope`，另加 `candidate`、`manifest` 和独立候选根 `roots["candidate"]`。

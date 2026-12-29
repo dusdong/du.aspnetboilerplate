@@ -79,7 +79,7 @@ def inspect(cli, tool, name, row, dll, pdb, expected, mapping, hashes):
     return dict(path=asset(row, "pdb"), sha256=sha256(pdb), guid=debug["Guid"], stamp=debug["Stamp"], age=1)
 
 
-def materials(folder, root, old, row, commit, url):
+def materials(folder, root, old, row, commit, url, *, first=False):
     name = row["packageId"]
     raw = read(root, old["main"]["path"], name)
     require(digest(raw) == old["main"]["sha256"], name + ".baseline")
@@ -87,6 +87,13 @@ def materials(folder, root, old, row, commit, url):
         folder.mkdir()
         for path in ("LICENSE.md", "abp_nupkg.png"):
             (folder / path).write_bytes(z.read(path))
+        if first:
+            # 沿用同仓基线的许可与图标，说明仅取本次实际身份。
+            source = url.removesuffix(".git") + "/tree/" + commit
+            (folder / "README.md").write_text(
+                f"# {name} {row['version']}\n\n安装 `dotnet add package {name} --version {row['version']}`。"
+                f"\n\n[固定源码]({source}) · [许可](LICENSE.md)\n", encoding="utf-8")
+            return
         original = z.read("README.md").decode()
     require(old["version"] in original and old["sourceCommit"] in original, name + ".readme")
     text = original.replace(old["version"], row["version"]).replace(old["sourceCommit"], commit)
@@ -94,7 +101,7 @@ def materials(folder, root, old, row, commit, url):
     (folder / "README.md").write_text(text, encoding="utf-8")
 
 
-def package(cli, docs, roots, rows, old, name, hashes, tool, approved):
+def package(cli, docs, roots, rows, old, name, hashes, tool, approved, *, first=False):
     row = rows[name]
     version, assembly = row["version"], row["assemblyName"]
     src = cli.work / CLASSIC
@@ -105,7 +112,7 @@ def package(cli, docs, roots, rows, old, name, hashes, tool, approved):
     inputs.mkdir(parents=True)
     mapping = source_map(row, commit, hashes)
     save(inputs / "sources.json", mapping)
-    materials(inputs / "files", roots["baseline"], old, row, commit, url)
+    materials(inputs / "files", roots["baseline"], old, row, commit, url, first=first)
     group = ET.fromstring("<Project><ItemGroup/></Project>")
     deps = dependencies(row)
     direct = deps.keys() & rows.keys()
@@ -159,6 +166,10 @@ def package(cli, docs, roots, rows, old, name, hashes, tool, approved):
 def build(inputs, pins, *, roots, work):
     """候选根与计划一对一。中断保留全部已产生的原件，复核用 verify。"""
     docs, rows = preflight(inputs, pins, roots)
+    return _build(docs, rows, pins, roots, work)
+
+
+def _build(docs, rows, pins, roots, work):
     reserve(work, roots)
     try:
         plan = docs["plan"]
@@ -192,7 +203,9 @@ def build(inputs, pins, *, roots, work):
         previous = {row["packageId"]: row for row in docs["baseline"]["packages"]}
         packages, builds = [], {}
         for name in names:
-            pair, builds[name] = package(cli, docs, roots, rows, previous[name], name, hashes, tool, approved)
+            first = name in docs.get("topology", {}).get("firstRelease", ())
+            old = previous[docs["policy"]["product"] if first else name]
+            pair, builds[name] = package(cli, docs, roots, rows, old, name, hashes, tool, approved, first=first)
             packages.extend(pair)
         evidence = dict(schemaVersion=API_VERSION, bindings=pins, files=hashes, commands=cli.commands, builds=builds)
         proof = save(work / "evidence/build.json", evidence)

@@ -14,10 +14,10 @@ from zipfile import BadZipFile
 import release_daily as daily
 import release_progress as progress
 from release_contract import API_VERSION, Blocked, InvalidInput, checked_inputs, encode
-from release_local import HUB, PLAN, TFM, asset, check_scope, reserve
+from release_local import HUB, LOG, PLAN, TFM, asset, check_scope, reserve, rollback_rows
 from release_mapping import _json, check_sources, check_tools, digest, fields, read, require, valid
 from release_selection import check_frozen_scope
-from release_verify import candidate_files, payload, runtime
+from release_verify import candidate_files, payload, probe_source, runtime
 from verify import VerificationError
 
 FROZEN = PLAN | {"candidate", "manifest"}
@@ -42,7 +42,7 @@ def receipts(root, commands, expected):
             require(log.strip() == oidc.SDK.encode(), "daily.sdk")
 
 
-def consumed(root, proof, rows, mains, dlls, probe):
+def consumed(root, proof, rows, mains, dlls, probe, *, logging=True):
     """核先前冷验的命令、图、缓存、实载和行为原件。不会重跑还原或消费者。"""
     receipts(root, proof["commands"], {"sdk", "restore", "build", "run"})
     files = dict(assets="obj/project.assets.json", deps=f"bin/Release/{TFM}/Probe.deps.json",
@@ -67,19 +67,24 @@ def consumed(root, proof, rows, mains, dlls, probe):
         loaded[row["assemblyName"]] = dlls[name]
         require(digest(read(output, row["assemblyName"] + ".dll", "consumer.dll")) == dlls[name],
                 name + ".consumer.output")
-    read(output, "probe.log", "consumer.log")
-    daily.same(runtime(root, output, loaded, HUB in rows), proof["runtime"], "consumer.runtime")
+    if logging:
+        read(output, "probe.log", "consumer.log")
+    daily.same(runtime(root, output, loaded, HUB in rows, logging=logging), proof["runtime"], "consumer.runtime")
 
 
 def local_proof(inputs, pins, docs, roots):
     """原计划与制备工具按冻结登记重算，执行工具由独立批准另核。"""
     base = subset(roots, ROOTS - {"evidence"})
     check_frozen_scope(subset(inputs, FROZEN), subset(pins, FROZEN), roots=base)
+    _local_proof(inputs, pins, docs, roots, base, PLAN)
+
+
+def _local_proof(inputs, pins, docs, roots, base, plan_roles):
     selected = check_scope(docs, docs["plan"])
-    pairs, _ = candidate_files(base, inputs, docs, subset(pins, PLAN | {"candidate"}))
+    pairs, _ = candidate_files(base, inputs, docs, subset(pins, plan_roles | {"candidate"}))
     evidence, root = docs["evidence"], roots["evidence"]
     fields(evidence, "schemaVersion bindings checks consumption manifestSha256 observedAt", "preflight")
-    require(evidence["bindings"] == subset(pins, PLAN | {"candidate"})
+    require(evidence["bindings"] == subset(pins, plan_roles | {"candidate"})
             and evidence["manifestSha256"] == pins["manifest"]
             and evidence["observedAt"] == docs["manifest"]["createdAt"], "preflight.binding")
     checks = evidence["checks"]
@@ -90,8 +95,8 @@ def local_proof(inputs, pins, docs, roots):
     inspection = root / "inspection"
     receipts(inspection, checks["commands"], {"sdk", "debug", "inspect"} |
              {name + suffix for name in selected for suffix in ("-debug", "-source")})
-    rows, old = ({r["packageId"]: r for r in docs[k]["packages"] if r["packageId"] in selected}
-                 for k in ("versions", "baseline"))
+    rows = {r["packageId"]: r for r in docs["versions"]["packages"] if r["packageId"] in selected}
+    old = rollback_rows(docs, selected)
     built = {i["packageId"]: i for i in docs["manifest"]["packages"] if i["kind"] == "symbols"}
     dlls, originals, prior = {}, {}, {}
     for name, row in rows.items():
@@ -108,14 +113,17 @@ def local_proof(inputs, pins, docs, roots):
         if name in built:
             daily.same(check["pdb"], built[name]["pdb"], name + ".pdb")
         dlls[name] = check["dllSha256"]
-        originals[name] = read(roots["baseline"], old[name]["main"]["path"], name)
-        prior[name] = daily.member(originals[name], asset(old[name], "dll"), "rollback")
+    for name, row in old.items():
+        originals[name] = read(roots["baseline"], row["main"]["path"], name)
+        require(digest(originals[name]) == row["main"]["sha256"], name + ".rollback")
+        prior[name] = daily.member(originals[name], asset(row, "dll"), "rollback")
     consumption = evidence["consumption"]
     fields(consumption, "scope candidate rollback", "consumption")
     require(consumption["scope"] == "local", "consumption.scope")
-    probe = digest(read(roots["source"], "eng/release-probe/Program.cs", "probe"))
-    consumed(root / "candidate", consumption["candidate"], rows, {n: p["main"] for n, p in pairs.items()}, dlls, probe)
-    consumed(root / "rollback", consumption["rollback"], old, originals, prior, probe)
+    probe = digest(probe_source(roots["source"], docs))
+    consumed(root / "candidate", consumption["candidate"], rows, {n: p["main"] for n, p in pairs.items()},
+             dlls, probe, logging=LOG in rows)
+    consumed(root / "rollback", consumption["rollback"], old, originals, prior, probe, logging=LOG in old)
 
 
 def validate(inputs, pins, roots, state, action):
@@ -213,12 +221,17 @@ class Ledger:
             require(read(self.state, self.name, "ledger") == encode(self.data), "ledger.changed")
         else:
             require(not any(self.state.iterdir()), "ledger.orphan")
-        self.attempts = progress.replay(self.manifest, self.pins, self.data, self.state)
+        self.attempts = self._replay()
         for attempt in self.attempts:
             daily.same(attempt["facts"]["preflight"]["approval"], self.docs["approval"], "ledger.approval")
 
+    def _replay(self):
+        return progress.replay(self.manifest, self.pins, self.data, self.state)
+
     def record(self, item, intent, stage, fact):
         at = daily.now()
+        previous = self.data["events"][-1]["at"] if self.data["events"] else self.manifest["createdAt"]
+        require(daily.timestamp(at) >= daily.timestamp(previous), "ledger.at")
         # 派发前及续记时都需留下当前许可。CLI 已启动后的结果和撤销仍按事实保存。
         if stage in ("preflight", "intent", "dispatch", "credential", "permit", "start", *daily.VERIFY):
             daily.permission(self.manifest, self.pins, self.docs["approval"], self.docs["authorization"],
@@ -233,10 +246,17 @@ class Ledger:
             folder = self.folder
         self.folder = folder
         entry, raw = progress.event(item, intent, stage, at, fact, folder)
-        durable(self.state / entry["evidence"]["path"], raw)
         updated = self.data | dict(events=self.data["events"] + [entry])
+        self._stage(updated, entry, raw)
+        self._commit(updated)
+        return entry
+
+    def _stage(self, updated, entry, raw):
+        durable(self.state / entry["evidence"]["path"], raw)
+        durable(self.state / (self.name + ".pending"), encode(updated))
+
+    def _commit(self, updated):
         tmp = self.state / (self.name + ".pending")
-        durable(tmp, encode(updated))
         if self.data["events"]:
             require(read(self.state, self.name, "ledger") == encode(self.data), "ledger.changed")
         else:
@@ -244,7 +264,6 @@ class Ledger:
         os.replace(tmp, self.state / self.name)
         sync(self.state)
         self.data = updated
-        return entry
 
     def result(self):
         self.reload()
@@ -440,7 +459,7 @@ def _identity(ledger, item, attempt):
                 acceptanceSha256=accepted_event(attempt)["evidence"]["sha256"])
 
 
-def _visible(ledger, item, checks, budget):
+def _visible(ledger, item, checks, budget, *, accepted_http=False):
     folder = ledger.state / ledger.attempts[-1]["directory"]
     for key, probe in (("index", indexed), ("servicePdb", symbol_visible)):
         if key == "servicePdb" and item["kind"] != "symbols":
@@ -449,6 +468,9 @@ def _visible(ledger, item, checks, budget):
             budget.check()
         checks[key] = None
         value = probe(folder, item)
+        # 只有第二版已受理且原件齐全的隔离探针约定了明确的两种可见性响应。
+        if accepted_http and type(value) is int and value in (404, 200):
+            value = value == 200
         if type(value) in (int, str) and str(value) in ("404", "409", "NU1102"):
             raise Blocked("verify." + key + "." + str(value))
         require(type(value) is bool, "verify." + key)

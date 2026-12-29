@@ -81,7 +81,7 @@ def event(item, intent, stage, at, facts, folder):
     return row | dict(evidence=dict(path=folder + "/" + stage + ".json", sha256=digest(raw))), raw
 
 
-def replay(manifest, pins, ledger, state):
+def replay(manifest, pins, ledger, state, *, pending_snapshot=False):
     fields(ledger, " ".join(empty(manifest, pins)), "ledger")
     events = ledger["events"]
     valid(isinstance(events, list), "ledger.events")
@@ -188,6 +188,10 @@ def replay(manifest, pins, ledger, state):
                     daily.registered(state, folder, attempt["facts"]["dispatch"])
                     files.add(folder + "/registration.json")
         allowed = files | {a["directory"] for a in attempts} | {daily.ledger_name(manifest)}
+        if pending_snapshot:
+            name = daily.ledger_name(manifest) + ".pending"
+            require(read(state, name, "ledger.pending") == encode(ledger), "ledger.pending")
+            allowed.add(name)
         require(all(not path.is_symlink() and str(path.relative_to(state)) in allowed
                     for path in state.rglob("*")), "ledger.orphan")
     return attempts

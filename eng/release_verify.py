@@ -7,19 +7,34 @@ from xml.etree import ElementTree as ET
 from zipfile import BadZipFile, ZipFile
 
 from release_contract import API_VERSION, MANIFEST_VERSION, Blocked, encode
-from release_local import (CLASSIC, HUB, ISOLATED, TFM, Dotnet, asset, copy_feed, graph, preflight, report,
-                           reserve, save, utc)
+from release_local import (CLASSIC, HUB, LOG, ISOLATED, TFM, Dotnet, asset, copy_feed, graph, preflight, report,
+                           reserve, rollback_rows, save, utc)
 from release_mapping import SHA, _declarations, _json, digest, fields, match, read, require, valid
 from release_prepare import INSPECTOR, export, inspect, inspector, source_map
 from release_selection import check_frozen_scope
 from verify import read_json, sha256
 
 
-def runtime(work, output, expected, signalr):
+VERSION_PROBE = "eng/release-probe/Version.cs"
+
+
+def probe_source(root, docs):
+    # 原入口的文件同时是 10.6 已固定的 SignalR 历史依据。
+    path = VERSION_PROBE if "topology" in docs else "eng/release-probe/Program.cs"
+    return read(root, path, "consumer.probe")
+
+
+def runtime(work, output, expected, signalr, *, logging=True):
     receipt = read_json(work / "runtime.json")
     connections = receipt["connections"]
-    require(receipt["completed"] == 1 and receipt["lines"] == ["INFO probe"]
-            and (output / "probe.log").read_text().splitlines() == receipt["lines"], "consumer.logging")
+    require(receipt["completed"] == 1, "consumer.uow")
+    if logging:
+        require(receipt["lines"] == ["INFO probe"]
+                and (output / "probe.log").read_text().splitlines() == receipt["lines"], "consumer.logging")
+    else:
+        require(receipt["lines"] == [], "consumer.logging")
+    if "Abp.EntityFramework.Common" in expected:
+        require(receipt.get("matched") == "ProbeContext", "consumer.dbcontext")
     require(len(connections) == len(set(connections)) == (2 if signalr else 0)
             and all(connections), "consumer.signalr")
     loaded = receipt["loaded"]
@@ -34,21 +49,30 @@ def runtime(work, output, expected, signalr):
     return receipt
 
 
-def consume(work, roots, docs, rows, archives, external, lock):
+def consume(work, roots, docs, rows, archives, external, lock, *, rollback=False):
     work.mkdir()
     feed = work / "feed"
     feed.mkdir()
     approved = dict(lock)
     signalr = HUB in rows
     direct = docs["plan"]["checks"]["scenarios"][0]["packages"]
+    if rollback and "topology" in docs:
+        direct = sorted(rows)
     project = ET.fromstring('<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType>'
                             '<ImplicitUsings>enable</ImplicitUsings></PropertyGroup><ItemGroup/></Project>')
     properties = project.find("PropertyGroup")
     ET.SubElement(properties, "TargetFramework").text = TFM
     items = project.find("ItemGroup")
+    flags = []
+    if LOG not in rows:
+        flags.append("NO_LOG")
+    if "dbcontext-matcher" in {docs.get("topology", {}).get("probes", {}).get(n) for n in rows}:
+        flags.append("DB_CONTEXT_MATCHER")
     if signalr:
-        ET.SubElement(properties, "DefineConstants").text = "SIGNALR"
+        flags.append("SIGNALR")
         ET.SubElement(items, "FrameworkReference", Include="Microsoft.AspNetCore.App")
+    if flags:
+        ET.SubElement(properties, "DefineConstants").text = ";".join(flags)
     audit = ET.SubElement(project, "Target", Name="RecordConflicts", AfterTargets="ResolveReferences")
     ET.SubElement(audit, "WriteLinesToFile", File="conflicts.txt", Lines="@(_ConflictPackageFiles)", Overwrite="true")
     for name in direct:
@@ -59,7 +83,7 @@ def consume(work, roots, docs, rows, archives, external, lock):
         approved[path.name] = digest(raw)
     project_file = work / "Probe.csproj"
     ET.ElementTree(project).write(project_file, encoding="utf-8")
-    code = read(roots["source"], "eng/release-probe/Program.cs", "consumer.probe")
+    code = probe_source(roots["source"], docs)
     (work / "Program.cs").write_bytes(code)
     cli = Dotnet(work, docs["toolchain"]["dotnet"], dict(feed=feed, external=external))
     require(not any(cli.cache.iterdir()), "consumer.cold")
@@ -83,7 +107,7 @@ def consume(work, roots, docs, rows, archives, external, lock):
     cli.run("run", output / "Probe.dll")
     return dict(graph=records, commands=cli.commands, assetsSha256=sha256(assets), depsSha256=sha256(deps_path),
                 conflictsSha256=sha256(work / "conflicts.txt"), projectSha256=sha256(project_file), probeSha256=digest(code), runtimeSha256=sha256(work / "runtime.json"),
-                runtime=runtime(work, output, expected, signalr))
+                runtime=runtime(work, output, expected, signalr, logging=LOG in rows))
 
 
 def candidate_files(roots, inputs, docs, pins):
@@ -228,6 +252,10 @@ def verify(inputs, pins, *, roots, work, scope):
     if scope != "local":
         raise Blocked("隔离目标未提供公开读取许可或公开续验能力")
     docs, rows = preflight(inputs, pins, roots, candidate=True)
+    return _verify(inputs, pins, roots, work, docs, rows, check_frozen_scope)
+
+
+def _verify(inputs, pins, roots, work, docs, rows, freeze):
     try:
         pairs, proof = candidate_files(roots, inputs, docs, pins)
         reserve(work, roots)
@@ -235,15 +263,15 @@ def verify(inputs, pins, *, roots, work, scope):
         lock = copy_feed(work, roots, docs)
         mains = {name: pair["main"] for name, pair in pairs.items()}
         current = consume(work / "candidate", roots, docs, rows, mains, work / "external", lock)
-        old = {r["packageId"]: r for r in docs["baseline"]["packages"] if r["packageId"] in rows}
+        old = rollback_rows(docs, rows)
         original = {name: read(roots["baseline"], row["main"]["path"], name) for name, row in old.items()}
         require(all(digest(original[name]) == row["main"]["sha256"] for name, row in old.items()), "rollback.archive")
-        previous = consume(work / "rollback", roots, docs, old, original, work / "external", lock)
+        previous = consume(work / "rollback", roots, docs, old, original, work / "external", lock, rollback=True)
         consumption = dict(scope="local", candidate=current, rollback=previous)
         created = utc()
         frozen = manifest(docs, pins, created)
         pin = digest(encode(frozen))
-        check_frozen_scope(inputs | {"manifest": encode(frozen)}, pins | {"manifest": pin}, roots=roots)
+        freeze(inputs | {"manifest": encode(frozen)}, pins | {"manifest": pin}, roots=roots)
         (work / "evidence").mkdir()
         evidence = dict(schemaVersion=API_VERSION, bindings=pins, checks=checks, consumption=consumption,
                         manifestSha256=pin, observedAt=created)

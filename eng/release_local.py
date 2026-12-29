@@ -53,13 +53,21 @@ def check_scope(docs, plan):
     require(plan["upload"], "upload.empty")
     registered = set(docs["policy"]["packageIds"])
     selected = {item["packageId"] for item in plan["upload"] + plan["reuse"]}
-    require(docs["policy"]["product"] == CORE and selected <= registered <= PROBES, "local.probes")
-    # 宿主始终调用工作单元和日志，只有入选的 SignalR 才会启用回环分支。
-    require({CORE, LOG} <= selected, "local.coverage")
+    topology = docs.get("topology")
+    require(docs["policy"]["product"] == CORE and selected <= registered, "local.probes")
+    if topology is None:
+        require(registered <= PROBES, "local.probes")
+        require({CORE, LOG} <= selected, "local.coverage")
+    else:
+        from release_topology import PROBE_TARGETS
+        require(CORE in selected and CORE not in topology["firstRelease"], "local.coverage")
     for row in docs["versions"]["packages"]:
         name = row["packageId"]
+        expected = (name.removeprefix("Du."), "Abp")
+        if topology is not None:
+            expected = PROBE_TARGETS.get(topology["probes"][name])
         require(row["repository"] == CLASSIC and row["frameworks"] == [TFM]
-                and row["assemblyName"] == name.removeprefix("Du.") and row["rootNamespace"] == "Abp"
+                and (row["assemblyName"], row["rootNamespace"]) == expected and name == "Du." + row["assemblyName"]
                 and row["project"] == f"src/{row['assemblyName']}/{row['assemblyName']}.csproj", name + ".probe")
         require(row["version"].startswith(docs["policy"]["releaseLine"] + "."), name + ".releaseLine")
     return selected
@@ -154,6 +162,19 @@ def asset(row, suffix):
 
 def dependencies(row):
     return {d["id"]: d["range"] for d in row["dependencies"]}
+
+
+def rollback_rows(docs, selected):
+    """按旧版本还原依赖闭包。被删除的旧边可能指向本次范围外的包。"""
+    baseline = {r["packageId"]: r for r in docs["baseline"]["packages"]}
+    names = baseline.keys() & set(selected)
+    if "topology" in docs:
+        pending = list(names)
+        while pending:
+            extra = (dependencies(baseline[pending.pop()]).keys() & baseline.keys()) - names
+            names.update(extra)
+            pending.extend(extra)
+    return {name: row for name, row in baseline.items() if name in names}
 
 
 def graph(cli, assets, rows, direct, approved, *, deps=None):

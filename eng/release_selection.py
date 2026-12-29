@@ -179,6 +179,10 @@ def _select(previous, packages, request, scenarios, pins):
         require(_version(row["version"]) > _version(old["version"]), name + ".version")
         changed[name] = "requested" if proposed else "exact-dependency"
 
+    return _partition(previous, packages, graph, ordered, changed, scenarios, pins)
+
+
+def _partition(previous, packages, graph, ordered, changed, scenarios, pins):
     # 受影响的下游已在前置之后逐层处理，再从场景入口逆序补齐全部消费前置。
     closure = {name for scenario in scenarios for name in scenario["packages"]}
     for name in reversed(ordered):
@@ -261,6 +265,11 @@ def check_frozen_scope(inputs, pins, *, roots):
     plan_roles = ROLES | {"plan"}
     result = confirmed_plan({k: inputs[k] for k in plan_roles}, {k: pins[k] for k in plan_roles},
                             roots={k: v for k, v in roots.items() if k != "candidate"})
+    return _frozen(docs, pins, roots, result)
+
+
+def _frozen(docs, pins, roots, result):
+    """两个入口各自核过计划、版本和来源后，共用同一份冻结范围检查。"""
     require(result["upload"], "manifest.upload")
     candidate, manifest = docs["candidate"], docs["manifest"]
     source, policy = docs["source"], docs["policy"]

@@ -128,7 +128,7 @@ if not report["blocked"] and report["wait"]["status"] == "ready":
 
 ## 普通日志补丁的一对隔离验收
 
-[成对入口](../../eng/release_component.py)只接受新制 `Du.Abp.Castle.Log4Net` 补丁和已验的 `Du.Abp` 前置，目标固定为 `isolated`。归档、命令、冷验、日志和实载均核原件。SDK 只实际执行 `dotnet --version`，上传进程、凭据、占用与索引均为本地替身。没有正式模式、外联、工作流派发或真实登录。10.6 原定稿仍按原工具处理，第 10 件首次派发失败，只能按[专用恢复条件](106-next-release-preparation.md#第-10-件开发顺序)另评，原 13、14 禁发，生产默认保持 `v10.5.4`。
+[成对入口](../../eng/release_component.py)只接受新制 `Du.Abp.Castle.Log4Net` 补丁和已验的 `Du.Abp` 前置，目标固定为 `isolated`。归档、命令、冷验、日志和实载均核原件。SDK 只实际执行 `dotnet --version`，上传进程、凭据、占用与索引均为本地替身。没有正式模式、外联、工作流派发或真实登录。10.6 原定稿仍按原工具处理，第 10 件已独立关闭，先验[后继重启兼容](106-next-release-preparation.md#第-10-件开发顺序)，原 13、14 禁发，生产默认保持 `v10.5.4`。
 
 ### 凭登记接手
 
@@ -188,3 +188,39 @@ python3 -ESB eng/release_component.py status "${args[@]}"
 - `answer.json` 另含 `diagnosticSha256` 和顺序固定的两行 `items`。每行精确绑定 [row](../../eng/release_component.py) 的身份和件信息，逐项决定 `actions` 内的 `send, verify, wait, append, observe, consume, audit, close`，分别指定 `skipDiagnostic`、正整数 `seconds`、`rounds`。空数组拒绝该行。候选批准和答复分存，原文摘要由独立渠道固定。省诊断仍须验证先前单独核准的等价诊断及处置。仅发送而缺处置权限不启动。
 - 受理后保存原绑定、账本摘要、UTC 和单调计时起点，等待不持写锁，取批次和原账锁后重核。只有本地明确延迟可退避。预算包含首次观察、取锁与复验，重启保留原截止。等待未闭合、证明与引用只落一方、时钟或独占窗口异常均停查。敏感凭据不落盘。替身 A 采集器只观察本次进程临时值已清空，分别固定角色、运行、时序和摘要。真实实测字段始终为空，[B 和 C](release-credential-evidence.md) 均不能填补。
 - 机器结果和 `summary` 同源。分开读 `firstBlock`（原事件账）、`firstUnclosed`（逐件独立依据）、`reviewCandidate`（仅可另评）、`reason`、`nextAction`、`items[].refs` 及 `cost`。相对引用从登记目录解析。原账闭合不替代独立关闭。`actionsAllowed=false`、`verifiedPrefix=null`。记录每次命令、退出和首败，保留个人有效用时未知值。CLI 退出 0 表示本动作范围通过，1 表示受阻或仍有未关件，2 表示命令格式错误。
+
+## 第二版有序推进
+
+仅对新建的隔离批次使用 [release_version](../../eng/release_version.py)。沿用[第二版登记](dual-release-paths.md#p5-隔离实物与中断)，从上层传入独立核准的原件及摘要。一个完整主符对有两条发送明细和两份独立的单件查验许可。只批主包时可只给该行及对应查验许可。已有的全量逐件查验清单也可配连续的部分发送许可。主包关闭后想单独处理符号，须另行提供覆盖符号的有效范围。活动意向不得换授权、刷新预算或借用另一件的许可。
+
+```python
+import release_version
+
+# recheck 由调用方固定提供，重新检查停写、来源登记、目录和独立摘要。失配须抛错。
+result = release_version.publish(inputs, pins, roots=roots, work=work, state=state, recheck=recheck)
+# 独立新进程可从原位置复核。不要把上行的输出作为授权或续验原件。
+report = release_version.status(inputs, pins, roots=roots, state=state)
+```
+
+- 保留 `state`、同级的 `<批号>-control` 及本次独占 `work`。批次根与原账各取一把目录锁，等待时释放。外层调用不重复持锁。`recheck` 为可选无参检查，返回值不能授予权限。设置 `DU_RELEASE_DISABLE_WRITES=daily` 或 `all` 停止新增操作。原位置放置 `authority/revoked` 表示撤销，停写和撤销均保留只读入口。
+- `firstBlock` 表示已登记的进度，`blockers` 另列当次受阻原因。只读入口只对首阻件核当前限制。发送或查验许可过窗时分别显示 `authorization.window`、`verification.window`，预检超龄显示 `version.preflight.age`。这些情况以及范围或绑定不符都建议 `inspect`，保留已关闭前缀和逐件缺项。全部已关后复读不受当前时窗影响，报告不能授权。
+- `items[].wait` 列每件的观察，顶层 `wait` 只列首阻件。按 `object` 区分索引、符号服务和凭据替身处置。核对 `startedAt`、`deadline`、`nextCheckAt`、`elapsedSeconds`、`reason` 和 `observations`。已等时长只计算到最后一条完整观察。查索引与查服务均计入 `queries`，处置复核另计 `dispositionChecks`。未取得结果的轮次占预算，不能据此推断请求数。
+- 从原受理 UTC 到发送许可、单件查验许可和等待预算中最早的截止点为限，另从首次探查保留单调时钟预算。按 1、2 秒退避，最多三轮。仅对已受理且注册、归档仍完好的本地可见性探针，整数 404 和 200 分别表示延迟和可见。任何上传结果未明、冲突、处置缺证或时钟异常都停止。重启重核原账、授权和同机时间，禁止重置计时。锁外若已有其他调用推进，重入返回重读的进度，本次不追加后件。
+- 替身的 `revoked` 记录只表示本件进程临时值已清空。`dispositionAt` 表示该隔离处置依据的可见时点。延后可见只在测试中注入。未见依据不得关闭。没有真实签发期限、失效或撤销结论，不能用政策上限推算。
+- `pendingReference` 指明原件已齐、原账尚未引用的那一条，正式计数与隔离前缀均不提前推进。仅允许在原范围内显式重入 `publish`，核实同一意向、完全一致的前缀、相邻的 `.pending` 快照与独占回执后切换引用。适用于替身释放、受理、延迟和四个核验阶段。派发、放行或 CLI 响应不明时只查证。只有快照、回执不全或原件相互冲突时保留现场，禁止覆盖或重造。此前成功 CLI 原件、替身撤销、注册与归档均已登记但未开始保存受理的情形，仍可按原许可补受理。
+- 只读复核只依赖已核原件，不轮询、不补引用、不重建候选。工具摘要已变化，旧登记仍按原工具读回。第二版不接受原批例外。控制记录和账本一起被还原的情况仍需独立保管的快照校验。
+
+在发行仓根运行 `python3 -ESB -m unittest discover -s eng/tests -p test_release_version.py -v`。测试使用合成归档、时钟与本地进程替身。主符每件一次 CLI 启动，成功时各有一次索引请求和一次目标请求。中断样本按实际启动和逐请求回执另计。
+
+### 分段许可与请求计数
+
+[两组实包对照](dual-release-paths.md#p6-实包与分段推进)使用相同的隔离传输。日志补丁一次批准主符，两个目标请求。四包联动先只批准核心主包，关闭后首阻是同版符号，账面为 `NOT_STARTED`，另报 `authorization.scope`。只读预览不推进。另行确认连续范围 2–8 后，原主包意向和回执保持不变，余七件各启动一次。
+
+从 `attempts[].events` 的 `start` 计启动，从 `attempts[].facts.cliReceipt.requests` 按阶段分别计服务索引和目标请求。每次模拟索引返回 200，目标返回 201。每件 13 条事件，合计 130 条。两组均无外部读写，`verifiedPrefix=null`。
+
+| 隔离范围 | CLI 启动 | 服务索引请求 | 目标请求 | 重发 |
+| --- | ---: | ---: | ---: | ---: |
+| 日志主符 | 2 | 2 | 2 | 0 |
+| 四包主符，两段合计 | 8 | 8 | 8 | 0 |
+
+缺少 CLI 回执时请求数仍属未知，不能从启动次数补算。分段执行时应逐段核对账本及计量覆盖，缺少任何区间均不推算全程工时。
