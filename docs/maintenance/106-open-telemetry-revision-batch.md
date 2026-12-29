@@ -88,3 +88,34 @@ python3 -E -S -B eng/prepare_106_stable_packages.py verify \
 [三件公开联合消费](106-release-readiness.md)中，观测主包已通过仓库验签，实载 DLL 的 SHA-256 为 `6652db1492a7dfeb59c18b096082025fc0b88818da7f80c05cb54e4174524586`，与本地 27 包组合一致。实测 Hangfire 插桩与回环 OTLP 作业跨度。公开 DLL 的调试标识、校验和、嵌源及 Source Link 映射与**本地修订 PDB** 匹配。公开符号仍未取得，未实测远程调试和源码下载。
 
 [接续设计](../../openspec/changes/archive/2026-12-26-enable-106-release-continuation/design.md)只处理已有实物的登记条件。符号若仍未公开，按[第 14 位的条件分支](106-next-release-preparation.md)先查在途与归属。任何新取件与发送设计须另案核准，原附件不得替换或重发。
+
+## 修订前置复核
+
+2026-12-29 在发行仓 `850a154e746020e5929507a5fe57e0d4131a48ee` 的既有入口离线复核。仅复读历史原件和测试隔离副本。未查当前服务、账户或正式账本，未重新构建、执行作业或验签。
+
+### 母本与取件
+
+在发行仓根沿用上文的 `BUNDLE`、`REVISION`、`VERSIONS`、`D13`。按[公开证据和本地消费复读步骤](106-release-readiness.md#在发行仓根复跑)分别核原件，报告摘要从独立留存的记录取得。
+
+```sh
+python3 -ESB eng/release_readiness.py --final "$BUNDLE" --revision "$REVISION" --versions "$VERSIONS"
+python3 -ESB eng/publish_106_stable.py verify-otel-main --replay "$D13"
+```
+
+[材料核验器](../../eng/release_readiness.py)复算生产提交、工具、版本表与[定稿索引](106-stable-publishing.md#定稿与离线复核)，核对两份 nuspec、还原图和锁。27 主包、26 新符号、40 条受控边通过。直接比较原序列 52 件，只有下列两件发生变化。报告的 `revisionUnchangedCount=51` 包含其余 50 件及单独复用的 `Du.AutoMapper 14.0.2` 主包。复用件未进入原序列。
+
+| 只读位置 | 原件字节数 | 原件 SHA-256 | 独立修订字节数 |
+| --- | ---: | --- | ---: |
+| 13 | 32614 | `9ae1003e9745d2caf4e0285c2b48cdd44a4e76fa425700cca1b5dc655c2c6e07` | 32876 |
+| 14 | 27202 | `63bc4d87df2f09df0e51b5837d82e815dcbf16d5fb0c324f6d8b5b6a35dab0b7` | 27284 |
+
+修订摘要见[只读复核](#只读复核)。另核 nuget.org 来源记录、锁内插桩包及其 nuspec，`OpenTelemetry.Instrumentation.Hangfire 1.22.0-beta.1` 为 Apache-2.0，归档 SHA-256 为 `f60628ba2f1f4fb86abc603f510301a78fafe17f9004feae9a7738faeb106a62`。
+
+[原入口](../../eng/publish_106_stable.py)的 `historical_approval` 按文件名取回上表原摘要，即使传入修订长度和摘要也不会改绑。`approval` 和 runner 在放行前拒绝这两个位置。[账本读者](../../eng/existing_106.py)重读封存、关联索引及原件，[过渡演练](../../eng/rehearse_106_transition.py)拒绝将独立引用带入内置修订批。[既存登记测试](../../eng/tests/test_existing_106.py)和[主包测试](../../eng/tests/test_otel_delivery.py)在隔离目录验证了原意向阻断、封存不推进、重读关联、索引中断及证据篡改拒绝。测试重建账本对象，不代表正式双账复验。
+
+### 分开判定主包与符号
+
+- **13 的历史交付。** 本地 27 包消费原件和[官方源主包历史验收](106-release-readiness.md#opentelemetry-修订主包验收)分别复读通过。后者的探针锁与制包锁分开，52 个还原包、50 个运行包与实载程序集通过。公开 DLL 与本地 PDB 的 GUID、stamp、age、校验和、8 份嵌源和生产提交映射匹配。当前信任和远端源码未重验。原 CLI 仅证明该次主包请求，官方归属和处理均为 `unknown`。
+- **13 的后续实测。** 另批使用[独立匿名验收](#独立匿名验收与复读)的新输出目录，空缓存仅从官方源还原，核签后成员、锁、依赖图和实载。按[作业核验器](../../eng/otel_probe.py)核真实 Hangfire 作业成功、回环 OTLP 唯一完成跨度的插桩版本、作业与 trace/span 标识、核心时钟调用落在跨度内且未导出参数标记。保留首败及原始字节。连续至 12 且两账无对应意向后，仍须核初始化依据、当次独占窗口及在途冲突，分别核准封存和关联。版本 2 只适用于此修订主包。
+- **14 的历史观察。** 复读 12 月 26 日符号归档 404。12 月 27 日 02:07 UTC 归档重定向后仍为 404，按公开 DLL 的调试标识和校验头核对三条服务 PDB 请求，均为 404。主包复读的 `publicSymbols=unchecked` 与这些独立观察分列。尚缺符号回执、公开归档、服务 PDB、实际源码下载及远程断点验证。以后须逐项核同版符号字节与调试身份，分别实测归档和服务取符号、源码与断点。
+- **14 的决策。** 按[条件分支](106-next-release-preparation.md#第-14-位的条件分支)另批核双账、恢复与所有发送通道的完整窗口、官方归属、处理、占用、冲突和在途。已有意向只查原绑定，已受理只续验。已公开且无意向时，须具备官方依据、两次实物核验及无在途无冲突证明才可另批既存登记。只有 13 已关联、确需提供且已证实无意向、无历史发送、无在途、无冲突、目标未占用，才可评估独立发送设计。独立草稿隔离、取件身份和权限均未证实。404 或 409 均不授权发送。两份引用未复验前停止推进 15。
