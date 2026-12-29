@@ -1,9 +1,10 @@
 """原批第 10–12 件。同进程交换，只从托管首次作业采集签发期限。"""
 
+from contextlib import closing
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from functools import cache
-from http.client import HTTPSConnection
+from http.client import HTTPException, HTTPSConnection
 import json
 import os
 from pathlib import Path
@@ -134,10 +135,31 @@ def log_options():
     return (flag,) if flag.encode() in help_text.stdout.split() else ()
 
 
-def job_line(job_id, prefix):
-    # 只有本管道可接收完整日志。按 LF/CRLF 分行，不能用控制字符把可疑目标行切成合法片段。
-    require(prefix in (PREFIX, "NUGET_CLI "), "日志类型不符")
-    job = oidc.github_id(job_id)
+def hosted_log(job):
+    """托管作业只向 GitHub API 发送现有作业令牌，临时下载地址不携带该请求头。"""
+    path = f"/repos/{oidc.REPO}/actions/jobs/{job}/logs"
+    headers = {"Authorization": "Bearer " + os.environ["GH_TOKEN"], "User-Agent": "du-106",
+               "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2026-03-10"}
+    stage = "GitHub 作业日志"
+    try:
+        with closing(HTTPSConnection("api.github.com", timeout=15)) as api:
+            api.request("GET", path, headers=headers)
+            with api.getresponse() as response:
+                require(response.status == 302, f"{stage} HTTP {response.status}")
+                link = urlsplit(response.getheader("Location", ""))
+        stage = "作业日志下载"
+        require(link.scheme == "https" and link.hostname == link.netloc and link.path.startswith("/")
+                and link.query and not link.fragment, "日志下载地址不符")
+        with closing(HTTPSConnection(link.hostname, timeout=30)) as download:
+            download.request("GET", link.path + "?" + link.query)
+            with download.getresponse() as response:
+                require(response.status == 200, f"{stage} HTTP {response.status}")
+                return response.read()
+    except (HTTPException, OSError, ValueError) as error:
+        raise VerificationError(f"{stage}失败 {type(error).__name__}") from None
+
+
+def local_log(job):
     try:
         result = subprocess.run(["gh", "api", *log_options(), "--hostname", "github.com", "--method", "GET",
                                  f"repos/{oidc.REPO}/actions/jobs/{job}/logs"],
@@ -151,7 +173,16 @@ def job_line(job_id, prefix):
         status = re.search(rb"\bHTTP ([45]\d\d)\b", getattr(result, "stderr", b"") or b"")
         code = " HTTP " + status[1].decode() if status else ""
         raise VerificationError("托管作业日志不可读：gh 非零退出" + code)
-    body = result.stdout
+    return result.stdout
+
+
+def job_line(job_id, prefix):
+    # 日志仅在内存中核验。按 LF/CRLF 分行，不能用控制字符把可疑目标行切成合法片段。
+    require(prefix in (PREFIX, "NUGET_CLI "), "日志类型不符")
+    job = oidc.github_id(job_id)
+    hosted_job = os.environ.get("GITHUB_ACTIONS") == "true" and os.environ.get("GITHUB_JOB") in (
+        "login-diagnostic", stable.MODE)
+    body = hosted_log(job) if hosted_job else local_log(job)
     marker = prefix.encode()
     require(body.count(marker) == 1, "作业证据缺失或不唯一")
     line = next(raw for raw in body.replace(b"\r\n", b"\n").split(b"\n") if marker in raw)

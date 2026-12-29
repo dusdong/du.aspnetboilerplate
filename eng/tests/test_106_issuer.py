@@ -175,6 +175,53 @@ class IssuerTests(unittest.TestCase):
                 issuer.job_line("900", issuer.PREFIX)
             self.assertEqual(pipe.call_count, 1)
 
+    def test_hosted_diagnostic_and_publish_use_one_uncredentialed_download(self):
+        line = b"2026-01-01T00:00:00.1234567Z STABLE106_ISSUER {}"
+        for job in ("login-diagnostic", stable.MODE):
+            with self.subTest(job=job), patch.dict(os.environ, GITHUB_ACTIONS="true", GITHUB_JOB=job,
+                                                  GH_TOKEN="offline-action"), \
+                    patch.object(issuer, "local_log", side_effect=AssertionError):
+                api, download = MagicMock(), MagicMock()
+                self.connection.side_effect = [api, download]
+                redirect = api.getresponse.return_value.__enter__.return_value
+                redirect.status = 302
+                redirect.getheader.return_value = "https://logs.example.net/path?offline-signature"
+                body = download.getresponse.return_value.__enter__.return_value
+                body.status = 200
+                body.read.return_value = b"\x1b[0mignored\n" + line + b"\r\n"
+                self.assertEqual(issuer.job_line("900", issuer.PREFIX), line)
+                api.request.assert_called_once()
+                self.assertEqual(api.request.call_args.args, ("GET", f"/repos/{stable.oidc.REPO}/actions/jobs/900/logs"))
+                self.assertIn("Authorization", api.request.call_args.kwargs["headers"])
+                download.request.assert_called_once_with("GET", "/path?offline-signature")
+                self.assertTrue(api.close.called and download.close.called)
+
+    def test_hosted_log_failure_is_redacted_and_not_retried(self):
+        for status, location, result, message in (
+            (403, "", 200, "GitHub 作业日志 HTTP 403"),
+            (302, "http://invalid/path?offline-signature", 200, "日志下载地址不符"),
+            (302, "https://bad@host/path?offline-signature", 200, "日志下载地址不符"),
+            (302, "https://logs.example.net/path?offline-signature", 403, "作业日志下载 HTTP 403"),
+            (302, "https://logs.example.net/path?offline-signature", 302, "作业日志下载 HTTP 302"),
+            (302, "https://logs.example.net/path?offline-signature", 200, "作业证据缺失或不唯一"),
+        ):
+            with self.subTest(status=status, result=result), patch.dict(os.environ, GITHUB_ACTIONS="true",
+                    GITHUB_JOB="login-diagnostic", GH_TOKEN="offline-action"), \
+                    patch.object(issuer, "local_log", side_effect=AssertionError):
+                api, download = MagicMock(), MagicMock()
+                self.connection.side_effect = [api, download]
+                redirect = api.getresponse.return_value.__enter__.return_value
+                redirect.status = status
+                redirect.getheader.return_value = location
+                stream = download.getresponse.return_value.__enter__.return_value
+                stream.status = result
+                stream.read.return_value = b"offline-exception"
+                with self.assertRaises(VerificationError) as error:
+                    issuer.job_line("900", issuer.PREFIX)
+                self.assertEqual(str(error.exception), message)
+                api.request.assert_called_once()
+                self.assertEqual(download.request.call_count, int(location.startswith("https://logs.")))
+
     def test_cli_extracts_only_validated_upload_line(self):
         b = self.binding
         _, jobs, _, _, _ = self.job("upload", stable.MODE)
