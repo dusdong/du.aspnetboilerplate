@@ -167,11 +167,11 @@ git submodule status
 
 主仓使用 `openspec-cn` 的 `spec-driven` 工作流。项目约束见 [OpenSpec 配置](../openspec/config.yaml)。
 
-[第 9 件离线复核](../openspec/changes/archive/2026-12-28-gate-release-on-item-acceptance/tasks.md)保留原汇总缺证，仅按[限定历史例外](maintenance/106-component-acceptance.md#第-9-件独立历史例外)关闭，两次凭据的实际处置仍未知。第 10 件[恢复及关闭](maintenance/106-component-acceptance.md#原第十件恢复关闭)已核实。先验[后继重启兼容](maintenance/106-next-release-preparation.md#第-10-件开发顺序)，新批另看[版本级发行](maintenance/dual-release-paths.md#新批自动推进)和[符号对照](maintenance/release-symbols.md)。原 13、14 禁发。默认组合仍为 `v10.5.4`。
+[第 9 件离线复核](../openspec/changes/archive/2026-12-28-gate-release-on-item-acceptance/tasks.md)保留原汇总缺证，仅按[限定历史例外](maintenance/106-component-acceptance.md#第-9-件独立历史例外)关闭，两次凭据的实际处置仍未知。第 10 件[恢复及关闭](maintenance/106-component-acceptance.md#原第十件恢复关闭)已核实。第 11 件已验未关，先按[当前停点](maintenance/106-next-release-preparation.md)处理关闭、来源与第 12 件。其余按[有效清单提案](../openspec/changes/plan-106-successor-acceptance/proposal.md)准备。新批另看[版本级发行](maintenance/dual-release-paths.md#新批自动推进)和[符号对照](maintenance/release-symbols.md)。原 13、14 禁发。默认组合仍为 `v10.5.4`。
 
 2026-12-28，[公开发行规范](../openspec/specs/public-package-release/spec.md)已同步[单件只读预检](../openspec/changes/archive/2026-12-28-prepare-106-item-preflight/tasks.md)、[原定稿受理件续验与离线报告](../openspec/changes/archive/2026-12-28-verify-106-accepted-item/tasks.md)、[单件关闭与后件准入](../openspec/specs/public-package-release/spec.md#requirement-后件准入同时依赖正式进度和适用的关闭结果)及[第 13 位修订主包交付证明](../openspec/changes/archive/2026-12-28-verify-106-otel-main-delivery/tasks.md)。封存和关联须分别核准，主包验收不能证明第 14 位符号可用。
 
-[独立符号专项](../openspec/changes/prepare-106-independent-symbol-release/proposal.md)仍待实施。[新批有界续验](../openspec/changes/bound-release-verification/tasks.md)仅通过隔离验证。P1 已接入[新批普通主符对的隔离执行](../openspec/changes/simplify-component-release-execution/tasks.md#2026-12-28-发行仓隔离复验)，一次核准中主包与符号许可各自独立。P2 [正式试点](../openspec/changes/simplify-component-release-execution/tasks.md#5-正式试点须另决)尚未准入。以下进度仅指各日期的历史快照。
+[独立符号专项](../openspec/changes/prepare-106-independent-symbol-release/proposal.md)待查证，仅确需发送才补取件能力。[新批有界续验](../openspec/changes/bound-release-verification/tasks.md)仅通过隔离验证。P1 已接入[新批普通主符对的隔离执行](../openspec/changes/simplify-component-release-execution/tasks.md#2026-12-28-发行仓隔离复验)，一次核准中主包与符号许可各自独立。P2 [正式试点](../openspec/changes/simplify-component-release-execution/tasks.md#5-正式试点须另决)尚未准入。以下进度仅指各日期的历史快照。
 
 2026-12-27，[公开发行规范](../openspec/specs/public-package-release/spec.md)已同步 [SignalR 版本 2](maintenance/106-stable-publishing.md#signalr-实物验收)和 [Log4Net 逐件关联](maintenance/106-stable-publishing.md#按原序号逐件关联)的本地规则。正式连续 2/52，3、4 尚未登记，5、6 独立已验尚未关联。[正式任务 3.2](../openspec/changes/prepare-106-stable-publishing/tasks.md)未完成。
 

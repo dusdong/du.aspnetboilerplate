@@ -1,6 +1,6 @@
 # Du.Abp 日常发行与异常恢复
 
-**10.6 原定稿已连续核验 10/52。** [第 9 件历史例外](106-component-acceptance.md#第-9-件独立历史例外)只适用于当时的主包。[第 10 件独立关闭](106-component-acceptance.md#原第十件恢复关闭)已复核，原失败保留。下一步只在隔离副本验证[第 11、12 件的后继兼容](106-next-release-preparation.md#第-10-件开发顺序)。首阻 11 不等于获准。原 13、14 禁发。
+**10.6 原定稿已验 11/52，首未关 11，首阻 12。** 按[既有窗口](106-next-release-preparation.md)关闭 11、另审来源和 12。原 13、14 永久禁发，其他已验件不重发。
 
 **2026-12-27 关联完成时的历史快照**　原账连续核至 6/52。第 3、4 件按[SignalR 实物验收](106-stable-publishing.md#signalr-实物验收)逐件登记，历史请求归属仍未知。第 5、6 件按[单库顺序例外](106-stable-publishing.md#按前置先行的单库主符对)独立验收后已[逐件关联](106-stable-publishing.md#按原序号逐件关联)。当时仅可重评第 7 件，未获发送许可。
 
@@ -15,9 +15,13 @@
 
 [分项实测](../../openspec/changes/define-dual-release-paths/tasks.md)不抵扣下文的正式验收矩阵。10.6 另见[复跑说明](106-release-readiness.md)和[逐件队列](106-standard-batch-plan.md)。
 
-[新批续验](../../openspec/changes/bound-release-verification/proposal.md)只扩展[隔离检查](release-daily.md#索引延迟时的边界)。可在单件许可内有界等待，按轮留证，锁内重验后由维护者另行启动补记。旧批第 13 位已支持[修订主包交付证明](../../openspec/changes/archive/2026-12-28-verify-106-otel-main-delivery/tasks.md)。封存和关联须分别核准，见[独立修订手册](106-open-telemetry-revision-batch.md)。
+[新批续验](../../openspec/changes/bound-release-verification/proposal.md)目前只扩展隔离检查。原版本的封存和关联约束限定在原操作，余件按[有效修订](106-open-telemetry-revision-batch.md)另评。
 
 ## 1. 目标流程
+
+优先完成[10.6 余件](../../openspec/changes/plan-106-successor-acceptance/design.md)。新版本独立建批，普通换版只调整版本配置和发行数据。维护者选择范围后，工具分析变化与依赖、区分复用及待发、制备并验证。冻结范围获准后自动按件执行、核验、记进度并出报告。异常停止和额外授权由同一入口提示。旧记录原样保留，按影响当前目标的异常查证。取消历史兼容工程和每次全量回放。
+
+用实际版本总耗时、人工有效时间、交互轮次与独立决定、逐件接力、临时脚本、执行器改动、安全续作、错发与重发评价。首发、日常、异常、等待分列。缺测不记零，旧批对照和隔离样例只用于诊断。
 
 ### 新批自动推进
 
@@ -58,7 +62,7 @@
 | 第四个普通包，沿用已审验收场景 | 由可信映射解析来源和探针。新包显式首次接入，无伪造旧基线。只制备变化件，复用件只验不传 |
 | 同一包经核准新增或删除直接依赖 | 对照基线与新来源，按新图拓扑排序。沿精确引用传播版本变化，复核新消费闭包与旧使用方影响。无来源的漏边、循环、同版漂移均停止 |
 | 正常中断或异常 | 已受理只续验，缺登记按原回执幂等补记，不明只查证。独立关闭与后件另核。最终报告可从受信数据重建 |
-| 工具或工作流升级 | 分开验证历史读取和新执行身份。历史可读不授予新写入，执行身份变化须另核。禁止为换版改动源码中的指纹常量来通过复用测试 |
+| 工具或工作流升级 | 核本次执行身份，只有实际异常才追查相关旧证据。历史记录不能授予新写入。禁止为换版改动源码中的指纹常量来通过复用测试 |
 
 [跨版本验收设计](../../openspec/changes/define-dual-release-paths/design.md#p5-跨版本数据驱动验收)先用固定工具做隔离对照。冻结清单只引用可信规则和探针，不能内嵌命令、授权或历史豁免。实际新场景允许独立补探针。正式能力须在另批的真实版本、包数和依赖拓扑变化下重新证明。原 10.6 的首败、既存登记、独立引用、历史例外、修订和工作流过渡均保留在旧批入口。
 
@@ -219,6 +223,6 @@ python3 -B -m unittest discover -s eng/tests -p test_release_compatibility.py -v
 
 ## 8. 本轮边界
 
-- [10.6 正式任务 3.2](../../openspec/changes/prepare-106-stable-publishing/tasks.md)未完成。5–6 各八步为早期假设前四件已验的回放，后续单库正式验收另列。原 13–14 永久保留原件、禁止发送或替换，[第 13 位](106-next-release-preparation.md#第-13-位修订主包)按独立修订另账封存、另批关联。[第 14 位专项](../../openspec/changes/prepare-106-independent-symbol-release/proposal.md)仅提案。
+- [10.6 正式任务 3.2](../../openspec/changes/prepare-106-stable-publishing/tasks.md)未完成。原 13、14 永久保留、禁止发送或替换。复用已验主包，按[第 14 位分支](106-next-release-preparation.md#第-14-位的条件分支)查证。
 - 本批主包和符号包仍各自核准。[同源符号对照](release-symbols.md)已比较归档大小、冷还原及本地栈，[Log4Net 单库](106-release-readiness.md#log4net-单库验收)已用独立符号命中真实断点。同源方案的调试与故障对照、消费者需求仍待核，P2.4 未决，继续独立符号。
 - 本次演练不授权账户访问、联系支持、登记、上传、标签、草稿、Release、默认版本或生产切换。生产默认仍为 `v10.5.4`。

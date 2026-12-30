@@ -110,11 +110,10 @@
 
 新增 Python 工具 SHALL 使用 `snake_case.py`。常规工具 MUST NOT 带产品版本号或按版本复制脚本。表示阶段的名称 SHALL 使用 `prepare`、`verify`、`publish`、`reconcile` 或 `close` 等已有动作词。测试 SHALL 使用 `test_<subject>.py`。单件证据目录 SHALL 使用 `<batch>-<package>-<kind>-<timestamp>/`，机器清单 SHALL 使用 `<batch>-manifest.json`，账本 SHALL 使用 `<batch>-ledger.json`，草稿 SHALL 使用 `.draft.json`。
 
-#### Scenario: 历史脚本保持兼容
+#### Scenario: 新版本不依赖历史执行
 
-- **WHEN** 维护者处理现有 10.6 批次
-- **THEN** `prepare_106_stable_packages.py`、`release_plan.py`、`verify_106_signed_consumption.py`、`zero_workspace.py`、`r5_oidc.py` 和 `publish_106_stable.py` 保持原路径和命令兼容
-- **AND** `r5_oidc.py` 作为历史兼容入口保留。新公共入口不再增加 `rN_` 前缀，新增功能按职责命名
+- **WHEN** 普通换版或使用已经支持的场景
+- **THEN** 使用同一执行入口和独立批次，调整版本配置及必要发行数据，不因旧格式增设执行器或兼容读者
 
 #### Scenario: 文件名表达唯一生命周期
 
@@ -206,8 +205,8 @@
 #### Scenario: 旧批不迁移许可与特殊规则
 
 - **WHEN** 使用旧命令、Actions、原件或混合前缀复验 10.6 定稿
-- **THEN** 保留原单件授权、登录和工作流隔离。3、4 与原 13、14 禁发，独立修订分账和顺序引用继续生效。普通补丁不需这些特定位置的历史证明
-- **AND** 停用新工具后旧批按原提交复验，新账本保留兼容读者，禁止旧写者接管、覆盖或降级写入
+- **THEN** 原操作仍受原单件授权、登录和工作流隔离约束。3、4 与原 13、14 禁发。原证明不产生新许可，余件不以历史关联为准入条件
+- **AND** 停用新工具后保留当前进度与旧原件，异常按需查证，禁止旧写者接管、覆盖或降级写入
 
 #### Scenario: 隔离对照凭据等待的时点
 
@@ -218,6 +217,11 @@
 ### Requirement: 新批按冻结版本汇总真实交付范围
 
 发行仓 SHALL 从确认计划、冻结清单与独立账本生成可复核的版本结果，分列待发、复用、排除、正式已验、消费和关闭。隔离验证和旧批实测 MUST 保留各自来源，不能转为新批正式进度或许可。
+
+#### Scenario: 版本实际交付与成本分开报告
+
+- **WHEN** 本批完成或受阻
+- **THEN** 分列总耗时、人工时长、交互及独立决定、逐件手工推进、临时脚本、普通换版执行器改动、异常续作和错发重发。未观察项不得记零。模拟数量与旧格式兼容数不能代替交付结果
 
 #### Scenario: 普通补丁复用核心
 
