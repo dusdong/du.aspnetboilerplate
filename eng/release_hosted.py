@@ -5,7 +5,6 @@ import json
 import re
 from http.client import HTTPException
 from pathlib import Path
-import time
 from types import SimpleNamespace
 
 from existing_106_proof import digest, json_bytes, same, utc, write
@@ -20,6 +19,7 @@ from release_daily import transcript
 import stable_106_issuer as issuer
 import stable_106_preflight as preflight
 import stable_106_report as report
+from stable_106_retry import observe as observe_run
 from verify import VerificationError, require, sha256
 
 
@@ -164,14 +164,13 @@ def idle():
     require(not queues(), "存在在途发布")
 
 
-def wait(release, binding, login):
-    for _ in range(121):
-        run = release.run(binding, login_only=login, await_identity=True)
-        if run["status"] == "completed":
-            require(run["conclusion"] == "success", "首次作业未成功，保留原意向")
-            return
-        time.sleep(5 if login else 10)
-    raise VerificationError("等待原运行超时，只可查证")
+def wait(release, binding, login, *, terminal=True):
+    info = oidc.github("actions/workflows/" + workflow.WORKFLOW)
+    require(info["path"] == stable.login.WORKFLOW and info["state"] == "active", "工作流不可用")
+    title = oidc.run_title(stable.login.MODE if login else stable.MODE, "" if login else binding["intent"], release.batch)
+    return observe_run(binding["loginRun" if login else "runId"], binding["workflowCommit"],
+                       info["path"], oidc.github_id(info["id"]), title, terminal=terminal,
+                       seconds=(600 if login else 1200) if terminal else 150)
 
 
 class Hosted:
@@ -227,7 +226,34 @@ class Hosted:
         idle()
         self.prepared = binding
 
-    def send(self, item, intent, work, guard):
+    def login_interruption(self, item, intent, work, prior, approval):
+        """只承接原提交唯一成功登录。原上传意向一旦已写入，就只能走原运行查证。"""
+        row = self.row(item)
+        folder = work / "hosted"
+        require(row["sequence"] == 12 and not folder.is_symlink()
+                and {p.name for p in folder.iterdir()} == {"login.json"}, "已有派发或恢复记录，禁止再次登录")
+        number = oidc.github_id(approval["recoverLogin"])
+        head, expires = prior["workflowCommit"], prior["expires"]
+        name = row["fileName"]
+        pins = self.pins(12)
+        archive = "/".join((SCOPE, expires, intent, name, pins["mailkitSha256"]))
+        same(stable.load(folder / "login.json"), dict(mode=stable.login.MODE, workflow_commit=head, archive=archive),
+             "原登录与意向不符")
+        binding = dict(workflowCommit=head, loginRun=number, intent=intent, scope=SCOPE, expiresAt=expires,
+                       sequence=12, fileName=name, uploadSha256=row["sha256"], **pins)
+        claim = issuer.fetch(self.release, binding, "login")
+        until = issuer.expiry(claim["event"]["expires"])
+        observed = issuer.clock()
+        require(until <= observed <= issuer.now(), "原登录签发尚未证实届期")
+        runs = oidc.github(f"actions/workflows/{workflow.WORKFLOW}/runs?branch=main&event=workflow_dispatch"
+                           f"&head_sha={head}&per_page=100")
+        require(runs["total_count"] == len(runs["workflow_runs"]) == 1
+                and oidc.github_id(runs["workflow_runs"][0]["id"]) == number, "原执行提交有其他派发，停止恢复")
+        return dict(priorLogin=claim, observedAt=observed.isoformat(), clock=issuer.CLOCK, intent=intent,
+                    intentSha256=sha256(work / "intent.json"), priorLoginSha256=sha256(folder / "login.json"),
+                    approval=approval)
+
+    def send(self, item, intent, work, guard, *, recovery=None):
         row = self.row(item)
         name, head = row["fileName"], self.base["workflowCommit"]
         archive = "/".join((SCOPE, self.expires, intent, name, *self.pins(row["sequence"]).values()))
@@ -241,15 +267,22 @@ class Hosted:
 
         recheck()
         work = work / "hosted"
-        work.mkdir(mode=0o700)
+        if recovery is None:
+            work.mkdir(mode=0o700)
         require(self.prepared and self.prepared["fileName"] == name, "缺少本件预检")
         binding = self.prepared | scope
         self.prepared = None
         login = dict(mode=stable.login.MODE, workflow_commit=head, archive=archive)
-        write(work / "login.json", stable.encoded(login))
+        if recovery is None:
+            write(work / "login.json", stable.encoded(login))
+        else:
+            require(recovery["intent"] == intent and {p.name for p in work.iterdir()} == {"login.json"},
+                    "恢复前意向或原记录已变")
+            write(work / "recovery.json", stable.encoded(recovery | dict(login=login)))
         recheck()
         dispatched = github_write(workflow.DISPATCH_PATH, "POST", dict(ref="main", inputs=login))
         binding["loginRun"] = oidc.github_id(dispatched["workflow_run_id"])
+        write(work / "login-run.json", stable.encoded(dict(loginRun=binding["loginRun"], intent=intent)))
         wait(release, binding, True)
         release.check_login(binding)
         binding = release.approval(binding | dict(fileName=archive)) | dict(assetsSha256=binding["assetsSha256"])
@@ -261,7 +294,7 @@ class Hosted:
         binding["runId"] = oidc.github_id(response["workflow_run_id"])
         require(binding["runId"] != binding["loginRun"], "登录与上传运行号重复")
         write(work / "binding.json", stable.encoded(binding))
-        require(release.run(binding, await_identity=True)["status"] in issuer.ACTIVE, "首次作业已终止")
+        wait(release, binding, False, terminal=False)
         release.release_tag(binding)
         asset, ids = release.draft(binding)
         require(ids == binding["assetsSha256"] and not asset.get("label"), "草稿发生变化")

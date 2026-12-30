@@ -47,10 +47,16 @@ def symbol_action(evidence):
             "confirmed-unused-no-inflight": "separate-approval"}.get(evidence, "investigate")
 
 
-def request(audit, first, last, draft, expires, *, isolated):
+def request(audit, first, last, draft, expires, *, isolated, recover_login=None):
     items = candidate(audit)
     single = first == last == 12
     require(single or 15 <= first <= last <= 52, "只允许单独 12 或 15–52 内的明确范围")
+    recovery = {}
+    if recover_login is not None:
+        require(single and not isolated and isinstance(recover_login, str)
+                and recover_login.isascii() and recover_login.isdecimal() and not recover_login.startswith("0"),
+                "只允许单独恢复第 12 件原登录号")
+        recovery["recoverLogin"] = recover_login
     handoff = None
     if single:
         main, symbols = items[11:13]
@@ -60,7 +66,7 @@ def request(audit, first, last, draft, expires, *, isolated):
                 and (main["packageId"], main["version"]) == (symbols["packageId"], symbols["version"]),
                 "缺少同版主包关闭交接")
         handoff = prior.copy()
-    return dict(isolated=isolated, source=SOURCE, workflowCommit=audit["sources"]["executionCommit"],
+    return dict(**recovery, isolated=isolated, source=SOURCE, workflowCommit=audit["sources"]["executionCommit"],
                 manifestSha256=audit["manifestSha256"], revisionManifestSha256=audit["revisionManifestSha256"],
                 draftId=draft, expires=expires, handoff=handoff, actions=ACTIONS.copy(), first=first, last=last,
                 targets=[dict(key=identity(i), sha256=i["sha256"], prerequisites=i["prerequisites"])
@@ -178,24 +184,37 @@ def advance(root, item, channel, approval, check, stats, budget):
     state, binding = current(root, item, approval["isolated"])
     if state in DONE:
         return
-    if state == "pending":
+    recovery = None
+    if approval.get("recoverLogin"):
+        require(state == "unknown" and binding is not None, "仅登录中断才可显式恢复")
+        prior = binding["approval"]
+        require(prior["workflowCommit"] != approval["workflowCommit"] and prior | dict(
+            recoverLogin=approval["recoverLogin"], workflowCommit=approval["workflowCommit"],
+            expires=approval["expires"]) == approval, "恢复必须沿用原目标及交接，只能换执行提交和期限")
+        recovery = channel.login_interruption(item, binding["intent"], folder, prior, approval)
+        check()
+    if state == "pending" or recovery is not None:
         proof = channel.verify(item, root / ("inspect-" + uuid4().hex))
         require(proof["status"] in ("verified", "absent"), "占用或公开实物未核清")
+        if recovery is not None:
+            require(proof["status"] == "absent", "恢复前公开状态变化，停止查证")
         if proof["status"] == "absent":
             check()
             channel.preflight(item, root / ("prepare-" + uuid4().hex))
         check()
-        binding = dict(key=identity(item), sha256=item["sha256"], intent=uuid4().hex,
-                       approval=approval, isolated=approval["isolated"])
-        folder.mkdir()
-        sync(root)
-        if proof["status"] == "verified":
-            record(folder, "reused", binding, proof)
-            return
-        record(folder, "intent", binding, {"status": "intent"})
+        if recovery is None:
+            binding = dict(key=identity(item), sha256=item["sha256"], intent=uuid4().hex,
+                           approval=approval, isolated=approval["isolated"])
+            folder.mkdir()
+            sync(root)
+            if proof["status"] == "verified":
+                record(folder, "reused", binding, proof)
+                return
+            record(folder, "intent", binding, {"status": "intent"})
         check()
         stats["dispatchAttempts"] += 1
-        receipt = channel.send(item, binding["intent"], folder, check)
+        options = {} if recovery is None else {"recovery": recovery}
+        receipt = channel.send(item, binding["intent"], folder, check, **options)
     elif state == "unknown":
         require(binding, "意向落盘不明，须查证原目录")
         receipt = channel.inspect(item, binding["intent"], folder)
@@ -223,7 +242,8 @@ def execute(audit, root, channel, expected, approval, check_source, *, confirmat
     items = candidate(audit)
     first, last, isolated = expected["first"], expected["last"], expected["isolated"]
     require(isolated == isinstance(channel, Rehearsal), "通道与批准不符")
-    require(expected == request(audit, first, last, expected["draftId"], expected["expires"], isolated=isolated),
+    require(expected == request(audit, first, last, expected["draftId"], expected["expires"], isolated=isolated,
+                                recover_login=expected.get("recoverLogin")),
             "执行材料与范围不符")
 
     def check():

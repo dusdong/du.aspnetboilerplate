@@ -211,6 +211,12 @@ def checked_run(first, current, number, head, title, *, path=stable.login.WORKFL
                     event="workflow_dispatch", path=path,
                     workflow_id=int(oidc.github_id(first["workflow_id"])))
     created = utc(first["created_at"])
+    run_created = utc(current["created_at"])
+    # 运行可先于首次尝试建档。创建时刻不同时，用共同的启动时刻核对先后。
+    if created != run_created:
+        started = current.get("run_started_at")
+        require(started and started == first.get("run_started_at")
+                and run_created <= utc(started) <= created, "首次与当前运行启动时间不符")
     for row in (first, current):
         same({k: row[k] for k in expected}, expected, "首次或当前运行身份不符")
         for key in ("repository", "head_repository"):
@@ -219,13 +225,15 @@ def checked_run(first, current, number, head, title, *, path=stable.login.WORKFL
             require(row[key]["login"] == oidc.OWNER, "操作者漂移")
         titled = row["display_title"] == title
         waiting = pending_title and row["status"] in ACTIVE and row["display_title"] == pending_title
-        require((titled or waiting) and utc(row["created_at"]) == created
-                and created <= utc(row["updated_at"]), "首次或当前运行标题或时间不符")
+        require(titled or waiting, "首次或当前运行标题不符")
+        require(utc(row["created_at"]) <= utc(row["updated_at"]), "运行时间倒序")
     if first["status"] == "completed":
         require(current["status"] == "completed" and first["conclusion"] == current["conclusion"],
                 "首次与当前运行终态冲突")
         # 两个端点更新时间可不同，签发步骤必须落在共同可证的时段。
-        return first | dict(updated_at=min(first["updated_at"], current["updated_at"], key=utc))
+        end = min(first["updated_at"], current["updated_at"], key=utc)
+        require(created <= utc(end), "运行与尝试的时段不相交")
+        return first | dict(updated_at=end)
     require(first["status"] in ACTIVE and current["status"] in ACTIVE
             and ACTIVE.index(first["status"]) <= ACTIVE.index(current["status"])
             and first["conclusion"] is current["conclusion"] is None, "运行状态回退或已终止")

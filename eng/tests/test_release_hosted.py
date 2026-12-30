@@ -128,7 +128,7 @@ class HostedTests(unittest.TestCase):
                 raise VerificationError("模拟放行响应丢失")
             return asset
         if endpoint == "actions/workflows/" + workflow.WORKFLOW:
-            return dict(path=stable.login.WORKFLOW, state="active")
+            return dict(id=88, path=stable.login.WORKFLOW, state="active")
         if endpoint == "environments/" + workflow.ENVIRONMENT:
             return dict(name=workflow.ENVIRONMENT, protection_rules=[dict(type="required_reviewers")],
                         deployment_branch_policy=None)
@@ -302,6 +302,94 @@ class HostedTests(unittest.TestCase):
             with self.assertRaisesRegex(VerificationError, "消费未通过"):
                 self.channel.verify(self.items[15], self.root / "isolated")
         self.assertFalse(self.writes)
+
+    def test_attempt_created_after_run(self):
+        self.logs["110"] = ""
+        current = self.github("actions/runs/11") | dict(run_started_at=START, updated_at="2026-12-30T00:00:19Z")
+        first = current | dict(created_at="2026-12-30T00:00:01Z", updated_at="2026-12-30T00:00:18Z")
+
+        def checked(**changes):
+            return issuer.checked_run(first, current | changes, "11", HEAD, current["display_title"])
+
+        self.assertEqual(checked()["created_at"], first["created_at"])
+        self.assertEqual(checked()["updated_at"], first["updated_at"])
+        for change in (dict(run_started_at=None), dict(run_started_at=END), dict(created_at=END),
+                       dict(updated_at=START), dict(run_attempt=2), dict(display_title="wrong")):
+            with self.assertRaises(VerificationError):
+                checked(**change)
+
+    def test_recover_login_only_once(self):
+        pin, old = "b" * 64, "d" * 40
+        item, main = self.items[12], self.items[11]
+        main["prior"] = dict(state="verified", sha256=main["sha256"], signedMainSha256=pin, closureSha256="a"*64)
+        self.channel = channel.Hosted(HEAD, "22", self.items, END, self.root, mailkit_sha256=pin)
+        audit = dict(materialsVerified=True, differences=[], items=self.items, sources=dict(executionCommit=HEAD),
+                     manifestSha256=stable.MANIFEST_SHA, revisionManifestSha256="1" * 64)
+        ordinary = release_scope.request(audit, 12, 12, "22", END, isolated=False)
+        prior = ordinary | dict(workflowCommit=old)
+        plan = release_scope.request(audit, 12, 12, "22", END, isolated=False, recover_login="77")
+        for first, isolated in ((15, False), (12, True)):
+            with self.assertRaises(release_scope.Blocked):
+                release_scope.request(audit, first, first, "22", END, isolated=isolated, recover_login="77")
+        folder = release_scope.location(self.work, item)
+        hosted = folder / "hosted"
+        hosted.mkdir(parents=True)
+        binding = dict(key=release_scope.identity(item), sha256=item["sha256"], intent=INTENT,
+                       approval=prior, isolated=False)
+        release_scope.record(folder, "intent", binding, dict(status="intent"))
+        archive = "/".join((channel.SCOPE, END, INTENT, Path(item["path"]).name, pin))
+        original = stable.encoded(dict(mode=stable.login.MODE, archive=archive, workflow_commit=old))
+        (hosted / "login.json").write_bytes(original)
+        old_intent = (folder / "intent.json").read_bytes()
+        fetch = issuer.fetch
+        rows = [dict(id=77)]
+
+        def github(endpoint, **kwargs):
+            if "head_sha=" + old in endpoint:
+                return dict(total_count=len(rows), workflow_runs=rows)
+            return self.github(endpoint, **kwargs)
+
+        def evidence(release, bound, role):
+            if bound["workflowCommit"] == old:
+                self.assertEqual((bound["loginRun"], bound["intent"], role), ("77", INTENT, "login"))
+                return dict(event=dict(expires=TERM))
+            return fetch(release, bound, role)
+
+        def verify(item, work):
+            issuer.now.return_value = utc("2026-12-30T01:10:00Z")
+            return dict(status="verified" if self.pushes else "absent")
+
+        def execute(request):
+            return release_scope.execute(audit, self.work, self.channel, request, request, lambda: None)
+
+        oidc.github.side_effect = github
+        with patch.object(issuer, "fetch", side_effect=evidence), patch.object(self.channel, "verify", side_effect=verify), \
+                patch.object(release_scope, "datetime", wraps=channel.datetime) as clock:
+            clock.now.return_value = utc(START)
+            with self.assertRaisesRegex(VerificationError, "未取得上传绑定"):
+                execute(ordinary)
+            with self.assertRaisesRegex(VerificationError, "届期"):
+                execute(plan)
+            issuer.now.return_value = utc(END)
+            rows.append(dict(id=78))
+            with self.assertRaisesRegex(VerificationError, "其他派发"):
+                execute(plan)
+            rows.pop()
+            (hosted / "dispatch.json").touch()
+            with self.assertRaisesRegex(VerificationError, "已有派发"):
+                execute(plan)
+            (hosted / "dispatch.json").unlink()
+            self.assertFalse(self.writes)
+            issuer.now.return_value = utc("2026-12-30T01:10:00Z")
+            issuer.clock.return_value = utc("2026-12-30T01:05:00Z")
+            self.assertTrue(execute(plan)["completed"])
+            self.assertEqual(execute(ordinary)["cost"]["dispatchAttempts"], 0)
+        self.assertEqual(self.writes, ["POST", "POST", "PATCH"])
+        self.assertEqual(len(self.pushes), 1)
+        self.assertEqual((hosted / "login.json").read_bytes(), original)
+        self.assertEqual((folder / "intent.json").read_bytes(), old_intent)
+        self.assertEqual(stable.load(hosted / "recovery.json")["approval"], plan)
+        self.assertEqual(stable.load(hosted / "binding.json")["intent"], INTENT)
 
     def test_mailkit_only_bound_symbol(self):
         pin = "b" * 64
