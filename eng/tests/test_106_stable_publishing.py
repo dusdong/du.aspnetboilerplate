@@ -23,13 +23,13 @@ class StablePublishingTests(unittest.TestCase):
         self.release = stable.Release()
         self.enterContext(patch.object(socket.socket, "connect", side_effect=AssertionError("禁止联网")))
 
-    def test_three_exclusive_jobs(self):
+    def test_four_exclusive_jobs(self):
         workflow = json.loads(subprocess.check_output(
             ["ruby", "-ryaml", "-rjson", "-e", "puts JSON.generate(YAML.safe_load(STDIN.read))"],
             input=(ROOT / stable.login.WORKFLOW).read_text(), text=True))
         jobs = workflow["jobs"]
         job = jobs[stable.MODE]
-        self.assertEqual(set(jobs), {stable.MODE, stable.login.MODE, oidc.JOB})
+        self.assertEqual(set(jobs), {stable.MODE, stable.login.MODE, oidc.JOB, "stable-batch"})
         self.assertEqual(job["environment"], "nuget-r5")
         self.assertEqual(job["permissions"], {"actions": "read", "contents": "write", "id-token": "write"})
         self.assertEqual(set(job), {"permissions", "environment", "if", "runs-on", "timeout-minutes", "steps"})

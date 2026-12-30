@@ -2,6 +2,7 @@
 
 from contextlib import redirect_stdout
 from io import StringIO
+import json
 import os
 from pathlib import Path
 import socket
@@ -20,6 +21,8 @@ try:
     from test_106_continue import steps
     import release_consumption
     import release_scope
+    import release_hosted_batch as hosted
+    import release_hosted_events as events
 finally:
     del sys.path[:2]
 
@@ -30,7 +33,7 @@ TERM = "2026-12-30T01:00:00.0000000Z"
 ACCOUNT = channel.account
 
 
-class HostedTests(unittest.TestCase):
+class HostedFixture(unittest.TestCase):
     def setUp(self):
         self.root = Path(self.enterContext(TemporaryDirectory())).resolve()
         self.work = self.root / "item"
@@ -166,53 +169,37 @@ class HostedTests(unittest.TestCase):
         self.channel.preflight(self.items[n], self.root / uuid4().hex)
         return self.channel.send(self.items[n], INTENT, self.work, self.guard)
 
-    def test_main(self):
-        self.assertEqual(self.send(15)["status"], "accepted")
-        self.assertEqual(self.writes, ["POST", "POST", "PATCH"])
-        self.assertEqual(len(self.pushes), 1)
-        self.assertIn("--no-symbols", self.pushes[0])
-        self.assertFalse(self.channel.closed(self.items[15], INTENT, self.work))
-        issuer.now.return_value = utc(END)
-        self.assertTrue(self.channel.closed(self.items[15], INTENT, self.work))
-        self.assertNotIn("offline", str(self.logs))
-        with patch.object(stable, "write_durable_json", side_effect=AssertionError("不得覆盖原件")):
-            self.assertEqual(self.channel.inspect(self.items[15], INTENT, self.work)["status"], "accepted")
-            self.assertTrue(self.channel.closed(self.items[15], INTENT, self.work))
-        self.logs["120"] = self.logs["120"].replace('"status":201', '"status":409')
-        with self.assertRaises(VerificationError):
-            self.channel.inspect(self.items[15], INTENT, self.work)
 
-    def test_symbol_lost_patch_response(self):
+
+class HostedTests(HostedFixture):
+    def test_original_symbol_lost_patch_and_closed_readback(self):
+        self.channel = channel.Hosted(HEAD, "22", self.items, END, self.root, mailkit_sha256="b"*64)
         self.lost = True
         with self.assertRaisesRegex(VerificationError, "模拟放行"):
-            self.send(16)
-        self.assertEqual(self.channel.inspect(self.items[16], INTENT, self.work)["runId"], "12")
+            self.send(12)
+        symbol = self.items[12]
+        self.assertEqual(self.channel.inspect(symbol, INTENT, self.work)["status"], "accepted")
+        self.assertFalse(self.channel.closed(symbol, INTENT, self.work))
+        issuer.now.return_value = utc(END)
+        self.assertTrue(self.channel.closed(symbol, INTENT, self.work))
+        with patch.object(stable, "write_durable_json", side_effect=AssertionError("不得覆盖原件")):
+            self.assertEqual(self.channel.inspect(symbol, INTENT, self.work)["status"], "accepted")
+            self.assertTrue(self.channel.closed(symbol, INTENT, self.work))
+        self.logs["120"] = self.logs["120"].replace('"status":201', '"status":409')
+        with self.assertRaises(VerificationError):
+            self.channel.inspect(symbol, INTENT, self.work)
         self.assertEqual(self.writes, ["POST", "POST", "PATCH"])
-        self.assertEqual(len(self.pushes), 1)
-        self.assertNotIn("--no-symbols", self.pushes[0])
-        self.assertTrue(self.pushes[0][3].endswith(".snupkg"))
 
-    def test_expired_revoked_old_or_altered(self):
-        for n in (10, 12, 13, 14):
-            with self.assertRaises(VerificationError):
+    def test_ordinary_cannot_use_single_upload(self):
+        for n in range(15, 53):
+            with self.subTest(n=n), self.assertRaisesRegex(VerificationError, "范围预检"):
                 self.send(n)
-            with self.assertRaises(VerificationError):
+            with self.assertRaisesRegex(VerificationError, "单件登录"):
                 channel.scope_input("/".join((channel.SCOPE, END, INTENT, Path(self.items[n]["path"]).name)))
-        with patch.dict(self.items[15], sha256="d" * 64), self.assertRaises(VerificationError):
-            self.send(15)
-        with patch.object(issuer, "now", return_value=utc(END)), self.assertRaises(VerificationError):
-            self.send(15)
-        self.guard.side_effect = VerificationError("审批撤回")
-        with self.assertRaisesRegex(VerificationError, "撤回"):
-            self.send(15)
+            with self.assertRaisesRegex(VerificationError, "单件登录"):
+                self.channel.send(self.items[n], INTENT, self.work, self.guard)
+        issuer.exchange.assert_not_called()
         self.assertEqual(self.writes, [])
-
-    def test_no_patch_on_revoke(self):
-        self.guard.side_effect = [None, None, None, VerificationError("停发")]
-        with self.assertRaisesRegex(VerificationError, "停发"):
-            self.send(15)
-        self.assertEqual(self.writes, ["POST", "POST"])
-        self.assertFalse(self.pushes)
 
     def test_absent_requires_all_relevant_404s(self):
         for n in (15, 16):
@@ -223,43 +210,6 @@ class HostedTests(unittest.TestCase):
                     result = self.channel.verify(self.items[n], self.root / f"test-{n}-{status}")
                     self.assertEqual(result["status"], "absent" if status == 404 else "failed")
         self.assertFalse(self.writes)
-
-    def test_scope_serial_main_symbols(self):
-        for n in (0, 1, 7):
-            self.items[n]["prior"] = dict(state="reuse", sha256=self.items[n]["sha256"])
-        audit = dict(materialsVerified=True, differences=[], items=self.items, sources=dict(executionCommit=HEAD),
-                     manifestSha256=stable.MANIFEST_SHA, revisionManifestSha256="1" * 64)
-        request = release_scope.request(audit, 15, 16, "22", END, isolated=False)
-
-        def verify(item, work):
-            issuer.now.return_value = utc("2026-12-30T01:05:00Z")
-            visible = self.assets[Path(item["path"]).name].get("label", "").startswith("stable106:")
-            return dict(status="verified" if visible else "absent")
-
-        with patch.object(self.channel, "verify", side_effect=verify), \
-             patch.object(release_scope, "datetime", wraps=channel.datetime) as clock:
-            clock.now.return_value = utc(START)
-            self.assets[Path(self.items[15]["path"]).name]["label"] = "held"
-            with self.assertRaisesRegex(VerificationError, "放行标记"):
-                release_scope.execute(audit, self.work, self.channel, request, request, lambda: None)
-            self.assertFalse(release_scope.location(self.work, self.items[15]).exists())
-            self.assets[Path(self.items[15]["path"]).name]["label"] = ""
-            result = release_scope.execute(audit, self.work, self.channel, request, request, lambda: None)
-            self.assertTrue(result["completed"])
-            self.assertEqual(result["cost"]["dispatchAttempts"], 2)
-            self.assertEqual([row["state"] for row in result["items"][15:17]], ["verified", "verified"])
-            release_scope.execute(audit, self.work, self.channel, request, request, lambda: None)
-        self.assertEqual(self.writes, ["POST", "POST", "PATCH"] * 2)
-        self.assertEqual(len(self.pushes), 2)
-
-    def test_dispatch_unconfirmed_never_permits(self):
-        self.lost = "dispatch"
-        with self.assertRaisesRegex(VerificationError, "模拟派发"):
-            self.send(15)
-        with self.assertRaisesRegex(VerificationError, "未证实原放行"):
-            self.channel.inspect(self.items[15], INTENT, self.work)
-        self.assertEqual(self.writes, ["POST", "POST"])
-        self.assertFalse(self.pushes)
 
     def test_public_main_consumption_and_symbol_sources(self):
         raw = stable.encoded(dict(inputs=dict(external={})))
@@ -510,3 +460,514 @@ class HostedTests(unittest.TestCase):
             with self.assertRaises(VerificationError):
                 self.channel.preflight(item, self.root / "invalid")
         self.assertFalse(self.writes)
+
+
+class BatchTests(HostedFixture):
+    def setUp(self):
+        super().setUp()
+        for n in (0, 1, 7):
+            self.items[n]["prior"] = dict(state="reuse", sha256=self.items[n]["sha256"])
+        self.audit = dict(materialsVerified=True, differences=[], items=self.items,
+                          sources=dict(executionCommit=HEAD, productionCommit=self.channel.release.frozen_main),
+                          manifestSha256=stable.MANIFEST_SHA, revisionManifestSha256=hosted.readiness.REVISION_SHA)
+        self.clock = self.enterContext(patch.object(release_scope, "datetime", wraps=channel.datetime))
+        self.clock.now.return_value = utc(START)
+        self.enterContext(patch.object(channel.preflight, "command", return_value=HEAD))
+        self.enterContext(patch.object(issuer, "local_log", side_effect=lambda job: self.logs[job]))
+        self.enterContext(patch.object(hosted, "vacant", return_value=True))
+        self.enterContext(patch.object(hosted, "extract_dll"))
+        self.enterContext(patch.object(hosted, "check_payload"))
+        self.enterContext(patch.object(hosted, "sha256", side_effect=lambda path: self.channel.release.item(path.name)["sha256"]))
+        oidc.download_asset.side_effect = lambda folder, name, *args: folder / name
+        self.enterContext(patch.object(hosted.Dependencies, "fetch", autospec=True, side_effect=self.fetch))
+        self.enterContext(patch.object(hosted.Dependencies, "pins", autospec=True,
+                                      side_effect=lambda _, i: dict.fromkeys(i["prerequisites"], "b"*64)))
+        self.enterContext(patch.object(self.channel, "verify_batch", return_value=dict(status="verified")))
+        self.enterContext(patch.object(hosted.time, "sleep", side_effect=AssertionError("不应逐件等待")))
+        self.failed_push, self.slow, self.revoked, self.conclusions = None, None, False, {}
+        self.until = END
+
+    def fetch(self, deps, name, check):
+        check()
+        if self.slow == name:
+            self.slow = None
+            return
+        deps.available[name.lower()] = self.channel.release.packages[name]["version"]
+        deps.mains[name] = (None, "b"*64)
+
+    def process(self, cmd, **kwargs):
+        result = super().process(cmd, **kwargs)
+        if cmd[:3] == ["dotnet", "nuget", "push"]:
+            if self.failed_push and self.failed_push[0] == len(self.pushes):
+                if self.failed_push[1] == "timeout":
+                    raise subprocess.TimeoutExpired(cmd, timeout=1)
+                result.returncode = 1
+                result.stdout = result.stdout.replace("201 ", str(self.failed_push[1]) + " ")
+        return result
+
+    def runner(self, inputs, number):
+        folder = self.root / number
+        folder.mkdir()
+        event = folder / "event.json"
+        event.write_bytes(stable.encoded(dict(inputs=inputs)))
+        env = dict(GITHUB_JOB=hosted.MODE, GITHUB_REPOSITORY=oidc.REPO, GITHUB_REF="refs/heads/main",
+                   GITHUB_ACTOR=oidc.OWNER, GITHUB_TRIGGERING_ACTOR=oidc.OWNER,
+                   GITHUB_EVENT_NAME="workflow_dispatch", GITHUB_RUN_ATTEMPT="1", GITHUB_RUN_ID=number,
+                   GITHUB_WORKFLOW_REF=f"{oidc.REPO}/{stable.login.WORKFLOW}@refs/heads/main",
+                   GITHUB_SHA=HEAD, GITHUB_WORKFLOW_SHA=HEAD, GITHUB_EVENT_PATH=str(event),
+                   RUNNER_TEMP=str(folder), ACTIONS_ID_TOKEN_REQUEST_TOKEN="offline")
+        with patch.dict(os.environ, env), redirect_stdout(StringIO()) as log:
+            try:
+                hosted.Runner(os.environ).run()
+            except VerificationError as error:
+                self.error = str(error)
+                self.conclusions[number] = "failure"
+            else:
+                self.conclusions[number] = "success"
+        self.logs[number + "0"] = b"".join((START + " " + line + "\n").encode() for line in log.getvalue().splitlines())
+
+    def github(self, endpoint, *, method="GET", data=None, **kwargs):
+        if endpoint == "collaborators/" + oidc.OWNER + "/permission":
+            return dict(user=dict(login=oidc.OWNER), permission="read" if self.revoked else "write")
+        if method == "POST":
+            self.n += 1
+        result = super().github(endpoint, method=method, data=data, **kwargs)
+        if not endpoint.startswith("actions/runs/"):
+            return result
+        number = endpoint.split("/")[2]
+        if endpoint.endswith("/jobs"):
+            jobs = result["jobs"]
+            for row in jobs:
+                if row["name"] == stable.MODE:
+                    row.update(name=hosted.MODE, conclusion=self.conclusions[number], steps=[
+                        dict(name=name, status="completed", started_at=START, completed_at=START,
+                             conclusion=self.conclusions[number] if name == events.STEP else "success")
+                        for name in [*stable.PUSH_STEPS[:2], events.STEP]])
+            jobs.append(dict(name=stable.MODE, id=4, head_sha=HEAD, run_id=int(number), status="completed",
+                             conclusion="skipped", steps=[]))
+            result["total_count"] = 4
+        else:
+            result["display_title"] = oidc.run_title(hosted.MODE, self.upload["intent"], self.channel.release.batch)
+            result["conclusion"] = self.conclusions.get(number)
+        return result
+
+    def execute(self, last=16, first=15):
+        plan = release_scope.request(self.audit, first, last, "22", self.until, isolated=False, root=self.work)
+        return release_scope.execute(self.audit, self.work, self.channel, plan, plan.copy(), self.guard)
+
+    def folder(self, n=15):
+        return release_scope.location(self.work, self.items[n])
+
+    def test_scope_serial_main_symbols(self):
+        self.slow = self.items[15]["packageId"]
+        result = self.execute(52)
+        self.assertTrue(result["completed"])
+        cost = result["cost"]
+        self.assertEqual([cost[k] for k in ("dispatchAttempts", "dispatches", "permits", "exchanges",
+                          "uploadAttempts", "targetRequests", "acceptedReceipts", "expiryWaitSeconds")],
+                         [1, 1, 1, 1, 38, 38, 38, 0])
+        self.assertEqual(self.writes, ["POST", "PATCH"])
+        self.assertEqual(len({cmd[3] for cmd in self.pushes}), 38)
+        self.assertEqual([Path(cmd[3]).name for cmd in self.pushes[:3]],
+                         [Path(self.items[i]["path"]).name for i in (15, 17, 16)])
+        for cmd in self.pushes:
+            self.assertEqual("--no-symbols" in cmd, cmd[3].endswith(".nupkg"))
+        self.assertNotIn("offline", str(self.logs))
+        self.assertEqual(self.upload["login_run"], "")
+        self.assertLessEqual(len(next(a["label"] for a in self.assets.values() if a.get("label"))), 100)
+        result = self.execute(52)
+        self.assertEqual([result["cost"][k] for k in hosted.batch.METRICS], [0]*5)
+        self.assertEqual(self.writes, ["POST", "PATCH"])
+        issuer.exchange.assert_called_once()
+
+    def test_wrong_range_or_replay(self):
+        self.execute()
+        original = dict(self.upload)
+        for k, v in (("tag_commit", HEAD), ("login_run", "5"), ("mode", stable.MODE)):
+            with self.assertRaises(VerificationError):
+                hosted.selection(self.channel.release, original | {k: v})
+        for selected in ([14], [12], [16], [15, 15], [16, 15]):
+            archive = json.loads(original["archive"]) | dict(positions=selected)
+            with self.assertRaises(VerificationError):
+                hosted.selection(self.channel.release, original | dict(archive=json.dumps(archive)))
+        self.runner(original, "90")
+        self.assertEqual(self.conclusions["90"], "failure")
+        self.assertEqual(len(self.pushes), 2)
+        issuer.exchange.assert_called_once()
+
+    def test_all_marked_no_dispatch(self):
+        for n in (15, 16):
+            self.assets[Path(self.items[n]["path"]).name]["label"] = "held"
+        with self.assertRaisesRegex(VerificationError, "空白放行载体"):
+            self.execute()
+        self.assertFalse(self.folder().exists())
+        self.assertFalse(self.writes)
+        issuer.exchange.assert_not_called()
+
+    def test_revoked_before_dispatch(self):
+        self.guard.side_effect = VerificationError("撤回")
+        with self.assertRaisesRegex(VerificationError, "撤回"):
+            self.execute()
+        self.assertFalse(self.writes)
+        issuer.exchange.assert_not_called()
+
+    def test_partial_409_never_replays(self):
+        self.failed_push = (2, 409)
+        for _ in range(3):
+            with self.assertRaisesRegex(VerificationError, "结果不明"):
+                self.execute(18)
+        self.assertTrue((self.folder() / "verified.json").exists())
+        self.assertEqual(release_scope.progress(self.items, self.work, False)[15:19],
+                         ["verified", "unknown", "not-started", "not-started"])
+        self.assertEqual(len(self.pushes), 2)
+        self.assertEqual(self.writes, ["POST", "PATCH"])
+        self.assertFalse((self.folder(16) / "accepted.json").exists())
+
+    def test_last_pre_dispatch_check_fails_then_separate_approval(self):
+        def account():
+            if list(self.work.rglob("dispatch.json")):
+                raise VerificationError("派发前账号检查失败")
+
+        with patch.object(channel, "account", side_effect=account), self.assertRaisesRegex(VerificationError, "账号"):
+            self.execute()
+        self.assertFalse(self.writes)
+        self.assertFalse(self.pushes)
+        self.assertEqual(release_scope.progress(self.items, self.work, False)[15:17], ["not-started"] * 2)
+        old = self.folder() / "hosted" / "dispatch.json"
+        original = old.read_bytes()
+        result, = self.work.glob("result-*.json")
+        self.assertEqual(stable.load(result)["cost"]["dispatchAttempts"], 0)
+        self.assertTrue(self.execute()["completed"])
+        self.assertEqual(self.writes, ["POST", "PATCH"])
+        self.assertEqual(len(self.pushes), 2)
+        self.assertEqual(old.read_bytes(), original)
+        self.assertNotEqual(self.upload["intent"], stable.load(old)["intent"])
+        self.assertEqual(self.upload, stable.load(self.folder() / "next" / "hosted" / "dispatch.json"))
+
+    def test_prepared_dispatch_cannot_be_reused_after_lost_post(self):
+        self.lost = "dispatch"
+        with self.assertRaisesRegex(VerificationError, "模拟派发"):
+            self.execute()
+        group = stable.load(self.folder() / "intent.json")["binding"]["batch"]
+        with self.assertRaisesRegex(VerificationError, "派发准备"):
+            self.channel.send_batch(group, self.folder() / "hosted", self.guard, Mock(), {})
+        self.assertEqual(self.writes, ["POST"])
+        self.assertEqual(release_scope.progress(self.items, self.work, False)[15:17], ["unknown"] * 2)
+
+    def test_revoke_after_dispatch_before_patch(self):
+        def guard():
+            if self.writes:
+                raise VerificationError("审批撤回")
+
+        self.guard.side_effect = guard
+        with self.assertRaisesRegex(VerificationError, "审批撤回"):
+            self.execute()
+        self.assertEqual(self.writes, ["POST"])
+        self.assertFalse(self.pushes)
+        issuer.exchange.assert_not_called()
+
+    def test_unknown_prior_permit_blocks_even_if_other_carrier_available(self):
+        self.assets[Path(self.items[15]["path"]).name]["label"] = "held"
+        with self.assertRaisesRegex(VerificationError, "已有放行标记"):
+            self.execute()
+        self.assertEqual(self.writes, [])
+
+    def test_unconfirmed_dispatch_never_permits(self):
+        self.lost = "dispatch"
+        with self.assertRaisesRegex(VerificationError, "模拟派发"):
+            self.execute()
+        self.conclusions[str(self.n + 1)] = "failure"
+        self.logs[str(self.n + 1) + "0"] = b""
+        with self.assertRaisesRegex(VerificationError, "结果不明"):
+            self.execute()
+        self.assertEqual(self.writes, ["POST"])
+        issuer.exchange.assert_not_called()
+
+    def test_symbol_lost_patch_response(self):
+        self.lost = True
+        with self.assertRaisesRegex(VerificationError, "模拟放行"):
+            self.execute()
+        self.assertTrue(self.execute()["completed"])
+        self.assertTrue(self.execute()["completed"])
+        self.assertEqual(len(self.pushes), 2)
+        self.assertEqual(self.writes, ["POST", "PATCH"])
+        self.assertEqual(self.channel.verify_batch.call_count, 2)
+
+    def test_timeout_and_missing_event_preserve_unknown(self):
+        self.failed_push = (2, "timeout")
+        with self.assertRaisesRegex(VerificationError, "结果不明"):
+            self.execute()
+        self.assertEqual(len(self.pushes), 2)
+        self.assertEqual(release_scope.progress(self.items, self.work, False)[15:17], ["verified", "unknown"])
+        self.assertEqual(self.writes, ["POST", "PATCH"])
+
+    def test_renew_only_inside_original_job(self):
+        issuer.exchange.side_effect = [("offline", "2026-12-30T00:00:30.0000000Z"), ("offline", TERM)]
+        result = self.execute(17)
+        self.assertEqual(self.writes, ["POST", "PATCH"])
+        self.assertEqual(result["cost"]["exchanges"], 2)
+        self.assertEqual([stable.load(self.folder(n) / "accepted.json")["result"]["start"]["exchange"]
+                          for n in range(15, 18)], [1, 2, 2])
+        self.assertEqual(issuer.exchange.call_count, 2)
+
+    def test_revoked_at_actual_cli_start(self):
+        def revoke(**kwargs):
+            self.revoked = True
+            return "offline", TERM
+
+        issuer.exchange.side_effect = revoke
+        with self.assertRaisesRegex(release_scope.Blocked, "另批恢复"):
+            self.execute()
+        self.assertFalse(self.pushes)
+        self.assertIn("权限", self.error)
+        self.assertEqual(release_scope.progress(self.items, self.work, False)[15:17], ["not-started"] * 2)
+        old = self.assets[Path(self.items[15]["path"]).name]["label"]
+        self.revoked = False
+        issuer.exchange.side_effect = None
+        self.assertTrue(self.execute()["completed"])
+        self.assertEqual(self.upload["asset_id"], "16")
+        self.assertEqual(self.assets[Path(self.items[15]["path"]).name]["label"], old)
+        self.assertEqual(len(self.pushes), 2)
+
+    def test_expiry_stops_cli_after_exchange(self):
+        def expire(**kwargs):
+            issuer.now.return_value = utc(END)
+            return "offline", "2026-12-30T02:00:00.0000000Z"
+
+        issuer.exchange.side_effect = expire
+        with self.assertRaisesRegex(VerificationError, "超时"):
+            self.execute()
+        self.assertFalse(self.pushes)
+        self.assertEqual(self.writes, ["POST", "PATCH"])
+
+    def test_cancelled_during_batch(self):
+        def cancel(endpoint, **kwargs):
+            result = self.github(endpoint, **kwargs)
+            if len(self.pushes) == 1 and not self.logs and endpoint.startswith("actions/runs/"):
+                result.update(status="completed", conclusion="cancelled")
+            return result
+
+        oidc.github.side_effect = cancel
+        with self.assertRaisesRegex(release_scope.Blocked, "另批恢复"):
+            self.execute()
+        self.assertEqual(len(self.pushes), 1)
+        self.assertEqual(release_scope.progress(self.items, self.work, False)[15:17], ["verified", "not-started"])
+
+    def test_failed_request_needs_official_confirmation_and_new_approval(self):
+        self.failed_push = (1, 403)
+        with self.assertRaisesRegex(VerificationError, "结果不明"):
+            self.execute()
+        folder = self.folder() / "hosted"
+        receipt = stable.load(next(folder.glob("read-*/unresolved.json")))
+        original = folder / ("recovery-" + receipt["intent"])
+        original.mkdir()
+        reference = original / (receipt["intent"] + ".txt")
+        reference.write_bytes(b"offline-support")
+        proof = dict(binding=receipt, otherChannelsExcluded=True, noInflight=True, outcome="not-accepted",
+                     source="nuget.org-support", reference=reference.name, referenceSha256=channel.sha256(reference))
+        path = original / "proof.json"
+        path.write_bytes(stable.encoded(proof))
+        self.channel.not_accepted_sha256 = "0"*64
+        with self.assertRaisesRegex(VerificationError, "摘要不符"):
+            self.execute()
+        self.channel.not_accepted_sha256 = channel.sha256(path)
+        with self.assertRaisesRegex(release_scope.Blocked, "另批恢复"):
+            self.execute()
+        self.assertEqual(len(self.pushes), 1)
+        self.assertEqual(release_scope.progress(self.items, self.work, False)[15:17], ["rejected", "not-started"])
+        self.channel.not_accepted_sha256 = None
+        self.assertTrue(self.execute()["completed"])
+        self.assertEqual(self.writes, ["POST", "PATCH"]*2)
+        self.assertEqual(self.upload["asset_id"], "16")
+        self.assertEqual(len(self.pushes), 3)
+
+    def test_truncated_events_do_not_certify_unattempted(self):
+        self.lost = True
+        with self.assertRaisesRegex(VerificationError, "模拟放行"):
+            self.execute()
+        key, = self.logs
+        raw = self.logs[key]
+        self.logs[key] = b"\n".join(raw.splitlines()[:3]) + b"\n"
+        with self.assertRaisesRegex(VerificationError, "结果不明"):
+            self.execute()
+        self.assertEqual(release_scope.progress(self.items, self.work, False)[15:17], ["verified", "unknown"])
+        self.logs[key] = raw
+        self.assertTrue(self.execute()["completed"])
+        self.assertEqual(self.writes, ["POST", "PATCH"])
+        self.assertEqual(self.channel.verify_batch.call_count, 2)
+
+    def test_wrong_job_or_receipt_does_not_replay(self):
+        self.lost = True
+        with self.assertRaisesRegex(VerificationError, "模拟放行"):
+            self.execute()
+        key, = self.logs
+        raw = self.logs[key]
+        for body in (raw + raw, raw.replace(b'"status":201', b'"status":409'),
+                     raw.replace(b'"sequence":15', b'"sequence":16'), raw.replace(HEAD.encode(), b"c"*40)):
+            self.logs[key] = body
+            with self.assertRaises(VerificationError):
+                self.execute()
+        self.logs[key] = raw
+
+        def retry(endpoint, **kwargs):
+            result = self.github(endpoint, **kwargs)
+            if endpoint.startswith("actions/runs/"):
+                result["run_attempt"] = 2
+            return result
+
+        oidc.github.side_effect = retry
+        with self.assertRaisesRegex(VerificationError, "运行身份"):
+            self.execute()
+        self.assertEqual(self.writes, ["POST", "PATCH"])
+        self.assertFalse((self.folder() / "accepted.json").exists())
+
+    def test_live_and_terminal_reconciliation(self):
+        self.lost = True
+        with self.assertRaisesRegex(VerificationError, "模拟放行"):
+            self.execute()
+        key, = self.logs
+        logged = self.logs[key]
+        running = True
+
+        def snapshot(endpoint, **kwargs):
+            result = self.github(endpoint, **kwargs)
+            if running and endpoint.startswith("actions/runs/"):
+                if endpoint.endswith("/jobs"):
+                    job = result["jobs"][0]
+                    job.update(status="in_progress", conclusion=None)
+                    job["steps"][-1].update(status="in_progress", completed_at=None, conclusion=None)
+                else:
+                    result.update(status="in_progress", conclusion=None)
+            return result
+
+        def advance(_):
+            nonlocal running
+            self.assertTrue((self.folder() / "accepted.json").exists())
+            self.assertFalse((self.folder(16) / "accepted.json").exists())
+            running = False
+
+        oidc.github.side_effect = snapshot
+        issuer.local_log.side_effect = lambda job, pending=False: b"\n".join(logged.splitlines()[:3]) if pending else logged
+        hosted.time.sleep.side_effect = advance
+        self.assertTrue(self.execute()["completed"])
+        self.assertEqual(self.channel.verify_batch.call_count, 2)
+        self.assertEqual(self.writes, ["POST", "PATCH"])
+
+    def test_local_record_interrupted_original_events_unchanged(self):
+        record = release_scope.record
+
+        def interrupt(folder, phase, binding, data):
+            if phase == "accepted":
+                raise OSError("意向后记账中断")
+            return record(folder, phase, binding, data)
+
+        with patch.object(release_scope, "record", side_effect=interrupt), self.assertRaisesRegex(OSError, "记账"):
+            self.execute()
+        path, = (self.folder() / "hosted").glob("read-*/events.log")
+        raw = path.read_bytes()
+        self.assertNotIn(b"offline", raw)
+        self.assertEqual(raw.count(b"NUGET_CLI "), 2)
+        self.assertTrue(self.execute()["completed"])
+        self.assertEqual(raw, path.read_bytes())
+        self.assertEqual(self.writes, ["POST", "PATCH"])
+        issuer.exchange.assert_called_once()
+
+    def test_reuse_all_no_exchange(self):
+        hosted.vacant.return_value = False
+        result = self.execute()
+        self.assertEqual(result["cost"]["reused"], 2)
+        self.assertEqual([result["cost"][k] for k in hosted.batch.METRICS], [0]*5)
+        self.assertFalse(self.writes)
+        issuer.exchange.assert_not_called()
+
+
+class BatchWorkflowTests(unittest.TestCase):
+    def test_exclusive_batch(self):
+        workflow = json.loads(subprocess.check_output(
+            ["ruby", "-ryaml", "-rjson", "-e", "puts JSON.generate(YAML.safe_load(STDIN.read))"],
+            input=(stable.ROOT / stable.login.WORKFLOW).read_text(), text=True))
+        self.assertEqual(hosted.WORKFLOW_BLOB, subprocess.check_output(
+            ["git", "hash-object", stable.login.WORKFLOW], cwd=stable.ROOT, text=True).strip())
+        self.assertEqual(workflow["concurrency"], {"group": "nuget-r5", "cancel-in-progress": False})
+        job = workflow["jobs"][hosted.MODE]
+        self.assertEqual(job["environment"], "nuget-r5")
+        self.assertEqual(job["permissions"], {"actions": "read", "contents": "write", "id-token": "write"})
+        self.assertEqual(job["timeout-minutes"], 65)
+        self.assertCountEqual([p.strip() for p in job["if"].split("&&")], [
+            "github.repository == 'dusdong/du.aspnetboilerplate'", "github.event_name == 'workflow_dispatch'",
+            "github.run_attempt == '1'", "github.ref == 'refs/heads/main'", "github.sha == inputs.workflow_commit",
+            "inputs.mode == 'stable-batch'", "!inputs.login_run", *(f"inputs.{arg}" for arg in stable.hosted.INPUTS
+            if arg not in ("workflow_commit", "login_run"))])
+        self.assertEqual(job["steps"][:2], workflow["jobs"][stable.MODE]["steps"][:2])
+        self.assertEqual(job["steps"][2:], [dict(name=events.STEP, env=dict(GH_TOKEN="${{ github.token }}"),
+                                                run="python3 -ESB eng/release_hosted_batch.py")])
+
+    def test_original_single_and_new_batch_transition_are_distinct(self):
+        release = channel.ScopeRelease()
+        row = list(release.items.values())[14]
+        binding = dict(fileName=row["fileName"], scope=channel.SCOPE, workflowCommit=HEAD,
+                       tagCommit=stable.ISSUER_TAG[3], tagObject=stable.ISSUER_TAG[2])
+        self.assertEqual(release.workflow_transition(binding), stable.ISSUER_WORKFLOW)
+        self.assertEqual(release.workflow_transition(binding | dict(scopeMode=hosted.MODE)),
+                         (stable.ISSUER_WORKFLOW[0], hosted.WORKFLOW_BLOB))
+        self.assertNotEqual(stable.ISSUER_WORKFLOW[1], hosted.WORKFLOW_BLOB)
+
+    def test_batch_job_must_be_skipped_on_legacy_readback(self):
+        skipped = dict(steps=[], status="completed", conclusion="skipped")
+        jobs = [skipped | dict(name=name) for name in (stable.MODE, oidc.JOB, hosted.MODE)]
+        names, omitted = steps(stable.login.MODE)
+        job = dict(name=stable.login.MODE, id=1, status="completed", conclusion="success",
+                   steps=[dict(name=name, status="completed", conclusion="skipped" if name in omitted else "success")
+                          for name in names])
+        self.assertTrue(stable.Release.job_facts(dict(total_count=4, jobs=jobs + [job]), "success",
+                                                  login_only=True)["success"])
+        jobs[-1].update(conclusion="success")
+        with self.assertRaises(VerificationError):
+            stable.Release.job_facts(dict(total_count=4, jobs=jobs + [job]), "success", login_only=True)
+
+    def test_signed_dependency_cache_and_changed_file(self):
+        release = channel.ScopeRelease()
+        work = Path(self.enterContext(TemporaryDirectory())).resolve()
+        deps = hosted.Dependencies(release, work)
+        row = list(release.items.values())[14]
+        item = row | dict(kind="main", prerequisites=row["dependencies"])
+        package = release.packages["Du.Abp"]
+        signed = work / "Du.Abp.nupkg"
+        signed.write_bytes(b"verified-main")
+
+        def verify(client, tools, folder, name, version, record, **kwargs):
+            self.assertEqual(kwargs["members"], package["members"])
+            self.assertEqual(kwargs["repository"]["commit"], package["baseCommit"])
+            record["downloadSha256"] = channel.sha256(signed)
+            return signed
+
+        with patch.object(channel, "observation", side_effect=[dict(httpStatus=404), dict(httpStatus=200)]) as get, \
+             patch.object(channel.check, "registration", return_value={"listed": True}), \
+             patch.object(stable.public, "verify_main", side_effect=verify) as read:
+            self.assertIsNone(deps.choose([item], lambda: None))
+            read.assert_not_called()
+            for _ in range(2):
+                self.assertEqual(deps.choose([item], lambda: None), item)
+                self.assertEqual(deps.pins(item), {"Du.Abp": channel.sha256(signed)})
+            self.assertEqual(get.call_count, 2)
+            read.assert_called_once()
+            signed.write_bytes(b"other-main")
+            with self.assertRaisesRegex(VerificationError, "前置发生变化"):
+                deps.pins(item)
+
+    def test_symbol_occupancy_requires_archive_and_service(self):
+        release = channel.ScopeRelease()
+        work = Path(self.enterContext(TemporaryDirectory())).resolve()
+        row = list(release.items.values())[15]
+        tools = Mock()
+        tools.symbol.return_value = dict(name="Example.pdb", checksum="checksum", guid="abc123")
+        client = Mock()
+        with patch.object(channel, "observation", return_value=dict(httpStatus=404)), \
+             patch.object(stable.public, "OfficialNuGet", return_value=client):
+            client.get.side_effect = lambda url, **kw: (dict(url=url, httpStatus=404), None)
+            self.assertTrue(hosted.vacant(row, work / "absent", lambda: None, tools=tools, dll=work / "Example.dll"))
+            self.assertEqual(client.get.call_count, 3)
+            for status in (200, 429):
+                client.get.side_effect = lambda url, **kw: (dict(url=url, httpStatus=status), None)
+                with self.assertRaisesRegex(VerificationError, "PDB"):
+                    hosted.vacant(row, work / str(status), lambda: None, tools=tools, dll=work / "Example.dll")

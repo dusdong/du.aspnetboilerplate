@@ -274,9 +274,9 @@ def workflow_job(run_id, *, workflow=None):
     response = github(f"actions/runs/{github_id(run_id)}/attempts/1/jobs")
     jobs = response["jobs"]
     require(response.get("total_count", len(jobs)) == len(jobs), "GitHub 作业回读不完整")
-    # 只兼容已登记的两种互斥布局，保留历史单作业核验。
-    if workflow == "publish-next-major-preview.yml" and len(jobs) in (2, 3):
-        skipped = {"stable-login-only"} if len(jobs) == 2 else {"stable-login-only", "stable-publish"}
+    # 仅接受各版已登记的互斥布局，保留历史单作业核验。
+    if workflow == "publish-next-major-preview.yml" and len(jobs) in (2, 3, 4):
+        skipped = set(("stable-login-only", "stable-publish", "stable-batch")[:len(jobs)-1])
         require({job.get("name") for job in jobs} == skipped | {JOB}, "预览工作流作业集合不符")
         jobs = [job for job in jobs if not (
             job.get("name") in skipped and job.get("status") == "completed"
@@ -514,7 +514,7 @@ def check_archive(path, digest, binding):
     return version
 
 
-def push_archive(path, digest, *, once, binding=None, api_key=None):
+def push_archive(path, digest, *, once, binding=None, api_key=None, before_start=None):
     if binding is not None:
         require(once is True and api_key, "共用上传须有独占放行和临时凭据")
         version = check_archive(path, digest, binding)
@@ -542,6 +542,7 @@ def push_archive(path, digest, *, once, binding=None, api_key=None):
                    DOTNET_GENERATE_ASPNET_CERTIFICATE="false")
         options = dict(cwd=path.parent, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
                        encoding="utf-8", errors="replace")
+        log_cli = before_start is None
         try:
             sdk = subprocess.run(["dotnet", "--version"], env=env, **options)
             require(sdk.returncode == 0 and sdk.stdout.strip() == SDK, "NuGet 上传 SDK 版本不符")
@@ -550,6 +551,9 @@ def push_archive(path, digest, *, once, binding=None, api_key=None):
             secrets = {"NUGET_API_KEY": api_key}
             if path.suffix == ".snupkg":
                 secrets["NUGET_SYMBOL_API_KEY"] = api_key
+            if before_start is not None:
+                options["timeout"] = before_start()
+                log_cli = True
             record["started"] = None
             result = subprocess.run(command, env=env | secrets, **options)
             record.update(started=True, exitCode=result.returncode)
@@ -562,7 +566,8 @@ def push_archive(path, digest, *, once, binding=None, api_key=None):
                 record["started"] = True
             raise VerificationError("CLI 未取得完整结果，保留放行消耗记录并查证原意向") from None
         finally:
-            print("NUGET_CLI " + json.dumps(record, sort_keys=True, separators=(",", ":")), flush=True)
+            if log_cli:
+                print("NUGET_CLI " + json.dumps(record, sort_keys=True, separators=(",", ":")), flush=True)
     print(f"开始 NuGet 提交 {path.name} SHA-256 {digest}", flush=True)
     result = subprocess.run(command, cwd=path.parent, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
                             encoding="utf-8", errors="replace")

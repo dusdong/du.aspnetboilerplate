@@ -46,6 +46,8 @@ class WorkflowTests(unittest.TestCase):
         trigger = workflow.get("on", workflow.get("true"))
         mode = trigger["workflow_dispatch"]["inputs"]["mode"]
         workflow["jobs"].pop("stable-publish")  # 另由稳定版单件测试完整核对。
+        workflow["jobs"].pop("stable-batch")  # 另由普通范围测试完整核对。
+        self.assertEqual(mode["options"].pop(), "stable-batch")
         self.assertEqual(mode["options"].pop(), "stable-publish")
         self.assertEqual(mode["options"].pop(), "stable-login-only")
         mode["description"] = "仅登录验证或单件上传"

@@ -15,6 +15,7 @@ import observe_106_fetch as fetch
 import publish_106_stable as stable
 import r5_oidc as oidc
 import release_readiness as readiness
+import release_hosted_batch as hosted_batch
 from release_daily import transcript
 import stable_106_issuer as issuer
 import stable_106_preflight as preflight
@@ -41,6 +42,7 @@ def scope_input(archive):
     require(scope == SCOPE and workflow.valid_intent(intent) and issuer.now() < utc(expires),
             "范围、意向或核准期限不符")
     row = stable.Release().item(name)
+    require(row["sequence"] == 12, "普通余件不接受单件登录和上传")
     extra = switched(row["sequence"], "/".join(pins) if pins else None)
     return dict(scope=scope, intent=intent, expiresAt=expires, sequence=row["sequence"],
                 fileName=name, uploadSha256=row["sha256"], **extra)
@@ -85,6 +87,8 @@ class ScopeRelease(stable.Release):
         require(binding["scope"] == SCOPE
                 and (binding["tagObject"], binding["tagCommit"]) == stable.ISSUER_TAG[2:]
                 and binding["workflowCommit"] != binding["tagCommit"], "后继标签或执行来源不符")
+        if binding.get("survey") or binding.get("scopeMode") == hosted_batch.MODE:
+            return stable.ISSUER_WORKFLOW[0], hosted_batch.WORKFLOW_BLOB
         return stable.ISSUER_WORKFLOW
 
     @staticmethod
@@ -174,18 +178,21 @@ def wait(release, binding, login, *, terminal=True):
 
 
 class Hosted:
-    def __init__(self, workflow_commit, draft_id, items, expires, final, *, mailkit_sha256=None, revision=None):
+    def __init__(self, workflow_commit, draft_id, items, expires, final, *, mailkit_sha256=None, revision=None,
+                 not_accepted_sha256=None):
         self.release = ScopeRelease()
         self.base = dict(workflowCommit=oidc.commit_sha(workflow_commit), draftId=oidc.github_id(draft_id),
                          tagObject=stable.ISSUER_TAG[2], tagCommit=stable.ISSUER_TAG[3])
         self.items, self.expires, self.final = items, expires, final
         self.revision = revision
+        self.not_accepted_sha256 = not_accepted_sha256
         self.signed = {}
         if mailkit_sha256 is not None:
             switched(12, mailkit_sha256)
             self.release.bind_mailkit(mailkit_sha256)
             self.signed[MAILKIT] = mailkit_sha256
         self.prepared = None
+        self.prepared_dispatch = None
 
     def pins(self, n):
         return switched(n, self.signed.get(MAILKIT) if n == 12 else None)
@@ -204,9 +211,26 @@ class Hosted:
         same({k: item[k] for k in expected}, expected, "有效实物与冻结身份不符")
         return row
 
+    def prepare_batch(self, items, work, check):
+        return hosted_batch.prepare(self, items, work, check)
+
+    def prepare_dispatch(self, group, work, check):
+        hosted_batch.prepare_dispatch(self, group, work, check)
+
+    def send_batch(self, group, work, check, accept, stats):
+        return hosted_batch.send(self, group, work, check, accept, stats)
+
+    def inspect_batch(self, group, work, check, accept):
+        return hosted_batch.inspect(self, group, work, check, accept)
+
+    def verify_batch(self, item, work, check):
+        import release_public_verify
+        return release_public_verify.verify_batch(self, item, work, check)
+
     def preflight(self, item, work):
         self.prepared = None
         row = self.row(item)
+        require(row["sequence"] == 12, "普通余件须按范围预检")
         name, head = row["fileName"], self.base["workflowCommit"]
         require(issuer.now() < utc(self.expires), "核准期限已过")
         release = self.release

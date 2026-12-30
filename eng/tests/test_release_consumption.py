@@ -27,6 +27,7 @@ class ConsumptionTests(unittest.TestCase):
                b"Probe.csproj : error NU1102:   - Found 1 version(s) in nuget.org [ Nearest version: 0.2.0-preview.1 ]")
         self.assertTrue(consumer.index_pending(raw, "Du.Abp.MailKit", "0.2.0"))
         for log in (raw.replace(b"MailKit", b"Other"), raw.replace(b"NU1102", b"NU1301"),
+                    raw.replace(b"nuget.org", b"verified"), raw.replace(b"nuget.org", b"other"),
                     raw + b"\nerror NU1301", raw.replace(b"0.2.0", b"0.2.1")):
             self.assertFalse(consumer.index_pending(log, "Du.Abp.MailKit", "0.2.0"))
 
@@ -42,7 +43,10 @@ class ConsumptionTests(unittest.TestCase):
             self.assertEqual(project.find("ItemGroup/PackageReference").get("Version"), f"[{version}]")
             self.assertIn(f'const string scenario = "{consumer.SCENARIOS[name]}";', files["Component.cs"].decode())
             sources = ET.fromstring(files["NuGet.Config"]).findall("packageSources/add")
-            self.assertEqual([s.get("value") for s in sources], [consumer.probe.NUGET])
+            self.assertEqual([s.attrib for s in sources], [dict(key="nuget.org", value=consumer.probe.NUGET)])
+            _, local = consumer.inputs(name, version, "/isolated")
+            sources = ET.fromstring(local["NuGet.Config"]).findall("packageSources/add")
+            self.assertEqual([s.attrib for s in sources], [dict(key="verified", value="/isolated")])
 
     def test_absent_dependency_or_symbol_as_main(self):
         main = dict(packageId="Du.AutoMapper.Collection", version="11.0.2", kind="main", asset={},

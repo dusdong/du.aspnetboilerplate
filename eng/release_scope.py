@@ -1,13 +1,16 @@
 """从已核材料选择余件。单写时先存意向，重启仅按原意向查证。"""
 
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from hashlib import sha256
 import json
+import os
 from pathlib import Path
 import time
 from uuid import uuid4
 
 import publish_106_stable as stable
+import release_scope_batch as batch
 from release_contract import Blocked, encode
 from release_publish import durable, exclusive, sync
 
@@ -47,7 +50,7 @@ def symbol_action(evidence):
             "confirmed-unused-no-inflight": "separate-approval"}.get(evidence, "investigate")
 
 
-def request(audit, first, last, draft, expires, *, isolated, recover_login=None):
+def request(audit, first, last, draft, expires, *, isolated, recover_login=None, root=None):
     items = candidate(audit)
     single = first == last == 12
     require(single or 15 <= first <= last <= 52, "只允许单独 12 或 15–52 内的明确范围")
@@ -66,11 +69,36 @@ def request(audit, first, last, draft, expires, *, isolated, recover_login=None)
                 and (main["packageId"], main["version"]) == (symbols["packageId"], symbols["version"]),
                 "缺少同版主包关闭交接")
         handoff = prior.copy()
-    return dict(**recovery, isolated=isolated, source=SOURCE, workflowCommit=audit["sources"]["executionCommit"],
+    plan = dict(**recovery, isolated=isolated, source=SOURCE, workflowCommit=audit["sources"]["executionCommit"],
                 manifestSha256=audit["manifestSha256"], revisionManifestSha256=audit["revisionManifestSha256"],
                 draftId=draft, expires=expires, handoff=handoff, actions=ACTIONS.copy(), first=first, last=last,
-                targets=[dict(key=identity(i), sha256=i["sha256"], prerequisites=i["prerequisites"])
+                targets=[dict(key=identity(i), sha256=i["sha256"], prerequisites=i["prerequisites"].copy())
                          for i in items[first:last + 1]])
+
+    if not single:
+        plan.update(mode=batch.MODE, workflow=stable.login.WORKFLOW,
+                    productionCommit=audit["sources"].get("productionCommit", stable.ISSUER_TAG[3]),
+                    actions=["inspect", "dispatch", "permit", "exchange", "push", "verify"],
+                    batchWaitSeconds=audit.get("batchWaitSeconds", 3600),
+                    indexWaitSeconds=audit.get("indexWaitSeconds", 900))
+        for n, target in enumerate(plan["targets"], first):
+            target.update(sequence=n, bytes=items[n]["bytes"], fileName=Path(items[n]["path"]).name)
+        if root is not None:
+            plan.update(writeCandidates=[], recoveries={})
+            observed = progress(items, root, isolated)
+            unresolved = "unknown" in observed[15:]
+            for n in range(first, last + 1):
+                state = observed[n]
+                if state in batch.RETRY:
+                    _, link = current(root, items[n], isolated)
+                    plan["recoveries"][str(n)] = dict(intent=link["intent"], status=state)
+                if state in batch.RETRY | {"pending"}:
+                    plan["writeCandidates"].append(n)
+            if unresolved:
+                plan["writeCandidates"].clear()
+            if not plan["writeCandidates"]:
+                plan["actions"] = ["inspect", "verify"]
+    return plan
 
 
 def guard(approval, expected, root):
@@ -84,48 +112,137 @@ def location(root, item):
 
 
 def record(folder, phase, binding, data):
-    durable(folder / (phase + ".json"), encode(dict(binding=binding, result=data)))
+    path = folder / (phase + ".json")
+    raw = encode(dict(binding=binding, result=data))
+    if "batch" not in binding:
+        durable(path, raw)
+        return
+    # 硬链接只发布已同步的完整原件，进程中断时临时文件不能冒充回执。
+    temporary = folder / ("partial-" + uuid4().hex)
+    durable(temporary, raw)
+    os.link(temporary, path)
+    temporary.unlink()
+    sync(folder)
+
+
+def registration(root, group):
+    return root / ("registering-" + group["intent"] + ".json")
+
+
+def registering(root, group):
+    """只有派发前独有的完整标记才能证明通道尚未启动。"""
+    marker = registration(root, group)
+    if not marker.exists():
+        return False
+    require(not marker.is_symlink() and marker.read_bytes() == encode(group)
+            and not (root / ("dispatching-" + group["intent"] + ".json")).exists(), "批次登记标记异常")
+    return True
+
+
+def attempt(root, item, isolated, observed=None):
+    folder = location(root, item)
+    if not folder.exists() and not folder.is_symlink():
+        return folder, "pending", None
+    previous = None
+    while True:
+        require(not folder.is_symlink(), "进度目录不允许链接")
+        state, binding = read_attempt(folder, item, isolated)
+        if binding and "batch" in binding:
+            if registering(root, binding["batch"]):
+                require(state == "unknown", "登记阶段不能已有运行结果")
+                state = "not-started"
+            elif observed is not None:
+                observed.add((item["referenceSequence"], binding["batch"]["intent"]))
+        if previous and binding:
+            approval = binding.get("batch", binding)["approval"]
+            require(approval["recoveries"].get(str(item["referenceSequence"])) == previous, "恢复意向错配")
+        if state not in batch.RETRY:
+            return folder, state, binding
+        previous = dict(intent=binding["intent"], status=state)
+        child = folder / "next"
+        if not child.exists() and not child.is_symlink():
+            return folder, state, binding
+        folder = child
 
 
 def current(root, item, isolated):
-    folder = location(root, item)
-    require(not folder.is_symlink(), "进度目录不允许链接")
-    if not folder.exists():
-        return "pending", None
+    return attempt(root, item, isolated)[1:]
+
+
+def read_attempt(folder, item, isolated):
     phase, binding = "unknown", None
     for name, state, prior in (("intent", "unknown", None), ("accepted", "accepted", "unknown"),
                                ("verified", "verified-open", "accepted"), ("closed", "verified", "verified-open"),
-                               ("reused", "reuse", None)):
+                               ("reused", "reuse", None), ("outcome", None, "unknown")):
         path = folder / (name + ".json")
+        require(not path.is_symlink(), "进度回执不允许链接")
         if not path.exists():
             continue
         entry = json.loads(path.read_bytes())
-        link = entry["binding"]
+        link, result = entry["binding"], entry["result"]
         require(link["key"] == identity(item) and link["sha256"] == item["sha256"]
                 and link["isolated"] is isolated, "同键异物或隔离来源不符")
         require((binding is None and prior is None) or (binding == link and phase == prior), "意向或回执不连续")
-        require(entry["result"]["status"] == ("verified" if name == "reused" else name), "回执状态不符")
+        if name == "outcome":
+            require("batch" in link and result["status"] in batch.RETRY, "未证实未受理")
+            state = result["status"]
+        else:
+            require(result["status"] == ("verified" if name == "reused" else name), "回执状态不符")
+        if "batch" in link:
+            group = link["batch"]
+            if name == "intent":
+                plan = group["approval"]
+                n = item["referenceSequence"]
+                require(plan["mode"] == batch.MODE and plan["isolated"] is isolated and n >= 15
+                        and group["selectionSha256"] == batch.checksum(plan, group["positions"])
+                        and link["intent"] == batch.item_intent(group["intent"], n)
+                        and link["key"] == batch.receipt_key(group, n)["key"]
+                        and link["sha256"] == batch.receipt_key(group, n)["sha256"], "批次意向不符")
+            elif name in ("accepted", "outcome"):
+                batch.validate_receipt(group, result)
+                require(link["intent"] == result["intent"], "受理件错配")
+            elif name == "verified":
+                state = "verified"
+            else:
+                raise Blocked("批量意向不可套用单件关闭")
         phase, binding = state, link
     return phase, binding
 
 
 def progress(items, root, isolated):
-    states = []
+    states, runs, intended, observed = [], {}, set(), set()
+    for marker in root.glob("dispatching-*.json"):
+        require(not marker.is_symlink(), "派发标记不允许链接")
+        group = json.loads(marker.read_bytes())
+        require(marker.name == "dispatching-" + group["intent"] + ".json"
+                and group["approval"]["isolated"] is isolated
+                and group["selectionSha256"] == batch.checksum(group["approval"], group["positions"]),
+                "派发标记异常")
+        intended.update((n, group["intent"]) for n in group["positions"])
     for n, item in enumerate(items):
         if n == 12 or n >= 15:
-            states.append(current(root, item, isolated)[0])
+            folder, state, link = attempt(root, item, isolated, observed)
+            if link and "batch" in link and (n, link["batch"]["intent"]) in observed:
+                intended.update((m, link["batch"]["intent"]) for m in link["batch"]["positions"])
+            if state != "unknown" and link and "batch" in link and (n, link["batch"]["intent"]) in observed:
+                phase = "outcome" if state in batch.RETRY else "accepted"
+                run = json.loads((folder / (phase + ".json")).read_bytes())["result"]["runId"]
+                require(runs.setdefault(link["batch"]["intent"], run) == run, "同批回执运行不唯一")
+            states.append(state)
             continue
         prior = item.get("prior")
         if prior:
             require(prior["sha256"] == item["sha256"], "已有结果与本次实物不符")
         states.append(prior["state"] if prior else "unknown")
+    for n, _ in intended - observed:
+        states[n] = "unknown"
     return states
 
 
 def missing(item, items, states):
-    available = {i["packageId"]: "[" + i["version"] + "]" for i, state in zip(items, states)
+    available = {i["packageId"].lower(): i["version"] for i, state in zip(items, states)
                  if i["kind"] == "main" and state in DONE}
-    return [name for name, version in item["prerequisites"].items() if available.get(name) != version]
+    return batch.missing(item, available)
 
 
 def report(items, root, isolated):
@@ -137,17 +254,37 @@ def report(items, root, isolated):
             row.update(item["prior"])
         elif row["state"] in DONE | {"verified-open"} and not isolated:
             phase = "reused" if row["state"] == "reuse" else "verified"
-            proof = json.loads((location(root, item) / (phase + ".json")).read_bytes())["result"]
+            folder, _, _ = attempt(root, item, isolated)
+            proof = json.loads((folder / (phase + ".json")).read_bytes())["result"]
             row["signedMainSha256"] = proof.get("main", {}).get("downloadSha256")
             if item["kind"] == "symbols":
                 symbols = proof.get("symbols", {})
                 row.update(archiveSha256=symbols.get("archiveSha256"), pdbSha256=symbols.get("pdbSha256"))
+    groups = {state: [] for state in ("pending", "blocked", "accepted", "unknown", "verified",
+                                    "reuse", "rejected", "not-started", "verified-open")}
+    for row in rows[15:]:
+        if row["state"] not in DONE | {"pending"}:
+            folder, state, link = attempt(root, items[row["sequence"]], isolated)
+            if link:
+                row["intent"] = link["intent"]
+                if "batch" in link:
+                    row["batchIntent"] = link["batch"]["intent"]
+                    if state != "unknown" and not registering(root, link["batch"]):
+                        phase = "outcome" if state in batch.RETRY else "accepted"
+                        row["runId"] = json.loads((folder / (phase + ".json")).read_bytes())["result"]["runId"]
+        phase = "blocked" if row["state"] == "pending" and row["missing"] else row["state"]
+        groups[phase].append(row["sequence"])
+        row["nextAction"] = {"blocked": "wait-dependencies", "pending": "inspect", "unknown": "investigate",
+                             "accepted": "verify-only", "verified-open": "legacy-close",
+                             "not-started": "review-resume", "rejected": "new-approval"}.get(phase, "reuse")
     remaining = [row for row in rows[15:] if row["state"] not in DONE]
     pending = [n for n in range(1, 15) if states[n] not in DONE]
     ordinary = [rows[12], *remaining] if 12 in pending else remaining
-    return dict(isolated=isolated, releaseReady=False, items=rows, remaining=len(remaining),
+    upcoming = next((r for r in ordinary if r["state"] == "unknown"),
+                    next((r for r in ordinary if r["state"] != "pending"), next(iter(ordinary), None)))
+    return dict(isolated=isolated, releaseReady=False, items=rows, remaining=len(remaining), ordinary=groups,
                 remainingAll=len(remaining) + len(pending), ordinaryPending=len(ordinary),
-                next=next((r for r in ordinary if r["state"] != "pending"), next(iter(ordinary), None)),
+                next=upcoming,
                 ordinaryRange=[15, 52], legacyPending=pending, revisionSymbols=symbol_action(states[14]))
 
 
@@ -238,13 +375,262 @@ def advance(root, item, channel, approval, check, stats, budget):
     record(folder, "closed", binding, {"status": "closed"})
 
 
-def execute(audit, root, channel, expected, approval, check_source, *, confirmation_seconds=None):
+def prepare(items, states, root, channel, plan, check, stats):
+    """先核占用，再扣除复用。只将依赖可在本批满足的件列入写集合。"""
+    isolated = plan["isolated"]
+    positions = range(plan["first"], plan["last"] + 1)
+    selected = [n for n in positions if states[n] in batch.RETRY | {"pending"}]
+    if not selected:
+        return None
+    require("dispatch" in plan["actions"] and (isolated or "writeCandidates" in plan),
+            "正式批量须按当前进度核准明确写集合")
+    require(all(states[n] == "pending" or str(n) in plan.get("recoveries", {}) for n in selected),
+            "上次未受理或未尝试，须另批恢复")
+    # 这里只推导可能满足的前置，已受理主包不必等完整消费。实际放行另核签后字节。
+    possible = ["verified" if state == "accepted" and i in positions else state
+                for i, state in enumerate(states)]
+    pending = []
+    for n in selected:
+        if not missing(items[n], items, possible):
+            possible[n] = "verified"
+            pending.append(n)
+    if not pending and any(states[n] == "accepted" for n in positions):
+        return None
+    require(pending, "范围内仍缺可用前置")
+    require(set(pending) <= set(plan.get("writeCandidates", pending)), "待发集合超出本次核准")
+    check()
+    evidence = channel.prepare_batch([items[n] for n in pending], root / ("prepare-" + uuid4().hex), check)
+    require(evidence.keys() == set(pending) and all(v["status"] in ("absent", "verified")
+                                                  for v in evidence.values()), "占用或公开实物未核清")
+    writes = [n for n in pending if evidence[n]["status"] == "absent"]
+    group = None
+    if writes:
+        group = dict(intent=uuid4().hex, positions=writes, selectionSha256=batch.checksum(plan, writes),
+                     approval=plan, deadline=stats["batchDeadline"])
+        durable(registration(root, group), encode(group))
+    for n in pending:
+        check()
+        item = items[n]
+        folder, state, _ = attempt(root, item, isolated)
+        require(state == states[n], "登记期间进度已变化")
+        if state in batch.RETRY:
+            folder = folder / "next"
+        staging = root / ("staging-" + uuid4().hex)
+        staging.mkdir(mode=0o700)
+        link = dict(key=identity(item), sha256=item["sha256"], isolated=isolated)
+        if n in writes:
+            link.update(intent=batch.item_intent(group["intent"], n), batch=group)
+            record(staging, "intent", link, dict(status="intent"))
+        else:
+            link.update(intent=uuid4().hex, approval=plan)
+            record(staging, "reused", link, evidence[n])
+            stats["reused"] += 1
+        staging.rename(folder)
+        sync(folder.parent)
+    return group
+
+
+def utc_time(value):
+    """计量缺失不改变已经核实的上传结果。"""
+    if not isinstance(value, str) or not value.endswith(("Z", "+00:00")):
+        return None
+    try:
+        stamp = datetime.fromisoformat(value)
+        return stamp if stamp.tzinfo == timezone.utc else None
+    except ValueError:
+        return None
+
+
+def accepted_interval(stats, completed, count):
+    """只计单次正常派发，按首次回读的逐件事件计时，不计后续公开核验。"""
+    if (stats["confirmedAt"] is None or stats["resumed"] or stats["dispatches"] != 1
+            or stats["uploadAttempts"] != count or stats["targetRequests"] != count or len(completed) != count):
+        return
+    start = previous = utc_time(stats["confirmedAt"])
+    for value in completed:
+        stamp = utc_time(value)
+        if stamp is None or stamp < previous:
+            return
+        previous = stamp
+    stats["lastAcceptedAt"] = completed[-1]
+    stats["confirmationToAcceptanceSeconds"] = round((previous - start).total_seconds(), 3)
+
+
+def transfer(group, items, root, channel, check, stats, start, *, inspect):
+    """同一运行逐件落盘。中断后只查原运行，缺事件始终为 unknown。"""
+    isolated = group["approval"]["isolated"]
+    folders, runs, completed = {}, set(), []
+    require(registering(root, group) is not inspect, "不能复用已进入派发阶段的意向")
+    for n in group["positions"]:
+        folder, state, link = attempt(root, items[n], isolated)
+        require(link and link.get("batch") == group, "同批意向缺失或错配，停止查证")
+        folders[n] = folder, link
+        if inspect and state != "unknown":
+            phase = "outcome" if state in batch.RETRY else "accepted"
+            runs.add(json.loads((folder / (phase + ".json")).read_bytes())["result"]["runId"])
+    require(len(runs) <= 1, "同批回执运行不唯一")
+    work = folders[group["positions"][0]][0] / "hosted"
+
+    def accept(receipt):
+        batch.validate_receipt(group, receipt)
+        runs.add(receipt["runId"])
+        require(len(runs) == 1, "同批回执运行不唯一")
+        folder, link = folders[receipt["sequence"]]
+        phase = "accepted" if receipt["status"] == "accepted" else "outcome"
+        path = folder / (phase + ".json")
+        require(not (folder / ("outcome.json" if phase == "accepted" else "accepted.json")).exists(),
+                "原受理结果矛盾")
+        if path.exists():
+            require(json.loads(path.read_bytes())["result"] == receipt, "原回执发生变化")
+            return
+        record(folder, phase, link, receipt)
+        if phase == "accepted":
+            stats["acceptedReceipts"] += 1
+            completed.append(receipt.get("completedAt"))
+            start(receipt["sequence"], folder, link)
+
+    check()
+    if inspect:
+        channel.inspect_batch(group, work, check, accept)
+    else:
+        prepare_dispatch = getattr(channel, "prepare_dispatch", None)
+        if prepare_dispatch is not None:
+            prepare_dispatch(group, work, check)
+            check()
+        # 在所有只读准备及最终核权后撤下未启动证明。改名后即使没有远端回执也只能查证。
+        registration(root, group).rename(root / ("dispatching-" + group["intent"] + ".json"))
+        sync(root)
+        stats["dispatchAttempts"] += 1
+        # 异常中断时无确证的计数留空，由通道按实际调用和回读证据补齐。
+        stats.update(dict.fromkeys(batch.METRICS))
+        channel.send_batch(group, work, check, accept, stats)
+        accepted_interval(stats, completed, len(group["positions"]))
+
+
+def check_item(channel, item, folder, link, guard):
+    guard()
+    proof = channel.verify_batch(item, folder / "checks", guard)
+    if proof["status"] == "verified":
+        record(folder, "verified", link, proof)
+        return None
+    require(proof["status"] in ("pending", "absent") and proof.get("reason") in
+            ("public-index", "restore-index", "pdb-index", "source-unavailable", "source-timeout"),
+            "签后实物校验失败")
+    return proof["reason"]
+
+
+def follow(items, root, channel, plan, check, stats, deadline, unknown):
+    """回读受理即启动独立查验。已有成功逐件落盘，各轮只补缺项。"""
+    selected = range(plan["first"], plan["last"] + 1)
+    isolated = plan["isolated"]
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        checks = {}
+
+        def start(n, folder, link):
+            stats["verificationAttempts"] += 1
+            checks[n] = pool.submit(check_item, channel, items[n], folder, link, check)
+
+        def guard_send():
+            check()
+            for future in checks.values():
+                if future.done():
+                    future.result()
+
+        for n in selected:
+            folder, state, link = attempt(root, items[n], isolated)
+            if state == "accepted":
+                start(n, folder, link)
+        if unknown:
+            for group in unknown.values():
+                transfer(group, items, root, channel, check, stats, start, inspect=True)
+        else:
+            states = progress(items, root, isolated)
+            group = prepare(items, states, root, channel, plan, guard_send, stats)
+            if group:
+                transfer(group, items, root, channel, guard_send, stats, start, inspect=False)
+        delay = 10
+        while checks:
+            limit = min(deadline, time.monotonic() + plan["indexWaitSeconds"])
+            stats["verificationRounds"] += 1
+            while checks:
+                waiting = {}
+                for n, future in checks.items():
+                    reason = future.result()
+                    if reason:
+                        waiting[str(n)] = reason
+                stats["waiting"] = waiting
+                checks.clear()
+                if not waiting:
+                    return
+                wait(min(delay, limit - time.monotonic()), stats, "indexWaitSeconds", check)
+                delay = min(delay * 2, 60)
+                for key in waiting:
+                    n = int(key)
+                    folder, state, link = attempt(root, items[n], isolated)
+                    require(state == "accepted", "待验进度已变化")
+                    start(n, folder, link)
+                if time.monotonic() >= limit:
+                    break
+
+
+def run_batch(items, states, root, channel, plan, guard_scope, stats):
+    isolated = plan["isolated"]
+    selected = range(plan["first"], plan["last"] + 1)
+    require(states[12] in DONE | {"pending"}, "先按原意向查证，禁止跳项")
+    stats.update(dict.fromkeys(batch.METRICS, 0))
+    stats.update(acceptedReceipts=0, verificationRounds=0, reused=sum(states[n] in DONE for n in selected), waiting={})
+    unknown, renewed = {}, []
+    until = datetime.fromisoformat(plan["expires"]).timestamp()
+    now = datetime.now(timezone.utc).timestamp()
+    require(plan["batchWaitSeconds"] > 0 and plan["indexWaitSeconds"] > 0, "批次预算无效")
+    until = min(until, now + plan["batchWaitSeconds"])
+    for n in stats["resumed"]:
+        if states[n] in batch.RETRY:
+            continue
+        folder, actual, link = attempt(root, items[n], isolated)
+        require(link and actual == states[n], "意向落盘不明，须查证原目录")
+        if "batch" not in link:
+            require(n in selected and len(stats["resumed"]) == 1, "先按旧意向查证，禁止跳项")
+            advance(root, items[n], channel, plan, guard_scope, stats, plan["indexWaitSeconds"])
+            require(all(m == n or states[m] in DONE for m in selected), "旧意向已核，其他目标另批")
+            return
+        group = link["batch"]
+        if states[n] == "unknown":
+            require(n in selected and all(m in selected for m in group["positions"]), "须按原范围查证，禁止跳项")
+            unknown[group["intent"]] = group
+        if n in selected:
+            if group["approval"]["expires"] == plan["expires"]:
+                until = min(until, group["deadline"])
+            else:
+                # 新许可可以另给读取预算。同一许可反复重启不能重置截止时间。
+                path = folder / ("budget-" + sha256(plan["expires"].encode()).hexdigest() + ".json")
+                if path.exists():
+                    until = min(until, json.loads(path.read_bytes())["deadline"])
+                else:
+                    renewed.append(path)
+    for path in renewed:
+        durable(path, encode(dict(deadline=until, expires=plan["expires"])))
+    deadline = time.monotonic() + (until - now)
+    stats["batchDeadline"] = until
+
+    def check():
+        guard_scope()
+        require(time.monotonic() < deadline, "已达批次总预算，仅可另批续查")
+
+    if all(states[n] in DONE for n in selected):
+        return
+    require(all(callable(getattr(channel, method, None)) for method in
+                ("prepare_batch", "send_batch", "inspect_batch", "verify_batch")), "批量通道未接通，禁止单件回退")
+    follow(items, root, channel, plan, check, stats, deadline, unknown)
+    remaining = progress(items, root, isolated)
+    require(all(remaining[n] != "unknown" for n in selected), "受理证据不全，须查原运行")
+    require(all(remaining[n] in DONE for n in selected), "仍有未完成件，请按报告另批恢复或补齐前置")
+
+
+def execute(audit, root, channel, expected, approval, check_source, *, confirmation_seconds=None, confirmed_at=None):
     items = candidate(audit)
     first, last, isolated = expected["first"], expected["last"], expected["isolated"]
     require(isolated == isinstance(channel, Rehearsal), "通道与批准不符")
-    require(expected == request(audit, first, last, expected["draftId"], expected["expires"], isolated=isolated,
-                                recover_login=expected.get("recoverLogin")),
-            "执行材料与范围不符")
 
     def check():
         guard(approval, expected, root)
@@ -254,29 +640,32 @@ def execute(audit, root, channel, expected, approval, check_source, *, confirmat
     started = time.monotonic()
     count = int(confirmation_seconds is not None)
     stats = dict(dispatchAttempts=0, verificationAttempts=0, indexWaitSeconds=0, expiryWaitSeconds=0,
-                 confirmationSeconds=confirmation_seconds,
+                 confirmationSeconds=confirmation_seconds, confirmedAt=None, lastAcceptedAt=None,
+                 confirmationToAcceptanceSeconds=None,
                  scopeConfirmations=count, resumed=[], operatorSeconds=None,
                  interactions=count, decisions=count,
                  manualSteps=None, temporaryScripts=None, executorChanges=None, releaseSeconds=None)
+    if not isolated and first != 12 and utc_time(confirmed_at) is not None:
+        stats["confirmedAt"] = confirmed_at
     with exclusive(root):
+        require(expected == request(audit, first, last, expected["draftId"], expected["expires"], isolated=isolated,
+                                    recover_login=expected.get("recoverLogin"),
+                                    root=root if "writeCandidates" in expected else None), "执行材料与范围不符")
         output = root / ("result-" + uuid4().hex + ".json")
         result = dict(completed=False, cost=stats, scope=expected)
         try:
             states = progress(items, root, isolated)
             outstanding = [n for n in [12, *range(15, 53)] if states[n] not in DONE | {"pending"}]
             stats["resumed"] = outstanding
-            require(not outstanding or
-                    (len(outstanding) == 1 and first <= outstanding[0] <= last and
-                     all(s in DONE for s in states[first:outstanding[0]])), "先按原意向查证，禁止跳项")
-            for n in range(first, last + 1):
-                check()
-                item = items[n]
-                require(not missing(item, items, states), "第 %d 件仍缺已验前置" % n)
-                advance(root, item, channel, approval, check, stats, audit.get("indexWaitSeconds", 900))
-                states[n] = current(root, item, isolated)[0]
-                require(states[n] in DONE, "本件尚未完成")
+            if first == 12:
+                require(all(n == first for n in outstanding), "先按原意向查证，禁止跳项")
+                require(not missing(items[first], items, states), "仍缺已验前置")
+                advance(root, items[first], channel, approval, check, stats, audit.get("indexWaitSeconds", 900))
+            else:
+                run_batch(items, states, root, channel, approval, check, stats)
             result["completed"] = True
         except (Exception, KeyboardInterrupt) as error:
+            stats["confirmationToAcceptanceSeconds"] = None
             result["stopped"] = str(error) if isinstance(error, Blocked) else type(error).__name__
             raise
         finally:
@@ -293,6 +682,44 @@ class Rehearsal:
 
     def __init__(self, root):
         self.root = root
+
+    def prepare_batch(self, items, work, check):
+        self.pending = items
+        result = {}
+        for item in items:
+            check()
+            result[item["referenceSequence"]] = self.verify(item, work)
+            if result[item["referenceSequence"]]["status"] == "absent":
+                self.preflight(item, work)
+        return result
+
+    def send_batch(self, group, work, check, accept, stats):
+        check()
+        stats.update(dispatches=1, permits=1, exchanges=0, uploadAttempts=0, targetRequests=0)
+        pending = [i for i in self.pending if i["referenceSequence"] in group["positions"]]
+        allocated = {item["packageId"].lower() for item in pending if item["kind"] == "main"}
+        public = {name.lower(): version[1:-1] for i in pending for name, version in i["prerequisites"].items()
+                  if name.lower() not in allocated}
+        while pending:
+            check()
+            item = batch.ready(pending, public)
+            require(item, "仍缺主包前置")
+            if not stats["exchanges"]:
+                stats["exchanges"] += 1
+            stats["uploadAttempts"] += 1
+            stats["targetRequests"] += 1
+            receipt = batch.receipt_key(group, item["referenceSequence"])
+            accept(receipt | dict(status="accepted", runId="isolated-" + group["intent"]))
+            pending.remove(item)
+            if item["kind"] == "main":
+                public[item["packageId"].lower()] = item["version"]
+
+    def inspect_batch(self, group, work, check, accept):
+        raise Blocked("模拟响应不明，停止派发")
+
+    def verify_batch(self, item, work, check):
+        check()
+        return dict(status="verified", isolated=True)
 
     def verify(self, item, work):
         accepted = (location(self.root, item) / "accepted.json").exists()

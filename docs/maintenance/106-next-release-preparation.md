@@ -1,6 +1,8 @@
 # 10.6 下一步发行准备
 
-**2026-12-30 UTC，原账已验 11/52，第 11 件已关，首阻 12。** 1–11 不重发，原 13、14 永久禁发。生产默认 `v10.5.4`，[正式任务 3.2](../../openspec/changes/prepare-106-stable-publishing/tasks.md)未完成。在发行仓根用原账目录 `LEDGER` 查看 `verifiedPrefix`、`firstBlock`、`pairLinked` 和两账摘要。首阻不能解释为可发送。
+**2026-12-30 13:18:38 UTC，已验 14/53。** 复用引擎、1–12 和有效修订主包 13 已验。修订符号 14 待查，原 13、14 禁发。15–52 的 38 件为待核上限，[批量入口](106-batch-publishing.md)已通过隔离验收，现场预检和发送另批。生产默认 `v10.5.4`，[正式任务 3.2](../../openspec/changes/prepare-106-stable-publishing/tasks.md)未完成。
+
+旧账仍为 11/52。下面的 `LEDGER` 命令只查原窗口。`firstBlock=12` 不表示第 12 件仍未发。
 
 ```sh
 python3 -B eng/release_pair.py status --work "$LEDGER"
@@ -8,21 +10,21 @@ python3 -B eng/release_pair.py status --work "$LEDGER"
 
 **历史快照**　2026-12-27 原账核到 6/52、首阻 7 时，第 3、4 件 SignalR 已分别登记两条 `existingEvidence`，第 5、6 件 Log4Net 已逐件关联两条 `pairReference`，四件均未重发。其他说明中的同次数字也只表示当时状态。
 
-**先处理 MailKit。** 主包一次受理，公开源新空缓存消费、实载和 MIME 已通过。两次签发期限届满不证明已主动撤销。主包已独立关闭。另核准关闭来源，确认旧入口停止和全渠道状态。12 已完成[单件切换演练](106-stable-publishing.md#第-12-件与第-1552-件托管通道)，须另审正式执行，核同版符号、服务 PDB 与源码后关闭。原窗口至此停止。
+**MailKit 已关闭。** 主包已完成公开源新空缓存消费、实载和 MIME。[符号包单次上传](106-stable-publishing.md#第-12-件与第-1552-件托管通道)后完成归档、同版 DLL、服务 PDB 与源码复核。原授权已用尽。以下原工具和 I、J 阶段操作仅限既有记录的解释，不作为普通余件的执行指引。
 
 ## 第 10 件开发顺序
 
 [第 10 件](106-component-acceptance.md#原第十件恢复关闭)已核验。原意向保留首次准备失败、未放行和两条上传均跳过的证据。新意向关联该记录，使用同一份冻结符号，未重建或重发同版主包。
 
-1. 按[专项评审](../../openspec/changes/recover-106-unsent-item-10/design.md)撤下旧版控制系统及工作流，复用既有单件账本和托管作业。
+1. 按[专项评审](../../openspec/changes/archive/2026-12-31-recover-106-unsent-item-10/design.md)撤下旧版控制系统及工作流，复用既有单件账本和托管作业。
 2. 首轮诊断复现日志读取失败。修复后重新获准，验证非终态标题、同提交登录事件、实际渠道和目标状态。按[实际归档](106-release-approvals.md#未发送例外的核准顺序)单独决定发送一次。
-3. [正式运行](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/52492318173)只有一次符号请求，返回 HTTP 201。只按该运行查账，不再使用诊断或发送入口。到 10 停止，后件须另审[后继兼容](../../openspec/changes/continue-106-approved-items/tasks.md#5-后继兼容评估)。
+3. [正式运行](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/52492318173)只有一次符号请求，返回 HTTP 201。只按该运行查账，不再使用诊断或发送入口。到 10 停止，后件须另审[后继兼容](../../openspec/changes/archive/2026-12-31-continue-106-approved-items/tasks.md#5-后继兼容评估)。
 
 **原恢复入口只适用于原范围。** [恢复关联](../../eng/stable_106_retry.py#L55)与[第四版读者](../../eng/stable_106_resumed.py#L31)限定记录长度。保留该限制，不再为加入第 13 位而扩展。以下隔离样本仅说明原版本的行为。
 
 ### 后继隔离复核
 
-[新读者](../../eng/stable_106_successor.py)只在独立进程复核[隔离设计](../../openspec/changes/continue-106-approved-items/design.md#恢复记录与普通后继的隔离验收)列出的证据。复用完整两账、原始作业、诊断、单件报告、消费和签发校验。首次失败按独立固定的十行快照核对，历史例外按第九件批准时的清单和原字节复核。新读者不改原工具、原快照和索引，不调用预检、交换或上传。
+[新读者](../../eng/stable_106_successor.py)只在独立进程复核[隔离设计](../../openspec/changes/archive/2026-12-31-continue-106-approved-items/design.md#恢复记录与普通后继的隔离验收)列出的证据。复用完整两账、原始作业、诊断、单件报告、消费和签发校验。首次失败按独立固定的十行快照核对，历史例外按第九件批准时的清单和原字节复核。新读者不改原工具、原快照和索引，不调用预检、交换或上传。
 
 在发行仓根运行。须从同一独立核准记录取得原件根、隔离索引路径和摘要。缺任何一项即停。不得对待核文件现场自签。
 
@@ -69,7 +71,7 @@ python3 -B eng/stable_106_preflight.py --work "$LEDGER" --bundle "$BUNDLE" \
 
 后续版本另开批次，只用版本配置与必要数据描述变化。维护者选版和核准范围，工具负责依赖分析、复用判断、制备验证、授权内执行、进度与报告。下表和 J 记录原定稿入口的行为。对已交付件先按 [K 逐件计划](#k-1060-逐件计划)分流。
 
-[后续版本的日常路径](release-daily.md)已支持隔离批次的有界授权、单次续验和有界等待。合成样本分两次显式启动，主包 2 轮、符号 4 轮共 6 轮观察均通过，等待期间释放写锁。实包联验结果以[有界等待验收记录](../../openspec/changes/bound-release-verification/tasks.md)为准。新批演练不能用于本批正式操作。
+[后续版本的日常路径](release-daily.md)已支持隔离批次的有界授权、单次续验和有界等待。合成样本分两次显式启动，主包 2 轮、符号 4 轮共 6 轮观察均通过，等待期间释放写锁。实包联验结果以[有界等待验收记录](../../openspec/changes/archive/2026-12-31-bound-release-verification/tasks.md)为准。新批演练不能用于本批正式操作。
 
 | 环节 | 自动化输入和输出 | 停止条件与验收 |
 | --- | --- | --- |
@@ -105,7 +107,7 @@ python3 -B eng/stable_106_preflight.py --work "$LEDGER" --bundle "$BUNDLE" \
 | 7–8 | EntityFramework.Common | 按原意向复核，已验件不重发 |
 | 9 | HangFire.AspNetCore 主包及实际作业已验 | 仅按[历史例外](106-component-acceptance.md#第-9-件独立历史例外)关闭。两次凭据实际处置仍未知，禁止重发 |
 | 10 | 同版符号首次准备失败，单件恢复后已关闭 | 保留[两次运行及独立验收](106-component-acceptance.md#原第十件恢复关闭)，禁止重发 |
-| 11–12 | MailKit 主包已关闭，符号未获准 | 来源与符号另审。禁止重发主包 |
+| 11–12 | MailKit 主符均已验已关 | 复用，不重新登录或上传 |
 | 13 | [独立修订主包](106-open-telemetry-revision-batch.md)已公开验证 | 排除原件，复用 `otel-main` |
 | 14 | 没有可核的独立符号交付证明 | 原件禁发。按[条件分支](#第-14-位的条件分支)核 `otel-symbols`，不得跳过 |
 | 15–52 | 19 对已通过[逐件隔离消费](#逐件隔离消费)，未作公开验收 | 按真实依赖和批准范围处理。复用 Du.AutoMapper 14.0.2 和原符号，不重传 |
@@ -156,13 +158,13 @@ python3 -ESB eng/tests/test_release_consumption.py --work "$WORK" \
 
 本地定稿的 19 对均通过，覆盖 34 条受控直接边和 603 份 PDB 文档（含 14 份生成文档）。43 以合成身份在回环完成授权、兑换和刷新，返回 302、200、200。Redis 仅替代存储，LDAP 只核默认设置，37 仅核日志回调，未验证真实外部服务、权限管理器或生产数据库。公开签后消费、服务端符号和远端源码均未验。
 
-获准正式执行时，[托管入口](../../eng/release_hosted.py)先验公开签名及冻结成员，主件从 nuget.org 冷还原，逐包核对公开签后摘要及第三方锁。符号件另核同版主包、服务 PDB 和远端源码。缺证即停，隔离结果不能关闭正式验收。
+获准正式执行时，[托管端](../../eng/release_hosted_batch.py)核发送前置。[验证端](../../eng/release_public_verify.py)独立核公开签名及冻结成员，主包从 nuget.org 冷还原，逐包核对公开签后摘要及第三方锁。符号件另核同版主包、服务 PDB 和远端源码。缺证即停，隔离结果不能关闭正式验收。
 
 #### 19 和 23 的独立候选补验
 
 原组合报告与[补充断言](../../eng/tests/106-candidate-supplement.patch)原样保留。新单项探针已直接核两个租户实体的标识和名称回读，以及同一请求内工作单元的完成和释放顺序。39 负责 SQLite 中同名用户与权限记录的查询隔离。旧组合补丁及报告复读无需重复执行。
 
-中断先查原意向与回执。受理后仅在授权预算内续验，登记失败只凭确定回执补当前进度，因果不明即停。每件自动核动态条件和适用的关闭结果。新批按键恢复，不依赖原双账前缀。
+中断先查原意向与回执。受理后仅在授权预算内续验，登记失败只凭确定回执补当前进度，因果不明即停。[批量托管路径](106-batch-publishing.md)每件核动态条件，等待公开索引只阻塞相关依赖，不逐件等凭据届期。新批按键恢复，不依赖原双账前缀。
 
 ## Release Notes 草案（未发布）
 

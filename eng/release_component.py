@@ -32,7 +32,7 @@ WORKFLOW = ".github/workflows/publish-next-major-preview.yml"
 IDENTITY = dict(repository=daily.oidc.REPO, publisher=daily.PUBLISHER, environment="nuget-r5",
                 subject="repo:" + daily.oidc.REPO + ":environment:nuget-r5", permissions=["contents:read", "id-token:write"],
                 workflow=WORKFLOW, login="8d196754b4036150537f80ac539e15c2f1028841",
-                workflowSha256="78ade4600eb30c8f5280f0adb017afd6340ad98faca4c97de3bbb63eab1d55af",
+                workflowSha256="4f05d710fb38295ae58bffc9c360334483ddde5ee5fcee643adda87070045890",
                 destination=daily.oidc.NUGET_SOURCE, trust="offline-pinned", exclusive=True, inFlight=0)
 WINDOW = "schemaVersion registrationSha256 validFrom validUntil exclusiveUntil"
 

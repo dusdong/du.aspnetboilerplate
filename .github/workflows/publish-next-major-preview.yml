@@ -5,9 +5,9 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 预览与稳定版分别选择仅登录或单件上传
+        description: 预览或稳定版单件，普通范围仅用 stable-batch
         type: choice
-        options: [login-only, publish, stable-login-only, stable-publish]
+        options: [login-only, publish, stable-login-only, stable-publish, stable-batch]
         required: true
       workflow_commit:
         description: 已核准的当前 main 完整 SHA
@@ -243,3 +243,38 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 -B eng/stable_106_issuer.py
+
+  stable-batch:
+    if: >-
+      github.repository == 'dusdong/du.aspnetboilerplate' &&
+      github.event_name == 'workflow_dispatch' && github.run_attempt == '1' &&
+      github.ref == 'refs/heads/main' && github.sha == inputs.workflow_commit &&
+      inputs.mode == 'stable-batch' && inputs.archive && inputs.draft_id && inputs.asset_id &&
+      inputs.intent && !inputs.login_run && inputs.tag_commit && inputs.tag_object
+    environment: nuget-r5
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    permissions:
+      actions: read
+      # 与稳定单件作业相同，受控读取私有草稿及附件。
+      contents: write
+      id-token: write
+    steps:
+      - name: 检出本次运行的主仓提交
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: 准备 NuGet CLI
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        env:
+          DOTNET_INSTALL_DIR: ${{ runner.temp }}/stable-106-dotnet
+        with:
+          dotnet-version: '10.0.405'
+          skip-lts-prepass: true
+
+      - name: 按核准范围串行上传就绪归档
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -ESB eng/release_hosted_batch.py

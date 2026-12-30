@@ -195,7 +195,9 @@ class Release(hosted.Release):
     @staticmethod
     def job_facts(response, conclusion, *, login_only=False, prior_failure=False):
         jobs = {job["name"]: job for job in response["jobs"]}
-        require(response["total_count"] == len(response["jobs"]) == 3 and jobs.keys() == {login.MODE, MODE, oidc.JOB}
+        legacy = {login.MODE, MODE, oidc.JOB}
+        require(response["total_count"] == len(response["jobs"]) == len(jobs)
+                and jobs.keys() in (legacy, legacy | {"stable-batch"})
                 and all(job["status"] == "completed" for job in jobs.values()), "作业不完整或重复")
         job = jobs.pop(login.MODE if login_only else MODE)
         require(all(other["conclusion"] == "skipped" and other["steps"] == [] for other in jobs.values()),

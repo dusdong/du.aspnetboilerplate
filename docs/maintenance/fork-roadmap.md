@@ -6,7 +6,7 @@
 
 后续版本按[受控发行流程](npm-package-release.md#后续版本的受控流程)准备。真实 OIDC 暂存、维护者批准和公开复验仍待[下一批验收](npm-automation.md#逐批顺序)。`abp-web-resources` 继续使用上游 `6.1.0`，按[两仓来源](../compatibility/angular-ecosystem.md#web-resources-分发维护登记)维护，独立发行暂缓。
 
-[10.6 统一源码](unified-framework-source.md)与公开包分开验收。当前优先核对[稳定版逐件可用范围](106-standard-batch-plan.md)和[已有材料的接续条件](../../openspec/changes/archive/2026-12-26-verify-106-release-readiness/proposal.md)。沿用定稿和独立观测修订，主符分验，正式操作继续按[本批单件规则](106-stable-publishing.md)分别核准。下列版本与回退入口继续按原批次使用。
+[10.6 统一源码](unified-framework-source.md)与公开包分开验收。当前优先核对[稳定版逐件可用范围](106-standard-batch-plan.md)和[已有材料的接续条件](../../openspec/changes/archive/2026-12-26-verify-106-release-readiness/proposal.md)。沿用定稿和独立观测修订，主符分验，第 9–12 件按[原单件规则](106-stable-publishing.md)结束。普通余件已通过[批量隔离验收](106-batch-publishing.md)，现场预检和发送另行核准。下列版本与回退入口继续按原批次使用。
 
 新批次的[日常发行与异常恢复](dual-release-paths.md)已在隔离环境演练。两组候选用同套工具按依赖选件、本地冷验及回退。一次批次授权和逐件执行仅用替身验收，未接正式托管。继续独立主符，[符号对照](release-symbols.md)尚缺真实断点、服务及需求证据。10.6 原账和单件授权不变。
 

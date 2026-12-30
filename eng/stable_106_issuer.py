@@ -47,14 +47,16 @@ def request(host, method, path, bearer, body=None):
         connection.close()
 
 
-def exchange():
+def exchange(*, request_token=None, before_exchange=None):
     # 只在固定作业内调用，不使用代理、重定向、重试或外部可配置的 NuGet 地址。
     url = urlsplit(os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"])
     require(url.scheme == "https" and re.fullmatch(r"[a-z0-9-]+(?:\.[a-z0-9-]+)*\.actions\.githubusercontent\.com",
             url.netloc) and url.path.startswith("/") and url.query and not url.fragment
             and "audience" not in url.query.lower(), "OIDC 端点不符")
     token = request(url.netloc, "GET", url.path + "?" + url.query + "&audience=https%3A%2F%2Fwww.nuget.org",
-                    os.environ.pop("ACTIONS_ID_TOKEN_REQUEST_TOKEN"))
+                    request_token if request_token is not None else os.environ.pop("ACTIONS_ID_TOKEN_REQUEST_TOKEN"))
+    if before_exchange is not None:
+        before_exchange()
     result = request("www.nuget.org", "POST", "/api/v2/token", token["value"],
                      json.dumps(dict(username=oidc.OWNER, tokenType="ApiKey")).encode())
     exact(result, "apiKey expires tokenType")
@@ -173,7 +175,7 @@ def hosted_log(job):
         raise VerificationError(f"{stage}失败 {type(error).__name__}") from None
 
 
-def local_log(job):
+def local_log(job, *, pending=False):
     try:
         result = subprocess.run(["gh", "api", *log_options(), "--hostname", "github.com", "--method", "GET",
                                  f"repos/{oidc.REPO}/actions/jobs/{job}/logs"],
@@ -185,6 +187,8 @@ def local_log(job):
     if result.returncode:
         # 丢弃响应正文、下载地址及错误原文。只提取 gh 已报告的 HTTP 状态。
         status = re.search(rb"\bHTTP ([45]\d\d)\b", getattr(result, "stderr", b"") or b"")
+        if pending and status and status[1] == b"404":
+            return None  # 运行中尚无可读日志。终态必须完整取得。
         code = " HTTP " + status[1].decode() if status else ""
         raise VerificationError("托管作业日志不可读：gh 非零退出" + code)
     return result.stdout

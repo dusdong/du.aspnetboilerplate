@@ -323,6 +323,7 @@ def simulate_cli(path, item, bound, process):
     output = []
     adapter = FunctionType(oidc.push_archive.__code__, oidc.push_archive.__globals__ |
                            dict(subprocess=process, print=lambda line, **_: output.append(line)))
+    adapter.__kwdefaults__ = oidc.push_archive.__kwdefaults__.copy()
     adapter(path, item["sha256"], once=True, binding=bound, api_key=process.credential)
     require(process.calls == len(output) == 1 and output[0].startswith("NUGET_CLI "), "isolated.cli")
     return _json(output[0].removeprefix("NUGET_CLI ").encode(), "isolated.cli")

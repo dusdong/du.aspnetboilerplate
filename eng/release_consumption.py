@@ -50,7 +50,9 @@ def inputs(name, version, source):
     config = ET.Element("configuration")
     for key in ("packageSources", "fallbackPackageFolders", "packageSourceMapping"):
         ET.SubElement(ET.SubElement(config, key), "clear")
-    ET.SubElement(config.find("packageSources"), "add", key="verified", value=source)
+    # NU1102 记录源别名。仅官方源与 index_pending 的严格判据共用该名称。
+    ET.SubElement(config.find("packageSources"), "add", key="nuget.org" if source == probe.NUGET else "verified",
+                  value=source)
     project = ET.Element("Project", Sdk="Microsoft.NET.Sdk")
     properties = ET.SubElement(project, "PropertyGroup")
     for key, value in dict(TargetFramework="net10.0", OutputType="Exe", ImplicitUsings="enable",
