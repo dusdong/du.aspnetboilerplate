@@ -8,6 +8,8 @@ python3 -B eng/release_pair.py status --work "$LEDGER"
 
 **历史快照**　2026-12-27 原账核到 6/52、首阻 7 时，第 3、4 件 SignalR 已分别登记两条 `existingEvidence`，第 5、6 件 Log4Net 已逐件关联两条 `pairReference`，四件均未重发。其他说明中的同次数字也只表示当时状态。
 
+**当前开发结果。** [第 10 件恢复](#第-10-件开发顺序)已结束。[后继隔离复核](#后继隔离复核)保留逐阶段对照。[普通入口](106-component-acceptance.md#普通入口的验收顺序)已在同一隔离账走完 11、12，并完成[本地集中验收](../../openspec/changes/continue-106-approved-items/tasks.md#2026-12-30-独立复审与集中验收)。交付版本和现场适用性待核。下文预检命令仅在来源和权限具备后适用。
+
 ## 第 10 件开发顺序
 
 [第 10 件](106-component-acceptance.md#原第十件恢复关闭)已核验。原意向保留首次准备失败、未放行和两条上传均跳过的证据。新意向关联该记录，使用同一份冻结符号，未重建或重发同版主包。
@@ -16,7 +18,7 @@ python3 -B eng/release_pair.py status --work "$LEDGER"
 2. 首轮诊断复现日志读取失败。修复后重新获准，验证非终态标题、同提交登录事件、实际渠道和目标状态。按[实际归档](106-release-approvals.md#未发送例外的核准顺序)单独决定发送一次。
 3. [正式运行](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/52492318173)只有一次符号请求，返回 HTTP 201。只按该运行查账，不再使用诊断或发送入口。到 10 停止，后件须另审[后继兼容](../../openspec/changes/continue-106-approved-items/tasks.md#5-后继兼容评估)。
 
-**正式入口继续拒绝追加。** [账本读取器](../../eng/publish_106_stable.py#L553)会对历史记录再次调用[恢复关联校验](../../eng/stable_106_retry.py#L51)。当前第 10 件为 `recovery.prior`，校验要求整账恰有十行。第 10 件独立关闭后，增加普通后件仍会触发该限制。不能用旧版 `unsent` 对照或一次成功的十行复读代替追加测试。
+**正式接入未核准。** [账本读取器](../../eng/publish_106_stable.py#L553)会对历史记录再次调用[恢复关联校验](../../eng/stable_106_retry.py#L51)。原十行首败才可创建恢复。候选只在第十位复核已登记的唯一关联，普通后件另核[第四版索引](106-component-acceptance.md#按时点生成候选索引与离线复核)。不能用旧版 `unsent` 对照或一次成功的十行复读代替追加测试。
 
 ### 后继隔离复核
 
@@ -140,6 +142,8 @@ python3 -B eng/stable_106_preflight.py --work "$LEDGER" --bundle "$BUNDLE" \
 ### 剩余组件准入与场景
 
 先按[后继设计](../../openspec/changes/plan-106-successor-acceptance/design.md)复核第 10 件正式独立关闭与重启、11–12 分件关闭和 13–14 的两份修订引用。C0 要从原址两账重建前缀 14 和首阻 15，拒绝错位、重复、断链、未关闭和旧权复用。旧入口在已关恢复行后仍拒绝后继，普通历史含两份修订引用仍未获第 15 件资格。两份样本不能拼成已通过的正式路径。
+
+[普通组件入口的复用评估](../../openspec/changes/plan-106-successor-acceptance/design.md#普通组件入口的复用评估)先用 15–16 与 MailKit 比较，再以 19 的租户场景和 23 的多前置检验复用。逐对列出清单、探针、执行器和人工操作增量。未核后继适用性前不运行正式预检。
 
 按[逐件对照](106-standard-batch-plan.md#逐件对照)保留准确版本、直接依赖和复用。下表的每项对应一对主符包。逐项查[扩展场景](../../eng/ready-106/Scenarios.cs)及[基础探针](../../eng/signed-106/Probe.cs)中的断言。19 对均无适用的原三件工作流过渡、凭据签发或[限定消费](../../eng/stable_106_consume.py)资格。须逐项核定身份、工具及工作流，并补同版公开实包的单项消费证据。
 
