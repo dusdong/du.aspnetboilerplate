@@ -22,6 +22,14 @@ finally:
 
 
 class ConsumptionTests(unittest.TestCase):
+    def test_only_exact_target_index_lag(self):
+        raw = (b"Probe.csproj : error NU1102: Unable to find package Du.Abp.MailKit with version (= 0.2.0)\n"
+               b"Probe.csproj : error NU1102:   - Found 1 version(s) in nuget.org [ Nearest version: 0.2.0-preview.1 ]")
+        self.assertTrue(consumer.index_pending(raw, "Du.Abp.MailKit", "0.2.0"))
+        for log in (raw.replace(b"MailKit", b"Other"), raw.replace(b"NU1102", b"NU1301"),
+                    raw + b"\nerror NU1301", raw.replace(b"0.2.0", b"0.2.1")):
+            self.assertFalse(consumer.index_pending(log, "Du.Abp.MailKit", "0.2.0"))
+
     def test_every_pair_has_one_consumer(self):
         rows = list(stable.Release().items.values())[14:]
         self.assertEqual({r["id"] for r in rows}, consumer.SCENARIOS.keys())

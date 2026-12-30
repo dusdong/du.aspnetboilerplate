@@ -1,6 +1,7 @@
 """逐包消费核验。调用方提供已核准清单及各受控包的公开签后摘要。"""
 import json
 from pathlib import Path
+import re
 import shutil
 import subprocess
 from xml.etree import ElementTree as ET
@@ -120,6 +121,18 @@ def inspect_run(work, name, rows, required):
                 runtime=runtime["runtime"], os=runtime["os"], arch=runtime["arch"])
 
 
+class IndexPending(RuntimeError):
+    """公开源尚未列出已查到的目标版本。"""
+
+
+def index_pending(raw, name, version):
+    errors = [line for line in raw.decode(errors="replace").splitlines() if "error" in line.lower()]
+    return (len(errors) == 2
+            and errors[0].endswith(f" : error NU1102: Unable to find package {name} with version (= {version})")
+            and re.search(r" : error NU1102:\s+- Found \d+ version\(s\) in nuget\.org \[ Nearest version: \S+ \]$",
+                          errors[1]) is not None)
+
+
 def consume(item, items, work, signed, *, external, isolated_feed=None):
     """只接受主件。隔离时用平面源和本地候选摘要，结果不能用于关闭公开消费。"""
     name, version = item["packageId"], item["version"]
@@ -150,7 +163,10 @@ def consume(item, items, work, signed, *, external, isolated_feed=None):
             result = subprocess.run([dotnet, *args], cwd=config["cwd"], env=config["env"],
                                     stdout=stream, stderr=subprocess.STDOUT, timeout=180)
         data = dict(exitCode=result.returncode, startedUtc=start, finishedUtc=now().isoformat(), logSha256=sha256(log))
-        probe.check_step(stage, data, log.read_bytes())
+        raw = log.read_bytes()
+        if stage == "restore" and result.returncode and isolated_feed is None and index_pending(raw, name, version):
+            raise IndexPending(f"{name} {version} 公开还原索引尚未同步")
+        probe.check_step(stage, data, raw)
         if stage == "restore":
             graph_sha = inspect_graph(work, name, refs, rows, signed, source, external | TEST_INPUTS)
     receipt = dict(status="verified" if isolated_feed is None else "isolated", packageId=name, version=version,

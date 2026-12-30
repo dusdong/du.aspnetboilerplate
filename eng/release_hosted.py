@@ -2,6 +2,8 @@
 
 from datetime import datetime, timedelta
 import json
+import re
+from http.client import HTTPException
 from pathlib import Path
 import time
 from types import SimpleNamespace
@@ -13,6 +15,7 @@ import observe_106 as check
 import observe_106_fetch as fetch
 import publish_106_stable as stable
 import r5_oidc as oidc
+import release_readiness as readiness
 from release_daily import transcript
 import stable_106_issuer as issuer
 import stable_106_preflight as preflight
@@ -21,24 +24,34 @@ from verify import VerificationError, require, sha256
 
 
 SCOPE = stable.login.SCOPE
+MAILKIT = "Du.Abp.MailKit"
+
+
+def switched(sequence, main):
+    if sequence == 12:
+        require(isinstance(main, str) and re.fullmatch("[0-9a-f]{64}", main), "缺第 11 件已关闭的签后摘要")
+        return dict(mailkitSha256=main)
+    require(15 <= sequence <= 52 and main is None, "不在普通后继范围")
+    return {}
 
 
 def scope_input(archive):
     """同一工作流，带范围、期限和意向的输入才可进入后继通道。"""
-    scope, expires, intent, name = archive.split("/")
+    scope, expires, intent, name, *pins = archive.split("/")
     require(scope == SCOPE and workflow.valid_intent(intent) and issuer.now() < utc(expires),
             "范围、意向或核准期限不符")
     row = stable.Release().item(name)
-    require(15 <= row["sequence"] <= 52, "不在普通后继范围")
+    extra = switched(row["sequence"], "/".join(pins) if pins else None)
     return dict(scope=scope, intent=intent, expiresAt=expires, sequence=row["sequence"],
-                fileName=name, uploadSha256=row["sha256"])
+                fileName=name, uploadSha256=row["sha256"], **extra)
 
 
 def issuer_identity(binding, role):
-    require(role in issuer.ROLES and 15 <= binding["sequence"] <= 52, "后继签发角色或范围错误")
+    require(role in issuer.ROLES, "后继签发角色错误")
     key = {k: binding[k] for k in ("workflowCommit", "sequence", "fileName", "uploadSha256")}
     # 登录时尚无上传运行号。把范围、期限、归档和意向一并绑定，禁止借用另一登录。
     bound = key | {k: binding[k] for k in ("scope", "expiresAt", "intent", "loginRun")}
+    bound.update(switched(binding["sequence"], binding.get("mailkitSha256")))
     return key | dict(rule=SCOPE, source=issuer.SOURCE, role=role, runAttempt=1,
                       runId=binding["loginRun" if role == "login" else "runId"],
                       bindingSha256=digest(stable.encoded(bound if role == "login" else binding)))
@@ -53,15 +66,23 @@ def observation(row, name, folder):
 class ScopeRelease(stable.Release):
     """仅复用托管取件、签发和单件 CLI，旧账不参与新意向。"""
 
+    def bind_mailkit(self, pin):
+        # 本机和托管作业沿用 verify_public 的签后校验，另按定稿核全部成员。
+        self.packages[MAILKIT]["signedSha256"] = pin
+
     def approval(self, values):
         scope = scope_input(values["fileName"])
         require(scope["intent"] == values["intent"], "意向错绑")
         self.expires = utc(scope["expiresAt"])
+        if scope["sequence"] == 12:
+            self.bind_mailkit(scope["mailkitSha256"])
         return super().approval(values | scope) | scope
 
     def workflow_transition(self, binding):
         row = self.item(binding["fileName"])
-        require(binding["scope"] == SCOPE and 15 <= row["sequence"] <= 52
+        if row["sequence"] != 14 or binding.get("survey") is not True:
+            switched(row["sequence"], binding.get("mailkitSha256"))
+        require(binding["scope"] == SCOPE
                 and (binding["tagObject"], binding["tagCommit"]) == stable.ISSUER_TAG[2:]
                 and binding["workflowCommit"] != binding["tagCommit"], "后继标签或执行来源不符")
         return stable.ISSUER_WORKFLOW
@@ -121,16 +142,26 @@ def account():
             and repo["default_branch"] == "main" and repo["permissions"]["push"] is True,
             "发行操作者或仓库不符")
     environment = workflow.ENVIRONMENT
-    require(oidc.github(f"environments/{environment}")["name"] == environment, "发布环境不符")
+    env = oidc.github(f"environments/{environment}")
+    require(env["name"] == environment and isinstance(env["protection_rules"], list), "发布环境不符")
+    rules = [rule["type"] for rule in env["protection_rules"]]
+    return dict(name=environment, protectionRules=rules, manualApproval="required_reviewers" in rules,
+                branchPolicy=env["deployment_branch_policy"])
+
+
+def queues():
+    # 只查当前在途作业，避免为每次登录重扫历次发行。
+    active = []
+    for status in issuer.ACTIVE:
+        result = oidc.github(f"actions/runs?status={status}&per_page=100")
+        require(result["total_count"] == len(result["workflow_runs"]), "无法核清当前队列")
+        active.extend(dict(status=status, runId=oidc.github_id(run["id"]), path=run["path"])
+                      for run in result["workflow_runs"] if run["path"].startswith(".github/workflows/publish-"))
+    return active
 
 
 def idle():
-    # 只查当前在途作业，避免为每次登录重扫历次发行。
-    for status in issuer.ACTIVE:
-        result = oidc.github(f"actions/runs?status={status}&per_page=100")
-        require(result["total_count"] == len(result["workflow_runs"])
-                and not any(r["path"].startswith(".github/workflows/publish-") for r in result["workflow_runs"]),
-                "存在在途发布或无法核清当前队列")
+    require(not queues(), "存在在途发布")
 
 
 def wait(release, binding, login):
@@ -144,13 +175,21 @@ def wait(release, binding, login):
 
 
 class Hosted:
-    def __init__(self, workflow_commit, draft_id, items, expires, final):
+    def __init__(self, workflow_commit, draft_id, items, expires, final, *, mailkit_sha256=None, revision=None):
         self.release = ScopeRelease()
         self.base = dict(workflowCommit=oidc.commit_sha(workflow_commit), draftId=oidc.github_id(draft_id),
                          tagObject=stable.ISSUER_TAG[2], tagCommit=stable.ISSUER_TAG[3])
         self.items, self.expires, self.final = items, expires, final
+        self.revision = revision
         self.signed = {}
+        if mailkit_sha256 is not None:
+            switched(12, mailkit_sha256)
+            self.release.bind_mailkit(mailkit_sha256)
+            self.signed[MAILKIT] = mailkit_sha256
         self.prepared = None
+
+    def pins(self, n):
+        return switched(n, self.signed.get(MAILKIT) if n == 12 else None)
 
     def row(self, item):
         row = self.release.item(Path(item["path"]).name)
@@ -161,7 +200,8 @@ class Hosted:
                         kind="main" if row["kind"] == "nupkg" else "symbols", manifestSha256=stable.MANIFEST_SHA,
                         baseCommit=package["baseCommit"], repository=package["repository"],
                         sha256=row["sha256"], bytes=row["bytes"])
-        require(15 <= n <= 52 and self.items[n] == item, "不在本次普通件范围")
+        self.pins(n)
+        require(self.items[n] == item, "不在本次普通件范围")
         same({k: item[k] for k in expected}, expected, "有效实物与冻结身份不符")
         return row
 
@@ -176,7 +216,7 @@ class Hosted:
         account()
         release.head(head)
         release.check_file(self.final / row["path"], row)
-        binding = self.base | dict(scope=SCOPE, fileName=name)
+        binding = self.base | dict(scope=SCOPE, fileName=name, **self.pins(row["sequence"]))
         release.release_tag(binding)
         assets = oidc.draft_assets(binding["draftId"], release.batch, lengths=release.lengths)
         binding["assetId"] = oidc.github_id(assets[name]["id"])
@@ -190,7 +230,7 @@ class Hosted:
     def send(self, item, intent, work, guard):
         row = self.row(item)
         name, head = row["fileName"], self.base["workflowCommit"]
-        archive = "/".join((SCOPE, self.expires, intent, name))
+        archive = "/".join((SCOPE, self.expires, intent, name, *self.pins(row["sequence"]).values()))
         scope = scope_input(archive)
         release = self.release
 
@@ -246,6 +286,7 @@ class Hosted:
         expected = self.release.historical_approval(binding | self.base | dict(fileName=row["fileName"]))
         expected.update(scope=SCOPE, intent=intent, expiresAt=binding["expiresAt"], runId=oidc.github_id(binding["runId"]),
                         assetsSha256=binding["assetsSha256"])
+        expected.update(self.pins(row["sequence"]))
         same(binding, expected, "原意向或核准范围不符")
         return binding
 
@@ -258,7 +299,9 @@ class Hosted:
         require(login["jobId"] != upload["jobId"] and utc(login["stepCompletedAt"]) <= utc(upload["stepStartedAt"]),
                 "登录与上传时序不符")
         cli = accepted(binding, upload)
-        record = dict(status="accepted", runId=binding["runId"], login=login, upload=upload, cli=cli)
+        until = max(issuer.expiry(claim["event"]["expires"]) for claim in (login, upload))
+        record = dict(status="accepted", runId=binding["runId"], login=login, upload=upload, cli=cli,
+                      credentialUntil=until.isoformat())
         path = work / "accepted.json"
         if path.exists():
             same(stable.load(path), record, "原受理回执与托管证据不符")
@@ -291,62 +334,150 @@ class Hosted:
         stable.write_durable_json(path, receipt | dict(observedAt=observed.isoformat()))
         return True
 
-    def probe(self, row, work):
+    def revision_row(self, item):
+        """修订只用于匿名取证，绝不改变发送实例的草稿、索引或归档。"""
+        name = readiness.stable.TELEMETRY
+        require(self.revision and self.items[14] == item and item["revisionKey"] == "otel-symbols"
+                and item["packageId"] == name and item["kind"] == "symbols"
+                and item["sourceRole"] == "revision" and item["manifestSha256"] == readiness.REVISION_SHA,
+                "只接受第 14 位的独立修订符号")
+        package = stable.load(self.revision / "manifest.json", readiness.REVISION_SHA)["packages"][name]
+        require(package["version"] == item["version"] and package["pdb"] == item["asset"], "修订版本或 PDB 身份不符")
+        for n, kind in ((13, "nupkg"), (14, "snupkg")):
+            entry = package[kind]
+            local = self.revision / entry["path"]
+            require(self.items[n]["sha256"] == entry["sha256"] != self.items[n]["parentSha256"]
+                    and self.items[n]["path"] == entry["path"] and sha256(local) == entry["sha256"],
+                    "修订归档与已核材料不符")
+        reader = stable.Release()
+        reader.identity["manifestSha256"] = readiness.REVISION_SHA
+        reader.packages[name] = package | dict(members=stable.public.member_digests(
+            self.revision / package["nupkg"]["path"]))
+        row = package["snupkg"] | dict(packageId=name, version=package["version"], sequence=14,
+                                      kind="snupkg", fileName=Path(item["path"]).name)
+        return row, reader
+
+    def survey(self, items, work, *, authorized=False):
+        require(authorized is True and issuer.now() < utc(self.expires), "未获本次只读核查许可或已到期")
+        require(items and len({i["referenceSequence"] for i in items}) == len(items), "核查范围为空或重复")
+        targets = [self.revision_row(i) if i["referenceSequence"] == 14 else (self.row(i), self.release)
+                   for i in items]
+        work.mkdir(mode=0o700)
+        head = self.base["workflowCommit"]
+        preflight.checkout(head)
+        environment = account()
+        self.release.head(head)
+        workflow_info = oidc.github(f"actions/workflows/{workflow.WORKFLOW}")
+        require(workflow_info["path"] == stable.login.WORKFLOW, "工作流身份不符")
+        first = targets[0][0]["fileName"]
+        binding = self.base | dict(scope=SCOPE, fileName=first, survey=True)
+        if targets[0][0]["sequence"] == 12:
+            binding.update(self.pins(12))
+        self.release.release_tag(binding)
+        draft = oidc.github("releases/" + binding["draftId"])
+        require(draft["prerelease"] is False and draft["target_commitish"] == binding["tagCommit"],
+                "草稿发布类型或目标不符")
+        assets = oidc.draft_assets(binding["draftId"], self.release.batch, lengths=self.release.lengths)
+        result = dict(actionsAllowed=False, workflowCommit=head, workflow=workflow_info["state"],
+                      environment=environment, queues=queues(), draft=dict(id=binding["draftId"], count=len(assets)),
+                      items=[])
+        for item, (row, reader) in zip(items, targets):
+            require(issuer.now() < utc(self.expires), "只读核查许可已到期")
+            path = work / str(row["sequence"])
+            try:
+                status = self.observe(item, row, path, survey=True, reader=reader)
+            except (VerificationError, OSError, HTTPException) as error:
+                status = dict(status="failed", reason=type(error).__name__)
+            result["items"].append(dict(packageId=item["packageId"], version=item["version"], kind=item["kind"],
+                sequence=row["sequence"], sha256=item["sha256"], manifestSha256=item["manifestSha256"],
+                revisionKey=item.get("revisionKey"), directory=str(path), reason=None,
+                permitPresent=bool(assets[row["fileName"]].get("label")) if row["sequence"] != 14 else None) | status)
+        stable.write_durable_json(work / "survey.json", result)
+        return result
+
+    def probe(self, row, work, reader):
         symbols = row["kind"] == "snupkg"
         name = row["fileName"] if symbols else "registration.json"
         first = observation(row, name, work)
-        if first["httpStatus"] == 200:
-            if symbols:
-                require(first["sha256"] == row["sha256"], "同名符号归档与冻结实物不符")
-                pdb = self.release.readback(row, work / "service")
-                if pdb["status"] != "verified":
-                    return pdb["status"]
+        code = first["httpStatus"]
+        if code not in (200, 404):
+            return "failed"
+        if not symbols:
+            if code == 200:
+                return "visible"
+            other = observation(row, row["fileName"], work)["httpStatus"]
+            return {404: "absent", 200: "pending"}.get(other, "failed")
+        if code == 200:
+            require(first["sha256"] == row["sha256"], "同名符号归档与冻结实物不符")
+            # 可见件交由 capture 一并核验签名、DLL 与服务 PDB，避免重复验签。
             return "visible"
-        if first["httpStatus"] != 404:
+        result = reader.readback(row, work / "service")
+        if result["status"] == "verified":
             return "pending"
-        if symbols:
-            result = self.release.readback(row, work / "service")
-            if result["status"] == "failed":
-                return "failed"
-            absent = self.release.target_absent(row, result)
-        else:
-            absent = observation(row, row["fileName"], work)["httpStatus"] == 404
-        return "absent" if absent else "pending"
+        if reader.target_absent(row, result):
+            return "absent"
+        main = result.get("main", {}).get("observations", [])
+        if main and main[-1]["httpStatus"] == 404:
+            return "pending"
+        return "failed"
 
     def verify(self, item, work):
-        row = self.row(item)
+        return self.observe(item, self.row(item), work, survey=False, reader=self.release)
+
+    def observe(self, item, row, work, *, survey, reader):
         work.mkdir(mode=0o700)
         with preflight.sdk_environment(str(work)):
-            status = self.probe(row, work)
+            status = self.probe(row, work, reader)
         result = dict(packageId=row["packageId"], version=row["version"], kind=item["kind"],
                       status=status, directory=str(work))
         if status == "visible":
-            result.update(self.verify_visible(item, row, work), status="verified")
+            result.update(self.verify_visible(item, row, work, survey=survey))
+        elif status == "pending":
+            result["reason"] = "public-index"
+        elif status == "failed":
+            result["reason"] = "public-check"
         stable.write_durable_json(work / "receipt.json", result)
         return result
 
-    def verify_visible(self, item, row, work):
-        from release_consumption import consume
+    def verify_visible(self, item, row, work, *, survey):
+        import release_consumption
         from verify_unified_consumer import closure
         name = row["packageId"]
-        manifest = stable.load(self.final / "manifest.json", stable.MANIFEST_SHA)
+        bundle = self.revision if row["sequence"] == 14 else self.final
+        manifest = stable.load(bundle / "manifest.json", item["manifestSha256"])
         mains = {i["packageId"]: dict(version=i["version"], dependencies=i["prerequisites"])
                  for i in self.items if i["kind"] == "main"}
-        required = closure(mains, [name]) if item["kind"] == "main" else {name}
+        required = closure(mains, [name]) if item["kind"] == "main" and not survey else {name}
         missing = sorted(required - self.signed.keys() - {name})
-        target = dict(subject=row | dict(manifestSha256=stable.MANIFEST_SHA), prerequisites=missing)
+        target = dict(subject=row | dict(manifestSha256=item["manifestSha256"]), prerequisites=missing)
         folder = work / "public"
-        raw = evidence.capture(None, SimpleNamespace(bundle=self.final, sequence=row["sequence"]), target, folder)
+        args = SimpleNamespace(bundle=self.final, revision=self.revision, sequence=row["sequence"])
+        try:
+            raw = evidence.capture(None, args, target, folder)
+        except VerificationError:
+            # 精确登记、归档与服务 PDB 可能异步可见。仅目标明确 404 时等待。
+            target_dir = folder / (name + "." + row["version"])
+            service = target_dir / "symbol-service.json"
+            attempts = stable.load(service) if service.exists() else []
+            missing_pdb = attempts and all(event["httpStatus"] == 404 for event in attempts)
+            if missing_pdb or any(stable.load(path)["httpStatus"] == 404 for path in target_dir.glob("*.get.json")):
+                return dict(status="pending", reason="public-index")
+            raise
         hashes = {}
         for dep in [*missing, name]:
             key = dep + "." + mains[dep]["version"]
             hashes[dep] = sha256(folder / key / (key + ".nupkg"))
             require(self.signed.get(dep, hashes[dep]) == hashes[dep], "同一主包签后件发生变化")
-        self.signed.update(hashes)
-        result = dict(observationSha256=digest(raw), main=dict(downloadSha256=hashes[name]))
+        result = dict(status="verified", observationSha256=digest(raw), main=dict(downloadSha256=hashes[name]))
         if item["kind"] == "main":
-            result["consumer"] = consume(item, self.items, work / "consumer", self.signed,
-                                         external=manifest["inputs"]["external"])
+            if survey:
+                return result
+            self.signed.update(hashes)
+            try:
+                result["consumer"] = release_consumption.consume(item, self.items, work / "consumer", self.signed,
+                                                                  external=manifest["inputs"]["external"])
+            except release_consumption.IndexPending:
+                return result | dict(status="pending", reason="restore-index")
             require(result["consumer"]["status"] == "verified", "签后消费未通过")
         else:
             source = stable.load(folder / "inspection" / key / "source.log")
@@ -354,6 +485,12 @@ class Hosted:
             documents = [dict(document=d["name"], url=links[d["name"]], sha256=d["hash"])
                          for d in source["documents"] if not d["generated"]]
             require(documents and len({d["document"] for d in documents}) == len(documents), "缺少唯一源码清单")
+            try:
+                source_proof = report.fetch_sources(work / "sources", documents)
+            except VerificationError:
+                if survey and any(stable.load(path)["http"] == 404 for path in (work / "sources").glob("request-*.json")):
+                    return result | dict(status="pending", reason="source-unavailable")
+                raise
             result["symbols"] = dict(archiveSha256=row["sha256"], pdbSha256=item["asset"]["sha256"],
-                                     source=report.fetch_sources(work / "sources", documents))
+                                     source=source_proof)
         return result

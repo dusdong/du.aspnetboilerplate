@@ -1,6 +1,6 @@
 # 10.6 下一步发行准备
 
-**2026-12-30 UTC，原账已验 11/52，第 11 件未关，首阻 12。** 1–11 不重发，原 13、14 永久禁发。生产默认 `v10.5.4`，[正式任务 3.2](../../openspec/changes/prepare-106-stable-publishing/tasks.md)未完成。在发行仓根用原账目录 `LEDGER` 查看 `verifiedPrefix`、`firstBlock`、`pairLinked` 和两账摘要。首阻不能解释为可发送。
+**2026-12-30 UTC，原账已验 11/52，第 11 件已关，首阻 12。** 1–11 不重发，原 13、14 永久禁发。生产默认 `v10.5.4`，[正式任务 3.2](../../openspec/changes/prepare-106-stable-publishing/tasks.md)未完成。在发行仓根用原账目录 `LEDGER` 查看 `verifiedPrefix`、`firstBlock`、`pairLinked` 和两账摘要。首阻不能解释为可发送。
 
 ```sh
 python3 -B eng/release_pair.py status --work "$LEDGER"
@@ -8,7 +8,7 @@ python3 -B eng/release_pair.py status --work "$LEDGER"
 
 **历史快照**　2026-12-27 原账核到 6/52、首阻 7 时，第 3、4 件 SignalR 已分别登记两条 `existingEvidence`，第 5、6 件 Log4Net 已逐件关联两条 `pairReference`，四件均未重发。其他说明中的同次数字也只表示当时状态。
 
-**先处理 MailKit。** 主包一次受理，公开源新空缓存消费、实载和 MIME 已通过。两次签发期限届满不证明已主动撤销。先核清其他渠道与在途，经授权独立关闭，再核准关闭后的来源与索引。12 仅本地配对通过，须另审正式执行，核同版符号、服务 PDB 与源码后关闭。原窗口至此停止。
+**先处理 MailKit。** 主包一次受理，公开源新空缓存消费、实载和 MIME 已通过。两次签发期限届满不证明已主动撤销。主包已独立关闭。另核准关闭来源，确认旧入口停止和全渠道状态。12 已完成[单件切换演练](106-stable-publishing.md#第-12-件与第-1552-件托管通道)，须另审正式执行，核同版符号、服务 PDB 与源码后关闭。原窗口至此停止。
 
 ## 第 10 件开发顺序
 
@@ -105,7 +105,7 @@ python3 -B eng/stable_106_preflight.py --work "$LEDGER" --bundle "$BUNDLE" \
 | 7–8 | EntityFramework.Common | 按原意向复核，已验件不重发 |
 | 9 | HangFire.AspNetCore 主包及实际作业已验 | 仅按[历史例外](106-component-acceptance.md#第-9-件独立历史例外)关闭。两次凭据实际处置仍未知，禁止重发 |
 | 10 | 同版符号首次准备失败，单件恢复后已关闭 | 保留[两次运行及独立验收](106-component-acceptance.md#原第十件恢复关闭)，禁止重发 |
-| 11–12 | MailKit 主包已验未关，符号未获准 | 关闭、来源和符号分别决定。禁止重发主包 |
+| 11–12 | MailKit 主包已关闭，符号未获准 | 来源与符号另审。禁止重发主包 |
 | 13 | [独立修订主包](106-open-telemetry-revision-batch.md)已公开验证 | 排除原件，复用 `otel-main` |
 | 14 | 没有可核的独立符号交付证明 | 原件禁发。按[条件分支](#第-14-位的条件分支)核 `otel-symbols`，不得跳过 |
 | 15–52 | 19 对已通过[逐件隔离消费](#逐件隔离消费)，未作公开验收 | 按真实依赖和批准范围处理。复用 Du.AutoMapper 14.0.2 和原符号，不重传 |

@@ -7,6 +7,7 @@ from pathlib import Path
 import time
 from uuid import uuid4
 
+import publish_106_stable as stable
 from release_contract import Blocked, encode
 from release_publish import durable, exclusive, sync
 
@@ -42,16 +43,26 @@ def candidate(audit):
 
 def symbol_action(evidence):
     """独立修订只给出处置建议。本范围不派发修订符号。"""
-    return {"verified": "reuse", "accepted": "verify-only",
+    return {"verified": "reuse", "reuse": "reuse", "accepted": "verify-only",
             "confirmed-unused-no-inflight": "separate-approval"}.get(evidence, "investigate")
 
 
 def request(audit, first, last, draft, expires, *, isolated):
     items = candidate(audit)
-    require(15 <= first <= last <= 52, "余件只允许 15–52 内的明确范围")
+    single = first == last == 12
+    require(single or 15 <= first <= last <= 52, "只允许单独 12 或 15–52 内的明确范围")
+    handoff = None
+    if single:
+        main, symbols = items[11:13]
+        prior = main.get("prior", {})
+        require(prior.get("state") == "verified" and prior.get("sha256") == main["sha256"]
+                and prior.get("signedMainSha256") and prior.get("closureSha256")
+                and (main["packageId"], main["version"]) == (symbols["packageId"], symbols["version"]),
+                "缺少同版主包关闭交接")
+        handoff = prior.copy()
     return dict(isolated=isolated, source=SOURCE, workflowCommit=audit["sources"]["executionCommit"],
                 manifestSha256=audit["manifestSha256"], revisionManifestSha256=audit["revisionManifestSha256"],
-                draftId=draft, expires=expires, actions=ACTIONS.copy(), first=first, last=last,
+                draftId=draft, expires=expires, handoff=handoff, actions=ACTIONS.copy(), first=first, last=last,
                 targets=[dict(key=identity(i), sha256=i["sha256"], prerequisites=i["prerequisites"])
                          for i in items[first:last + 1]])
 
@@ -93,9 +104,16 @@ def current(root, item, isolated):
 
 
 def progress(items, root, isolated):
-    # 旧结论仅引用已审时点，不推断第 12、14 件可发。
-    states = ["reuse"] * 11 + ["verified-open", "legacy-hold", "reuse", "unknown"]
-    return states + [current(root, item, isolated)[0] for item in items[15:]]
+    states = []
+    for n, item in enumerate(items):
+        if n == 12 or n >= 15:
+            states.append(current(root, item, isolated)[0])
+            continue
+        prior = item.get("prior")
+        if prior:
+            require(prior["sha256"] == item["sha256"], "已有结果与本次实物不符")
+        states.append(prior["state"] if prior else "unknown")
+    return states
 
 
 def missing(item, items, states):
@@ -108,18 +126,54 @@ def report(items, root, isolated):
     states = progress(items, root, isolated)
     rows = [dict(sequence=i["referenceSequence"], key=identity(i), sha256=i["sha256"], role=i["sourceRole"],
                  state=state, missing=missing(i, items, states)) for i, state in zip(items, states)]
-    for row, item in zip(rows[15:], items[15:]):
-        if row["state"] in DONE | {"verified-open"} and not isolated:
+    for row, item in zip(rows, items):
+        if item.get("prior"):
+            row.update(item["prior"])
+        elif row["state"] in DONE | {"verified-open"} and not isolated:
             phase = "reused" if row["state"] == "reuse" else "verified"
             proof = json.loads((location(root, item) / (phase + ".json")).read_bytes())["result"]
             row["signedMainSha256"] = proof.get("main", {}).get("downloadSha256")
+            if item["kind"] == "symbols":
+                symbols = proof.get("symbols", {})
+                row.update(archiveSha256=symbols.get("archiveSha256"), pdbSha256=symbols.get("pdbSha256"))
     remaining = [row for row in rows[15:] if row["state"] not in DONE]
+    pending = [n for n in range(1, 15) if states[n] not in DONE]
+    ordinary = [rows[12], *remaining] if 12 in pending else remaining
     return dict(isolated=isolated, releaseReady=False, items=rows, remaining=len(remaining),
-                next=next((r for r in remaining if r["state"] != "pending"), next(iter(remaining), None)),
-                ordinaryRange=[15, 52], legacyPending=[11, 12, 14], revisionSymbols=symbol_action(states[14]), legacyAsOf="2026-12-30T05:59:37Z")
+                remainingAll=len(remaining) + len(pending), ordinaryPending=len(ordinary),
+                next=next((r for r in ordinary if r["state"] != "pending"), next(iter(ordinary), None)),
+                ordinaryRange=[15, 52], legacyPending=pending, revisionSymbols=symbol_action(states[14]))
 
 
-def advance(root, item, channel, approval, check, stats):
+def wait(seconds, stats, field, check):
+    while seconds > 0:
+        check()
+        before = time.monotonic()
+        interval = min(30, seconds)
+        time.sleep(interval)
+        stats[field] += time.monotonic() - before
+        seconds -= interval
+    check()
+
+
+def verify_accepted(folder, item, channel, check, stats, budget):
+    # 每次获准续验有独立截止时刻，旧观察目录只留证，不消耗新许可。
+    deadline = time.monotonic() + budget
+    delay = 10
+    while True:
+        check()
+        require(time.monotonic() < deadline, "已受理，索引等待超时，仅可续验")
+        stats["verificationAttempts"] += 1
+        proof = channel.verify(item, folder / ("verify-" + uuid4().hex))
+        if proof["status"] == "verified":
+            return proof
+        require(proof["status"] in ("pending", "absent")
+                and proof.get("reason") in (None, "public-index", "restore-index"), "签后实物校验失败")
+        wait(min(delay, deadline - time.monotonic()), stats, "indexWaitSeconds", check)
+        delay = min(delay * 2, 60)
+
+
+def advance(root, item, channel, approval, check, stats, budget):
     folder = location(root, item)
     state, binding = current(root, item, approval["isolated"])
     if state in DONE:
@@ -151,26 +205,16 @@ def advance(root, item, channel, approval, check, stats):
         record(folder, "accepted", binding, receipt)
         state = "accepted"
     if state == "accepted":
-        # 预算随原意向保存。中断后只用剩余次数，重启不增加轮数。
-        for attempt in range(len(list(folder.glob("verify-*"))), 3):
-            if attempt:
-                time.sleep(10)
-            check()
-            proof = channel.verify(item, folder / ("verify-" + uuid4().hex))
-            if proof["status"] == "verified":
-                break
-            require(proof["status"] in ("pending", "absent"), "签后实物校验失败")
-        else:
-            raise Blocked("已受理，续验次数已用尽，须查证")
+        proof = verify_accepted(folder, item, channel, check, stats, budget)
         check()
         record(folder, "verified", binding, proof)
-    # 不让维护者逐件等签发到期。核准到期或撤销时留下已验待关。
     check()
+    receipt = json.loads((folder / "accepted.json").read_bytes())["result"]
+    # 两次签发取较晚到期。等待期间只看撤销和时限，到时仍要求通道核实关闭。
+    until = receipt.get("credentialUntil")
     while not channel.closed(item, binding["intent"], folder):
-        before = time.monotonic()
-        time.sleep(30)
-        stats["expiryWaitSeconds"] += time.monotonic() - before
-        check()
+        seconds = (datetime.fromisoformat(until) - datetime.now(timezone.utc)).total_seconds() if until else 0
+        wait(seconds if seconds > 0 else 30, stats, "expiryWaitSeconds", check)
     check()
     record(folder, "closed", binding, {"status": "closed"})
 
@@ -183,21 +227,23 @@ def execute(audit, root, channel, expected, approval, check_source, *, confirmat
             "执行材料与范围不符")
 
     def check():
-        check_source()
         guard(approval, expected, root)
+        check_source()
 
     check()
     started = time.monotonic()
-    stats = dict(dispatchAttempts=0, expiryWaitSeconds=0, confirmationSeconds=confirmation_seconds,
-                 scopeConfirmations=int(confirmation_seconds is not None), resumed=[], operatorSeconds=None,
-                 interactions=None, decisions=None,
+    count = int(confirmation_seconds is not None)
+    stats = dict(dispatchAttempts=0, verificationAttempts=0, indexWaitSeconds=0, expiryWaitSeconds=0,
+                 confirmationSeconds=confirmation_seconds,
+                 scopeConfirmations=count, resumed=[], operatorSeconds=None,
+                 interactions=count, decisions=count,
                  manualSteps=None, temporaryScripts=None, executorChanges=None, releaseSeconds=None)
     with exclusive(root):
         output = root / ("result-" + uuid4().hex + ".json")
         result = dict(completed=False, cost=stats, scope=expected)
         try:
             states = progress(items, root, isolated)
-            outstanding = [n for n in range(15, 53) if states[n] not in DONE | {"pending"}]
+            outstanding = [n for n in [12, *range(15, 53)] if states[n] not in DONE | {"pending"}]
             stats["resumed"] = outstanding
             require(not outstanding or
                     (len(outstanding) == 1 and first <= outstanding[0] <= last and
@@ -206,11 +252,15 @@ def execute(audit, root, channel, expected, approval, check_source, *, confirmat
                 check()
                 item = items[n]
                 require(not missing(item, items, states), "第 %d 件仍缺已验前置" % n)
-                advance(root, item, channel, approval, check, stats)
+                advance(root, item, channel, approval, check, stats, audit.get("indexWaitSeconds", 900))
                 states[n] = current(root, item, isolated)[0]
                 require(states[n] in DONE, "本件尚未完成")
             result["completed"] = True
+        except (Exception, KeyboardInterrupt) as error:
+            result["stopped"] = str(error) if isinstance(error, Blocked) else type(error).__name__
+            raise
         finally:
+            stats["indexWaitSeconds"] = round(stats["indexWaitSeconds"], 3)
             stats["elapsedSeconds"] = round(time.monotonic() - started, 3)
             stats["expiryWaitSeconds"] = round(stats["expiryWaitSeconds"], 3)
             result.update(report(items, root, isolated))
@@ -242,21 +292,33 @@ class Rehearsal:
         return True
 
 
+def notes(items, complete):
+    _, tag, _, commit = stable.ISSUER_TAG
+    text = ["# Du.AspNetBoilerplate 10.6.0" + ("" if complete else "（未发布草稿，公开核验未齐）"), "",
+            "## 安装与兼容性", "",
+            "在 .NET 10 项目中仅使用 nuget.org，按需选择下表中的精确版本。最小安装示例为"
+            " `dotnet add package Du.Abp --version '[10.6.0]'`。在空缓存还原，核锁文件并以 `--locked-mode` 复验。",
+            "十一款框架包仅面向 `net10.0`，保留 Abp 命名空间和程序集名。两款映射包的 net8.0 资产不扩大框架支持范围。",
+            "观测修订依赖 OpenTelemetry.Instrumentation.Hangfire 1.22.0-beta.1，请核对预发布依赖政策、许可和插桩输出。",
+            "", "## 升级与回退", "",
+            "- 从 v10.5.4 升级时，先迁移宿主、迁移器及引用链到 .NET 10，再对齐框架和映射版本。",
+            "- 从 10.6.0-preview.2 组合升级时，保留 Du.AutoMapper 14.0.2，替换集合和组件的预览引用，移除本地源并重建依赖锁。",
+            "- 两路均先备份旧应用、迁移器、锁、配置和数据。先在隔离库验证迁移、租户、权限、登录及恢复。"
+            "回退时停止写入，恢复同一时点的数据及整套旧组合，核实请求与数据一致后再恢复写入。禁止仅降包连接已迁移库。",
+            "", "## 精确版本", "",
+            f"[附注标签 {tag} 的目标提交](https://github.com/{stable.oidc.REPO}/commit/{commit})。"
+            "链接仅定位包版本，支持范围以实际验证的系统和数据提供程序为限。",
+            "", "| 包 | 版本 |", "| --- | --- |"]
+    for item in items:
+        if item["kind"] == "main":
+            name, version = item["packageId"], item["version"]
+            text.append(f"| [{name}](https://www.nuget.org/packages/{name}/{version}) | {version} |")
+    return "\n".join(text) + "\n"
+
+
 def draft(audit):
     """输出白名单字段。签前校验与签后公开回执必须分开。"""
     items = candidate(audit)
-    notes = ["# Du.AspNetBoilerplate 10.6.0（未发布草稿）", "",
-             "框架目标为 net10.0，保留 Abp 命名空间。包名使用 Du. 前缀。整线公开验证待完成。",
-             "在 .NET 10 项目中从 nuget.org 安装 `dotnet add package Du.Abp --version '[10.6.0]'`。",
-             "升级前保留 v10.5.4 的应用、配置、锁和数据库备份。先在隔离库验证迁移与宿主，再测试旧组合恢复。",
-             "观测组件使用修订件，依赖 OpenTelemetry.Instrumentation.Hangfire 1.22.0-beta.1。请核对许可和兼容性。",
-             "映射引擎复用 14.0.2。只有通过签后核验的公开件可交付，表中链接仅定位目标版本。",
-             "", "| 包 | 版本 |", "| --- | --- |"]
-    checks = []
-    for item in items:
-        name, version = item["packageId"], item["version"]
-        if item["kind"] == "main":
-            notes.append(f"| [{name}](https://www.nuget.org/packages/{name}/{version}) | {version} |")
-        checks.append(item["sha256"] + "  " + Path(item["path"]).name)
+    checks = [item["sha256"] + "  " + Path(item["path"]).name for item in items]
     return {"draft": True, "releaseReady": False, "attachments": [],
-            "notes": "\n".join(notes) + "\n", "candidateChecksums": "\n".join(checks) + "\n"}
+            "notes": notes(items, False), "candidateChecksums": "\n".join(checks) + "\n"}

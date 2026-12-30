@@ -9,6 +9,7 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 from uuid import uuid4
+from zipfile import ZipFile
 import unittest
 from unittest.mock import Mock, patch
 
@@ -26,6 +27,7 @@ finally:
 HEAD, INTENT = "f" * 40, "a" * 32
 START, END = "2026-12-30T00:00:00Z", "2026-12-30T01:30:00Z"
 TERM = "2026-12-30T01:00:00.0000000Z"
+ACCOUNT = channel.account
 
 
 class HostedTests(unittest.TestCase):
@@ -69,6 +71,7 @@ class HostedTests(unittest.TestCase):
         self.n = 11
         self.guard = Mock()
         self.lost = False
+        self.waiting = []
 
     def process(self, cmd, **kwargs):
         if cmd == ["dotnet", "--version"]:
@@ -124,10 +127,16 @@ class HostedTests(unittest.TestCase):
             if self.lost:
                 raise VerificationError("模拟放行响应丢失")
             return asset
+        if endpoint == "actions/workflows/" + workflow.WORKFLOW:
+            return dict(path=stable.login.WORKFLOW, state="active")
+        if endpoint == "environments/" + workflow.ENVIRONMENT:
+            return dict(name=workflow.ENVIRONMENT, protection_rules=[dict(type="required_reviewers")],
+                        deployment_branch_policy=None)
         if endpoint.startswith("actions/workflows/"):
             return dict(total_count=1, workflow_runs=[self.github(f"actions/runs/{self.n + 1}")])
         if endpoint.startswith("actions/runs?"):
-            return dict(total_count=0, workflow_runs=[])
+            runs = self.waiting if "status=waiting" in endpoint else []
+            return dict(total_count=len(runs), workflow_runs=runs)
         if endpoint.startswith("releases/"):
             if "assets" in endpoint:
                 return list(self.assets.values())
@@ -212,10 +221,12 @@ class HostedTests(unittest.TestCase):
                      patch.object(self.channel.release, "readback", return_value={
                          "status": "pending", "symbols": {"observations": [{"httpStatus": status}]}}):
                     result = self.channel.verify(self.items[n], self.root / f"test-{n}-{status}")
-                    self.assertEqual(result["status"], "absent" if status == 404 else "pending")
+                    self.assertEqual(result["status"], "absent" if status == 404 else "failed")
         self.assertFalse(self.writes)
 
     def test_scope_serial_main_symbols(self):
+        for n in (0, 1, 7):
+            self.items[n]["prior"] = dict(state="reuse", sha256=self.items[n]["sha256"])
         audit = dict(materialsVerified=True, differences=[], items=self.items, sources=dict(executionCommit=HEAD),
                      manifestSha256=stable.MANIFEST_SHA, revisionManifestSha256="1" * 64)
         request = release_scope.request(audit, 15, 16, "22", END, isolated=False)
@@ -280,7 +291,134 @@ class HostedTests(unittest.TestCase):
             self.assertEqual(symbol["symbols"]["source"]["documents"], 1)
             self.assertEqual(sources.call_args.args[1][0]["document"], "test.cs")
             consume.assert_called_once()
+            consume.side_effect = release_consumption.IndexPending("自身包还原索引暂不可见")
+            pending = self.channel.verify(self.items[15], self.root / "waiting")
+            self.assertEqual((pending["status"], pending["reason"]), ("pending", "restore-index"))
+            consume.side_effect = VerificationError("调用失败")
+            with self.assertRaisesRegex(VerificationError, "调用失败"):
+                self.channel.verify(self.items[15], self.root / "failed")
+            consume.side_effect = None
             consume.return_value = dict(status="isolated")
             with self.assertRaisesRegex(VerificationError, "消费未通过"):
                 self.channel.verify(self.items[15], self.root / "isolated")
+        self.assertFalse(self.writes)
+
+    def test_mailkit_only_bound_symbol(self):
+        pin = "b" * 64
+        self.channel = channel.Hosted(HEAD, "22", self.items, END, self.root, mailkit_sha256=pin)
+        issuer.exchange.side_effect = [("offline-login", TERM), ("offline-upload", "2026-12-30T00:30:00.0000000Z")]
+        with patch.object(release_consumption, "consume", side_effect=AssertionError("禁止重跑主包消费")):
+            result = self.send(12)
+        self.assertEqual(result["status"], "accepted")
+        self.assertEqual(channel.scope_input(self.upload["archive"])["mailkitSha256"], pin)
+        self.assertEqual(result["credentialUntil"], issuer.expiry(TERM).isoformat())
+        issuer.now.return_value = utc("2026-12-30T00:45:00Z")
+        self.assertFalse(self.channel.closed(self.items[12], INTENT, self.work))
+        issuer.clock.assert_not_called()
+        issuer.now.return_value = utc(END)
+        self.assertTrue(self.channel.closed(self.items[12], INTENT, self.work))
+        issuer.clock.assert_called_once()
+        self.assertEqual(self.writes, ["POST", "POST", "PATCH"])
+        self.assertEqual(len(self.pushes), 1)
+        self.assertTrue(self.pushes[0][3].endswith("Du.Abp.MailKit.0.2.0.snupkg"))
+        self.assertEqual(self.channel.release.packages[channel.MAILKIT]["signedSha256"], pin)
+        with patch.object(stable.public, "Dotnet"), patch.object(stable.public, "verify_main") as verify:
+            self.channel.release.verify_public(channel.MAILKIT, self.root / "signed")
+            self.assertEqual(verify.call_args.kwargs["signed_sha"], pin)
+        other = channel.Hosted(HEAD, "22", self.items, END, self.root, mailkit_sha256="c" * 64)
+        with self.assertRaisesRegex(VerificationError, "原意向"):
+            other.inspect(self.items[12], INTENT, self.work)
+        with self.assertRaises(VerificationError):
+            self.channel.row(self.items[11])
+        self.assertTrue(self.upload["archive"].startswith(channel.SCOPE + "/"))
+
+    def test_survey_no_permission_no_query(self):
+        channel.account.side_effect = AssertionError("禁止外查")
+        with self.assertRaisesRegex(VerificationError, "许可"):
+            self.channel.survey(self.items[15:17], self.root / "unapproved")
+        oidc.github.assert_not_called()
+        self.assertFalse((self.root / "unapproved").exists())
+
+    def test_read_only_survey(self):
+        user = '{"id":3461709,"login":"dusdong"}'
+        repo = ('{"id":1469580541,"full_name":"dusdong/du.aspnetboilerplate","owner":{"id":3461709},'
+                '"default_branch":"main","permissions":{"push":true}}')
+        channel.account.side_effect = ACCOUNT
+        self.waiting = [dict(path=stable.login.WORKFLOW, id=85)]
+        with patch.object(channel.preflight, "command", side_effect=["", user, repo]), \
+             patch.object(channel, "observation", return_value=dict(httpStatus=404)), \
+             patch.object(self.channel.release, "readback", return_value=dict(
+                 status="pending", main=dict(observations=[dict(httpStatus=404)]))):
+            result = self.channel.survey(self.items[15:17], self.root / "survey", authorized=True)
+        self.assertTrue(result["environment"]["manualApproval"])
+        self.assertFalse(result["actionsAllowed"])
+        self.assertEqual([i["status"] for i in result["items"]], ["absent", "pending"])
+        self.assertEqual(result["draft"], dict(id="22", count=52))
+        self.assertEqual(result["queues"], [dict(status="waiting", path=stable.login.WORKFLOW, runId="85")])
+        with self.assertRaisesRegex(VerificationError, "在途发布"):
+            channel.idle()
+        self.assertEqual(result["workflow"], "active")
+        self.assertFalse(self.writes)
+        self.assertIsNone(self.channel.prepared)
+        issuer.exchange.assert_not_called()
+
+    def test_otel_survey_uses_only_revision(self):
+        package = dict(self.channel.release.packages["Du.Abp.OpenTelemetry"])
+        for n, kind in ((13, "nupkg"), (14, "snupkg")):
+            item = self.items[n]
+            path = self.root / item["path"]
+            path.parent.mkdir()
+            with ZipFile(path, "w") as archive:
+                archive.writestr("revision", kind)
+            item["sha256"] = channel.sha256(path)
+            package[kind] = dict(path=item["path"], sha256=item["sha256"])
+        raw = stable.encoded(dict(packages={item["packageId"]: package}))
+        (self.root / "manifest.json").write_bytes(raw)
+        item["manifestSha256"] = channel.digest(raw)
+        self.channel.revision = self.root
+        channel.account.return_value = {}
+        with patch.object(channel.readiness, "REVISION_SHA", item["manifestSha256"]), \
+             patch.object(channel, "observation", return_value=dict(httpStatus=404)) as get, \
+             patch.object(stable.Release, "readback", autospec=True, return_value=dict(status="pending",
+                          symbols=dict(observations=[dict(httpStatus=404)]))) as read:
+            result = self.channel.survey([item], self.root / "survey", authorized=True)
+            self.assertEqual(result["items"][0]["status"], "absent")
+            reader, row, _ = read.call_args.args
+            self.assertEqual(reader.identity["manifestSha256"], item["manifestSha256"])
+            self.assertEqual(row["sha256"], item["sha256"])
+            self.assertNotEqual(reader.packages[item["packageId"]]["members"],
+                                self.channel.release.packages[item["packageId"]]["members"])
+            get.return_value = dict(httpStatus=200, sha256=item["parentSha256"])
+            result = self.channel.survey([item], self.root / "wrong", authorized=True)
+            self.assertEqual(result["items"][0]["status"], "failed")
+            get.return_value["sha256"] = item["sha256"]
+            key = item["packageId"] + "." + item["version"]
+
+            def capture(book, args, binding, root):
+                self.assertEqual(args.revision, self.root)
+                self.assertEqual(binding["subject"]["manifestSha256"], item["manifestSha256"])
+                (root / key).mkdir(parents=True)
+                if root.parents[1].name == "pending":
+                    (root / key / "symbol-service.json").write_bytes(stable.encoded([dict(httpStatus=404)]))
+                    raise VerificationError("服务 PDB 延迟")
+                (root / key / (key + ".nupkg")).write_bytes(b"signed")
+                path = root / "inspection" / key / "source.log"
+                path.parent.mkdir(parents=True)
+                path.write_bytes(stable.encoded(dict(documents=[dict(name="test.cs", generated=False, hash="f" * 64)],
+                                                    sourceLink=dict(documents={"test.cs": "offline"}))))
+                return raw
+
+            remote = dict(remoteSha256="d" * 64, documents=1)
+            with patch.object(channel.evidence, "capture", side_effect=capture), \
+                 patch.object(channel.report, "fetch_sources", return_value=remote):
+                pending = self.channel.survey([item], self.root / "pending", authorized=True)["items"][0]
+                self.assertEqual((pending["status"], pending["reason"]), ("pending", "public-index"))
+                proof = self.channel.survey([item], self.root / "verified", authorized=True)["items"][0]
+            self.assertEqual(proof["status"], "verified")
+            self.assertEqual(proof["main"]["downloadSha256"], channel.digest(b"signed"))
+            self.assertEqual(proof["symbols"], dict(source=remote, archiveSha256=item["sha256"],
+                                                    pdbSha256=item["asset"]["sha256"]))
+            self.assertEqual(proof["observationSha256"], channel.digest(raw))
+            with self.assertRaises(VerificationError):
+                self.channel.preflight(item, self.root / "invalid")
         self.assertFalse(self.writes)

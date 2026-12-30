@@ -274,7 +274,7 @@ class Release(hosted.Release):
         directory.mkdir(parents=True)
         client = public.OfficialNuGet(20)
         dotnet = public.Dotnet(directory, sdk_config=public.SDK_CONFIG)
-        record = {"packageId": name, "version": package["version"], "manifestSha256": MANIFEST_SHA,
+        record = {"packageId": name, "version": package["version"], "manifestSha256": self.identity["manifestSha256"],
                   "recordedAt": timestamp(), "main": {}}
         try:
             archive = public.verify_main(client, dotnet, directory, name, package["version"], record["main"],
