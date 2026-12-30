@@ -183,11 +183,11 @@ class ExistingTests(unittest.TestCase):
     def ledger(self):
         return stable.Ledger(self.release, self.work)
 
-    def seed(self, n, *, login="100"):
+    def seed(self, n, *, login="100", head="1" * 40):
         book = self.ledger()
         ids = sample_draft(book)["ids"]
         name = list(self.release.items)[n - 1]
-        approval = self.release.historical_approval({"fileName": name, "workflowCommit": "1" * 40,
+        approval = self.release.historical_approval({"fileName": name, "workflowCommit": head,
             "tagCommit": "2" * 40, "tagObject": "3" * 40, "draftId": "200", "assetId": ids[name], "loginRun": login})
         ticket, observation = uuid4().hex, uuid4().hex
         binding = approval | {"intent": ticket, "runId": str(500 + n), "assetsSha256": audit.digest(stable.encoded(ids))}

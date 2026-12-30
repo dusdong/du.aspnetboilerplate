@@ -148,28 +148,9 @@ class HandoffTests(unittest.TestCase):
         public["main"] = dict(downloadSha256=self.archives[name])
         root = self.args.symbol if symbol else self.args.main
         root.mkdir()
-        evidence = root / "public"
-        evidence.mkdir()
-        files = [accepted.fixture.original(evidence, "main.nupkg")]
-        remote = None
         if symbol:
-            data = self.downloads(evidence, {"subject": self.b}, {})[name + ".0.2.0"]
-            public["symbols"].update(data)
-            files.extend([accepted.fixture.original(evidence, "service.pdb"),
-                          accepted.fixture.original(evidence, "component.snupkg")])
-            key = name + ".0.2.0"
-            (evidence / key).mkdir()
-            (evidence / key / "symbol-service.json").write_bytes(stable.encoded([dict(httpStatus=200)]))
-            source = evidence / "inspection" / key
-            source.mkdir(parents=True)
-            doc = dict(document="test.cs", url="https://raw.githubusercontent.com/demo/src", sha256=digest(b"src"))
-            (source / "source.log").write_bytes(stable.encoded(dict(
-                documents=[dict(name=doc["document"], generated=False, hash=doc["sha256"])],
-                sourceLink=dict(documents={doc["document"]: doc["url"]}))))
-            (root / "sources").mkdir()
-            remote = root / "sources/remote.json"
-            remote.write_bytes(stable.encoded([doc | dict(evidence="document-00.cs", http=200)]))
-            (root / "sources/document-00.cs").write_bytes(b"src")
+            public["symbols"].update(self.downloads(root, {"subject": self.b}, {})[name + ".0.2.0"])
+        evidence, remote, files = self.public_files(root, name, symbol)
         (folder / "receipt.json").write_bytes(stable.encoded(public))
         (folder / "result.json").write_bytes(stable.encoded(receipt | dict(facts=facts, binding=self.b)))
         row["receiptSha256"] = sha256(folder / "result.json")
@@ -192,6 +173,30 @@ class HandoffTests(unittest.TestCase):
         (root / "report.json").write_bytes(stable.encoded(item))
         setattr(self.args, "symbol_sha256" if symbol else "main_sha256", sha256(root / "report.json"))
         self.args.sequence = n
+
+    @staticmethod
+    def public_files(root, name, symbol):
+        evidence = root / "public"
+        evidence.mkdir()
+        files = [accepted.fixture.original(evidence, "main.nupkg")]
+        remote = None
+        if symbol:
+            files.extend([accepted.fixture.original(evidence, "service.pdb"),
+                          accepted.fixture.original(evidence, "component.snupkg")])
+            key = name + ".0.2.0"
+            (evidence / key).mkdir()
+            (evidence / key / "symbol-service.json").write_bytes(stable.encoded([dict(httpStatus=200)]))
+            source = evidence / "inspection" / key
+            source.mkdir(parents=True)
+            doc = dict(document="test.cs", url="https://raw.githubusercontent.com/demo/src", sha256=digest(b"src"))
+            (source / "source.log").write_bytes(stable.encoded(dict(
+                documents=[dict(name=doc["document"], generated=False, hash=doc["sha256"])],
+                sourceLink=dict(documents={doc["document"]: doc["url"]}))))
+            (root / "sources").mkdir()
+            remote = root / "sources/remote.json"
+            remote.write_bytes(stable.encoded([doc | dict(evidence="document-00.cs", http=200)]))
+            (root / "sources/document-00.cs").write_bytes(b"src")
+        return evidence, remote, files
 
     def inspect(self, work, name, archives, evidence):
         return dict(scope="public", archives=archives, main=evidence, graph="tested", platform="tested")

@@ -217,8 +217,11 @@ class RestartTests(unittest.TestCase):
                                 with self.assertRaises(VerificationError):
                                     fixture.retry.original(book, args)
                         if n > 10:
-                            with fixture.isolated(root, trust), self.assertRaisesRegex(VerificationError, "恢复仅限原十行末件"):
-                                stable.Ledger(stable.Release(), root / "ledger")
+                            with fixture.isolated(root, trust):
+                                book = stable.Ledger(stable.Release(), root / "ledger")
+                                self.assertEqual(len(book.records), n)
+                                with self.assertRaisesRegex(VerificationError, "只可查证"):
+                                    fixture.retry.original(book, None)
                         if last and name == "intent11":
                             self.restart(root, last, code=1)
                         last = (pin, trust)

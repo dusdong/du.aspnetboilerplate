@@ -180,20 +180,27 @@ def prerequisite(book, sequence, args, *, recorded=False):
     current = stable.Ledger(stable.Release(), directory(book.work))
     same(current.records, book.records, "原账已变")
     version = json_bytes(read(args.acceptance, args.acceptance_sha256))["schemaVersion"]
-    if version == 2:
+    if version == 4:
+        from stable_106_resumed import prerequisite as resumed
+        result = resumed(current, args, recorded)
+        require(result["verifiedPrefix"] == sequence - 1 and not result["firstUnclosed"]
+                and len(current.records) == sequence - 1 + int(recorded), "恢复后前件未关或非原意向")
+    elif version == 2:
         from stable_106_continue import review as continuation
         result = continuation(current, args, recorded=recorded, live=True)
     else:
+        require(not any(row.get("recovery", {}).get("source") == stable.RETRY_SOURCE
+                        for row in current.records[9:]), "原恢复记录禁止使用旧索引")
         require(not any("historySha256" in row.get("acceptance", {}) for row in current.records[9:]),
                 "已有续接意向，禁止切回旧索引")
         result = review(current, args, recorded=recorded)
     if recorded:
         require(len(current.records) == sequence and current.records[-1]["status"] == "intent"
                 and result["verifiedPrefix"] == sequence - 1 and not result["firstUnclosed"], "只可查证原意向")
-    else:
+    elif version != 4:
         same(result["reviewCandidate"], key(current, sequence), "前件尚未关闭或非唯一候选")
     names = ("acceptanceSha256", "ledgerSha256", "pairLedgerSha256", "readerSha256")
-    return {k: result[k] for k in names + (("historySha256",) if version == 2 else ())}
+    return {k: result[k] for k in names + (("historySha256",) if version in (2, 4) else ())}
 
 
 def main(argv=None):
@@ -205,7 +212,17 @@ def main(argv=None):
     try:
         args = stable.parse_args(parser, argv)
         book = stable.Ledger(stable.Release(), directory(args.work.absolute()))
-        if json_bytes(read(args.acceptance, args.acceptance_sha256))["schemaVersion"] == 2:
+        version = json_bytes(read(args.acceptance, args.acceptance_sha256))["schemaVersion"]
+        if version == 4:
+            from stable_106_resumed import prerequisite as resumed
+            result = resumed(book, args, live=args.verify_issuer)
+            prefix = result["verifiedPrefix"]
+            reason = "REVISION_REFERENCE_REQUIRED" if prefix == 12 else "NO_RECORD"
+            if prefix < len(book.records):
+                pending = result["items"][str(prefix + 1)]
+                reason = "PENDING_PUBLIC_INDEX" if pending["accepted"] else pending["ledgerStatus"].upper()
+            result["firstBlock"] = key(book, prefix + 1) | dict(reason=reason)
+        elif version == 2:
             from stable_106_continue import review as continuation
             result = continuation(book, args, live=args.verify_issuer)
         else:

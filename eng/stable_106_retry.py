@@ -51,7 +51,12 @@ def first_failure(book, row, jobs):
 def recovery(book, prior, approval, diagnosis):
     """只复算本件恢复关联。读取该关联不产生发送权。"""
     b = prior["binding"]
-    require(len(book.records) == 10 and digest(stable.encoded(prior)) == PRIOR
+    # 创建仍只接受原十行首败。整账重读只认第十行内已经登记的同一个原件。
+    link = book.records[9].get("recovery", {}) if 10 <= len(book.records) <= 12 else {}
+    registered = (link.get("source") == stable.RETRY_SOURCE and link.get("prior") is prior
+                  and link.get("diagnosis") is diagnosis)
+    require((registered or len(book.records) == 10 and book.records[9] == prior)
+            and digest(stable.encoded(prior)) == PRIOR
             and b["fileName"] == NAME and b["sequence"] == 10 and not prior["permitAttempted"]
             and "recovery" not in prior and prior["status"] == "pending"
             and continuation.prefix_sha(book, 9) == prior["acceptance"]["ledgerSha256"]

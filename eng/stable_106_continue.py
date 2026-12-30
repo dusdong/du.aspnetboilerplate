@@ -72,7 +72,7 @@ def snapshot(book, args, paths, entries):
     return files, stamps, reader_sha()
 
 
-def replay(book, args, paths, decision, proof, entry, files, started):
+def replay(book, args, paths, decision, proof, entry, files, started, failure=None):
     observed, recorded = utc(proof["observedAt"]), utc(decision["recordedAt"])
     require(observed <= recorded <= started and book.pair.ledger_sha == proof["pairLedgerSha256"],
             "历史决定时点或独立账不符")
@@ -84,6 +84,10 @@ def replay(book, args, paths, decision, proof, entry, files, started):
     require(old.verified_prefix() == 9 and old.ledger_sha == proof["ledgerSha256"], "追加前原账不符")
     audit = json_bytes(read(paths["audit"], proof["auditSha256"]))
     added = tuple("ledger/" + row["receipt"] + "/" for row in book.records[9:])
+    if failure is not None:
+        # 只有复算了原首败、诊断与唯一恢复的读者才传入首败行。当前清单不裁剪。
+        same(book.records[9]["recovery"]["prior"], failure, "首败与恢复错绑")
+        added += ("ledger/" + failure["receipt"] + "/",)
     original = {k: v for k, v in files.items() if not k.startswith(added)}
     original["ledger/ledger.json"] = old.ledger_sha
     same(original, audit, "两账原始清单不符")

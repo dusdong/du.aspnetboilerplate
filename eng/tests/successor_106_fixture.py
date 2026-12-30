@@ -92,6 +92,7 @@ def diagnosis(root, row):
 
 def finish(case, n):
     # 原普通夹具的三次作业共用同一时间。此处按天分开，验证相邻两件的关闭和登记次序。
+    seed = case.sample.seed
     upload, login, event = case.sample.upload_files, case.sample.login_run, simulation.event
     at = f"2026-01-0{n - 8}T00:00:00Z"
     expiry = at[:10] + "T01:00:00.0000000Z"
@@ -103,19 +104,23 @@ def finish(case, n):
                 step.update(startedAt=stamp, completedAt=stamp)
         return run
 
+    def seed_at_head(*args, **kwargs):
+        seed(*args, head="5" * 40, **kwargs)
+
     def files():
         upload()
         dated(case.sample.run_data, at)
         case.sample.start = case.sample.start.replace("2026-01-01T00:00:00Z", at)
 
     chain.issuer.clock.return_value = reader.utc(at[:10] + "T01:00:00Z")
-    with patch.object(case.sample, "upload_files", files), patch.object(case.sample, "login_run",
+    with patch.object(case.sample, "seed", seed_at_head), patch.object(case.sample, "upload_files", files), \
+            patch.object(case.sample, "login_run",
             lambda: dated(login(), f"2026-01-0{n - 9}T23:59:21Z")), patch.object(simulation, "event",
             lambda *args: event(*args) | dict(expires=expiry)):
         case.finish(n)
 
 
-def prepare(root):
+def prepare(root, through):
     case = simulation.ContinuationTests()
     try:
         with patch.object(pair.fixture, "TemporaryDirectory", return_value=nullcontext(root)):
@@ -123,7 +128,7 @@ def prepare(root):
         case.options()
         (root / "prior.json").write_bytes(case.path.read_bytes())
         rows = {"9": dict(consumption=stable.load(case.history.paths["summary"])["consumption"])}
-        for n in (10, 11, 12):
+        for n in range(10, through + 1):
             finish(case, n)
             book = case.case.ledger()
             rows[str(n)] = chain.successor(book, n, case.history.case.entries, root, rows, live=True)
@@ -138,11 +143,11 @@ def prepare(root):
         case.doCleanups()
 
 
-def stages(root, *, unknown=None):
+def stages(root, *, unknown=None, through=12):
     """空目录专用。逐次落盘并暂停供外部进程复核。unknown=11 或 12 使用独立分支。"""
     if not root.is_absolute() or any(root.iterdir()) or unknown not in (None, 11, 12):
         raise ValueError("仅限独占空目录及指定分支")
-    book, entries, rows, prior, fixture_pin = prepare(root)
+    book, entries, rows, prior, fixture_pin = prepare(root, through)
     reserve = root / "prepared"
     reserve.mkdir()
     suffix = book.records[9:]
@@ -150,7 +155,8 @@ def stages(root, *, unknown=None):
     for n, row in enumerate(suffix, 10):
         (book.work / row["receipt"]).rename(reserve / row["receipt"])
         (root / str(n)).rename(reserve / str(n))
-    (root / "retry-11").rename(reserve / "retry-11")
+    if through >= 11:
+        (root / "retry-11").rename(reserve / "retry-11")
     index = dict(schemaVersion=3, inventorySha256=stable.INDEX_SHA, work="ledger", failure="failure.json",
                  jobs="jobs.json", priorIndex="prior.json", diagnosis=None, attempts={}, items={}, closures={},
                  pairLedgerSha256=book.pair.ledger_sha)
@@ -241,7 +247,7 @@ def stages(root, *, unknown=None):
 
 
 @contextmanager
-def isolated(root, fixture_pin):
+def isolated(root, fixture_pin, *, ordinary=False):
     case = unittest.TestCase()
     try:
         pins = json_bytes(read(root / "fixture.json", fixture_pin))
@@ -250,11 +256,20 @@ def isolated(root, fixture_pin):
                                 (chain, "APPROVAL", pins["approval"]), (chain, "LOCATION", digest(b"approval.json")),
                                 (chain.history, "SCOPE", "offline-106-simulation")):
             case.enterContext(patch.object(obj, key, value))
+        draft = chain.existing_106.public.draft
         pair.fixture.isolated(case)
+        if ordinary:
+            case.enterContext(patch.object(chain.existing_106.public, "draft", draft))
         sample = component.HandoffTests()
         sample.release = stable.Release()
         sample.release.identity["scope"] = "offline-106-simulation"
-        case.enterContext(patch.object(stable, "Release", return_value=sample.release))
+        original = stable.Release.__init__
+
+        def simulated(release):
+            original(release)
+            release.identity["scope"] = "offline-106-simulation"
+
+        case.enterContext(patch.object(stable.Release, "__init__", simulated))
         case.enterContext(patch.object(pair.pair.release_history, "_payload"))
         probe = chain.consume.probe
 
@@ -272,7 +287,8 @@ def isolated(root, fixture_pin):
         for obj, method in ((socket.socket, "connect"), (subprocess, "Popen"), (stable, "github_write"),
                             (stable.oidc, "github"), (chain.issuer, "fetch"), (chain.issuer, "clock"),
                             (stable.Ledger, "save"), (stable.Ledger, "submit"), (stable.Ledger, "plan")):
-            case.enterContext(patch.object(obj, method, side_effect=AssertionError("禁止外部动作及账本写入")))
+            if not ordinary or obj in (socket.socket, subprocess):
+                case.enterContext(patch.object(obj, method, side_effect=AssertionError("禁止外部动作及账本写入")))
         yield
     finally:
         case.doCleanups()

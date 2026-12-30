@@ -255,6 +255,13 @@ class EntryTests(unittest.TestCase):
             self.case.invoke("submit", *self.options, "--approval", path, "--approval-sha256", sha256(path),
                              cli=stable.main, code=code)
 
+            if code and self.case.calls[self.start:]:
+                # 中断或响应不明时重入普通提交，原意向和已发生的写操作均不得改变。
+                before = self.case.path.read_bytes(), self.case.calls.copy()
+                self.case.invoke("submit", *self.options, "--approval", path, "--approval-sha256", sha256(path),
+                                 cli=stable.main, code=1)
+                self.assertEqual((self.case.path.read_bytes(), self.case.calls), before)
+
     def test_preflight_rejects_history_drift(self):
         self.git.workflow[self.first["workflowCommit"]] = NEW
         self.assertEqual(self.inspect(code=1), "draft")
