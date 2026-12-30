@@ -179,7 +179,7 @@ class Release(hosted.Release):
         title = oidc.run_title(login.MODE if login_only else MODE, "" if login_only else binding["intent"], self.batch)
         run = oidc.run_attempt(run_id, title, binding["workflowCommit"], batch=self.batch, await_identity=await_identity)
         current = oidc.github(f"actions/runs/{run_id}")
-        if binding.get("sequence") in (10, 11, 12):
+        if self.uses_issuer(binding):
             from stable_106_issuer import checked_run
             return checked_run(run, current, run_id, binding["workflowCommit"], title)
         require(str(current["id"]) == run_id and current["run_attempt"] == 1
@@ -333,6 +333,10 @@ class Release(hosted.Release):
                 and archive["effectiveUrl"] in (url, "https://globalcdn.nuget.org/symbol-packages/" + name.lower()),
                 f"{name} 符号归档未明确返回 404，停止并核对归档及服务 PDB 回执")
 
+    @staticmethod
+    def uses_issuer(binding):
+        return binding.get("sequence") in (10, 11, 12)
+
     def runner(self, action, *, issued=None):
         key = os.environ.pop("NUGET_API_KEY", None)
         env = os.environ
@@ -349,7 +353,7 @@ class Release(hosted.Release):
                 "意向或检出身份不符")
         binding = self.approval(selected) | {"intent": selected["intent"], "runId": oidc.github_id(env["GITHUB_RUN_ID"])}
         item = self.item(binding["fileName"])
-        scoped = binding["sequence"] in (10, 11, 12)
+        scoped = self.uses_issuer(binding)
         require(action == "prepare" or scoped == (action == "issue" or issued is not None),
                 "交换路径与目标不符")
         directory = Path(env["RUNNER_TEMP"]) / MODE
@@ -398,6 +402,15 @@ class Release(hosted.Release):
             self.head(head)
             return oidc.push_archive(path, item["sha256"], once=True, binding=binding, api_key=key)
         return 0
+
+
+def runner_release(release):
+    # 只有带新范围标识的托管事件走新入口。旧账、普通底稿及裸归档名均沿用原限制。
+    event = load(Path(os.environ["GITHUB_EVENT_PATH"]))["inputs"]
+    if event.get("archive", "").startswith(login.SCOPE + "/"):
+        from release_hosted import ScopeRelease
+        return ScopeRelease()
+    return release
 
 
 PAIR_ROOT = "release-pair"
@@ -1009,7 +1022,7 @@ def main(argv=None):
             print(encoded(approval).decode(), end="")
             return 0
         if args.command in ("prepare", "check-write", "push"):
-            return release.runner(args.command)
+            return runner_release(release).runner(args.command)
         work = existing.directory(args.work.absolute())
         with existing.locked(work):
             revision = existing.revision_root(work)

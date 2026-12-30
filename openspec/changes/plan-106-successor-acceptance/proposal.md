@@ -18,4 +18,4 @@
 
 ## Impact
 
-影响[后续准备](../../../docs/maintenance/106-next-release-preparation.md)、托管批准、实物核验、进度和报告。与[修订符号](../prepare-106-independent-symbol-release/proposal.md)、[稳定版收尾](../prepare-106-stable-publishing/proposal.md)共用一份结果。仅为提案，尚未启用新路径、变更原件或授予写入权限。
+影响[后续准备](../../../docs/maintenance/106-next-release-preparation.md)、托管批准、实物核验、进度和报告。与[修订符号](../prepare-106-independent-symbol-release/proposal.md)、[稳定版收尾](../prepare-106-stable-publishing/proposal.md)共用一份结果。首批开发已接入[隔离验收](tasks.md#4-首批开发和隔离验收)。未启用正式发送、变更原件或授予外部写入权限。

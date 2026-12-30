@@ -108,7 +108,7 @@ python3 -B eng/stable_106_preflight.py --work "$LEDGER" --bundle "$BUNDLE" \
 | 11–12 | MailKit 主包已验未关，符号未获准 | 关闭、来源和符号分别决定。禁止重发主包 |
 | 13 | [独立修订主包](106-open-telemetry-revision-batch.md)已公开验证 | 排除原件，复用 `otel-main` |
 | 14 | 没有可核的独立符号交付证明 | 原件禁发。按[条件分支](#第-14-位的条件分支)核 `otel-symbols`，不得跳过 |
-| 15–52 | 19 对有本地组合证据，无正式执行和验收结论 | 按真实依赖和批准范围处理。复用 Du.AutoMapper 14.0.2 和原符号，不重传 |
+| 15–52 | 19 对已通过[逐件隔离消费](#逐件隔离消费)，未作公开验收 | 按真实依赖和批准范围处理。复用 Du.AutoMapper 14.0.2 和原符号，不重传 |
 
 ### 第 13 位修订主包
 
@@ -130,36 +130,37 @@ python3 -B eng/stable_106_preflight.py --work "$LEDGER" --bundle "$BUNDLE" \
 
 C0 改为核本批范围、有效实物、前置、在途、工作流、签发及授权。不再要求用同一读者重建 1–14。按[共用入口评估](../../openspec/changes/plan-106-successor-acceptance/design.md#普通组件入口的复用评估)切换前停用相交写入，禁止两路并发。未知先停查，独立范围需证明风险隔离并另获授权。
 
-[逐件对照](106-standard-batch-plan.md#逐件对照)的 19 对有 34 条直接前置，10 对有多前置。受控图不依赖 MailKit 或观测包。保留[实际场景](../../eng/ready-106/Scenarios.cs)，按包键选用断言，补缺口即可。15、16 验主符，19 核租户，23 同时核 1 和 17。C1–C5 用于查漏，不固定分批或增加人工决定。
+[逐件对照](106-standard-batch-plan.md#逐件对照)的 19 对有 34 条直接前置，10 对有多前置。受控图不依赖 MailKit 或观测包。[共用入口](../../eng/release_consumption.py)按包 ID 选择[单项场景](../../eng/ready-106/Single.cs)，复用[整线消费者](../../eng/ready-106/Scenarios.cs)的回环授权流程。15、16 验主符，19 核租户，23 同时核 1 和 17。C1–C5 用于查漏，不固定分批或增加人工决定。
 
 | 范围 | 逐对核对的代表行为 |
 | --- | --- |
 | C1 到 20 | 15 Redis 适配器的键前缀、读写与删除，替身不证明真实服务。17 AjaxResponse 成功响应。19 租户标识、名称和实体 |
 | C2 到 28 | 21 集合原位增删改，复用引擎只验不发。23 HTTP 工作单元范围。25 映射到已有对象和查询投影。27 SQLite 回滚与过滤 |
-| C3 到 38 | 29 LDAP 默认关闭。31 同名用户按租户隔离与权限。33 舍入边界。35 HTML 清理、保留子节点和禁用清理。37 请求日志只回调一次 |
-| C4 到 50 | 39 SQLite 租户和软删除。41 本地客户端标识。43 回环授权码、PKCE、声明与刷新。45 自增标志未设和显式关闭。47 日期绑定。49 OpenIddict 客户端落库和回读 |
+| C3 到 38 | 29 LDAP 默认关闭。31 同名用户的租户和权限记录。33 舍入边界。35 HTML 清理、保留子节点和禁用清理。37 请求日志只回调一次 |
+| C4 到 50 | 39 SQLite 租户、权限记录隔离和软删除。41 本地客户端标识。43 回环授权码、PKCE、声明与刷新。45 自增标志未设和显式关闭。47 日期绑定。49 OpenIddict 客户端落库和回读 |
 | C5 到 52 | 51 核 23、27、33、45 四个前置及默认分页。第 52 件后另核整线真实消费、升级与回退 |
 
-在发行仓根离线核对分组和直接前置。第二条命令另需原始整线候选报告与独立记录的摘要，不能现场自签。
+#### 逐件隔离消费
+
+使用 Python 3.11 以上、SDK 10.0.405 和 ASP.NET Core 共享运行时。在发行仓根断开外网，只允许本机回环。首条命令无需实物。第二条使用[本地组合的输入](../../eng/ready-106/README.md#输入和运行)，`FEED` 是包含候选主包、锁定第三方归档及测试驱动的本地平面源，`WORK` 是尚不存在的新目录。运行一次覆盖全部场景，无需逐件接力。
 
 ```sh
-python3 -ESB -m unittest discover -s eng/tests -p test_106_coverage.py -v
-python3 -ESB eng/tests/test_106_coverage.py --report "$LOCAL_REPORT" --sha256 "$LOCAL_REPORT_SHA256"
+python3 -ESB -m unittest eng.tests.test_release_consumption eng.tests.test_observe_106 eng.tests.test_106_coverage -v
+python3 -ESB eng/tests/test_release_consumption.py --work "$WORK" \
+  --final "$FINAL" --revision "$REVISION" --versions "$VERSIONS" --feed "$FEED"
 ```
 
-[离线核对](../../eng/tests/test_106_coverage.py)按件号比对两表、冻结主符键和 34 条受控直接边，含两条只验复用边。再核实际候选探针源码中的调用和断言。报告核对覆盖 19 对的本地主包实载、还原图与共用行为，保留原报告限制。只核报告，未重跑消费者或重算全部原件。退出 0 也只说明本地组合，逐对仍缺公开签后消费和符号证据。
+[隔离入口](../../eng/tests/test_release_consumption.py)逐项使用空缓存，仅直接引用当前受控主包。核对精确依赖、归档、编译和运行资产、实际加载及场景断言。对同版符号核对 DLL、CodeView、Portable PDB、嵌入文档和 Source Link 固定提交。调试工具只报告文件名，源码检查器仍核完整路径。每项保留 `graph.json`、`execution.json` 和 `receipt.json`，`results.json` 汇总标为 `isolated` 的本地结果。
 
-原报告中，19 只写入租户名称并核数量。23 只核请求内生效，独立容器工作单元的结束不能证明请求结束后已释放。31 核的是权限记录，未验权限管理器。41 和 49 共用一次 SQLite 回读。整线调用还可能使用本件直接闭包以外的组件，单项验收要注明额外探针依赖并逐项隔离。
+27、39、43、49 另用 SQLite 内存库。首跑四项因本地源缺最低版本触发 NU1603，改用整线已验证驱动组合，显式锁定 Microsoft.EntityFrameworkCore.Sqlite 10.0.16、Microsoft.Data.Sqlite.Core 11.0.1、SQLitePCLRaw.bundle_e_sqlite3 和 SQLitePCLRaw.core 3.0.5。43 还引用 OpenIddict.EntityFrameworkCore 7.10.1。均仅用于测试，未改变产品依赖。
+
+本地定稿的 19 对均通过，覆盖 34 条受控直接边和 603 份 PDB 文档（含 14 份生成文档）。43 以合成身份在回环完成授权、兑换和刷新，返回 302、200、200。Redis 仅替代存储，LDAP 只核默认设置，37 仅核日志回调，未验证真实外部服务、权限管理器或生产数据库。公开签后消费、服务端符号和远端源码均未验。
+
+获准正式执行时，[托管入口](../../eng/release_hosted.py)先验公开签名及冻结成员，主件从 nuget.org 冷还原，逐包核对公开签后摘要及第三方锁。符号件另核同版主包、服务 PDB 和远端源码。缺证即停，隔离结果不能关闭正式验收。
 
 #### 19 和 23 的独立候选补验
 
-原报告不变。仅在独占的新消费者目录使用[补充断言](../../eng/tests/106-candidate-supplement.patch)。在发行仓根按以下步骤复验。
-
-1. 以独立固定的本地报告核对上述输入。按其还原图逐项核 27 个受控包和 160 个外部包的来源与归档摘要，在新目录分别复制到 `feed` 和 `external`。沿用 [prepare 的项目生成步骤](../../eng/consume_106_ready.py)，不复用旧缓存。应用补丁前确认副本及原探针摘要均与报告一致。
-2. 仅对副本执行 `patch -d "$WORK/probe" -p0 < eng/tests/106-candidate-supplement.patch`。副本补后 SHA-256 应为 `f160df2426964b23f08e9e26070e8c3cdd830759abf104b9c71b50481b11c398`。在本次独立输入清单中记录副本和新源配置摘要。用原模块的 `execute` 隔离还原、构建及运行，只允许动态回环和内存 SQLite。用 `inspect_run` 和 `check_behavior` 核原件、实载及行为。逐项比对原报告的 graph、packages、probes、behavior。不要把副本交给要求原探针身份的正式校验。
-3. 检查运行日志和退出码。清除跟踪后两行的 Id 为 1、2，Name 和 TenancyName 均分别为 tenant1、tenant2。工作单元中间件返回后，在同一请求检查内层捕获的实例依次完成和释放，且 IsDisposed 为真，等待上限 15 秒。篡改内存投影中的名称和在请求内提前判定释放均须被拒绝。两项已在 macOS Arm64、SDK 10.0.405 的本地组合通过，未验公开签后单件。
-
-每对主包均用独占空缓存和指定公开源，核签后实物、冻结成员、精确依赖和实际加载，再执行对应场景。符号件另核同版主包、服务端符号、CodeView 与 Portable PDB 标识和校验、Source Link 对应提交及远端源文件。沿用已有验证器前先证明适用范围。独立记录签发、处置和关闭，不得由候选、已受理或上一件通过推定。
+原组合报告与[补充断言](../../eng/tests/106-candidate-supplement.patch)原样保留。新单项探针已直接核两个租户实体的标识和名称回读，以及同一请求内工作单元的完成和释放顺序。39 负责 SQLite 中同名用户与权限记录的查询隔离。旧组合补丁及报告复读无需重复执行。
 
 中断先查原意向与回执。受理后仅在授权预算内续验，登记失败只凭确定回执补当前进度，因果不明即停。每件自动核动态条件和适用的关闭结果。新批按键恢复，不依赖原双账前缀。
 

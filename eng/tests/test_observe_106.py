@@ -157,6 +157,10 @@ class Observation(unittest.TestCase):
         debug = {"name": "Example.pdb", "guid": guid.hex.upper(), "stamp": 7, "age": 1,
                  "checksum": "SHA256:" + check.prepare.sha(bytes(20) + b"content").upper()}
         check.check_debug(debug, payload, expected)
+        check.check_debug(debug, payload, expected | {"Path": "/_generated/Example/Example.pdb"})
+        for path in ("/_generated/Other/Example.pdb", "/tmp/Example.pdb"):
+            with self.assertRaises(VerificationError):
+                check.check_debug(debug, payload, expected | {"Path": path})
         for bad in ({"name": ""}, {"guid": "1" * 32}, {"stamp": 1}, {"age": 2}, {"checksum": ""}):
             with self.assertRaises(VerificationError):
                 check.check_debug(debug | bad, payload, expected)

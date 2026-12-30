@@ -12,6 +12,7 @@ from verify import ROOT, VerificationError, read_json, require
 
 
 MODE = "stable-login-only"
+SCOPE = "stable-106-successor"
 WORKFLOW = ".github/workflows/publish-next-major-preview.yml"
 # 取自发行仓 17a55995fd8d6978f9646a7fd98a5858d3e5179b。托管浅检出无需访问历史。
 GITLINKS = {
@@ -47,7 +48,12 @@ def check_head():
             and all(value == "" for key, value in inputs.items() if key not in ("mode", "workflow_commit", "archive")),
             "稳定版仅登录不接受上传参数")
     archive = inputs.get("archive", "")
-    if archive:
+    if archive.startswith(SCOPE + "/"):
+        from release_hosted import scope_input
+        require(env.get("GITHUB_ACTOR") == env.get("GITHUB_TRIGGERING_ACTOR") == oidc.OWNER,
+                "后继登录操作者不符")
+        scope_input(archive)
+    elif archive:
         from publish_106_stable import Release
         require(Release().item(archive)["sequence"] in (10, 11, 12), "仅限三件定稿逐件登录")
     head = oidc.commit_sha(inputs.get("workflow_commit"))

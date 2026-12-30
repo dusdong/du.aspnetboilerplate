@@ -225,7 +225,10 @@ def signature(output, key, original, fingerprints, finished):
 
 def check_debug(debug, pdb, expected):
     guid = UUID(expected["Guid"])
-    require(debug["name"] == expected["Path"] and debug["guid"] == guid.hex.upper()
+    # 调试工具只输出文件名。完整 CodeView 路径仍由 check_source 比对。
+    filename = Path(expected["Path"]).name
+    require(expected["Path"] in (filename, f"/_generated/{Path(filename).stem}/{filename}")
+            and debug["name"] == filename and debug["guid"] == guid.hex.upper()
             and debug["stamp"] == expected["Stamp"] and debug["age"] == 1, "CodeView 与入选 PDB 不配")
     # 工具已按 Portable PDB 头核验。再从实物重算日志中的确定性校验和，拒绝拼接的回执。
     identifier = guid.bytes_le + expected["Stamp"].to_bytes(4, "little")

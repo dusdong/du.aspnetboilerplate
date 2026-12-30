@@ -1,4 +1,4 @@
-"""原批第 10–12 件。同进程交换，只从托管首次作业采集签发期限。"""
+"""原批第 10–12 件和独立核准范围。同进程交换，只从托管首次作业采集签发期限。"""
 
 from contextlib import closing
 from datetime import datetime, timedelta, timezone
@@ -71,11 +71,20 @@ def identity(binding, role):
                       bindingSha256=None if role == "login" else digest(stable.encoded(binding)))
 
 
+def event_identity(binding, role):
+    if binding.get("scope") == stable.login.SCOPE:
+        from release_hosted import issuer_identity
+        return issuer_identity(binding, role)
+    return identity(binding, role)
+
+
 def issue(binding, role):
-    expected = identity(binding, role)
+    expected = event_identity(binding, role)
     # 独占标记先于唯一交换。中断即消耗，不将原响应、密钥或异常交给工作流输出。
     (Path(os.environ["RUNNER_TEMP"]) / "stable106-issue").touch(exist_ok=False)
     start = now()
+    if binding.get("scope") == stable.login.SCOPE:
+        require(start < utc(binding["expiresAt"]), "核准期限已过")
     key, expires = exchange()
     end = now()
     require(start <= end < expiry(expires), "交换时序不符")
@@ -89,11 +98,16 @@ def hosted():
         release = stable.Release()
         if os.environ["GITHUB_JOB"] == stable.login.MODE:
             checked = stable.login.check_head()
+            if checked["archive"].startswith(stable.login.SCOPE + "/"):
+                from release_hosted import scope_input
+                issue(scope_input(checked["archive"]) | dict(loginRun=checked["runId"],
+                                                             workflowCommit=checked["workflowCommit"]), "login")
+                return 0
             item = release.item(checked["archive"])
             issue(dict(sequence=item["sequence"], workflowCommit=checked["workflowCommit"],
                        fileName=item["fileName"], uploadSha256=item["sha256"], loginRun=checked["runId"]), "login")
             return 0
-        return release.runner("issue")
+        return stable.runner_release(release).runner("issue")
     except Exception:
         # 第三方 HTTP、解析或进程异常可能携带响应、URL 或密钥。
         print("稳定版交换或写入未完成，只能查证原运行")
@@ -117,7 +131,7 @@ def clock():
 def check(event, binding, role, job, start, end):
     exact(event, "rule source role runAttempt runId workflowCommit sequence fileName uploadSha256 "
                  "bindingSha256 expires startedAt completedAt")
-    expected = identity(binding, role)
+    expected = event_identity(binding, role)
     same({k: event[k] for k in expected}, expected, "签发事件错绑")
     until = expiry(event["expires"])
     require(utc(start) <= utc(event["startedAt"]) <= utc(event["completedAt"]) < utc(end) + timedelta(seconds=1)
