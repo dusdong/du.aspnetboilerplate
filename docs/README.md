@@ -169,7 +169,7 @@ git submodule status
 
 主仓使用 `openspec-cn` 的 `spec-driven` 工作流。项目约束见 [OpenSpec 配置](../openspec/config.yaml)。
 
-[第 9 件离线复核](../openspec/changes/archive/2026-12-28-gate-release-on-item-acceptance/tasks.md)保留原汇总缺证，仅按[限定历史例外](maintenance/106-component-acceptance.md#第-9-件独立历史例外)关闭，两次凭据的实际处置仍未知。第 10 件[恢复及关闭](maintenance/106-component-acceptance.md#原第十件恢复关闭)已核实。第 11、12 件均已关闭。[当前进度](maintenance/106-next-release-preparation.md)按有效目标计 14/53。修订符号另查。15–52 的[批量入口](maintenance/106-batch-publishing.md)已完成[开发与隔离验收](../openspec/changes/plan-106-successor-acceptance/tasks.md#6-批量发行改造)。首次派发失败，38 件均为 `unknown`，单次许可已耗尽，停发并按原约查证。原 13、14 禁发。默认组合仍为 `v10.5.4`。
+[第 9 件离线复核](../openspec/changes/archive/2026-12-28-gate-release-on-item-acceptance/tasks.md)保留原汇总缺证，仅按[限定历史例外](maintenance/106-component-acceptance.md#第-9-件独立历史例外)关闭，两次凭据的实际处置仍未知。第 10 件[恢复及关闭](maintenance/106-component-acceptance.md#原第十件恢复关闭)已核实。第 11、12 件均已关闭。[当前进度](maintenance/106-next-release-preparation.md)按有效目标计 52/53。15–52 的[普通 19 对](maintenance/106-batch-publishing.md#正式恢复与公开验收)均已验，禁止重发。原 13、14 禁发，修订符号 14 单列。见[公开组合实测](maintenance/106-stable-guide.md#公开固定模板实测)。默认组合仍为 `v10.5.4`。
 
 [独立符号专项](../openspec/changes/prepare-106-independent-symbol-release/proposal.md)待查证，仅确需发送才补取件能力。
 

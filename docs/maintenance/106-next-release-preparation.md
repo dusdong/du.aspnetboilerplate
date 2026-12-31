@@ -160,9 +160,9 @@ python3 -ESB eng/tests/test_release_consumption.py --work "$WORK" \
 
 27、39、43、49 另用 SQLite 内存库。首跑四项因本地源缺最低版本触发 NU1603，改用整线已验证驱动组合，显式锁定 Microsoft.EntityFrameworkCore.Sqlite 10.0.16、Microsoft.Data.Sqlite.Core 11.0.1、SQLitePCLRaw.bundle_e_sqlite3 和 SQLitePCLRaw.core 3.0.5。43 还引用 OpenIddict.EntityFrameworkCore 7.10.1。均仅用于测试，未改变产品依赖。
 
-本地定稿的 19 对均通过，覆盖 34 条受控直接边和 603 份 PDB 文档（含 14 份生成文档）。43 以合成身份在回环完成授权、兑换和刷新，返回 302、200、200。Redis 仅替代存储，LDAP 只核默认设置，37 仅核日志回调，未验证真实外部服务、权限管理器或生产数据库。公开签后消费、服务端符号和远端源码均未验。
+本地定稿的 19 对均通过，覆盖 34 条受控直接边和 603 份 PDB 文档（含 14 份生成文档）。43 以合成身份在回环完成授权、兑换和刷新，返回 302、200、200。Redis 仅替代存储，LDAP 只核默认设置，37 仅核日志回调，未验证真实外部服务、权限管理器或生产数据库。该阶段尚未核对公开签后消费、服务端符号和远端源码。后续 19 对均已通过[公开验收](106-batch-publishing.md#正式恢复与公开验收)。
 
-获准正式执行时，[托管端](../../eng/release_hosted_batch.py)核发送前置。[验证端](../../eng/release_public_verify.py)独立核公开签名及冻结成员，主包从 nuget.org 冷还原，逐包核对公开签后摘要及第三方锁。符号件另核同版主包、服务 PDB 和远端源码。缺证即停，隔离结果不能关闭正式验收。
+正式执行时，[托管端](../../eng/release_hosted_batch.py)核发送前置。[验证端](../../eng/release_public_verify.py)独立核公开签名及冻结成员，主包从 nuget.org 冷还原，逐包核对公开签后摘要及第三方锁。符号件另核同版主包、服务 PDB 和远端源码。缺证即停，隔离结果不能关闭正式验收。
 
 #### 19 和 23 的独立候选补验
 
@@ -174,9 +174,9 @@ python3 -ESB eng/tests/test_release_consumption.py --work "$WORK" \
 
 Du.Abp 10.6.0 的 11 款框架包面向 `net10.0`，保留 `Abp` 命名空间与程序集身份。14 款组件独立编号 0.2.0，集合包 11.0.2，映射引擎沿用 14.0.2。观测修订包含 `OpenTelemetry.Instrumentation.Hangfire 1.22.0-beta.1`。详见[修订依赖](106-open-telemetry-revision-batch.md)。
 
-原整线观察已核 [Du.Abp](https://www.nuget.org/packages/Du.Abp/10.6.0)、[SignalR](https://www.nuget.org/packages/Du.Abp.AspNetCore.SignalR/10.6.0) 和 [OpenTelemetry](https://www.nuget.org/packages/Du.Abp.OpenTelemetry/0.2.0) 的公开主包，前两项符号可取。后续单独核验 [Log4Net](https://www.nuget.org/packages/Du.Abp.Castle.Log4Net/10.6.0) 主符及 SignalR 实际消费。范围见[分项验收](106-release-readiness.md)。未重测整线，生产默认继续使用 `v10.5.4`。
+27 个签后主包与 25 个符号包已验或复用。仅 `Du.Abp.OpenTelemetry 0.2.0` 的修订符号待查。[公开固定模板](106-stable-guide.md#公开固定模板实测)已验新装、标准 v10.5.4 升级和回切。另验[预览组合升级及恢复](106-stable-guide.md#预览组合升级实测)。整线公开消费待齐件，生产默认继续使用 `v10.5.4`。
 
-发布前待回填固定标签对象、目标与生产提交、逐包链接、上传前及下载后摘要、公开验签与 DLL/PDB 证明、实测平台与宿主、消费和回退结果、未支持范围。核准后另验公开说明及校验附件匿名回读。GitHub Release、默认版本与生产切换分别决定。
+发布前待回填固定标签对象、目标与生产提交、逐包链接、上传前及下载后摘要、公开验签与 DLL/PDB 证明、实测平台与宿主、消费和回退结果、未支持范围。核准后另验公开说明及校验附件匿名回读。已接受正式发布后 `v10.6.0` 成为 GitHub Latest。[公开目标隔离](106-stable-guide.md#公开附件隔离方案)、发布、默认版本与生产切换分别核准。
 
 ## 安装说明草案（仅供隔离复核）
 
@@ -189,4 +189,4 @@ Du.Abp 10.6.0 的 11 款框架包面向 `net10.0`，保留 `Abp` 命名空间与
 <PackageReference Include="Du.Abp.OpenTelemetry" Version="[0.2.0]" />
 ```
 
-使用 .NET 10 SDK、独立空缓存和仅含 nuget.org 的配置，禁用回落目录，在项目目录分别执行 `dotnet restore --no-http-cache`、`dotnet build -c Release --no-restore` 和 `dotnet run -c Release --no-build`。先准备实际调用代码，逐步核图、签后包、发布 DLL 与进程实载。SignalR 需验证连接及消息，观测需确认插桩输出。还原或编译成功只说明该步骤。其他组合待逐件公开后再补安装指南，整线另验授权码、令牌刷新、双进程和代表性宿主。失败时停止试用，恢复原精确依赖、配置和数据。
+使用 .NET 10 SDK、独立空缓存和仅含 nuget.org 的配置，禁用回落目录，在项目目录分别执行 `dotnet restore --no-http-cache`、`dotnet build -c Release --no-restore` 和 `dotnet run -c Release --no-build`。先准备实际调用代码，逐步核图、签后包、发布 DLL 与进程实载。SignalR 需验证连接及消息，观测需确认插桩输出。还原或编译成功只说明该步骤。[实际验收范围](106-stable-guide.md#公开固定模板实测)区分授权码与刷新、双进程和真实业务。失败时停止试用，恢复原精确依赖、配置和数据。
