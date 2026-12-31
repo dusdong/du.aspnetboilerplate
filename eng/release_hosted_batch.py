@@ -339,6 +339,14 @@ def inspect(channel, group, work, check, accept, *, stats=None, review_run=None)
         binding = dict(inputs=inputs, runId=number, runAttempt=1)
     same(binding, dict(inputs=inputs, runId=number, runAttempt=1), "原运行绑定已变")
     marked = (work / "permit.json").exists()
+    init = number == batch.INIT_RUN
+    if init:
+        require(stats is None and review_run is None and channel.not_accepted_sha256 is None
+                and marked and path.is_file(), "初始化中止仅可查证原运行和原放行意向")
+        same(stable.load(path, batch.INIT_BINDING), binding, "初始化中止绑定不符")
+        # 这次派发的 hosted 在首件意向的 next 下，派发记录仍在进度根。
+        same(stable.load(work.parents[2] / ("dispatching-" + group["intent"] + ".json"), batch.INIT_GROUP),
+             group, "初始化中止派发不符")
     if review_run is not None:
         require(number == review_run and marked, "原运行号不符或缺放行意向")
     if marked:
@@ -346,7 +354,7 @@ def inspect(channel, group, work, check, accept, *, stats=None, review_run=None)
     previous = None
     while True:
         run = run_info(release, binding, check.poll)
-        if review_run is not None:
+        if review_run is not None or init:
             require(run["status"] == "completed" and run["conclusion"] == "failure", "原运行终态不符")
         if run["status"] == "completed":
             break
@@ -379,16 +387,18 @@ def inspect(channel, group, work, check, accept, *, stats=None, review_run=None)
     same(snapshot(data, rows, label=permit(binding) if permitted else None),
          [json.loads(inputs["archive"])["assetsSha256"], inputs["asset_id"]], "原草稿标记或附件已变")
     check()
-    if review_run is not None:
-        # 只接受已独立核验的无事件日志。普通失败、空日志或当前不可见都不构成例外。
-        require(oidc.github_id(job["id"]) == batch.REVIEW_JOB and step["conclusion"] == "failure"
-                and digest(body) == batch.REVIEW_LOG, "首败作业、步骤或原日志不符")
+    if review_run is not None or init:
+        # 比对完整原日志。只有第二次的原始字节能证明在进入 run() 之前失败。
+        job_id, log, outcome = ((batch.INIT_JOB, batch.INIT_LOG, batch.init_outcome) if init else
+                                (batch.REVIEW_JOB, batch.REVIEW_LOG, batch.review_outcome))
+        require(oidc.github_id(job["id"]) == job_id and step["conclusion"] == "failure"
+                and digest(body) == log, "原作业、步骤或原日志不符")
         require(not permitted and all(not a.get("label") and a["download_count"] == 0
                 and utc(a["updated_at"]) < utc(run["created_at"])
-                for a in (data[r["fileName"]] for r in rows)), "发现放行、取件或附件变更，停止裁决")
+                for a in (data[r["fileName"]] for r in rows)), "发现放行、取件或附件变更，停止查证")
         for n in group["positions"]:
             check.poll()
-            accept(batch.review_outcome(group, n))
+            accept(outcome(group, n))
         return
     labels = {r["sequence"]: data[r["fileName"]].get("label") or "" for r in rows}
     return events.reconcile(group, binding, job, step, body, work, accept, stats, permitted=permitted,

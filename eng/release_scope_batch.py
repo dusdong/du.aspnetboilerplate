@@ -11,6 +11,12 @@ REVIEW_JOB = "163707421231"
 REVIEW_GROUP = "8cd3f515e7cec582e05b406a35b094c83820ba8dee917d39f8e7d674ca6f3260"
 REVIEW_BINDING = "2864084846ffc13269ed38f57bc5e5ffc2c325fb8af2c6e63ed81bd87ac8ad56"
 REVIEW_LOG = "1089e69833b86074bf12dcc6105040a65ed2bee69391f6d111bfa709a490826c"
+# 仅限 f22b460 的恢复作业。已核原日志定位在 Runner 构造期间，未进入 run()。
+INIT_RUN = "52957975954"
+INIT_JOB = "163963590129"
+INIT_GROUP = "e4459a48498d808d5e1fc6c3e7ced7d2dc3a7f6e440ff8865f65193a16e3ddf7"
+INIT_BINDING = "eb9719ac065601da6ccc6d92a6d07a69ac19a6b10cc5b25e75c3e5ef4d9f5ac8"
+INIT_LOG = "75169d6e10fcda992407ef5d0b15545fb7c01b582b8d8dc54eff5e7d5f160e77"
 RISK = "risk-accepted"
 RETRY = {"not-started", "rejected", RISK}
 METRICS = ("dispatches", "permits", "exchanges", "uploadAttempts", "targetRequests")
@@ -71,9 +77,18 @@ def review_outcome(group, sequence):
         maintainerConfirmedNoOtherSubmissionsOrInflight=True)
 
 
+def init_outcome(group, sequence):
+    require(sha256(encode(group)).hexdigest() == INIT_GROUP, "非初始化中止的原派发")
+    return receipt_key(group, sequence) | dict(
+        status="not-started", runId=INIT_RUN, runAttempt=1, jobId=INIT_JOB, priorLabel="",
+        failurePhase="initialization", bindingSha256=INIT_BINDING, logSha256=INIT_LOG)
+
+
 def validate_receipt(batch, receipt):
     key = receipt_key(batch, receipt["sequence"])
     require(all(receipt.get(k) == v for k, v in key.items()) and receipt.get("runId")
             and receipt["status"] in RETRY | {"accepted"}, "回执与原运行或意向不符")
-    if receipt["status"] == RISK or "originalStatus" in receipt:
+    if receipt["runId"] == INIT_RUN or "failurePhase" in receipt or sha256(encode(batch)).hexdigest() == INIT_GROUP:
+        require(encode(receipt) == encode(init_outcome(batch, receipt["sequence"])), "初始化中止回执不符")
+    elif receipt["status"] == RISK or "originalStatus" in receipt:
         require(encode(receipt) == encode(review_outcome(batch, receipt["sequence"])), "首次运行风险决定不符")

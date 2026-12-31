@@ -861,8 +861,8 @@ class BatchTests(HostedFixture):
         self.assertEqual(self.writes, ["POST"])
         issuer.exchange.assert_not_called()
 
-    def failed_before_permit(self):
-        work = self.folder() / "hosted"
+    def failed_before_permit(self, *, recovery=False):
+        work = self.folder() / ("next/hosted" if recovery else "hosted")
         original = hosted.run_info
 
         def terminate(release, binding, check, **kwargs):
@@ -878,7 +878,7 @@ class BatchTests(HostedFixture):
             asset.update(download_count=0, updated_at="2026-12-23T04:44:00Z")
         self.number = stable.load(work / "binding.json")["runId"]
         self.job = self.number + "0"
-        self.marker, = self.work.glob("dispatching-*.json")
+        self.marker = self.work / ("dispatching-" + stable.load(work / "dispatch.json")["intent"] + ".json")
         return work
 
     def pin_review_fixture(self, work):
@@ -981,6 +981,73 @@ class BatchTests(HostedFixture):
                 release_scope.progress(self.items, self.work, False)
         self.assertEqual(self.writes, ["POST"])
         self.assertFalse(self.pushes)
+
+    def failed_recovery(self):
+        self.pin_review_fixture(self.failed_before_permit())
+        self.review()
+        work = self.failed_before_permit(recovery=True)
+        self.logs[self.job] = "初始化 release_hosted_batch.py:55".encode()
+        self.enterContext(patch.multiple(hosted.batch, INIT_RUN=self.number, INIT_JOB=self.job,
+            INIT_GROUP=hosted.digest(self.marker.read_bytes()),
+            INIT_BINDING=hosted.digest((work / "binding.json").read_bytes()),
+            INIT_LOG=hosted.digest(self.logs[self.job])))
+
+    def test_init_failure_only_resolves_second_attempt(self):
+        self.failed_recovery()
+        prior = self.folder() / "outcome.json"
+        original = prior.read_bytes()
+        record = release_scope.record
+
+        def interrupted(folder, *args):
+            if folder == self.folder(16) / "next":
+                raise KeyboardInterrupt
+            record(folder, *args)
+
+        with patch.object(release_scope, "record", side_effect=interrupted), self.assertRaises(KeyboardInterrupt):
+            self.execute(52)
+        self.assertFalse(release_scope.request(self.audit, 15, 52, "22", self.until,
+                         isolated=False, root=self.work)["writeCandidates"])
+        path = self.folder() / "next/outcome.json"
+        evidence = path.read_bytes()
+        with self.assertRaisesRegex(release_scope.Blocked, "仍有未完成件"):
+            self.execute(52)
+        self.assertEqual(path.read_bytes(), evidence)
+        self.assertEqual(self.writes, ["POST", "POST"])
+        self.assertFalse(self.pushes)
+        issuer.exchange.assert_not_called()
+        report = release_scope.report(self.items, self.work, False)
+        for row in report["items"][15:]:
+            self.assertEqual((row["state"], row["reviewRun"], row["originalStatus"]),
+                             ("not-started", hosted.batch.REVIEW_RUN, "unknown"))
+        altered = json.loads(evidence)
+        altered["result"].pop("failurePhase")
+        altered["result"]["runId"] = "99"
+        path.write_bytes(stable.encoded(altered))
+        with self.assertRaises(release_scope.Blocked):
+            release_scope.progress(self.items, self.work, False)
+        path.write_bytes(evidence)
+        self.assertTrue(self.execute(52)["completed"])
+        self.assertEqual(self.writes, ["POST", "POST", "POST", "PATCH"])
+        self.assertEqual(len(self.pushes), 38)
+        self.assertEqual(prior.read_bytes(), original)
+        self.assertEqual(path.read_bytes(), evidence)
+
+    def test_init_failure_requires_exact_recovery_evidence(self):
+        self.failed_recovery()
+        asset = self.assets[Path(self.items[52]["path"]).name]
+        for changes in (dict(download_count=1), dict(updated_at=END), dict(label="changed")):
+            with self.subTest(changes=changes), patch.dict(asset, changes), self.assertRaises(VerificationError):
+                self.execute(52)
+        for changes in (dict(INIT_JOB="99"), dict(INIT_GROUP="0"*64), dict(INIT_BINDING="0"*64)):
+            with self.subTest(changes=changes), patch.multiple(hosted.batch, **changes), self.assertRaises(VerificationError):
+                self.execute(52)
+        with patch.object(self.channel, "not_accepted_sha256", "a"*64), self.assertRaises(VerificationError):
+            self.execute(52)
+        with patch.dict(self.logs, {self.job: self.logs[self.job] + b" "}), self.assertRaises(VerificationError):
+            self.execute(52)
+        self.assertEqual(release_scope.progress(self.items, self.work, False)[15:], ["unknown"] * 38)
+        self.assertEqual(self.writes, ["POST", "POST"])
+        issuer.exchange.assert_not_called()
 
     def test_symbol_lost_patch_response(self):
         self.lost = True
