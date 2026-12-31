@@ -833,6 +833,127 @@ class BatchTests(HostedFixture):
         self.assertEqual(self.writes, ["POST"])
         issuer.exchange.assert_not_called()
 
+    def failed_before_permit(self):
+        work = self.folder() / "hosted"
+        original = hosted.run_info
+
+        def terminate(release, binding, check, **kwargs):
+            if (work / "permit.json").exists():
+                self.conclusions[binding["runId"]] = "failure"
+                self.logs[binding["runId"] + "0"] = b"offline failed before permit"
+            return original(release, binding, check, **kwargs)
+
+        with patch.object(hosted, "run_info", side_effect=terminate), \
+                self.assertRaisesRegex(VerificationError, "已终止的运行"):
+            self.execute(52)
+        for asset in self.assets.values():
+            asset.update(download_count=0, updated_at="2026-12-23T04:44:00Z")
+        self.number = stable.load(work / "binding.json")["runId"]
+        self.job = self.number + "0"
+        self.marker, = self.work.glob("dispatching-*.json")
+        return work
+
+    def pin_review_fixture(self, work):
+        # 只在此替身中使用测试运行、冻结选择、绑定和日志。生产常量不得接受它们。
+        self.enterContext(patch.multiple(hosted.batch, REVIEW_RUN=self.number, REVIEW_JOB=self.job,
+            REVIEW_GROUP=hosted.digest(self.marker.read_bytes()),
+            REVIEW_BINDING=hosted.digest((work / "binding.json").read_bytes()),
+            REVIEW_LOG=hosted.digest(self.logs[self.job])))
+
+    def review(self, number=None, first=15):
+        plan = release_scope.request(self.audit, first, 52, "22", self.until, isolated=False, root=self.work,
+                                     review_run=number or self.number)
+        self.assertEqual(plan["actions"], ["inspect", "verify"])
+        self.assertFalse(plan["writeCandidates"])
+        return release_scope.execute(self.audit, self.work, self.channel, plan, plan.copy(), self.guard)
+
+    def test_only_review_pinned_run_then_separate_recovery(self):
+        work = self.failed_before_permit()
+        with self.assertRaisesRegex(VerificationError, "结果不明"):
+            self.execute(52)
+        with self.assertRaises(release_scope.Blocked):
+            self.review("52880396448")
+        self.pin_review_fixture(work)
+        with self.assertRaises(release_scope.Blocked):
+            self.review(first=16)
+        with self.assertRaises(release_scope.Blocked):
+            self.review("99")
+        result = self.review()
+        self.assertTrue(result["reviewRecorded"])
+        self.assertFalse(result["completed"] or result["releaseReady"])
+        self.assertEqual(result["ordinary"]["risk-accepted"], list(range(15, 53)))
+        self.assertEqual(result["remaining"], 38)
+        self.assertEqual(result["revisionSymbols"], "investigate")
+        self.assertEqual(self.writes, ["POST"])
+        self.assertFalse(self.pushes)
+        issuer.exchange.assert_not_called()
+        with self.assertRaises(release_scope.Blocked):
+            self.review()
+        prior = self.folder() / "outcome.json"
+        original = prior.read_bytes()
+        self.assertTrue(self.execute(52)["completed"])
+        self.assertEqual(self.writes, ["POST", "POST", "PATCH"])
+        self.assertEqual(len(self.pushes), 38)
+        self.assertEqual(prior.read_bytes(), original)
+        self.assertTrue((self.folder() / "next/intent.json").is_file())
+
+    def test_review_recovery_reuses_verified_target(self):
+        self.pin_review_fixture(self.failed_before_permit())
+        self.review()
+        hosted.vacant.side_effect = lambda row, *args, **kwargs: row["sequence"] != 15
+        result = self.execute()
+        self.assertEqual(result["cost"]["reused"], 1)
+        self.assertEqual([Path(cmd[3]).name for cmd in self.pushes], [Path(self.items[16]["path"]).name])
+        self.assertTrue(self.execute()["completed"])
+        self.assertEqual(len(self.pushes), 1)
+        self.assertEqual(self.writes, ["POST", "POST", "PATCH"])
+
+    def test_review_rejects_contradictory_evidence(self):
+        work = self.failed_before_permit()
+        self.pin_review_fixture(work)
+        carrier = self.assets[Path(self.items[15]["path"]).name]
+        for changes in (dict(download_count=1), dict(updated_at=END),
+                        dict(label=hosted.permit(stable.load(work / "binding.json")))):
+            with self.subTest(changes=changes), patch.dict(carrier, changes), self.assertRaises(VerificationError):
+                self.review()
+        with patch.dict(self.logs, {self.job: b""}), self.assertRaises(VerificationError):
+            self.review()
+        with patch.object(self.channel, "not_accepted_sha256", "a"*64), self.assertRaises(VerificationError):
+            self.review()
+        with patch.object(hosted.batch, "REVIEW_JOB", "99"), self.assertRaises(VerificationError):
+            self.review()
+        with patch.object(hosted.batch, "REVIEW_BINDING", "0"*64), self.assertRaises(VerificationError):
+            self.review()
+        self.assertEqual(release_scope.progress(self.items, self.work, False)[15:], ["unknown"] * 38)
+        self.assertEqual(self.writes, ["POST"])
+        issuer.exchange.assert_not_called()
+
+    def test_partial_review_stays_blocked_and_preserves_first_decision(self):
+        self.pin_review_fixture(self.failed_before_permit())
+        record = release_scope.record
+
+        def interrupted(folder, *args):
+            if folder == self.folder(16):
+                raise KeyboardInterrupt
+            record(folder, *args)
+
+        with patch.object(release_scope, "record", side_effect=interrupted), self.assertRaises(KeyboardInterrupt):
+            self.review()
+        plan = release_scope.request(self.audit, 15, 15, "22", self.until, isolated=False, root=self.work)
+        self.assertFalse(plan["writeCandidates"])
+        path = self.folder() / "outcome.json"
+        before = path.read_bytes()
+        self.assertTrue(self.review()["reviewRecorded"])
+        self.assertEqual(path.read_bytes(), before)
+        for change in (dict(runId="99"), dict(status="not-started"), dict(originalStatus="rejected")):
+            altered = json.loads(before)
+            altered["result"].update(change)
+            path.write_bytes(stable.encoded(altered))
+            with self.subTest(change=change), self.assertRaises(release_scope.Blocked):
+                release_scope.progress(self.items, self.work, False)
+        self.assertEqual(self.writes, ["POST"])
+        self.assertFalse(self.pushes)
+
     def test_symbol_lost_patch_response(self):
         self.lost = True
         with self.assertRaisesRegex(VerificationError, "模拟放行"):

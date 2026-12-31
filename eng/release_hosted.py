@@ -220,8 +220,8 @@ class Hosted:
     def send_batch(self, group, work, check, accept, stats):
         return hosted_batch.send(self, group, work, check, accept, stats)
 
-    def inspect_batch(self, group, work, check, accept):
-        return hosted_batch.inspect(self, group, work, check, accept)
+    def inspect_batch(self, group, work, check, accept, *, review_run=None):
+        return hosted_batch.inspect(self, group, work, check, accept, review_run=review_run)
 
     def verify_batch(self, item, work, check):
         import release_public_verify

@@ -308,7 +308,7 @@ def send(channel, group, work, check, accept, stats):
     return inspect(channel, group, work, guard, accept, stats=stats)
 
 
-def inspect(channel, group, work, check, accept, *, stats=None):
+def inspect(channel, group, work, check, accept, *, stats=None, review_run=None):
     """仅核原运行。新只读许可不改变原绑定中的执行来源或截止时间。"""
     require(work.is_dir() and not work.is_symlink(), "缺原始托管目录")
     release = channel.release
@@ -319,8 +319,14 @@ def inspect(channel, group, work, check, accept, *, stats=None):
     require(inputs["draft_id"] == channel.base["draftId"], "原批次草稿已变")
     check()
     path = work / "binding.json"
+    if review_run is not None:
+        require(review_run == batch.REVIEW_RUN and channel.not_accepted_sha256 is None
+                and digest(stable.encoded(group)) == batch.REVIEW_GROUP, "风险裁决范围或证明不符")
+        require(path.is_file(), "风险裁决缺原运行绑定")
+        same(stable.load(work.parent.parent / ("dispatching-" + group["intent"] + ".json"), batch.REVIEW_GROUP),
+             group, "原派发记录不符")
     if path.exists():
-        binding = stable.load(path)
+        binding = stable.load(path, batch.REVIEW_BINDING if review_run is not None else None)
         number = oidc.github_id(binding["runId"])
     else:
         require(not path.is_symlink(), "原运行绑定路径异常")
@@ -333,11 +339,15 @@ def inspect(channel, group, work, check, accept, *, stats=None):
         binding = dict(inputs=inputs, runId=number, runAttempt=1)
     same(binding, dict(inputs=inputs, runId=number, runAttempt=1), "原运行绑定已变")
     marked = (work / "permit.json").exists()
+    if review_run is not None:
+        require(number == review_run and marked, "原运行号不符或缺放行意向")
     if marked:
         same(stable.load(work / "permit.json"), dict(binding=binding, label=permit(binding)), "原放行意向漂移")
     previous = None
     while True:
         run = run_info(release, binding, check.poll)
+        if review_run is not None:
+            require(run["status"] == "completed" and run["conclusion"] == "failure", "原运行终态不符")
         if run["status"] == "completed":
             break
         if marked and run["status"] == "in_progress":
@@ -369,6 +379,17 @@ def inspect(channel, group, work, check, accept, *, stats=None):
     same(snapshot(data, rows, label=permit(binding) if permitted else None),
          [json.loads(inputs["archive"])["assetsSha256"], inputs["asset_id"]], "原草稿标记或附件已变")
     check()
+    if review_run is not None:
+        # 只接受已独立核验的无事件日志。普通失败、空日志或当前不可见都不构成例外。
+        require(oidc.github_id(job["id"]) == batch.REVIEW_JOB and step["conclusion"] == "failure"
+                and digest(body) == batch.REVIEW_LOG, "首败作业、步骤或原日志不符")
+        require(not permitted and all(not a.get("label") and a["download_count"] == 0
+                and utc(a["updated_at"]) < utc(run["created_at"])
+                for a in (data[r["fileName"]] for r in rows)), "发现放行、取件或附件变更，停止裁决")
+        for n in group["positions"]:
+            check.poll()
+            accept(batch.review_outcome(group, n))
+        return
     labels = {r["sequence"]: data[r["fileName"]].get("label") or "" for r in rows}
     return events.reconcile(group, binding, job, step, body, work, accept, stats, permitted=permitted,
                             proof=channel.not_accepted_sha256, labels=labels)

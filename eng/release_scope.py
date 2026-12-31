@@ -50,7 +50,7 @@ def symbol_action(evidence):
             "confirmed-unused-no-inflight": "separate-approval"}.get(evidence, "investigate")
 
 
-def request(audit, first, last, draft, expires, *, isolated, recover_login=None, root=None):
+def request(audit, first, last, draft, expires, *, isolated, recover_login=None, root=None, review_run=None):
     items = candidate(audit)
     single = first == last == 12
     require(single or 15 <= first <= last <= 52, "只允许单独 12 或 15–52 内的明确范围")
@@ -98,6 +98,16 @@ def request(audit, first, last, draft, expires, *, isolated, recover_login=None,
                 plan["writeCandidates"].clear()
             if not plan["writeCandidates"]:
                 plan["actions"] = ["inspect", "verify"]
+    if review_run is not None:
+        require(review_run == batch.REVIEW_RUN and not isolated and root is not None
+                and (first, last) == (15, 52) and plan["actions"] == ["inspect", "verify"]
+                and "unknown" in observed[15:] and set(observed[15:]) <= {"unknown", batch.RISK},
+                "仅限原运行 15–52 全组未决或中断的风险裁决")
+        for item in items[15:]:
+            _, link = current(root, item, False)
+            require(link and "batch" in link and sha256(encode(link["batch"])).hexdigest() == batch.REVIEW_GROUP,
+                    "风险裁决须绑定原 38 件意向")
+        plan["reviewRun"] = review_run
     return plan
 
 
@@ -250,6 +260,11 @@ def progress(items, root, isolated):
         states.append(prior["state"] if prior else "unknown")
     for n, _ in intended - observed:
         states[n] = "unknown"
+    if batch.RISK in states:
+        _, link = current(root, items[states.index(batch.RISK)], isolated)
+        marker = root / ("dispatching-" + link["batch"]["intent"] + ".json")
+        require(marker.is_file() and sha256(marker.read_bytes()).hexdigest() == batch.REVIEW_GROUP,
+                "风险裁决缺原派发标记")
     return states
 
 
@@ -278,7 +293,12 @@ def report(items, root, isolated):
                                     "reuse", "rejected", "not-started", "verified-open")}
     for row in rows[15:]:
         if row["state"] not in DONE | {"pending"}:
-            folder, state, link = attempt(root, items[row["sequence"]], isolated)
+            item = items[row["sequence"]]
+            folder, state, link = attempt(root, item, isolated)
+            # 后续意向的结果只决定本次状态，不能代替原运行的风险告知。
+            first = location(root, item)
+            if state == batch.RISK or (folder != first and read_attempt(first, item, isolated)[0] == batch.RISK):
+                row.update(originalStatus="unknown", reviewRun=batch.REVIEW_RUN)
             if link:
                 row["intent"] = link["intent"]
                 if "batch" in link:
@@ -287,10 +307,13 @@ def report(items, root, isolated):
                         phase = "outcome" if state in batch.RETRY else "accepted"
                         row["runId"] = json.loads((folder / (phase + ".json")).read_bytes())["result"]["runId"]
         phase = "blocked" if row["state"] == "pending" and row["missing"] else row["state"]
+        if phase == batch.RISK:
+            groups.setdefault(phase, [])
         groups[phase].append(row["sequence"])
         row["nextAction"] = {"blocked": "wait-dependencies", "pending": "inspect", "unknown": "investigate",
                              "accepted": "verify-only", "verified-open": "legacy-close",
-                             "not-started": "review-resume", "rejected": "new-approval"}.get(phase, "reuse")
+                             "not-started": "review-resume", "rejected": "new-approval",
+                             batch.RISK: "new-approval"}.get(phase, "reuse")
     remaining = [row for row in rows[15:] if row["state"] not in DONE]
     pending = [n for n in range(1, 15) if states[n] not in DONE]
     ordinary = [rows[12], *remaining] if 12 in pending else remaining
@@ -471,8 +494,8 @@ def accepted_interval(stats, completed, count):
     stats["confirmationToAcceptanceSeconds"] = round((previous - start).total_seconds(), 3)
 
 
-def transfer(group, items, root, channel, check, stats, start, *, inspect):
-    """同一运行逐件落盘。中断后只查原运行，缺事件始终为 unknown。"""
+def transfer(group, items, root, channel, check, stats, start, *, inspect, review_run=None):
+    """同一运行逐件落盘。缺事件不能据此推定未发送。"""
     isolated = group["approval"]["isolated"]
     folders, runs, completed = {}, set(), []
     require(registering(root, group) is not inspect, "不能复用已进入派发阶段的意向")
@@ -505,7 +528,10 @@ def transfer(group, items, root, channel, check, stats, start, *, inspect):
             start(receipt["sequence"], folder, link)
 
     check()
-    if inspect:
+    if review_run is not None:
+        require(inspect, "风险裁决不能派发")
+        channel.inspect_batch(group, work, check, accept, review_run=review_run)
+    elif inspect:
         channel.inspect_batch(group, work, check, accept)
     else:
         prepare_dispatch = getattr(channel, "prepare_dispatch", None)
@@ -560,7 +586,8 @@ def follow(items, root, channel, plan, check, stats, deadline, unknown):
                 start(n, folder, link)
         if unknown:
             for group in unknown.values():
-                transfer(group, items, root, channel, check, stats, start, inspect=True)
+                transfer(group, items, root, channel, check, stats, start, inspect=True,
+                         review_run=plan.get("reviewRun"))
         else:
             states = progress(items, root, isolated)
             group = prepare(items, states, root, channel, plan, guard_send, stats)
@@ -643,6 +670,9 @@ def run_batch(items, states, root, channel, plan, guard_scope, stats):
                 ("prepare_batch", "send_batch", "inspect_batch", "verify_batch")), "批量通道未接通，禁止单件回退")
     follow(items, root, channel, plan, check, stats, deadline, unknown)
     remaining = progress(items, root, isolated)
+    if "reviewRun" in plan:
+        require(all(remaining[n] == batch.RISK for n in selected), "首次运行风险裁决尚未核齐")
+        return
     require(all(remaining[n] != "unknown" for n in selected), "受理证据不全，须查原运行")
     require(all(remaining[n] in DONE for n in selected), "仍有未完成件，请按报告另批恢复或补齐前置")
 
@@ -670,6 +700,7 @@ def execute(audit, root, channel, expected, approval, check_source, *, confirmat
     with exclusive(root):
         require(expected == request(audit, first, last, expected["draftId"], expected["expires"], isolated=isolated,
                                     recover_login=expected.get("recoverLogin"),
+                                    review_run=expected.get("reviewRun"),
                                     root=root if "writeCandidates" in expected else None), "执行材料与范围不符")
         output = root / ("result-" + uuid4().hex + ".json")
         result = dict(completed=False, cost=stats, scope=expected)
@@ -684,7 +715,10 @@ def execute(audit, root, channel, expected, approval, check_source, *, confirmat
             else:
                 batch_guard = BatchGuard(lambda: guard(approval, expected, root), check_source)
                 run_batch(items, states, root, channel, approval, batch_guard, stats)
-            result["completed"] = True
+            if "reviewRun" in expected:
+                result["reviewRecorded"] = True
+            else:
+                result["completed"] = True
         except (Exception, KeyboardInterrupt) as error:
             stats["confirmationToAcceptanceSeconds"] = None
             result["stopped"] = str(error) if isinstance(error, Blocked) else type(error).__name__

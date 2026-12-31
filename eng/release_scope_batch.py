@@ -5,7 +5,14 @@ from hashlib import sha256
 from release_contract import Blocked, encode
 
 MODE = "batch-v1"
-RETRY = {"not-started", "rejected"}
+# 仅限 10.6 普通范围首次终止。原派发对象固定了 38 件、原意向和执行提交。
+REVIEW_RUN = "52880396448"
+REVIEW_JOB = "163707421231"
+REVIEW_GROUP = "8cd3f515e7cec582e05b406a35b094c83820ba8dee917d39f8e7d674ca6f3260"
+REVIEW_BINDING = "2864084846ffc13269ed38f57bc5e5ffc2c325fb8af2c6e63ed81bd87ac8ad56"
+REVIEW_LOG = "1089e69833b86074bf12dcc6105040a65ed2bee69391f6d111bfa709a490826c"
+RISK = "risk-accepted"
+RETRY = {"not-started", "rejected", RISK}
 METRICS = ("dispatches", "permits", "exchanges", "uploadAttempts", "targetRequests")
 
 
@@ -55,7 +62,18 @@ def receipt_key(batch, sequence):
                 selectionSha256=batch["selectionSha256"])
 
 
+def review_outcome(group, sequence):
+    """只记录维护者决定。原请求和受理情况仍然未知。"""
+    require(sha256(encode(group)).hexdigest() == REVIEW_GROUP, "非原始 38 件派发")
+    return receipt_key(group, sequence) | dict(
+        status=RISK, runId=REVIEW_RUN, runAttempt=1, jobId=REVIEW_JOB, priorLabel="",
+        originalStatus="unknown", bindingSha256=REVIEW_BINDING, logSha256=REVIEW_LOG,
+        maintainerConfirmedNoOtherSubmissionsOrInflight=True)
+
+
 def validate_receipt(batch, receipt):
     key = receipt_key(batch, receipt["sequence"])
     require(all(receipt.get(k) == v for k, v in key.items()) and receipt.get("runId")
             and receipt["status"] in RETRY | {"accepted"}, "回执与原运行或意向不符")
+    if receipt["status"] == RISK or "originalStatus" in receipt:
+        require(encode(receipt) == encode(review_outcome(batch, receipt["sequence"])), "首次运行风险决定不符")
