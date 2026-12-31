@@ -64,6 +64,34 @@ class DeliveryTests(unittest.TestCase):
             with self.subTest(change=list(change)), self.assertRaisesRegex(Blocked, "公开实物"):
                 ready.public_downloads(self.audit, self.report | change)
 
+    def test_only_frozen_otel_symbol_can_be_waived(self):
+        for n in (13, 14):
+            self.rows[n]["sha256"] = self.items[n]["sha256"] = delivery.REVISION[n][1]
+        row = self.rows[14]
+        for key in ("signedMainSha256", "archiveSha256", "pdbSha256"):
+            del row[key]
+        row["state"] = "unknown"
+        self.assertEqual(self.prepare()["status"], "draft")
+        self.report["waivedSymbol14"] = row["sha256"]
+        result = self.prepare()
+        self.assertEqual(result["status"], "candidate")
+        self.assertEqual(len(result["verified"]), 52)
+        self.assertEqual(len(ready.public_downloads(self.audit, self.report)), 27)
+        self.assertEqual(len(result["checksums"].splitlines()), 52)
+        self.assertIn("Du.Abp.OpenTelemetry.0.2.0.nupkg", result["checksums"])
+        self.assertNotIn("Du.Abp.OpenTelemetry.0.2.0.snupkg", result["checksums"])
+        self.assertIn("公开调试符号", result["notes"])
+        self.assertEqual(row["state"], "unknown")
+        for change in (dict(waivedSymbol14="0" * 64), dict(isolated=True),
+                       dict(items=self.rows[:14] + self.rows[15:])):
+            with self.subTest(change=list(change)), self.assertRaises(Blocked):
+                ready.public_downloads(self.audit, self.report | change)
+        for n in (13, 14, 52):
+            rows = self.rows.copy()
+            rows[n] = rows[n] | dict(state="accepted")
+            with self.subTest(n=n), self.assertRaises(Blocked):
+                ready.public_downloads(self.audit, self.report | dict(items=rows))
+
     def test_exact_keys_and_public_checksums(self):
         self.report.update(items=self.rows[::-1], directory="private-path")
         self.items[1]["path"] = "private-path/untrusted-file"

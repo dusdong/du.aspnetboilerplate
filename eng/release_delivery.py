@@ -5,6 +5,7 @@ import re
 
 import publish_106_stable as stable
 import release_scope as scope
+from existing_106 import REVISION
 
 
 _, TAG, OBJECT, COMMIT = stable.ISSUER_TAG
@@ -62,6 +63,14 @@ def summarize(items, report):
     for item in items:
         name, n = item["packageId"], item["referenceSequence"]
         row = rows.get(tuple(scope.identity(item)))
+        if n == 14 and "waivedSymbol14" in report:
+            # 仅本次独立修订。原始行仍为 unknown，不计入已验实物或公开校验清单。
+            scope.require(report["isolated"] is False and report["waivedSymbol14"] == REVISION[14][1]
+                    and items[13]["sha256"] == REVISION[13][1]
+                    and row == dict(sequence=14, role="revision", state="unknown", missing=[],
+                                    key=[scope.SOURCE, "du.abp.opentelemetry", "0.2.0", "symbols"],
+                                    sha256=REVISION[14][1]), "修订符号 14 不符合本次豁免范围")
+            continue
         if report["isolated"] is not False or not row or row["state"] not in scope.DONE or row["missing"]:
             missing.append(dict(sequence=n, packageId=name, need="verified"))
             continue
@@ -108,8 +117,14 @@ def prepare(audit, report, *, target=None, acceptance=None):
             checksums += f'{download}  {result["packageId"]}.{result["version"]}.{extension}\n'
         raw = checksums.encode()
         attachments.append(dict(name=CHECKSUMS, bytes=len(raw), sha256=digest(raw)))
+    notes = scope.notes(items, not missing)
+    if "waivedSymbol14" in report:
+        notes += ("\n## 校验与调试\n\n"
+                  "本次校验范围为 27 个主包和 25 个独立符号包。"
+                  "`Du.Abp.OpenTelemetry 0.2.0` 主包不含 PDB，公开调试符号未核验。"
+                  "该独立符号包不在 `SHA256SUMS.txt` 中。\n")
     return dict(status="draft" if missing else "candidate", releaseReady=False, verified=verified, missing=missing,
-                notes=scope.notes(items, not missing), checksums=checksums, attachments=attachments, target=destination)
+                notes=notes, checksums=checksums, attachments=attachments, target=destination)
 
 
 def readback(prepared, target, download):
