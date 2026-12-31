@@ -185,13 +185,15 @@ def check_main_head(head, batch):
     return head
 
 
-def draft_assets(draft_id, batch=MAPPING, *, lengths=None, prerelease=False):
+def draft_assets(draft_id, batch=MAPPING, *, lengths=None, prerelease=False, stable_target=None):
     draft_id = github_id(draft_id)
     release = github(f"releases/{draft_id}")
     require(str(release.get("id")) == draft_id and release.get("tag_name") == batch.tag and release.get("draft") is True,
             f"需要目标仓库 {batch.tag} 的 Release 草稿")
     if prerelease:
         require(release.get("prerelease") is True, "草稿须标记为预发布")
+    if stable_target is not None:
+        require(release["prerelease"] is False and release["target_commitish"] == stable_target, "草稿目标不符")
     rows = release["assets"]
     if len(batch.archives) > 30:
         # 大批次明确取足一页，并留出识别额外附件的空间。

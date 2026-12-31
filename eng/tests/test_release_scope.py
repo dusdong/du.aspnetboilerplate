@@ -69,6 +69,27 @@ class ScopeTests(unittest.TestCase):
         self.assertEqual([r["state"] for r in replay["items"][11:15]],
                          ["verified", "pending", "reuse", "unknown"])
 
+    def test_batch_wait_polls_without_source_and_checks_before_record(self):
+        scans = []
+
+        def source():
+            scans.append(True)
+
+        def verify(item, work, check):
+            before = len(scans)
+            scope.wait(65, dict(seconds=0), "seconds", check.poll)
+            self.assertEqual(len(scans), before)
+            (self.root / "STOP").touch()
+            return dict(status="verified")
+
+        plan = self.plan(last=15)
+        with patch.object(self.channel, "verify_batch", verify), self.assertRaisesRegex(scope.Blocked, "停止"):
+            scope.execute(self.audit, self.root, self.channel, plan, plan, source)
+        self.assertTrue(scans)
+        self.assertEqual(scope.current(self.root, self.items[15], True)[0], "accepted")
+        (self.root / "STOP").unlink()
+        self.assertEqual(self.execute(self.live_plan(last=15))["cost"]["targetRequests"], 0)
+
     def test_separate_symbol_and_handoff(self):
         plan = self.plan(12, 12)
         with self.assertRaises(scope.Blocked):

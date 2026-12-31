@@ -76,9 +76,7 @@ def tag(release, base, row):
 
 
 def assets(release, draft):
-    info = oidc.github("releases/" + draft)
-    require(info["prerelease"] is False and info["target_commitish"] == stable.ISSUER_TAG[3], "草稿目标不符")
-    return oidc.draft_assets(draft, release.batch, lengths=release.lengths)
+    return oidc.draft_assets(draft, release.batch, lengths=release.lengths, stable_target=stable.ISSUER_TAG[3])
 
 
 def snapshot(all_assets, rows, *, label=None):
@@ -174,7 +172,7 @@ def prepare(channel, items, work, check):
             release.check_file(channel.final / main["path"], main)
             dll = extract_dll(channel.final / main["path"], release.packages[row["packageId"]], folder)
             tools = tools or stable.public.Dotnet(work, sdk_config=stable.public.SDK_CONFIG)
-        if vacant(row, folder / "target", check, dll=dll, tools=tools):
+        if vacant(row, folder / "target", check.poll, dll=dll, tools=tools):
             result[n] = dict(status="absent")
             writes.append(row)
         else:
@@ -221,10 +219,10 @@ def run_info(release, binding, check, *, waiting=False):
 
 
 def dispatch_guard(group, check):
-    def guard():
-        check()
+    def poll():
+        check.poll()
         require(issuer.now().timestamp() < group["deadline"], "派发或放行超时")
-    return guard
+    return release_scope.BatchGuard(poll, check.source)
 
 
 def prepare_dispatch(channel, group, work, check):
@@ -277,14 +275,14 @@ def send(channel, group, work, check, accept, stats):
     write(work / "binding.json", stable.encoded(binding))
     while True:
         try:
-            run = run_info(release, binding, guard, waiting=True)
+            run = run_info(release, binding, guard.poll, waiting=True)
         except oidc.GitHubHTTPError as error:
             if error.status != 404:
                 raise
         else:
             if run["status"] == "in_progress":
                 break
-        guard()
+        guard.poll()
         time.sleep(5)
     guard()
     tag(release, channel.base, rows[0])
@@ -338,16 +336,16 @@ def inspect(channel, group, work, check, accept, *, stats=None):
         same(stable.load(work / "permit.json"), dict(binding=binding, label=permit(binding)), "原放行意向漂移")
     previous = None
     while True:
-        run = run_info(release, binding, check)
+        run = run_info(release, binding, check.poll)
         if run["status"] == "completed":
             break
         if marked and run["status"] == "in_progress":
-            check()
+            check.poll()
             jobs = oidc.github(f"actions/runs/{number}/attempts/1/jobs")
             active = events.live_step(binding, jobs)
             if active:
                 job, step = active
-                check()
+                check.poll()
                 body = issuer.local_log(oidc.github_id(job["id"]), pending=True)
                 if body and body != previous:
                     check()
@@ -355,7 +353,7 @@ def inspect(channel, group, work, check, accept, *, stats=None):
                     events.reconcile(group, binding, job, step, body, work, accept, None,
                                      permitted=True, proof=None, live=True)
                     previous = body
-        check()
+        check.poll()
         time.sleep(10)
     check()
     jobs = oidc.github(f"actions/runs/{number}/attempts/1/jobs")
@@ -449,6 +447,8 @@ def check_payload(release, row, path):
 
 
 class Runner:
+    verified_tree = None
+
     def __init__(self, env):
         self.release = host.ScopeRelease()
         self.inputs = stable.load(Path(env["GITHUB_EVENT_PATH"]))["inputs"]
@@ -483,7 +483,17 @@ class Runner:
 
     def gate(self):
         self.time_left()
-        self.release.head(self.head)
+        # 只在本次首次作业内复用不可变的提交对象。main 每次都须仍指向原核准提交。
+        head = oidc.commit_sha(self.inputs["workflow_commit"])
+        ref = oidc.github("git/ref/heads/main")["object"]
+        require(ref["type"] == "commit" and ref["sha"] == self.head == head, "远端 main 与核准提交不符")
+        links = stable.login.EXECUTION_GITLINKS
+        identity = oidc.REPO, head, tuple(sorted(links.items()))
+        if self.verified_tree is None:
+            oidc.check_gitlinks(head, expected=links)
+            self.verified_tree = identity
+        else:
+            require(identity == self.verified_tree, "作业仓库或执行 gitlink 漂移")
         self.time_left()
         permission = oidc.github("collaborators/" + oidc.OWNER + "/permission")
         require(permission["user"]["login"] == oidc.OWNER and permission["permission"] in ("admin", "write"),

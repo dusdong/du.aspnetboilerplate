@@ -107,6 +107,20 @@ def guard(approval, expected, root):
     require(datetime.now(timezone.utc) < until, "核准已到期")
 
 
+class BatchGuard:
+    """默认执行阶段复核。轮询仅查实时许可、停止和期限，构建结果限本次执行。"""
+
+    def __init__(self, poll, source=None, builds=None):
+        self.poll, self.source = poll, source
+        self.builds = {} if builds is None else builds
+
+    def __call__(self):
+        self.poll()
+        if self.source is not None:
+            self.source()
+            self.poll()
+
+
 def location(root, item):
     return root / sha256(encode(identity(item))).hexdigest()
 
@@ -407,6 +421,7 @@ def prepare(items, states, root, channel, plan, check, stats):
     if writes:
         group = dict(intent=uuid4().hex, positions=writes, selectionSha256=batch.checksum(plan, writes),
                      approval=plan, deadline=stats["batchDeadline"])
+        check()
         durable(registration(root, group), encode(group))
     for n in pending:
         check()
@@ -511,6 +526,7 @@ def check_item(channel, item, folder, link, guard):
     guard()
     proof = channel.verify_batch(item, folder / "checks", guard)
     if proof["status"] == "verified":
+        guard()
         record(folder, "verified", link, proof)
         return None
     require(proof["status"] in ("pending", "absent") and proof.get("reason") in
@@ -530,11 +546,13 @@ def follow(items, root, channel, plan, check, stats, deadline, unknown):
             stats["verificationAttempts"] += 1
             checks[n] = pool.submit(check_item, channel, items[n], folder, link, check)
 
-        def guard_send():
-            check()
+        def poll_send():
+            check.poll()
             for future in checks.values():
                 if future.done():
                     future.result()
+
+        guard_send = BatchGuard(poll_send, check.source, check.builds)
 
         for n in selected:
             folder, state, link = attempt(root, items[n], isolated)
@@ -562,7 +580,7 @@ def follow(items, root, channel, plan, check, stats, deadline, unknown):
                 checks.clear()
                 if not waiting:
                     return
-                wait(min(delay, limit - time.monotonic()), stats, "indexWaitSeconds", check)
+                wait(min(delay, limit - time.monotonic()), stats, "indexWaitSeconds", check.poll)
                 delay = min(delay * 2, 60)
                 for key in waiting:
                     n = int(key)
@@ -609,14 +627,16 @@ def run_batch(items, states, root, channel, plan, guard_scope, stats):
                 else:
                     renewed.append(path)
     for path in renewed:
+        guard_scope()
         durable(path, encode(dict(deadline=until, expires=plan["expires"])))
     deadline = time.monotonic() + (until - now)
     stats["batchDeadline"] = until
 
-    def check():
-        guard_scope()
+    def poll():
+        guard_scope.poll()
         require(time.monotonic() < deadline, "已达批次总预算，仅可另批续查")
 
+    check = BatchGuard(poll, guard_scope.source)
     if all(states[n] in DONE for n in selected):
         return
     require(all(callable(getattr(channel, method, None)) for method in
@@ -662,7 +682,8 @@ def execute(audit, root, channel, expected, approval, check_source, *, confirmat
                 require(not missing(items[first], items, states), "仍缺已验前置")
                 advance(root, items[first], channel, approval, check, stats, audit.get("indexWaitSeconds", 900))
             else:
-                run_batch(items, states, root, channel, approval, check, stats)
+                batch_guard = BatchGuard(lambda: guard(approval, expected, root), check_source)
+                run_batch(items, states, root, channel, approval, batch_guard, stats)
             result["completed"] = True
         except (Exception, KeyboardInterrupt) as error:
             stats["confirmationToAcceptanceSeconds"] = None

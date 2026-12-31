@@ -42,10 +42,21 @@ def execute(work, env, log, args):
     return result
 
 
-def build(work, env, source_sha):
-    # 复用定稿制备时的嵌源检查器和公开发行的调试检查器，仅编译摘要完全一致的副本。
+def inspector_sources():
     code = (ROOT / CLASSIC / "nupkg/inspect-next-major.cs").read_text(encoding="utf-8")
     code = code.replace("dusdong/aspnetboilerplate/", r"dusdong/(?:aspnetboilerplate|AutoMapper\.Collection)/")
+    return {"source": code.encode(), "debug": (INSPECTOR / "Program.cs").read_bytes()}
+
+
+def build_args(work, tool):
+    return ["build", f"{tool}/InspectDll.csproj", "-c", "Release", "-m:1", "--disable-build-servers",
+            "-p:UseSharedCompilation=false", "-p:NuGetAudit=false", "-p:ImportDirectoryBuildProps=false",
+            "-p:ImportDirectoryBuildTargets=false", "-p:RestoreConfigFile=" + str(work / "NuGet.Config")]
+
+
+def build(work, env, source_sha, *, check=None):
+    # 复用定稿制备时的嵌源检查器和公开发行的调试检查器，仅编译摘要完全一致的副本。
+    sources = inspector_sources()
     results = {}
     for tool, digest in (("source", source_sha), ("debug", DEBUG_SHA)):
         folder = work / tool
@@ -53,12 +64,11 @@ def build(work, env, source_sha):
         project = folder / "InspectDll.csproj"
         project.write_bytes((INSPECTOR / project.name).read_bytes())
         source = folder / "Program.cs"
-        source.write_bytes(code.encode() if tool == "source" else (INSPECTOR / source.name).read_bytes())
+        source.write_bytes(sources[tool])
         require(sha256(source) == digest and sha256(project) == PROJECT_SHA, "符号检查器摘要不符")
-        cmd = ["build", f"{tool}/InspectDll.csproj", "-c", "Release", "-m:1", "--disable-build-servers",
-               "-p:UseSharedCompilation=false", "-p:NuGetAudit=false", "-p:ImportDirectoryBuildProps=false",
-               "-p:ImportDirectoryBuildTargets=false", "-p:RestoreConfigFile=" + str(work / "NuGet.Config")]
-        results[tool] = execute(work, env, folder / "build.log", cmd) | {"sourceSha256": digest}
+        if check:
+            check()
+        results[tool] = execute(work, env, folder / "build.log", build_args(work, tool)) | {"sourceSha256": digest}
     return results
 
 
@@ -72,7 +82,7 @@ def inspect_args(tool, key, row):
     return [f"{tool}/bin/Release/net10.0/InspectDll.dll", *(["--symbol"] if tool == "debug" else []), *paths]
 
 
-def inspect(evidence, capture_sha, pairs):
+def inspect(evidence, capture_sha, pairs, *, check=None):
     work = evidence / "inspection"
     work.mkdir(mode=0o700)
     env = environment(work)
@@ -87,6 +97,8 @@ def inspect(evidence, capture_sha, pairs):
         folder = work / key
         folder.mkdir()
         record = results["packages"][key] = {"downloadSha256": sha256(main)}
+        if check:
+            check()
         record["signature"] = execute(work, env, folder / "signature.log", verify_args(key))
         if symbols is None:
             continue

@@ -6,6 +6,7 @@
 
 | 任务 | 入口 |
 | --- | --- |
+| 复核批量发行检查 | [检查时点、离线对照与回退](maintenance/batch-release-checks.md) · [归档任务](../openspec/changes/archive/2026-12-31-simplify-batch-release-checks/tasks.md) |
 | 核对 10.6 正式版草案 | [精确清单、安装、两路升级回退、Release Notes 与收尾检查](maintenance/106-stable-guide.md)（整线待验，默认仍为 v10.5.4） |
 | 核对 10.6 余件 | [普通范围与隔离复验](maintenance/106-batch-publishing.md) · [当前进度和修订分支](maintenance/106-next-release-preparation.md) · [第 9 件独立例外与后件续接](maintenance/106-component-acceptance.md#原批限定续接) · [凭据证据与准入](maintenance/release-credential-evidence.md) |
 | 核对 10.6 普通组件原流程 | [逐件询问](maintenance/106-release-approvals.md) · [第 9–12 件验收](maintenance/106-component-acceptance.md) · [续验与报告](maintenance/106-item-verification.md) |
@@ -177,6 +178,7 @@ git submodule status
 | --- | --- |
 | [公开发行规范](../openspec/specs/public-package-release/spec.md)中的第 9–12 件 | [单件验收](../openspec/changes/archive/2026-12-31-verify-106-component-consumption/proposal.md) · [现行回放](../openspec/changes/archive/2026-12-31-streamline-106-release-approvals/evidence.md#13-怎样续验) · [原窗口接续与关闭](../openspec/changes/archive/2026-12-31-continue-106-approved-items/tasks.md) |
 | 第 10 件恢复 | [撤回专用只读工作流](../openspec/changes/archive/2026-12-31-verify-106-hosted-readonly/proposal.md) · [撤回专用登记与阶段许可](../openspec/changes/archive/2026-12-31-bind-106-recovery-authorization/proposal.md) · [按原意向恢复](../openspec/changes/archive/2026-12-31-recover-106-unsent-item-10/tasks.md) |
+| 普通批次检查精简 | [复用和回读要求](../openspec/specs/public-package-release/spec.md#requirement-普通批次按输入的有效范围复用检查) · [隔离验收记录](../openspec/changes/archive/2026-12-31-simplify-batch-release-checks/tasks.md#本地实现与验收记录) |
 | 新批隔离验证 | [有界续验规范](../openspec/specs/dual-release-paths/spec.md)及[验收结果](../openspec/changes/archive/2026-12-31-bound-release-verification/tasks.md) · [主符对隔离执行](../openspec/changes/archive/2026-12-31-simplify-component-release-execution/tasks.md#2026-12-28-发行仓隔离复验) · [取消独立正式试点](../openspec/changes/archive/2026-12-31-simplify-component-release-execution/tasks.md#5-正式试点须另决) |
 
 以下进度仅指各日期的历史快照。

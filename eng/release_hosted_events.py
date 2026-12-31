@@ -49,6 +49,13 @@ def job_step(binding, run, jobs):
     checkout, sdk = stable.PUSH_STEPS[:2]
     ordered = ["Set up job", checkout, sdk, STEP, "Post " + sdk, "Post " + checkout, "Complete job"]
     actual = [s["name"] for s in job["steps"]]
+    if actual and actual[-1] == "Job cleanup":
+        # 仅在同一成功作业的末位比对展示别名，保留原步骤与时间供回读。
+        cleanup = job["steps"][-1]
+        require(len(actual) >= 4 and job["conclusion"] == cleanup["conclusion"] == "success"
+                and utc(job["steps"][-2]["completed_at"]) <= utc(cleanup["started_at"])
+                <= utc(cleanup["completed_at"]) <= utc(run["updated_at"]), "收尾步骤与成功作业不符")
+        actual[-1] = "Complete job"
     require(actual == [n for n in ordered if n in actual] and {checkout, sdk, STEP} <= set(actual)
             and all(s["status"] == "completed" for s in job["steps"]), "缺步骤、乱序或有未知步骤")
     steps = {s["name"]: s for s in job["steps"]}
@@ -132,7 +139,10 @@ def reconcile(group, binding, job, step, body, work, accept, stats, *, permitted
     job_id = oidc.github_id(job["id"])
     common = dict(runId=binding["runId"], runAttempt=1, jobId=job_id)
     minimal = {k: step.get(k) for k in ("name", "status", "conclusion", "started_at", "completed_at")}
-    write(folder / "job.json", stable.encoded(common | dict(step=minimal, conclusion=job["conclusion"])))
+    observation = common | dict(step=minimal, conclusion=job["conclusion"])
+    if job["steps"][-1]["name"] in ("Complete job", "Job cleanup"):
+        observation["cleanup"] = {k: job["steps"][-1].get(k) for k in minimal}
+    write(folder / "job.json", stable.encoded(observation))
     attempted, receipts, exchanges, signed = [], [], [], {}
     current = seal = first = last = failure = None
     requests = 0

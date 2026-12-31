@@ -1,5 +1,6 @@
 """不接触凭据、网络或正式目录。从工作流输入跑到 CLI 进程替身，再查首次作业。"""
 
+from collections import Counter
 from contextlib import redirect_stdout
 from io import StringIO
 import json
@@ -31,6 +32,8 @@ HEAD, INTENT = "f" * 40, "a" * 32
 START, END = "2026-12-30T00:00:00Z", "2026-12-30T01:30:00Z"
 TERM = "2026-12-30T01:00:00.0000000Z"
 ACCOUNT = channel.account
+DOWNLOAD_ASSET = oidc.download_asset
+CHECK_MAIN = stable.login.check_main
 
 
 class HostedFixture(unittest.TestCase):
@@ -478,7 +481,9 @@ class BatchTests(HostedFixture):
         self.enterContext(patch.object(hosted, "extract_dll"))
         self.enterContext(patch.object(hosted, "check_payload"))
         self.enterContext(patch.object(hosted, "sha256", side_effect=lambda path: self.channel.release.item(path.name)["sha256"]))
-        oidc.download_asset.side_effect = lambda folder, name, *args: folder / name
+        stable.login.check_main.side_effect = CHECK_MAIN
+        oidc.download_asset.side_effect = DOWNLOAD_ASSET
+        self.enterContext(patch.object(oidc, "sha256", side_effect=hosted.sha256.side_effect))
         self.enterContext(patch.object(hosted.Dependencies, "fetch", autospec=True, side_effect=self.fetch))
         self.enterContext(patch.object(hosted.Dependencies, "pins", autospec=True,
                                       side_effect=lambda _, i: dict.fromkeys(i["prerequisites"], "b"*64)))
@@ -527,6 +532,17 @@ class BatchTests(HostedFixture):
         self.logs[number + "0"] = b"".join((START + " " + line + "\n").encode() for line in log.getvalue().splitlines())
 
     def github(self, endpoint, *, method="GET", data=None, **kwargs):
+        if endpoint == "git/ref/heads/main":
+            return dict(object=dict(type="commit", sha=HEAD))
+        if endpoint == "git/commits/" + HEAD:
+            return dict(sha=HEAD, tree=dict(sha="2"*40))
+        if endpoint == "git/trees/" + "2"*40:
+            return dict(sha="2"*40, truncated=False, tree=[
+                dict(path=k, mode="160000", type="commit", sha=v)
+                for k, v in stable.login.EXECUTION_GITLINKS.items()])
+        if kwargs.get("download"):
+            self.assertEqual(endpoint, "releases/assets/" + str(self.assets[kwargs["download"].name]["id"]))
+            return
         if endpoint == "collaborators/" + oidc.OWNER + "/permission":
             return dict(user=dict(login=oidc.OWNER), permission="read" if self.revoked else "write")
         if method == "POST":
@@ -557,6 +573,137 @@ class BatchTests(HostedFixture):
 
     def folder(self, n=15):
         return release_scope.location(self.work, self.items[n])
+
+    def test_cold_per_item_reads(self):
+        self.execute(52)
+        binding = stable.load(self.folder() / "hosted/binding.json")
+        # 单独重放逐件读，不含控制端、初始化、等待和交换。原轨迹为每件 18 次。
+        self.logs.clear()
+        self.conclusions.clear()
+        for size, total in ((0, 0), (1, 17), (38, 572)):
+            runner = object.__new__(hosted.Runner)
+            runner.binding, runner.inputs, runner.head = binding, binding["inputs"], HEAD
+            runner.release = self.channel.release
+            runner.group = hosted.selection(runner.release, runner.inputs)
+            runner.rows = hosted.frozen(runner.release, runner.group["positions"])
+            oidc.github.reset_mock()
+            for row in runner.rows[:size]:
+                runner.active()
+                name = row["fileName"]
+                oidc.download_asset(self.root, name, self.assets[name], runner.release.batch)
+                runner.gate()
+            calls = Counter(c.args[0].partition("?")[0] for c in oidc.github.call_args_list)
+            self.assertEqual(calls.total(), total)
+            self.assertEqual(total, 18 * size - size - 2 * max(0, size - 1))
+            for key in ("git/ref/heads/main", "releases/22", "releases/22/assets",
+                        "collaborators/" + oidc.OWNER + "/permission"):
+                self.assertEqual(calls[key], size)
+            self.assertEqual(calls["actions/runs"], len(issuer.ACTIVE) * size)
+            self.assertEqual(calls["actions/runs/" + binding["runId"]], 2 * size)
+            for key in ("git/commits/" + HEAD, "git/trees/" + "2"*40):
+                self.assertEqual(calls[key], int(bool(size)))
+        with patch.dict(stable.login.EXECUTION_GITLINKS, {"unexpected": HEAD}), \
+                self.assertRaisesRegex(VerificationError, "gitlink"):
+            runner.gate()
+
+    def drift(self, endpoint, change, reason):
+        def observe(path, **kwargs):
+            result = self.github(path, **kwargs)
+            if len(self.pushes) == 1 and not self.logs and path.startswith(endpoint):
+                result = change(result)
+            return result
+
+        oidc.github.side_effect = observe
+        with self.assertRaisesRegex(release_scope.Blocked, "另批恢复"):
+            self.execute()
+        self.assertIn(reason, self.error)
+        self.assertEqual(len(self.pushes), 1)
+        self.assertEqual(release_scope.progress(self.items, self.work, False)[15:17], ["verified", "not-started"])
+
+    def test_main_moves_after_first(self):
+        self.drift("git/ref/heads/main", lambda _: dict(object=dict(type="commit", sha="0"*40)), "main")
+
+    def test_draft_changes_after_first(self):
+        self.drift("releases/22", lambda r: r | dict(prerelease=True), "草稿目标")
+
+    def test_asset_changes_after_first(self):
+        self.drift("releases/22/assets", lambda rows: [*rows[:-1], rows[-1] | dict(size=1)], "附件长度")
+
+    def test_permit_changes_after_first(self):
+        self.drift("releases/22/assets", lambda rows: [r | dict(label=None) for r in rows], "唯一范围放行")
+
+    def test_queue_changes_after_first(self):
+        self.drift("actions/runs?", lambda _: dict(total_count=1, workflow_runs=[
+            dict(id=99, path=hosted.WORKFLOW)]), "在途")
+
+    def test_permission_changes_after_first(self):
+        self.drift("collaborators/", lambda r: r | dict(permission="read"), "权限")
+
+    def test_expiry_after_first(self):
+        def expire(row):
+            issuer.now.return_value = utc(END)
+            return row
+
+        # 托管端超时后恢复控制端时钟，仍可只读查证首件。
+        original = self.runner
+
+        def runner(*args):
+            original(*args)
+            issuer.now.return_value = utc(START)
+
+        self.runner = runner
+        self.drift("git/ref/heads/main", expire, "过期")
+
+    def test_occupied_after_first(self):
+        hosted.vacant.side_effect = [True, True, True, False]
+        self.drift("unused", lambda row: row, "目标已占用")
+        self.assertEqual([c.args[0]["sequence"] for c in hosted.vacant.call_args_list], [15, 16, 15, 16])
+
+    def test_only_terminal_cleanup_alias_preserves_receipts(self):
+        self.lost = True
+        with self.assertRaisesRegex(VerificationError, "模拟放行"):
+            self.execute()
+        work = self.folder() / "hosted"
+        binding = stable.load(work / "binding.json")
+        group = stable.load(self.folder() / "intent.json")["binding"]["batch"]
+        number = binding["runId"]
+        run = self.github("actions/runs/" + number)
+        jobs = self.github("actions/runs/" + number + "/attempts/1/jobs")
+        body, = self.logs.values()
+        job = jobs["jobs"][0]
+        cleanup = dict(name="Complete job", status="completed", conclusion="success",
+                       started_at=START, completed_at=START)
+        job["steps"].append(cleanup)
+        original = job["steps"][:]
+        results = []
+        for name in ("Complete job", "Job cleanup"):
+            cleanup["name"] = name
+            matched, step = events.job_step(binding, run, jobs)
+            receipts = []
+            events.reconcile(group, binding, matched, step, body, work, receipts.append, None,
+                             permitted=True, proof=None)
+            self.assertEqual([r["status"] for r in receipts], ["accepted"] * 2)
+            self.assertEqual(cleanup["name"], name)
+            results.append(receipts)
+        self.assertEqual(results[0], results[1])
+        self.assertEqual({stable.load(p)["cleanup"]["name"] for p in work.glob("read-*/job.json")},
+                         {"Complete job", "Job cleanup"})
+        for invalid in ([*original, cleanup], [cleanup, *original[:-1]], [*original[:-1], cleanup | dict(name="run")],
+                        [*original[:-1], cleanup | dict(conclusion="failure")],
+                        [*original[:-1], cleanup | dict(completed_at=END)],
+                        [original[1], original[0], *original[2:]]):
+            job["steps"] = invalid
+            with self.assertRaises(VerificationError):
+                events.job_step(binding, run, jobs)
+        job["steps"] = original
+        job["run_id"] += 1
+        with self.assertRaisesRegex(VerificationError, "错绑"):
+            events.job_step(binding, run, jobs)
+        job["run_id"] -= 1
+        for invalid in (body + body, b"\n".join(r for r in body.splitlines() if b"NUGET_CLI " not in r)):
+            with self.assertRaises(VerificationError):
+                events.reconcile(group, binding, job, step, invalid, work, self.fail, None, permitted=True, proof=None)
+        self.assertEqual(len(self.pushes), 2)
 
     def test_scope_serial_main_symbols(self):
         self.slow = self.items[15]["packageId"]

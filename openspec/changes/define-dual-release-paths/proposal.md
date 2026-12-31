@@ -9,19 +9,18 @@ Du.Abp 已经具备冻结包、单件授权、官方 NuGet CLI、公开回读和
 ## What Changes
 
 - 将正常等待、逐件复核与登记中断后的补记纳入[同一条受控路径](design.md#新批自动推进与中断恢复)。复用现有执行器和原账，隔离验证普通换版无需手工传证或逐件启动。真实接入仍另评。
-- P2.4 的[候选调试验证](../compare-portable-pdb-delivery/proposal.md)独立于通用执行器。未改变正式规则前按冻结的主符两项分别核准和关闭。
-
+- P2.4 沿用[候选调试验证](../compare-portable-pdb-delivery/proposal.md)。先保留独立主符，后续未冻结批次依据断点、服务恢复、消费限制和还原代价决定布局。一次范围决定可明确包含多个主符键，每个键保留独立结论。
 - 每个新版本独立建批，按变化与依赖闭包选件。普通换版只改配置及必要发行数据，复用制备、验证、托管与恢复。不要求新工具读取所有旧格式。
 - 以 `plan/build/verify/publish/status/recover` 约定动作与结果，发行仓独立提供选件、拓扑排序及执行能力，调用方只提供输入与证据、路由和展示。保留既有只读语义。
 - 新批正式路径复用[普通批量设计](../plan-106-successor-acceptance/design.md)。一次核准明确范围，一次正常派发，作业内按需登录，逐件留意向与回执。公开验收并行，已受理只续验。取消每件独立登录和等到期。身份异常时另审诊断，确证未受理才可另批恢复。
 - 以不同版本、不同包数和普通补丁验证操作成本，分开记录模拟、候选和公开实包消费、真实发送与生产状态。符号分发选择须先实测再决定。
 - 优先将现有日常路径中已验证的能力用于[10.6 余件](../plan-106-successor-acceptance/proposal.md)，补实际缺口。保持隔离样本不具备线上权限。
-- 使用已有数据定位人工成本。例行登录合并随普通范围改造交付。符号策略试验、叶包试点和拓扑对照延至有实际需求时，不阻塞 10.6。
+- 10.6 优先实测。后续的[普通批次检查精简](../archive/2026-12-31-simplify-batch-release-checks/proposal.md)独立验收。复用已有证据时仍须核实当前键及适用范围。叶包试点和拓扑对照按真实需求开展。
 - 以[跨版本数据驱动验收](design.md#p5-跨版本数据驱动验收)检验换版、包集合和依赖结构变化。先在独立的隔离版本中增加受信来源投影、普通包首发、受控增删边与精确引用传播，用经典仓单目标项目和纯包消费者验证。保留既有隔离入口、历史材料和拒绝语义。新增场景和真实发行另核。
 
 ## Scope
 
-P1 的[已验范围](../../../docs/maintenance/106-release-readiness.md)不扩大。P2、P3 已按[分项任务](tasks.md)实施隔离工具与回归。两组候选完成本地实包冷验，发送与恢复仅演练。P2.4 未决，保留独立符号。[10.6 单件授权](../prepare-106-stable-publishing/proposal.md)和[既存登记](../../specs/public-package-release/spec.md)继续按原规则执行，不能套用新批授权。[第 14 位独立符号](../prepare-106-independent-symbol-release/proposal.md)只处于提案阶段。
+P1 的[已验范围](../../../docs/maintenance/106-release-readiness.md)不扩大。P2、P3 已按[分项任务](tasks.md)实施隔离工具与回归。两组候选完成本地实包冷验，发送与恢复仅演练。10.6 的[原单件](../prepare-106-stable-publishing/proposal.md)和[既存登记](../../specs/public-package-release/spec.md)沿用原规则。15–52 只走[普通批量入口](../../../docs/maintenance/106-batch-publishing.md)，不能套用旧许可或隔离结果。[修订符号 14](../prepare-106-independent-symbol-release/tasks.md)仅完成查证支路的隔离验证，现场状态待查。
 
 ## Out of Scope
 

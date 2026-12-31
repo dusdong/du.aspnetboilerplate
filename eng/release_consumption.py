@@ -135,7 +135,7 @@ def index_pending(raw, name, version):
                           errors[1]) is not None)
 
 
-def consume(item, items, work, signed, *, external, isolated_feed=None):
+def consume(item, items, work, signed, *, external, isolated_feed=None, check=None):
     """只接受主件。隔离时用平面源和本地候选摘要，结果不能用于关闭公开消费。"""
     name, version = item["packageId"], item["version"]
     require(item["kind"] == "main" and name in SCENARIOS and item in items, "未核准的消费入口")
@@ -156,6 +156,8 @@ def consume(item, items, work, signed, *, external, isolated_feed=None):
     require(dotnet and Path(dotnet).is_absolute(), "未找到 dotnet")
     config = probe.commands(work)
     for stage, args in config["steps"].items():
+        if check:
+            check()
         if stage == "restore":
             for folder in ("cache", "http"):
                 probe.check_empty(work / folder)

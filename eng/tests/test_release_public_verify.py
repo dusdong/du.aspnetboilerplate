@@ -2,12 +2,14 @@
 
 from base64 import b64encode
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha512
 from io import BytesIO
 import os
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
+from threading import Event
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
@@ -149,7 +151,8 @@ class PublicVerification(unittest.TestCase):
         return dict(command=["dotnet", *args], exitCode=0, logSha256=verify.sha256(log),
                     startedAt="2026-12-25T00:00:00Z", finishedAt="2026-12-25T00:00:01Z")
 
-    def consume(self, item, items, work, signed, *, external):
+    def consume(self, item, items, work, signed, *, external, check):
+        check()
         work.mkdir()
         expected = {item["packageId"], *item["prerequisites"]}
         if item["referenceSequence"] == 31:
@@ -157,9 +160,9 @@ class PublicVerification(unittest.TestCase):
         self.assertEqual(signed.keys(), expected)
         return dict(status="verified", packageId=item["packageId"], version=item["version"])
 
-    def execute(self, last=16, expires="2099-01-01T00:00:00Z"):
+    def execute(self, last=16, expires="2099-01-01T00:00:00Z", check_source=lambda: None):
         plan = scope.request(self.audit, 15, last, "isolated", expires, isolated=True, root=self.root)
-        return scope.execute(self.audit, self.root, self.host, plan, plan, lambda: None)
+        return scope.execute(self.audit, self.root, self.host, plan, plan, check_source)
 
     def verify(self, sequence):
         item = self.items[sequence]
@@ -297,6 +300,172 @@ class PublicVerification(unittest.TestCase):
         with self.assertRaisesRegex(verify.VerificationError, "原件"):
             self.verify(16)
         self.get.assert_not_called()
+
+    def test_all_documents_and_wait_only_poll(self):
+        docs = [dict(document=f"/_/{i}.cs", url=f"https://raw.githubusercontent.com/test/{i}.cs",
+                     sha256=digest(str(i).encode())) for i in range(589)]
+        self.pair.side_effect = lambda *args: pairing(*args) | dict(documents=docs)
+        self.pdb_at = 30
+        scans = []
+
+        def source():
+            scans.append((self.clock, self.counts["/test/0.cs"], self.counts["/test/588.cs"]))
+
+        self.execute(check_source=source)
+        self.assertTrue(scans)
+        self.assertIn((30, 1, 1), scans)
+        self.assertFalse(any(first and not last for _, first, last in scans))
+        self.assertEqual([self.counts[f"/test/{i}.cs"] for i in range(589)], [1]*589)
+        self.assertEqual(len(list(self.root.glob("*/checks/*/document-*/verified-*.json"))), 589)
+        self.assertEqual(self.verify(16)["symbols"]["source"]["documents"], 589)
+
+    def test_source_drift_blocks_item_and_restart_rechecks(self):
+        def source():
+            if self.counts["/test/0.cs"]:
+                raise scope.Blocked("来源漂移")
+
+        with self.assertRaisesRegex(scope.Blocked, "来源漂移"):
+            self.execute(check_source=source)
+        self.assertEqual(scope.current(self.root, self.items[16], True)[0], "accepted")
+        self.assertFalse(list(self.root.glob("*/checks/*/remote/verified-*.json")))
+        self.host = Host(self.root, self.items)
+        before = self.counts.copy()
+        with self.assertRaisesRegex(scope.Blocked, "来源漂移"):
+            self.execute(check_source=source)
+        self.assertEqual(self.counts, before)
+        self.assertEqual(self.execute()["cost"]["targetRequests"], 0)
+
+    def test_stop_during_document_prevents_next_read_and_success(self):
+        original = verify.report.fetch_sources
+
+        def stop(folder, docs):
+            result = original(folder, docs)
+            (self.root / "STOP").touch()
+            return result
+
+        with patch.object(verify.report, "fetch_sources", stop), self.assertRaisesRegex(scope.Blocked, "停止"):
+            self.execute()
+        self.assertEqual(self.counts["/test/1.cs"], 0)
+        self.assertFalse(list(self.root.glob("*/checks/*/document-*/verified-*.json")))
+        self.assertEqual(scope.current(self.root, self.items[16], True)[0], "accepted")
+
+
+class InspectorTests(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(self.enterContext(TemporaryDirectory())).resolve()
+        self.sources = dict(source=b"source", debug=(tools.INSPECTOR / "Program.cs").read_bytes())
+        self.enterContext(patch.object(tools, "inspector_sources", return_value=self.sources))
+        self.enterContext(patch.object(verify.shutil, "which", return_value=sys.executable))
+        self.enterContext(patch.object(tools, "execute", side_effect=self.execute))
+        self.host = SimpleNamespace(base=dict(workflowCommit="a"*40))
+        self.waiting = Event()
+        self.started = Event()
+        self.builds = []
+        self.guard = scope.BatchGuard(lambda: None, lambda: None)
+        self.fail_build = self.parallel = False
+        self.sdk = tools.SDK
+
+    def execute(self, folder, env, log, args):
+        content = self.sdk
+        if args[0] == "build":
+            self.builds.append(args[1])
+            if self.parallel and len(self.builds) == 1:
+                self.started.set()
+                self.assertTrue(self.waiting.wait(5))
+            if self.fail_build:
+                raise OSError("构建中断")
+            content = args[1]
+            for suffix in (".dll", ".deps.json", ".runtimeconfig.json"):
+                path = log.parent / ("bin/Release/net10.0/InspectDll" + suffix)
+                path.parent.mkdir(exist_ok=True, parents=True)
+                path.write_text(content)
+        log.write_text(content)
+        return dict(command=["dotnet", *args], exitCode=0, logSha256=verify.sha256(log),
+                    startedAt="2026-12-25T00:00:00Z", finishedAt="2026-12-25T00:00:01Z")
+
+    def load(self, index):
+        work = self.root / str(index)
+        ctx = verify.Checks(self.host, dict(manifestSha256=stable.MANIFEST_SHA), work, self.guard)
+        return verify.inspectors(ctx, work, digest(b"source"))[1]
+
+    def concurrent(self):
+        self.parallel = True
+
+        def waiting(*args, **kwargs):
+            self.waiting.set()
+            return wait(*args, **kwargs)
+
+        wait = verify.wait
+        with patch.object(verify, "wait", waiting), ThreadPoolExecutor(2) as pool:
+            first = pool.submit(self.load, 0)
+            self.assertTrue(self.started.wait(5))
+            second = pool.submit(self.load, 1)
+        return first, second
+
+    def test_concurrent_first_use_and_separate_execution(self):
+        results = [f.result() for f in self.concurrent()]
+        results.extend(self.load(i) for i in range(2, 19))
+        self.assertEqual(len(self.builds), 2)
+        self.assertEqual(len({proof["attempt"] for proof in results}), 1)
+        for index, result in enumerate(results):
+            for path, pin in result["files"].items():
+                self.assertEqual(verify.sha256(self.root / str(index) / path), pin)
+        self.guard = scope.BatchGuard(lambda: None, lambda: None)
+        self.assertNotEqual(self.load(19)["attempt"], results[0]["attempt"])
+        self.assertEqual(len(self.builds), 4)
+
+    def test_build_failure_propagates_without_retry(self):
+        self.fail_build = True
+        for future in self.concurrent():
+            with self.assertRaisesRegex(OSError, "构建中断"):
+                future.result()
+        with self.assertRaisesRegex(OSError, "构建中断"):
+            self.load(2)
+        self.assertEqual(len(self.builds), 1)
+        self.assertFalse(list(self.root.rglob("build.json")))
+
+    def test_waiter_can_stop_while_builder_is_busy(self):
+        stop = Event()
+
+        def poll():
+            if stop.is_set():
+                raise scope.Blocked("等待中止")
+
+        def waiting(*args, **kwargs):
+            stop.set()
+
+        self.guard = scope.BatchGuard(poll)
+        self.parallel = True
+        with patch.object(verify, "wait", waiting), ThreadPoolExecutor(2) as pool:
+            first = pool.submit(self.load, 0)
+            self.assertTrue(self.started.wait(5))
+            try:
+                with self.assertRaisesRegex(scope.Blocked, "等待中止"):
+                    pool.submit(self.load, 1).result(timeout=4)
+            finally:
+                self.waiting.set()
+            with self.assertRaisesRegex(scope.Blocked, "等待中止"):
+                first.result()
+        self.assertFalse(list(self.root.rglob("build.json")))
+
+    def test_changed_inspector_or_environment_is_rejected(self):
+        result = self.load(0)
+        self.sdk = "wrong"
+        with self.assertRaisesRegex(verify.VerificationError, "SDK"):
+            self.load(1)
+        self.sdk = tools.SDK
+        self.sources["source"] = b"changed"
+        with self.assertRaisesRegex(verify.VerificationError, "输入漂移"):
+            self.load(2)
+        self.sources["source"] = b"source"
+        with patch.object(tools, "CONFIG", "changed"), self.assertRaisesRegex(verify.VerificationError, "环境漂移"):
+            self.load(3)
+        shared, = self.root.rglob(result["attempt"])
+        dll = shared / "source/bin/Release/net10.0/InspectDll.dll"
+        dll.write_bytes(b"wrong")
+        with self.assertRaisesRegex(verify.VerificationError, "摘要"):
+            self.load(4)
+        self.assertEqual(len(self.builds), 2)
 
 
 if __name__ == "__main__":
