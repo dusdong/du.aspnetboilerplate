@@ -474,6 +474,8 @@ class Runner:
     def __init__(self, env):
         self.release = host.ScopeRelease()
         self.inputs = stable.load(Path(env["GITHUB_EVENT_PATH"]))["inputs"]
+        # GitHub 会省略值为空串的可选登录参数。选择校验和放行绑定须使用同一份派发输入。
+        self.inputs.setdefault("login_run", "")
         self.group = selection(self.release, self.inputs)
         self.rows = frozen(self.release, self.group["positions"])
         self.head = self.inputs["workflow_commit"]

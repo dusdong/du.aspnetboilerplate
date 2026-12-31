@@ -730,6 +730,34 @@ class BatchTests(HostedFixture):
         self.assertEqual(self.writes, ["POST", "PATCH"])
         issuer.exchange.assert_called_once()
 
+    def test_dispatch_omits_empty_login_run(self):
+        runner = self.runner
+
+        def github_event(inputs, number):
+            self.assertEqual(inputs["login_run"], "")
+            runner({k: v for k, v in inputs.items() if k != "login_run"}, number)
+
+        with patch.object(self, "runner", side_effect=github_event):
+            result = self.execute(52)
+        self.assertTrue(result["completed"])
+        self.assertEqual(result["cost"]["acceptedReceipts"], 38)
+        self.assertEqual(self.writes, ["POST", "PATCH"])
+        binding = stable.load(self.folder() / "hosted/binding.json")
+        self.assertEqual(binding["inputs"], self.upload)
+        self.assertEqual(self.assets[Path(self.items[15]["path"]).name]["label"], hosted.permit(binding))
+
+    def test_dispatch_rejects_other_login_run_or_input_drift(self):
+        self.execute()
+        original = dict(self.upload)
+        for n, change in enumerate((dict(login_run=None), dict(login_run="5"), dict(login_run=False),
+                                    dict(extra=""), dict(asset_id=int(original["asset_id"]))), 71):
+            with self.subTest(change=change):
+                self.runner(original | change, str(n))
+                self.assertEqual(self.conclusions[str(n)], "failure")
+                self.assertIn("工作流输入与受信范围不符", self.error)
+        self.assertEqual(len(self.pushes), 2)
+        issuer.exchange.assert_called_once()
+
     def test_wrong_range_or_replay(self):
         self.execute()
         original = dict(self.upload)
