@@ -151,6 +151,8 @@ Du.Abp 10.6.0 的十一款框架包仅提供 `net10.0`，保留 `Abp` / `Abp.*` 
 | `pdb-index` | 同版公开 DLL 与符号归档的调试标识、校验和、嵌源和 Source Link 已核，服务 PDB 各地址均为 404 时只补查 PDB |
 | `source-timeout`、`source-unavailable` | 服务 PDB 已核，按文档地址及嵌源摘要补取超时、404 和尚未核验的文档，保留首败 |
 
+本批 15–52 匿名读取源码时，若系统为 HTTPS 配置了不需认证的 HTTP 代理且未排除 `raw.githubusercontent.com`，按系统设置建立到该主机的 HTTPS 隧道。否则沿用直连。只请求原路径，不跟随重定向。保留请求结果、源码原件和逐文件摘要比对。发行仓执行提交变化会重验未完成件的相关缓存。此设置不涉及上传、NuGet 取件或旧单件读者。
+
 默认每轮 900 秒，整批 3600 秒，均受核准期限和停止条件约束。单轮耗尽后自动续查，总预算耗尽保留待验，另批只读。报告的 `waiting` 按件列出最近一轮待验原因，`indexWaitSeconds` 为范围退避等待。每次查验的 `verification` 分列起止时间、耗时、执行和复用项。并发耗时有重叠，不能相加作为总历时。
 
 在发行仓运行 `python3 -ESB -m unittest eng.tests.test_release_public_verify eng.tests.test_release_consumption eng.tests.test_release_delivery eng.tests.test_release_scope -v`。虚拟时钟覆盖 39 分钟服务 PDB 延迟及单次源码超时。另按[逐件隔离消费](106-next-release-preparation.md#逐件隔离消费)运行真实候选，区分传输替身和实物验收。

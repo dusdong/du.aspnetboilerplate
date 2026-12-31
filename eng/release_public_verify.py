@@ -1,7 +1,7 @@
 """普通批次的匿名单轮续验。已受理件只读公开源，无任何登录、派发和上传路径。"""
 
 from concurrent.futures import Future, wait
-from http.client import HTTPException
+from http.client import HTTPException, HTTPSConnection
 import os
 from pathlib import Path
 import platform
@@ -11,8 +11,8 @@ import subprocess
 from threading import Lock
 from time import monotonic
 from types import SimpleNamespace
-from urllib.parse import quote
-from urllib.request import ProxyHandler, build_opener
+from urllib.parse import quote, urlsplit
+from urllib.request import ProxyHandler, build_opener, getproxies, proxy_bypass
 from uuid import uuid4
 from zipfile import ZipFile, ZipInfo
 
@@ -318,10 +318,41 @@ def service_pdb(ctx, folder, debug, expected):
     raise Waiting("pdb-index")
 
 
+def fetch_document(output, doc):
+    """仅普通批次采用系统配置的匿名 HTTP 代理，保留旧单件读者的指纹。"""
+    proxy = urlsplit(getproxies().get("https", ""))
+    if (proxy.scheme != "http" or not proxy.hostname or proxy.username is not None
+            or proxy.path not in ("", "/") or proxy.query or proxy.fragment
+            or proxy_bypass("raw.githubusercontent.com")):
+        report.fetch_sources(output, [doc])
+        return
+
+    url = urlsplit(doc["url"])
+    require(url.scheme == "https" and url.netloc == "raw.githubusercontent.com" and not url.query
+            and not url.fragment, "源码来源不符")
+    output.mkdir(mode=0o700)
+    connection = HTTPSConnection(proxy.hostname, proxy.port or 80, timeout=20)
+    try:
+        connection.set_tunnel(url.netloc, 443)
+        connection.request("GET", url.path)
+        with connection.getresponse() as response:
+            row = doc | dict(evidence="document-00.cs", http=response.status)
+            write(output / "request-00.json", stable.encoded(row))
+            require(response.status == 200, "源码未取得，保留原件")
+            raw = response.read()
+    except (OSError, HTTPException) as error:
+        write(output / "failure-00.json", stable.encoded(doc | dict(error=type(error).__name__)))
+        raise
+    finally:
+        connection.close()
+    require(write(output / row["evidence"], raw) == doc["sha256"], "远程源码与嵌源不符")
+    write(output / "remote.json", stable.encoded([row]))
+
+
 def source_document(ctx, folder, doc):
     ctx.poll()
     try:
-        report.fetch_sources(folder / "source", [doc])
+        fetch_document(folder / "source", doc)
     except TimeoutError as error:
         raise Waiting("source-timeout") from error
     except VerificationError as error:

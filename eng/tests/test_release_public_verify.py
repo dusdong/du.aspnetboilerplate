@@ -103,6 +103,7 @@ class PublicVerification(unittest.TestCase):
         self.pair = self.enterContext(patch.object(verify, "pairing", side_effect=pairing))
         self.consumer = self.enterContext(patch.object(verify.consumption, "consume", side_effect=self.consume))
         self.enterContext(patch.object(verify.report, "HTTPSConnection", side_effect=self.connection))
+        self.enterContext(patch.object(verify, "getproxies", return_value={}))
         self.enterContext(patch.object(scope.time, "monotonic", lambda: self.clock))
         self.enterContext(patch.object(scope.time, "sleep", self.advance))
 
@@ -237,6 +238,39 @@ class PublicVerification(unittest.TestCase):
         self.assertEqual(self.counts["Du.Abp.10.6.0"], 1)
         self.assertEqual(self.verify(23)["status"], "verified")
         self.assertEqual(self.counts["Du.Abp.Web.Common.10.6.0"], 1)
+
+    def test_source_proxy_keeps_original_https_host_and_checks_receipt(self):
+        verify.getproxies.return_value = {"https": "http://proxy.test:3128"}
+        doc = dict(url="https://raw.githubusercontent.com/test/0.cs", document="/_/0.cs", sha256=digest(b"0"))
+        with patch.object(verify, "proxy_bypass", return_value=False), patch.object(verify, "HTTPSConnection") as connect:
+            client = connect.return_value
+            response = client.getresponse.return_value.__enter__.return_value
+            response.status, response.read.return_value = 200, b"0"
+            output = self.root / "proxy"
+            verify.fetch_document(output, doc)
+            connect.assert_called_once_with("proxy.test", 3128, timeout=20)
+            client.set_tunnel.assert_called_once_with("raw.githubusercontent.com", 443)
+            client.request.assert_called_once_with("GET", "/test/0.cs")
+            self.assertEqual((output / "document-00.cs").read_bytes(), b"0")
+            self.assertEqual(review.read(output / "request-00.json"), doc | dict(http=200, evidence="document-00.cs"))
+            response.read.return_value = b"other"
+            with self.assertRaisesRegex(verify.VerificationError, "远程源码"):
+                verify.fetch_document(self.root / "changed", doc)
+            response.status = 302
+            with self.assertRaisesRegex(verify.VerificationError, "源码未取得"):
+                verify.fetch_document(self.root / "redirect", doc)
+            with self.assertRaisesRegex(verify.VerificationError, "源码来源"):
+                verify.fetch_document(self.root / "foreign", doc | dict(url="https://other.test/0.cs"))
+            self.assertEqual(client.request.call_count, 3)
+
+    def test_source_proxy_bypass_and_timeout(self):
+        verify.getproxies.return_value = {"https": "http://proxy.test:3128"}
+        with patch.object(verify, "proxy_bypass", return_value=False), patch.object(verify, "HTTPSConnection") as connect:
+            connect.return_value.request.side_effect = TimeoutError()
+            self.assertEqual(self.verify(16)["reason"], "source-timeout")
+            self.assertTrue(list(self.root.rglob("failure-00.json")))
+        with patch.object(verify, "proxy_bypass", return_value=True):
+            self.assertEqual(self.verify(16)["status"], "verified")
 
     def test_source_missing_or_foreign_bytes(self):
         self.source_status = 404
