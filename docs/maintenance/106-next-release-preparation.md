@@ -1,8 +1,8 @@
 # 10.6 下一步发行准备
 
-**本次交付 52 件，普通范围禁止重发。** [正式恢复与公开验收](106-batch-publishing.md#正式恢复与公开验收)记录 15–52 的 19 对实物及独立续验结果。修订符号 14 [已获本次豁免](#第-14-位的条件分支)。
+**[10.6 已正式发布](106-stable-guide.md#正式发行回读)，本次交付 52 件。** [正式恢复与公开验收](106-batch-publishing.md#正式恢复与公开验收)记录 15–52 的 19 对实物及独立续验结果。修订符号 14 [已获本次豁免](#第-14-位的条件分支)。
 
-2026-12-30 13:18:38 UTC 已验复用引擎、1–12 和有效修订主包 13。修订符号 14 待查，原 13、14 禁发。生产默认 `v10.5.4`，[正式任务 3.2](../../openspec/changes/prepare-106-stable-publishing/tasks.md)未完成。
+2026-12-30 13:18:38 UTC 当时已验复用引擎、1–12 和有效修订主包 13。修订符号 14 待查，原 13、14 禁发。生产默认 `v10.5.4`，[正式任务 3.2](../../openspec/changes/prepare-106-stable-publishing/tasks.md)未完成。
 
 2026-12-31，NuGet 支持已回复，未提供逐件处理记录。普通件有新的逐件受理和验收依据，首轮提交事实仍未知。修订符号仍缺可判定的处理记录。已补[已公开组件安装及调试](106-stable-guide.md#最小安装复核)、[整线消费与六项验收](106-stable-guide.md#g6-整线消费与升级证据)和[同标签隔离实测边界](106-stable-guide.md#公开附件隔离方案)。
 
@@ -101,7 +101,7 @@ python3 -B eng/stable_106_preflight.py --work "$LEDGER" --bundle "$BUNDLE" \
 
 ## K 10.6.0 逐件计划
 
-从[固定队列](106-standard-batch-plan.md)取得序号、版本与依赖。原定稿工具按原限制执行。以下 13 以后的调整见[余件提案](../../openspec/changes/plan-106-successor-acceptance/proposal.md)，批准、实现和验证前不得据此操作。
+从[固定队列](106-standard-batch-plan.md)取得序号、版本与依赖。原定稿工具按原限制执行。以下 13 以后的调整见[余件提案](../../openspec/changes/archive/2027-01-01-plan-106-successor-acceptance/proposal.md)，批准、实现和验证前不得据此操作。
 
 | 原位置 | 当前事实 | 下一步 |
 | --- | --- | --- |
@@ -126,7 +126,7 @@ python3 -B eng/stable_106_preflight.py --work "$LEDGER" --bundle "$BUNDLE" \
 
 **本次仅豁免独立修订符号 14。** 不再追查或补传，保留未核验事实。签后修订主包仍须验收。公开说明披露调试限制，校验附件排除该符号。以下是豁免前的查证依据。
 
-2026-12-27 02:07 UTC 观察到主包 200、符号归档及三条服务 PDB 路径 404。原符号与修订件同名、摘要不同。404、没有本地记录、主包可用均不能证明符号未发。外查另批，按[该符号的处理规则](../../openspec/changes/prepare-106-independent-symbol-release/design.md)核归属、处理结果和相交的在途操作。
+2026-12-27 02:07 UTC 观察到主包 200、符号归档及三条服务 PDB 路径 404。原符号与修订件同名、摘要不同。404、没有本地记录、主包可用均不能证明符号未发。外查另批，按[该符号的处理规则](../../openspec/changes/archive/2027-01-01-prepare-106-independent-symbol-release/design.md)核归属、处理结果和相交的在途操作。
 
 | 查证结果 | 处理 |
 | --- | --- |
@@ -136,7 +136,7 @@ python3 -B eng/stable_106_preflight.py --work "$LEDGER" --bundle "$BUNDLE" \
 
 ### 剩余组件准入与场景
 
-C0 改为核本批范围、有效实物、前置、在途、工作流、签发及授权。不再要求用同一读者重建 1–14。按[共用入口评估](../../openspec/changes/plan-106-successor-acceptance/design.md#普通组件入口的复用评估)切换前停用相交写入，禁止两路并发。未知先停查，独立范围需证明风险隔离并另获授权。
+C0 改为核本批范围、有效实物、前置、在途、工作流、签发及授权。不再要求用同一读者重建 1–14。按[共用入口评估](../../openspec/changes/archive/2027-01-01-plan-106-successor-acceptance/design.md#普通组件入口的复用评估)切换前停用相交写入，禁止两路并发。未知先停查，独立范围需证明风险隔离并另获授权。
 
 [逐件对照](106-standard-batch-plan.md#逐件对照)的 19 对有 34 条直接前置，10 对有多前置。受控图不依赖 MailKit 或观测包。[共用入口](../../eng/release_consumption.py)按包 ID 选择[单项场景](../../eng/ready-106/Single.cs)，复用[整线消费者](../../eng/ready-106/Scenarios.cs)的回环授权流程。15、16 验主符，19 核租户，23 同时核 1 和 17。C1–C5 用于查漏，不固定分批或增加人工决定。
 
@@ -172,13 +172,13 @@ python3 -ESB eng/tests/test_release_consumption.py --work "$WORK" \
 
 中断先查原意向与回执。受理后仅在授权预算内续验，登记失败只凭确定回执补当前进度，因果不明即停。[批量托管路径](106-batch-publishing.md)每件核动态条件，等待公开索引只阻塞相关依赖，不逐件等凭据届期。本批普通余件按键恢复，不依赖原双账前缀。
 
-## Release Notes 草案（未发布）
+## Release Notes
 
 Du.Abp 10.6.0 的 11 款框架包面向 `net10.0`，保留 `Abp` 命名空间与程序集身份。14 款组件独立编号 0.2.0，集合包 11.0.2，映射引擎沿用 14.0.2。观测修订包含 `OpenTelemetry.Instrumentation.Hangfire 1.22.0-beta.1`。详见[修订依赖](106-open-telemetry-revision-batch.md)。
 
 27 个签后主包与 25 个符号包已验或复用。`Du.Abp.OpenTelemetry 0.2.0` 主包不含 PDB，公开调试符号未核验。[公开固定模板](106-stable-guide.md#公开固定模板实测)已验新装、标准 v10.5.4 升级和回切。另验[预览组合升级及恢复](106-stable-guide.md#预览组合升级实测)。[公开整线消费和六项验收](106-stable-guide.md#g6-整线消费与升级证据)已通过，生产默认继续使用 `v10.5.4`。
 
-发布前复核固定标签、目标、生产提交及唯一校验附件，发布后匿名回读。已接受正式发布后 `v10.6.0` 成为 GitHub Latest。[公开目标隔离](106-stable-guide.md#公开附件隔离方案)、发布、默认版本与生产切换分别核准。
+[匿名回读](106-stable-guide.md#正式发行回读)确认 `v10.6.0` 已成为 GitHub Latest。[公开目标隔离](106-stable-guide.md#公开附件隔离方案)、发布、默认版本与生产切换分别核准。
 
 ## 安装说明草案（仅供隔离复核）
 

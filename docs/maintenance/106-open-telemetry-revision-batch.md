@@ -13,7 +13,7 @@
 | 13，`otel-main` | [主包交付证明](../../openspec/changes/archive/2026-12-28-verify-106-otel-main-delivery/design.md)和实际公开消费 | 有效件复用。原同名附件禁发，不补写历史 |
 | 14，`otel-symbols` | 有修订实物，公开结果未决 | 按[本次豁免](106-next-release-preparation.md#第-14-位的条件分支)停止追查及补传。原件禁发，主包证明不能替代符号 |
 
-本次不实施[专项取件](../../openspec/changes/prepare-106-independent-symbol-release/design.md)。沿用共用通道和本批进度，停止独立账本和强制关联的开发。
+本次不实施[专项取件](../../openspec/changes/archive/2027-01-01-prepare-106-independent-symbol-release/design.md)。沿用共用通道和本批进度，停止独立账本和强制关联的开发。
 
 ## 独立匿名验收与复读
 

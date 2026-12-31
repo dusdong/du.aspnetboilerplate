@@ -6,7 +6,7 @@
 
 后续版本按[受控发行流程](npm-package-release.md#后续版本的受控流程)准备。真实 OIDC 暂存、维护者批准和公开复验仍待[下一批验收](npm-automation.md#逐批顺序)。`abp-web-resources` 继续使用上游 `6.1.0`，按[两仓来源](../compatibility/angular-ecosystem.md#web-resources-分发维护登记)维护，独立发行暂缓。
 
-[10.6 统一源码](unified-framework-source.md)与公开包分开验收。当前优先核对[稳定版逐件可用范围](106-standard-batch-plan.md)和[已有材料的接续条件](../../openspec/changes/archive/2026-12-26-verify-106-release-readiness/proposal.md)。沿用定稿和独立观测修订，主符分验，第 9–12 件按[原单件规则](106-stable-publishing.md)结束。[普通 19 对](106-batch-publishing.md#正式恢复与公开验收)已完成公开验收，禁止重发。仅修订符号 14 待查，整线消费和 GitHub Release 待完成。下列版本与回退入口继续按原批次使用。
+[10.6 统一源码](unified-framework-source.md)与公开包分开验收。可复核[稳定版逐件可用范围](106-standard-batch-plan.md)和[已有材料的接续条件](../../openspec/changes/archive/2026-12-26-verify-106-release-readiness/proposal.md)。沿用定稿和独立观测修订，主符分验，第 9–12 件按[原单件规则](106-stable-publishing.md)结束。[普通 19 对](106-batch-publishing.md#正式恢复与公开验收)已完成公开验收，禁止重发。仅豁免未验的修订符号 14。[整线消费和正式发行](106-stable-guide.md#正式发行回读)均已完成。下列版本与回退入口继续按原批次使用。
 
 [新批 NuGet 规则](nuget-batch-policy.md)已选定随主包交付 Portable PDB 和 Source Link，按冻结清单批量推送，失败按键重跑。已通过本地隔离验收，正式验收待授权。原[隔离演练](dual-release-paths.md)和[符号对照](release-symbols.md)按原样本复核，不改变 10.6 的主符要求与授权。
 

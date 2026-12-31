@@ -1,6 +1,6 @@
-# Du.Abp 10.6.0 正式版指南草案
+# Du.Abp 10.6.0 正式版指南
 
-**52 件实物及六项联合验收通过，GitHub Release 待发布。** 生产默认仍用 [v10.5.4 完整组合](r5-public-install.md#webhook-出站保护安装)。本页展开[安装与说明草案](106-next-release-preparation.md#release-notes-草案未发布)，供隔离核验。包名链接只定位目标版本，能否使用取决于当次签后实物和消费结果。正式进度另查[当前结果](106-next-release-preparation.md)。MailKit 主符均已关闭，修订符号 14 已获本次豁免，**原 13、14 禁发**。
+**[v10.6.0](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.6.0) 已正式发布，52 件实物及六项联合验收通过。** 生产默认仍用 [v10.5.4 完整组合](r5-public-install.md#webhook-出站保护安装)。参见[正式发行回读](#正式发行回读)与[安装示例](#最小安装复核)。包名链接只定位目标版本，能否使用取决于当次签后实物和消费结果。正式进度另查[当前结果](106-next-release-preparation.md)。MailKit 主符均已关闭，修订符号 14 已获本次豁免，**原 13、14 禁发**。
 
 ## 精确版本
 
@@ -124,7 +124,7 @@ dotnet run --project Probe.csproj -c Release --no-build
 
 另一个隔离宿主从 10.6.0-preview.2 对应的 27 包签后组合升级，双入口用同一份独立稳定锁。SQL Server 升级前后 53 条迁移历史一致。重启后能读回旧数据 K1 和新增数据 K2，已保留升级后备份 B2。正常回退和迁移历史查询等待时中断恢复均从原备份 B1 重建，在旧程序重登后只读回 K1。此结论仅及该组合，未覆盖部分 DDL 或新增数据合并。公开固定模板及整线消费分别验收。
 
-## Release Notes 草案（未发布）
+## Release Notes
 
 Du.Abp 10.6.0 的十一款框架包仅提供 `net10.0`，保留 `Abp` / `Abp.*` 命名空间、程序集名称和公共类型全名。`Du.` 用于 NuGet 包名。相较 v10.5.4，旧目标宿主需先完成 .NET 10 迁移。十四款组件独立编号 0.2.0，集合更新至 11.0.2，引擎沿用预览组合的 14.0.2。两款映射包的冻结 DLL 位于 `lib/net8.0`，不能据此扩大框架支持范围。按[映射指南](../compatibility/automapper.md)核配置、原对象更新、集合和查询投影。
 
@@ -134,9 +134,15 @@ Du.Abp 10.6.0 的十一款框架包仅提供 `net10.0`，保留 `Abp` / `Abp.*` 
 
 [正文生成器](../../eng/release_scope.py)已引用[安装与升级实测指南的固定快照](https://github.com/dusdong/du.aspnetboilerplate/blob/a1219678d4e918ada243eeb725522484e92544f2/docs/maintenance/106-stable-guide.md#最小安装复核)，并说明两路中断恢复和数据补偿的边界。六项回执已齐，候选仅附 52 条公开下载摘要。实际发布时间以发布后匿名回读的 `published_at` 为准。
 
+## 正式发行回读
+
+2026-12-31 22:59:45 UTC 正式发布 [Du.Abp 10.6.0](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.6.0)（Release ID `505532391`）。匿名按 ID、标签和 Latest 读取均为同一正式版。附注标签 `ff34460d` 仍指向 `c4cad97d`，七个组件指针与制包提交 `5b5ff94e` 一致。原执行草稿及其 52 件附件、11 个标记未变，未对外公开。
+
+公开正文与候选逐字节一致。27 个 NuGet 精确版本链接、指南及目标提交均可匿名访问。唯一上传附件 [SHA256SUMS.txt](https://github.com/dusdong/du.aspnetboilerplate/releases/download/v10.6.0/SHA256SUMS.txt) 共 52 行、5249 字节，匿名下载与候选一致，SHA-256 为 `cda787d67339f338c421855bbaf09baf35b2f016ae912ce800f8c90704fabdde`。本次未重新上传 NuGet 包，未切换默认版本或部署生产。
+
 ## 公开附件隔离方案
 
-原草稿的 52 件用于核定历史及逐件执行，含禁止公开的原第 13、14 件。保持原草稿、附件、标记、附注标签及目标不动。本次仅豁免[修订符号 14](106-next-release-preparation.md#第-14-位的条件分支)，其余 52 件仍须逐件核验。
+原草稿的 52 件用于核定历史及逐件执行，含禁止公开的原第 13、14 件。保持原草稿、附件、标记、附注标签及目标不动。本次仅豁免[修订符号 14](106-next-release-preparation.md#第-14-位的条件分支)，其余 52 件已逐件核验。
 
 | 清单范围 | 取值依据 | 隔离检查 |
 | --- | --- | --- |

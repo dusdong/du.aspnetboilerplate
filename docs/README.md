@@ -8,11 +8,11 @@
 | --- | --- |
 | 准备正式 NuGet 新批 | [随包 PDB、一次授权、批量推送与失败重跑](maintenance/nuget-batch-policy.md)（已通过本地隔离验收，正式验收待授权） |
 | 复核批量发行检查 | [检查时点、离线对照与回退](maintenance/batch-release-checks.md) · [归档任务](../openspec/changes/archive/2026-12-31-simplify-batch-release-checks/tasks.md) |
-| 核对 10.6 正式版草案 | [精确清单、安装、两路升级回退、Release Notes 与收尾检查](maintenance/106-stable-guide.md)（整线待验，默认仍为 v10.5.4） |
+| 核对 10.6 正式版 | [精确清单、安装、两路升级回退、Release Notes 与收尾检查](maintenance/106-stable-guide.md) · [正式发行](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.6.0)（默认仍为 v10.5.4） |
 | 核对 10.6 余件 | [普通范围与隔离复验](maintenance/106-batch-publishing.md) · [当前进度和修订分支](maintenance/106-next-release-preparation.md) · [第 9 件独立例外与后件续接](maintenance/106-component-acceptance.md#原批限定续接) · [凭据证据与准入](maintenance/release-credential-evidence.md) |
 | 核对 10.6 普通组件原流程 | [逐件询问](maintenance/106-release-approvals.md) · [第 9–12 件验收](maintenance/106-component-acceptance.md) · [续验与报告](maintenance/106-item-verification.md) |
 | 复核原主符隔离演练 | [离线操作与停写](maintenance/dual-release-paths.md) · [日常进度](maintenance/release-daily.md) · [旧账与恢复](maintenance/release-recovery.md) · [普通主符对隔离验收](maintenance/release-daily.md#普通日志补丁的一对隔离验收) |
-| 核对独立修订与新批边界 | [第 13 位修订主包实测](maintenance/106-open-telemetry-revision-batch.md) · [第 14 位独立符号提案](../openspec/changes/prepare-106-independent-symbol-release/proposal.md) · [新批有界续验隔离结果](../openspec/changes/archive/2026-12-31-bound-release-verification/tasks.md) |
+| 核对独立修订与新批边界 | [第 13 位修订主包实测](maintenance/106-open-telemetry-revision-batch.md) · [第 14 位独立符号提案](../openspec/changes/archive/2027-01-01-prepare-106-independent-symbol-release/proposal.md) · [新批有界续验隔离结果](../openspec/changes/archive/2026-12-31-bound-release-verification/tasks.md) |
 | 单人核对发行准备与换版影响 | [本机只读预演与源码证据](maintenance/release-plan.md) · [审阅 Mit14 发行账本](maintenance/release-ledger.md) |
 | 核对 10.6 当前可用范围和开发任务 | [逐件公开结果与待核范围](maintenance/106-standard-batch-plan.md) · [实物、验签与消费复跑](maintenance/106-release-readiness.md) · [只读核验归档](../openspec/changes/archive/2026-12-26-verify-106-release-readiness/tasks.md) |
 | 规划 10.6 下一步 | [日常发行、恢复与逐件准备](maintenance/106-next-release-preparation.md) · [SignalR 验收](maintenance/106-release-readiness.md#signalr-单库验收) · [逐件关联](maintenance/106-stable-publishing.md#按原序号逐件关联) |
@@ -169,15 +169,15 @@ git submodule status
 
 主仓使用 `openspec-cn` 的 `spec-driven` 工作流。项目约束见 [OpenSpec 配置](../openspec/config.yaml)。
 
-[第 9 件离线复核](../openspec/changes/archive/2026-12-28-gate-release-on-item-acceptance/tasks.md)保留原汇总缺证，仅按[限定历史例外](maintenance/106-component-acceptance.md#第-9-件独立历史例外)关闭，两次凭据的实际处置仍未知。第 10 件[恢复及关闭](maintenance/106-component-acceptance.md#原第十件恢复关闭)已核实。第 11、12 件均已关闭。[当前进度](maintenance/106-next-release-preparation.md)保留 53 个冻结位置，本次应交付 52 件。15–52 的[普通 19 对](maintenance/106-batch-publishing.md#正式恢复与公开验收)均已验，禁止重发。原 13、14 禁发，修订符号 14 已获本次豁免，未计为通过。见[公开组合实测](maintenance/106-stable-guide.md#公开固定模板实测)。默认组合仍为 `v10.5.4`。
+[第 9 件离线复核](../openspec/changes/archive/2026-12-28-gate-release-on-item-acceptance/tasks.md)保留原汇总缺证，仅按[限定历史例外](maintenance/106-component-acceptance.md#第-9-件独立历史例外)关闭，两次凭据的实际处置仍未知。第 10 件[恢复及关闭](maintenance/106-component-acceptance.md#原第十件恢复关闭)已核实。第 11、12 件均已关闭。[当前进度](maintenance/106-next-release-preparation.md)保留 53 个冻结位置，本次已验收 52 件。15–52 的[普通 19 对](maintenance/106-batch-publishing.md#正式恢复与公开验收)均已验，禁止重发。原 13、14 禁发，修订符号 14 已获本次豁免，未计为通过。见[公开组合实测](maintenance/106-stable-guide.md#公开固定模板实测)。默认组合仍为 `v10.5.4`。
 
-[独立符号专项](../openspec/changes/prepare-106-independent-symbol-release/proposal.md)待查证，仅确需发送才补取件能力。
+[独立符号专项](../openspec/changes/archive/2027-01-01-prepare-106-independent-symbol-release/proposal.md)已按本次豁免归档，未执行补传。
 
 **第三版单主包。** 尚未冻结且明确采用第三版的正式 NuGet 新批按[发行规则](maintenance/nuget-batch-policy.md)操作。稳定规范覆盖[主包候选](../openspec/specs/release-candidate-verification/spec.md#requirement-新批主包必须独立提供可验证的调试资产)、[选件与恢复](../openspec/specs/dual-release-paths/spec.md#requirement-新批发行方案按具体收益取舍复杂度)和[正式推送与公开验收](../openspec/specs/public-package-release/spec.md#requirement-新契约按核准范围推送正式主包)。[候选开发](../openspec/changes/archive/2026-12-31-compare-portable-pdb-delivery/tasks.md)与[批量隔离验收](../openspec/changes/archive/2026-12-31-define-dual-release-paths/tasks.md#p7-新契约实施与验收)已归档。实际换版、依赖变化及正式公开消费按[当批清单](maintenance/nuget-batch-policy.md#下一次真实发行验收清单)另验。
 
 旧归档引用原活动目录时，主符试验见[候选任务](../openspec/changes/archive/2026-12-31-compare-portable-pdb-delivery/tasks.md)，双路径见[提案](../openspec/changes/archive/2026-12-31-define-dual-release-paths/proposal.md)、[增量](../openspec/changes/archive/2026-12-31-define-dual-release-paths/specs/dual-release-paths/spec.md)、[P4 设计](../openspec/changes/archive/2026-12-31-define-dual-release-paths/design.md#p4-新批正式接入准备)和[任务记录](../openspec/changes/archive/2026-12-31-define-dual-release-paths/tasks.md#p4-新批正式接入准备)。
 
-**2026-12-31 发行变更归档。** 原第 9–12 件单件规则不适用于 15–52。后者仍按[普通范围](../openspec/changes/plan-106-successor-acceptance/tasks.md)另行核准。查阅 [12 月 28 日准入提案](../openspec/changes/archive/2026-12-28-gate-release-on-item-acceptance/proposal.md)时，原“现行回放”和“单件验收”两处引用请用下表同名链接。
+**2026-12-31 发行变更归档。** 原第 9–12 件单件规则不适用于 15–52。后者仍按[普通范围](../openspec/changes/archive/2027-01-01-plan-106-successor-acceptance/tasks.md)另行核准。查阅 [12 月 28 日准入提案](../openspec/changes/archive/2026-12-28-gate-release-on-item-acceptance/proposal.md)时，原“现行回放”和“单件验收”两处引用请用下表同名链接。
 
 | 适用范围 | 归档记录 |
 | --- | --- |

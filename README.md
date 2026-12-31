@@ -14,6 +14,8 @@
 
 ## 公开发行
 
+**[Du.Abp 10.6.0](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.6.0) 已正式发布。** 11 个框架包面向 .NET 10，组件与映射包按[精确版本表](docs/maintenance/106-stable-guide.md#精确版本)选用。参见[安装、升级与回退](docs/maintenance/106-stable-guide.md)和[下载校验清单](https://github.com/dusdong/du.aspnetboilerplate/releases/download/v10.6.0/SHA256SUMS.txt)。`Du.Abp.OpenTelemetry 0.2.0` 的独立调试符号未核验。GitHub Latest 的变化不切换现有项目或生产默认组合。
+
 从固定模板新装时，按指南将 Web.Host、Migrator 及其引用的应用项目从 `net9.0` 切到 `net10.0`。运行 SimpleTaskSystem 样例时，使用 R5 双入口构建命令，它通过 `R5Sample=true` 选择 .NET 10。[固定模板安装](docs/maintenance/r5-public-install.md#webhook-出站保护安装) · [Samples 双入口构建](docs/validation/samples.md#simpletasksystem-r5-双入口构建)
 
 **独立引擎 `v10.5.5`** 发布 `Du.AutoMapper 14.0.2`，修复直接引用时的 #4604 可空成员运行时映射。公开源已验证 `14.0.1 → 14.0.2 → 14.0.1`，当时的集合和适配器仍精确依赖 `14.0.1`。本次 `10.6.0-preview.2` 的适配器与集合则精确依赖 `14.0.2`。[NuGet 包](https://www.nuget.org/packages/Du.AutoMapper/14.0.2) · [发行说明](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.5.5) · [校验附件](https://github.com/dusdong/du.aspnetboilerplate/releases/download/v10.5.5/r5-mapper-4604-release-checksums.json)
