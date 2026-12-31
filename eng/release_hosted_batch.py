@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import re
 import time
+import traceback
 from uuid import uuid4
 from zipfile import ZipFile
 
@@ -582,12 +583,19 @@ class Runner:
 
 
 def main():
+    phase = "初始化"
     try:
-        Runner(os.environ).run()
+        runner = Runner(os.environ)
+        phase = "执行"
+        runner.run()
         return 0
-    except Exception:
-        # 响应、异常或外部命令可能包含敏感内容。只发布固定事件及最终失败信号。
-        print("范围作业未完成，只查原运行和分件证据")
+    except Exception as error:
+        # 只报本脚本内最深的调用位置。异常正文、外部路径和局部变量不得写入作业日志。
+        line = error.__traceback__.tb_lineno
+        for frame, number in traceback.walk_tb(error.__traceback__.tb_next):
+            if frame.f_globals is globals():
+                line = number
+        print(f"范围作业未完成，只查原运行和分件证据（{phase} release_hosted_batch.py:{line}）")
         return 1
 
 

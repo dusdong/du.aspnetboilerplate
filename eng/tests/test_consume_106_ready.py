@@ -70,6 +70,18 @@ class ConsumptionTests(unittest.TestCase):
             with self.assertRaises(FileExistsError):
                 ready.run(SimpleNamespace(work=Path(folder)))
 
+    def test_public_graph_distinguishes_frozen_and_downloaded_bytes(self):
+        key = "Du.Abp/10.6.0"
+        rows = {"Du.Abp": dict(version="10.6.0", nupkg={"sha256": "a" * 64}, dependencies={})}
+        downloaded = {"Du.Abp": "b" * 64}
+        actual = dict(source=ready.NUGET, sha256="b" * 64, dependencies={})
+        for change in (dict(source="feed"), dict(sha256="a" * 64)):
+            with self.subTest(change=change), self.assertRaisesRegex(VerificationError, "来源或归档"):
+                ready.check_graph_record({key: actual | change}, rows, downloaded)
+        with self.assertRaisesRegex(VerificationError, "受控包"):
+            ready.check_graph_record({key: actual}, rows, downloaded)
+        self.assertEqual(actual["sha256"], downloaded["Du.Abp"])
+
     @unittest.skipUnless(os.getenv("LOCAL106_REPORT"), "未提供显式本地回执与修订目录")
     def test_actual_report_and_negative_replays(self):
         path = Path(os.environ["LOCAL106_REPORT"])
@@ -79,6 +91,22 @@ class ConsumptionTests(unittest.TestCase):
         report = ready.verify_report(path, os.environ["LOCAL106_SHA256"], rows)
         self.assertEqual(report, ready.inspect_run(path.parent, rows, data["inputs"]["external"]))
         self.assertEqual((27, 40, 187), (len(report["packages"]), report["controlledEdges"], len(report["graph"])))
+        # 仅在内存替换签后值，检验两种报告共用的依赖约束。不会落盘或登记为公开消费。
+        projected = deepcopy(report)
+        projected.update(schema="public-consumption-106/v1", scope="public", limits=ready.PUBLIC_LIMITS)
+        projected["inputs"]["scopeSha256"] = "a" * 64
+        downloads = {name: f"{n:064x}" for n, name in enumerate(rows, 1)}
+        for key, item in projected["graph"].items():
+            item["source"] = ready.NUGET
+            name = key.split("/")[0]
+            if name in rows:
+                item["sha256"] = projected["packages"][name]["sha256"] = downloads[name]
+        ready.validate(projected, rows, downloads, "a" * 64)
+        with self.assertRaisesRegex(VerificationError, "公开结果摘要"):
+            ready.validate(projected, rows, downloads, "b" * 64)
+        projected["graph"]["Hangfire.Core/1.8.25"]["sha256"] = "0" * 64
+        with self.assertRaisesRegex(VerificationError, "实际解析图"):
+            ready.validate(projected, rows, downloads, "a" * 64)
         for keys, replacement in [
             (("scope",), "public"), (("controlledEdges",), 39), (("steps", "build", "exitCode"), 1),
             (("inputs", "project", "Probe.cs"), "0" * 64), (("inputs", "revision"), ready.FINAL_MANIFEST_SHA),

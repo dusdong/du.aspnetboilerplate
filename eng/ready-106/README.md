@@ -1,6 +1,6 @@
-# 10.6 本地纯包消费
+# 10.6 整线纯包消费
 
-从发行仓根运行。仅核[定稿](../../docs/maintenance/106-final-materials.md)和[独立观测修订](../../docs/maintenance/106-open-telemetry-revision-batch.md)的本地组合，复用 Du.AutoMapper 14.0.2 原件。工具不签包、不发布、不使用正式账本，不产生公开消费或上线结论。
+从发行仓根运行。[定稿](../../docs/maintenance/106-final-materials.md)与[独立观测修订](../../docs/maintenance/106-open-telemetry-revision-batch.md)共用 Du.AutoMapper 14.0.2。`run`、`replay` 只验本地候选。`public` 仅用于 [G6](../../docs/maintenance/106-stable-guide.md#g6-整线消费与升级证据)，只读接收公开结果。三者均不签包、推包、写入进度或决定上线。
 
 ## 输入和运行
 
@@ -24,6 +24,18 @@ LOCAL106_REPORT="$WORK/report.json" LOCAL106_REVISION="$REVISION" LOCAL106_SHA25
 ```
 
 调用方可用 `verify_report(path, expected_sha256, rows)` 核对已固定的报告。传入 `Path`、独立固定的摘要以及调用方已核验的修订清单 `packages`。报告校验依赖独立摘要，不证明原件仍在。原件复验须使用 `replay`。禁止根据待验报告自行算出摘要作为批准依据。
+
+## 公开源整线消费
+
+沿用上面的 SDK、运行时、全新 `WORK`、`FINAL` 和 `REVISION`。`VERSIONS` 为本批原冻结版本文件。维护端提供[范围报告](../release_scope.py)原始 JSON `REPORT`，逐项核验实物、同版符号和复用依据，独立固定原始字节摘要 `SCOPE_SHA`。不要用计划、说明草案或隔离回执替代。验证端不传上传凭据。
+
+```sh
+python3 -ESB eng/consume_106_ready.py public --work "$WORK" \
+  --final "$FINAL" --revision "$REVISION" --versions "$VERSIONS" \
+  --report "$REPORT" --sha256 "$SCOPE_SHA"
+```
+
+26 对有效主符与复用引擎未验齐时会在创建目录及还原前停止。齐备后仅从 nuget.org 空缓存还原。构建前核 27 个签后下载值、第三方与探针锁以及实际 187 包依赖图。对照原图时仅在内存中换算来源和签前值。报告 `public-consumption-106/v1` 保留真实来源、签后摘要及 `inputs.scopeSha256`。保留命令、日志、缓存、输出、运行回执及 `report.json`，核对下列结果与限制后，用命令输出的报告摘要交接 `consumer`。复验另开空目录，`replay` 只收本地报告。
 
 ## 结果解释
 

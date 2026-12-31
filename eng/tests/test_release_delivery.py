@@ -7,6 +7,7 @@ import unittest
 
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[1])]
 try:
+    import consume_106_ready as ready
     import release_delivery as delivery
     from release_contract import Blocked
     from test_release_scope import sample
@@ -51,6 +52,17 @@ class DeliveryTests(unittest.TestCase):
 
     def prepare(self):
         return delivery.prepare(self.audit, self.report, target=self.target, acceptance=self.acceptance)
+
+    def test_public_consumer_needs_verified_pairs_before_restore(self):
+        downloads = ready.public_downloads(self.audit, self.report)
+        self.assertEqual(len(downloads), 27)
+        name = self.items[13]["packageId"]
+        self.assertEqual(downloads[name], self.rows[13]["signedMainSha256"])
+        self.assertNotEqual(downloads[name], self.items[13]["sha256"])
+        for change in (dict(isolated=True), dict(items=self.rows[:14] + self.rows[15:]),
+                       dict(items=self.rows[:-1] + [self.rows[-1] | dict(state="unknown")])):
+            with self.subTest(change=list(change)), self.assertRaisesRegex(Blocked, "公开实物"):
+                ready.public_downloads(self.audit, self.report | change)
 
     def test_exact_keys_and_public_checksums(self):
         self.report.update(items=self.rows[::-1], directory="private-path")

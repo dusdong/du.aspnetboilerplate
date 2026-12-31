@@ -851,6 +851,23 @@ class BatchTests(HostedFixture):
         self.assertEqual(release_scope.progress(self.items, self.work, False)[15:17], ["verified", "unknown"])
         self.assertEqual(self.writes, ["POST", "PATCH"])
 
+    def test_batch_failure_location_is_diagnostic_only(self):
+        event = self.root / "event.json"
+        locations = set()
+        for inputs in ({"archive": "invalid"}, {"archive": "{}"}):
+            event.write_bytes(stable.encoded(dict(inputs=inputs)))
+            with patch.dict(os.environ, GITHUB_EVENT_PATH=str(event)), redirect_stdout(StringIO()) as log:
+                self.assertEqual(hosted.main(), 1)
+            self.assertRegex(log.getvalue(), r"^范围作业未完成，只查原运行和分件证据（初始化 release_hosted_batch\.py:\d+）\n\Z")
+            locations.add(log.getvalue())
+        self.assertEqual(len(locations), 2)
+        with patch.object(hosted.Runner, "__init__", return_value=None), \
+                patch.object(hosted.Runner, "run", side_effect=OSError(str(event))), redirect_stdout(StringIO()) as log:
+            self.assertEqual(hosted.main(), 1)
+        self.assertRegex(log.getvalue(), r"^范围作业未完成，只查原运行和分件证据（执行 release_hosted_batch\.py:\d+）\n\Z")
+        issuer.exchange.assert_not_called()
+        self.assertFalse(self.pushes or self.writes)
+
     def test_renew_only_inside_original_job(self):
         issuer.exchange.side_effect = [("offline", "2026-12-30T00:00:30.0000000Z"), ("offline", TERM)]
         result = self.execute(17)
