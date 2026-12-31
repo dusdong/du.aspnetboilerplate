@@ -9,6 +9,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 try:
+    import release_main_push as main
     import release_publish as publish
     import release_daily as daily
     import release_progress as progress
@@ -750,3 +751,206 @@ for fd in fds:
         self.assertIn("daily.tool", result["wait"]["reason"])
         self.assertEqual(result["wait"]["status"], "blocked")
         self.assertEqual(self.sample.requests.call_count, 1)
+
+
+EPOCH = 1798675200  # 2026-12-31 UTC
+ENDPOINT = "https://www.nuget.org/api/v2/package"
+
+
+def main_sample(candidate, *, target="isolated", count=3):
+    """合成范围只替代已验包。第二件依赖第一件，其余相互独立。"""
+    (candidate / "feed").mkdir(parents=True)
+    manifest = dict(schemaVersion=3, target=target, batchId="main-" + "a" * 64, packages=[], reuse=[],
+                    source=dict(executionCommit="e" * 40, productionCommits={"framework": "c" * 40}),
+                    toolchain=dict(tools={}))
+    for n in range(1, count + 1):
+        name = f"Du.Sample{n}"
+        path = f"feed/{name}.1.0.0.nupkg"
+        raw = name.encode()
+        (candidate / path).write_bytes(raw)
+        deps = [daily.key(manifest["packages"][0])] if n == 2 else []
+        manifest["packages"].append(dict(sequence=n, packageId=name, version="1.0.0", kind="main",
+                                         path=path, sha256=digest(raw), bytes=len(raw), prerequisites=deps))
+    pin = digest(encode(manifest))
+    grant = dict(scope=main.scope(manifest, pin), permissionSha256="f" * 64,
+                 accountPolicy="unsignedAllowed", actions=["push", "retry", "inspect", "rerun"],
+                 startsAt="2026-12-31T00:00:00Z", expiresAt="2026-12-31T06:00:00Z", maxStarts=500)
+    return manifest, pin, grant
+
+
+def main_batch(candidate, sample, selection=None, **changes):
+    manifest, pin, grant = sample
+    authorization = encode(grant | changes)
+    with patch.object(main.version, "read_main", return_value=manifest):
+        return main.Batch(encode(manifest), pin, candidate=candidate, authorization=authorization,
+                          authorization_sha256=digest(authorization), selection=selection)
+
+
+def response(status, extra=""):
+    code = 0 if status in (201, 202, 409, None) else 1
+    body = "" if status is None else f"PUT {ENDPOINT}\n{status} {ENDPOINT} 2ms\n"
+    return subprocess.CompletedProcess([], code, body + extra)
+
+
+class MainPushTests(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(self.enterContext(TemporaryDirectory())).resolve()
+        self.candidate = self.root / "candidate"
+        self.state = self.root / "state"
+        self.state.mkdir()
+        self.port = main.Isolated(EPOCH)
+        self.sample = main_sample(self.candidate)
+        self.pin = self.sample[1]
+        self.enterContext(patch("socket.socket", side_effect=AssertionError("不联网")))
+        self.enterContext(patch("subprocess.Popen", side_effect=AssertionError("不启动真实进程")))
+
+    def send(self, selection=None, **grant):
+        batch = main_batch(self.candidate, self.sample, selection, **grant)
+        return main.simulate(batch, state=self.state, port=self.port)
+
+    def results(self, event="start"):
+        return [e for e in main.events(self.state) if e["event"] == event]
+
+    def test_accepted_prerequisite_and_cli(self):
+        with patch.object(self.port, "process", wraps=self.port.process) as cli:
+            rows = self.send()
+        self.assertEqual([e["sequence"] for e in self.results()], [1, 2, 3])
+        self.assertEqual(len(self.results("exchange")), 1)
+        self.assertEqual(len(self.results("open")), 1)
+        self.assertEqual(len(self.results("wait")), 0)
+        self.assertEqual([e["outcome"] for e in self.results("result")], ["accepted"] * 3)
+        self.assertNotIn(str(self.root), str(rows))
+        for call, item in zip(cli.call_args_list, self.sample[0]["packages"]):
+            path = self.candidate / item["path"]
+            self.assertEqual(call.args[0], ["dotnet", "nuget", "push", str(path), "--source", main.PUBLIC,
+                "--configfile", str(path.parent / "NuGet.Config"), "--force-english-output",
+                "--skip-duplicate", "--no-symbols"])
+            self.assertNotIn("GH_TOKEN", call.kwargs["env"])
+        self.assertEqual(self.send(), [])
+
+    def test_duplicate_empty_success_and_permanent_block_only_related(self):
+        for code, expected in ((409, "duplicate"), (None, "unknown"), (400, "failed"), (422, "failed")):
+            with self.subTest(code), patch.object(self.port, "process",
+                    side_effect=[response(code, "sensitive text"), response(201)]):
+                self.state = self.root / str(code)
+                self.state.mkdir()
+                self.send()
+                self.assertEqual([e["sequence"] for e in self.results()], [1, 3])
+                self.assertEqual(self.results("blocked")[0]["prerequisites"], [1])
+                result = self.results("result")[0]
+                self.assertEqual(result["outcome"], expected)
+                self.assertEqual(result["httpCount"], None if code is None else 1)
+                self.assertNotIn("sensitive", str(main.events(self.state)))
+
+    def test_bounded_retry_and_http_are_independent(self):
+        two = response(503)
+        two.stdout *= 2
+        fault = subprocess.CompletedProcess([], 1, "Connection reset by peer")
+        with patch.object(self.port, "process", side_effect=[two, fault, response(502), response(504), response(201)]):
+            self.send()
+        self.assertEqual([e["at"] - EPOCH for e in self.results()], [0, 30, 90, 210, 210])
+        self.assertEqual([e["sequence"] for e in self.results()], [1, 1, 1, 1, 3])
+        self.assertEqual([r["httpCount"] for r in self.results("result")], [2, None, 1, 1, 1])
+
+    def test_429_applies_to_independent_and_rerun(self):
+        with patch.object(self.port, "process", side_effect=[response(429, "Retry-After: 77"), response(201)]):
+            self.send(actions=["push", "rerun"])
+        self.assertEqual(self.results()[1]["at"], EPOCH + 77)
+        self.assertEqual(main.receipt(response(429, "Retry-After: Thu, 31 Dec 2026 00:03:00 GMT").stdout,
+                                      1, EPOCH)["retryAfter"], 180)
+        output = response(429).stdout.rstrip() + " (retry after: 1.1s)"
+        self.assertEqual(main.receipt(output, 1, EPOCH)["retryAfter"], 2)
+
+    def test_window_250_251_restart_and_changed_limit(self):
+        self.candidate = self.root / "many"
+        self.sample = main_sample(self.candidate, count=252)
+        pin = self.sample[1]
+        self.send(main.Selection(pin, tuple(range(1, 251))))
+        self.assertEqual(len(self.results()), 250)
+        self.assertEqual(self.results("wait"), [])
+        self.port = main.Isolated(EPOCH + 3599)
+        self.send(main.Selection(pin, (251,), rerun=True))
+        self.assertEqual(self.results()[-1]["at"], EPOCH + 3600)
+        self.assertEqual(len(self.results("wait")), 1)
+        self.send(main.Selection(pin, (252,), rerun=True), windowLimit=1)
+        self.assertEqual(self.results()[-1]["at"], EPOCH + 7200)
+
+    def test_retry_and_rerun_share_window_and_budget(self):
+        with patch.object(self.port, "process", side_effect=[response(503), response(400)]):
+            self.send(main.Selection(self.pin, (1,)), windowLimit=1, maxStarts=2)
+        self.assertEqual([e["at"] for e in self.results()], [EPOCH, EPOCH + 3600])
+        self.assertEqual(len(self.results("exchange")), 2)
+        with self.assertRaises(Blocked):
+            self.send(windowLimit=1, maxStarts=2)
+        with self.assertRaises(Blocked):
+            self.send(main.Selection(self.pin, (1,), rerun=True), windowLimit=1, maxStarts=2)
+        self.assertEqual(len(self.results()), 2)
+
+    def test_permission_and_expiry_stop_everything(self):
+        with patch.object(self.port, "process", return_value=response(403)), self.assertRaises(Blocked):
+            self.send()
+        self.assertEqual(len(self.results()), 1)
+        with patch.object(self.port, "process", return_value=response(429, "Retry-After: 99999")), \
+             self.assertRaises(Blocked):
+            self.send(main.Selection(self.pin, (1, 3), rerun=True))
+        self.assertEqual(len(self.results()), 2)
+        self.assertEqual(self.port.now(), EPOCH)
+
+    def test_recheck_after_wait_and_exchange(self):
+        with patch.object(self.port, "process", return_value=response(503)), \
+             patch.object(self.port, "active", side_effect=lambda: main.require(self.port.now() == EPOCH, "cancel")), \
+             self.assertRaisesRegex(Blocked, "cancel"):
+            self.send()
+        self.assertEqual(len(self.results()), 1)
+        def exchange():
+            (self.candidate / self.sample[0]["packages"][0]["path"]).write_bytes(b"drift")
+            return "unused", EPOCH + 900
+        with patch.object(self.port, "exchange", side_effect=exchange), self.assertRaisesRegex(Blocked, "archive"):
+            self.send(main.Selection(self.pin, (1,), rerun=True))
+        self.assertEqual(len(self.results()), 1)
+
+    def test_invalid_grants_and_filtered_verified_conflicts(self):
+        grant = self.sample[2]
+        for change in (dict(accountPolicy="required"), dict(actions=["inspect"]), dict(maxStarts=True),
+                       dict(scope=grant["scope"] | dict(packages=list(reversed(grant["scope"]["packages"])))),
+                       dict(scope=grant["scope"] | dict(publisher="other")), dict(actions=["push", "release"])):
+            with self.subTest(change.keys()), self.assertRaises((Blocked, main.version.InvalidInput)):
+                self.send(**change)
+        with self.assertRaises(Blocked):
+            self.send(main.Selection("a" * 64, (1,)))
+        self.assertEqual(self.send(main.Selection(self.pin, (1, 2, 3), (1, 2, 3))), [])
+        self.assertEqual(main.events(self.state), [])
+        self.send(main.Selection(self.pin, (1, 2, 3), (1,), (3,)))
+        self.assertEqual([e["sequence"] for e in self.results()], [2])
+
+    def test_exhausted_429_delays_next_job_even_with_different_threshold(self):
+        with patch.object(self.port, "process", return_value=response(429, "Retry-After: 90")):
+            self.send(main.Selection(self.pin, (1,)))
+        self.assertEqual([e["at"] - EPOCH for e in self.results()], [0, 90, 180, 270])
+        self.port = main.Isolated(EPOCH + 271)
+        self.send(main.Selection(self.pin, (3,), rerun=True), windowLimit=10)
+        self.assertEqual(self.results()[-1]["at"] - EPOCH, 360)
+
+    def test_missing_history_waits_whole_window(self):
+        self.send(main.Selection(self.pin, (1,), rerun=True))
+        self.assertEqual(self.results()[0]["at"], EPOCH + 3600)
+
+    def test_expiration_during_backoff_and_no_new_login(self):
+        def late(seconds):
+            self.port.clock += seconds + 10
+        with patch.object(self.port, "sleep", side_effect=late), \
+             patch.object(self.port, "process", return_value=response(503)), \
+             self.assertRaisesRegex(Blocked, "budget"):
+            self.send(expiresAt="2026-12-31T00:00:31Z")
+        self.assertEqual(len(self.results()), 1)
+        self.assertEqual(len(self.results("exchange")), 1)
+        self.assertEqual(self.results("stop")[0]["reason"], "budget")
+
+    def test_denial_with_missing_http_log_and_cli_timeout(self):
+        error = "Response status code does not indicate success: 401 (Unauthorized)."
+        with patch.object(self.port, "process", side_effect=[
+             subprocess.TimeoutExpired("dotnet", 30), subprocess.CompletedProcess([], 1, error)]), \
+             self.assertRaisesRegex(Blocked, "denied"):
+            self.send()
+        self.assertEqual([e["outcome"] for e in self.results("result")], ["network", "denied"])
+        self.assertEqual([e["httpCount"] for e in self.results("result")], [None, None])

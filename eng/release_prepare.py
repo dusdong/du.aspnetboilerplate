@@ -1,9 +1,10 @@
-"""从确认过的生产树独占导出，离线制备每个入选主包及同次符号。"""
+"""从确认过的生产树独占导出，按所选契约离线制备主包和调试资产。"""
 
 from io import BytesIO
 from pathlib import Path
 import subprocess
 from urllib.parse import quote
+from uuid import UUID
 from xml.etree import ElementTree as ET
 from zipfile import BadZipFile, ZipFile
 
@@ -14,6 +15,8 @@ from release_mapping import _declarations, _git, digest, read, require
 from verify import read_json, sha256
 
 
+MAIN_VERSION = 3
+MAIN_SYMBOLS = "in-package"
 INSPECTOR = "nupkg/inspect-next-major.cs"
 SHARED = ("Directory.Build.props", "common.props", "configureawait.props", "global.json", INSPECTOR)
 
@@ -63,10 +66,11 @@ def inspector(cli, source, code, *, debug=False):
     return folder / "bin/Release" / TFM / "InspectDll.dll"
 
 
-def inspect(cli, tool, name, row, dll, pdb, expected, mapping, hashes):
+def inspect(cli, tool, name, row, dll, pdb, expected, mapping, hashes, *, tfm=TFM, debug_tool=None):
     info = read_json(cli.run(name + "-source", tool, dll, pdb))
     require(info["issues"] == [] and info["assembly"] == expected["assembly"]
-            and info["assembly"]["name"] == row["assemblyName"] and info["target"] == ".NETCoreApp,Version=v10.0"
+            and info["assembly"]["name"] == row["assemblyName"]
+            and info["target"] == ".NETCoreApp,Version=v" + tfm.removeprefix("net")
             and info["manifestResources"] == expected["resources"], name + ".assembly")
     require(info["sourceLink"] == mapping and mapping["documents"] and info["documents"], name + ".sourceLink")
     for doc in info["documents"]:
@@ -75,6 +79,17 @@ def inspect(cli, tool, name, row, dll, pdb, expected, mapping, hashes):
             require(doc["name"] in mapping["documents"]
                     and hashes.get(doc["name"].removeprefix("/_/")) == doc["hash"], name + ".source")
     debug = info["pdb"]
+    if debug_tool:
+        identity = read_json(cli.run(name + "-debug", debug_tool, "--symbol", dll, pdb))
+        require(identity["guid"] == UUID(debug["Guid"]).hex.upper() and identity["stamp"] == debug["Stamp"]
+                and identity["age"] == 1 and identity["name"] == pdb.name, name + ".debug")
+
+        def member(path):
+            return dict(path=f"lib/{tfm}/{path.name}", sha256=sha256(path), bytes=path.stat().st_size)
+
+        return dict(tfm=tfm, assembly=info["assembly"], dll=member(dll), pdb=member(pdb),
+                    codeView=identity, documentsSha256=digest(encode(info["documents"])),
+                    documentCount=len(info["documents"]), embedded=True, sourceLinkSha256=digest(encode(mapping)))
     # 经典仓检查器同时核 CodeView、Portable PDB 头、age=1 及清零 ID 后的 SHA-256。
     return dict(path=asset(row, "pdb"), sha256=sha256(pdb), guid=debug["Guid"], stamp=debug["Stamp"], age=1)
 
@@ -101,7 +116,7 @@ def materials(folder, root, old, row, commit, url, *, first=False):
     (folder / "README.md").write_text(text, encoding="utf-8")
 
 
-def package(cli, docs, roots, rows, old, name, hashes, tool, approved, *, first=False):
+def package(cli, docs, roots, rows, old, name, hashes, tool, approved, *, first=False, debug_tool=None):
     row = rows[name]
     version, assembly = row["version"], row["assemblyName"]
     src = cli.work / CLASSIC
@@ -128,6 +143,8 @@ def package(cli, docs, roots, rows, old, name, hashes, tool, approved, *, first=
                  PackageProjectUrl=url.removesuffix(".git"), RepositoryUrl=url, RepositoryCommit=commit,
                  SourceRevisionId=commit, InformationalVersion=version + "+" + commit, Configuration="Release",
                  PackageReleaseNotes="安装方法、源码和许可见随包说明。", IncludeSourceRevisionInInformationalVersion="false")
+    if debug_tool:
+        props["ReleaseMainPdb"] = "true"
     args = [*COMMON, *(f"-p:{k}={v}" for k, v in props.items())]
     cli.restore(name + "-restore", project, args)
     assets = project.parent / "obj/project.assets.json"
@@ -138,18 +155,25 @@ def package(cli, docs, roots, rows, old, name, hashes, tool, approved, *, first=
     out = project.parent / "bin/Release" / TFM
     dll, pdb = (out / (assembly + ext) for ext in (".dll", ".pdb"))
     baseline = read_json(roots["baseline"] / "manifest.json")["inputs"]["binaries"][name]
-    debug = inspect(cli, tool, name, row, dll, pdb, baseline, mapping, hashes)
+    debug = inspect(cli, tool, name, row, dll, pdb, baseline, mapping, hashes, debug_tool=debug_tool)
     stage = cli.work / "stage" / name
     cli.run(name + "-pack", "pack", project, "--no-build", "--no-restore", "--output", stage, *args)
     identity = (inputs / "identity.txt").read_text().strip().split("|")
     require(identity == [assembly, row["rootNamespace"], name, version], name + ".identity")
     packages = []
-    for kind, ext, sub, binary in (("main", "nupkg", "feed", dll), ("symbols", "snupkg", "symbols", pdb)):
+    outputs = [("main", "nupkg", "feed", dll)]
+    if debug_tool:
+        require([p.name for p in stage.iterdir()] == [f"{name}.{version}.nupkg"], name + ".pack")
+    else:
+        outputs.append(("symbols", "snupkg", "symbols", pdb))
+    for kind, ext, sub, binary in outputs:
         filename = f"{name}.{version}.{ext}"
         path = sub + "/" + filename
         data = read(stage, filename, name)
         with ZipFile(BytesIO(data)) as z:
             require(digest(z.read(asset(row, binary.suffix[1:]))) == sha256(binary), name + ".output")
+            if debug_tool:
+                require(digest(z.read(asset(row, "pdb"))) == debug["pdb"]["sha256"], name + ".pdb")
         require(_declarations(data, name, version, commit, url, [TFM]) == row["dependencies"],
                 name + "." + kind + ".nuspec")
         (stage / filename).rename(cli.work / path)
@@ -157,6 +181,8 @@ def package(cli, docs, roots, rows, old, name, hashes, tool, approved, *, first=
                     sourceRole="build")
         if kind == "main":
             approved[filename] = item["sha256"]
+            if debug_tool:
+                item.update(targets=[debug], sourceCommit=commit, repository=url, signature="unsigned")
         else:
             item["pdb"] = debug
         packages.append(item)
@@ -169,13 +195,15 @@ def build(inputs, pins, *, roots, work):
     return _build(docs, rows, pins, roots, work)
 
 
-def _build(docs, rows, pins, roots, work):
+def _build(docs, rows, pins, roots, work, *, main=False):
     reserve(work, roots)
     try:
         plan = docs["plan"]
         feed = work / "feed"
-        for folder in (feed, work / "symbols", work / "evidence"):
-            folder.mkdir()
+        if not main:
+            (work / "symbols").mkdir()
+        feed.mkdir()
+        (work / "evidence").mkdir()
         lock = copy_feed(work, roots, docs)
         approved = dict(lock)
         reused = []
@@ -200,16 +228,20 @@ def _build(docs, rows, pins, roots, work):
         cli = Dotnet(work, sdk, dict(external=work / "external", feed=feed))
         (work / "release.targets").write_bytes(read(roots["source"], "eng/release.targets", "targets"))
         tool = inspector(cli, roots["source"], (src / INSPECTOR).read_bytes())
+        debug_tool = inspector(cli, roots["source"], read(roots["source"], "eng/r4-inspection/Program.cs", "debug"),
+                               debug=True) if main else None
         previous = {row["packageId"]: row for row in docs["baseline"]["packages"]}
         packages, builds = [], {}
         for name in names:
             first = name in docs.get("topology", {}).get("firstRelease", ())
             old = previous[docs["policy"]["product"] if first else name]
-            pair, builds[name] = package(cli, docs, roots, rows, old, name, hashes, tool, approved, first=first)
+            pair, builds[name] = package(cli, docs, roots, rows, old, name, hashes, tool, approved, first=first,
+                                         debug_tool=debug_tool)
             packages.extend(pair)
-        evidence = dict(schemaVersion=API_VERSION, bindings=pins, files=hashes, commands=cli.commands, builds=builds)
+        version = MAIN_VERSION if main else API_VERSION
+        evidence = dict(schemaVersion=version, bindings=pins, files=hashes, commands=cli.commands, builds=builds)
         proof = save(work / "evidence/build.json", evidence)
-        candidate = dict(schemaVersion=API_VERSION, planSha256=pins["plan"], batchId="local-" + pins["plan"],
+        candidate = dict(schemaVersion=version, planSha256=pins["plan"], batchId="local-" + pins["plan"],
                          packages=packages + reused, evidence=proof)
         pin = save(work / "candidate.json", candidate)
         return report(pins, candidate=candidate, candidateSha256=pin)

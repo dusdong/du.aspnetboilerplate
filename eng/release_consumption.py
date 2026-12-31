@@ -177,3 +177,102 @@ def consume(item, items, work, signed, *, external, isolated_feed=None, check=No
                    graphSha256=graph_sha, **inspect_run(work, name, rows, required))
     write(work / "receipt.json", encoded(receipt))
     return receipt
+
+
+def _main_graph(cli, expected, signed):
+    """冻结图给出完整依赖和外部锁，仅将受控包的签前摘要替换为实测签后摘要。"""
+    assets = json.loads((cli.work / "obj/project.assets.json").read_bytes())
+    restore = assets["project"]["restore"]
+    source, = map(str, cli.sources.values())
+    require(set(restore["sources"]) == {source} and restore["configFilePaths"] == [str(cli.config)]
+            and not restore.get("fallbackFolders") and not restore["frameworks"]["net10.0"].get("projectReferences")
+            and {Path(p) for p in assets["packageFolders"]} == {cli.cache}
+            and restore["packagesPath"] == str(cli.cache), "还原源、回退或缓存不符")
+    graph = assets["targets"]["net10.0"]
+    require(set(assets["targets"]) == {"net10.0"} and graph.keys() == expected.keys()
+            and {k for k, v in expected.items() if v["source"] == "feed"} == signed.keys(), "消费闭包不符")
+    result = {}
+    for key, node in graph.items():
+        package, version = key.split("/")
+        directory = cli.cache / key.lower()
+        filename = f"{package}.{version}.nupkg".lower()
+        checksum = sha256(directory / filename)
+        metadata = json.loads((directory / ".nupkg.metadata").read_bytes())
+        require(node["type"] == "package" and node.get("dependencies", {}) == expected[key]["dependencies"]
+                and checksum == signed.get(key, expected[key]["sha256"]) and metadata["source"] == source
+                and metadata["contentHash"] == assets["libraries"][key]["sha512"], key + " 还原包或依赖不符")
+        result[key] = checksum
+    return result
+
+
+def _main_probe(root, proof, work, source, signed, *, explicit=False):
+    from release_local import Dotnet, ISOLATED, TFM
+    from release_verify import runtime
+
+    work.mkdir()
+    for name, key in (("Probe.csproj", "projectSha256"), ("Program.cs", "probeSha256")):
+        raw = (root / name).read_bytes()
+        require(write(work / name, raw) == proof[key], "原消费探针不符")
+    cli = Dotnet(work, probe.SDK, {"nuget.org" if source == probe.NUGET else "isolated": source})
+    if source == probe.NUGET:
+        cli.env["NUGET_CERT_REVOCATION_MODE"] = "online"
+    require(not any(cli.cache.iterdir()), "还原缓存非空")
+    project = work / "Probe.csproj"
+    cli.restore("restore", project, ISOLATED)
+    graph = _main_graph(cli, proof["graph"], signed)
+    flags = ["-p:CopyDebugSymbolFilesFromPackages=true"] if explicit else []
+    cli.run("build", "build", project, "-c", "Release", "--no-restore", *ISOLATED, *flags)
+    output = work / "bin/Release" / TFM
+    deps = json.loads((output / "Probe.deps.json").read_bytes())["libraries"]
+    require({k for k, v in deps.items() if v["type"] == "package"}
+            == {k for k, v in proof["graph"].items() if v["inDeps"]}, "运行依赖图不符")
+    expected = {r["name"]: r["sha256"] for r in proof["runtime"]["loaded"]}
+    expected["Probe"] = sha256(output / "Probe.dll")
+    for name, pin in expected.items():
+        require(sha256(output / (name + ".dll")) == pin, name + " 输出程序集不符")
+    symbols = {}
+    for key in signed:
+        name = key.split("/")[0].removeprefix("Du.")
+        folder = cli.cache / key.lower() / "lib" / TFM
+        require(sha256(folder / (name + ".dll")) == expected[name], name + " 编译资产不符")
+        if key.split("/")[0] in proof["symbols"]:
+            pin = proof["symbols"][key.split("/")[0]]["sha256"]
+            path = output / (name + ".pdb")
+            require(sha256(folder / path.name) == pin and (not explicit or path.is_file())
+                    and (not path.exists() or sha256(path) == pin), name + " 包内符号不符")
+            symbols[name] = dict(sha256=pin, copied=path.is_file())
+    cli.run("run", output / "Probe.dll")
+    actual = runtime(work, output, expected, "Abp.AspNetCore.SignalR" in expected,
+                     logging="Abp.Castle.Log4Net" in expected)
+    return cli, output, expected, dict(pid=actual["pid"], loaded=expected, symbols=symbols, graph=graph)
+
+
+def consume_main(evidence, preflight, work, signed, points, debugger, *, isolated=None):
+    """按原探针执行默认、显式复制和原验收基线回退。每次使用空缓存。"""
+    import release_main_debug as debug
+
+    result = {"source": "isolated" if isolated is not None else probe.NUGET}
+    for mode in ("candidate", "explicit", "rollback"):
+        proof = preflight["consumption"][mode]
+        original = evidence / mode
+        source = isolated if isolated is not None else probe.NUGET
+        expected = signed
+        if mode == "rollback":
+            # 只退到原冷验闭包。隔离基线不保证曾公开，不把此项报成公开源。
+            source = work / "baseline"
+            source.mkdir()
+            expected = {}
+            for key, entry in proof["graph"].items():
+                filename = (key.replace("/", ".") + ".nupkg").lower()
+                data = (original / "cache" / key.lower() / filename).read_bytes()
+                require(write(source / filename, data) == entry["sha256"], "回退包不符")
+                if entry["source"] == "feed":
+                    expected[key] = entry["sha256"]
+        cli, output, loaded, details = _main_probe(original, proof, work / mode, source, expected,
+                                                  explicit=mode == "explicit")
+        if mode != "rollback" and debugger:
+            details["breakpoints"] = debug.check(cli, output, loaded, points, debugger, explicit=mode == "explicit")
+        result[mode] = details
+    result["rollbackSource"] = "frozen-baseline"
+    result["status"] = "verified" if debugger and points else "missing-debugger"
+    return result

@@ -10,7 +10,7 @@ from release_contract import API_VERSION, MANIFEST_VERSION, Blocked, encode
 from release_local import (CLASSIC, HUB, LOG, ISOLATED, TFM, Dotnet, asset, copy_feed, graph, preflight, report,
                            reserve, rollback_rows, save, utc)
 from release_mapping import SHA, _declarations, _json, digest, fields, match, read, require, valid
-from release_prepare import INSPECTOR, export, inspect, inspector, source_map
+from release_prepare import INSPECTOR, MAIN_VERSION, export, inspect, inspector, source_map
 from release_selection import check_frozen_scope
 from verify import read_json, sha256
 
@@ -49,7 +49,7 @@ def runtime(work, output, expected, signalr, *, logging=True):
     return receipt
 
 
-def consume(work, roots, docs, rows, archives, external, lock, *, rollback=False):
+def consume(work, roots, docs, rows, archives, external, lock, *, rollback=False, copy_symbols=False):
     work.mkdir()
     feed = work / "feed"
     feed.mkdir()
@@ -63,7 +63,8 @@ def consume(work, roots, docs, rows, archives, external, lock, *, rollback=False
     properties = project.find("PropertyGroup")
     ET.SubElement(properties, "TargetFramework").text = TFM
     items = project.find("ItemGroup")
-    flags = []
+    main = docs["plan"].get("schemaVersion") == MAIN_VERSION
+    flags = ["MAIN_PDB"] if main else []
     if LOG not in rows:
         flags.append("NO_LOG")
     if "dbcontext-matcher" in {docs.get("topology", {}).get("probes", {}).get(n) for n in rows}:
@@ -88,7 +89,8 @@ def consume(work, roots, docs, rows, archives, external, lock, *, rollback=False
     cli = Dotnet(work, docs["toolchain"]["dotnet"], dict(feed=feed, external=external))
     require(not any(cli.cache.iterdir()), "consumer.cold")
     cli.restore("restore", project_file, ISOLATED)
-    cli.run("build", "build", project_file, "-c", "Release", "--no-restore", *ISOLATED)
+    options = ["-p:CopyDebugSymbolFilesFromPackages=true"] if copy_symbols else []
+    cli.run("build", "build", project_file, "-c", "Release", "--no-restore", *ISOLATED, *options)
     output = work / "bin/Release" / TFM
     assets = work / "obj/project.assets.json"
     deps_path = output / "Probe.deps.json"
@@ -96,25 +98,36 @@ def consume(work, roots, docs, rows, archives, external, lock, *, rollback=False
     target = deps["targets"][deps["runtimeTarget"]["name"]]
     records = graph(cli, assets, rows, direct, approved, deps=deps["libraries"])
     expected = {"Probe": sha256(output / "Probe.dll")}
+    symbols = {}
     for name, row in rows.items():
         key = name + "/" + row["version"]
         dll = asset(row, "dll")
         with ZipFile(BytesIO(archives[name])) as archive:
             pin = digest(archive.read(dll))
+            pdb = asset(row, "pdb")
+            if main and pdb in archive.namelist():
+                cached = sha256(cli.cache / key.lower() / pdb)
+                copied = output / Path(pdb).name
+                require(cached == digest(archive.read(pdb)) and (not copy_symbols or copied.is_file())
+                        and (not copied.exists() or sha256(copied) == cached), key + ".pdb")
+                symbols[name] = dict(sha256=cached, copied=copied.is_file())
         require(dll in target[key]["runtime"] and pin == sha256(cli.cache / key.lower() / dll)
                 == sha256(output / Path(dll).name), key + ".output")
         expected[row["assemblyName"]] = pin
     cli.run("run", output / "Probe.dll")
-    return dict(graph=records, commands=cli.commands, assetsSha256=sha256(assets), depsSha256=sha256(deps_path),
+    return dict(**({"symbols": symbols} if main else {}), graph=records, commands=cli.commands,
+                assetsSha256=sha256(assets), depsSha256=sha256(deps_path),
                 conflictsSha256=sha256(work / "conflicts.txt"), projectSha256=sha256(project_file), probeSha256=digest(code), runtimeSha256=sha256(work / "runtime.json"),
                 runtime=runtime(work, output, expected, signalr, logging=LOG in rows))
 
 
-def candidate_files(roots, inputs, docs, pins):
+def candidate_files(roots, inputs, docs, pins, *, main=False):
     """先核全部键和路径，再使用独立引用的制备证据和原始归档。"""
     folder = roots["candidate"]
     candidate = docs["candidate"]
+    schema = MAIN_VERSION if main else API_VERSION
     fields(candidate, "schemaVersion batchId planSha256 packages evidence", "candidate")
+    require(type(candidate["schemaVersion"]) is int and candidate["schemaVersion"] == schema, "candidate.version")
     require(read(folder, "candidate.json", "candidate") == inputs["candidate"]
             and candidate["batchId"] == "local-" + pins["plan"] and candidate["planSha256"] == pins["plan"],
             "candidate.binding")
@@ -123,7 +136,7 @@ def candidate_files(roots, inputs, docs, pins):
     proof = _json(raw, "build")
     fields(proof, "schemaVersion bindings files commands builds", "build")
     expected = {k: v for k, v in pins.items() if k != "candidate"}
-    require(type(proof["schemaVersion"]) is int and proof["schemaVersion"] == API_VERSION
+    require(type(proof["schemaVersion"]) is int and proof["schemaVersion"] == schema
             and proof["bindings"] == expected, "build.bindings")
     plan = docs["plan"]
     scope = plan["upload"] + plan["reuse"]
@@ -131,12 +144,22 @@ def candidate_files(roots, inputs, docs, pins):
     valid(isinstance(packages, list), "candidate.packages")
     require(len(packages) == len(scope), "candidate.packages")
     pairs, commands, builds = {}, {"sdk", "inspect"}, set()
+    if main:
+        commands.add("debug")
     for ref, item in zip(scope, packages):
         name, kind, version = ref["packageId"], ref["kind"], ref["version"]
         new = "sequence" in ref
         label = name + "." + kind
-        fields(item, "packageId version kind path bytes sha256 sourceRole"
-               + (" pdb" if new and kind == "symbols" else ""), label)
+        extra = " pdb" if new and kind == "symbols" else ""
+        if main:
+            require(kind == "main", label + ".kind")
+            if new:
+                extra = " targets sourceCommit repository signature"
+        fields(item, "packageId version kind path bytes sha256 sourceRole" + extra, label)
+        if main and new:
+            require(item["signature"] == "unsigned" and item["repository"] == docs["policy"]["repositories"][CLASSIC]
+                    and item["sourceCommit"] == docs["source"]["productionCommits"][CLASSIC], label + ".origin")
+            commands.add(name + "-debug")
         require(all(item[k] == ref[k] for k in ("packageId", "version", "kind"))
                 and item["sourceRole"] == ("build" if new else "reuse"), label + ".key")
         path = f"feed/{name}.{version}.nupkg" if kind == "main" else f"symbols/{name}.{version}.snupkg"
@@ -178,7 +201,77 @@ def payload(data, row, kind, commit, url):
         return package.read(member)
 
 
-def observe(work, roots, docs, rows, pairs, proof):
+def main_payload(data, row, commit, url, expected):
+    """只按登记的 (TFM, 程序集名) 提取成对资产，不从包内文件反推应验范围。"""
+    name = row["packageId"]
+    require(_declarations(data, name, row["version"], commit, url, row["frameworks"]) == row["dependencies"],
+            name + ".dependencies")
+    require(expected and {tfm for tfm, _ in expected} == set(row["frameworks"]), name + ".targets")
+    paths = {(tfm, assembly): (f"lib/{tfm}/{assembly}.dll", f"lib/{tfm}/{assembly}.pdb")
+             for tfm, assembly in expected}
+    with ZipFile(BytesIO(data)) as package:
+        names = package.namelist()
+        require(len({n.casefold() for n in names}) == len(names) and package.testzip() is None
+                and all(not n.startswith("/") and "\\" not in n and ":" not in n
+                        and not set(n.split("/")) & {"", ".", ".."} for n in names)
+                and ".signature.p7s" not in {n.casefold() for n in names}
+                and {n for n in names if n.lower().endswith((".dll", ".pdb", ".snupkg"))}
+                == {path for pair in paths.values() for path in pair}, name + ".payload")
+        meta = ET.fromstring(package.read(name + ".nuspec")).find("{*}metadata")
+        for field, value in (("projectUrl", url.removesuffix(".git")), ("readme", "README.md"),
+                             ("license", "LICENSE.md")):
+            nodes = meta.findall("{*}" + field)
+            require(len(nodes) == 1 and nodes[0].text == value, name + "." + field)
+        text = package.read("README.md").decode()
+        require(meta.find("{*}license").get("type") == "file" and meta.findtext("{*}authors")
+                and package.read("LICENSE.md") and url.removesuffix(".git") + "/tree/" + commit in text
+                and f"dotnet add package {name} --version {row['version']}" in text, name + ".readme")
+        return {key: (package.read(dll), package.read(pdb)) for key, (dll, pdb) in paths.items()}
+
+
+def inspect_main(cli, tool, debug, data, row, commit, url, expected, sources):
+    name = row["packageId"]
+    assets = main_payload(data, row, commit, url, expected)
+    targets = []
+    for (tfm, assembly), (image, symbols) in sorted(assets.items()):
+        directory = cli.work / name / tfm
+        directory.mkdir(parents=True, exist_ok=True)
+        dll, pdb = (directory / (assembly + ext) for ext in (".dll", ".pdb"))
+        dll.write_bytes(image)
+        pdb.write_bytes(symbols)
+        targets.append(inspect(cli, tool, f"{name}-{tfm}-{assembly}", row | dict(assemblyName=assembly),
+                               dll, pdb, expected[tfm, assembly], source_map(row, commit, sources), sources,
+                               tfm=tfm, debug_tool=debug))
+    return targets
+
+
+def compare_api(cli, name, old, current, targets):
+    """用固定 SDK 的严格 ApiCompat 校验已发布目标，首发没有旧程序集。"""
+    project = cli.work / "Compare.csproj"
+    if not project.exists():
+        project.write_text("""<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup>
+  <Target Name="Compare" DependsOnTargets="CollectApiCompatInputs">
+    <Microsoft.DotNet.ApiCompat.Task.ValidateAssembliesTask
+      LeftAssemblies="$(Previous)" RightAssemblies="$(Candidate)"
+      RoslynAssembliesPath="$(RoslynAssembliesPath)"
+      EnableRuleCannotChangeParameterName="true" EnableStrictMode="true" />
+  </Target>
+</Project>""", encoding="utf-8")
+    with ZipFile(BytesIO(old)) as baseline, ZipFile(BytesIO(current)) as package:
+        for file in ("LICENSE.md", "abp_nupkg.png"):
+            require(package.read(file) == baseline.read(file), name + "." + file)
+        for target in targets:
+            path = target["dll"]["path"]
+            dll = cli.work / name / target["tfm"] / Path(path).name
+            previous = dll.parent / "previous" / dll.name
+            previous.parent.mkdir(exist_ok=True)
+            previous.write_bytes(baseline.read(path))
+            cli.run(f"{name}-{target['tfm']}-{dll.stem}-api", "msbuild", project, "-t:Compare",
+                    "-p:Previous=" + str(previous), "-p:Candidate=" + str(dll), *ISOLATED)
+
+
+def observe(work, roots, docs, rows, pairs, proof, *, main=False):
     folder = work / "inspection"
     folder.mkdir()
     cli = Dotnet(folder, docs["toolchain"]["dotnet"], {})
@@ -198,10 +291,37 @@ def observe(work, roots, docs, rows, pairs, proof):
     symbols = {r["packageId"]: r["pdb"] for r in docs["candidate"]["packages"]
                if r["kind"] == "symbols" and r["sourceRole"] == "build"}
     checks = {}
+    current = {r["packageId"]: r for r in docs["candidate"]["packages"] if r["kind"] == "main"}
     for name, row in rows.items():
         production = commit if name in built else baseline[name]["sourceCommit"]
         project = Path(row["project"]).parent
         sources = hashes if name in built else export(repo, production, [str(project)], None)
+        if name in built:
+            assets = read(roots["candidate"], f"{CLASSIC}/{project}/obj/project.assets.json", name)
+            require(digest(assets) == built[name]["assetsSha256"], name + ".assets")
+        if main and (name in built or baseline[name].get("delivery") == "in-package"):
+            expected = {(tfm, row["assemblyName"]): original["binaries"][name] for tfm in row["frameworks"]}
+            data = pairs[name]["main"]
+            targets = inspect_main(cli, tool, debug, data, row, production, url, expected, sources)
+            if name in built:
+                require(encode(targets) == encode(current[name]["targets"])
+                        and built[name]["dllSha256"] == targets[0]["dll"]["sha256"], name + ".pair")
+                require(built[name]["identity"] == [row["assemblyName"], row["rootNamespace"], name, row["version"]],
+                        name + ".identity")
+            if name in built and name in baseline:
+                ref = baseline[name]["main"]
+                raw = read(roots["baseline"], ref["path"], name)
+                require(digest(raw) == ref["sha256"], name + ".baseline")
+                compare_api(cli, name, raw, data, targets)
+            checks[name] = dict(version=row["version"], sourceCommit=production, repository=url, targets=targets,
+                                api="reuse" if name not in built else "strict" if name in baseline else "first-release",
+                                sourceLink="git-and-embedded", main=digest(data))
+            continue
+        if main:
+            # 原双包基线只按原依据复核，符号不进入新计划、候选或发送范围。
+            ref = baseline[name]["symbols"]
+            pairs[name]["symbols"] = read(roots["baseline"], ref["path"], name)
+            require(digest(pairs[name]["symbols"]) == ref["sha256"], name + ".baseline.symbols")
         dll, pdb = (folder / (row["assemblyName"] + ext) for ext in (".dll", ".pdb"))
         dll.write_bytes(payload(pairs[name]["main"], row, "main", production, url))
         pdb.write_bytes(payload(pairs[name]["symbols"], row, "symbols", production, url))
@@ -212,8 +332,6 @@ def observe(work, roots, docs, rows, pairs, proof):
                 and identity["age"] == info["age"] and identity["name"] == pdb.name, name + ".debug")
         if name in built:
             require(encode(symbols[name]) == encode(info) and built[name]["dllSha256"] == sha256(dll), name + ".pair")
-            assets = read(roots["candidate"], f"{CLASSIC}/{project}/obj/project.assets.json", name)
-            require(digest(assets) == built[name]["assetsSha256"], name + ".assets")
         else:
             require(original["binaries"][name]["pdb"]["Guid"] == info["guid"], name + ".baseline.debug")
         checks[name] = dict(version=row["version"], sourceCommit=production, dllSha256=sha256(dll), pdb=info,
@@ -255,11 +373,11 @@ def verify(inputs, pins, *, roots, work, scope):
     return _verify(inputs, pins, roots, work, docs, rows, check_frozen_scope)
 
 
-def _verify(inputs, pins, roots, work, docs, rows, freeze):
+def _verify(inputs, pins, roots, work, docs, rows, freeze, *, main=False):
     try:
-        pairs, proof = candidate_files(roots, inputs, docs, pins)
+        pairs, proof = candidate_files(roots, inputs, docs, pins, main=main)
         reserve(work, roots)
-        checks = observe(work, roots, docs, rows, pairs, proof)
+        checks = observe(work, roots, docs, rows, pairs, proof, main=main)
         lock = copy_feed(work, roots, docs)
         mains = {name: pair["main"] for name, pair in pairs.items()}
         current = consume(work / "candidate", roots, docs, rows, mains, work / "external", lock)
@@ -268,6 +386,16 @@ def _verify(inputs, pins, roots, work, docs, rows, freeze):
         require(all(digest(original[name]) == row["main"]["sha256"] for name, row in old.items()), "rollback.archive")
         previous = consume(work / "rollback", roots, docs, old, original, work / "external", lock, rollback=True)
         consumption = dict(scope="local", candidate=current, rollback=previous)
+        if main:
+            explicit = consume(work / "explicit", roots, docs, rows, mains, work / "external", lock, copy_symbols=True)
+            require(explicit["graph"] == current["graph"], "consumer.explicit.graph")
+            consumption.update(explicit=explicit)
+            evidence = dict(schemaVersion=MAIN_VERSION, bindings=pins, checks=checks, consumption=consumption,
+                            observedAt=utc())
+            (work / "evidence").mkdir()
+            path = "evidence/preflight.json"
+            receipt = save(work / path, evidence)
+            return report(pins, checks=checks, consumption=consumption, evidence=dict(path=path, sha256=receipt))
         created = utc()
         frozen = manifest(docs, pins, created)
         pin = digest(encode(frozen))

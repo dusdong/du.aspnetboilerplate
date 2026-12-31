@@ -213,11 +213,14 @@ def _declarations(raw, name, version, commit, url, frameworks):
     return sorted(result, key=lambda e: (e["tfm"], e["id"].lower()))
 
 
-def _archives(folder, old, name, mapped, url):
+def _archives(folder, old, name, mapped, url, *, main_only=False):
     version = match(old["version"], VERSION, "baseline.version")
     before = mapped | dict(version=version, sourceCommit=old["baseCommit"])
     require(old["repository"] == url, name + ".repository")
-    for kind, ext, sub in (("main", "nupkg", "feed"), ("symbols", "snupkg", "symbols")):
+    archives = [("main", "nupkg", "feed")]
+    if not main_only:
+        archives.append(("symbols", "snupkg", "symbols"))
+    for kind, ext, sub in archives:
         item = old[ext]
         expected = f"{sub}/{name}.{version}.{ext}"
         fields(item, "path bytes sha256", "baseline." + kind)

@@ -6,9 +6,9 @@
 
 后续版本按[受控发行流程](npm-package-release.md#后续版本的受控流程)准备。真实 OIDC 暂存、维护者批准和公开复验仍待[下一批验收](npm-automation.md#逐批顺序)。`abp-web-resources` 继续使用上游 `6.1.0`，按[两仓来源](../compatibility/angular-ecosystem.md#web-resources-分发维护登记)维护，独立发行暂缓。
 
-[10.6 统一源码](unified-framework-source.md)与公开包分开验收。当前优先核对[稳定版逐件可用范围](106-standard-batch-plan.md)和[已有材料的接续条件](../../openspec/changes/archive/2026-12-26-verify-106-release-readiness/proposal.md)。沿用定稿和独立观测修订，主符分验，第 9–12 件按[原单件规则](106-stable-publishing.md)结束。普通余件已通过[批量隔离验收](106-batch-publishing.md)，现场预检和发送另行核准。下列版本与回退入口继续按原批次使用。
+[10.6 统一源码](unified-framework-source.md)与公开包分开验收。当前优先核对[稳定版逐件可用范围](106-standard-batch-plan.md)和[已有材料的接续条件](../../openspec/changes/archive/2026-12-26-verify-106-release-readiness/proposal.md)。沿用定稿和独立观测修订，主符分验，第 9–12 件按[原单件规则](106-stable-publishing.md)结束。[普通余件](106-batch-publishing.md)首次派发失败，38 件均为 `unknown`。原单次许可已耗尽，停发并查证原运行。下列版本与回退入口继续按原批次使用。
 
-新批次的[日常发行与异常恢复](dual-release-paths.md)已在隔离环境演练。两组候选用同套工具按依赖选件、本地冷验及回退。一次批次授权和逐件执行仅用替身验收，未接正式托管。继续独立主符，[符号对照](release-symbols.md)尚缺真实断点、服务及需求证据。10.6 原账和单件授权不变。
+[新批 NuGet 规则](nuget-batch-policy.md)已选定随主包交付 Portable PDB 和 Source Link，按冻结清单批量推送，失败按键重跑。已通过本地隔离验收，正式验收待授权。原[隔离演练](dual-release-paths.md)和[符号对照](release-symbols.md)按原样本复核，不改变 10.6 的主符要求与授权。
 
 R5 的 .NET 10 框架沿 10.x 发行。当前稳定组合为 `v10.5.4`。`10.6.0` 系列从首个预发布起仅面向 `net10.0`。11.x 预留给 .NET 11，短期无发行排期。此前编号为 `11.0.0-preview.1` 的 .NET 10 批次已撤回。[运行时支持政策](r5-runtime-support-policy.md) · [撤回记录](framework-preview-withdrawal.md) · [下一轮 R5 工作计划](du-abp-maintenance-plan.md#下一轮-r5-工作计划)
 

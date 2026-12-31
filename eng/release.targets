@@ -3,7 +3,9 @@
   <PropertyGroup>
     <IsPackable>true</IsPackable>
     <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
-    <IncludeSymbols>true</IncludeSymbols>
+    <IncludeSymbols Condition="'$(ReleaseMainPdb)' != 'true'">true</IncludeSymbols>
+    <IncludeSymbols Condition="'$(ReleaseMainPdb)' == 'true'">false</IncludeSymbols>
+    <AllowedOutputExtensionsInPackageBuildOutputFolder Condition="'$(ReleaseMainPdb)' == 'true'">$(AllowedOutputExtensionsInPackageBuildOutputFolder);.pdb</AllowedOutputExtensionsInPackageBuildOutputFolder>
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
     <DebugType>portable</DebugType>
     <EmbedAllSources>true</EmbedAllSources>

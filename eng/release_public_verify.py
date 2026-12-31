@@ -1,17 +1,20 @@
 """普通批次的匿名单轮续验。已受理件只读公开源，无任何登录、派发和上传路径。"""
 
 from concurrent.futures import Future, wait
+from http.client import HTTPException
 import os
 from pathlib import Path
 import platform
 import re
 import shutil
+import subprocess
 from threading import Lock
 from time import monotonic
 from types import SimpleNamespace
+from urllib.parse import quote
 from urllib.request import ProxyHandler, build_opener
 from uuid import uuid4
-from zipfile import ZipFile
+from zipfile import ZipFile, ZipInfo
 
 import existing_106_public as evidence
 from existing_106_proof import digest, now, read, regular, sync_dir, write
@@ -21,6 +24,10 @@ import observe_106_fetch as fetch
 import observe_106_inspect as tools
 import publish_106_stable as stable
 import release_consumption as consumption
+from release_contract import API_VERSION, Blocked, encode
+import release_main_debug as debug
+import release_main_progress as progress
+import release_mapping as mapping
 import release_scope as scope
 import stable_106_report as report
 from verify import VerificationError, require, sha256
@@ -113,7 +120,7 @@ def download(ctx, folder, name, url):
     ctx.poll()
     event = fetch.observe(ctx.client, url, folder / name)
     result = review.observation(folder, name, url, event)
-    if result["httpStatus"] == 404:
+    if result["httpStatus"] == 404 or (getattr(ctx, "batch_end", False) and result["httpStatus"] != 200):
         raise Waiting("public-index")
     require(result["httpStatus"] == 200, "公开取件失败 " + name)
     return result
@@ -417,3 +424,296 @@ def verify_batch(host, item, work, check):
     result.update(verification=timing, proofs=ctx.proofs)
     result["observationSha256"] = write(work / ("round-" + uuid4().hex + ".json"), stable.encoded(result))
     return result
+
+
+# 第三版。沿用已审的匿名 GET、仓库签名与成员比较，按整批做一次消费。
+_POINTS = {
+    "Abp": ("src/Abp/Check.cs", 29),
+    "Abp.Castle.Log4Net": ("src/Abp.Castle.Log4Net/Castle/Logging/Log4Net/Log4NetLoggerFactory.cs", 57),
+    "Abp.AspNetCore.SignalR": ("src/Abp.AspNetCore.SignalR/AspNetCore/SignalR/Hubs/AbpHubBase.cs", 62),
+    "Abp.EntityFramework.Common": ("src/Abp.EntityFramework.Common/DbContextTypeMatcher.cs", 45),
+}
+
+
+def _documents(root, item, check, archive):
+    """已验载荷与原检查器输入同字节，复读原检查器结果，按生产提交限定远端路径。"""
+    name = item["packageId"]
+    require(check["main"] == item["sha256"] and check["sourceCommit"] == item["sourceCommit"], "来源不符")
+    if item.get("delivery") == "independent":
+        return [], {}
+    targets = check["targets"]
+    require(targets and targets == item.get("targets", targets), "冻结目标不符")
+    documents, points = [], {}
+    with ZipFile(archive) as package:
+        for target in targets:
+            assembly = target["assembly"]["name"]
+            label = f"{name}-{target['tfm']}-{assembly}"
+            source = review.read(root / (label + "-source.log"))
+            debug_info = review.read(root / (label + "-debug.log"))
+            for ref in (target["dll"], target["pdb"]):
+                require(digest(package.read(ref["path"])) == ref["sha256"], "签后调试资产不符")
+            require(debug_info == target["codeView"] and source["assembly"] == target["assembly"]
+                    and source["issues"] == [] and digest(encode(source["documents"])) == target["documentsSha256"]
+                    and digest(encode(source["sourceLink"])) == target["sourceLinkSha256"], "调试身份或源码映射不符")
+            links = source["sourceLink"]["documents"]
+            path, line = _POINTS[assembly]
+            for doc in source["documents"]:
+                if doc["generated"]:
+                    continue
+                key = doc["name"]
+                url = "https://raw.githubusercontent.com/dusdong/aspnetboilerplate/" + item["sourceCommit"]
+                require(key.startswith("/_/src/") and ".." not in key.split("/")
+                        and links[key] == url + "/" + quote(key[3:]) and doc["embedded"] is True
+                        and doc["algorithm"] == "sha256", "生产源码路径不符")
+                record = dict(document=key, url=links[key], sha256=doc["hash"])
+                documents.append(record)
+                if key == "/_/" + path:
+                    points[assembly] = record | dict(line=line)
+            require(assembly in points, "未登记适用断点")
+    return documents, points
+
+
+def _main_download(ctx, folder, item, row, isolated):
+    name, version = item["packageId"], item["version"]
+    key = name + "." + version
+    links = fetch.urls(name, version)
+    reg = folder / "registration"
+    reg.mkdir()
+    if isolated is None:
+        event = download(ctx, reg, "registration.json", links["registration.json"])
+    else:
+        if not (isolated / (key + ".json")).is_file():
+            raise Waiting("registration")
+        write(reg / "registration.json", mapping.read(isolated, key + ".json", key))
+        event = dict(httpStatus=200)
+    require(review.registration(reg / "registration.json", event, links)["listed"] is True, "未列出")
+    if isolated is None:
+        owner = ctx.client.owners(name)
+        write(reg / "owners.json", encode(owner))
+        if not owner["owners"]:
+            raise Waiting("owner")
+        require(owner["owners"] == [public.OWNER], "当前归属不符")
+        return verify_main(ctx, folder, key, name, row, {}, reg)
+    # 隔离镜像只模拟新增成员，不能进入正式分支，真实签名另验。
+    target = folder / key
+    target.mkdir()
+    archive = target / (key + ".nupkg")
+    if not (isolated / archive.name).is_file():
+        raise Waiting("archive")
+    write(archive, mapping.read(isolated, archive.name, key))
+    frozen = ctx.host.final / item["path"]
+    review.checked(frozen, item["sha256"])
+    review.main_payload(frozen, archive, name, row)
+    with ZipFile(archive) as package:
+        require(package.read(review.SIGNATURE) == b"isolated", "隔离标记不符")
+    return dict(downloadSha256=sha256(archive), signature=dict(state="simulated"))
+
+
+def _main_item(ctx, work, item, version, preflight, evidence_root, isolated):
+    name = item["packageId"]
+    key = name + "." + item["version"]
+    folder = work / name
+    folder.mkdir()
+    check = preflight["checks"]["packages"][name]
+    archive = folder / key / (key + ".nupkg")
+    row = dict(version=item["version"], repository=version["repository"], baseCommit=item["sourceCommit"],
+               reused=False, nupkg=item, dll=dict(path=version["dll"], sha256=version["pin"]))
+    result = dict(packageId=name, version=item["version"], frozenSha256=item["sha256"], sourceCommit=item["sourceCommit"],
+                  downloadSha256=None, status="pending", stage="registration-or-package")
+    points = {}
+    try:
+        result.update(_main_download(ctx, folder, item, row, isolated))
+        result["stage"] = "source-link"
+        documents, points = _documents(evidence_root / "inspection/logs", item, check, archive)
+        if documents and isolated is None:
+            result["stage"] = "remote-source"
+            result["remote"] = report.fetch_sources(folder / "remote", documents)
+        result.update(status="verified", stage="complete", documents=len(documents), breakpoints=points)
+    except (OSError, HTTPException, Waiting) as exc:
+        result["reason"] = str(exc) if isinstance(exc, Waiting) else type(exc).__name__
+    except review.INVALID as exc:
+        if result["stage"] == "remote-source" and not (folder / "remote/remote.json").exists():
+            requests = list((folder / "remote").glob("request-*.json"))
+            if requests and any(review.read(path)["http"] != 200 for path in requests):
+                result["reason"] = "source-unavailable"
+            else:
+                result.update(status="conflict", reason="source-mismatch")
+        else:
+            result.update(status="conflict", reason=type(exc).__name__)
+        write(folder / "diagnostic.txt", str(exc).encode())
+    if archive.is_file():
+        result["downloadSha256"] = sha256(archive)
+    return result, points
+
+
+def _main_material(folder):
+    """复读取件原件、缓存包、探针和调试消息，不复用临时目录。"""
+    result = {}
+    for path, directories, files in folder.walk():
+        directories[:] = sorted(set(directories) - {"home", "tmp", "ipc"})
+        for name in files:
+            if path != folder or name != "review.json":
+                result[str((path / name).relative_to(folder))] = sha256(regular(path / name))
+    return result
+
+
+def _main_review(manifest, pin, record):
+    mapping.valid(isinstance(record, tuple) and len(record) == 2 and isinstance(record[0], Path)
+                  and record[0].is_absolute(), "review.record")
+    folder, expected = record
+    mapping.match(expected, mapping.SHA, "review.sha256")
+    try:
+        data = review.read(folder / "review.json", expected)
+        checks = data["packages"]
+        items = manifest["packages"] + manifest["reuse"]
+        require(data["schemaVersion"] == 3 and data["manifestSha256"] == pin and data["target"] == manifest["target"]
+                and data["files"] == _main_material(folder) and len(checks) == len(items), "验收证据不符")
+        for row, item in zip(checks, items):
+            require((row["packageId"], row["version"], row["frozenSha256"])
+                    == (item["packageId"], item["version"], item["sha256"]), "验收身份不符")
+            if row["status"] == "verified":
+                key = item["packageId"] + "." + item["version"]
+                file = f"{item['packageId']}/{key}/{key}.nupkg"
+                state = "simulated" if manifest["target"] == "isolated" else "verified"
+                require(row["stage"] == "complete" and row["signature"]["state"] == state
+                        and row["downloadSha256"] == data["files"][file], "验收缺少已核实物")
+        consumer = data["consumer"]
+        if consumer["status"] == "verified":
+            require(consumer["source"] == manifest["target"] and all(r["status"] == "verified" for r in checks)
+                    and consumer["rollbackSource"] == "frozen-baseline", "消费来源不符")
+            for mode in ("candidate", "explicit", "rollback"):
+                require(f"{mode}/runtime.json" in data["files"] and consumer[mode]["loaded"], "消费实载缺失")
+                if mode != "rollback":
+                    require(len(consumer[mode]["breakpoints"]) == 2 and all(
+                        consumer[mode]["graph"][r["packageId"] + "/" + r["version"]] == r["downloadSha256"]
+                        for r in checks), "冷验闭包或调试证据缺失")
+        by_name = {r["packageId"]: r for r in checks}
+
+        def selected(role, state, key):
+            return tuple(i[key] for i in manifest[role] if by_name[i["packageId"]]["status"] == state)
+
+        facts = progress.Review(pin, expected, selected("packages", "verified", "sequence"),
+                                selected("packages", "conflict", "sequence"), selected("reuse", "verified", "packageId"),
+                                selected("reuse", "conflict", "packageId"), data["consumer"]["status"] == "verified")
+        return data, facts
+    except review.INVALID as exc:
+        raise Blocked("批末证据缺失或变化") from exc
+
+
+def read_main_batch(raw, manifest_sha256, *, candidate, history, history_sha256, record):
+    """仅按独立保全的最新验收原件和当前按键历史重建，返回整批报告和重跑所需的 Review。"""
+    manifest = progress.push.version.read_main(raw, manifest_sha256, candidate=candidate)
+    data, facts = _main_review(manifest, manifest_sha256, record)
+    result = progress.status(raw, manifest_sha256, candidate=candidate, history=history,
+                             history_sha256=history_sha256, review=facts)
+    result.update(verification=data["packages"], consumer=data["consumer"], reviewSha256=facts.evidence_sha256,
+                  reviewHistorySha256=data["historySha256"], simulated=manifest["target"] == "isolated",
+                  productionSupport="unchecked")
+    return result, facts
+
+
+def verify_main_batch(raw, manifest_sha256, *, candidate, history, history_sha256, evidence_root, work,
+                      baseline=None, isolated=None, debugger=None, previous=None):
+    """显式批末核验。独占新目录，不更新上传记录、许可或历史回执。"""
+    push = progress.push
+    manifest = push.version.read_main(raw, manifest_sha256, candidate=candidate)
+    progress.status(raw, manifest_sha256, candidate=candidate, history=history, history_sha256=history_sha256)
+    simulated = manifest["target"] == "isolated"
+    mapping.valid(simulated == (isolated is not None), "review.target")
+    roots = dict(candidate=candidate, evidence=evidence_root)
+    if simulated:
+        roots["isolated"] = isolated
+    if manifest["reuse"]:
+        mapping.require(baseline is not None, "review.baseline")
+        roots["baseline"] = baseline
+    if debugger is not None:
+        mapping.valid(type(debugger) is tuple and len(debugger) == 2, "review.debugger")
+        debug.tool(*debugger)
+    prior = {}
+    if previous is not None:
+        saved, _ = _main_review(manifest, manifest_sha256, previous)
+        prior = {r["packageId"]: r for r in saved["packages"]}
+        roots["previous"] = previous[0]
+    push.daily.directories(roots)
+    try:
+        preflight = review.read(evidence_root / "evidence/preflight.json", manifest["bindings"]["evidence"])
+        checks = preflight["checks"]
+        push.publish.receipts(evidence_root / "inspection", checks["commands"], checks["commands"].keys())
+    except review.INVALID as exc:
+        raise Blocked("候选检查依据不符") from exc
+    items = manifest["packages"] + manifest["reuse"]
+    for item in manifest["reuse"]:
+        mapping.require(digest(mapping.read(baseline, item["path"], "reuse")) == item["sha256"], "review.reuse")
+    push.version.local.reserve(work, roots)
+    ctx = SimpleNamespace(poll=lambda: None, check=lambda: None, batch_end=True)
+    if not simulated:
+        ctx.client = public.OfficialNuGet(20)
+        ctx.client.public = build_opener(ProxyHandler({}), fetch.NuGetRedirect())
+    versions = {v["packageId"]: v for v in manifest["versions"]["packages"]}
+    rows, points, signed = [], {}, {}
+    for item in items:
+        name = item["packageId"]
+        ctx.host = SimpleNamespace(final=candidate if "sequence" in item else baseline)
+        version = versions[name]
+        check = checks["packages"][name]
+        info = dict(repository=manifest["policy"]["repositories"][version["repository"]],
+                    dll=push.version.local.asset(version, "dll"),
+                    pin=check["targets"][0]["dll"]["sha256"] if "targets" in check else check["dllSha256"])
+        row, locations = _main_item(ctx, work, item, info, preflight, evidence_root, isolated)
+        old = prior.get(name, {})
+        if old.get("status") == "conflict" or (old.get("status") == "verified" and row["downloadSha256"]
+                                               and old["downloadSha256"] != row["downloadSha256"]):
+            row.update(status="conflict", reason="previous-conflict-or-drift")
+        rows.append(row)
+        if row["status"] == "verified":
+            points.update(locations)
+            signed[name + "/" + item["version"]] = row["downloadSha256"]
+    consumer = dict(status="blocked")
+    if len(signed) == len(manifest["consumption"]):
+        try:
+            consumer = consumption.consume_main(evidence_root, preflight, work, signed, points, debugger,
+                                                isolated=isolated)
+        except (Blocked, VerificationError, OSError, KeyError, ValueError, subprocess.TimeoutExpired) as exc:
+            write(work / "consumer-failure.txt", str(exc).encode())
+            consumer = dict(status="failed", reason=type(exc).__name__)
+            for mode in ("candidate", "explicit"):
+                log = work / mode / "logs/restore.log"
+                if log.is_file() and any(consumption.index_pending(log.read_bytes(), i["packageId"], i["version"])
+                                         for i in items):
+                    consumer = dict(status="pending", reason="restore-index")
+    data = dict(schemaVersion=3, target=manifest["target"], manifestSha256=manifest_sha256,
+                observedAt=push.daily.now(), debugger=debugger[1] if debugger else None,
+                previousSha256=previous[1] if previous else None, historySha256=history_sha256, packages=rows,
+                consumer=consumer, files=_main_material(work))
+    pin = write(work / "review.json", encode(data))
+    result, facts = read_main_batch(raw, manifest_sha256, candidate=candidate, history=history,
+                                    history_sha256=history_sha256, record=(work, pin))
+    result.update(writeOperations=True, externalReads=not simulated)
+    return result, facts
+
+
+def prepare_main_mirror(raw, manifest_sha256, *, candidate, evidence_root, work):
+    """从隔离冷验缓存复制测试镜像。固定占位成员没有签名效力，不改候选或验收缓存。"""
+    version = progress.push.version
+    manifest = version.read_main(raw, manifest_sha256, candidate=candidate)
+    mapping.valid(manifest["target"] == "isolated", "mirror.target")
+    roots = dict(candidate=candidate, evidence=evidence_root)
+    version.daily.directories(roots)
+    preflight = mapping.read(evidence_root, "evidence/preflight.json", "mirror")
+    mapping.require(digest(preflight) == manifest["bindings"]["evidence"], "mirror.evidence")
+    graph = mapping._json(preflight, "mirror")["consumption"]["candidate"]["graph"]
+    version.local.reserve(work, roots)
+    for package, row in graph.items():
+        name, number = package.split("/")
+        key = name + "." + number
+        filename = key + ".nupkg"
+        cached = f"candidate/cache/{package}/{filename}".lower()
+        path = work / (filename if row["source"] == "feed" else filename.lower())
+        mapping.require(write(path, mapping.read(evidence_root, cached, "mirror")) == row["sha256"], "mirror.cache")
+        if row["source"] == "feed":
+            links = fetch.urls(name, number)
+            write(work / (key + ".json"), encode({"@id": links["registration.json"], "listed": True,
+                                                   "packageContent": links[filename]}))
+            with ZipFile(path, "a") as archive:
+                archive.writestr(ZipInfo(review.SIGNATURE), b"isolated")
+    return work

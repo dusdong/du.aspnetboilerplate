@@ -10,6 +10,8 @@ from release_mapping import (COMMIT, ID, NUMBER, SHA, VERSION, check_tools, chec
 
 ROLES = frozenset({"request", "versions", "baseline", "source", "toolchain", "policy", "scenarios"})
 CHECKS = {"source", "archives", "symbols", "signature", "consumption"}
+MAIN_CHECKS = CHECKS - {"symbols"} | {"in-package"}
+MAIN_TARGETS = ("isolated", "https://api.nuget.org/v3/index.json")
 SCENARIOS = {"consumer": {"restore", "build", "load", "invoke"}}
 PACKAGE = "packageId version repository project assemblyName rootNamespace frameworks dependencies inputSha256"
 BASELINE = PACKAGE + " sourceCommit acceptanceSha256 main symbols"
@@ -23,26 +25,33 @@ def _names(items, field):
     return set(items)
 
 
-def _policy(policy, request, baseline):
+def _policy(policy, request, baseline, *, main=False):
+    names = _policy_scope(policy, request, main=main)
+    fields(baseline, "schemaVersion baselineId manifestSha256 packages", "baseline")
+    match(baseline["baselineId"], ID, "baseline.baselineId")
+    match(baseline["manifestSha256"], SHA, "baseline.manifestSha256")
+    require(request["baselineId"] == baseline["baselineId"], "request.baselineId")
+    return names
+
+
+def _policy_scope(policy, request, *, main):
     fields(policy, "schemaVersion policyId product releaseLine targets repositories packageIds symbols "
            "requiredScenarios trust maxEvidenceAgeSeconds requiredChecks acceptanceSha256", "policy")
     fields(request, "schemaVersion product releaseLine baselineId target versions scenarios", "request")
-    fields(baseline, "schemaVersion baselineId manifestSha256 packages", "baseline")
     match(policy["policyId"], ID, "policy.policyId")
     match(policy["product"], ID, "policy.product")
     match(policy["releaseLine"], rf"{NUMBER}\.{NUMBER}", "policy.releaseLine")
     match(policy["acceptanceSha256"], SHA, "policy.acceptanceSha256")
-    match(baseline["baselineId"], ID, "baseline.baselineId")
-    match(baseline["manifestSha256"], SHA, "baseline.manifestSha256")
-    require(request["baselineId"] == baseline["baselineId"], "request.baselineId")
     for key in ("product", "releaseLine"):
         require(request[key] == policy[key], "request." + key)
-    require(policy["symbols"] == "independent", "policy.symbols")
-    require(policy["targets"] == ["isolated"] and request["target"] == "isolated", "request.target")
+    require(policy["symbols"] == ("in-package" if main else "independent"), "policy.symbols")
+    targets = MAIN_TARGETS if main else ("isolated",)
+    require(request["target"] in targets and policy["targets"] == [request["target"]], "request.target")
     require(policy["trust"] == "offline-pinned", "policy.trust")
     age = policy["maxEvidenceAgeSeconds"]
     valid(type(age) is int and age > 0, "policy.maxEvidenceAgeSeconds")
-    require(_names(policy["requiredChecks"], "policy.requiredChecks") == CHECKS, "policy.requiredChecks")
+    require(_names(policy["requiredChecks"], "policy.requiredChecks") == (MAIN_CHECKS if main else CHECKS),
+            "policy.requiredChecks")
     valid(isinstance(policy["repositories"], dict) and policy["repositories"], "policy.repositories")
     _names(list(policy["repositories"]), "policy.repositories")
     names = _names(policy["packageIds"], "policy.packageIds")
@@ -76,14 +85,16 @@ def _scenarios(doc, request, policy, packages):
     return [results[k] for k in sorted(selected)]
 
 
-def _table(doc, names, *, baseline):
+def _table(doc, names, *, baseline, main=False):
     if not baseline:
         fields(doc, "schemaVersion packages", "versions")
     rows = doc["packages"]
     valid(isinstance(rows, list), "packages")
     table = {}
     for row in rows:
-        fields(row, BASELINE if baseline else PACKAGE, "packages")
+        embedded = baseline and main and isinstance(row, dict) and row.get("delivery") == "in-package"
+        expected = PACKAGE + " sourceCommit acceptanceSha256 main delivery frozenSha256" if embedded else BASELINE
+        fields(row, expected if baseline else PACKAGE, "packages")
         name = match(row["packageId"], ID, "packageId")
         require(name in names, "packages.packageId")
         valid(name not in table, name + ".packageId")
@@ -113,7 +124,9 @@ def _table(doc, names, *, baseline):
         if baseline:
             match(row["sourceCommit"], COMMIT, name + ".sourceCommit")
             match(row["acceptanceSha256"], SHA, name + ".acceptanceSha256")
-            for kind in ("main", "symbols"):
+            if embedded:
+                match(row["frozenSha256"], SHA, name + ".frozenSha256")
+            for kind in (("main",) if embedded else ("main", "symbols")):
                 item = row[kind]
                 fields(item, "path bytes sha256", name + "." + kind)
                 relative(item["path"], name + "." + kind + ".path")
@@ -182,7 +195,7 @@ def _select(previous, packages, request, scenarios, pins):
     return _partition(previous, packages, graph, ordered, changed, scenarios, pins)
 
 
-def _partition(previous, packages, graph, ordered, changed, scenarios, pins):
+def _partition(previous, packages, graph, ordered, changed, scenarios, pins, *, main=False):
     # 受影响的下游已在前置之后逐层处理，再从场景入口逆序补齐全部消费前置。
     closure = {name for scenario in scenarios for name in scenario["packages"]}
     for name in reversed(ordered):
@@ -194,17 +207,29 @@ def _partition(previous, packages, graph, ordered, changed, scenarios, pins):
     for name in ordered:
         row = packages[name]
         requires = [_key(packages[dep]) for dep in sorted(graph[name], key=str.lower)]
-        for kind in ("main", "symbols"):
+        for kind in (("main",) if main else ("main", "symbols")):
             item = _key(row, kind) | dict(prerequisites=requires if kind == "main" else [_key(row)],
                                            dependencies=row["dependencies"])
             if name in changed:
                 upload.append(item | dict(reason=changed[name], sequence=len(upload) + 1))
             elif name in closure:
-                reuse.append(item | dict(reason="verified-baseline", **previous[name][kind]))
+                old = previous[name]
+                item.update(reason="verified-baseline", **old[kind])
+                if main:
+                    item.update(sourceCommit=old["sourceCommit"], acceptanceSha256=old["acceptanceSha256"],
+                                delivery=old.get("delivery", "independent"))
+                    if "frozenSha256" in old:
+                        item["frozenSha256"] = old["frozenSha256"]
+                reuse.append(item)
             else:
                 excluded.append(item | dict(reason="outside-closure"))
-    return dict(schemaVersion=API_VERSION, bindings=dict(pins), upload=upload, reuse=reuse, excluded=excluded,
-                checks=dict(required=sorted(CHECKS), scenarios=scenarios, emptyReason=None if upload else "unchanged"))
+    checks = dict(required=sorted(MAIN_CHECKS if main else CHECKS), scenarios=scenarios,
+                  emptyReason=None if upload else "unchanged")
+    plan = dict(schemaVersion=API_VERSION, bindings=dict(pins), upload=upload, reuse=reuse, excluded=excluded,
+                checks=checks)
+    if main:
+        plan["consumption"] = [_key(packages[n]) for n in ordered if n in closure]
+    return plan
 
 
 def plan(inputs, pins, *, roots):

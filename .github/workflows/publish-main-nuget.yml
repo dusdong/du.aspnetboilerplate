@@ -1,0 +1,64 @@
+name: 发行第三版冻结主包
+run-name: Main NuGet ${{ inputs.authorization_sha256 }} ${{ inputs.round_id }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      workflow_commit:
+        required: true
+        type: string
+      draft_id:
+        required: true
+        type: string
+      authorization:
+        required: true
+        type: string
+      authorization_sha256:
+        required: true
+        type: string
+      selection:
+        required: true
+        type: string
+      round_id:
+        required: true
+        type: string
+
+permissions: {}
+concurrency:
+  group: nuget-r5
+  cancel-in-progress: false
+
+jobs:
+  push-main:
+    if: >-
+      github.repository == 'dusdong/du.aspnetboilerplate' &&
+      github.actor == 'dusdong' && github.triggering_actor == 'dusdong' &&
+      github.event_name == 'workflow_dispatch' && github.run_attempt == '1' &&
+      github.ref == 'refs/heads/main' && github.sha == inputs.workflow_commit
+    environment: nuget-r5
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    permissions:
+      actions: read
+      # 未公开的原件在既有草稿内。程序仅执行 GET，不写入草稿或标签。
+      contents: write
+      id-token: write
+    steps:
+      - name: 检出本次运行的主仓提交
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: 准备 NuGet CLI
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        env:
+          DOTNET_INSTALL_DIR: ${{ runner.temp }}/main-nuget-dotnet
+        with:
+          dotnet-version: '10.0.405'
+          skip-lts-prepass: true
+
+      - name: 按第三版清单推送冻结主包
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -ESB eng/release_main_hosted.py

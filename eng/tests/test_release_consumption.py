@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import sys
 import tempfile
+from types import SimpleNamespace
 import unittest
 from xml.etree import ElementTree as ET
 from zipfile import ZipFile
@@ -74,6 +75,51 @@ class ConsumptionTests(unittest.TestCase):
                 (work / "execution.json").write_text(json.dumps(valid | changes))
                 with self.assertRaises(VerificationError):
                     consumer.inspect_run(work, name, rows, {name})
+
+    def test_main_graph_uses_signed_cache_and_original_closure(self):
+        work = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        cache = work / "cache"
+        source = consumer.probe.NUGET
+        cli = SimpleNamespace(work=work, cache=cache, config=work / "NuGet.Config", sources={"nuget.org": source})
+        restore = dict(sources={source: {}}, configFilePaths=[str(cli.config)], frameworks={"net10.0": {}},
+                       packagesPath=str(cache))
+        graph = {}
+        data = dict(project=dict(restore=restore), targets={"net10.0": graph}, libraries={},
+                    packageFolders={str(cache): {}})
+        (work / "obj").mkdir()
+        assets = work / "obj/project.assets.json"
+        expected, signed = {}, {}
+        for name, origin in (("Du.Sample", "feed"), ("Other", "external")):
+            key = name + "/1.0.0"
+            folder = cache / key.lower()
+            folder.mkdir(parents=True)
+            pin = write(folder / (name.lower() + ".1.0.0.nupkg"), name.encode())
+            write(folder / ".nupkg.metadata", stable.encoded(dict(contentHash="test", source=source)))
+            data["libraries"][key] = dict(sha512="test")
+            graph[key] = dict(type="package")
+            expected[key] = dict(sha256=pin, source=origin, dependencies={})
+            if origin == "feed":
+                signed[key] = pin
+                expected[key]["sha256"] = "f" * 64
+        assets.write_bytes(stable.encoded(data))
+        consumer._main_graph(cli, expected, signed)
+        for bad in ({}, {"Du.Sample/1.0.0": "f" * 64}, signed | {"Other/1.0.0": "a" * 64}):
+            with self.assertRaises(VerificationError):
+                consumer._main_graph(cli, expected, bad)
+        for bad in ({"source": "other", "contentHash": "test"}, {"source": source, "contentHash": "wrong"}):
+            (folder / ".nupkg.metadata").write_bytes(stable.encoded(bad))
+            with self.assertRaises(VerificationError):
+                consumer._main_graph(cli, expected, signed)
+        (folder / ".nupkg.metadata").write_bytes(stable.encoded(dict(contentHash="test", source=source)))
+        graph["Du.Sample/1.0.0"]["dependencies"] = {"Other": "[1.0.0]"}
+        assets.write_bytes(stable.encoded(data))
+        with self.assertRaises(VerificationError):
+            consumer._main_graph(cli, expected, signed)
+        graph["Du.Sample/1.0.0"]["dependencies"] = {}
+        restore["sources"]["other"] = {}
+        assets.write_bytes(stable.encoded(data))
+        with self.assertRaises(VerificationError):
+            consumer._main_graph(cli, expected, signed)
 
 
 def inspect_symbols(work, final, manifest):

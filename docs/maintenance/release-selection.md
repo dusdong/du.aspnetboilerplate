@@ -1,4 +1,23 @@
-# 隔离计划与冻结范围复核
+# 版本选择与冻结范围复核
+
+## 第三版单主包
+
+[新批 NuGet 规则](nuget-batch-policy.md)只适用于显式采用新契约、尚未冻结的新版本。发行仓 [release_version.py](../../eng/release_version.py) 接入选件和本地冻结。一次调用只处理一组明确来源。原批、修订和旧隔离演练仍用[原读者](#原主符隔离接口)。
+
+1. 在可信环境先核发行仓、生产仓和工具字节，再导入工具。只读根 `source, baseline, feed` 及来源核对方法见下文。用 [release_topology.project_tables](../../eng/release_topology.py) 的 `main=True`、受控工程映射、完整目标版本表和第二版拓扑登记生成两表供复核。不使用计划自带的摘要作为批准。范围、锁、基线验收及其适用性、工具清单均须独立确认。
+2. 由调用方按角色提供原始字节及独立 SHA-256，使用 `release_contract.encode` 的规范编码。七个旧角色的文档版本仍为 1，`topology` 仍为 2。显式调用 `plan_main`，策略 `symbols="in-package"`，`requiredChecks` 包含 `archives, consumption, in-package, signature, source`。策略单目标与请求一致，只接受 `isolated` 或 `https://api.nuget.org/v3/index.json`。此处只绑定目标，绝不联网。工具至少覆盖 `release_version.TOOLS`。
+3. [拓扑算法](../../eng/release_topology.py)分别验证基线归档声明、工程引用和目标图。首发须登记且明确请求，增删直接边须登记变化并换版，沿精确边递归联动。只接受可解释的直接引用、固定锁和已登记消费场景。遗漏旧包、漏边、环、未批准的变更、未覆盖联动、同版输入漂移或探针不符均停止。第三版计划的 `upload` 只含新制主包，直接前置仍列复用键。依赖先行，同层按 ID 忽略大小写排序。场景闭包见 `consumption`，只验件和范围外件分别见 `reuse`、`excluded`。无变化时不制备。
+4. 确认计划后按[第三版交接](release-contract.md#第三版冻结接口)独占制备。清单只含签前依据，冻结摘要、候选核准、执行授权及进度分存。复用已登记原件前重算全部绑定，不能从最近目录猜测或覆盖旧件。
+
+### 后续版本的基线
+
+基线描述和冻结清单是两份不同用途的材料。原双归档描述仍从已验原件读取，主符均按旧证据查验。若有第三版既存件，独立登记一份 `baseline/manifest.json`，顶层为 `schemaVersion=3, inputs, packages`。只引用原件，不更新历史依据。
+
+- `inputs.files` 按仓列共享输入清单，`inputs.binaries` 按 ID 登记程序集身份和资源等检查依据，`inputs.external` 仍为已验离线锁。各版共享输入须与原冻结投影相符。
+- `packages` 按 ID 登记 `delivery, baseCommit, repository, version, dependencies, nupkg`。归档引用为 `path, bytes, sha256`，依赖为 ID 到范围的映射。原双包用 `delivery="independent"` 再列 `snupkg`。新主包用 `delivery="in-package"` 再列 `frozenSha256`，按 `frozen/<摘要>.json` 复读原冻结清单，核同一目标、工程、生产来源、版本、声明和签前件，冷验再核主包内符号。每件指向实际制备它的批次。验收登记 `policy.acceptanceSha256` 另核适用性，隔离证据不得充当公开同物证明。
+- 生产制备沿用[已登记的经典仓探针](release-candidate.md#第三版主包候选)，未支持工程先补真实来源和适用探针。已测范围见 [P7.1](../../openspec/changes/archive/2026-12-31-define-dual-release-paths/tasks.md#p71-开发验收)。
+
+## 原主符隔离接口
 
 [接口 v1](release-contract.md) 的 P2.2 只读实现位于 [release_selection.py](../../eng/release_selection.py)。此阶段仅接受离线隔离目标。计划中的 `upload` 表示拟发顺序，不授予写入许可。后续见[候选与验收](release-candidate.md)、[日常进度](release-daily.md)和[单件恢复](release-recovery.md)。原批保留[原流程](dual-release-paths.md)。
 

@@ -1,5 +1,7 @@
 # 日常进度与隔离执行
 
+本文仅供原主符隔离接口及旧证据复验。尚未冻结的新版本另见[新批 NuGet 规则](nuget-batch-policy.md)，第三版入口见[交接契约](release-contract.md#第三版批量推送接口)。
+
 [交接契约 v1](release-contract.md) 的 P2.5 只处理已冻结的隔离批次，沿用[独立主符](release-candidate.md)和原计划。可先单独用[日常读者](../../eng/release_progress.py)核连续性，再用[执行器](../../eng/release_publish.py)演练。旧批授权、账本、工作流及正式工具不接收这些材料。
 
 ## 读进度

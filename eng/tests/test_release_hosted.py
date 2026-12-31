@@ -18,6 +18,9 @@ from unittest.mock import Mock, patch
 sys.path[:0] = [str(Path(__file__).resolve().parents[1]), str(Path(__file__).resolve().parent)]
 try:
     import release_hosted as channel
+    import release_main_hosted as trusted
+    import release_main_progress as main_progress
+    import test_release_publish as samples
     from release_hosted import stable, issuer, oidc, workflow, utc, VerificationError
     from test_106_continue import steps
     import release_consumption
@@ -1118,3 +1121,259 @@ class BatchWorkflowTests(unittest.TestCase):
                 client.get.side_effect = lambda url, **kw: (dict(url=url, httpStatus=status), None)
                 with self.assertRaisesRegex(VerificationError, "PDB"):
                     hosted.vacant(row, work / str(status), lambda: None, tools=tools, dll=work / "Example.dll")
+
+
+class MainHostedTests(unittest.TestCase):
+    """从手动派发到首次作业，替换 GitHub、OIDC HTTP、Git 检出和 CLI 进程。"""
+
+    def setUp(self):
+        self.root = Path(self.enterContext(TemporaryDirectory())).resolve()
+        self.candidate = self.root / "candidate"
+        self.state = self.root / "state"
+        self.state.mkdir()
+        self.sample = samples.main_sample(self.candidate, target=oidc.NUGET_SOURCE)
+        self.manifest, self.pin, self.grant = self.sample
+        self.head = self.manifest["source"]["executionCommit"]
+        self.start = "2026-12-31T00:00:00Z"
+        self.time = samples.EPOCH
+        self.requests, self.writes, self.commands, self.history, self.logs = [], [], [], {}, {}
+        self.files = {"manifest.json": trusted.encode(self.manifest)}
+        for p in self.manifest["packages"]:
+            self.files[Path(p["path"]).name] = (self.candidate / p["path"]).read_bytes()
+        self.assets = [dict(id=i, name=name, digest="sha256:" + trusted.digest(data), state="uploaded")
+                       for i, (name, data) in enumerate(self.files.items(), 1)]
+        self.enterContext(patch.dict(os.environ, dict(PATH=os.environ["PATH"], GH_TOKEN="job-only",
+            ACTIONS_ID_TOKEN_REQUEST_URL="https://one.actions.githubusercontent.com/test?api-version=1"), clear=True))
+        self.enterContext(patch.object(socket.socket, "connect", side_effect=AssertionError("禁止联网")))
+        self.enterContext(patch.object(subprocess, "Popen", side_effect=AssertionError("禁止启动")))
+        self.enterContext(patch.object(channel, "account"))
+        self.enterContext(patch.object(channel, "idle"))
+        self.enterContext(patch.object(channel.preflight, "command", side_effect=self.git))
+        self.enterContext(patch.object(issuer, "request", side_effect=self.exchange))
+        self.enterContext(patch.object(issuer, "now", side_effect=lambda: trusted.datetime.fromtimestamp(
+            self.time, trusted.timezone.utc)))
+        self.enterContext(patch.object(issuer, "local_log", side_effect=lambda job: self.logs[job]))
+        self.enterContext(patch.object(issuer, "hosted_log", side_effect=lambda job: self.logs[job]))
+        self.enterContext(patch.object(oidc, "github", side_effect=self.github))
+        self.enterContext(patch.object(trusted.time, "time", side_effect=lambda: self.time))
+        self.enterContext(patch.object(trusted.Runner, "sleep", side_effect=self.sleep))
+        self.enterContext(patch.object(subprocess, "check_output", return_value=oidc.SDK))
+        self.enterContext(patch.object(subprocess, "run", side_effect=self.process))
+        self.enterContext(patch.object(trusted.push.version, "read_main", return_value=self.manifest))
+
+    def git(self, *args):
+        if args == ("git", "rev-parse", "HEAD"):
+            return self.head
+        self.assertEqual(args, ("git", "ls-tree", "HEAD", "--", "framework"))
+        return "160000 commit " + "c" * 40 + "\tframework"
+
+    def sleep(self, seconds):
+        self.time += seconds
+
+    def process(self, command, **kwargs):
+        self.assertNotIn("GH_TOKEN", kwargs["env"])
+        self.assertEqual(kwargs["env"]["NUGET_API_KEY"], "only-for-process")
+        self.assertNotIn("only-for-process", str(command))
+        self.commands.append(command)
+        return samples.response(201, "only-for-process")
+
+    def exchange(self, host, method, path, bearer, body=None):
+        self.requests.append((host, method))
+        if method == "GET":
+            self.assertEqual(bearer, "request-only")
+            return dict(value="exchange-only")
+        self.assertEqual((bearer, host), ("exchange-only", "www.nuget.org"))
+        self.assertEqual(json.loads(body)["username"], oidc.OWNER)
+        return dict(apiKey="only-for-process", tokenType="ApiKey", expires="2026-12-31T05:00:00.0000000Z")
+
+    def github(self, path, *, method="GET", data=None, download=None, **kwargs):
+        if method != "GET":
+            self.assertEqual((path, method), (trusted.WORKFLOW + "/dispatches", "POST"))
+            self.writes.append(data)
+            return {"workflow_run_id": 100 + len(self.writes)}
+        if path == "git/ref/heads/main":
+            return dict(object=dict(sha=self.head, type="commit"))
+        if path == f"collaborators/{oidc.OWNER}/permission":
+            return dict(user=dict(login=oidc.OWNER), permission="write")
+        if path == trusted.WORKFLOW:
+            return dict(path=trusted.push.WORKFLOW, state="active")
+        if path.startswith("actions/runs?created="):
+            return dict(workflow_runs=list(self.history.values()), total_count=len(self.history))
+        if path == "releases/8":
+            return dict(id=8, draft=True, assets=self.assets)
+        if path.startswith("releases/assets/"):
+            i = int(path.split("/")[-1])
+            download.write_bytes(self.files[self.assets[i-1]["name"]])
+            return
+        if path.startswith("actions/runs/"):
+            run = self.history[path.split("/")[2]]
+            if path.endswith("/jobs"):
+                step = dict(name=trusted.STEP, started_at=self.start, completed_at=run["updated_at"],
+                            conclusion=run["conclusion"])
+                return dict(total_count=1, jobs=[dict(name=trusted.push.JOB, status="completed", steps=[step],
+                            head_sha=self.head, run_id=run["id"], id=run["id"] + 1000)])
+            return run
+        self.fail(path)
+
+    def dispatch(self, selection=None, **grant):
+        batch = samples.main_batch(self.candidate, self.sample, selection, **grant)
+        return trusted.dispatch(batch, draft="8", state=self.state, recheck=lambda: "f" * 64)
+
+    def runner(self, binding):
+        n = binding["runId"]
+        folder = self.root / n
+        folder.mkdir()
+        file = folder / "event.json"
+        file.write_bytes(trusted.encode(self.writes[-1]))
+        identity, actor = dict(full_name=oidc.REPO), dict(login=oidc.OWNER)
+        self.history[n] = dict(status="in_progress", conclusion=None, id=int(n), run_attempt=1, head_branch="main",
+            event="workflow_dispatch", path=trusted.push.WORKFLOW, workflow_id=100, actor=actor, triggering_actor=actor,
+            head_sha=self.head, repository=identity, head_repository=identity, display_title=binding["title"],
+            created_at=self.start, updated_at=self.start)
+        self.env = dict(GITHUB_SHA=self.head, GITHUB_WORKFLOW_SHA=self.head, GITHUB_RUN_ID=n,
+            GITHUB_ACTOR=oidc.OWNER, GITHUB_TRIGGERING_ACTOR=oidc.OWNER, GITHUB_REF="refs/heads/main",
+            GITHUB_EVENT_NAME="workflow_dispatch", GITHUB_RUN_ATTEMPT="1", GITHUB_JOB=trusted.push.JOB,
+            GITHUB_REPOSITORY=oidc.REPO, GITHUB_WORKFLOW_REF=f"{oidc.REPO}/{trusted.push.WORKFLOW}@refs/heads/main",
+            GITHUB_EVENT_PATH=str(file), ACTIONS_ID_TOKEN_REQUEST_TOKEN="request-only", RUNNER_TEMP=str(folder))
+        return trusted.Runner(self.env)
+
+    def finish(self, binding):
+        with redirect_stdout(StringIO()) as log:
+            runner = self.runner(binding)
+            self.assertTrue(runner.run())
+        self.assertIsNone(runner.token)
+        for secret in ("only-for-process", "request-only", "job-only", "exchange-only", str(self.root)):
+            self.assertNotIn(secret, log.getvalue())
+        n = binding["runId"]
+        self.logs[str(int(n) + 1000)] = "\n".join(self.start + " " + s for s in log.getvalue().splitlines()).encode()
+        self.history[n].update(status="completed", conclusion="success", updated_at=issuer.now().isoformat())
+        return trusted.read_run(n, binding["head"], binding["title"])
+
+    def test_single_dispatch_oidc_once_and_no_symbol(self):
+        result = self.finish(self.dispatch())
+        self.assertEqual(len(self.writes), 1)
+        self.assertEqual(self.requests, [("one.actions.githubusercontent.com", "GET"), ("www.nuget.org", "POST")])
+        self.assertEqual([e["sequence"] for e in result if e["event"] == "start"], [1, 2, 3])
+        self.assertTrue(all("--skip-duplicate" in cmd and "--no-symbols" in cmd for cmd in self.commands))
+        self.assertEqual(len(self.commands), 3)
+        self.assertIsNone(self.dispatch())
+        self.assertEqual(len(self.writes), 1)
+
+    def test_second_job_reconstructs_window_from_first_job(self):
+        self.finish(self.dispatch(trusted.push.Selection(self.pin, (1,)), windowLimit=1))
+        self.time += 3599
+        second = self.finish(self.dispatch(trusted.push.Selection(self.pin, (2,), rerun=True), windowLimit=1))
+        self.assertEqual([e["until"] for e in second if e["event"] == "wait"], [samples.EPOCH + 3600])
+        self.assertEqual([e["sequence"] for e in second if e["event"] == "start"], [2])
+        self.assertEqual(len(self.requests), 4)
+
+    def test_real_route_rejects_isolated_and_noop_without_account(self):
+        with self.assertRaises(trusted.push.version.Blocked):
+            isolated = self.root / "isolated"
+            batch = samples.main_batch(isolated, samples.main_sample(isolated))
+            trusted.dispatch(batch, state=self.state, draft="8", recheck=lambda: "f" * 64)
+        self.assertIsNone(self.dispatch(trusted.push.Selection(self.pin, (1, 2, 3), (1, 2, 3))))
+        self.assertIsNone(trusted.dispatch(None, state=self.state, draft="8", recheck=lambda: "f" * 64))
+        channel.account.assert_not_called()
+        self.assertFalse(self.requests or self.writes or self.commands)
+
+    def test_revoked_or_changed_attachment_stops_before_login(self):
+        runner = self.runner(self.dispatch())
+        self.assets[2]["digest"] = "sha256:" + "f" * 64
+        with self.assertRaisesRegex(trusted.push.version.Blocked, "asset"):
+            runner.run()
+        self.assertFalse(self.requests or self.commands)
+
+    def test_identity_drift_after_first_result_stops_remaining(self):
+        runner = self.runner(self.dispatch())
+        def drift(*args, **kwargs):
+            self.env["GITHUB_TRIGGERING_ACTOR"] = "other"
+            return self.process(*args, **kwargs)
+        with patch.object(subprocess, "run", side_effect=drift), redirect_stdout(StringIO()) as log, \
+             self.assertRaisesRegex(trusted.push.version.Blocked, "identity"):
+            runner.run()
+        self.assertEqual(len(self.commands), 1)
+        self.assertIn('"outcome":"interrupted"', log.getvalue())
+        self.assertNotIn("only-for-process", log.getvalue())
+
+
+    def test_cancelled_after_exchange_and_revoked_before_dispatch(self):
+        batch = samples.main_batch(self.candidate, self.sample)
+        with self.assertRaisesRegex(trusted.push.version.Blocked, "revoked"):
+            trusted.dispatch(batch, state=self.state, draft="8", recheck=lambda: None)
+        self.assertFalse(self.writes)
+        runner = self.runner(self.dispatch())
+        def cancel(*args, **kwargs):
+            if args[1] == "POST":
+                self.history["101"].update(status="completed", conclusion="cancelled")
+            return self.exchange(*args, **kwargs)
+        with patch.object(issuer, "request", side_effect=cancel), redirect_stdout(StringIO()), \
+             self.assertRaisesRegex(trusted.push.version.Blocked, "cancelled"):
+            runner.run()
+        self.assertIsNone(runner.token)
+        self.assertFalse(self.commands)
+
+    def test_missing_stop_waits_out_window_without_losing_accepted(self):
+        self.finish(self.dispatch(trusted.push.Selection(self.pin, (1,))))
+        self.logs["1101"] = self.logs["1101"].rsplit(b"\n", 1)[0]
+        self.time += 3590
+        rows = self.finish(self.dispatch(trusted.push.Selection(self.pin, (1, 2), rerun=True)))
+        self.assertEqual([e["until"] for e in rows if e["event"] == "wait"], [samples.EPOCH + 3600])
+        self.assertEqual([e["sequence"] for e in rows if e["event"] == "start"], [2])
+
+
+    def test_recover_from_actual_step_prefix_and_recheck_inflight(self):
+        binding = self.dispatch(trusted.push.Selection(self.pin, (1, 2)))
+        self.finish(binding)
+        self.logs["1101"] = self.logs["1101"].rsplit(b"\n", 2)[0]
+        rows = trusted.read_run(binding["runId"], binding["head"], binding["title"])
+        kwargs = dict(raw=trusted.encode(self.manifest), manifest_sha256=self.pin, candidate=self.candidate,
+                      history=rows, history_sha256=trusted.digest(trusted.encode(rows)))
+        report = main_progress.status(**kwargs)
+        self.assertEqual([p["status"] for p in report["packages"]], ["accepted", "unknown", "notStarted"])
+        auth = trusted.encode(self.grant)
+        kwargs.update(state=self.state, failures=trusted.encode(report["failures"]), selected=(2,),
+                      authorization=auth, authorization_sha256=trusted.digest(auth), draft="8", recheck=lambda: "f"*64)
+        self.history["101"]["status"] = "in_progress"
+        with self.assertRaisesRegex(trusted.push.version.Blocked, "inflight"):
+            main_progress.rerun(**kwargs)
+        self.history["101"]["status"] = "completed"
+        self.time += 3600
+        second = self.finish(main_progress.rerun(**kwargs))
+        self.assertEqual([e["sequence"] for e in second if e["event"] == "start"], [2])
+        with self.assertRaisesRegex(trusted.push.version.Blocked, "staleHistory"):
+            main_progress.rerun(**kwargs)
+        self.assertEqual(len(self.writes), 2)
+        kwargs.update(history=second + rows, history_sha256=trusted.digest(trusted.encode(rows + second)))
+        report = main_progress.status(**{k: v for k, v in kwargs.items() if k in {
+            "raw", "manifest_sha256", "candidate", "history", "history_sha256"}})
+        self.assertEqual(report["firstFailure"]["runId"], "101")
+
+    def test_lost_dispatch_response_must_be_resolved_by_round(self):
+        with patch.object(channel, "github_write", side_effect=TimeoutError), self.assertRaises(TimeoutError):
+            self.dispatch()
+        with self.assertRaisesRegex(trusted.push.version.Blocked, "inflight"):
+            self.dispatch()
+        self.assertFalse(self.writes or self.requests or self.commands)
+
+    def test_missing_grant_history_cannot_restore_budget(self):
+        self.finish(self.dispatch(trusted.push.Selection(self.pin, (1,)), maxStarts=1))
+        self.logs["1101"] = b""
+        with self.assertRaisesRegex(trusted.push.version.Blocked, "history"):
+            self.dispatch(trusted.push.Selection(self.pin, (3,), rerun=True), maxStarts=1)
+        self.assertEqual(len(self.writes), 1)
+
+
+class MainWorkflowTests(unittest.TestCase):
+    def test_separate_first_job_and_shared_concurrency(self):
+        config = json.loads(subprocess.check_output(
+            ["ruby", "-ryaml", "-rjson", "-e", "puts JSON.generate(YAML.safe_load(STDIN.read))"],
+            input=(stable.ROOT / trusted.push.WORKFLOW).read_text(), text=True))
+        self.assertEqual(config["concurrency"], {"group": "nuget-r5", "cancel-in-progress": False})
+        self.assertEqual(list(config["jobs"]), [trusted.push.JOB])
+        job = config["jobs"][trusted.push.JOB]
+        self.assertEqual(job["environment"], "nuget-r5")
+        self.assertIn("github.run_attempt == '1'", job["if"])
+        self.assertEqual(job["steps"][-1]["run"], "python3 -ESB eng/release_main_hosted.py")
+        self.assertEqual(job["steps"][-1]["name"], trusted.STEP)
+        self.assertEqual(job["permissions"], {"actions": "read", "contents": "write", "id-token": "write"})

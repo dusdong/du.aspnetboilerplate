@@ -1,14 +1,20 @@
-"""第二版隔离入口。复用受控构建、消费与本地账本，不提供正式路由。"""
+"""第二版隔离入口与显式第三版候选接口。制备和消费不授予发送权。"""
 
 from datetime import timedelta
+from io import BytesIO
 import os
+from pathlib import Path
 from time import monotonic_ns, sleep
+from xml.etree import ElementTree as ET
+from zipfile import BadZipFile, ZipFile
 
 import release_daily as daily
 import release_local as local
+import release_mapping as mapping
 import release_prepare as prepare
 import release_progress as progress
 import release_publish as publisher
+import release_selection as selection
 import release_topology as topology
 import release_verify as verifier
 from release_contract import API_VERSION, Blocked, InvalidInput, encode
@@ -43,6 +49,322 @@ def build(inputs, pins, *, roots, work):
 def verify(inputs, pins, *, roots, work):
     docs, rows = _preflight(inputs, pins, roots, candidate=True)
     return verifier._verify(inputs, pins, roots, work, docs, rows, topology.check_frozen_scope)
+
+
+def _main_rows(docs, pins, roots, *, candidate=False):
+    """仅接收调用方已独立确认的计划。这里核制备边界，不做选件或签发。"""
+    roles = PLAN | ({"candidate"} if candidate else set())
+    require(docs.keys() == pins.keys() == roles, "main.roles")
+    for role in roles:
+        require(digest(encode(docs[role])) == pins[role], "main." + role)
+    plan = docs["plan"]
+    require(type(plan["schemaVersion"]) is int and plan["schemaVersion"] == prepare.MAIN_VERSION
+            and docs["policy"]["symbols"] == prepare.MAIN_SYMBOLS
+            and plan["bindings"] == subset(pins, topology.ROLES), "main.contract")
+    checked_roots(roots, candidate=candidate)
+    mapping.check_sources(roots["source"], docs["source"], docs["policy"]["repositories"])
+    mapping.check_tools(roots["source"], docs["toolchain"])
+    require(TOOLS <= docs["toolchain"]["tools"].keys(), "toolchain.version")
+    selected = local.check_scope(docs, plan)
+    rows = {r["packageId"]: r for r in docs["versions"]["packages"] if r["packageId"] in selected}
+    scope = plan["upload"] + plan["reuse"]
+    require(rows.keys() == selected and len(scope) == len(selected), "main.scope")
+    previous = {r["packageId"]: r for r in docs["baseline"]["packages"]}
+    for index, ref in enumerate(scope):
+        row = rows[ref["packageId"]]
+        old = previous.get(ref["packageId"])
+        if index < len(plan["upload"]):
+            require(ref["sequence"] == index + 1 and (old is None or row["version"] != old["version"]),
+                    "main.new")
+        else:
+            require("sequence" not in ref and old and old["version"] == row["version"]
+                    and all(ref[k] == old["main"][k] for k in ("path", "bytes", "sha256")), "main.reuse")
+        require(ref["kind"] == "main" and ref["version"] == row["version"]
+                and ref["dependencies"] == row["dependencies"]
+                and all(p["kind"] == "main" for p in ref["prerequisites"]), "main.key")
+    require(digest(read(roots["baseline"], "manifest.json", "baseline")) == docs["baseline"]["manifestSha256"],
+            "main.baseline")
+    return rows
+
+
+def build_main(docs, pins, *, roots, work):
+    rows = _main_rows(docs, pins, roots)
+    return prepare._build(docs, rows, pins, roots, work, main=True)
+
+
+def verify_main(docs, pins, *, roots, work):
+    rows = _main_rows(docs, pins, roots, candidate=True)
+    return verifier._verify({"candidate": encode(docs["candidate"])}, pins, roots, work, docs, rows,
+                            freeze=None, main=True)
+
+
+MAIN_FROZEN = FROZEN | {"evidence"}
+MAIN_RESULT = MAIN_FROZEN - PLAN
+_MAIN_PLAN_FIELDS = {"reuse", "excluded", "topology", "checks", "consumption"}
+_MAIN_REF = "packageId version kind sequence prerequisites dependencies reason"
+
+
+def plan_main(inputs, pins, *, roots):
+    """显式第三版只读选件。登记包含整个制备工具集，计划本身不产生批准。"""
+    report = topology._plan(inputs, pins, roots=roots, main=True)
+    toolchain = _json(inputs["toolchain"], "toolchain")
+    require(TOOLS <= toolchain["tools"].keys() and toolchain["dotnet"] == daily.oidc.SDK, "toolchain.version")
+    return report
+
+
+def _confirmed_main(inputs, pins, roots):
+    docs = topology.checked_inputs(inputs, pins, required=PLAN, main=True)
+    roles = topology.ROLES
+    report = plan_main(subset(inputs, roles), subset(pins, roles), roots=roots)
+    require(report["planSha256"] == pins["plan"] and encode(report["plan"]) == inputs["plan"], "planSha256")
+    return docs
+
+
+def _manifest_main(docs, pins):
+    plan, policy = docs["plan"], docs["policy"]
+    packages = [ref | item for ref, item in zip(plan["upload"], docs["candidate"]["packages"])]
+    return dict(schemaVersion=prepare.MAIN_VERSION, batchId="main-" + pins["plan"],
+                target=docs["request"]["target"], product=policy["product"], releaseLine=policy["releaseLine"],
+                createdAt=docs["evidence"]["observedAt"], bindings=subset(pins, MAIN_FROZEN - {"manifest"}),
+                packages=packages, **subset(plan, _MAIN_PLAN_FIELDS),
+                **subset(docs, {"request", "policy", "source", "toolchain", "versions"}))
+
+
+def _main_assets(raw, row, item):
+    name = row["packageId"]
+    expected = {(tfm, row["assemblyName"]) for tfm in row["frameworks"]}
+    assets = verifier.main_payload(raw, row, item["sourceCommit"], item["repository"], expected)
+    targets = item["targets"]
+    valid(isinstance(targets, list) and len(targets) == len(expected), name + ".targets")
+    for (tfm, assembly), target in zip(sorted(expected), targets):
+        fields(target, "assembly tfm dll pdb codeView documentCount documentsSha256 embedded sourceLinkSha256",
+               name + ".target")
+        fields(target["assembly"], "culture name publicKeyToken version", name + ".assembly")
+        require(target["tfm"] == tfm and target["assembly"]["name"] == assembly and target["embedded"] is True
+                and type(target["documentCount"]) is int and target["documentCount"] > 0, name + ".target")
+        for key in ("documentsSha256", "sourceLinkSha256"):
+            match(target[key], SHA, name + "." + key)
+        code = target["codeView"]
+        fields(code, "age stamp guid checksum name", name + ".debug")
+        match(code["guid"], "[A-F0-9]{32}", name + ".guid")
+        match(code["checksum"], "SHA256:[A-F0-9]{64}", name + ".checksum")
+        require(code["name"] == assembly + ".pdb" and type(code["age"]) is int and code["age"] == 1
+                and type(code["stamp"]) is int and 0 <= code["stamp"] < 2**32, name + ".debug")
+        for kind, data in zip(("dll", "pdb"), assets[tfm, assembly]):
+            daily.same(target[kind], dict(path=f"lib/{tfm}/{assembly}.{kind}", bytes=len(data), sha256=digest(data)),
+                       name + "." + kind)
+
+
+def read_main(raw, manifest_sha256, *, candidate):
+    """受信作业只从独立批准的冻结摘要取件。作业仍须另核执行身份、目标和授权。"""
+    docs = topology.checked_inputs({"manifest": raw}, {"manifest": manifest_sha256}, required={"manifest"}, main=True)
+    daily.directories(dict(candidate=candidate))
+    manifest = docs["manifest"]
+    fields(manifest, "schemaVersion batchId target product releaseLine createdAt bindings packages reuse excluded "
+           "topology checks consumption request policy source toolchain versions", "manifest")
+    try:
+        _read_main(manifest, candidate)
+    except (KeyError, TypeError, AttributeError, BadZipFile, ET.ParseError, UnicodeError) as error:
+        raise InvalidInput("第三版清单或归档结构不完整") from error
+    return manifest
+
+
+def _read_main(manifest, candidate):
+    pins, policy, source = manifest["bindings"], manifest["policy"], manifest["source"]
+    daily.timestamp(manifest["createdAt"])
+    fields(pins, " ".join(MAIN_FROZEN - {"manifest"}), "manifest.bindings")
+    for role, pin in pins.items():
+        match(pin, SHA, "manifest." + role)
+        if role in ("request", "policy", "source", "toolchain", "versions"):
+            require(digest(encode(manifest[role])) == pin, "manifest." + role)
+    names = selection._policy_scope(policy, manifest["request"], main=True)
+    require(manifest["batchId"] == "main-" + pins["plan"] and manifest["target"] == manifest["request"]["target"]
+            and manifest["product"] == policy["product"] and manifest["releaseLine"] == policy["releaseLine"],
+            "manifest.identity")
+    for role in ("releaseCommit", "executionCommit"):
+        match(source[role], mapping.COMMIT, "manifest." + role)
+    fields(source, "schemaVersion releaseCommit executionCommit gitlinks productionCommits lockSha256 feedSha256",
+           "manifest.source")
+    fields(manifest["toolchain"], "schemaVersion dotnet python openspec tools", "manifest.toolchain")
+    require(TOOLS <= manifest["toolchain"]["tools"].keys() and manifest["toolchain"]["dotnet"] == daily.oidc.SDK,
+            "manifest.tools")
+    rows = selection._table(manifest["versions"], names, baseline=False)
+    graph = selection._graph(rows)
+    ordered = list(selection._order(graph))
+    packages = manifest["packages"]
+    valid(isinstance(packages, list) and packages, "manifest.packages")
+    upload = [subset(p, _MAIN_REF.split()) for p in packages]
+    plan = dict(schemaVersion=prepare.MAIN_VERSION, bindings=subset(pins, topology.ROLES), upload=upload,
+                **subset(manifest, _MAIN_PLAN_FIELDS))
+    require(digest(encode(plan)) == pins["plan"], "manifest.plan")
+    selected = {p["packageId"] for p in packages}
+    require([p["packageId"] for p in packages] == [n for n in ordered if n in selected], "manifest.order")
+    available = set()
+    for item in plan["reuse"]:
+        name = item["packageId"]
+        require(item["delivery"] in ("independent", "in-package") and item["reason"] == "verified-baseline"
+                and item["path"] == f"feed/{name}.{item['version']}.nupkg"
+                and item["acceptanceSha256"] == policy["acceptanceSha256"] and graph[name] <= available,
+                name + ".reuse")
+        match(item["sourceCommit"], mapping.COMMIT, name + ".sourceCommit")
+        match(item["sha256"], SHA, name + ".sha256")
+        if item["delivery"] == "in-package":
+            match(item["frozenSha256"], SHA, name + ".frozenSha256")
+        available.add(name)
+    for name in (item["packageId"] for item in packages):
+        require(graph[name] <= available, name + ".prerequisites")
+        available.add(name)
+    daily.same(plan["consumption"], [selection._key(rows[n]) for n in ordered if n in available], "consumption")
+    scope = packages + plan["reuse"] + plan["excluded"]
+    require(len(scope) == len(names) and {p["packageId"] for p in scope} == names, "manifest.scope")
+    for item in scope:
+        name = item["packageId"]
+        row = rows[name]
+        require(item["kind"] == "main" and item["version"] == row["version"]
+                and item["dependencies"] == row["dependencies"]
+                and item["prerequisites"] == [selection._key(rows[n]) for n in sorted(graph[name], key=str.lower)],
+                name + ".scope")
+    for i, item in enumerate(packages, 1):
+        name = item["packageId"]
+        row = rows[name]
+        repo = row["repository"]
+        fields(item, _MAIN_REF + " path bytes sha256 sourceRole repository sourceCommit signature targets", name)
+        require(type(item["sequence"]) is int and item["sequence"] == i and item["signature"] == "unsigned"
+                and item["sourceRole"] == "build" and item["repository"] == policy["repositories"][repo]
+                and item["sourceCommit"] == source["productionCommits"][repo] == source["gitlinks"][repo]
+                and item["path"] == f"feed/{name}.{row['version']}.nupkg", name + ".identity")
+        match(item["sourceCommit"], mapping.COMMIT, name + ".sourceCommit")
+        data = read(candidate, item["path"], name)
+        require(type(item["bytes"]) is int and len(data) == item["bytes"] and digest(data) == item["sha256"],
+                name + ".archive")
+        _main_assets(data, row, item)
+
+
+def _proof_main(inputs, docs, pins, roots):
+    plan, proof, root = docs["plan"], docs["evidence"], roots["evidence"]
+    selected = local.check_scope(docs, plan)
+    candidate = subset(pins, PLAN | {"candidate"})
+    pairs, _ = verifier.candidate_files(roots, inputs, docs, candidate, main=True)
+    fields(proof, "schemaVersion bindings checks consumption observedAt", "preflight")
+    require(proof["bindings"] == candidate, "preflight.binding")
+    checks, consumption = proof["checks"], proof["consumption"]
+    fields(checks, "packages commands signature publicSignature accountPolicy remoteSource authorized", "checks")
+    require(checks["packages"].keys() == selected and checks["signature"] == "unsigned-local"
+            and checks["publicSignature"] == checks["remoteSource"] == "unchecked"
+            and checks["authorized"] is False and checks["accountPolicy"] == "unknown", "preflight.scope")
+    rows = {p["packageId"]: p for p in docs["versions"]["packages"] if p["packageId"] in selected}
+    old = local.rollback_rows(docs, selected)
+    built = {p["packageId"]: p for p in docs["manifest"]["packages"]}
+    commands = {"sdk", "debug", "inspect"}
+    mains, dlls = {}, {}
+    for name, row in rows.items():
+        check = checks["packages"][name]
+        mains[name] = pairs[name]["main"]
+        origin = built.get(name) or old[name]
+        require(check["sourceCommit"] == origin["sourceCommit"] and check["sourceLink"] == "git-and-embedded"
+                and check["version"] == row["version"] and check["main"] == digest(mains[name]), name + ".check")
+        if name in built or origin.get("delivery") == "in-package":
+            targets = check["targets"]
+            if name in built:
+                daily.same(targets, origin["targets"], name + ".targets")
+            label = f"{name}-{local.TFM}-{row['assemblyName']}"
+            api = "reuse" if name not in built else "strict" if name in old else "first-release"
+            require(check["api"] == api, name + ".api")
+            if api == "strict":
+                commands.add(label + "-api")
+            dlls[name] = targets[0]["dll"]["sha256"]
+        else:
+            label = name
+            require(check["symbols"] == origin["symbols"]["sha256"], name + ".symbols")
+            dlls[name] = check["dllSha256"]
+        commands.update((label + "-debug", label + "-source"))
+    publisher.receipts(root / "inspection", checks["commands"], commands)
+    fields(consumption, "scope candidate rollback explicit", "consumption")
+    require(consumption["scope"] == "local" and consumption["candidate"]["graph"] == consumption["explicit"]["graph"],
+            "consumption.scope")
+    probe = digest(verifier.probe_source(roots["source"], docs))
+    for scenario in ("candidate", "explicit", "rollback"):
+        if scenario == "rollback":
+            rows = old
+            mains = {n: read(roots["baseline"], p["main"]["path"], n) for n, p in old.items()}
+            dlls = {}
+            for name, row in old.items():
+                require(digest(mains[name]) == row["main"]["sha256"], name + ".rollback")
+                with ZipFile(BytesIO(mains[name])) as archive:
+                    dlls[name] = digest(archive.read(local.asset(row, "dll")))
+        folder = root / scenario
+        publisher.consumed(folder, consumption[scenario], rows, mains, dlls, probe, logging=local.LOG in rows)
+        for name, row in rows.items():
+            if name not in built or scenario == "rollback":
+                continue
+            pdb = built[name]["targets"][0]["pdb"]
+            cached = f"cache/{name}/{row['version']}/".lower() + pdb["path"]
+            require(digest(read(folder, cached, name)) == pdb["sha256"], name + ".cache")
+            copied = consumption[scenario]["symbols"][name]
+            require(copied["sha256"] == pdb["sha256"] and type(copied["copied"]) is bool
+                    and (scenario != "explicit" or copied["copied"]), name + ".symbols")
+            if copied["copied"]:
+                output = f"bin/Release/{local.TFM}/{row['assemblyName']}.pdb"
+                require(digest(read(folder, output, name)) == pdb["sha256"], name + ".copy")
+
+
+def check_main(inputs, pins, *, roots):
+    """从原件只读重算本地冻结范围，检查候选、证明、签前归档与已登记清单。"""
+    docs = topology.checked_inputs(inputs, pins, required=MAIN_FROZEN, main=True)
+    valid(isinstance(roots, dict) and roots.keys() == publisher.ROOTS, "main.roots")
+    daily.directories(roots)
+    _confirmed_main(subset(inputs, PLAN), subset(pins, PLAN), subset(roots, {"source", "baseline", "feed"}))
+    require(read(roots["evidence"], "manifest.json", "manifest") == inputs["manifest"], "manifest.original")
+    return _checked_main(inputs, pins, docs, roots)
+
+
+def _checked_main(inputs, pins, docs, roots):
+    require(read(roots["evidence"], "evidence/preflight.json", "preflight") == inputs["evidence"], "proof.original")
+    manifest = read_main(inputs["manifest"], pins["manifest"], candidate=roots["candidate"])
+    try:
+        _proof_main(inputs, docs, pins, roots)
+        daily.same(manifest, _manifest_main(docs, pins), "manifest")
+    except (KeyError, TypeError, AttributeError, IndexError, BadZipFile, OSError) as error:
+        raise Blocked("第三版冻结依据或原件不完整") from error
+    return manifest
+
+
+def prepare_main(inputs, pins, *, roots, work, confirm_plan, existing=None):
+    """重算已确认计划，独占制备及核验。重入只读已登记原件，既有目录不覆盖。"""
+    docs = _confirmed_main(inputs, pins, roots)
+    require(match(confirm_plan, SHA, "confirmPlan") == pins["plan"], "confirmPlan")
+    if not docs["plan"]["upload"]:
+        require(existing is None, "main.unchanged")
+        return local.report(pins, unchanged=True) | dict(writeOperations=False)
+    valid(isinstance(work, Path) and work.is_absolute(), "main.work")
+    folders = roots | {"candidate": work / "candidate", "evidence": work / "verify"}
+    if existing is None:
+        local.reserve(work, roots)
+        prepared = build_main(docs, pins, roots=roots, work=folders["candidate"])
+        docs = docs | dict(candidate=prepared["candidate"])
+        pins = pins | dict(candidate=prepared["candidateSha256"])
+        result = verify_main(docs, pins, roots=roots | {"candidate": folders["candidate"]}, work=folders["evidence"])
+        evidence = read(folders["evidence"], "evidence/preflight.json", "preflight")
+        require(digest(evidence) == result["evidence"]["sha256"], "preflight.sha256")
+        docs = docs | dict(evidence=_json(evidence, "preflight"))
+        pins = pins | dict(evidence=digest(evidence))
+        manifest = _manifest_main(docs, pins)
+        raw = encode(manifest)
+        pins = pins | dict(manifest=digest(raw))
+        originals = inputs | dict(candidate=encode(docs["candidate"]), evidence=evidence, manifest=raw)
+        _confirmed_main(inputs, subset(pins, PLAN), roots)
+        verified = _checked_main(originals, pins, docs | dict(manifest=manifest), folders)
+        local.save(folders["evidence"] / "manifest.json", verified)
+    else:
+        valid(isinstance(existing, dict) and existing.keys() == MAIN_RESULT, "main.existing")
+        pins = pins | existing
+        daily.directories(folders)
+        frozen = dict(candidate=read(folders["candidate"], "candidate.json", "candidate"),
+                      evidence=read(folders["evidence"], "evidence/preflight.json", "preflight"),
+                      manifest=read(folders["evidence"], "manifest.json", "manifest"))
+        verified = check_main(inputs | frozen, pins, roots=folders)
+    return local.report(pins, unchanged=False, manifest=verified, manifestSha256=pins["manifest"]) | dict(
+        writeOperations=existing is None)
 
 
 AUTHORITY = {"approval", "authorization", "verification"}

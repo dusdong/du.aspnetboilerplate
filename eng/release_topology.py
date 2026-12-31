@@ -1,4 +1,4 @@
-"""隔离选件第二版。从已验主符和目标工程分别复算依赖，不能据此取得发行许可。"""
+"""从基线原件与目标工程分别复算依赖。第二版隔离主符和第三版主包共用选件算法。"""
 
 import posixpath
 from pathlib import PurePosixPath
@@ -13,6 +13,7 @@ from release_mapping import COMMIT, ID, SHA, VERSION, digest, fields, match, rea
 
 
 VERSION_2 = 2
+MAIN_VERSION = 3
 ROLES = selection.ROLES | {"topology"}
 TOOLS = mapping.TOOLS | {"eng/release_topology.py"}
 # 可执行行为限定在受审的工具中。登记只能引用既有探针，不接受可执行内容或替代程序集。
@@ -24,10 +25,13 @@ PROBE_TARGETS = {
 }
 
 
-def checked_inputs(inputs, pins, *, required, optional=()):
-    """仅新角色与新计划使用第二版，其他角色仍由原读者核验。"""
+def checked_inputs(inputs, pins, *, required, optional=(), main=False):
+    """拓扑登记仍为第二版。第三版显式区分计划、候选、验收及冻结。"""
     valid(isinstance(inputs, dict) and isinstance(pins, dict), "inputs")
-    special = {"topology", "plan"} & (required | set(optional))
+    versions = {"topology": VERSION_2, "plan": VERSION_2}
+    if main:
+        versions.update(dict.fromkeys(("plan", "candidate", "evidence", "manifest"), MAIN_VERSION))
+    special = versions.keys() & (required | set(optional))
     docs = contract.checked_inputs({k: v for k, v in inputs.items() if k not in special},
                                   {k: v for k, v in pins.items() if k not in special},
                                   required=required - special, optional=set(optional) - special)
@@ -39,8 +43,11 @@ def checked_inputs(inputs, pins, *, required, optional=()):
         valid(isinstance(raw, bytes), role)
         require(digest(raw) == match(pins[role], SHA, role), role)
         doc = mapping._json(raw, role)
-        valid(doc.get("schemaVersion") == VERSION_2, role + ".schemaVersion")
+        valid(doc.get("schemaVersion") == versions[role], role + ".schemaVersion")
         docs[role] = doc
+    if main:
+        for role, doc in docs.items():
+            valid(encode(doc) == inputs[role], role + ".encoding")
     return docs
 
 
@@ -111,7 +118,29 @@ def _declarations(xml, repo, project, projects, targets, previous, old_xml):
     return sorted(result, key=lambda edge: (edge["tfm"], edge["id"].lower()))
 
 
-def project_tables(*, roots, source, policy, baseline_id, manifest_sha256, projects, targets, topology):
+def _prior_main(folder, old, name, mapped, url, target):
+    """从已独立登记的新格式基线引用原冻结行。核验收依据的适用性仍由登记方负责。"""
+    fields(old, "delivery frozenSha256 baseCommit repository version dependencies nupkg", name + ".baseline")
+    pin = match(old["frozenSha256"], SHA, name + ".frozenSha256")
+    raw = read(folder, "frozen/" + pin + ".json", name + ".frozen")
+    require(digest(raw) == pin, name + ".frozenSha256")
+    frozen = mapping._json(raw, name + ".frozen")
+    require(frozen["schemaVersion"] == MAIN_VERSION and frozen["target"] == target, name + ".frozen")
+    items = [p for p in frozen["packages"] if p["packageId"] == name]
+    require(len(items) == 1, name + ".frozen.package")
+    item = items[0]
+    previous = mapping._archives(folder, old, name, mapped, url, main_only=True)
+    approved = [p for p in frozen["versions"]["packages"] if p["packageId"] == name]
+    require(approved == [mapped | dict(version=previous["version"], dependencies=previous["dependencies"])],
+            name + ".frozen.project")
+    require(item["signature"] == "unsigned" and item["sourceRole"] == "build" and item["kind"] == "main"
+            and item["repository"] == url and item["sourceCommit"] == previous["sourceCommit"]
+            and item["version"] == previous["version"] and item["dependencies"] == previous["dependencies"]
+            and all(item[k] == v for k, v in previous["main"].items()), name + ".frozen.binding")
+    return previous | dict(delivery="in-package", frozenSha256=pin)
+
+
+def project_tables(*, roots, source, policy, baseline_id, manifest_sha256, projects, targets, topology, main=False):
     """给定独立核准范围，复读项目、锁、两种归档和来源，形成待登记投影。"""
     mapping.checked_roots(roots)
     root = roots["source"]
@@ -120,7 +149,8 @@ def project_tables(*, roots, source, policy, baseline_id, manifest_sha256, proje
     raw = read(roots["baseline"], "manifest.json", "baseline.manifest")
     require(digest(raw) == match(manifest_sha256, SHA, "baseline.manifestSha256"), "baseline.manifestSha256")
     manifest = mapping._json(raw, "baseline.manifest")
-    fields(manifest, "inputs packages", "baseline.manifest")
+    modern = main and manifest.get("schemaVersion") == MAIN_VERSION
+    fields(manifest, "schemaVersion inputs packages" if modern else "inputs packages", "baseline.manifest")
     names = selection._names(policy["packageIds"], "policy.packageIds")
     first = _registration(topology, names)
     require(projects.keys() == targets.keys() == names, "versions.packages")
@@ -140,6 +170,8 @@ def project_tables(*, roots, source, policy, baseline_id, manifest_sha256, proje
     versions = dict(schemaVersion=API_VERSION, packages=[])
     try:
         original = manifest["inputs"]
+        if modern:
+            fields(original, "files binaries external", "baseline.inputs")
         require(original["external"] == lock, "baseline.external")
         for name in sorted(projects):
             repo, project = projects[name]
@@ -151,11 +183,19 @@ def project_tables(*, roots, source, policy, baseline_id, manifest_sha256, proje
             if name not in first:
                 old = manifest["packages"][name]
                 base = match(old["baseCommit"], COMMIT, "baseline.sourceCommit")
-                require(original["base"][repo] == base, name + ".sourceCommit")
+                if modern:
+                    require(old["delivery"] in ("independent", "in-package"), name + ".delivery")
+                    if old["delivery"] == "independent":
+                        fields(old, "delivery baseCommit repository version dependencies nupkg snupkg", name + ".baseline")
+                else:
+                    require(original["base"][repo] == base, name + ".sourceCommit")
                 before = mapping._project(folder, base, project, name, shared, source["lockSha256"])
                 old_xml = ET.fromstring(mapping._git(folder, "cat-file", "blob", base + ":" + project))
-                previous = mapping._archives(roots["baseline"], old, name, mapped | before,
-                                             policy["repositories"][repo])
+                args = roots["baseline"], old, name, mapped | before, policy["repositories"][repo]
+                if modern and old["delivery"] == "in-package":
+                    previous = _prior_main(*args, policy["targets"][0])
+                else:
+                    previous = mapping._archives(*args)
                 baseline["packages"].append(previous | dict(acceptanceSha256=policy["acceptanceSha256"]))
             current = mapping._project(folder, commit, project, name, shared, source["lockSha256"])
             probe = topology["probes"][name]
@@ -169,7 +209,7 @@ def project_tables(*, roots, source, policy, baseline_id, manifest_sha256, proje
     return baseline, versions
 
 
-def _select(previous, packages, request, scenarios, pins, topology):
+def _select(previous, packages, request, scenarios, pins, topology, *, main=False):
     before = selection._graph(previous)
     list(selection._order(before))  # 旧图也必须独立无环。
     graph = selection._graph(packages)
@@ -206,17 +246,22 @@ def _select(previous, packages, request, scenarios, pins, topology):
         changed[name] = "dependency-change" if added or removed else "requested" if proposed else "exact-dependency"
     changes.sort(key=lambda row: row["packageId"])
     require(encode(changes) == encode(topology["changes"]), "topology.changes")
-    plan = selection._partition(previous, packages, graph, ordered, changed, scenarios, pins)
-    return plan | dict(schemaVersion=VERSION_2, topology=topology | dict(propagated=propagated))
+    plan = selection._partition(previous, packages, graph, ordered, changed, scenarios, pins, main=main)
+    return plan | dict(schemaVersion=MAIN_VERSION if main else VERSION_2,
+                       topology=topology | dict(propagated=propagated))
 
 
 def plan(inputs, pins, *, roots):
+    return _plan(inputs, pins, roots=roots, main=False)
+
+
+def _plan(inputs, pins, *, roots, main):
     """计划不发许可，调用方须独立核准原字节及工具来源。"""
-    docs = checked_inputs(inputs, pins, required=ROLES)
+    docs = checked_inputs(inputs, pins, required=ROLES, main=main)
     policy, request, baseline = docs["policy"], docs["request"], docs["baseline"]
-    names = selection._policy(policy, request, baseline)
+    names = selection._policy(policy, request, baseline, main=main)
     first = _registration(docs["topology"], names)
-    previous = selection._table(baseline, names - first, baseline=True)
+    previous = selection._table(baseline, names - first, baseline=True, main=main)
     packages = selection._table(docs["versions"], names, baseline=False)
     scenarios = selection._scenarios(docs["scenarios"], request, policy, packages)
     if policy["product"] in packages:
@@ -228,12 +273,12 @@ def plan(inputs, pins, *, roots):
     expected = project_tables(roots=roots, source=docs["source"], policy=policy, baseline_id=baseline["baselineId"],
                               manifest_sha256=baseline["manifestSha256"], projects=projects,
                               targets={name: row["version"] for name, row in packages.items()},
-                              topology=docs["topology"])
+                              topology=docs["topology"], main=main)
     for table, actual in zip((previous, packages), expected):
         for item in actual["packages"]:
             name = item["packageId"]
             require(encode(table[name]) == encode(item), name + ".projection")
-    result = _select(previous, packages, request, scenarios, pins, docs["topology"])
+    result = _select(previous, packages, request, scenarios, pins, docs["topology"], main=main)
     return dict(schemaVersion=API_VERSION, bindings=dict(pins), blocked=False, blockers=[], writeOperations=False,
                 externalReads=False, externalWrites=False, plan=result, planSha256=digest(encode(result)))
 

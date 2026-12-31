@@ -1,5 +1,26 @@
 # 隔离候选制备与本地验收
 
+## 第三版主包候选
+
+[新批 NuGet 规则](nuget-batch-policy.md)在发行侧显式采用单主包。以下为版本计划确认后的制备接口。调用方先按来源、策略、工具和实际工程独立确认版本计划，合法无变化时跳过制备。传入 `release_version.PLAN` 所列角色的已核对象与独立 SHA-256，要求原件使用 `release_contract.encode` 规范编码。计划 `schemaVersion=3`、`policy.symbols="in-package"`，新制与复用均只列 `kind="main"`。旧计划或未知布局不得通过删行或重签转入此入口。
+
+```python
+from release_version import build_main, verify_main
+
+prepared = build_main(docs, pins, roots=roots, work=build_dir)
+# 另核 candidate.json 原件、清单来源与独立摘要后复验。
+checked = verify_main(docs | {"candidate": candidate}, pins | {"candidate": approved_candidate_pin},
+                      roots=roots | {"candidate": build_dir}, work=verify_dir)
+```
+
+- `roots` 含 `source`、`baseline`、`feed`，独占目录要求同下。工具登记覆盖 `release_version.TOOLS`。完整重算、制备、冷验和本地冻结使用[第三版冻结接口](release-contract.md#第三版冻结接口)。本接口只核候选和本地消费，不授权、不上传、不代替调用方的计划重算。
+- 仅对显式新制开启 [ReleaseMainPdb](../../eng/release.targets)。独占导出目录运行正常 `dotnet pack`，每个工程输出一份未签 `.nupkg`。版本 3 的 `candidate.json` 以 `evidence` 绑定 `evidence/build.json`，新项记录包长、摘要、仓库、生产提交和 `signature="unsigned"`。各 `targets` 记录 TFM、程序集身份、DLL 与 PDB 路径、长度和摘要、CodeView、调试校验和、嵌源文档数与摘要、Source Link 摘要。原双包基线的复用按原件查证，独立符号不进入新候选。第三版既存件按原冻结行复核主包及包内调试资产。
+- 复验从实包检查，拒绝缺件、孤件、重名、错配、路径泄漏和签名混入。按独立登记核每个 TFM 及程序集，已发布目标另做严格 API 比对。当前可生产的范围仍限经典仓四种已登记 `net10.0` 探针。验收回执 `evidence/preflight.json` 绑定计划、候选、逐包结果及默认、显式复制和回退三份消费结果。真实断点另按[实测方法](release-symbols.md#主包候选与实际断点)验证，不从编译成功推断。
+
+## 原双包接口
+
+下文仅供原主符隔离接口及旧证据复验。
+
 [接口 v1](release-contract.md) 的 P2.3 使用[确认过的计划](release-selection.md)。当前只提供经典仓的离线隔离验收，适用范围由策略登记和内置探针共同限定。未签实物供本地复核，清单初值为 `PLANNED`。未核账户签名策略、公开签名、公开源码与服务，不能发送或推进正式进度。既有批次仍走[原流程](dual-release-paths.md)。
 
 ## 输入与运行

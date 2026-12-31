@@ -22,6 +22,7 @@ try:
     import release_public_verify as verify
     from release_public_verify import digest, fetch, review, scope, stable, tools
     from test_release_scope import sample
+    from test_release_progress import MainCase
 finally:
     del sys.path[:2]
 
@@ -348,6 +349,130 @@ class PublicVerification(unittest.TestCase):
         self.assertEqual(self.counts["/test/1.cs"], 0)
         self.assertFalse(list(self.root.glob("*/checks/*/document-*/verified-*.json")))
         self.assertEqual(scope.current(self.root, self.items[16], True)[0], "accepted")
+
+
+    def test_main_repository_signature_and_exact_owner(self):
+        name, version = next(iter(self.packages.items()))
+        key = name + "." + version["version"]
+        item = dict(packageId=name, version=version["version"], **version["nupkg"])
+        client = verify.public.OfficialNuGet(20)
+        ctx = SimpleNamespace(client=client, host=self.host, poll=lambda: None, check=lambda: None)
+        with patch.object(client, "owners", return_value={"owners": ["other"]}):
+            with self.assertRaises(verify.VerificationError):
+                verify._main_download(ctx, verify.directory(self.root / "wrong"), item, version, None)
+        with patch.object(client, "owners", return_value={"owners": [self.owner]}):
+            result = verify._main_download(ctx, verify.directory(self.root / "same"), item, version, None)
+            self.assertEqual(result["signature"]["state"], "verified")
+            self.assertNotEqual(result["downloadSha256"], item["sha256"])
+            self.assertEqual(self.counts[key], 1)
+            self.owner = "other"
+            with self.assertRaises(verify.VerificationError):
+                verify._main_download(ctx, verify.directory(self.root / "mismatch"), item, version, None)
+        self.assertFalse(any(".snupkg" in url for url in self.counts))
+
+
+class MainBatchTests(MainCase):
+    def setUp(self):
+        super().setUp()
+        self.mirror = verify.directory(self.root / "mirror")
+        self.evidence = verify.directory(self.root / "proof")
+        self.manifest.update(policy=dict(repositories={"repo": "test"}), versions=dict(packages=[]),
+                             consumption=[], bindings={})
+        checks = {}
+        for item in self.manifest["packages"]:
+            name = item["packageId"]
+            key = name + "." + item["version"]
+            file = key + ".nupkg"
+            url = fetch.urls(name, item["version"])
+            item.update(sourceCommit="test", delivery="independent")
+            raw = package(name, item["version"], False)
+            item.update(sha256=digest(raw), bytes=len(raw))
+            (self.candidate / item["path"]).write_bytes(raw)
+            (self.mirror / (key + ".json")).write_bytes(verify.encode(
+                {"@id": url["registration.json"], "packageContent": url[file], "listed": True}))
+            self.archive(name)
+            self.manifest["versions"]["packages"].append(dict(packageId=name, assemblyName="test", repository="repo"))
+            self.manifest["consumption"].append(self.push.daily.key(item))
+            checks[name] = dict(main=item["sha256"], sourceCommit="test", dllSha256=digest(b"test"))
+        proof = verify.encode(dict(checks=dict(packages=checks, commands={})))
+        (verify.directory(self.evidence / "evidence") / "preflight.json").write_bytes(proof)
+        self.manifest["bindings"]["evidence"] = digest(proof)
+        self.pin = digest(verify.encode(self.manifest))
+        self.grant["scope"] = self.push.scope(self.manifest, self.pin)
+        self.begin(409, None)
+        self.consumer = self.enterContext(patch.object(verify.consumption, "consume_main",
+                                                       return_value={"status": "missing-debugger"}))
+
+    def archive(self, name, **edits):
+        path = self.mirror / (name + ".1.0.0.nupkg")
+        with ZipFile(BytesIO(package(name, "1.0.0", False))) as source:
+            contents = {key: source.read(key) for key in source.namelist()}
+        contents[review.SIGNATURE] = b"isolated"
+        with ZipFile(path, "w") as target:
+            for key, value in (contents | edits).items():
+                if value is not None:
+                    target.writestr(key, value)
+
+    def args(self):
+        return {key: value for key, value in self.inputs().items() if key != "review"}
+
+    def observe(self, work, previous=None):
+        return verify.verify_main_batch(**self.args(), evidence_root=self.evidence, work=self.root / work,
+                                        isolated=self.mirror, previous=previous)
+
+    def test_partial_duplicate_late_conflict_and_sticky_recheck(self):
+        missing = self.mirror / "Du.Sample1.1.0.0.json"
+        missing.rename(self.mirror / "missing")
+        result, facts = self.observe("partial")
+        self.assertEqual(result["packages"][0]["status"], "duplicate")
+        self.assertEqual(result["exitCode"], 1)
+        self.assertEqual(facts.verified, (2, 3))
+        self.consumer.assert_not_called()
+        (self.mirror / "missing").rename(missing)
+        result, facts = self.observe("seen", (self.root / "partial", facts.evidence_sha256))
+        self.assertEqual(facts.verified, (1, 2, 3))
+        self.assertEqual((result["total"], result["exitCode"]), (3, 1))
+        self.assertEqual(result["attempts"][0]["outcome"], "duplicate")
+        self.assertEqual(result["consumer"]["status"], "missing-debugger")
+        self.archive("Du.Sample1", **{"lib/test.dll": b"other"})
+        result, facts = self.observe("late", (self.root / "seen", facts.evidence_sha256))
+        self.assertEqual([r["status"] for r in result["packages"]], ["conflict", "blocked", "verified"])
+        self.assertEqual(facts.conflicts, (1,))
+        self.archive("Du.Sample1")
+        _, latest = self.observe("again", (self.root / "late", facts.evidence_sha256))
+        self.assertEqual(latest.conflicts, (1,))
+        self.consumer.assert_called_once()
+
+    def test_exact_registration_and_all_archive_members(self):
+        for i, edits in enumerate(({"lib/test.dll": None}, {"test.pdb": b"pdb"},
+                                   {"Du.Sample1.nuspec": b"changed"}, {review.SIGNATURE: b"wrong"})):
+            with self.subTest(edits=edits):
+                self.archive("Du.Sample1", **edits)
+                report, facts = self.observe("bad-" + str(i))
+                self.assertEqual(facts.conflicts, (1,))
+                self.assertTrue(report["verification"][0]["downloadSha256"])
+        self.archive("Du.Sample1")
+        path = self.mirror / "Du.Sample1.1.0.0.json"
+        current = review.read(path)
+        for i, change in enumerate(({"listed": False}, {"@id": "wrong"}, {"packageContent": "wrong"})):
+            path.write_bytes(verify.encode(current | change))
+            self.assertEqual(self.observe("changed-" + str(i))[1].conflicts, (1,))
+        self.consumer.assert_not_called()
+
+    def test_read_only_originals_and_target_separation(self):
+        result, facts = self.observe("saved")
+        args = self.args() | dict(record=(self.root / "saved", facts.evidence_sha256))
+        replay, same = verify.read_main_batch(**args)
+        self.assertEqual(same, facts)
+        self.assertEqual(replay, result | dict(writeOperations=False))
+        self.assertNotIn(str(self.root), str(result))
+        self.assertFalse(replay["externalReads"])
+        (self.root / "saved/Du.Sample1/registration/registration.json").write_bytes(b"bad")
+        with self.assertRaises(verify.Blocked):
+            verify.read_main_batch(**args)
+        with self.assertRaises(self.push.version.InvalidInput):
+            verify.verify_main_batch(**self.args(), evidence_root=self.evidence, work=self.root / "forbidden")
+        self.assertFalse((self.root / "forbidden").exists())
 
 
 class InspectorTests(unittest.TestCase):

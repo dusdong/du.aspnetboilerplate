@@ -12,6 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 try:
     import release_daily as daily
     import release_progress as progress
+    import release_main_progress as main_progress
     from release_contract import Blocked, InvalidInput, encode
     from release_mapping import digest
     from release_verify import manifest
@@ -174,3 +175,109 @@ class ProgressTests(unittest.TestCase):
             with self.assertRaises(Blocked):
                 daily.permission(manifest, pins, approval, auth | override, item, at, "verify")
         self.assertEqual(self.view()["nextAction"], "inspect")
+
+
+class MainCase(unittest.TestCase):
+    def setUp(self):
+        import test_release_publish as fixtures
+        self.root = Path(self.enterContext(TemporaryDirectory())).resolve()
+        self.candidate, self.state = self.root / "candidate", self.root / "state"
+        self.state.mkdir()
+        self.push = main_progress.push
+        self.sample = fixtures.main_sample(self.candidate)
+        self.manifest, self.pin, self.grant = self.sample
+        self.port = self.push.Isolated(fixtures.EPOCH)
+        self.enterContext(patch.object(self.push.version, "read_main", return_value=self.manifest))
+        self.enterContext(patch("socket.socket", side_effect=AssertionError("不联网")))
+        self.enterContext(patch("subprocess.Popen", side_effect=AssertionError("不启动进程")))
+        self.response = fixtures.response
+
+    def begin(self, *codes):
+        auth = encode(self.grant)
+        self.auth = dict(authorization=auth, authorization_sha256=digest(auth))
+        batch = self.push.Batch(encode(self.manifest), self.pin, candidate=self.candidate, **self.auth)
+        with patch.object(self.port, "process", side_effect=[self.response(code, "private text") for code in codes]):
+            self.push.simulate(batch, state=self.state, port=self.port)
+
+    def inputs(self, rows=None, review=None):
+        if rows is None:
+            rows = self.push.events(self.state)
+        return dict(raw=encode(self.manifest), manifest_sha256=self.pin, candidate=self.candidate,
+                    history=rows, history_sha256=digest(encode(rows)), review=review)
+
+    def retry(self, inputs, **kwargs):
+        options = self.auth | dict(state=self.state, port=self.port,
+                                   failures=encode(main_progress.status(**inputs)["failures"]))
+        return main_progress.rerun(**inputs, **(options | kwargs))
+
+
+class MainProgressTests(MainCase):
+    def test_readonly_replay_and_exact_denominator(self):
+        self.begin(503, 400, 201)
+        path = self.state / "attempts.jsonl"
+        before = path.read_bytes()
+        with (patch("os.open", side_effect=AssertionError), patch("pathlib.Path.mkdir", side_effect=AssertionError),
+              patch.object(self.push, "simulate", side_effect=AssertionError),
+              patch.object(main_progress.hosted, "read_run", side_effect=AssertionError)):
+            report = main_progress.status(**self.inputs())
+            self.assertEqual(main_progress.status(**self.inputs()), report)
+        self.assertEqual(before, path.read_bytes())
+        self.assertEqual((report["total"], report["cliStarts"], report["httpCount"]), (3, 3, 3))
+        first, second, third = report["failures"]["packages"]
+        self.assertEqual((first["outcome"], first["attemptCount"]), ("failed", 2))
+        self.assertEqual(first["firstFailure"]["outcome"], "temporary")
+        self.assertEqual(second["prerequisites"], ["Du.Sample1"])
+        self.assertEqual((second["status"], second["stage"]), ("blocked", "blocked"))
+        self.assertEqual((third["status"], third["nextAction"]), ("accepted", "verify"))
+        self.assertNotIn("private text", str(report))
+        self.assertNotIn(str(self.root), str(report))
+        self.assertNotIn("permissionSha256", str(report))
+        self.assertFalse(report["writeOperations"] or report["externalReads"])
+
+    def test_first_failure_kept_and_consumption_required(self):
+        self.begin(409, None)
+        initial = main_progress.status(**self.inputs())
+        self.assertEqual(initial["packages"][0]["status"], "duplicate")
+        self.assertIsNone(initial["httpCount"])
+        self.assertEqual(initial["cliStarts"], 2)
+        review = main_progress.Review(self.pin, "a"*64, verified=(1,))
+        self.retry(self.inputs(review=review))
+        for verified, consumed, code in (((1,), True, 1), ((1, 2, 3), False, 1), ((1, 2, 3), True, 0)):
+            audit = main_progress.Review(self.pin, "b"*64, verified=verified, consumed=consumed)
+            report = main_progress.status(**self.inputs(review=audit))
+            self.assertEqual((report["exitCode"], report["total"], report["cliStarts"]), (code, 3, 4))
+            self.assertEqual(report["firstFailure"], initial["firstFailure"])
+        with patch.object(self.push, "simulate", side_effect=AssertionError):
+            self.assertEqual(self.retry(self.inputs(review=audit)), [])
+
+    def test_reject_changed_history_key_receipts_and_mixed_roles(self):
+        self.begin(201, 201, 201)
+        rows = self.push.events(self.state)
+        with self.assertRaises(Blocked):
+            main_progress.status(**(self.inputs(rows) | dict(history_sha256="0"*64)))
+        for i, change in ((0, dict(selected=[1, 1])), (0, dict(target="other")), (1, dict(publisher="other")),
+                          (1, dict(runId="0"*32)), (2, dict(kind="symbols")), (2, dict(sequence=True)),
+                          (2, dict(sha256="0"*64)), (2, dict(version="1.0.1")), (3, dict(exitCode=1)),
+                          (3, dict(attempt=2)), (3, dict(authorizationSha256="1"*64)),
+                          (3, dict(requests=[])), (3, dict(body="secret")), (-1, dict(reason="secret"))):
+            with self.subTest(i=i, change=change), self.assertRaises((InvalidInput, Blocked)):
+                changed = rows.copy()
+                changed[i] = changed[i] | change
+                main_progress.status(**self.inputs(changed))
+        for variant in (rows[1:], rows + rows, rows[:2] + rows[3:], rows[:3] + rows[4:]):
+            with self.assertRaises((InvalidInput, Blocked)):
+                main_progress.status(**self.inputs(variant))
+        for review in (dict(verified=[1]), main_progress.Review("0"*64, "a"*64),
+                       main_progress.Review(self.pin, "a"*64, verified=(1,), conflicts=(1,))):
+            with self.assertRaises((InvalidInput, Blocked)):
+                main_progress.status(**self.inputs(review=review))
+
+    def test_late_conflict_and_verified_downstream_never_reuploaded(self):
+        self.begin(None, None)
+        audit = main_progress.Review(self.pin, "a"*64, verified=(2,), conflicts=(1,))
+        inputs = self.inputs(review=audit)
+        self.assertEqual([p["status"] for p in main_progress.status(**inputs)["packages"]],
+                         ["conflict", "blocked", "unknown"])
+        self.assertEqual([e["sequence"] for e in self.retry(inputs) if e["event"] == "start"], [3])
+        audit = main_progress.Review(self.pin, "b"*64, verified=(2,))
+        self.assertEqual([e["sequence"] for e in self.retry(self.inputs(review=audit)) if e["event"] == "start"], [1])

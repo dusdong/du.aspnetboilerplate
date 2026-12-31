@@ -10,6 +10,7 @@ from xml.etree import ElementTree as ET
 sys.path[:0] = [str(Path(__file__).resolve().parents[1]), str(Path(__file__).resolve().parent)]
 try:
     import release_topology as topology
+    import release_version as version
     import test_release_selection as original
     from release_contract import Blocked, InvalidInput, encode
     from release_mapping import digest
@@ -282,3 +283,143 @@ class TopologyTests(unittest.TestCase):
         docs["manifest"]["packages"][0]["prerequisites"] = []
         with self.assertRaises(Blocked):
             topology.check_frozen_scope(*sample_inputs(docs), roots=roots)
+
+    def main_documents(self, consumers=(LEAF,)):
+        """只用于合成图。实际工具在样本根登记字节，生产探针白名单不变。"""
+        docs = self.documents(consumers)
+        tools = docs["toolchain"]
+        tools["dotnet"] = version.daily.oidc.SDK
+        for name in version.TOOLS - tools["tools"].keys():
+            path = self.roots["source"] / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(b"test")
+            tools["tools"][name] = digest(b"test")
+        docs["policy"].update(symbols="in-package", requiredChecks=sorted(original.selection.MAIN_CHECKS))
+        return docs
+
+    def main_plan(self, docs):
+        return version.plan_main(*sample_inputs(docs), roots=self.roots)["plan"]
+
+    def test_main_only_first_add_remove_and_propagation(self):
+        self.first()
+        self.change(adding=True)
+        docs = self.main_documents()
+        plan = self.main_plan(docs)
+        self.assertEqual([r["packageId"] for r in plan["upload"]], [OTHER, MIDDLE, LEAF])
+        self.assertEqual([r["sequence"] for r in plan["upload"]], [1, 2, 3])
+        self.assertEqual([r["reason"] for r in plan["upload"]],
+                         ["first-release", "dependency-change", "exact-dependency"])
+        self.assertEqual([r["packageId"] for r in plan["consumption"]], [BASE, OTHER, MIDDLE, LEAF])
+        self.assertEqual([r["packageId"] for r in plan["reuse"]], [BASE])
+        self.assertEqual(plan["topology"]["propagated"], {MIDDLE: [OTHER], LEAF: [MIDDLE]})
+        self.assertEqual(plan["upload"][1]["prerequisites"], plan["consumption"][:2])
+        self.assertTrue(all(p["kind"] == "main" for p in plan["upload"] + plan["reuse"]))
+        self.change(adding=False)
+        docs = self.main_documents((LEAF, OTHER))
+        plan = self.main_plan(docs)
+        self.assertEqual(plan["topology"]["changes"], [dict(packageId=MIDDLE, added=[], removed=[BASE])])
+        self.assertEqual(plan["topology"]["propagated"], {LEAF: [MIDDLE]})
+        self.assertEqual(next(r for r in plan["upload"] if r["packageId"] == MIDDLE)["prerequisites"], [])
+        docs["topology"]["changes"] = []
+        with self.assertRaisesRegex(Blocked, "changes"):
+            self.main_plan(docs)
+
+    def test_main_only_counts_and_stable_topology(self):
+        self.chosen[LEAF] = self.targets[LEAF] = "1.2.1"
+        docs = self.main_documents()
+        plan = self.main_plan(docs)
+        self.assertEqual(plan["schemaVersion"], 3)
+        self.assertEqual([r["packageId"] for r in plan["upload"]], [LEAF])
+        self.assertEqual([r["packageId"] for r in plan["reuse"]], [BASE, MIDDLE])
+        self.assertEqual([r["packageId"] for r in plan["excluded"]], [OTHER])
+        # 生成额外的两层精确引用，同时复核每个模拟工程与两种旧归档中的声明。
+        more = {f"Du.Sample.Extension{i:02d}": [LEAF] for i in range(15)}
+        more["Du.Sample.Extension00"] = [OTHER]
+        self.enterContext(patch.dict(GRAPH, more))
+        self.enterContext(patch.dict(PROJECTS, {n: ("sample", f"src/{n[3:]}/{n[3:]}.csproj") for n in more}))
+        group = TopologyTests()
+        self.addCleanup(group.doCleanups)
+        group.setUp()
+        group.targets = dict.fromkeys(GRAPH, "1.2.2")
+        group.chosen[BASE] = "1.2.2"
+        docs = group.main_documents(tuple(more))
+        plan = group.main_plan(docs)
+        self.assertEqual(len(plan["upload"]), 19)
+        self.assertEqual(plan["upload"][0]["packageId"], BASE)
+        self.assertEqual({p["reason"] for p in plan["upload"][1:]}, {"exact-dependency"})
+        self.assertEqual([r["sequence"] for r in plan["upload"]], list(range(1, 20)))
+        self.assertFalse(plan["reuse"] + plan["excluded"])
+        ready = []
+        for ref in plan["upload"]:
+            self.assertEqual(ref["kind"], "main")
+            self.assertTrue(all(p in ready for p in ref["prerequisites"]))
+            ready.append(original.selection._key(ref))
+        self.assertEqual(ready, plan["consumption"])
+        docs["versions"]["packages"].reverse()
+        self.assertEqual(group.main_plan(docs)["upload"], plan["upload"])
+
+    def test_main_reject_mixed_contract_drift_and_missing_inputs(self):
+        docs = self.main_documents()
+        self.assertEqual(self.main_plan(docs)["upload"], [])
+        with self.assertRaisesRegex(Blocked, "symbols"):
+            self.plan(docs)
+        with self.assertRaisesRegex(Blocked, "symbols"):
+            self.main_plan(self.documents())
+        for field in ("version", "inputSha256", "dependencies"):
+            bad = deepcopy(docs)
+            row = next(r for r in bad["versions"]["packages"] if r["packageId"] == LEAF)
+            row[field] = dict(version="1.1.0", inputSha256="0" * 64, dependencies=[])[field]
+            with self.subTest(field), self.assertRaises(Blocked):
+                self.main_plan(bad)
+        bad = deepcopy(docs)
+        bad["request"]["exception"] = True
+        with self.assertRaises(InvalidInput):
+            self.main_plan(bad)
+        bad = deepcopy(docs)
+        bad["policy"]["targets"] = ["https://api.nuget.org/v3/index.json"]
+        with self.assertRaisesRegex(Blocked, "target"):
+            self.main_plan(bad)
+        bad = deepcopy(docs)
+        del bad["toolchain"]["tools"]["eng/release_version.py"]
+        with self.assertRaisesRegex(Blocked, "toolchain.version"):
+            self.main_plan(bad)
+        docs["topology"]["probes"][LEAF] = "shell"
+        with self.assertRaisesRegex(Blocked, "probes"):
+            self.main_plan(docs)
+        self.project(MIDDLE, [LEAF])
+        with self.assertRaisesRegex(Blocked, "cycle"):
+            self.main_plan(self.main_documents())
+
+    def test_main_explicit_mixed_baseline_checks_original_frozen_item(self):
+        # 仅测工程与登记投影。归档夹具只含 nuspec，调试资产由实包集成验证。
+        docs = self.main_documents()
+        manifest = deepcopy(self.manifest)
+        manifest["schemaVersion"] = 3
+        manifest["inputs"].pop("base")
+        manifest["inputs"]["binaries"] = {}
+        for row in manifest["packages"].values():
+            row["delivery"] = "independent"
+        old = manifest["packages"][BASE]
+        old.pop("snupkg")
+        item = dict(old["nupkg"], packageId=BASE, version=old["version"], kind="main", sourceRole="build",
+                    sourceCommit=old["baseCommit"], repository=old["repository"], dependencies=[], signature="unsigned")
+        frozen = dict(schemaVersion=3, target="isolated", versions=docs["versions"], packages=[item])
+        folder = self.roots["baseline"] / "frozen"
+        folder.mkdir()
+        raw = encode(frozen)
+        old.update(delivery="in-package", frozenSha256=digest(raw))
+        file = folder / (digest(raw) + ".json")
+        file.write_bytes(raw)
+        (self.roots["baseline"] / self.manifest["packages"][BASE]["snupkg"]["path"]).unlink()
+        self.path.write_bytes(encode(manifest))
+        docs["baseline"], docs["versions"] = topology.project_tables(
+            roots=self.roots, source=docs["source"], policy=docs["policy"], baseline_id="sample",
+            manifest_sha256=digest(encode(manifest)), projects=PROJECTS, targets=self.targets,
+            topology=self.registration, main=True)
+        plan = self.main_plan(docs)
+        self.assertEqual([row["delivery"] for row in plan["reuse"]], ["in-package", "independent", "independent"])
+        self.assertEqual(plan["reuse"][0]["frozenSha256"], digest(raw))
+        self.assertFalse(plan["upload"])
+        file.write_bytes(raw + b" ")
+        with self.assertRaisesRegex(Blocked, "frozenSha256"):
+            self.main_plan(docs)

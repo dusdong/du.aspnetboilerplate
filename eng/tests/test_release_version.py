@@ -1,5 +1,6 @@
 """隔离版按件执行与中断测试。只替代来源、候选实测和时钟，保留传输、权限与账本。"""
 
+from copy import deepcopy
 import os
 from pathlib import Path
 import subprocess
@@ -16,6 +17,7 @@ try:
     from release_contract import Blocked, InvalidInput, encode
     import test_release_progress as fixtures
     import test_release_publish as samples
+    import test_release_topology as graphs
 finally:
     sys.path.pop(0)
 
@@ -621,3 +623,121 @@ with (patch.object(version.topology, 'check_frozen_scope'), patch.object(publish
         self.advance(3601)
         self.assertEqual(self.view(), complete)
         self.assertEqual(self.case.requests.call_args_list, [call("main"), call("symbols")])
+
+
+class MainVersionTests(unittest.TestCase):
+    """沿用模拟工程。制备及冷验由替身记录调用，原字节和计划、冻结复读走真实入口。"""
+
+    def setUp(self):
+        self.group = graphs.TopologyTests()
+        self.addCleanup(self.group.doCleanups)
+        self.group.setUp()
+        self.roots = self.group.roots
+        self.work = self.roots["source"].parent / "result"
+        self.build = self.enterContext(patch.object(version, "build_main", side_effect=self.candidate))
+        self.verify = self.enterContext(patch.object(version, "verify_main", side_effect=self.proof))
+        self.check = self.enterContext(patch.object(version, "_proof_main"))
+        self.assets = self.enterContext(patch.object(version, "_main_assets"))
+
+    def documents(self, change=True):
+        if change:
+            self.group.chosen[graphs.LEAF] = self.group.targets[graphs.LEAF] = "1.2.1"
+        docs = self.group.main_documents()
+        return docs | dict(plan=self.group.main_plan(docs))
+
+    def candidate(self, docs, pins, *, roots, work):
+        work.mkdir()
+        (work / "feed").mkdir()
+        ref = docs["plan"]["upload"][0]
+        raw = b"test only"
+        path = "feed/" + ref["packageId"] + "." + ref["version"] + ".nupkg"
+        (work / path).write_bytes(raw)
+        item = version.selection._key(ref) | dict(path=path, bytes=len(raw), sha256=version.digest(raw),
+                    sourceRole="build", signature="unsigned", sourceCommit=self.group.commit,
+                    repository=graphs.original.URL, targets=[])
+        candidate = dict(schemaVersion=3, packages=[item], planSha256=pins["plan"], batchId="local-" + pins["plan"])
+        return dict(candidate=candidate, candidateSha256=version.local.save(work / "candidate.json", candidate))
+
+    def proof(self, docs, pins, *, roots, work):
+        (work / "evidence").mkdir(parents=True)
+        item = dict(schemaVersion=3, bindings=pins, observedAt="2026-12-31T00:00:00Z")
+        return dict(evidence=dict(sha256=version.local.save(work / "evidence/preflight.json", item)))
+
+    def prepare(self, docs, **options):
+        inputs, pins = graphs.sample_inputs(docs)
+        options.setdefault("confirm_plan", pins["plan"])
+        return version.prepare_main(inputs, pins, roots=self.roots, work=self.work, **options)
+
+    def test_zero_skips_build_and_writes(self):
+        result = self.prepare(self.documents(change=False))
+        self.assertTrue(result["unchanged"])
+        self.assertFalse(result["writeOperations"])
+        self.assertFalse(self.work.exists())
+        self.build.assert_not_called()
+        self.verify.assert_not_called()
+
+    def test_recompute_before_build_and_reject_old_readers(self):
+        docs = self.documents()
+        with self.assertRaisesRegex(Blocked, "confirmPlan"):
+            self.prepare(docs, confirm_plan="0" * 64)
+        with self.assertRaises(InvalidInput):
+            version.build(*graphs.sample_inputs(docs), roots=self.roots, work=self.work)
+        for patch_row in (dict(sequence=True), dict(kind="symbols"), dict(prerequisites=[]), dict(permission=True)):
+            bad = deepcopy(docs)
+            bad["plan"]["upload"][0].update(patch_row)
+            with self.subTest(patch_row), self.assertRaisesRegex(Blocked, "planSha256"):
+                self.prepare(bad)
+        for schema in (1, 2, 4):
+            docs["plan"]["schemaVersion"] = schema
+            with self.assertRaises(InvalidInput):
+                self.prepare(docs)
+        self.build.assert_not_called()
+        self.assertFalse(self.work.exists())
+
+    def test_frozen_reentry_checks_originals_and_never_builds_twice(self):
+        docs = self.documents()
+        result = self.prepare(docs)
+        self.assertTrue(result["writeOperations"])
+        manifest = result["manifest"]
+        self.assertEqual([p["packageId"] for p in manifest["packages"]], [graphs.LEAF])
+        self.assertEqual([p["packageId"] for p in manifest["reuse"]], [graphs.BASE, graphs.MIDDLE])
+        self.assertEqual([p["packageId"] for p in manifest["excluded"]], [graphs.OTHER])
+        registered = version.subset(result["bindings"], version.MAIN_RESULT)
+        self.assertEqual(self.prepare(docs, existing=registered), result | dict(writeOperations=False))
+        with self.assertRaises(Blocked):
+            self.prepare(docs)
+        for role in registered:
+            with self.subTest(role), self.assertRaises(Blocked):
+                self.prepare(docs, existing=registered | {role: "a" * 64})
+        (self.work / "candidate" / manifest["packages"][0]["path"]).write_bytes(b"different")
+        with self.assertRaisesRegex(Blocked, "archive"):
+            self.prepare(docs, existing=registered)
+        self.build.assert_called_once()
+        self.verify.assert_called_once()
+
+    def test_trusted_manifest_rejects_wrong_binding_or_scope(self):
+        result = self.prepare(self.documents())
+        manifest = result["manifest"]
+        folder = self.work / "candidate"
+        with self.assertRaises(Blocked):
+            version.read_main(encode(manifest), "a" * 64, candidate=folder)
+        for change in (dict(schemaVersion=2), dict(authorization={}), dict(target="public"), dict(batchId="other"),
+                       dict(packages=manifest["packages"] * 2), dict(packages=[]),
+                       dict(source=manifest["source"] | dict(executionCommit="d" * 40))):
+            raw = encode(manifest | change)
+            with self.subTest(fields=change.keys()), self.assertRaises((InvalidInput, Blocked)):
+                version.read_main(raw, version.digest(raw), candidate=folder)
+        for change in (dict(signature="test"), dict(path="../new.nupkg"), dict(sequence=True), dict(kind="symbols"),
+                       dict(sourceRole="reuse"), dict(sourceCommit="b" * 40), dict(prerequisites=[])):
+            bad = deepcopy(manifest)
+            bad["packages"][0].update(change)
+            raw = encode(bad)
+            with self.subTest(change), self.assertRaises((InvalidInput, Blocked)):
+                version.read_main(raw, version.digest(raw), candidate=folder)
+
+    def test_failed_preflight_leaves_no_frozen_manifest(self):
+        self.check.side_effect = Blocked("preflight")
+        with self.assertRaisesRegex(Blocked, "preflight"):
+            self.prepare(self.documents())
+        self.assertTrue((self.work / "candidate/candidate.json").exists())
+        self.assertFalse((self.work / "verify/manifest.json").exists())

@@ -19,6 +19,15 @@ using System.Net.WebSockets;
 using System.Text;
 #endif
 
+#if MAIN_PDB
+try
+{
+    Abp.Check.NotNullOrEmpty("", "sample");
+    throw new InvalidOperationException("未拒绝空字符串");
+}
+catch (ArgumentException e) when (e.ParamName == "sample") { }
+#endif
+
 using var ioc = new IocManager();
 using var bootstrap = AbpBootstrapper.Create<ProbeModule>(x => x.IocManager = ioc);
 bootstrap.Initialize();

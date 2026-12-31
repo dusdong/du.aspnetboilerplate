@@ -15,6 +15,7 @@ try:
     import release_local as local
     import release_prepare as prepare
     import release_verify as verify
+    import release_version as version
 finally:
     sys.path.pop(0)
 
@@ -105,6 +106,89 @@ class CandidateTests(unittest.TestCase):
             verify.payload(make(None), row, "symbols", commit, url)
         with self.assertRaisesRegex(contract.Blocked, "dependencies"):
             verify.payload(make(None), row | dict(dependencies=[{}]), "main", commit, url)
+
+    def test_main_payload_requires_every_registered_pair_and_no_other_binary(self):
+        row = self.rows[local.LOG] | dict(frameworks=["net9.0", "net10.0"])
+        url, commit = "https://example.org/repo.git", "b" * 40
+        expected = {("net9.0", "Abp"), ("net10.0", "Abp"), ("net10.0", "Extra")}
+        members = {f"lib/{tfm}/{assembly}.{ext}": ext for tfm, assembly in expected for ext in ("dll", "pdb")}
+        files = {local.LOG + ".nuspec": f"""<package><metadata><id>{local.LOG}</id>
+          <version>1.2.3</version><repository type="git" commit="{commit}" url="{url}"/>
+          <projectUrl>https://example.org/repo</projectUrl><authors>Abp</authors>
+          <license type="file">LICENSE.md</license><readme>README.md</readme>
+          <dependencies><group targetFramework="net9.0"/><group targetFramework="net10.0"/></dependencies>
+          </metadata></package>""", "LICENSE.md": "license",
+                 "README.md": f"dotnet add package {local.LOG} --version 1.2.3 https://example.org/repo/tree/{commit}"}
+
+        def check(contents, registration=expected):
+            stream = BytesIO()
+            with ZipFile(stream, "w") as package:
+                for path, value in (files | contents).items():
+                    package.writestr(path, value)
+            return verify.main_payload(stream.getvalue(), row, commit, url, registration)
+
+        self.assertEqual(check(members), dict.fromkeys(expected, (b"dll", b"pdb")))
+        for path in members:
+            with self.subTest(missing=path), self.assertRaisesRegex(contract.Blocked, "payload"):
+                check({k: v for k, v in members.items() if k != path})
+        for path in ("lib/net10.0/Extra.PDB", "lib/net9.0/Other.pdb", "extra.dll", "x.snupkg",
+                     ".signature.p7s", "../escape", "C:/temp/file"):
+            with self.subTest(extra=path), self.assertRaisesRegex(contract.Blocked, "payload"):
+                check(members | {path: "extra"})
+        for path in ("README.md", "LICENSE.md"):
+            with self.subTest(path=path), self.assertRaisesRegex(contract.Blocked, "readme"):
+                check(members | {path: ""})
+        with self.assertRaisesRegex(contract.Blocked, "targets"):
+            check(members, {("net9.0", "Abp")})
+
+    def test_main_debug_identity_and_source_binding(self):
+        row = self.rows[local.CORE]
+        dll, pdb = self.root / "Abp.dll", self.root / "Abp.pdb"
+        dll.write_bytes(b"dll")
+        pdb.write_bytes(b"pdb")
+        source = "src/Abp/Check.cs"
+        mapping = prepare.source_map(row, "a" * 40, {source: "b" * 64})
+        identity = dict(guid="A" * 32, stamp=12, age=1, name=pdb.name, checksum="SHA256:" + "B" * 64)
+        info = dict(issues=[], assembly=dict(name="Abp"), target=".NETCoreApp,Version=v10.0", manifestResources={},
+                    sourceLink=mapping, pdb=dict(Guid="a" * 32, Stamp=12, Path=pdb.name),
+                    documents=[dict(name="/_/" + source, embedded=True, algorithm="sha256",
+                                    generated=False, hash="b" * 64)])
+
+        def check(report=info, debug=identity):
+            with patch.object(prepare, "read_json", side_effect=[report, debug]):
+                return prepare.inspect(self, "tool", "sample", row, dll, pdb,
+                                       dict(assembly=dict(name="Abp"), resources={}), mapping,
+                                       {source: "b" * 64}, debug_tool="debug")
+
+        with patch.object(self, "run", return_value=None):
+            target = check()
+            self.assertEqual(target["codeView"], identity)
+            self.assertEqual(target["pdb"], dict(path=local.asset(row, "pdb"), sha256=verify.digest(b"pdb"), bytes=3))
+            for changes in (dict(guid="B" * 32), dict(stamp=13), dict(age=2), dict(name="else.pdb")):
+                with self.subTest(changes=changes), self.assertRaisesRegex(contract.Blocked, "debug"):
+                    check(debug=identity | changes)
+            for changes in (dict(issues=["dll.codeView.path"]), dict(sourceLink={"documents": {}}),
+                            dict(target=".NETCoreApp,Version=v9.0"), dict(assembly=dict(name="Other"))):
+                with self.subTest(changes=changes), self.assertRaises(contract.Blocked):
+                    check(info | changes)
+            for changes in (dict(name="/Users/private/file.cs"), dict(hash="c" * 64), dict(embedded=False)):
+                with self.subTest(changes=changes), self.assertRaises(contract.Blocked):
+                    check(info | dict(documents=[info["documents"][0] | changes]))
+
+    def test_main_contract_cannot_guess_layout_or_reinterpret_old_candidate(self):
+        docs = dict.fromkeys(version.PLAN, {})
+        docs.update(plan=dict(schemaVersion=2), policy=dict(symbols="in-package"))
+        for schema, symbols in ((2, "in-package"), (3, "independent"), (4, "in-package")):
+            docs["plan"]["schemaVersion"] = schema
+            docs["policy"]["symbols"] = symbols
+            pins = {k: verify.digest(contract.encode(d)) for k, d in docs.items()}
+            with self.subTest(schema=schema, symbols=symbols), self.assertRaisesRegex(contract.Blocked, "contract"):
+                version.build_main(docs, pins, roots={}, work=self.root / "forbidden")
+        self.assertFalse((self.root / "forbidden").exists())
+        for schema, main in ((1, True), (3, False), (4, True)):
+            doc = dict(schemaVersion=schema, batchId="x", planSha256="x", packages=[], evidence="x")
+            with self.subTest(schema=schema, main=main), self.assertRaisesRegex(contract.Blocked, "version"):
+                verify.candidate_files(dict(candidate=self.root), {}, dict(candidate=doc), {}, main=main)
 
     def test_candidate_cannot_rebind_or_replace_receipt(self):
         evidence = self.root / "evidence"

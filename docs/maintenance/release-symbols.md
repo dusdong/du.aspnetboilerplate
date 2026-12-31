@@ -1,12 +1,35 @@
 # 同源候选的符号交付对照
 
-**P2.4 未决，继续独立主包与符号包。** 主包带 PDB 时，普通消费者也要还原这些字节。本次 SDK 默认没有将包中的 PDB 复制到应用输出，开启复制后才直接获得带行号的框架栈。真实断点、符号服务及消费者需求仍待验证。沿用[候选规范](../../openspec/specs/release-candidate-verification/spec.md)、[公开发行规范](../../openspec/specs/public-package-release/spec.md)与[双路径设计](../../openspec/changes/define-dual-release-paths/design.md)，10.6 及既有批次验收项不变。
+**经典仓三包已用正常打包验证随主包交付 Portable PDB 与 Source Link。** [新批规则](nuget-batch-policy.md)仅用于显式采用新契约的未冻结版本。原 10.6 及独立修订继续按原约验收。
 
-## 下一轮实验
+## 主包候选与实际断点
 
-优先验证新批由主包携带 Portable PDB，Source Link 随 PDB 交付。2026-12-29 重取 ABP Framework 11.0.1 的 [Core](https://www.nuget.org/packages/Volo.Abp.Core/11.0.1)、[HangFire](https://www.nuget.org/packages/Volo.Abp.HangFire/11.0.1)、[BackgroundJobs.HangFire](https://www.nuget.org/packages/Volo.Abp.BackgroundJobs.HangFire/11.0.1) 和 [AspNetCore.Mvc](https://www.nuget.org/packages/Volo.Abp.AspNetCore.Mvc/11.0.1)。四个主包在 `lib` 中分别有 6、6、6、1 组同目录 DLL 与 Portable PDB，nuspec 均指向 [34a618fc](https://github.com/abpframework/abp/tree/34a618fc92362c2f17a5ff49eee514886d45616c)。样本说明包内布局，未验证 ABP 用户调试或其私有发布步骤。
+2026-12-31，发行仓 `8a223691` 上的工作树，经典仓 [a910ecf9](https://github.com/dusdong/aspnetboilerplate/tree/a910ecf9719ae91bbc538d534ad225432159e0bc)，SDK 10.0.405，.NET 10.0.16，macOS ARM64。三包 `10.6.7` 仅为本次隔离对照号，不可上传。[制备接口](release-candidate.md#第三版主包候选)从生产提交导出，两个布局各运行一次正常 `dotnet pack`，无重封。新候选 SHA-256 为 `7c01a5474a538ab96777e15e537f2ebd0005a5fd406ed8db38ea15f6ac3b2cbf`。工作树工具清单摘要 `ca9db432bdbd45974c49f25d596cbbccea01b3ab0c17dba7edbb6cd6c204f80c`，只对应本次开发验证。
 
-[试验任务](../../openspec/changes/compare-portable-pdb-delivery/tasks.md)复用下方数据，补测真实断点、首次与再次调试、独立服务依赖和中断恢复。结论按包和已测环境给出。即使实验通过，也须先对齐正式候选、公开发行和消费者契约，才能在新批减少归档。未冻结的后续版本才能选择新策略，原 10.6 仍是 26 对、52 件，符号与主包分别核验。
+| 包 | 原主包 B | 独立符号 B | 携带 PDB 主包 B | 断点 |
+| --- | ---: | ---: | ---: | --- |
+| Du.Abp | 408807 | 511213 | 917793 | [Check.cs 第 29 行](https://github.com/dusdong/aspnetboilerplate/blob/a910ecf9719ae91bbc538d534ad225432159e0bc/src/Abp/Check.cs#L29) |
+| Du.Abp.AspNetCore.SignalR | 17765 | 21188 | 36911 | [AbpHubBase.cs 第 62 行](https://github.com/dusdong/aspnetboilerplate/blob/a910ecf9719ae91bbc538d534ad225432159e0bc/src/Abp.AspNetCore.SignalR/AspNetCore/SignalR/Hubs/AbpHubBase.cs#L62) |
+| Du.Abp.Castle.Log4Net | 12852 | 12635 | 23463 | [Log4NetLoggerFactory.cs 第 57 行](https://github.com/dusdong/aspnetboilerplate/blob/a910ecf9719ae91bbc538d534ad225432159e0bc/src/Abp.Castle.Log4Net/Castle/Logging/Log4Net/Log4NetLoggerFactory.cs#L57) |
+| 合计 | 439424 | 545036 | 978167 | 三处 |
+
+首次两组导出目录长度差一个字符，DLL 字节比对失败。PDB、程序集身份、源码、资源均一致，PE 调试目录偏移有差异。Fody 编织后写入绝对路径，经典仓[检查器](../../aspnetboilerplate/nupkg/inspect-next-major.cs)清零原路径区并写回文件名，保留区长度。另用等长目录对照，三包对应 DLL、PDB、nuspec、图标、许可及 README 字节全部一致。上表用等长组。不能据此假设跨目录重建摘要相同，冻结后只复用原字节。
+
+**体积与消费。** 相比原主包，三个主包增加 538743 B。若原主符全取，则少 6293 B。35 件本地还原归档共 17165896 → 17704639 B，增约 3.14%。默认包缓存文件共 85808560 → 87277951 B。两组制备 16.51 / 15.85 秒，本地验收 11.96 / 14.21 秒，新组多一次显式冷消费。SDK 报告旧默认、新默认、新显式项目还原分别为 423、564、440 毫秒。各测一次，未测公网时延。依赖图相同，按基线做严格 ApiCompat。空缓存从本地源还原、编译、实载、工作单元、日志过滤、SignalR 回环重连以及切回 `10.6.0` 冷消费通过。
+
+**使用方法。** 本例没有配置符号服务。使用 Samsung netcoredbg 3.2.0-1092（DAP）启动 Release 探针，关闭 Just My Code，按 PDB 内 `/_/src/…` 路径设置断点，核实际模块、暂停原因、栈顶路径和行号，再继续到正常退出。每组分别首次启动、保持输出和用户目录再启动。
+
+- 默认构建没有把三份 PDB 复制到输出，首次及再次均未加载包符号，均未命中。程序行为通过不能证明可调试。
+- 对新输出使用 `dotnet build -c Release -p:CopyDebugSymbolFilesFromPackages=true`。三份同名 PDB 均与包缓存、归档一致，调试器从 DLL 旁加载，两次均命中三处。默认输出手工补入相同缓存 PDB 也命中三处。只需在要调试的输出提供匹配符号。
+- 换入 `10.6.0` 的三份同名 PDB，调试器均未加载，检查器拒绝。改动各包一份源码副本，摘要检查分别拒绝，恢复原件后通过。清空符号副本，从已验主包恢复后三处重新命中。主包源留空且包缓存为空时还原报 `NU1101`，恢复原主包后 35 件还原通过，保留包缓存再次断开主包源也成功。外部依赖始终由本地锁定源提供。
+
+**适用边界。** 核心、SignalR、日志分别核 519、8、3 条嵌源记录、Source Link 映射与固定 Git 源码。随包分发意味着消费者能读取这些源码。无独立服务依赖的本例可接受显式加载，未核其他使用方部署限制或体积预算。仅实测此三包 net10.0。未测 IDE 自动取源、在线源码、旧客户端、集中服务、其他平台、生产宿主、签名和正式派发。公开签后下载与消费见[当批验收清单](nuget-batch-policy.md#下一次真实发行验收清单)。以下保留旧隔离样本及当时结论。
+
+## 旧布局对照
+
+2026-12-29 重取 ABP Framework 11.0.1 的 [Core](https://www.nuget.org/packages/Volo.Abp.Core/11.0.1)、[HangFire](https://www.nuget.org/packages/Volo.Abp.HangFire/11.0.1)、[BackgroundJobs.HangFire](https://www.nuget.org/packages/Volo.Abp.BackgroundJobs.HangFire/11.0.1) 和 [AspNetCore.Mvc](https://www.nuget.org/packages/Volo.Abp.AspNetCore.Mvc/11.0.1)。四个主包在 `lib` 中分别有 6、6、6、1 组同目录 DLL 与 Portable PDB，nuspec 均指向 [34a618fc](https://github.com/abpframework/abp/tree/34a618fc92362c2f17a5ff49eee514886d45616c)。样本说明包内布局，未验证 ABP 用户调试或其私有发布步骤。
+
+[候选任务](../../openspec/changes/archive/2026-12-31-compare-portable-pdb-delivery/tasks.md)已在下方对照基础上补验正常打包、真实调试、缓存和回退，远端取源另验。结果按包和环境给出，无需单独试点。原 10.6 仍是 26 对、52 件，符号与主包分别核验。
 
 ## 归档与冷还原
 
@@ -42,7 +65,7 @@
 
 ## 中断与待补证据
 
-**后续版本比较。** 用相同源码、SDK、配置和消费者，分别测独立符号及主包含 PDB 的候选，结果按普通安装、首次调试和再次调试分列。已有数据只覆盖实际测过的组合。补测时按下表同条件记录，不在正式发行中制造故障。
+**候选验收。** 以原同源对照为基线，按普通安装、首次调试和再次调试分列。比较只在隔离环境进行，不为实测另行上传独立符号，不在正式发行中制造故障。
 
 | 比较项 | 同口径记录 |
 | --- | --- |
@@ -51,15 +74,15 @@
 | 故障与恢复 | 服务可达、隔离模拟不可达及恢复后，分别用空缓存和有缓存复验。重启核对错误符号拒绝及无需重发的恢复步骤 |
 | 采用代价 | 记录发布操作数、索引等待、人工有效时间、消费者部署限制、源码和路径披露范围、旧客户端兼容与回退 |
 
-交付对照结果、适用范围和保留或调整建议。决定前继续执行[原符号策略](../../openspec/changes/define-dual-release-paths/design.md#符号策略的决定条件)。不得凭脚本示例、一次本地栈或单件时延更改冻结件。
+交付已测适用范围和额外设置。独立服务仅用于说明原方案和既有消费者限制，不能据此改变冻结件。
 
 - 独立交付须先核签后主包，再按独立意向处理符号，分验符号归档与按 DLL 调试标识取得的服务 PDB。服务中断时保留已验主包和原意向，恢复后续验相同 PDB、源码与读回，受理不明不得重发。已有匹配本地 PDB 可以恢复本例栈行号，普通主包还原无法单独取得它。
-- 若未来允许主包携带，主包取回后可从缓存恢复匹配 PDB 并显式复制。主包不可取且无缓存时两者都缺。归档内符号有误会影响整个冻结主包，须保留原件并另行决定修订，不能同版覆盖。仅凭本地可取无法判断是否仍需要集中符号索引。
-- 决策前需在受支持的干净调试环境对两组分别验证真实断点和调用栈，记录加载的模块、符号来源、源码提交与校验和。分别在真实服务可达、不可达、恢复后用空缓存与已有缓存复测，区分嵌源与在线取源，保留服务读回和失败证据。确认消费者是否依赖符号服务器、能否部署 PDB 及可接受的还原增量。本次没有连接服务，也没有实测故障恢复。仅在实测、决定和适用规范均支持时才可调整后续策略。
+- 新契约下，主包取回后可从缓存恢复匹配 PDB 并显式复制。主包不可取且无缓存时两者都缺。归档内符号有误会影响整个冻结主包，须保留原件并另行决定修订，不能同版覆盖。仅凭本地可取无法判断是否仍需要集中符号索引。
+- 在干净调试环境验证真实断点和调用栈，保留模块、符号来源、源码提交与校验和。分开记录嵌源与在线取源。核消费者是否依赖集中符号服务、能否部署 PDB 和还原增量。本次没有连接服务，也没有实测故障恢复。
 
 ## 2026-12-29 离线复验
 
-**P2.4 继续保留独立主符。** 本轮能证明普通消费者为三包多还原 527700 字节，默认构建仍未直接得到框架栈行号。尚无两组真实断点、真实服务或使用方接受增量的证据。[单库调试](106-release-readiness.md#日志和断点)的包、提交和环境不同，不能替代本轮。
+**原 P2.4 当时保留独立主符。** 本轮能证明普通消费者为三包多还原 527700 字节，默认构建仍未直接得到框架栈行号。尚无两组真实断点、真实服务或使用方接受增量的证据。[单库调试](106-release-readiness.md#日志和断点)的包、提交和环境不同，不能替代本轮。
 
 ### 同源输入
 
@@ -95,4 +118,4 @@ macOS 27.2.1 ARM64、SDK 10.0.405、运行时 10.0.16。一个 Release net10.0 �
 - B 默认组四次均从已还原的组内 NuGet 缓存手动复制，B 显式组直接使用输出，均得到第 29 行。未模拟主包也无法取得且包缓存为空的情形。
 - 在 A 默认输出上用 LLDB 2103.0.37.1 加载 SOS，预设 `bpmd Check.cs:29` 后执行 `run`。消费者挂起，约 23 秒后主动停止，退出 143。未确认挂起原因，无断点绑定或命中证据。未继续其他组的交互调试，未核符号实际加载位置、嵌源展示或在线取源。
 
-若新批获准改变契约，三包独立上传理论上由六件减为三件。本轮零发送。独立主包已受理但符号未就绪时保留主包验收和原意向，按同一调试标识续查。携带方案的主包响应不明时整件待查，禁止补发。两者均未演练远端受理、索引等待或计量人工时间。未核实依赖集中服务、禁止部署 PDB 的使用方或旧客户端。停用重封布局即可回到原主符对照。维持[二进制消费要求](../../openspec/specs/zero-binary-consumption/spec.md)，调整前仍需核对正式清单、主符验收、探针、回退及使用方决定。
+**以下仅保留原离线样例的恢复判断。** 按当时的隔离假设，三包独立上传理论上由六件减为三件。本轮零发送。独立主包已受理但符号未就绪时保留主包验收和原意向，按同一调试标识续查。携带方案的主包响应不明时整件待查，禁止补发。两者均未演练远端受理、索引等待或计量人工时间。未核实依赖集中服务、禁止部署 PDB 的使用方或旧客户端。停用重封布局即可回到原主符对照。维持[二进制消费要求](../../openspec/specs/zero-binary-consumption/spec.md)，调整前仍需核对正式清单、主符验收、探针、回退及使用方决定。
