@@ -73,7 +73,9 @@ class DeliveryTests(unittest.TestCase):
         self.assertEqual(len(result["verified"]), 53)
         self.assertEqual(len(result["checksums"].splitlines()), 53)
         self.assertEqual(result["notes"].count("https://www.nuget.org/packages/"), 27)
-        for part in ("[10.6.0]", "v10.5.4", "10.6.0-preview.2", "1.22.0-beta.1", "回退"):
+        for part in ("[10.6.0]", "v10.5.4", "10.6.0-preview.2", "1.22.0-beta.1", "回退", "未覆盖部分 DDL",
+                     "https://github.com/dusdong/du.aspnetboilerplate/blob/a1219678d4e918ada243eeb725522484e92544f2/"
+                     "docs/maintenance/106-stable-guide.md#最小安装复核"):
             self.assertIn(part, result["notes"])
         self.assertNotIn("private-path", json.dumps(result))
         self.assertNotIn("untrusted-file", result["checksums"])

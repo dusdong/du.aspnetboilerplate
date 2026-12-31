@@ -132,7 +132,7 @@ Du.Abp 10.6.0 的十一款框架包仅提供 `net10.0`，保留 `Abp` / `Abp.*` 
 
 当前 [v10.6.0 目标提交](https://github.com/dusdong/du.aspnetboilerplate/commit/c4cad97d4135b82da2eafc8b6e5f55027754e58d) 的[精确版本表](#精确版本)含 27 个主包。25 个符号包已验，OpenTelemetry 修订符号仍待核实。已验证公开固定模板新装，分别验证了标准 v10.5.4 和上述预览组合在 SQL Server 上的升级回退。保留升级后的备份及增量，回切旧库后按业务决定如何补偿。其他补丁、数据库及生产环境的兼容性未由这次演练确认。
 
-发布前按有效清单完成整线公开消费，核实两路回执的适用范围，补齐实际发布日期、公开固定指南链接和唯一校验附件。未核项目保持待验。
+[正文生成器](../../eng/release_scope.py)已引用[安装与升级实测指南的固定快照](https://github.com/dusdong/du.aspnetboilerplate/blob/a1219678d4e918ada243eeb725522484e92544f2/docs/maintenance/106-stable-guide.md#最小安装复核)，并说明两路中断恢复和数据补偿的边界。发布前仍须完成整线公开消费，核实六项回执，生成唯一校验附件。实际发布时间以发布后匿名回读的 `published_at` 为准。
 
 ## 公开附件隔离方案
 
