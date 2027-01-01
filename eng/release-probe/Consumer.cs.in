@@ -1,0 +1,44 @@
+// 下列片段由发行工具从已核准的消费探针取出，批次不提供代码。
+using System.Runtime.InteropServices;
+using System.Runtime.Loader;
+using System.Security.Cryptography;
+using System.Text.Json;
+using Abp;
+// IMPORTS
+
+// CORE
+// QUERY
+// TELEMETRY
+#if FULL
+var scenarios = await Scenarios.Run(mapper);
+#endif
+
+// 不用 Assembly.Load 补载。记录所有受控程序集，包括未登记的同名前缀。
+var loaded = AppDomain.CurrentDomain.GetAssemblies()
+    .Where(a => !a.IsDynamic && (a.GetName().Name is "Probe"/* ASSEMBLIES */
+        || a.GetName().Name.StartsWith("Abp.", StringComparison.OrdinalIgnoreCase)))
+    .Select(a => new {
+        name = a.GetName().Name, identity = a.FullName, path = a.Location,
+        sha256 = Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(a.Location))),
+        standard = AssemblyLoadContext.GetLoadContext(a) == AssemblyLoadContext.Default
+    }).ToArray();
+#if OTEL
+if (!AppDomain.CurrentDomain.GetAssemblies().Any(a => a.GetName().Name == "OpenTelemetry.Instrumentation.Hangfire"))
+    throw new InvalidOperationException("缺少作业插桩的实际加载记录。");
+#endif
+using var receipt = new FileStream("runtime.json", FileMode.CreateNew);
+JsonSerializer.Serialize(receipt, new {
+#if FULL
+    page.Id, sql, cleaned, mapped = list.Count, scenarios, matched = nameof(ProbeContext),
+#else
+    completed, lines, connections = Array.Empty<string>(),
+#endif
+#if OTEL
+    job = CheckJob.Done.Task.IsCompletedSuccessfully, jobSpans,
+#endif
+    loaded, pid = Environment.ProcessId,
+    os = RuntimeInformation.OSDescription, arch = RuntimeInformation.ProcessArchitecture.ToString(),
+    runtime = RuntimeInformation.FrameworkDescription
+});
+
+// TYPES

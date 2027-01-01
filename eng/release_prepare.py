@@ -18,6 +18,7 @@ from verify import read_json, sha256
 MAIN_VERSION = 3
 MAIN_SYMBOLS = "in-package"
 INSPECTOR = "nupkg/inspect-next-major.cs"
+PACK_TOOLS = {"eng/release_pack.py", "eng/release_pack.targets"}
 SHARED = ("Directory.Build.props", "common.props", "configureawait.props", "global.json", INSPECTOR)
 
 
@@ -196,6 +197,12 @@ def build(inputs, pins, *, roots, work):
 
 
 def _build(docs, rows, pins, roots, work, *, main=False):
+    evaluated = main and docs["topology"]["schemaVersion"] == MAIN_VERSION
+    if evaluated:
+        require(PACK_TOOLS <= docs["toolchain"]["tools"].keys(), "toolchain.pack")
+        import release_pack as pack
+        from release_mapping import _feed
+        from verify_unified_consumer import controlled
     reserve(work, roots)
     try:
         plan = docs["plan"]
@@ -204,7 +211,9 @@ def _build(docs, rows, pins, roots, work, *, main=False):
             (work / "symbols").mkdir()
         feed.mkdir()
         (work / "evidence").mkdir()
-        lock = copy_feed(work, roots, docs)
+        lock = _feed(roots["feed"], docs["source"]) if evaluated else copy_feed(work, roots, docs)
+        if evaluated:
+            require(not any(map(controlled, lock)), "feed.external.controlled")
         approved = dict(lock)
         reused = []
         for item in plan["reuse"]:
@@ -221,11 +230,17 @@ def _build(docs, rows, pins, roots, work, *, main=False):
         if "src/Abp" not in paths:
             paths.append("src/Abp/BaseBuild.props")
         src = work / CLASSIC
-        hashes = export(roots["source"] / CLASSIC, docs["source"]["productionCommits"][CLASSIC], paths, src)
+        if evaluated:
+            baseline = read_json(roots["baseline"] / "manifest.json")["inputs"]
+            hashes = pack.sources(roots, docs, baseline, src, names, rows)
+            (work / "release_pack.targets").write_bytes(read(roots["source"], "eng/release_pack.targets", "targets"))
+        else:
+            hashes = export(roots["source"] / CLASSIC, docs["source"]["productionCommits"][CLASSIC], paths, src)
         sdk = docs["toolchain"]["dotnet"]
         require(read_json(src / "global.json")["sdk"] == dict(version=sdk, rollForward="disable", allowPrerelease=False),
                 "source.sdk")
-        cli = Dotnet(work, sdk, dict(external=work / "external", feed=feed))
+        external = (roots["feed"] if evaluated else work) / "external"
+        cli = Dotnet(work, sdk, dict(external=external, feed=feed))
         (work / "release.targets").write_bytes(read(roots["source"], "eng/release.targets", "targets"))
         tool = inspector(cli, roots["source"], (src / INSPECTOR).read_bytes())
         debug_tool = inspector(cli, roots["source"], read(roots["source"], "eng/r4-inspection/Program.cs", "debug"),
@@ -233,6 +248,11 @@ def _build(docs, rows, pins, roots, work, *, main=False):
         previous = {row["packageId"]: row for row in docs["baseline"]["packages"]}
         packages, builds = [], {}
         for name in names:
+            if evaluated:
+                item, builds[name] = pack.package(cli, docs, roots, rows, previous[name], name, hashes,
+                                                   tool, debug_tool, approved, baseline)
+                packages.append(item)
+                continue
             first = name in docs.get("topology", {}).get("firstRelease", ())
             old = previous[docs["policy"]["product"] if first else name]
             pair, builds[name] = package(cli, docs, roots, rows, old, name, hashes, tool, approved, first=first,

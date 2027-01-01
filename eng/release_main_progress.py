@@ -10,6 +10,7 @@ from release_mapping import SHA, digest, fields, match, require, valid
 _COMMON = "target publisher manifestSha256 batchId authorizationSha256 runId at event "
 _FIELDS = {
     "open": "selected rerun",
+    "inspection": "selected rerun stage",
     "wait": "sequence until",
     "exchange": "expiresAt",
     "blocked": "sequence prerequisites",
@@ -85,9 +86,10 @@ def _replay(manifest, scope, rows):
         fields(row, _COMMON + _FIELDS[event] + (" index executionCommit" if public else ""), "progress.event")
         require(all(row[k] == v for k, v in binding.items()), "progress.binding")
         valid(_number(row["at"]), "progress.at")
-        if event == "open":
-            if pending and first_failure is None:
-                first_failure = pending
+        if event in ("open", "inspection"):
+            if run and run["stopped"] is None and first_failure is None:
+                first_failure = pending or dict(runId=run["runId"], at=rows[index-1]["at"], evidence=index-1,
+                                                outcome="interrupted", reason="missing-stop")
             run_id = match(row["runId"], r"[1-9][0-9]{0,19}" if public else "[0-9a-f]{32}", "progress.run")
             require(run_id not in seen, "progress.run")
             seen.add(run_id)
@@ -105,6 +107,15 @@ def _replay(manifest, scope, rows):
         if public:
             require(_number(row["index"]) and row["index"] == index - first
                     and row["executionCommit"] == scope["executionCommit"], "progress.hosted")
+        if event == "inspection":
+            stage = row["stage"]
+            require(public and stage in ("step-skipped", "step-missing", "events-missing", "log-unavailable"),
+                    "progress.inspection")
+            outcome = "notStarted" if stage == "step-skipped" else "unknown"
+            run.update(opened=None, stopped=row["at"], outcome=outcome, reason=stage)
+            if first_failure is None:
+                first_failure = dict(runId=run_id, at=row["at"], evidence=index, outcome=outcome, reason=stage)
+            continue
         if pending is not None:
             require(event in ("result", "stop"), "progress.missingResult")
         if "sequence" in row:
@@ -151,12 +162,15 @@ def _replay(manifest, scope, rows):
             else:
                 require(pending is None and row["reason"] is None, "progress.stop")
             run.update(stopped=row["at"], outcome=row["outcome"], reason=row["reason"])
-    return runs, attempts, blocked, first_failure or pending
+    if run and run["stopped"] is None and first_failure is None:
+        first_failure = pending or dict(runId=run["runId"], at=rows[-1]["at"], evidence=len(rows)-1,
+                                        outcome="interrupted", reason="missing-stop")
+    return runs, attempts, blocked, first_failure
 
 
-def _counts(attempts):
+def _counts(attempts, uncertain):
     sent = [a for a in attempts if a["started"]]
-    unknown = any(a["started"] is None for a in attempts)
+    unknown = uncertain or any(a["started"] is None for a in attempts)
     distinct = len({a["sequence"] for a in sent})
     return dict(cliStarts=None if unknown else len(sent), confirmedStarts=len(sent),
                 repeatedStarts=None if unknown else len(sent) - distinct,
@@ -171,6 +185,10 @@ def status(raw, manifest_sha256, *, candidate, history, history_sha256, review=N
     rows = push.batch_history(history, manifest_sha256)
     require(digest(encode(rows)) == match(history_sha256, SHA, "progress.history"), "progress.history")
     runs, attempts, blocked, first_failure = _replay(manifest, scope, rows)
+    tails = push.unobserved(rows) if scope["target"] == push.PUBLIC else {}
+    uncertain = {n: run for run, remaining in tails.items() for n in remaining}
+    last_event = {row["runId"]: index for index, row in enumerate(rows)}
+    observed = {n: index for index, row in enumerate(rows) if row["event"] == "inspection" for n in row["selected"]}
     valid(review is None or isinstance(review, Review), "progress.review")
     if review is not None:
         review.check(scope)
@@ -205,6 +223,8 @@ def status(raw, manifest_sha256, *, candidate, history, history_sha256, review=N
         elif verified or accepted:
             ready.add(name)
             state, action = ("verified", "reuse") if verified else ("accepted", "verify")
+        elif n in uncertain:
+            state, action = "unknown", "inspect"
         elif not tried:
             state, action = "notStarted", "rerun"
         elif outcome in ("duplicate", "unknown"):
@@ -214,9 +234,16 @@ def status(raw, manifest_sha256, *, candidate, history, history_sha256, review=N
         ref = last.get("result", last["evidence"]) if last else None
         if n in blocked and (ref is None or blocked[n] > ref):
             ref = blocked[n]
+        stage = rows[ref]["event"] if ref is not None else "plan"
+        if n in uncertain and (ref is None or last_event[uncertain[n]] > ref):
+            ref = last_event[uncertain[n]]
+            stage = rows[ref].get("stage", "missing-stop")
+        elif ref is None and n in observed:
+            ref = observed[n]
+            stage = rows[ref]["stage"]
         summary.append(push.daily.scope(item) | dict(status=state, nextAction=action, prerequisites=missing,
-                       stage=rows[ref]["event"] if ref is not None else "plan", evidence=ref,
-                       attemptCount=len(tried), outcome=outcome,
+                       stage=stage, evidence=ref,
+                       attemptCount=None if n in uncertain else len(tried), outcome=outcome,
                        firstFailure=next((a for a in tried if a["outcome"] != "accepted"), None)))
     failed = [p for p in summary if p["status"] != "verified"]
     consumed = review is not None and review.consumed
@@ -228,7 +255,8 @@ def status(raw, manifest_sha256, *, candidate, history, history_sha256, review=N
                 total=len(summary), packages=summary,
                 reuse=reuse, attempts=attempts, runs=runs, failures=failures, consumed=consumed,
                 firstFailure=first_failure,
-                **_counts(attempts), exitCode=0 if complete else 1, writeOperations=False, externalReads=False, externalWrites=False)
+                **_counts(attempts, bool(uncertain)), exitCode=0 if complete else 1,
+                writeOperations=False, externalReads=False, externalWrites=False)
 
 
 def rerun(raw, manifest_sha256, *, candidate, history, history_sha256, failures, state, authorization,
@@ -246,11 +274,16 @@ def rerun(raw, manifest_sha256, *, candidate, history, history_sha256, failures,
     if selected is None:
         selected = eligible
     valid(isinstance(selected, tuple) and all(n in eligible for n in selected), "progress.filter")
-    selection = push.Selection(manifest_sha256, selected, verified, conflicts, True, history_sha256)
+    # 作业只能复读上传事件。控制端的跳过证明另由派发和首次作业从平台再核。
+    known = push.batch_history(history, manifest_sha256)
+    dispatch_pin = digest(encode([row for row in known if row["event"] != "inspection"]))
+    selection = push.Selection(manifest_sha256, selected, verified, conflicts, True, dispatch_pin)
     if not selected:
         return [] if report["failures"]["target"] == "isolated" else None
     require(report["runs"] and all(r["authorizationSha256"] == authorization_sha256 for r in report["runs"]),
             "progress.authorization")
+    require(all(row["stage"] == "step-skipped" for row in known if row["event"] == "inspection"),
+            "progress.unknownBudget")
     batch = push.Batch(raw, manifest_sha256, candidate=candidate, authorization=authorization,
                        authorization_sha256=authorization_sha256, selection=selection)
     if batch.scope["target"] == "isolated":

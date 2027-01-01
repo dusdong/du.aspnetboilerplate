@@ -18,6 +18,8 @@ result = prepare_main(inputs | {"plan": plan_bytes}, pins | {"plan": plan_pin},
 - `read_main(raw, manifest_sha256, candidate=folder)` 给受信作业读取已独立核准的清单原始字节和主包。返回清单，验证原始摘要、批次、目标、来源绑定、键、顺序、前置、逐包字节、声明与逐目标 DLL/PDB。根目录按 `feed/<ID>.<version>.nupkg` 取件，不需要本地冷验缓存。作业仍须从受信上下文核对批准、发布者、作业与执行提交、目标、动作、预算和有效窗口。隔离输入只可供隔离验证。
 - 清单的 `batchId` 为 `main-` 加计划完整摘要，签前候选单独用 `local-` 标识。顶层保存 `target, product, releaseLine, createdAt, source, toolchain, policy, request, versions` 及输入摘要 `bindings`。唯一待发集合 `packages` 按序列出新制主包、声明、前置、调试资产、签名前字节与身份。复用、排除、场景、传播原因和消费范围分别见 `reuse, excluded, checks, topology, consumption`。确认计划和生成清单均不签发权限，所有授权及执行记录另存。
 
+求值拓扑 3 的普通换版见[已核输入的替换和复读](release-selection.md#求值组合的制备与独立复读)。`plan_main` 成功后仍须以 `release_scenarios.select(plan)` 核实受信行为组合。未覆盖时不得进入制备。原拓扑 2 沿用原探针和工具。
+
 ## 第三版批量推送接口
 
 [推送器](../../eng/release_main_push.py)与[受信入口](../../eng/release_main_hosted.py)分别导出 `API_VERSION=1`。受信调用方先验工具来源和文件摘要，再调用接口。现有 10.6 入口保持原约。以下是第三版的 Python 交接，正式授权和公开验收另行取得。
@@ -26,15 +28,57 @@ result = prepare_main(inputs | {"plan": plan_bytes}, pins | {"plan": plan_pin},
 2. 维护者核准的单份 JSON 用 `release_contract.encode` 保存，独立固定 SHA-256。字段为上述 `scope`、`actions`（`push` 及获准的 `retry`、`rerun`、`inspect`）、UTC 整秒 `startsAt` 和 `expiresAt`（左闭右开）、整份许可的正整数启动预算 `maxStarts`、可选正整数 `windowLimit`（默认 250）、已核账户签名策略 `accountPolicy=unsignedAllowed` 和有效权限依据 `permissionSha256`。隔离仅限 `isolated`，正式仅限 `https://api.nuget.org/v3/index.json`。已验复用项不上传。
 3. `prepare_batch(inputs, pins, roots=roots, authorization=raw, authorization_sha256=pin, selection=selection)` 接上节十二角色。空计划仅用九角色，空计划与全部已验均可省许可，返回 `None`。其余返回 `Batch`。默认选全部，重跑由受信读者提供 `Selection(manifest_sha256, selected, verified=(), conflicts=(), rerun=True)`。序号元组严格递增，已验及冲突来自独立核验，禁止从失败清单自报取得。只有许可含 `rerun` 时才能显式重跑，启动失败与 CLI 请求分别记录。
 4. `simulate(batch, state=state, port=port)` 仅接受隔离批和 `Isolated` 传输替身。用同源同身份共用的既有独占目录，按次追加并同步 `attempts.jsonl`，返回本次事件。`events(state)` 只读全部隔离运行，按清单摘要分批，窗口不按批次重置。
-5. 正式 `dispatch(batch, state=state, draft=draft_id, recheck=recheck)` 只接受受信控制端。使用独立的控制目录。无待发件返回 `None`。派发前受信函数 `recheck()` 重核撤销、停止、适用权限与账户事实，返回仍有效的独立权限依据摘要。控制端保存派发参数和可得的运行绑定，结果不明时先按派发轮次核实在途。仅取[既有冻结原件](nuget-batch-policy.md#受信入口)。受信作业重新核权并取件，使用和隔离端相同的调度器。完成后按绑定调用 `read_run(runId, head, title)`，新作业从同源历史重建窗口。保留原运行和脱敏回执，不能用过期或已删日志证明未启动。
+5. 正式 `dispatch(batch, state=state, draft=draft_id, recheck=recheck)` 只接受受信控制端。使用独立的控制目录。无待发件返回 `None`。派发前受信函数 `recheck()` 重核撤销、停止、适用权限与账户事实，返回仍有效的独立权限依据摘要。控制端保存派发参数和可得的运行绑定，结果不明时先按派发轮次核实在途。仅取[既有冻结原件](nuget-batch-policy.md#受信入口)。受信作业重新核权并取件，使用和隔离端相同的调度器。完成后按[外部检查接口](#第三版外部检查接口)取得原运行证据，新作业从同源历史重建窗口。保留原运行和脱敏回执，不能用过期或已删日志证明未启动。
+
+[受信作业](../../.github/workflows/publish-main-nuget.yml)固定检出本次执行提交并取得发行仓历史，不检出组件，不持久化凭据。拓扑 2 仍要求每个生产提交与执行 `HEAD` 的 gitlink 完全一致。拓扑 3 按冻结清单的 `bindings.topology` 核对原登记，再从 `productionReleases` 逐仓定位生产发行提交。该提交须为执行提交本身或其可证祖先，生产树的 gitlink 须同时匹配 `source.gitlinks`、`source.productionCommits` 和核准范围。执行树允许指针前移，仍须保留相应 gitlink。两棵树的 `.gitmodules` 均须匹配登记路径及仓库 URL。缺对象、归属不明、来源或摘要不符时在换证与上传前停止，不以当前检出替代历史来源。
 
 每条事件携带 `target, publisher, batchId, manifestSha256, authorizationSha256, runId, at, event`，时间为 UTC Unix 秒。一次运行从 `open` 开始，按需记录 `exchange`、`wait`、`blocked`。每个 `start` 仅登记即将启动的一件，含原序号、键、摘要与轮内尝试号。`result` 同序号和尝试号，含启动事实、退出码、可辨 HTTP 阶段与状态、等待依据和分类。缺 `result` 的启动意向保守占额度，实际启动及结果保持未知。`stop` 仅结束该次发送，缺失不抹去单件证据。事件不能授权或替代批末验收。
 
+## 第三版外部检查接口
+
+离线查看只复读原件。只有控制端显式选择外查后，才从独立登记读取原授权、草稿 ID、原轮次输入和检查依据。原推送授权含 `inspect` 且仍有效时可用它检查。另获核准时，检查原件只含以下字段，不能带上传动作、凭据、重跑选件或预算。
+
+| 字段 | 核对依据 |
+| --- | --- |
+| `schemaVersion` | 整数 `1` |
+| `target, batchId, manifestSha256, authorizationSha256` | 同一正式源、原批、冻结摘要和原授权摘要 |
+| `roundId` | 本地保存的原派发轮次，32 位小写十六进制。每次取证仅核这一轮 |
+| `actions` | 非空、无重复，只允许 `collect`（取作业证据）和 `verify`（补验本批公开实物）中获准的动作 |
+| `startsAt, expiresAt` | 本次检查独立的 UTC 整秒时窗，左闭右开 |
+
+受信回调 `recheck(action)` 每次从独立登记复核适用动作未停用、相应许可未撤销、原件和登记未变。另证时返回独立保存的检查原件 SHA-256，使用原 `inspect` 时返回原 `authorizationSha256`。任一条件失效须拒绝。不可直接回传待验材料自报值。写入的 `recheck()` 仍单独核权限和账户，只有原写入许可可以派发。
+
+```python
+import release_main_hosted as hosted
+import release_main_push as push
+import release_public_verify as acceptance
+
+# 先核完整冻结输入。这里即使原推送许可已到期或没有待发件也能复读历史身份。
+batch = push.Batch(raw, manifest_sha256, candidate=candidate,
+                   authorization=authorization, authorization_sha256=authorization_pin)
+# 用原 inspect 时 permit 和 permit_pin 都传 None。
+access = dict(state=state, draft=draft_id, round_id=round_id, recheck=recheck,
+              permit=permit, permit_sha256=permit_pin)
+record = hosted.collect_round(hosted.Inspection(batch, action="collect", **access))
+# 独立保存 record["binding"]、record["events"] 和原件摘要。已核旧轮次按原登记复读。
+# 另获 verify 时可直接用相应轮次的 access，不要求重做 collect。
+checked, review = acceptance.verify_main_batch(
+    raw, manifest_sha256, candidate=candidate, history=history, history_sha256=history_pin,
+    evidence_root=evidence, work=work, baseline=baseline, debugger=debugger, previous=previous,
+    inspection=hosted.Inspection(batch, action="verify", **access))
+```
+
+- 派发响应丢失时保留 `<roundId>.json`。取证在原控制目录独占执行，按标题核唯一候选、仓库、工作流、操作者、执行提交、首次尝试与终态。仅在核实后独占补存缺少的 `<roundId>-run.json`。已有绑定须完全相同。已知绑定可调用 `read_run(runId, head, title, inspection=...)` 取得同一事件列表。未匹配、多匹配、绑定冲突、仍在运行或归属不符均停写，不派发新作业查证。
+- 作业明确跳过上传时，控制端保存一条 `event=inspection, stage=step-skipped` 的观察，按原筛选记未启动。缺步骤、无逐件事件或日志不可读分别记 `step-missing`、`events-missing`、`log-unavailable`，未证实的次数保持未知，不把缺证解释成零启动。可证前缀按原顺序保留，不补造上传事件。重取须保留旧原件，同一运行不能重复累计或用较短前缀覆盖已知事实。
+- 逐轮取证后按下节汇合本批历史。补验只核原冻结范围的公开包、源码与消费，可以独立于未决发送结果进行。已有同批其他轮次按原证据本地复读，检查一轮不得读取其他轮的日志。未查明的轮次单列待取证，不能以公开同物追认上传，也不能按空历史重派。
+- `push.remaining_starts(history, grant, authorization_sha256)` 返回原许可保守可用额度。已记 `start` 缺结果仍占名额，截断后的潜在启动按剩余键及获准重试上限保留额度。缺整段上传证据时返回 `None` 并停止重跑。未取证的轮次也须在控制端显示预算未知。滚动窗口另由原作业历史复核。
+- 每次查平台、读取日志、匿名取件及启动联网验签或还原前重核对应许可。控制端能限制第三方命令的启动，不能逐次拦截命令内部的 HTTP 请求。检查中断保留已产生的原件，后续使用新的独占目录和最近一次已登记的完整回执。离线复读、原主符读者和隔离镜像不要求外查许可。
+
 ## 第三版按键恢复接口
 
-[release_main_progress.py](../../eng/release_main_progress.py) 导出 `API_VERSION=1`。先按[第三版冻结接口](#第三版冻结接口)核完整输入和工具，保留清单、候选及每次运行原件。查看与编制筛选只读本地材料，无需上传权限。九角色合法空计划由上节 `prepare_batch` 确认后直接返回 0，不伪造空清单。
+[release_main_progress.py](../../eng/release_main_progress.py) 导出 `API_VERSION=1`。先按[第三版冻结接口](#第三版冻结接口)核完整输入和工具，保留清单、候选及每次运行原件。查看与编制筛选只读本地材料，无需上传权限。九角色合法空计划由[推送入口](#第三版批量推送接口)的 `prepare_batch` 确认并返回 `None`，调用方退出 0，不伪造空清单。
 
-1. 用 `status(raw, manifest_sha256, candidate=candidate, history=history, history_sha256=pin, review=review)` 重算。前两项是第三版原始清单字节及独立登记的摘要。隔离事件取 `release_main_push.events(state)`。正式事件由受信方另行按每次派发绑定调用 `read_run` 取得，核实归属和覆盖范围后保存，离线重建不联网。按 `release_mapping.digest(release_contract.encode(release_main_push.batch_history(history, manifest_sha256)))` 固定本批事件摘要，隔离按原落盘顺序，正式按运行号和步骤内原序。摘要在证据取得时独立登记，重启时比对，不能拿待验材料的当前值自动刷新。原件缺失不可当作空历史。
+1. 用 `status(raw, manifest_sha256, candidate=candidate, history=history, history_sha256=pin, review=review)` 重算。前两项是第三版原始清单字节及独立登记的摘要。隔离事件取 `release_main_push.events(state)`。正式事件由受信方另行按每次派发轮次调用 `collect_round` 取得，核实归属和覆盖范围后保存，离线重建不联网。按 `release_mapping.digest(release_contract.encode(release_main_push.batch_history(history, manifest_sha256)))` 固定本批事件摘要，隔离按原落盘顺序，正式按运行号和步骤内原序。摘要在证据取得时独立登记，重启时比对，不能拿待验材料的当前值自动刷新。原件缺失不可当作空历史。
 2. `review` 可省。验收读者独立核查原件后才可传 `Review(manifest_sha256, evidence_sha256, verified=(), conflicts=(), reuse_verified=(), reuse_conflicts=(), consumed=False)`。结果绑定同一清单和独立验收证据摘要。新制件按原序号递增元组，复用件按原包 ID 元组。`verified` 表示已验同物，`consumed` 表示整批所需消费已通过。禁止直接接收外部自报的这些字段。上游冲突要求复核下游，保留实际发送事实。
 3. 读 `packages` 和 `reuse` 看逐键状态，`total` 只数原新制件。`runs` 保留每轮申请、停止和未见末尾记录的事实，`attempts` 保留逐次启动意向及可证结果，`firstFailure` 保留首个异常。`evidence`、`result` 按本批事件从 0 索引。`confirmedStarts` 是确认的启动数，`cliStarts`、`repeatedStarts`、`httpCount` 缺证为 `null`。重复启动按同键第二次起计，是否获准另核原许可。`exitCode` 在所有新制和复用件已验且整批消费通过时为 0，否则为 1。调用方将 `Blocked` 映射为 1，`InvalidInput` 映射为 2。
 4. 保存 `release_contract.encode(report["failures"])` 原字节。显式重跑调用 `rerun`，传同一组 `status` 参数，另传 `failures` 原字节、`state`、独立的 `authorization` 原字节及 `authorization_sha256`。可另传 `selected` 原序号严格递增元组，省略时选全部可重跑项，含可随前置解阻的下游。隔离仅传 `port`，正式另传 `draft`、`recheck`，返回值同推送器的 `simulate` 或 `dispatch`。本次筛选不改变原分母。已验、已受理及冲突项不重发，批末验收另算。
@@ -57,7 +101,7 @@ status, review = acceptance.read_main_batch(
 ```
 
 1. `candidate` 为原候选根，`baseline` 为原复用件根，无复用可省。`evidence_root` 为冻结时的验收根，含 `evidence/preflight.json`、检查器日志、默认与显式消费工程和回退工程与缓存。核查在互不嵌套的独占绝对路径操作，`work` 须为未创建的新目录。第一次传 `previous=None`，显式续验必须传最近已登记的 `(上次目录, 上次独立摘要)`。保留旧目录及首败，不用当前文件摘要替换登记。
-2. 正式清单的 `isolated=None`，只在明确获准联网取件时调用。隔离清单则须提供镜像目录。用 `prepare_main_mirror(raw, manifest_sha256, candidate=candidate, evidence_root=evidence, work=mirror)` 从原默认冷验缓存提取隔离镜像。只在副本中增加固定测试成员及模拟登记。该镜像和 `simulated=True` 的结果都不能转作公开验收或上传。
+2. 正式清单的 `isolated=None`，另传[有效检查许可](#第三版外部检查接口) `inspection`。隔离清单则须提供镜像目录。用 `prepare_main_mirror(raw, manifest_sha256, candidate=candidate, evidence_root=evidence, work=mirror)` 从原默认冷验缓存提取隔离镜像。只在副本中增加固定测试成员及模拟登记。该镜像和 `simulated=True` 的结果都不能转作公开验收或上传。
 3. [冷还原与行为](../../eng/release_consumption.py)沿用登记工程、探针及整个还原图。正式批仅用 nuget.org，核实际缓存包与相应签后下载摘要、依赖、实载程序集与代表调用。默认与显式复制分别从空缓存执行，按[调试入口](../../eng/release_main_debug.py)在同一输出首次和再次启动核实进程、模块、生产源码行、真实命中及正常退出。`debugger_directory` 为经审的 netcoredbg 独占目录，`debugger_pins` 是独立登记的文件名到 SHA-256 表，包含程序和全部伴随文件。默认不复制时可无命中，显式两次各须命中每个适用包。未提供调试器不能关闭。回退用原已验基线整图另做空缓存还原、实载和调用，单列 `frozen-baseline`。
 4. 当前适用范围为已登记的经典仓 net10.0 消费探针，断点按已核源文件与行号固定，源码变化后需另核适用性。缺探针不得扩大结论。模板、采用方宿主和生产支持另验。按[结果约定](nuget-batch-policy.md#公开核验与退出)查看 `verification`、`consumer` 和原状态字段。复读按已登记 `review.json` 摘要核对原件，重新合并当前事件。仅传本次返回的 `review` 给按键恢复接口，不能从报告自行生成。已知冲突保留并传递下游。受理缺索引只补验，消费失败不重新上传。
 

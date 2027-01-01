@@ -1,0 +1,312 @@
+{
+  "schemaVersion": 1,
+  "profiles": {
+    "basic": {
+      "required": [
+        "unit-of-work"
+      ],
+      "optional": [
+        "file-log",
+        "hangfire-span"
+      ]
+    },
+    "integration": {
+      "required": [
+        "adapter-update",
+        "ajax-response",
+        "application",
+        "application-store",
+        "background-job",
+        "cache-adapter",
+        "claims",
+        "collection-update",
+        "context-matcher",
+        "date-binding",
+        "file-log",
+        "hangfire-span",
+        "http-unit-of-work",
+        "identity-attribute",
+        "ldap-settings",
+        "mime",
+        "normalize-user",
+        "object-update-and-projection",
+        "page-size",
+        "reconnect",
+        "request-log",
+        "rounding",
+        "sanitize",
+        "soft-delete",
+        "tenant-isolation",
+        "tenant-users",
+        "unit-of-work"
+      ],
+      "optional": []
+    }
+  },
+  "assemblies": {
+    "Abp": {
+      "repository": "aspnetboilerplate",
+      "behavior": "unit-of-work",
+      "frameworks": {
+        "net10.0": {
+          "document": "/_/src/Abp/Check.cs",
+          "line": 29
+        }
+      }
+    },
+    "Abp.Castle.Log4Net": {
+      "repository": "aspnetboilerplate",
+      "behavior": "file-log",
+      "frameworks": {
+        "net10.0": {
+          "document": "/_/src/Abp.Castle.Log4Net/Castle/Logging/Log4Net/Log4NetLoggerFactory.cs",
+          "line": 57
+        }
+      }
+    },
+    "Abp.OpenTelemetry": {
+      "repository": "aspnetboilerplate",
+      "behavior": "hangfire-span",
+      "frameworks": {
+        "net10.0": {
+          "document": "/_/src/Abp.OpenTelemetry/Setup.cs",
+          "line": 23
+        }
+      }
+    },
+    "Abp.AspNetCore": {
+      "repository": "aspnetboilerplate",
+      "behavior": "http-unit-of-work",
+      "frameworks": {
+        "net10.0": {
+          "document": "/_/src/Abp.AspNetCore/AspNetCore/Uow/UnitOfWorkMiddleware.cs",
+          "line": 27
+        }
+      }
+    },
+    "Abp.AspNetCore.OpenIddict": {
+      "repository": "aspnetboilerplate",
+      "behavior": "claims",
+      "frameworks": {
+        "net10.0": {
+          "document": "/_/src/Abp.AspNetCore.OpenIddict/AspNetCore/OpenIddict/Claims/AbpDefaultOpenIddictClaimsPrincipalHandler.cs",
+          "line": 23
+        }
+      }
+    },
+    "Abp.AspNetCore.SignalR": {
+      "repository": "aspnetboilerplate",
+      "behavior": "reconnect",
+      "frameworks": {
+        "net10.0": {
+          "document": "/_/src/Abp.AspNetCore.SignalR/AspNetCore/SignalR/Hubs/AbpHubBase.cs",
+          "line": 62
+        }
+      }
+    },
+    "Abp.AutoMapper": {
+      "repository": "aspnetboilerplate",
+      "behavior": "adapter-update",
+      "frameworks": {
+        "net10.0": {
+          "document": "/_/src/Abp.AutoMapper/AutoMapper/AutoMapperObjectMapper.cs",
+          "line": 23
+        }
+      }
+    },
+    "Abp.EntityFramework.Common": {
+      "repository": "aspnetboilerplate",
+      "behavior": "context-matcher",
+      "frameworks": {
+        "net10.0": {
+          "document": "/_/src/Abp.EntityFramework.Common/DbContextTypeMatcher.cs",
+          "line": 45
+        }
+      }
+    },
+    "Abp.EntityFrameworkCore": {
+      "repository": "aspnetboilerplate",
+      "behavior": "soft-delete",
+      "frameworks": {
+        "net10.0": {
+          "document": "/_/src/Abp.EntityFrameworkCore/EntityFrameworkCore/AbpDbContext.cs",
+          "line": 107
+        }
+      }
+    },
+    "Abp.Extension": {
+      "repository": "aspnetboilerplate",
+      "behavior": "rounding",
+      "frameworks": {
+        "net10.0": {
+          "document": "/_/src/Abp.Extension/Extensions/DecimalExtension.cs",
+          "line": 25
+        }
+      }
+    },
+    "Abp.HangFire.AspNetCore": {
+      "repository": "aspnetboilerplate",
+      "behavior": "background-job",
+      "frameworks": {
+        "net10.0": {
+          "document": "/_/src/Abp.HangFire.AspNetCore/Hangfire/HangfireBackgroundJobManager.cs",
+          "line": 24
+        }
+      }
+    },
+    "Abp.HtmlSanitizer": {
+      "repository": "aspnetboilerplate",
+      "behavior": "sanitize",
+      "frameworks": {
+        "net10.0": {
+          "document": "/_/src/Abp.HtmlSanitizer/HtmlSanitizer/HtmlSanitizerBase.cs",
+          "line": 18
+        }
+      }
+    },
+    "Abp.Infrastructure": {
+      "repository": "aspnetboilerplate",
+      "behavior": "page-size",
+      "frameworks": {
+        "net10.0": {
+          "document": "/_/src/Abp.Infrastructure/Configuration/InfrastructureSettingProvider.cs",
+          "line": 10
+        }
+      }
+    },
+    "Abp.MailKit": {
+      "repository": "aspnetboilerplate",
+      "behavior": "mime",
+      "frameworks": {
+        "net10.0": {
+          "document": "/_/src/Abp.MailKit/EmailExtensions.cs",
+          "line": 25
+        }
+      }
+    },
+    "Abp.RedisCache": {
+      "repository": "aspnetboilerplate",
+      "behavior": "cache-adapter",
+      "frameworks": {
+        "net10.0": {
+          "document": "/_/src/Abp.RedisCache/Runtime/Caching/Redis/AbpRedisCache.cs",
+          "line": 37
+        }
+      }
+    },
+    "Abp.Serilog": {
+      "repository": "aspnetboilerplate",
+      "behavior": "request-log",
+      "frameworks": {
+        "net10.0": {
+          "document": "/_/src/Abp.Serilog/Logging.cs",
+          "line": 34
+        }
+      }
+    },
+    "Abp.SqlSugar": {
+      "repository": "aspnetboilerplate",
+      "behavior": "identity-attribute",
+      "frameworks": {
+        "net10.0": {
+          "document": "/_/src/Abp.SqlSugar/Attributes/SugarTableExAttribute.cs",
+          "line": 40
+        }
+      }
+    },
+    "Abp.Web.Common": {
+      "repository": "aspnetboilerplate",
+      "behavior": "ajax-response",
+      "frameworks": {
+        "net10.0": {
+          "document": "/_/src/Abp.Web.Common/Web/Models/AjaxResponseOfTResult.cs",
+          "line": 24
+        }
+      }
+    },
+    "Abp.Web.Extension": {
+      "repository": "aspnetboilerplate",
+      "behavior": "date-binding",
+      "frameworks": {
+        "net10.0": {
+          "document": "/_/src/Abp.Web.Extension/WebApi/Controllers/Binders/MyDateTimeModelBinderProvider.cs",
+          "line": 22
+        }
+      }
+    },
+    "Abp.Zero.Common": {
+      "repository": "aspnetboilerplate",
+      "behavior": "tenant-users",
+      "frameworks": {
+        "net10.0": {
+          "document": "/_/src/Abp.Zero.Common/Authorization/Users/AbpUserBase.cs",
+          "line": 229
+        }
+      }
+    },
+    "Abp.Zero.Ldap": {
+      "repository": "aspnetboilerplate",
+      "behavior": "ldap-settings",
+      "frameworks": {
+        "net10.0": {
+          "document": "/_/src/Abp.Zero.Ldap/Ldap/Configuration/LdapSettingProvider.cs",
+          "line": 22
+        }
+      }
+    },
+    "Abp.ZeroCore": {
+      "repository": "aspnetboilerplate",
+      "behavior": "normalize-user",
+      "frameworks": {
+        "net10.0": {
+          "document": "/_/src/Abp.ZeroCore/Authorization/Users/AbpUser.cs",
+          "line": 55
+        }
+      }
+    },
+    "Abp.ZeroCore.EntityFrameworkCore": {
+      "repository": "aspnetboilerplate",
+      "behavior": "tenant-isolation",
+      "frameworks": {
+        "net10.0": {
+          "document": "/_/src/Abp.ZeroCore.EntityFrameworkCore/Zero/EntityFrameworkCore/AbpZeroDbContext.cs",
+          "line": 79
+        }
+      }
+    },
+    "Abp.ZeroCore.OpenIddict": {
+      "repository": "aspnetboilerplate",
+      "behavior": "application",
+      "frameworks": {
+        "net10.0": {
+          "document": "/_/src/Abp.ZeroCore.OpenIddict/OpenIddict/Applications/OpenIddictApplication.cs",
+          "line": 14
+        }
+      }
+    },
+    "Abp.ZeroCore.OpenIddict.EntityFrameworkCore": {
+      "repository": "aspnetboilerplate",
+      "behavior": "application-store",
+      "frameworks": {
+        "net10.0": {
+          "document": "/_/src/Abp.ZeroCore.OpenIddict.EntityFrameworkCore/OpenIddict/EntityFrameworkCore/OpenIddictDbContextModelCreatingExtensions.cs",
+          "line": 17
+        }
+      }
+    },
+    "AutoMapper": {
+      "repository": "AutoMapper",
+      "behavior": "object-update-and-projection",
+      "frameworks": {
+        "net8.0": null
+      }
+    },
+    "AutoMapper.Collection": {
+      "repository": "AutoMapper.Collection",
+      "behavior": "collection-update",
+      "frameworks": {
+        "net8.0": null
+      }
+    }
+  }
+}

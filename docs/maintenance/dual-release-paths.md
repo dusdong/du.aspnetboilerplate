@@ -223,6 +223,6 @@ python3 -B -m unittest discover -s eng/tests -p test_release_compatibility.py -v
 
 ## 8. 本轮边界
 
-- [10.6 正式任务 3.2](../../openspec/changes/prepare-106-stable-publishing/tasks.md)已完成。原 13、14 永久保留、禁止发送或替换。复用已验主包，[修订符号 14](106-next-release-preparation.md#第-14-位的条件分支)本次豁免。
+- [10.6 正式任务 3.2](../../openspec/changes/archive/2027-01-01-prepare-106-stable-publishing/tasks.md)已完成。原 13、14 永久保留、禁止发送或替换。复用已验主包，[修订符号 14](106-next-release-preparation.md#第-14-位的条件分支)本次豁免。
 - 原 10.6 独立主符不变。[同源对照](release-symbols.md)已比较归档大小、冷还原及本地栈，[Log4Net 单库](106-release-readiness.md#log4net-单库验收)已用独立符号命中真实断点，不能替代新契约的真实调试。
 - 本次演练不授权账户访问、联系支持、登记、上传、标签、草稿、Release、默认版本或生产切换。现行选版见[生产默认组合](106-stable-guide.md#生产默认组合)。

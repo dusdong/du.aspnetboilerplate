@@ -12,7 +12,7 @@ from release_contract import API_VERSION, Blocked, checked_inputs, encode
 from release_mapping import TOOLS, checked_roots, digest, read, require, valid
 from release_selection import ROLES, confirmed_plan
 from verify import VerificationError, read_json, sha256
-from verify_unified_consumer import check_graph, check_reachable, controlled
+from verify_unified_consumer import ENGINE, OPTIONS, check_graph, check_pruned_options, check_reachable, controlled
 
 
 CORE = "Du.Abp"
@@ -54,6 +54,14 @@ def check_scope(docs, plan):
     registered = set(docs["policy"]["packageIds"])
     selected = {item["packageId"] for item in plan["upload"] + plan["reuse"]}
     topology = docs.get("topology")
+    if topology and topology["schemaVersion"] == 3:
+        import release_evaluated as evaluated
+        evaluated.registration(topology, registered)
+        require(plan["schemaVersion"] == 3 and selected <= registered
+                and docs["policy"]["product"] in registered, "local.coverage")
+        for row in docs["versions"]["packages"]:
+            evaluated.check_identity(row, topology["projects"][row["packageId"]])
+        return selected
     require(docs["policy"]["product"] == CORE and selected <= registered, "local.probes")
     if topology is None:
         require(registered <= PROBES, "local.probes")
@@ -134,7 +142,7 @@ class Dotnet:
         save(work / "global.json", {"sdk": {"version": sdk, "rollForward": "disable", "allowPrerelease": False}})
         require(self.run("sdk", "--version").read_text().strip() == sdk, "toolchain.dotnet")
 
-    def run(self, label, *args):
+    def run(self, label, *args, pinned_preview=()):
         log = self.work / "logs" / (label + ".log")
         command = [self.dotnet, *map(str, args)]
         receipt = dict(command=command, startedAt=utc(), exitCode=None)
@@ -147,7 +155,18 @@ class Dotnet:
                 receipt.update(error=type(error).__name__)
         receipt.update(finishedAt=utc(), logSha256=sha256(log))
         self.commands[label] = save(log.with_suffix(".json"), receipt)
-        if receipt["exitCode"] != 0 or re.search(rb"\bNU(?!1510\b)\d{4}\b", log.read_bytes()):
+        output = log.read_bytes()
+        if args[0] == "pack" and pinned_preview:
+            # 仅适用于已核准原范围的稳定包。保留原日志，其他 NuGet 诊断仍逐项阻断。
+            for dependency in pinned_preview:
+                message = ('warning NU5104: A stable release of a package should not have a prerelease dependency. '
+                           'Either modify the version spec of dependency "' + dependency
+                           + '" or update the version field in the nuspec.')
+                # 仅放行该次打包自身的完整诊断，包含目标文件、项目路径和依赖范围。
+                pattern = (rb"(?m)^/[^:\r\n]*/NuGet\.Build\.Tasks\.Pack\.targets\(\d+,\d+\): "
+                           + re.escape((message + f" [{args[1]}]").encode()) + rb"\r?$")
+                output = re.sub(pattern, b"", output)
+        if receipt["exitCode"] != 0 or re.search(rb"\bNU(?!1510\b)\d{4}\b", output):
             raise Blocked(f"dotnet {label} 异常，见 logs/{label}.log")
         return log
 
@@ -157,7 +176,8 @@ class Dotnet:
 
 
 def asset(row, suffix):
-    return f"lib/{TFM}/{row['assemblyName']}.{suffix}"
+    tfm, = row.get("frameworks", (TFM,))
+    return f"lib/{tfm}/{row['assemblyName']}.{suffix}"
 
 
 def dependencies(row):
@@ -177,7 +197,7 @@ def rollback_rows(docs, selected):
     return {name: row for name, row in baseline.items() if name in names}
 
 
-def graph(cli, assets, rows, direct, approved, *, deps=None):
+def graph(cli, assets, rows, direct, approved, *, deps=None, drivers=None):
     """实际图与登记、包缓存和来源逐一比对。制备根工程可没有内部包前置。"""
     data = read_json(assets)
     restore = data["project"]["restore"]
@@ -200,7 +220,10 @@ def graph(cli, assets, rows, direct, approved, *, deps=None):
         raise Blocked("还原图偏差 " + str(error)) from None
     if deps is not None:
         present = {key for key, item in deps.items() if item["type"] == "package"}
-        require(set(refs) == set(direct) and present <= target.keys(), "deps.packages")
+        require(set(refs) == set(direct) | set(drivers or {}) and present <= target.keys(), "deps.packages")
+        for name, version in (drivers or {}).items():
+            require(refs[name]["target"] == "Package" and refs[name]["version"] == f"[{version}, {version}]"
+                    and name + "/" + version in target, name + ".driver")
         conflicts = (cli.work / "conflicts.txt").read_text().splitlines()
     result = {}
     for key, node in target.items():
@@ -208,6 +231,8 @@ def graph(cli, assets, rows, direct, approved, *, deps=None):
         group = "feed" if name in rows else "external"
         filename = f"{name}.{version}.nupkg"
         original = filename if name in rows else filename.lower()
+        if "drivers" in cli.sources and (cli.sources["drivers"] / original).is_file():
+            group = "drivers"
         folder = cli.cache / key.lower()
         cached = folder / filename.lower()
         info = read_json(folder / ".nupkg.metadata")
@@ -219,14 +244,24 @@ def graph(cli, assets, rows, direct, approved, *, deps=None):
         if deps is not None and key not in present:
             # SDK 用共享框架同名程序集消解冲突，须有该包实际资产的冲突记录。
             paths = node.get("runtime", {})
-            require(name == "System.ComponentModel.Annotations" and paths
-                    and all(str(folder / p) in conflicts for p in paths), key + ".conflicts")
+            require((name == "System.ComponentModel.Annotations" or
+                     (drivers is not None and name == "System.Security.Cryptography.Pkcs"))
+                    and paths and all(str(folder / p) in conflicts for p in paths), key + ".conflicts")
         elif deps is not None:
             require(deps[key]["sha512"] == "sha512-" + info["contentHash"], key + ".deps")
         edges = node.get("dependencies", {})
         if name in rows:
             require(asset(rows[name], "dll") in node["compile"], key + ".compile")
-            require(all(edges.get(k) == v for k, v in dependencies(rows[name]).items() if not controlled(k)), key + ".dependencies")
+            for dep, value in expected[name]["dependencies"].items():
+                if controlled(dep):
+                    continue
+                if drivers is not None and name == ENGINE and dep == OPTIONS and value == "8.0.0" and dep not in edges:
+                    try:
+                        check_pruned_options(data, expected, assets, cli.cache, cli.work / "bin/Release" / TFM)
+                    except VerificationError as error:
+                        raise Blocked("还原图裁剪偏差 " + str(error)) from None
+                else:
+                    require(edges.get(dep) == value, key + ".dependencies." + dep)
         result[key] = dict(sha256=checksum, source=group, dependencies=edges)
         if deps is not None:
             result[key]["inDeps"] = key in present

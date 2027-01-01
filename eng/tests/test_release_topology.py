@@ -6,9 +6,11 @@ import sys
 import unittest
 from unittest.mock import patch
 from xml.etree import ElementTree as ET
+from zipfile import ZipFile
 
 sys.path[:0] = [str(Path(__file__).resolve().parents[1]), str(Path(__file__).resolve().parent)]
 try:
+    import release_evaluated as evaluated
     import release_topology as topology
     import release_version as version
     import test_release_selection as original
@@ -299,6 +301,138 @@ class TopologyTests(unittest.TestCase):
 
     def main_plan(self, docs):
         return version.plan_main(*sample_inputs(docs), roots=self.roots)["plan"]
+
+    def signed_documents(self):
+        """构造已验签后样本。只模拟凭据之外的实物和 Git，工具自行重算两表。"""
+        docs = self.main_documents((LEAF, OTHER))
+        def git(root, *args, raw=False):
+            return self.sample.git(root, *args)
+        self.enterContext(patch.object(original.mapping, "_git", git))
+        docs["source"] = deepcopy(self.sample.source)
+        for key in ("gitlinks", "productionCommits"):
+            docs["source"][key]["sample"] = original.PRODUCTION
+        tool = "eng/release_evaluated.py"
+        (self.roots["source"] / tool).write_bytes(b"evaluated")
+        docs["toolchain"]["tools"][tool] = digest(b"evaluated")
+        folder = self.roots["baseline"]
+        (folder / "evaluated").mkdir()
+        (folder / "original/feed").mkdir(parents=True)
+        projects, receipts, graph, resolved, graphs = {}, {}, {}, {}, {}
+        checksums = ""
+        for name, old in self.manifest["packages"].items():
+            assembly = name[3:]
+            # 叶包单独维护版本线，基线仍取原版本。
+            release_line = "2.3" if name == LEAF else "1.2"
+            dll = "lib/net9.0/" + assembly + ".dll"
+            old.update(dll=dict(path=dll, sha256=digest(name.encode())), reused=name == BASE)
+            path = folder / old["nupkg"]["path"]
+            with ZipFile(path, "a") as archive:
+                archive.writestr(dll, name.encode())
+            original_raw = path.read_bytes()
+            with ZipFile(path, "a") as archive:
+                archive.writestr(".signature.p7s", b"synthetic")
+            sha = digest(path.read_bytes())
+            if old["reused"]:
+                original_raw = path.read_bytes()
+                old["snupkg"] = None
+            (folder / "original" / old["nupkg"]["path"]).write_bytes(original_raw)
+            old["nupkg"].update(sha256=digest(original_raw), bytes=len(original_raw))
+            checksums += f"{sha}  {path.name}\n"
+            key = name + "/" + old["version"]
+            receipts[name] = dict(sha256=sha, version=old["version"], asset=dll, dllSha256=old["dll"]["sha256"])
+            deps = old["dependencies"]
+            graph[key] = dict(sha256=sha, dependencies=deps, source="https://api.nuget.org/v3/index.json")
+            resolved[key] = dict(dependencies=deps, runtime={dll: {}}, compile={dll: {}})
+            graphs[name] = {k: v.strip("[]") for k, v in deps.items()}
+            props = dict(MSBuildProjectName=assembly, PackageId=name, PackageVersion=old["version"],
+                         AssemblyName=assembly, RootNamespace=assembly, TargetFramework="net9.0",
+                         RepositoryCommit=original.PRODUCTION, RepositoryUrl=original.URL)
+            refs = [dict(Identity=k, Version=v) for k, v in deps.items()]
+            raw = encode(dict(Properties=props, Items=dict(PackageReference=refs, ProjectReference=[])))
+            (folder / "evaluated" / (name + ".json")).write_bytes(raw)
+            projects[name] = dict(project=PROJECTS[name][1], repository="sample", releaseLine=release_line,
+                                  assemblyName=assembly, rootNamespace=assembly, frameworks=["net9.0"],
+                                  evaluationSha256=digest(raw))
+        (folder / "checksums.txt").write_bytes(checksums.encode())
+        docs["topology"] = dict(schemaVersion=3, projects=projects, probes=dict.fromkeys(GRAPH, "consumer"),
+                                checksumsSha256=digest(checksums.encode()), firstRelease=[], changes=[],
+                                productionReleases={"sample": original.RELEASE})
+        files = {path: digest(data) for path, data in self.old_files.items()}
+        self.manifest["inputs"].update(graphs=graphs, sdk=version.daily.oidc.SDK,
+                                       releaseCommit=original.RELEASE, files={"sample": files})
+        self.path.write_bytes(encode(self.manifest))
+        manifest_pin = digest(self.path.read_bytes())
+        assets = encode(dict(project=dict(frameworks={"net9.0": {}}), targets={"net9.0": resolved}))
+        (folder / "assets.json").write_bytes(assets)
+        acceptance = encode(dict(scope="public", sdk=version.daily.oidc.SDK, packages=receipts, graph=graph,
+                                 inputs=dict(baseline=manifest_pin, lock=docs["source"]["lockSha256"]),
+                                 artifacts={"probe/obj/project.assets.json": digest(assets)}, controlledEdges=3))
+        (folder / "acceptance.json").write_bytes(acceptance)
+        docs["policy"]["acceptanceSha256"] = digest(acceptance)
+        docs["request"]["versions"] = {MIDDLE: "1.2.1"}
+        self.targets.update({MIDDLE: "1.2.1", LEAF: "2.3.0"})
+        docs["baseline"], docs["versions"] = topology.project_tables(
+            roots=self.roots, source=docs["source"], policy=docs["policy"], baseline_id="sample",
+            manifest_sha256=manifest_pin, projects=PROJECTS, targets=self.targets, topology=docs["topology"], main=True)
+        return docs
+
+    def test_signed_combination_rechecks_graph_identity_and_reuse(self):
+        docs = self.signed_documents()
+        with patch("pathlib.Path.write_bytes", side_effect=AssertionError):
+            plan = self.main_plan(docs)
+        self.assertEqual([(p["packageId"], p["version"]) for p in plan["upload"]],
+                         [(MIDDLE, "1.2.1"), (LEAF, "2.3.0")])
+        self.assertEqual(plan["topology"]["propagated"], {LEAF: [MIDDLE]})
+        self.assertEqual([p["packageId"] for p in plan["reuse"]], [BASE, OTHER])
+        self.assertTrue(all("symbols" not in p and p["delivery"] == "independent"
+                            for p in docs["baseline"]["packages"]))
+        with self.assertRaises(InvalidInput):
+            self.plan(docs)
+        for role, field, value in (("baseline", "dependencies", []), ("versions", "dependencies", []),
+                                   ("baseline", "sourceCommit", "a" * 40)):
+            bad = deepcopy(docs)
+            next(p for p in bad[role]["packages"] if p["packageId"] == MIDDLE)[field] = value
+            with self.subTest(role=role, field=field), self.assertRaisesRegex(Blocked, "projection"):
+                self.main_plan(bad)
+        for field, value in (("releaseLine", "1.2"), ("rootNamespace", "Unrelated"),
+                             ("evaluationSha256", "0" * 64)):
+            bad = deepcopy(docs)
+            bad["topology"]["projects"][LEAF][field] = value
+            with self.subTest(field=field), self.assertRaises(Blocked):
+                self.main_plan(bad)
+        bad = deepcopy(docs)
+        bad["topology"]["productionReleases"]["sample"] = "c" * 40
+        with self.assertRaisesRegex(Blocked, "productionReleases"):
+            self.main_plan(bad)
+        (self.roots["baseline"] / "assets.json").write_bytes(b"{}")
+        with self.assertRaisesRegex(Blocked, "assets.json.sha256"):
+            self.main_plan(docs)
+
+    def test_pruning_requires_explicit_upper_bound(self):
+        limits = {"Provided": "(,4.3.32767]"}
+        self.assertTrue(evaluated._pruned(limits, "Provided", "4.3.0"))
+        for name, version in (("Missing", "4.3.0"), ("Provided", "4.4.0"), ("Provided", "4.3.0-preview.1")):
+            self.assertFalse(evaluated._pruned(limits, name, version))
+
+    def test_signed_evaluation_cannot_omit_edge_or_invent_external(self):
+        docs = self.signed_documents()
+        path = self.roots["baseline"] / "evaluated" / (MIDDLE + ".json")
+        evaluation = original.mapping._json(path.read_bytes(), MIDDLE)
+        for refs in ([], [dict(Identity="Unknown", Version="4.3.0")]):
+            evaluation["Items"]["PackageReference"] = refs
+            path.write_bytes(encode(evaluation))
+            docs["topology"]["projects"][MIDDLE]["evaluationSha256"] = digest(path.read_bytes())
+            with self.subTest(refs=refs), self.assertRaisesRegex(Blocked, "references|external"):
+                self.main_plan(docs)
+
+    def test_missing_versions_show_broken_edges_and_transitive_dependents(self):
+        self.chosen[BASE] = self.targets[BASE] = "1.2.1"
+        docs = self.main_documents((LEAF, OTHER))
+        with self.assertRaises(Blocked) as error:
+            self.main_plan(docs)
+        for name in (MIDDLE, OTHER, LEAF):
+            self.assertIn(name + ".version", str(error.exception))
+        self.assertIn(BASE + " [1.2.0] → [1.2.1]", str(error.exception))
 
     def test_main_only_first_add_remove_and_propagation(self):
         self.first()

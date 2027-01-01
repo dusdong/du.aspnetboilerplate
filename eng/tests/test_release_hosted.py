@@ -1365,7 +1365,11 @@ class MainHostedTests(unittest.TestCase):
         self.state = self.root / "state"
         self.state.mkdir()
         self.sample = samples.main_sample(self.candidate, target=oidc.NUGET_SOURCE)
-        self.manifest, self.pin, self.grant = self.sample
+        self.manifest, _, self.grant = self.sample
+        self.manifest["topology"] = dict(schemaVersion=2)
+        self.pin = trusted.digest(trusted.encode(self.manifest))
+        self.grant["scope"] = trusted.push.scope(self.manifest, self.pin)
+        self.sample = self.manifest, self.pin, self.grant
         self.head = self.manifest["source"]["executionCommit"]
         self.start = "2026-12-31T00:00:00Z"
         self.time = samples.EPOCH
@@ -1480,7 +1484,113 @@ class MainHostedTests(unittest.TestCase):
         n = binding["runId"]
         self.logs[str(int(n) + 1000)] = "\n".join(self.start + " " + s for s in log.getvalue().splitlines()).encode()
         self.history[n].update(status="completed", conclusion="success", updated_at=issuer.now().isoformat())
-        return trusted.read_run(n, binding["head"], binding["title"])
+        return trusted.read_run(n, binding["head"], binding["title"], inspection=self.inspection())
+
+    def historical(self):
+        commits = {"framework": "c"*40, "engine": "b"*40}
+        releases = {"framework": "a"*40, "engine": "d"*40}
+        urls = {k: f"https://github.com/example/{k}.git" for k in commits}
+        original = dict(schemaVersion=3, productionReleases=releases)
+        manifest = self.manifest | dict(
+            source=dict(executionCommit=self.head, releaseCommit=releases["framework"],
+                        productionCommits=commits, gitlinks=commits.copy()),
+            topology=original | dict(propagated={}), policy=dict(repositories=urls),
+            bindings=dict(topology=trusted.digest(trusted.encode(original))))
+        batch = Mock(manifest=manifest, scope=trusted.push.scope(manifest, trusted.digest(trusted.encode(manifest))))
+        # 执行树的指针已前移。作业没有组件检出，按发行仓树及其 .gitmodules 核对。
+        answers = {}
+        for repo, commit in commits.items():
+            ref = releases[repo]
+            answers["git", "cat-file", "-t", ref] = "commit"
+            answers["git", "merge-base", "--is-ancestor", ref, self.head] = ""
+            for tree, pin in ((ref, commit), (self.head, "f"*40)):
+                answers["git", "ls-tree", tree, "--", repo] = f"160000 commit {pin}\t{repo}"
+                for field, value in (("path", repo), ("url", urls[repo])):
+                    answers["git", "config", "--blob", tree + ":.gitmodules", "--get-all",
+                            f"submodule.{repo}.{field}"] = value
+        return batch, answers
+
+    def test_production_links_from_two_registered_ancestors_only(self):
+        batch, answers = self.historical()
+        runner = self.runner(self.dispatch())
+        def download(work, inputs):
+            (work / "feed").mkdir()
+            return batch, {}, {}
+        with patch.object(trusted, "_download", side_effect=download), \
+             patch.object(channel.preflight, "command", side_effect=lambda *args: answers.pop(args)), \
+             patch.object(trusted, "_history", return_value=([], 0)):
+            batch.plan.return_value = False
+            self.assertTrue(runner.run())
+        self.assertFalse(answers)
+        self.assertFalse(self.requests or self.commands)
+        self.assertIsNone(runner.token)
+
+    def test_unproved_release_or_repository_stops_before_job_execution(self):
+        for failure in ("ancestor", "type", "production", "execution", "url", "path", "head-url"):
+            with self.subTest(failure=failure):
+                batch, answers = self.historical()
+                release = batch.manifest["topology"]["productionReleases"]["engine"]
+                def git(*args):
+                    if failure == "ancestor" and args[1] == "merge-base" and args[3] == release:
+                        raise subprocess.CalledProcessError(1, args)
+                    if failure == "type" and args[1] == "cat-file" and args[-1] == release:
+                        return "tag"
+                    if args[1] == "ls-tree" and args[-1] == "engine":
+                        if failure == "production" and args[2] == release:
+                            return f"160000 commit {'f'*40}\tengine"
+                        if failure == "execution" and args[2] == self.head:
+                            return ""
+                    if args[1] == "config":
+                        ref = self.head if failure == "head-url" else release
+                        if args[3].startswith(ref) and args[-1] == "submodule.engine." + failure.removeprefix("head-"):
+                            return "other"
+                    return answers[args]
+                with patch.object(channel.preflight, "command", side_effect=git), self.assertRaises(trusted.Blocked):
+                    trusted._gitlinks(batch, self.head)
+        self.assertFalse(self.requests or self.commands)
+
+    def test_wrong_topology_source_or_grant_is_not_a_legacy_fallback(self):
+        for failure in ("topology", "release", "source", "scope", "execution", "legacy", "unknown"):
+            with self.subTest(failure=failure):
+                batch, _ = self.historical()
+                manifest = batch.manifest
+                if failure == "topology":
+                    manifest["topology"]["productionReleases"]["engine"] = "a"*40
+                elif failure == "release":
+                    manifest["source"]["releaseCommit"] = "f"*40
+                elif failure == "source":
+                    manifest["source"]["gitlinks"]["framework"] = "b"*40
+                elif failure == "scope":
+                    batch.scope["productionCommits"] = {"framework": "c"*40}
+                elif failure == "execution":
+                    batch.scope["executionCommit"] = "a"*40
+                else:
+                    manifest["topology"]["schemaVersion"] = 2 if failure == "legacy" else 4
+                with self.assertRaises(trusted.Blocked):
+                    trusted._gitlinks(batch, self.head)
+        channel.preflight.command.assert_not_called()
+
+    def test_historical_links_do_not_bypass_execution_tool_pins(self):
+        batch, _ = self.historical()
+        batch.manifest["toolchain"] = dict(tools={"eng/release_main_hosted.py": "0"*64})
+        runner = self.runner(self.dispatch())
+        with patch.object(trusted, "_download", return_value=(batch, {}, {})), \
+             patch.object(trusted, "_gitlinks") as links, self.assertRaisesRegex(trusted.Blocked, "main.tools"):
+            runner.run()
+        links.assert_not_called()
+        subprocess.check_output.assert_not_called()
+        self.assertFalse(self.requests or self.commands)
+        self.assertIsNone(runner.token)
+
+    def test_legacy_still_requires_exact_head_link_before_sdk(self):
+        runner = self.runner(self.dispatch())
+        with patch.object(channel.preflight, "command", return_value=f"160000 commit {'b'*40}\tframework") as git, \
+             self.assertRaisesRegex(trusted.Blocked, "main.gitlink"):
+            runner.run()
+        git.assert_called_once_with("git", "ls-tree", "HEAD", "--", "framework")
+        subprocess.check_output.assert_not_called()
+        self.assertFalse(self.requests or self.commands)
+        self.assertIsNone(runner.token)
 
     def test_single_dispatch_oidc_once_and_no_symbol(self):
         result = self.finish(self.dispatch())
@@ -1559,7 +1669,7 @@ class MainHostedTests(unittest.TestCase):
         binding = self.dispatch(trusted.push.Selection(self.pin, (1, 2)))
         self.finish(binding)
         self.logs["1101"] = self.logs["1101"].rsplit(b"\n", 2)[0]
-        rows = trusted.read_run(binding["runId"], binding["head"], binding["title"])
+        rows = trusted.read_run(binding["runId"], binding["head"], binding["title"], inspection=self.inspection())
         kwargs = dict(raw=trusted.encode(self.manifest), manifest_sha256=self.pin, candidate=self.candidate,
                       history=rows, history_sha256=trusted.digest(trusted.encode(rows)))
         report = main_progress.status(**kwargs)
@@ -1581,6 +1691,213 @@ class MainHostedTests(unittest.TestCase):
         report = main_progress.status(**{k: v for k, v in kwargs.items() if k in {
             "raw", "manifest_sha256", "candidate", "history", "history_sha256"}})
         self.assertEqual(report["firstFailure"]["runId"], "101")
+
+    def inspection(self, *, permit=None, **changes):
+        inputs = self.writes[-1]["inputs"]
+        batch = samples.main_batch(self.candidate, self.sample, **json.loads(inputs["authorization"]))
+        pin = trusted.digest(permit) if permit else inputs["authorization_sha256"]
+        args = dict(state=self.state, draft="8", round_id=inputs["round_id"], action="collect",
+                    recheck=lambda action: pin, permit=permit, permit_sha256=pin if permit else None)
+        return trusted.Inspection(batch, **(args | changes))
+
+    def permit(self, **changes):
+        inputs = self.writes[-1]["inputs"]
+        return trusted.encode(dict(schemaVersion=1, target=oidc.NUGET_SOURCE, batchId=self.manifest["batchId"],
+            manifestSha256=self.pin, authorizationSha256=inputs["authorization_sha256"],
+            roundId=inputs["round_id"], actions=["collect"], startsAt="2026-12-31T06:00:00Z",
+            expiresAt="2026-12-31T07:00:00Z") | changes)
+
+    def test_unique_first_run_after_response_loss_and_expiry(self):
+        binding = self.dispatch()
+        rows = self.finish(binding)
+        file, = self.state.glob("*-run.json")
+        file.rename(self.root / "lost")
+        self.time += 21600
+        before = self.requests.copy(), self.commands.copy(), self.writes.copy()
+        with self.assertRaisesRegex(trusted.push.version.Blocked, "expired"):
+            trusted.collect_round(self.inspection())
+        inspect = self.inspection(permit=self.permit())
+        for _ in range(2):
+            result = trusted.collect_round(inspect)
+            self.assertEqual(result, dict(binding=binding, events=rows))
+            self.assertEqual(file.read_bytes(), trusted.encode(binding))
+        self.assertEqual(before, (self.requests, self.commands, self.writes))
+        with self.assertRaisesRegex(trusted.push.version.Blocked, "budget"):
+            self.dispatch(trusted.push.Selection(self.pin, (1,), rerun=True))
+
+    def test_unproved_run_or_wrong_binding_never_repaired(self):
+        binding = self.dispatch()
+        self.runner(binding)
+        file, = self.state.glob("*-run.json")
+        file.rename(self.root / "lost")
+        original = self.history.pop("101")
+        inspect = self.inspection()
+        for rows, reason in (({}, "noMatch"), ({"101": original}, "inflight"),
+                ({"101": original, "102": original | dict(id=102)}, "ambiguous")):
+            self.history = rows
+            with self.assertRaisesRegex(trusted.push.version.Blocked, reason):
+                trusted.collect_round(inspect)
+            self.assertFalse(file.exists())
+        for change in (dict(actor=dict(login="other")), dict(head_sha="b"*40), dict(run_attempt=2),
+                       dict(repository=dict(full_name="other")), dict(path="other")):
+            self.history = {"101": original | change}
+            with self.assertRaises((VerificationError, trusted.push.version.Blocked)):
+                trusted.collect_round(inspect)
+            self.assertFalse(file.exists())
+        self.history = {"101": original}
+        bad = trusted.encode(binding | dict(runId="404"))
+        file.write_bytes(bad)
+        with self.assertRaisesRegex(trusted.push.version.Blocked, "binding"):
+            trusted.collect_round(inspect)
+        self.assertEqual(file.read_bytes(), bad)
+        self.assertEqual(len(self.writes), 1)
+        self.assertFalse(self.commands or self.requests)
+
+    def test_inspection_window_checked_before_every_platform_read(self):
+        self.incomplete()
+        self.time += 21600
+        permit = self.permit()
+        def expired_before_jobs(path, **kwargs):
+            result = self.github(path, **kwargs)
+            if path == "actions/runs/101":
+                self.time += 3600
+            return result
+        with patch.object(oidc, "github", side_effect=expired_before_jobs) as remote:
+            with self.assertRaisesRegex(trusted.push.version.Blocked, "expired"):
+                trusted.collect_round(self.inspection(permit=permit))
+            self.assertEqual(remote.call_args_list[-1].args, ("actions/runs/101",))
+        issuer.local_log.assert_not_called()
+        self.assertEqual(len(self.writes), 1)
+        self.assertFalse(self.commands or self.requests)
+
+    def test_stop_scope_and_old_authorization_are_independent(self):
+        self.finish(self.dispatch())
+        self.time += 21600
+        pin = trusted.digest(self.permit())
+        blocked = (trusted.push.version.Blocked, trusted.push.version.InvalidInput)
+        oidc.github.reset_mock()
+        for fields in (dict(roundId="b"*32), dict(manifestSha256="b"*64), dict(authorizationSha256="b"*64),
+                       dict(batchId="other"), dict(target="isolated"), dict(actions=["verify"]),
+                       dict(actions=["collect", "push"]), dict(actions=["collect", "collect"]),
+                       dict(expiresAt=self.grant["expiresAt"]), dict(maxStarts=9)):
+            with self.subTest(fields=fields), self.assertRaises(blocked):
+                trusted.collect_round(self.inspection(permit=self.permit(**fields)))
+        for args in (dict(recheck=lambda action: None), dict(action="verify"),
+                     dict(permit_sha256="0"*64), dict(draft="9")):
+            with self.subTest(args=args), self.assertRaises(blocked):
+                trusted.collect_round(self.inspection(permit=self.permit(), **args))
+        with self.assertRaises(trusted.push.version.Blocked):
+            trusted.read_run("101", self.head, self.history["101"]["display_title"])
+        oidc.github.assert_not_called()
+        before = self.requests.copy(), self.commands.copy(), self.writes.copy()
+        def stop(action):
+            return pin if action == "collect" and not oidc.github.called else None
+        with self.assertRaisesRegex(trusted.push.version.Blocked, "revoked"):
+            trusted.collect_round(self.inspection(permit=self.permit(), recheck=stop))
+        self.assertEqual(oidc.github.call_count, 1)
+        self.assertEqual(before, (self.requests, self.commands, self.writes))
+        raw = self.permit()
+        with self.assertRaises(blocked):
+            trusted.push.Batch(self.files["manifest.json"], self.pin, candidate=self.candidate,
+                               authorization=raw, authorization_sha256=pin)
+
+    def incomplete(self):
+        binding = self.dispatch(trusted.push.Selection(self.pin, (1, 3)))
+        self.runner(binding)
+        self.history["101"].update(status="completed", conclusion="failure")
+        self.logs["1101"] = b"runner stopped"
+        return binding
+
+    def report_args(self, rows):
+        return dict(raw=self.files["manifest.json"], manifest_sha256=self.pin, candidate=self.candidate,
+                    history=rows, history_sha256=trusted.digest(trusted.encode(rows)))
+
+    def retry(self, rows, selected):
+        args = self.report_args(rows)
+        report = main_progress.status(**args)
+        original = self.writes[0]["inputs"]["authorization"].encode()
+        return main_progress.rerun(**args, failures=trusted.encode(report["failures"]), state=self.state,
+                    authorization=original, authorization_sha256=trusted.digest(original), selected=selected,
+                    draft="8", recheck=lambda: "f"*64)
+
+    def test_no_step_or_no_records_remains_unknown_even_after_public_acceptance(self):
+        self.incomplete()
+        for stage in ("events-missing", "step-missing", "log-unavailable"):
+            def load(path, **kwargs):
+                result = self.github(path, **kwargs)
+                if stage == "step-missing" and path.endswith("/jobs"):
+                    result["jobs"][0]["steps"] = []
+                return result
+            error = VerificationError("private") if stage == "log-unavailable" else None
+            with patch.object(oidc, "github", side_effect=load), patch.object(
+                    issuer, "local_log", side_effect=error, return_value=b""):
+                rows = trusted.collect_round(self.inspection())["events"]
+            report = main_progress.status(**self.report_args(rows))
+            self.assertEqual([p["status"] for p in report["packages"]], ["unknown", "blocked", "unknown"])
+            self.assertEqual((report["cliStarts"], report["confirmedStarts"], report["httpCount"]), (None, 0, None))
+            self.assertEqual(report["firstFailure"]["reason"], stage)
+            self.assertIsNone(trusted.push.remaining_starts(rows, self.grant, rows[0]["authorizationSha256"]))
+            self.assertNotIn("private", str(rows))
+            with self.assertRaisesRegex(trusted.push.version.Blocked, "unknownBudget"):
+                self.retry(rows, (1,))
+            facts = main_progress.Review(self.pin, "a"*64, verified=(1, 2, 3), consumed=True)
+            checked = main_progress.status(**self.report_args(rows), review=facts)
+            self.assertEqual((checked["exitCode"], checked["cliStarts"], checked["attempts"]), (0, None, []))
+        self.assertEqual(len(self.writes), 1)
+        self.assertFalse(self.requests or self.commands)
+
+    def test_only_proved_skipped_step_can_retry_under_live_write_grant(self):
+        self.incomplete()
+        def load(path, **kwargs):
+            result = self.github(path, **kwargs)
+            if path.endswith("/jobs") and path.startswith("actions/runs/101/"):
+                result["jobs"][0]["steps"][0]["conclusion"] = "skipped"
+            return result
+        with patch.object(oidc, "github", side_effect=load):
+            rows = trusted.collect_round(self.inspection())["events"]
+            report = main_progress.status(**self.report_args(rows))
+            self.assertEqual((report["cliStarts"], report["runs"][0]["outcome"]), (0, "notStarted"))
+            self.assertEqual([p["stage"] for p in report["packages"]], ["step-skipped", "plan", "step-skipped"])
+            with self.assertRaisesRegex(trusted.push.version.Blocked, "explicitRerun"):
+                self.dispatch()
+            sent = self.finish(self.retry(rows, (3,)))
+            self.assertEqual([e["sequence"] for e in sent if e["event"] == "start"], [3])
+            self.assertEqual(len(self.commands), 1)
+            self.time += 21600
+            with self.assertRaisesRegex(trusted.push.version.Blocked, "budget"):
+                self.retry(rows + sent, (1,))
+            self.assertEqual(len(self.writes), 2)
+
+    def test_partial_tail_preserves_known_and_reserves_unproved_attempts(self):
+        self.finish(self.dispatch(maxStarts=3))
+        self.logs["1101"] = b"\n".join(self.logs["1101"].splitlines()[:4])
+        rows = trusted.collect_round(self.inspection())["events"]
+        report = main_progress.status(**self.report_args(rows))
+        self.assertEqual([p["status"] for p in report["packages"]], ["accepted", "unknown", "unknown"])
+        self.assertEqual((report["confirmedStarts"], report["cliStarts"]), (1, None))
+        self.assertEqual(report["firstFailure"]["reason"], "missing-stop")
+        self.time += 3600
+        with self.assertRaisesRegex(trusted.push.version.Blocked, "budget"):
+            self.retry(rows, (2,))
+        self.assertEqual(len(self.writes), 1)
+
+    def test_proved_failure_before_start_and_mismatched_selection(self):
+        binding = self.incomplete()
+        inputs = self.writes[0]["inputs"]
+        base = self.inspection().scope | dict(runId=binding["runId"], executionCommit=self.head, at=self.time)
+        rows = [base | dict(event="open", selected=[1, 3], rerun=False, index=0),
+                base | dict(event="stop", outcome="interrupted", reason="credential", index=1)]
+        self.logs["1101"] = b"\n".join((self.start + " " + trusted.MARKER + trusted.push._line(r)).encode()
+                                      for r in rows)
+        self.assertEqual(trusted.collect_round(self.inspection())["events"], rows)
+        report = main_progress.status(**self.report_args(rows))
+        self.assertEqual((report["cliStarts"], report["firstFailure"]["reason"]), (0, "credential"))
+        path = self.state / (inputs["round_id"] + ".json")
+        other = json.loads(inputs["selection"]) | dict(selected=[1])
+        path.write_bytes(trusted.encode(inputs | dict(selection=trusted.push._line(other))))
+        with self.assertRaisesRegex(trusted.push.version.Blocked, "selection"):
+            trusted.collect_round(self.inspection())
+        self.assertFalse(self.requests or self.commands)
 
     def test_lost_dispatch_response_must_be_resolved_by_round(self):
         with patch.object(channel, "github_write", side_effect=TimeoutError), self.assertRaises(TimeoutError):
@@ -1609,4 +1926,6 @@ class MainWorkflowTests(unittest.TestCase):
         self.assertIn("github.run_attempt == '1'", job["if"])
         self.assertEqual(job["steps"][-1]["run"], "python3 -ESB eng/release_main_hosted.py")
         self.assertEqual(job["steps"][-1]["name"], trusted.STEP)
+        self.assertEqual(job["steps"][0]["with"], {"ref": "${{ github.sha }}", "fetch-depth": 0,
+                                                   "persist-credentials": False})
         self.assertEqual(job["permissions"], {"actions": "read", "contents": "write", "id-token": "write"})

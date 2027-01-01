@@ -48,6 +48,8 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.sha }}
+          # 按已核准的生产发行提交复读历史 gitlink，不检出组件。
+          fetch-depth: 0
           persist-credentials: false
 
       - name: 准备 NuGet CLI

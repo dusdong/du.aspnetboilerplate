@@ -6,7 +6,7 @@
 
 | 任务 | 入口 |
 | --- | --- |
-| 准备正式 NuGet 新批 | [随包 PDB、一次授权、批量推送与失败重跑](maintenance/nuget-batch-policy.md)（已通过本地隔离验收，正式验收待授权） |
+| 准备正式 NuGet 新批 | [先查适用范围和实际限制](maintenance/nuget-batch-policy.md#先判断本批能否使用) · [实包换版及接续记录](../openspec/changes/archive/2027-01-01-extend-main-package-release/tasks.md) · [正式验收清单](maintenance/nuget-batch-policy.md#下一次真实发行验收清单) |
 | 复核批量发行检查 | [检查时点、离线对照与回退](maintenance/batch-release-checks.md) · [归档任务](../openspec/changes/archive/2026-12-31-simplify-batch-release-checks/tasks.md) |
 | 安装生产默认版 `v10.6.0` | [固定模板新装](maintenance/106-stable-guide.md#固定模板新装) · [精确清单、安装、两路升级回退、Release Notes 与收尾检查](maintenance/106-stable-guide.md) · [正式发行](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.6.0) |
 | 核对 10.6 余件 | [普通范围与隔离复验](maintenance/106-batch-publishing.md) · [当前进度和修订分支](maintenance/106-next-release-preparation.md) · [第 9 件独立例外与后件续接](maintenance/106-component-acceptance.md#原批限定续接) · [凭据证据与准入](maintenance/release-credential-evidence.md) |
@@ -32,7 +32,7 @@
 | 用 Aspire 启动私有 Zero 后端并在 Rider 调试 | [开发入口](maintenance/zero-workspace.md#aspire-开发) · [验收与回退](../openspec/changes/archive/2026-12-12-add-zero-aspire-development/receipt.md) |
 | 从 Zero 请求查日志、追踪和指标，核对候选与回退 | [框架可观测性指南](maintenance/framework-observability.md) |
 | 复核旧 AbpCore 分仓、Zero 模板与 Utilities 的历史制包安排 | [历史组件归属与依赖方向](maintenance/abpcore-zero-nuget-plan.md) · [模板、仓储与包消费复验](maintenance/abpcore-zero-nuget-run.md) · [OpenSpec](../openspec/changes/archive/2026-12-12-split-abpcore-and-package-zero/proposal.md) |
-| 选择 10.5.x 或 10.6 预发布，确认旧宿主迁移和回切路径 | [R5 运行时支持政策](maintenance/r5-runtime-support-policy.md) |
+| 选择 10.5.x 或 10.6，确认旧宿主迁移和回切路径 | [R5 运行时支持政策](maintenance/r5-runtime-support-policy.md) · [下版维护手册](maintenance/106-stable-guide.md#下版维护手册) |
 | 在 .NET 10 隔离试用 `10.6.0-preview.2` | [安装与回退](maintenance/mit14-preview-release.md#安装与回退) · [版本和精确依赖](../openspec/changes/archive/2026-12-22-prepare-mit14-public-preview/inventory.md) · [公开验收](../openspec/changes/archive/2026-12-22-prepare-mit14-public-preview/evidence.md#公开验收) · [GitHub 预发布](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.6.0-preview.2) |
 | 复核上一预览 `10.6.0-preview.1` 的安装、回切与交付证据 | [候选复算](maintenance/r5-runtime-support-policy.md#复核本地候选) · [本地冻结](../openspec/changes/archive/2026-12-13-align-framework-runtime-version-lines/integrated-freeze.md) · [NuGet 与 GitHub 预发布回执](maintenance/framework-10.6-preview-release.md) · [公开安装与核验](maintenance/framework-10.6-preview-public.md) · [实施提案](../openspec/changes/archive/2026-12-13-align-framework-runtime-version-lines/proposal.md) · [归档任务](../openspec/changes/archive/2026-12-13-align-framework-runtime-version-lines/tasks.md) |
 | 核实历史 .NET 10 单目标批次的源码交付和包冻结 | [批量验收](maintenance/du-abp-maintenance-plan.md#下一主版本的批量派发) · [冻结清单](../openspec/changes/archive/2026-12-11-prepare-next-major-preview-packages/manifest.json) · [归档修复与跨仓接入](../openspec/changes/archive/2026-12-11-deliver-next-major-core-source/receipt.md) · [符号、源码取件与实包复验](../openspec/changes/archive/2026-12-11-prepare-next-major-preview-packages/receipt.md) |
@@ -169,11 +169,13 @@ git submodule status
 
 主仓使用 `openspec-cn` 的 `spec-driven` 工作流。项目约束见 [OpenSpec 配置](../openspec/config.yaml)。
 
+2027-01-01，[10.6 正式发行收尾](../openspec/changes/archive/2027-01-01-prepare-106-stable-publishing/tasks.md#2027-01-01-手册复验与归档)与[第三版实包换版及接续](../openspec/changes/archive/2027-01-01-extend-main-package-release/tasks.md)已依次同步规范并归档。后续按[下版维护手册](maintenance/106-stable-guide.md#下版维护手册)核实际需求，部署另决。
+
 [第 9 件离线复核](../openspec/changes/archive/2026-12-28-gate-release-on-item-acceptance/tasks.md)保留原汇总缺证，仅按[限定历史例外](maintenance/106-component-acceptance.md#第-9-件独立历史例外)关闭，两次凭据的实际处置仍未知。第 10 件[恢复及关闭](maintenance/106-component-acceptance.md#原第十件恢复关闭)已核实。第 11、12 件均已关闭。[当前进度](maintenance/106-next-release-preparation.md)保留 53 个冻结位置，本次已验收 52 件。15–52 的[普通 19 对](maintenance/106-batch-publishing.md#正式恢复与公开验收)均已验，禁止重发。原 13、14 禁发，修订符号 14 已获本次豁免，未计为通过。见[公开组合实测](maintenance/106-stable-guide.md#公开固定模板实测)和[生产默认组合](maintenance/106-stable-guide.md#生产默认组合)。
 
 [独立符号专项](../openspec/changes/archive/2027-01-01-prepare-106-independent-symbol-release/proposal.md)已按本次豁免归档，未执行补传。
 
-**第三版单主包。** 尚未冻结且明确采用第三版的正式 NuGet 新批按[发行规则](maintenance/nuget-batch-policy.md)操作。稳定规范覆盖[主包候选](../openspec/specs/release-candidate-verification/spec.md#requirement-新批主包必须独立提供可验证的调试资产)、[选件与恢复](../openspec/specs/dual-release-paths/spec.md#requirement-新批发行方案按具体收益取舍复杂度)和[正式推送与公开验收](../openspec/specs/public-package-release/spec.md#requirement-新契约按核准范围推送正式主包)。[候选开发](../openspec/changes/archive/2026-12-31-compare-portable-pdb-delivery/tasks.md)与[批量隔离验收](../openspec/changes/archive/2026-12-31-define-dual-release-paths/tasks.md#p7-新契约实施与验收)已归档。实际换版、依赖变化及正式公开消费按[当批清单](maintenance/nuget-batch-policy.md#下一次真实发行验收清单)另验。
+**第三版单主包。** 尚未冻结且明确采用第三版的正式 NuGet 新批按[发行规则](maintenance/nuget-batch-policy.md)操作。稳定规范覆盖[主包候选](../openspec/specs/release-candidate-verification/spec.md#requirement-新批主包必须独立提供可验证的调试资产)、[选件与恢复](../openspec/specs/dual-release-paths/spec.md#requirement-新批发行方案按具体收益取舍复杂度)和[正式推送与公开验收](../openspec/specs/public-package-release/spec.md#requirement-新契约按核准范围推送正式主包)。[候选开发](../openspec/changes/archive/2026-12-31-compare-portable-pdb-delivery/tasks.md)与[批量隔离验收](../openspec/changes/archive/2026-12-31-define-dual-release-paths/tasks.md#p7-新契约实施与验收)已归档。[三组独立换版](maintenance/release-symbols.md#三组独立换版)已核实包和调试，源码续验与[托管查证](maintenance/release-contract.md#第三版外部检查接口)仅验隔离传输。实际换版、依赖变化及正式公开消费按[当批清单](maintenance/nuget-batch-policy.md#下一次真实发行验收清单)另验。
 
 旧归档引用原活动目录时，主符试验见[候选任务](../openspec/changes/archive/2026-12-31-compare-portable-pdb-delivery/tasks.md)，双路径见[提案](../openspec/changes/archive/2026-12-31-define-dual-release-paths/proposal.md)、[增量](../openspec/changes/archive/2026-12-31-define-dual-release-paths/specs/dual-release-paths/spec.md)、[P4 设计](../openspec/changes/archive/2026-12-31-define-dual-release-paths/design.md#p4-新批正式接入准备)和[任务记录](../openspec/changes/archive/2026-12-31-define-dual-release-paths/tasks.md#p4-新批正式接入准备)。
 
@@ -190,11 +192,11 @@ git submodule status
 
 2026-12-28，[公开发行规范](../openspec/specs/public-package-release/spec.md)已同步[单件只读预检](../openspec/changes/archive/2026-12-28-prepare-106-item-preflight/tasks.md)、[原定稿受理件续验与离线报告](../openspec/changes/archive/2026-12-28-verify-106-accepted-item/tasks.md)、[单件关闭与后件准入](../openspec/specs/public-package-release/spec.md#requirement-后件准入同时依赖正式进度和适用的关闭结果)及[第 13 位修订主包交付证明](../openspec/changes/archive/2026-12-28-verify-106-otel-main-delivery/tasks.md)。封存和关联须分别核准，主包验收不能证明第 14 位符号可用。
 
-2026-12-27，[公开发行规范](../openspec/specs/public-package-release/spec.md)已同步 [SignalR 版本 2](maintenance/106-stable-publishing.md#signalr-实物验收)和 [Log4Net 逐件关联](maintenance/106-stable-publishing.md#按原序号逐件关联)的本地规则。正式连续 2/52，3、4 尚未登记，5、6 独立已验尚未关联。[正式任务 3.2](../openspec/changes/prepare-106-stable-publishing/tasks.md)未完成。
+2026-12-27，[公开发行规范](../openspec/specs/public-package-release/spec.md)已同步 [SignalR 版本 2](maintenance/106-stable-publishing.md#signalr-实物验收)和 [Log4Net 逐件关联](maintenance/106-stable-publishing.md#按原序号逐件关联)的本地规则。正式连续 2/52，3、4 尚未登记，5、6 独立已验尚未关联。[正式任务 3.2](../openspec/changes/archive/2027-01-01-prepare-106-stable-publishing/tasks.md)当时未完成。
 
 2026-12-26，10.6 的[只读核验](../openspec/changes/archive/2026-12-26-verify-106-release-readiness/tasks.md)和[既存登记的本地实施与隔离验收](../openspec/changes/archive/2026-12-26-enable-106-release-continuation/tasks.md)已同步稳定规范并归档。
 
-2026-12-23，10.6 [原布局仅登录](../openspec/changes/archive/2026-12-23-verify-106-stable-login/tasks.md)、[原批离线演练](../openspec/changes/archive/2026-12-23-rehearse-106-stable-release/tasks.md)和[说明定稿与联合验收](../openspec/changes/archive/2026-12-23-finalize-106-package-materials/tasks.md)已同步规范并归档。[稳定版单件发行准备](../openspec/changes/prepare-106-stable-publishing/tasks.md)仍在进行。旧提交的登录回执不适用于新增写入作业后的最终提交，正式发行与公开签后消费尚未验收。
+2026-12-23，10.6 [原布局仅登录](../openspec/changes/archive/2026-12-23-verify-106-stable-login/tasks.md)、[原批离线演练](../openspec/changes/archive/2026-12-23-rehearse-106-stable-release/tasks.md)和[说明定稿与联合验收](../openspec/changes/archive/2026-12-23-finalize-106-package-materials/tasks.md)已同步规范并归档。[稳定版单件发行准备](../openspec/changes/archive/2027-01-01-prepare-106-stable-publishing/tasks.md)当时仍在进行。旧提交的登录回执不适用于新增写入作业后的最终提交，当时尚未验收正式发行与公开签后消费。
 
 2026-12-23，10.6 的[同步工作者来源与专项决定](../openspec/changes/archive/2026-12-23-resolve-106-worker-provenance/tasks.md)、[签前输入冻结](../openspec/changes/archive/2026-12-23-prepare-106-stable-packages/tasks.md#2026-12-23-正式候选签前冻结)和[隔离签名与消费](../openspec/changes/archive/2026-12-23-verify-106-signed-consumption/tasks.md#冻结后新批结果)已同步规范并归档。冻结后新批的 26 个主包副本已在隔离环境验证临时作者签名和包内时间戳。测试件禁止上传。正式发行须另获授权，公开签后消费仍待验证。
 

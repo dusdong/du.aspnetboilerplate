@@ -201,6 +201,42 @@ def _starts(history):
             and (e["runId"], e["sequence"], e["attempt"]) not in failed]
 
 
+def unobserved(rows, *, retry=True):
+    """按串行顺序保守计算缺尾部时仍可能发生的启动。已有 start 单独占额度。"""
+    tails = {}
+    cap = 1 + (len(BACKOFF) if retry else 0)
+    for row in rows:
+        run, event = row["runId"], row["event"]
+        if event in ("open", "inspection"):
+            if row.get("stage") != "step-skipped":
+                tails[run] = {n: cap for n in row["selected"]}
+        elif event == "stop":
+            tails.pop(run, None)
+        elif "sequence" in row:
+            n = row["sequence"]
+            remaining = tails[run]
+            for earlier in tuple(remaining):
+                if earlier < n:
+                    remaining.pop(earlier)
+            if event == "start":
+                remaining[n] = max(0, cap - row["attempt"])
+            elif event == "blocked" or event == "result" and row["outcome"] not in TRANSIENT:
+                remaining.pop(n, None)
+    return {run: {n: count for n, count in tail.items() if count} for run, tail in tails.items()}
+
+
+def remaining_starts(history, grant, authorization_sha256):
+    """同一许可的保守可用额度。缺失整个上传步骤的记录时无法证明剩余额度。"""
+    rows = [row for row in history if row["authorizationSha256"] == authorization_sha256]
+    if any(row["event"] == "inspection" and row["stage"] != "step-skipped" for row in rows):
+        return None
+    left = grant["maxStarts"] - len(_starts(rows))
+    if grant["scope"]["target"] == PUBLIC:
+        tails = unobserved(rows, retry="retry" in grant["actions"])
+        left -= sum(sum(remaining.values()) for remaining in tails.values())
+    return max(0, left)
+
+
 class Batch:
     def __init__(self, raw, manifest_sha256, *, candidate, authorization, authorization_sha256, selection=None):
         self.manifest = version.read_main(raw, manifest_sha256, candidate=candidate)
@@ -233,8 +269,8 @@ class Batch:
         require(not known or selected.rerun, "main.explicitRerun")
         require(not selected.rerun or "rerun" in self.grant["actions"], "main.rerun")
         self.starts = _starts(history)
-        self.left = self.grant["maxStarts"] - sum(e["authorizationSha256"] == self.binding["authorizationSha256"]
-                                                  for e in self.starts)
+        self.left = remaining_starts(history, self.grant, self.binding["authorizationSha256"])
+        require(self.left is not None, "main.history")
         self.resume = max((e["resumeAt"] for e in history if e["event"] == "result"
                            and any(q["status"] == 429 for q in e["requests"])), default=0)
         return True

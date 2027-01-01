@@ -20,7 +20,28 @@ def tool(directory, pins):
     return directory / "netcoredbg"
 
 
-def _session(proc, log, dotnet, work, points):
+def _modules(app, events, points, hits, explicit):
+    """按实际路径核模块事件，显式或默认已复制符号的模块都要命中。"""
+    modules = [event["body"]["module"] for event in events if event.get("event") == "module"
+               and event["body"].get("reason") != "removed"]
+    require(points and len(hits) == len(set(hits)) and set(hits) <= points.keys(), "debug.hits")
+    records = {}
+    for name, point in points.items():
+        dll = app / (name + ".dll")
+        loaded = [m for m in modules if m.get("path") == str(dll)]
+        require(loaded and len({m["id"] for m in loaded}) == 1, "debug.module." + name)
+        module = loaded[-1]
+        copied = dll.with_suffix(".pdb").is_file()
+        hit = name in hits
+        symbols = module["symbolStatus"] == "Symbols loaded."
+        require((not explicit or copied) and (not copied or hit) and symbols == hit, "debug.hits." + name)
+        records[name] = dict(moduleId=module["id"], path="app/" + dll.name, copied=copied,
+                             symbolStatus=module["symbolStatus"], hit=hit, document=point["document"],
+                             line=point["line"], sha256=point["sha256"])
+    return records
+
+
+def _session(proc, log, dotnet, work, points, *, explicit=None):
     """单次 DAP 会话。将原始消息留在私有工作目录，结果只列包、命中位置和进程。"""
     buf, events, replies = bytearray(), [], {}
     deadline = monotonic() + 90
@@ -102,12 +123,18 @@ def _session(proc, log, dotnet, work, points):
         response(send("continue", threadId=thread))
     require(event("exited")["exitCode"] == 0, "debug.exit")
     response(send("disconnect", terminateDebuggee=False))
-    return dict(pid=event("process")["systemProcessId"], hits=hits)
+    result = dict(pid=event("process")["systemProcessId"], hits=hits)
+    if explicit is not None:
+        result["modules"] = _modules(work / "app", events, points, hits, explicit)
+    return result
 
 
-def check(cli, output, expected, points, debugger, *, explicit):
+def check(cli, output, expected, points, debugger, *, explicit, runtime=None):
     """原样复制默认或显式输出，在同一目录、缓存与环境中运行两次。"""
-    from release_verify import runtime
+    if runtime is None:
+        from release_verify import runtime as legacy_runtime
+    else:
+        require(points and points.keys() <= expected.keys(), "debug.coverage")
 
     work = cli.work / "debug"
     work.mkdir()
@@ -119,14 +146,16 @@ def check(cli, output, expected, points, debugger, *, explicit):
     results = []
     for label in ("cold", "warm"):
         if (app / "probe.log").exists():
-            (app / "probe.log").rename(work / "cold.log")
+            # 保留旧回执布局。新场景把应用日志与调试器的首轮标准错误分开保存。
+            (app / "probe.log").rename(work / ("cold-probe.log" if runtime is not None else "cold.log"))
         if (work / "runtime.json").exists():
             (work / "runtime.json").rename(work / "cold.json")
         with (work / (label + ".log")).open("xb") as err, (work / (label + ".jsonl")).open("xb") as log:
             with subprocess.Popen([tool(*debugger), "--interpreter=vscode"], cwd=work, env=env,
                                   stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=err, start_new_session=True) as proc:
                 try:
-                    result = _session(proc, log, cli.dotnet, work, points)
+                    result = _session(proc, log, cli.dotnet, work, points,
+                                      explicit=explicit if runtime is not None else None)
                     proc.stdin.close()
                     require(proc.wait(timeout=10) == 0, "debug.adapter")
                 finally:
@@ -135,8 +164,13 @@ def check(cli, output, expected, points, debugger, *, explicit):
                             os.killpg(proc.pid, signal.SIGKILL)
                         except ProcessLookupError:
                             proc.wait()
-        actual = runtime(work, app, expected, "Abp.AspNetCore.SignalR" in expected,
-                         logging="Abp.Castle.Log4Net" in expected)
+        if runtime is None:
+            actual = legacy_runtime(work, app, expected, "Abp.AspNetCore.SignalR" in expected,
+                                    logging="Abp.Castle.Log4Net" in expected)
+        else:
+            actual = runtime(work, app, expected)
+            result.update(session=label, traceSha256=sha256(work / (label + ".jsonl")),
+                          runtimeSha256=sha256(work / "runtime.json"))
         require(actual["pid"] == result["pid"] and (not explicit or set(result["hits"]) == points.keys()),
                 "debug.hits")
         results.append(result)

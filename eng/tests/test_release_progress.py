@@ -281,3 +281,31 @@ class MainProgressTests(MainCase):
         self.assertEqual([e["sequence"] for e in self.retry(inputs) if e["event"] == "start"], [3])
         audit = main_progress.Review(self.pin, "b"*64, verified=(2,))
         self.assertEqual([e["sequence"] for e in self.retry(self.inputs(review=audit)) if e["event"] == "start"], [1])
+
+    def test_duplicate_recheck_then_only_newly_ready_key_and_full_exit(self):
+        self.begin(409, 201)
+        report = main_progress.status(**self.inputs())
+        self.assertEqual([p["status"] for p in report["packages"]], ["duplicate", "blocked", "accepted"])
+        self.assertEqual((report["exitCode"], report["confirmedStarts"]), (1, 2))
+        with patch.object(self.port, "exchange", side_effect=AssertionError):
+            conflict = main_progress.Review(self.pin, "a"*64, conflicts=(1,))
+            self.assertEqual(self.retry(self.inputs(review=conflict)), [])
+        first = main_progress.Review(self.pin, "b"*64, verified=(1,))
+        sent = self.retry(self.inputs(review=first))
+        self.assertEqual([e["sequence"] for e in sent if e["event"] == "start"], [2])
+        seen = main_progress.status(**self.inputs(review=first))
+        self.assertEqual([p["status"] for p in seen["packages"]], ["verified", "accepted", "accepted"])
+        self.assertEqual(seen["firstFailure"], report["firstFailure"])
+        self.assertEqual(seen["exitCode"], 1)
+        complete = main_progress.Review(self.pin, "c"*64, verified=(1, 2, 3), consumed=True)
+        current = self.inputs(review=complete)
+        with patch.object(self.port, "exchange", side_effect=AssertionError):
+            self.assertEqual(self.retry(current), [])
+        self.assertEqual(main_progress.status(**current)["exitCode"], 0)
+        self.assertEqual(self.push.events(self.state), current["history"])
+
+    def test_inspection_only_for_real_bound_runs(self):
+        self.begin(201, 201, 201)
+        entry = self.push.events(self.state)[0] | dict(event="inspection", stage="step-skipped")
+        with self.assertRaisesRegex(Blocked, "inspection"):
+            main_progress.status(**self.inputs([entry]))

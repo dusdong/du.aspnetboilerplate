@@ -85,7 +85,7 @@ def _scenarios(doc, request, policy, packages):
     return [results[k] for k in sorted(selected)]
 
 
-def _table(doc, names, *, baseline, main=False):
+def _table(doc, names, *, baseline, main=False, signed=False):
     if not baseline:
         fields(doc, "schemaVersion packages", "versions")
     rows = doc["packages"]
@@ -94,6 +94,10 @@ def _table(doc, names, *, baseline, main=False):
     for row in rows:
         embedded = baseline and main and isinstance(row, dict) and row.get("delivery") == "in-package"
         expected = PACKAGE + " sourceCommit acceptanceSha256 main delivery frozenSha256" if embedded else BASELINE
+        if signed:
+            expected = PACKAGE + " sourceCommit acceptanceSha256 main delivery"
+            require(baseline and main and isinstance(row, dict) and row.get("delivery") == "independent",
+                    "baseline.delivery")
         fields(row, expected if baseline else PACKAGE, "packages")
         name = match(row["packageId"], ID, "packageId")
         require(name in names, "packages.packageId")
@@ -126,7 +130,7 @@ def _table(doc, names, *, baseline, main=False):
             match(row["acceptanceSha256"], SHA, name + ".acceptanceSha256")
             if embedded:
                 match(row["frozenSha256"], SHA, name + ".frozenSha256")
-            for kind in (("main",) if embedded else ("main", "symbols")):
+            for kind in (("main",) if embedded or signed else ("main", "symbols")):
                 item = row[kind]
                 fields(item, "path bytes sha256", name + "." + kind)
                 relative(item["path"], name + "." + kind + ".path")

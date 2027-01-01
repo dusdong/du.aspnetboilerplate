@@ -102,7 +102,7 @@
 
 ### 早期观察与原批限制
 
-**2026-12-26 接续说明**　先看[当前公开观察与定稿队列](106-standard-batch-plan.md)。Du.Abp 和 SignalR 10.6.0 主包、符号包均可下载，OpenTelemetry 0.2.0 主包可下载。已占用版本只续验。当前可用性、某次上传是否受理、正式账本能否接续分别核实。[正式任务 3.2](../../openspec/changes/prepare-106-stable-publishing/tasks.md)仍未关闭。
+**2026-12-26 接续说明**　先看[当前公开观察与定稿队列](106-standard-batch-plan.md)。Du.Abp 和 SignalR 10.6.0 主包、符号包均可下载，OpenTelemetry 0.2.0 主包可下载。已占用版本只续验。当前可用性、某次上传是否受理、正式账本能否接续分别核实。[正式任务 3.2](../../openspec/changes/archive/2027-01-01-prepare-106-stable-publishing/tasks.md)当时尚未关闭。
 
 [原首件运行](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/51251262443)的一次 PUT 返回 HTTP 400，未保留明确拒绝响应。该次尝试的历史分类仍为 D。下文保留其查证与风险决定规则，不得对已公开首件再次发起恢复上传。不得用公开观察改写原尝试，也不得要求先补全旧尝试才能承认当前下载事实。
 
@@ -395,7 +395,7 @@ JSON 使用 UTF-8，以下字段均必填，禁止额外字段、重复键、链
 
 仅适用于运行 51251262443 的原意向。入口固定其绑定摘要，并核原提交使用的是漏协议头的发送入口。换成其他件、意向或发送入口都会拒绝。
 
-缺协议头很可能是 400 的原因，[依据与未知项](../../openspec/changes/prepare-106-stable-publishing/design.md#原首件的风险决定)另列。原尝试仍记为受理未知，不得改写成 `not-accepted`。原件 `<原意向>.txt` 写明维护者的决定、依据、未知项和日期，其余字段与 B 相同。
+缺协议头很可能是 400 的原因，[依据与未知项](../../openspec/changes/archive/2027-01-01-prepare-106-stable-publishing/design.md#原首件的风险决定)另列。原尝试仍记为受理未知，不得改写成 `not-accepted`。原件 `<原意向>.txt` 写明维护者的决定、依据、未知项和日期，其余字段与 B 相同。
 
 核准后仍须完成下文全部恢复步骤。目标已占用时停止。恢复后再失败或返回 409，只查新意向，不能再恢复。
 

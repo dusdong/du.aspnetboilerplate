@@ -20,6 +20,7 @@ sys.path[:0] = [str(ENG), str(ENG / "tests")]
 try:
     import release_delivery as delivery
     import release_public_verify as verify
+    import release_scenarios as scenarios
     from release_public_verify import digest, fetch, review, scope, stable, tools
     from test_release_scope import sample
     from test_release_progress import MainCase
@@ -385,6 +386,28 @@ class PublicVerification(unittest.TestCase):
         self.assertEqual(scope.current(self.root, self.items[16], True)[0], "accepted")
 
 
+    def test_signed_baseline_needs_both_same_bytes_and_live_verification(self):
+        name, row = next(iter(self.packages.items()))
+        url = fetch.endpoint(list(fetch.urls(name, row["version"]).values())[1])
+        data = self.responses[url]
+        frozen = row["nupkg"] | dict(sha256=digest(data))
+        (self.host.final / frozen["path"]).write_bytes(data)
+        item = dict(packageId=name, version=row["version"], **frozen)
+        row = row | dict(nupkg=frozen, signedBaseline=True)
+        client = verify.public.OfficialNuGet(20)
+        ctx = SimpleNamespace(client=client, host=self.host, poll=lambda: None, check=lambda: None)
+        with patch.object(client, "owners", return_value={"owners": [self.owner]}):
+            result = verify._main_download(ctx, verify.directory(self.root / "ok"), item, row, None)
+            self.assertEqual(result["signature"]["state"], "verified")
+            self.assertEqual(result["downloadSha256"], item["sha256"])
+            self.owner = "other"
+            with self.assertRaises(verify.VerificationError):
+                verify._main_download(ctx, verify.directory(self.root / "wrong-owner"), item, row, None)
+            self.owner = verify.public.OWNER
+            self.responses[url] = data + b"changed"
+            with self.assertRaisesRegex(verify.VerificationError, "签后主包变化"):
+                verify._main_download(ctx, verify.directory(self.root / "drift"), item, row, None)
+
     def test_main_repository_signature_and_exact_owner(self):
         name, version = next(iter(self.packages.items()))
         key = name + "." + version["version"]
@@ -453,6 +476,300 @@ class MainBatchTests(MainCase):
     def observe(self, work, previous=None):
         return verify.verify_main_batch(**self.args(), evidence_root=self.evidence, work=self.root / work,
                                         isolated=self.mirror, previous=previous)
+
+    def public_sources(self, *, proxy=True, drift=None):
+        self.manifest["target"] = self.push.PUBLIC
+        repository = "https://github.com/sample/framework.git"
+        self.manifest["policy"]["repositories"]["repo"] = repository
+        item = self.manifest["packages"][0]
+        item.pop("delivery")
+        item.update(repository=repository, sourceCommit="a" * 40)
+        proof = self.evidence / "evidence/preflight.json"
+        data = review.read(proof)
+        check = data["checks"]["packages"][item["packageId"]]
+        logs = verify.directory(self.evidence / "inspection/logs")
+        files = ["Abp/Check.cs", "Other.cs", "Last.cs"]
+        self.docs = [dict(name="/_/src/" + f, hash=digest(f.encode()), embedded=True,
+                          algorithm="sha256", generated=False) for f in files]
+        prefix = "https://raw.githubusercontent.com/sample/framework/" + item["sourceCommit"] + "/src/"
+        links = {doc["name"]: prefix + f for doc, f in zip(self.docs, files)}
+        if drift:
+            drift(self.docs, links)
+        source = dict(documents=self.docs, sourceLink=dict(documents=links), issues=[], assembly=dict(name="Abp"))
+        (logs / "Du.Sample1-net10.0-Abp-source.log").write_bytes(verify.encode(source))
+        (logs / "Du.Sample1-net10.0-Abp-debug.log").write_bytes(verify.encode({"guid": "test"}))
+        asset = dict(path="lib/test.dll", sha256=digest(b"test"))
+        check.update(sourceCommit=item["sourceCommit"], targets=[dict(
+            assembly=source["assembly"], tfm="net10.0", dll=asset, pdb=asset, codeView={"guid": "test"},
+            documentsSha256=digest(verify.encode(self.docs)), sourceLinkSha256=digest(verify.encode(source["sourceLink"])))])
+        proof.write_bytes(verify.encode(data))
+        self.manifest["bindings"]["evidence"] = digest(proof.read_bytes())
+        self.pin = digest(verify.encode(self.manifest))
+        hosted = verify.progress.hosted
+        self.grant["scope"] = self.push.scope(self.manifest, self.pin)
+        authorization = verify.encode(self.grant)
+        batch = self.push.Batch(verify.encode(self.manifest), self.pin, candidate=self.candidate,
+                                authorization=authorization, authorization_sha256=digest(authorization))
+        state = verify.directory(self.root / "remote-state")
+        rid = "1" * 32
+        (state / (rid + ".json")).write_bytes(verify.encode(hosted._inputs(batch, "8", rid)))
+        self.time = batch.end
+        self.enterContext(patch.object(hosted.time, "time", side_effect=lambda: self.time))
+        permit = verify.encode(dict(schemaVersion=1, target=self.push.PUBLIC, batchId=self.manifest["batchId"],
+            manifestSha256=self.pin, authorizationSha256=digest(authorization), roundId=rid, actions=["verify"],
+            startsAt=self.grant["expiresAt"], expiresAt="2026-12-31T07:00:00Z"))
+        self.enabled = True
+        self.inspection = hosted.Inspection(batch, state=state, draft="8", round_id=rid, action="verify",
+            permit=permit, permit_sha256=digest(permit),
+            recheck=lambda action: digest(permit) if action == "verify" and self.enabled else None)
+
+        def download(ctx, folder, entry, row, isolated):
+            key = entry["packageId"] + "." + entry["version"]
+            archive = verify.directory(folder / key) / (key + ".nupkg")
+            archive.write_bytes((self.mirror / archive.name).read_bytes())
+            return dict(downloadSha256=digest(archive.read_bytes()), signature=dict(state="verified"))
+
+        self.download = self.enterContext(patch.object(verify, "_main_download", side_effect=download))
+        self.enterContext(patch.object(verify, "getproxies", return_value={"https": "http://proxy.test:8080"}))
+        self.enterContext(patch.object(verify, "proxy_bypass", return_value=not proxy))
+        self.connect = self.enterContext(patch.object(verify if proxy else verify.report, "HTTPSConnection"))
+        self.response = self.connect.return_value.getresponse.return_value.__enter__.return_value
+        self.response.status = 200
+        self.response.read.side_effect = [f.encode() for f in files]
+
+    def public_review(self, work, previous=None):
+        return verify.verify_main_batch(**self.inputs_without_events(), evidence_root=self.evidence,
+                                        work=self.root / work, previous=previous, inspection=self.inspection)
+
+    def inputs_without_events(self):
+        return self.args() | dict(history=[], history_sha256=digest(verify.encode([])))
+
+    def test_evaluated_breakpoint_requires_matching_production_asset(self):
+        self.public_sources()
+        item = self.manifest["packages"][0]
+        check = review.read(self.evidence / "evidence/preflight.json")["checks"]["packages"][item["packageId"]]
+        args = (self.evidence / "inspection/logs", item, check, self.candidate / item["path"], item["repository"])
+        point = dict(document=self.docs[1]["name"], line=3)
+        target = dict(packageId=item["packageId"], tfm="net10.0", assembly="Abp", point=point)
+        with patch.object(verify, "_POINTS", {}):
+            documents, points = verify._documents(*args, [target])
+            self.assertEqual(points, {"Abp": documents[1] | point})
+            for change in (dict(tfm="net8.0"), dict(packageId="other"), dict(assembly="other"),
+                           dict(point=None), dict(point=point | dict(document="/_/src/missing.cs"))):
+                with self.subTest(change=change), self.assertRaises(verify.VerificationError):
+                    verify._documents(*args, [target | change])
+
+    def test_scenario_coverage_bound_to_tool_and_preflight(self):
+        root = ENG.parent
+        tools = {p: verify.sha256(root / p) for p in scenarios.SCENARIO_TOOLS}
+        entry = dict(assemblyName="Abp", repository="aspnetboilerplate", frameworks=["net10.0"])
+        topology = dict(schemaVersion=3, projects={"Du.Core": entry}, probes={"Du.Core": "consumer"})
+        manifest = dict(schemaVersion=3, topology=topology, toolchain=dict(tools=tools), bindings={"source": "pin"},
+                        packages=[dict(packageId="Du.Core")], reuse=[])
+        targets = scenarios.select(manifest | dict(upload=manifest["packages"]))
+        proof = dict(checks=dict(coverage=targets), bindings=manifest["bindings"])
+        self.assertEqual(verify._coverage(manifest, proof), targets)
+        for changed in (dict(checks={}), dict(checks=dict(coverage=[])), dict(bindings={})):
+            with self.assertRaises(verify.VerificationError):
+                verify._coverage(manifest, proof | changed)
+        tools[next(iter(tools))] = "0" * 64
+        with self.assertRaises(verify.VerificationError):
+            verify._coverage(manifest, proof)
+
+    def test_verify_needs_independent_live_permission_before_reads(self):
+        self.public_sources()
+        with self.assertRaisesRegex(verify.Blocked, "inspect.required"):
+            verify.verify_main_batch(**self.inputs_without_events(), evidence_root=self.evidence,
+                                     work=self.root / "no-permit")
+        self.enabled = False
+        with self.assertRaisesRegex(verify.Blocked, "revoked"):
+            self.public_review("revoked")
+        self.assertFalse((self.root / "revoked").exists())
+        self.download.assert_not_called()
+        self.connect.assert_not_called()
+
+    def test_expiry_between_sources_stops_before_next_read(self):
+        self.public_sources()
+        def first():
+            self.time += 3600
+            return b"Abp/Check.cs"
+        self.response.read.side_effect = first
+        with self.assertRaisesRegex(verify.Blocked, "expired"):
+            self.public_review("expired")
+        self.assertEqual((self.connect.call_count, self.download.call_count), (1, 1))
+        self.consumer.assert_not_called()
+        self.assertFalse((self.root / "expired/review.json").exists())
+
+    def test_each_public_restore_checks_immediately_before_start(self):
+        root = self.root / "probes"
+        root.mkdir()
+        for name in ("Probe.csproj", "Program.cs"):
+            (root / name).write_bytes(b"fixture")
+        proof = dict(projectSha256=digest(b"fixture"), probeSha256=digest(b"fixture"))
+        self.public_sources()
+        with patch.object(self.push.version.local, "Dotnet") as constructor:
+            cli = constructor.return_value
+            cli.restore.side_effect = RuntimeError("first restore")
+            def check():
+                self.inspection.check("verify", self.pin)
+            for mode in ("candidate", "explicit"):
+                reason = "first restore" if mode == "candidate" else "expired"
+                with self.assertRaisesRegex(RuntimeError, reason):
+                    verify.consumption._main_probe(root, proof, root / mode, verify.consumption.probe.NUGET,
+                                                   {}, explicit=mode == "explicit", check=check)
+                self.time += 3600
+            cli.restore.assert_called_once()
+
+    def test_each_nuget_https_request_rechecks_permission(self):
+        from urllib.request import HTTPSHandler
+
+        self.public_sources()
+        def check():
+            self.inspection.check("verify", self.pin)
+        opener = verify.build_opener(verify.ProxyHandler({}), verify._CheckedRedirect(check))
+        with patch.object(HTTPSHandler, "https_open", side_effect=TimeoutError) as get:
+            with self.assertRaises(TimeoutError):
+                opener.open(self.push.PUBLIC)
+            self.enabled = False
+            with self.assertRaisesRegex(verify.Blocked, "revoked"):
+                opener.open(self.push.PUBLIC)
+            get.assert_called_once()
+
+    def test_verify_revoked_before_consumer_never_closes_batch(self):
+        self.public_sources()
+        def revoke(*args, check, **kwargs):
+            self.enabled = False
+            check()
+        self.consumer.side_effect = revoke
+        with self.assertRaisesRegex(verify.Blocked, "revoked"):
+            self.public_review("during-restore")
+        self.assertFalse((self.root / "during-restore/review.json").exists())
+
+    def test_main_proxy_resume_preserves_originals_and_order(self):
+        self.public_sources()
+        self.response.read.side_effect = [b"Abp/Check.cs", TimeoutError(), b"Other.cs", b"Last.cs"]
+        first, facts = self.public_review("partial")
+        self.assertEqual(facts.verified, (2, 3))
+        self.assertEqual(first["verification"][0]["reason"], "source-timeout")
+        remote = self.root / "partial/Du.Sample1/remote"
+        self.assertEqual(review.read(remote / "failure-01.json")["error"], "TimeoutError")
+        prior = self.root / "partial", facts.evidence_sha256
+        _, complete = self.public_review("complete", prior)
+        self.assertEqual(complete.verified, (1, 2, 3))
+        self.assertEqual(self.download.call_count, 3)
+        self.assertEqual(self.connect.call_count, 4)
+        self.connect.return_value.set_tunnel.assert_called_with("raw.githubusercontent.com", 443)
+        folder = self.root / "complete"
+        rows = review.read(folder / "Du.Sample1/remote/remote.json")
+        self.assertEqual([r["document"] for r in rows], [d["name"] for d in self.docs])
+        self.assertEqual([r["evidence"] for r in rows], [f"document-{i:02d}.cs" for i in range(3)])
+        self.assertEqual(rows[0], review.read(remote / "request-00.json"))
+        self.assertEqual(verify.read_main_batch(**self.inputs_without_events(), record=prior)[1], facts)
+        self.public_review("again", (folder, complete.evidence_sha256))
+        self.assertEqual((self.download.call_count, self.connect.call_count), (3, 4))
+        (folder / "Du.Sample1/remote/document-00.cs").write_bytes(b"changed")
+        with self.assertRaises(verify.Blocked):
+            verify.read_main_batch(**self.inputs_without_events(), record=(folder, complete.evidence_sha256))
+
+    def test_main_legacy_flat_receipts_keep_original_observation(self):
+        self.public_sources(proxy=False)
+        folder = self.root / "legacy"
+        self.public_review("legacy")
+        # 合成无分项时间的旧格式，不修改任何历史样本。
+        original = review.read(folder / "review.json")
+        original["observedAt"] = "2026-12-31T12:00:00Z"
+        for row in original["packages"]:
+            del row["packageObservedAt"]
+            row.pop("sourceObservedAt", None)
+        raw = verify.encode(original)
+        (folder / "review.json").write_bytes(raw)
+        legacy = folder, digest(raw)
+        self.assertEqual(verify.read_main_batch(**self.inputs_without_events(), record=legacy)[1].verified, (1, 2, 3))
+        result, facts = self.public_review("new", legacy)
+        self.assertEqual(facts.verified, (1, 2, 3))
+        row = result["verification"][0]
+        self.assertEqual(row["sourceObservedAt"], [original["observedAt"]] * 3)
+        self.assertEqual(row["packageObservedAt"], original["observedAt"])
+        self.assertEqual(row["remote"], original["packages"][0]["remote"])
+        self.assertEqual((self.download.call_count, self.connect.call_count), (3, 3))
+
+    def test_main_source_address_is_bound_before_download(self):
+        self.public_sources()
+        original = review.read(self.evidence / "inspection/logs/Du.Sample1-net10.0-Abp-source.log")
+        item = self.manifest["packages"][0]
+        proof = self.evidence / "evidence/preflight.json"
+        for before, after in (("raw.githubusercontent.com", "other.invalid"),
+                              ("a" * 40, "b" * 40), ("Last.cs", "Later.cs")):
+            source = original | {"sourceLink": {"documents": {
+                key: url.replace(before, after) for key, url in original["sourceLink"]["documents"].items()}}}
+            (self.evidence / "inspection/logs/Du.Sample1-net10.0-Abp-source.log").write_bytes(verify.encode(source))
+            check = review.read(proof)["checks"]["packages"][item["packageId"]]
+            check["targets"][0]["sourceLinkSha256"] = digest(verify.encode(source["sourceLink"]))
+            with self.subTest(before=before), self.assertRaisesRegex(verify.VerificationError, "生产源码路径"):
+                verify._documents(self.evidence / "inspection/logs", item, check,
+                                  self.mirror / "Du.Sample1.1.0.0.nupkg", item["repository"])
+        self.connect.assert_not_called()
+
+    def test_main_direct_redirect_is_terminal(self):
+        self.public_sources(proxy=False)
+        self.response.status = 302
+        _, facts = self.public_review("redirect")
+        self.assertEqual(facts.conflicts, (1,))
+        self.connect.assert_called_once_with("raw.githubusercontent.com", timeout=20)
+        self.response.read.assert_not_called()
+        _, latest = self.public_review("again", (self.root / "redirect", facts.evidence_sha256))
+        self.assertEqual(latest.conflicts, (1,))
+        self.assertEqual(self.connect.call_count, 1)
+
+    def test_main_direct_digest_conflict_is_terminal(self):
+        self.public_sources(proxy=False)
+        self.response.read.side_effect = [b"Abp/Check.cs", b"mismatch"]
+        _, facts = self.public_review("conflict")
+        self.assertEqual(facts.conflicts, (1,))
+        self.assertEqual((self.root / "conflict/Du.Sample1/remote/document-01.cs").read_bytes(), b"mismatch")
+        self.public_review("again", (self.root / "conflict", facts.evidence_sha256))
+        self.assertEqual(self.connect.call_count, 2)
+
+    def test_main_wrong_source_prevents_any_source_request(self):
+        def drift(docs, links):
+            key = docs[-1]["name"]
+            links[key] = links[key].replace("sample/framework", "other/framework")
+        self.public_sources(drift=drift)
+        self.assertEqual(self.public_review("wrong")[1].conflicts, (1,))
+        self.connect.assert_not_called()
+
+    def test_accepted_continues_and_only_awaits_missing_registration(self):
+        self.state = verify.directory(self.root / "accepted-state")
+        self.begin(202, 201, 201)
+        history = self.push.events(self.state)
+        self.assertEqual([r["sequence"] for r in history if r["event"] == "start"], [1, 2, 3])
+        self.assertEqual(len({r["authorizationSha256"] for r in history}), 1)
+        pending = self.mirror / "Du.Sample1.1.0.0.json"
+        pending.rename(self.mirror / "wait")
+        with patch.object(self.port, "exchange", side_effect=AssertionError):
+            result, facts = self.observe("pending")
+            self.assertEqual((result["exitCode"], facts.verified), (1, (2, 3)))
+            self.assertEqual(result["packages"][0]["nextAction"], "verify")
+            self.assertEqual(self.retry(self.inputs(review=facts)), [])
+            (self.mirror / "wait").rename(pending)
+            result, facts = self.observe("indexed", (self.root / "pending", facts.evidence_sha256))
+            self.assertEqual(facts.verified, (1, 2, 3))
+            self.assertEqual(result["exitCode"], 1)
+            self.assertEqual(self.retry(self.inputs(review=facts)), [])
+        self.assertEqual(self.push.events(self.state), history)
+
+    def test_duplicate_inspection_and_explicit_authorized_rerun_are_separate(self):
+        pending = self.mirror / "Du.Sample1.1.0.0.json"
+        pending.rename(self.mirror / "wait")
+        history = self.push.events(self.state)
+        with patch.object(self.port, "exchange", side_effect=AssertionError):
+            result, facts = self.observe("inspect")
+            self.assertEqual(result["packages"][0]["nextAction"], "inspect")
+            self.assertEqual(self.push.events(self.state), history)
+        with patch.object(self.port, "process", return_value=self.response(409)):
+            sent = self.retry(self.inputs(review=facts), selected=(1,))
+        self.assertEqual([r["sequence"] for r in sent if r["event"] == "start"], [1])
+        self.assertEqual({r["authorizationSha256"] for r in history + sent}, {self.auth["authorization_sha256"]})
 
     def test_partial_duplicate_late_conflict_and_sticky_recheck(self):
         missing = self.mirror / "Du.Sample1.1.0.0.json"

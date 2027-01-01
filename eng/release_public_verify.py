@@ -8,6 +8,7 @@ import platform
 import re
 import shutil
 import subprocess
+from tempfile import TemporaryDirectory
 from threading import Lock
 from time import monotonic
 from types import SimpleNamespace
@@ -126,6 +127,25 @@ def download(ctx, folder, name, url):
     return result
 
 
+def _signed_baseline(folder, key, name, row, receipt, fingerprints):
+    """旧件原本就是仓库签后归档，核整件同物及本次在线验签，不将其当签前输入。"""
+    archive = folder / key / (key + ".nupkg")
+    pin = row["nupkg"]["sha256"]
+    require(sha256(archive) == receipt["downloadSha256"] == pin, "复用签后主包变化")
+    review.metadata(archive, name, row)
+    log = review.tool_log(folder / "inspection" / key / "signature.log", receipt["signature"], review.verify_args(key))
+    require(review.ENGINE_CERT in fingerprints and not re.search(r"\bNU\d{4}\b|\bwarning\b|\boffline\b", log, re.I)
+            and re.findall(r"^Verifying (\S+)$", log, re.M) == [key]
+            and re.findall(r"^Successfully verified package '(.+)'\.$", log, re.M) == [key],
+            "复用主包验签身份或日志不符")
+    signature = review.verify_log(log, review.ENGINE_CERT, repository=True)
+    require(signature["certificateSha256"] != signature["timestampCertificateSha256"]
+            and review.utc(signature["timestampUtc"]) <= review.utc(receipt["signature"]["finishedAt"]),
+            "复用主包时间戳不符")
+    return dict(downloadSha256=pin, signature=signature | dict(state="verified", sdk=tools.SDK,
+                                                              trust="sdkDefault", revocation="noWarnings"))
+
+
 def verify_main(ctx, folder, key, name, row, inputs, registration):
     """复用原验签与成员比较，符号另验。签后件不依赖消费是否已完成。"""
     target = folder / key
@@ -150,7 +170,10 @@ def verify_main(ctx, folder, key, name, row, inputs, registration):
     require(inspection["captureSha256"] == capture and (work / "NuGet.Config").read_text() == review.CONFIG
             and review.tool_log(work / "sdk.log", inspection["sdk"], ["--version"]).strip() == tools.SDK,
             "验签配置或 SDK 不符")
-    result = evidence.verified_pair(folder, pair, inspection, inspection["packages"][key], fingerprints)
+    if row.get("signedBaseline"):
+        result = _signed_baseline(folder, key, name, row, inspection["packages"][key], fingerprints)
+    else:
+        result = evidence.verified_pair(folder, pair, inspection, inspection["packages"][key], fingerprints)
     with ZipFile(main) as package:
         require(digest(package.read(row["dll"]["path"])) == row["dll"]["sha256"], "签后 DLL 不符")
     return result
@@ -319,7 +342,7 @@ def service_pdb(ctx, folder, debug, expected):
 
 
 def fetch_document(output, doc):
-    """仅普通批次采用系统配置的匿名 HTTP 代理，保留旧单件读者的指纹。"""
+    """普通批次和第三版采用系统配置的匿名 HTTP 代理，保留旧单件读者的指纹。"""
     proxy = urlsplit(getproxies().get("https", ""))
     if (proxy.scheme != "http" or not proxy.hostname or proxy.username is not None
             or proxy.path not in ("", "/") or proxy.query or proxy.fragment
@@ -466,12 +489,17 @@ _POINTS = {
 }
 
 
-def _documents(root, item, check, archive):
+def _documents(root, item, check, archive, repository, coverage=None):
     """已验载荷与原检查器输入同字节，复读原检查器结果，按生产提交限定远端路径。"""
     name = item["packageId"]
     require(check["main"] == item["sha256"] and check["sourceCommit"] == item["sourceCommit"], "来源不符")
     if item.get("delivery") == "independent":
         return [], {}
+    repo = re.fullmatch(r"https://github\.com/([\w.-]+/[\w.-]+)\.git", repository, re.ASCII)
+    require(repo and not {".", ".."}.intersection(repo[1].split("/"))
+            and item.get("repository", repository) == repository
+            and re.fullmatch(mapping.COMMIT, item["sourceCommit"]), "生产源码仓库或提交不符")
+    url = f"https://raw.githubusercontent.com/{repo[1]}/{item['sourceCommit']}/"
     targets = check["targets"]
     require(targets and targets == item.get("targets", targets), "冻结目标不符")
     documents, points = [], {}
@@ -487,21 +515,102 @@ def _documents(root, item, check, archive):
                     and source["issues"] == [] and digest(encode(source["documents"])) == target["documentsSha256"]
                     and digest(encode(source["sourceLink"])) == target["sourceLinkSha256"], "调试身份或源码映射不符")
             links = source["sourceLink"]["documents"]
-            path, line = _POINTS[assembly]
+            records = []
             for doc in source["documents"]:
                 if doc["generated"]:
                     continue
                 key = doc["name"]
-                url = "https://raw.githubusercontent.com/dusdong/aspnetboilerplate/" + item["sourceCommit"]
-                require(key.startswith("/_/src/") and ".." not in key.split("/")
-                        and links[key] == url + "/" + quote(key[3:]) and doc["embedded"] is True
-                        and doc["algorithm"] == "sha256", "生产源码路径不符")
+                require(key.startswith("/_/src/") and not {"", ".", ".."}.intersection(key[3:].split("/"))
+                        and "\\" not in key and links[key] == url + quote(key[3:]) and doc["embedded"] is True
+                        and doc["algorithm"] == "sha256" and re.fullmatch(mapping.SHA, doc["hash"]),
+                        "生产源码路径或摘要不符")
                 record = dict(document=key, url=links[key], sha256=doc["hash"])
                 documents.append(record)
-                if key == "/_/" + path:
-                    points[assembly] = record | dict(line=line)
-            require(assembly in points, "未登记适用断点")
+                records.append(record)
+            if coverage is None:
+                path, line = _POINTS[assembly]
+                matches = [row for row in records if row["document"] == "/_/" + path]
+                require(len(matches) == 1, "未登记适用断点")
+                points[assembly] = matches[0] | dict(line=line)
+            else:
+                import release_scenarios as scenarios
+                identity = (name, target["tfm"], assembly)
+                selected = [r for r in coverage if (r["packageId"], r["tfm"], r["assembly"]) == identity]
+                require(len(selected) == 1 and selected[0]["point"], label + " 断点登记不符")
+                try:
+                    points.update(scenarios.breakpoints(selected, {identity: records}))
+                except Blocked as exc:
+                    raise VerificationError(label + " 断点缺少文档") from exc
     return documents, points
+
+
+def _main_document(output, index, doc, expected, check):
+    """沿用单份取件，成功和失败原件都转为原批末读者的顺序编号。"""
+    with TemporaryDirectory(dir=output) as temp:
+        single = Path(temp) / "source"
+        request = single / "request-00.json"
+        try:
+            check()
+            fetch_document(single, doc)
+        except TimeoutError as exc:
+            raise Waiting("source-timeout") from exc
+        except VerificationError as exc:
+            if request.exists():
+                status = review.read(request)["http"]
+                if status in (404, 408, 429) or 500 <= status < 600:
+                    raise Waiting("source-timeout" if status == 408 else "source-unavailable") from exc
+            raise
+        finally:
+            if request.exists():
+                row = review.read(request) | dict(evidence=expected["evidence"])
+                write(output / f"request-{index:02d}.json", stable.encoded(row))
+            if (single / "failure-00.json").exists():
+                (single / "failure-00.json").rename(output / f"failure-{index:02d}.json")
+            if (single / "document-00.cs").exists():
+                (single / "document-00.cs").rename(output / expected["evidence"])
+
+
+def _main_sources(output, documents, prior, old, observed, check):
+    """只复用同一件、同位置、同来源的完整证据。兼容未逐份记时的旧批末回执。"""
+    output.mkdir(mode=0o700)
+    rows = []
+    for i, doc in enumerate(documents):
+        request = f"request-{i:02d}.json"
+        evidence = f"document-{i:02d}.cs"
+        expected = doc | dict(evidence=evidence, http=200)
+        if prior and (prior / request).exists():
+            row = review.read(prior / request)
+            require(row == expected | dict(http=row["http"]) and not 300 <= row["http"] < 400,
+                    "源码回执来源不符或已重定向")
+        if prior and (prior / evidence).exists():
+            require(review.read(prior / request) == expected, "源码回执不符")
+            raw = regular(prior / evidence).read_bytes()
+            require(digest(raw) == doc["sha256"], "原源码摘要不符")
+            write(output / evidence, raw)
+            write(output / request, stable.encoded(expected))
+            times = old.get("sourceObservedAt")
+            observed.append(times[i] if times is not None else old["packageObservedAt"])
+        else:
+            _main_document(output, i, doc, expected, check)
+            observed.append(progress.push.daily.now())
+        rows.append(expected)
+    pin = write(output / "remote.json", stable.encoded(rows))
+    return dict(remoteSha256=pin, documents=len(rows))
+
+
+def _previous_download(folder, prior, saved, old):
+    """原轮已验签的同件只复制已登记原件。源码另按文档逐份核实。"""
+    prefix = folder.name + "/"
+    for path, pin in saved["files"].items():
+        if path.startswith(prefix) and not path.startswith(prefix + "remote/"):
+            target = folder / path.removeprefix(prefix)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            raw = regular(prior / path).read_bytes()
+            require(digest(raw) == pin, "原验收实物变化")
+            write(target, raw)
+    require(old["signature"]["state"] == "verified", "原验签依据不符")
+    return dict(downloadSha256=old["downloadSha256"], signature=old["signature"],
+                packageObservedAt=old["packageObservedAt"])
 
 
 def _main_download(ctx, folder, item, row, isolated):
@@ -519,6 +628,7 @@ def _main_download(ctx, folder, item, row, isolated):
         event = dict(httpStatus=200)
     require(review.registration(reg / "registration.json", event, links)["listed"] is True, "未列出")
     if isolated is None:
+        ctx.poll()
         owner = ctx.client.owners(name)
         write(reg / "owners.json", encode(owner))
         if not owner["owners"]:
@@ -534,13 +644,17 @@ def _main_download(ctx, folder, item, row, isolated):
     write(archive, mapping.read(isolated, archive.name, key))
     frozen = ctx.host.final / item["path"]
     review.checked(frozen, item["sha256"])
-    review.main_payload(frozen, archive, name, row)
-    with ZipFile(archive) as package:
-        require(package.read(review.SIGNATURE) == b"isolated", "隔离标记不符")
+    if row.get("signedBaseline"):
+        require(sha256(archive) == item["sha256"], "镜像复用件与签后基线不符")
+        review.metadata(archive, name, row)
+    else:
+        review.main_payload(frozen, archive, name, row)
+        with ZipFile(archive) as package:
+            require(package.read(review.SIGNATURE) == b"isolated", "隔离标记不符")
     return dict(downloadSha256=sha256(archive), signature=dict(state="simulated"))
 
 
-def _main_item(ctx, work, item, version, preflight, evidence_root, isolated):
+def _main_item(ctx, work, item, version, preflight, evidence_root, isolated, old):
     name = item["packageId"]
     key = name + "." + item["version"]
     folder = work / name
@@ -549,28 +663,38 @@ def _main_item(ctx, work, item, version, preflight, evidence_root, isolated):
     archive = folder / key / (key + ".nupkg")
     row = dict(version=item["version"], repository=version["repository"], baseCommit=item["sourceCommit"],
                reused=False, nupkg=item, dll=dict(path=version["dll"], sha256=version["pin"]))
+    coverage = preflight["checks"].get("coverage")
+    if coverage is not None and item.get("delivery") == "independent":
+        row["signedBaseline"] = True
     result = dict(packageId=name, version=item["version"], frozenSha256=item["sha256"], sourceCommit=item["sourceCommit"],
                   downloadSha256=None, status="pending", stage="registration-or-package")
     points = {}
     try:
-        result.update(_main_download(ctx, folder, item, row, isolated))
+        prior = None
+        if isolated is None and old.get("status") == "conflict":
+            return result | dict(status="conflict", reason=old["reason"], stage=old["stage"]), {}
+        if isolated is None and (old.get("status") == "verified" or old.get("stage") == "remote-source"):
+            prior = ctx.prior
+            result.update(_previous_download(folder, prior, ctx.saved, old))
+            require(sha256(archive) == result["downloadSha256"], "原签后实物不符")
+        else:
+            result.update(_main_download(ctx, folder, item, row, isolated))
+            if isolated is None:
+                result["packageObservedAt"] = progress.push.daily.now()
         result["stage"] = "source-link"
-        documents, points = _documents(evidence_root / "inspection/logs", item, check, archive)
+        documents, points = _documents(evidence_root / "inspection/logs", item, check, archive, version["repository"], coverage)
         if documents and isolated is None:
             result["stage"] = "remote-source"
-            result["remote"] = report.fetch_sources(folder / "remote", documents)
+            remote = prior / name / "remote" if prior else None
+            result["sourceObservedAt"] = []
+            result["remote"] = _main_sources(folder / "remote", documents, remote, old,
+                                             result["sourceObservedAt"], ctx.poll)
         result.update(status="verified", stage="complete", documents=len(documents), breakpoints=points)
     except (OSError, HTTPException, Waiting) as exc:
         result["reason"] = str(exc) if isinstance(exc, Waiting) else type(exc).__name__
     except review.INVALID as exc:
-        if result["stage"] == "remote-source" and not (folder / "remote/remote.json").exists():
-            requests = list((folder / "remote").glob("request-*.json"))
-            if requests and any(review.read(path)["http"] != 200 for path in requests):
-                result["reason"] = "source-unavailable"
-            else:
-                result.update(status="conflict", reason="source-mismatch")
-        else:
-            result.update(status="conflict", reason=type(exc).__name__)
+        reason = "source-mismatch" if result["stage"] == "remote-source" else type(exc).__name__
+        result.update(status="conflict", reason=reason)
         write(folder / "diagnostic.txt", str(exc).encode())
     if archive.is_file():
         result["downloadSha256"] = sha256(archive)
@@ -588,6 +712,23 @@ def _main_material(folder):
     return result
 
 
+def _coverage(manifest, preflight):
+    """仅求值拓扑按本版受信工具重新选择，禁止由回执自报行为或退回旧四包表。"""
+    if manifest.get("topology", {}).get("schemaVersion") != 3:
+        require("coverage" not in preflight["checks"], "旧拓扑不能替换消费登记")
+        return None
+    import release_scenarios as scenarios
+
+    root = Path(__file__).resolve().parents[1]
+    pins = manifest["toolchain"]["tools"]
+    for name in scenarios.SCENARIO_TOOLS:
+        require(digest(mapping.read(root, name, name)) == pins[name], "消费工具变化 " + name)
+    targets = scenarios.select(manifest | dict(upload=manifest["packages"]))
+    require(targets == preflight["checks"].get("coverage") and preflight["bindings"] == {
+        k: v for k, v in manifest["bindings"].items() if k != "evidence"}, "受信场景或预检绑定不符")
+    return targets
+
+
 def _main_review(manifest, pin, record):
     mapping.valid(isinstance(record, tuple) and len(record) == 2 and isinstance(record[0], Path)
                   and record[0].is_absolute(), "review.record")
@@ -599,6 +740,10 @@ def _main_review(manifest, pin, record):
         items = manifest["packages"] + manifest["reuse"]
         require(data["schemaVersion"] == 3 and data["manifestSha256"] == pin and data["target"] == manifest["target"]
                 and data["files"] == _main_material(folder) and len(checks) == len(items), "验收证据不符")
+        targets = None
+        if manifest.get("topology", {}).get("schemaVersion") == 3:
+            proof = review.read(folder / "preflight.json", manifest["bindings"]["evidence"])
+            targets = _coverage(manifest, proof)
         for row, item in zip(checks, items):
             require((row["packageId"], row["version"], row["frozenSha256"])
                     == (item["packageId"], item["version"], item["sha256"]), "验收身份不符")
@@ -608,6 +753,29 @@ def _main_review(manifest, pin, record):
                 state = "simulated" if manifest["target"] == "isolated" else "verified"
                 require(row["stage"] == "complete" and row["signature"]["state"] == state
                         and row["downloadSha256"] == data["files"][file], "验收缺少已核实物")
+                if targets:
+                    require(row["sourceCommit"] == item["sourceCommit"], "生产提交不符")
+                    if "sequence" in item:
+                        locations = {r["assembly"]: r["point"] for r in targets
+                                     if r["packageId"] == item["packageId"]}
+                        require(row["documents"] > 0 and row["breakpoints"].keys() == locations.keys()
+                                and all(row["breakpoints"][a]["document"] == p["document"]
+                                        and row["breakpoints"][a]["line"] == p["line"] for a, p in locations.items()),
+                                "新制目标断点证据不符")
+                    else:
+                        require(row["downloadSha256"] == item["sha256"] and not row["breakpoints"]
+                                and row["documents"] == 0, "复用主包或调试边界不符")
+                if state == "verified" and row["documents"]:
+                    root = folder / item["packageId"] / "remote"
+                    remote = row["remote"]
+                    requests = review.read(root / "remote.json", remote["remoteSha256"])
+                    require(len(requests) == remote["documents"] == row["documents"], "源码汇总数量不符")
+                    for i, request in enumerate(requests):
+                        evidence = f"document-{i:02d}.cs"
+                        require(request == review.read(root / f"request-{i:02d}.json")
+                                and request["http"] == 200 and request["evidence"] == evidence
+                                and request["sha256"] == data["files"][f"{item['packageId']}/remote/{evidence}"],
+                                "源码汇总与单份回执不符")
         consumer = data["consumer"]
         if consumer["status"] == "verified":
             require(consumer["source"] == manifest["target"] and all(r["status"] == "verified" for r in checks)
@@ -618,6 +786,8 @@ def _main_review(manifest, pin, record):
                     require(len(consumer[mode]["breakpoints"]) == 2 and all(
                         consumer[mode]["graph"][r["packageId"] + "/" + r["version"]] == r["downloadSha256"]
                         for r in checks), "冷验闭包或调试证据缺失")
+            if targets:
+                consumption.replay_main(folder, proof, checks, consumer, data["debugger"])
         by_name = {r["packageId"]: r for r in checks}
 
         def selected(role, state, key):
@@ -643,14 +813,46 @@ def read_main_batch(raw, manifest_sha256, *, candidate, history, history_sha256,
     return result, facts
 
 
+class _InspectionStopped(Blocked):
+    """检查许可失效须停止整次外查，不能作为某件冲突或消费失败继续。"""
+
+
+class _CheckedRedirect(fetch.NuGetRedirect):
+    def __init__(self, check):
+        super().__init__()
+        self.check = check
+
+    def https_request(self, request):
+        # owners 可能逐个访问多个搜索节点，重定向后的新请求也须重核。
+        self.check()
+        return request
+
+
 def verify_main_batch(raw, manifest_sha256, *, candidate, history, history_sha256, evidence_root, work,
-                      baseline=None, isolated=None, debugger=None, previous=None):
+                      baseline=None, isolated=None, debugger=None, previous=None, inspection=None):
     """显式批末核验。独占新目录，不更新上传记录、许可或历史回执。"""
     push = progress.push
     manifest = push.version.read_main(raw, manifest_sha256, candidate=candidate)
     progress.status(raw, manifest_sha256, candidate=candidate, history=history, history_sha256=history_sha256)
     simulated = manifest["target"] == "isolated"
     mapping.valid(simulated == (isolated is not None), "review.target")
+    if simulated:
+        mapping.valid(inspection is None, "review.isolated")
+    else:
+        mapping.require(isinstance(inspection, progress.hosted.Inspection), "inspect.required")
+        mapping.require(all(row["authorizationSha256"] == inspection.scope["authorizationSha256"]
+                            for row in push.batch_history(history, manifest_sha256)), "inspect.history")
+
+    def check():
+        if not simulated:
+            try:
+                inspection.check("verify", manifest_sha256)
+            except Blocked as error:
+                raise _InspectionStopped(str(error)) from error
+            except (OSError, KeyError, TypeError, ValueError, subprocess.SubprocessError) as error:
+                raise _InspectionStopped("检查登记不可用") from error
+
+    check()
     roots = dict(candidate=candidate, evidence=evidence_root)
     if simulated:
         roots["isolated"] = isolated
@@ -660,15 +862,17 @@ def verify_main_batch(raw, manifest_sha256, *, candidate, history, history_sha25
     if debugger is not None:
         mapping.valid(type(debugger) is tuple and len(debugger) == 2, "review.debugger")
         debug.tool(*debugger)
-    prior = {}
+    prior, saved = {}, None
     if previous is not None:
         saved, _ = _main_review(manifest, manifest_sha256, previous)
-        prior = {r["packageId"]: r for r in saved["packages"]}
+        for r in saved["packages"]:
+            prior[r["packageId"]] = {"packageObservedAt": saved["observedAt"]} | r
         roots["previous"] = previous[0]
     push.daily.directories(roots)
     try:
         preflight = review.read(evidence_root / "evidence/preflight.json", manifest["bindings"]["evidence"])
         checks = preflight["checks"]
+        targets = _coverage(manifest, preflight)
         push.publish.receipts(evidence_root / "inspection", checks["commands"], checks["commands"].keys())
     except review.INVALID as exc:
         raise Blocked("候选检查依据不符") from exc
@@ -676,22 +880,28 @@ def verify_main_batch(raw, manifest_sha256, *, candidate, history, history_sha25
     for item in manifest["reuse"]:
         mapping.require(digest(mapping.read(baseline, item["path"], "reuse")) == item["sha256"], "review.reuse")
     push.version.local.reserve(work, roots)
-    ctx = SimpleNamespace(poll=lambda: None, check=lambda: None, batch_end=True)
+    if targets:
+        require(write(work / "preflight.json", encode(preflight)) == manifest["bindings"]["evidence"],
+                "冻结预检编码不符")
+    ctx = SimpleNamespace(poll=check, check=check, batch_end=True,
+                          prior=previous[0] if previous else None, saved=saved)
     if not simulated:
         ctx.client = public.OfficialNuGet(20)
-        ctx.client.public = build_opener(ProxyHandler({}), fetch.NuGetRedirect())
+        ctx.client.public = build_opener(ProxyHandler({}), _CheckedRedirect(check))
     versions = {v["packageId"]: v for v in manifest["versions"]["packages"]}
     rows, points, signed = [], {}, {}
     for item in items:
         name = item["packageId"]
         ctx.host = SimpleNamespace(final=candidate if "sequence" in item else baseline)
         version = versions[name]
-        check = checks["packages"][name]
+        package_check = checks["packages"][name]
         info = dict(repository=manifest["policy"]["repositories"][version["repository"]],
                     dll=push.version.local.asset(version, "dll"),
-                    pin=check["targets"][0]["dll"]["sha256"] if "targets" in check else check["dllSha256"])
-        row, locations = _main_item(ctx, work, item, info, preflight, evidence_root, isolated)
+                    pin=package_check["targets"][0]["dll"]["sha256"] if "targets" in package_check
+                    else package_check["dllSha256"])
         old = prior.get(name, {})
+        check()
+        row, locations = _main_item(ctx, work, item, info, preflight, evidence_root, isolated, old)
         if old.get("status") == "conflict" or (old.get("status") == "verified" and row["downloadSha256"]
                                                and old["downloadSha256"] != row["downloadSha256"]):
             row.update(status="conflict", reason="previous-conflict-or-drift")
@@ -702,8 +912,11 @@ def verify_main_batch(raw, manifest_sha256, *, candidate, history, history_sha25
     consumer = dict(status="blocked")
     if len(signed) == len(manifest["consumption"]):
         try:
+            check()
             consumer = consumption.consume_main(evidence_root, preflight, work, signed, points, debugger,
-                                                isolated=isolated)
+                                                isolated=isolated, check=check)
+        except _InspectionStopped:
+            raise
         except (Blocked, VerificationError, OSError, KeyError, ValueError, subprocess.TimeoutExpired) as exc:
             write(work / "consumer-failure.txt", str(exc).encode())
             consumer = dict(status="failed", reason=type(exc).__name__)
@@ -712,6 +925,7 @@ def verify_main_batch(raw, manifest_sha256, *, candidate, history, history_sha25
                 if log.is_file() and any(consumption.index_pending(log.read_bytes(), i["packageId"], i["version"])
                                          for i in items):
                     consumer = dict(status="pending", reason="restore-index")
+    check()
     data = dict(schemaVersion=3, target=manifest["target"], manifestSha256=manifest_sha256,
                 observedAt=push.daily.now(), debugger=debugger[1] if debugger else None,
                 previousSha256=previous[1] if previous else None, historySha256=history_sha256, packages=rows,
@@ -732,7 +946,10 @@ def prepare_main_mirror(raw, manifest_sha256, *, candidate, evidence_root, work)
     version.daily.directories(roots)
     preflight = mapping.read(evidence_root, "evidence/preflight.json", "mirror")
     mapping.require(digest(preflight) == manifest["bindings"]["evidence"], "mirror.evidence")
-    graph = mapping._json(preflight, "mirror")["consumption"]["candidate"]["graph"]
+    proof = mapping._json(preflight, "mirror")
+    targets = _coverage(manifest, proof)
+    reuse = {r["packageId"]: r["sha256"] for r in manifest["reuse"]} if targets else {}
+    graph = proof["consumption"]["candidate"]["graph"]
     version.local.reserve(work, roots)
     for package, row in graph.items():
         name, number = package.split("/")
@@ -745,6 +962,9 @@ def prepare_main_mirror(raw, manifest_sha256, *, candidate, evidence_root, work)
             links = fetch.urls(name, number)
             write(work / (key + ".json"), encode({"@id": links["registration.json"], "listed": True,
                                                    "packageContent": links[filename]}))
-            with ZipFile(path, "a") as archive:
-                archive.writestr(ZipInfo(review.SIGNATURE), b"isolated")
+            if name in reuse:
+                mapping.require(row["sha256"] == reuse[name], "mirror.reuse")
+            else:
+                with ZipFile(path, "a") as archive:
+                    archive.writestr(ZipInfo(review.SIGNATURE), b"isolated")
     return work

@@ -2,9 +2,9 @@
 
 ## Why
 
-**2026-12-26 适用范围**　[当前公开观察](../../../docs/maintenance/106-standard-batch-plan.md)已确认首件同版可下载。下文的首件失败及一次风险决定仅解释当时的工程约束，不能继续用于同版上传。当前先[核验已占用版本与接续条件](../archive/2026-12-26-verify-106-release-readiness/proposal.md)，保留原意向和回执。
+**2026-12-26 适用范围**　[当前公开观察](../../../../docs/maintenance/106-standard-batch-plan.md)已确认首件同版可下载。下文的首件失败及一次风险决定仅解释当时的工程约束，不能继续用于同版上传。当前先[核验已占用版本与接续条件](../2026-12-26-verify-106-release-readiness/proposal.md)，保留原意向和回执。
 
-[定稿](../archive/2026-12-23-finalize-106-package-materials/proposal.md)会改变全部 52 件的签前摘要。[稳定版仅登录](../archive/2026-12-23-verify-106-stable-login/proposal.md)只验证指定提交能够登录，预览账本与本机演练均无法说明稳定版某一件是否已经提交。维护者需要按定稿实物审批单件，在派发或上传中断后能查明原意向，避免重复提交。
+[定稿](../2026-12-23-finalize-106-package-materials/proposal.md)会改变全部 52 件的签前摘要。[稳定版仅登录](../2026-12-23-verify-106-stable-login/proposal.md)只验证指定提交能够登录，预览账本与本机演练均无法说明稳定版某一件是否已经提交。维护者需要按定稿实物审批单件，在派发或上传中断后能查明原意向，避免重复提交。
 
 Du.Abp 10.6.0 首件主包的[首次实际运行](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/51251262443)在上传步骤收到 HTTP 400。当时原账本待查证。离线复现确认主包与符号请求均缺协议头，原入口只记录状态码，无法确定服务拒绝的唯一原因。首轮整改已离线验证官方明确未受理时的人工恢复。仍须区分根本未发送、请求被明确拒绝和实物已存在。不能从协议缺陷反推旧请求的服务端结论。
 
@@ -57,7 +57,7 @@ Du.Abp 10.6.0 首件主包的[首次实际运行](https://github.com/dusdong/du.
 
 ### 公开附件准备
 
-在正式任务 3.2 的 Release 发布前，按[公开附件隔离方案](../../../docs/maintenance/106-stable-guide.md#公开附件隔离方案)核对公开清单与原草稿的差异，保留原标签目标。公开时只采用已验证的有效修订。原定稿单件规则限原窗口，后续按[余件变更](../archive/2027-01-01-plan-106-successor-acceptance/proposal.md)核当前范围和实际结果。取消以旧账行数及两次关联作为发行条件。此项不包含平台操作。
+在正式任务 3.2 的 Release 发布前，按[公开附件隔离方案](../../../../docs/maintenance/106-stable-guide.md#公开附件隔离方案)核对公开清单与原草稿的差异，保留原标签目标。公开时只采用已验证的有效修订。原定稿单件规则限原窗口，后续按[余件变更](../2027-01-01-plan-106-successor-acceptance/proposal.md)核当前范围和实际结果。取消以旧账行数及两次关联作为发行条件。此项不包含平台操作。
 
 ## Capabilities
 

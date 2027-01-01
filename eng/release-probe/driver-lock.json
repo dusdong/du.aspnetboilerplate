@@ -1,0 +1,5 @@
+{
+  "hangfire.inmemory.1.0.0.nupkg": "9f0302b4d9764c426252b1b4ec42044194bc79f6fbff488d80c6bcdebb8f493a",
+  "microsoft.entityframeworkcore.sqlite.10.0.16.nupkg": "9fb679b6c70d3f5f98156b622fd757ec7313be0461b05d1692fd73eb5d7324c3",
+  "microsoft.entityframeworkcore.sqlite.core.10.0.16.nupkg": "b265174fe14b5e35cb3cd3522147f80c48813cfe689b111774b1b68d533515bd"
+}

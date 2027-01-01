@@ -1,0 +1,40 @@
+<Project>
+  <!-- 在已登记的 Git 导出中求值，真实项目项与固定目标版本逐项核对。 -->
+  <Import Project="$(ReleaseRoot)/nupkg/integrations.mit14.targets" />
+  <ItemGroup>
+    <None Remove="README.md;../../LICENSE;../../icon.png" />
+  </ItemGroup>
+  <Import Project="release.targets" />
+  <PropertyGroup>
+    <PackageIcon Condition="!Exists('$(ReleaseInputs)/files/abp_nupkg.png')" />
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <!-- 原工程把预览号作为入口约束。此处按实际制备计划核版本，仍执行工程的映射引用和编译资产检查。 -->
+  <Target Name="CheckUnifiedAdapter" BeforeTargets="CollectPackageReferences;CoreCompile;GenerateNuspec">
+    <Error Condition="'$(DuUnified)|$(DuUnifiedMapperLine)|$(DuUnifiedPack)' != 'true|Mit14|true'
+                      or '$(DuR3AutoMapperCandidate)$(DuR4Pack)$(DuNextMajorPack)$(DuUnifiedPurpose)' != ''
+                      or '$(ReleaseMainPdb)' != 'true' or '$(PackageVersion)' != '$(ReleaseVersion)'"
+           Text="统一构建入口或已登记版本不一致。" />
+  </Target>
+  <Target Name="CheckAdapterPackage" BeforeTargets="GenerateNuspec" DependsOnTargets="CheckUnifiedAdapter">
+    <Error Condition="'$(PackageId)' != '$(ReleasePackage)' or '$(AssemblyName)' != '$(ReleaseAssembly)'"
+           Text="制备工程与登记身份不一致。" />
+  </Target>
+  <Target Name="ValidateUnifiedExtension" BeforeTargets="CollectPackageReferences;PrepareForBuild;CoreCompile;GenerateNuspec"
+          DependsOnTargets="CheckUnifiedAdapter">
+    <Error Condition="'$(FrameworkExtensionLine)$(DuNextMajorPreflight)' != '' or '@(ProjectReference)' != ''"
+           Text="扩展工程必须使用当前制备的实包。" />
+  </Target>
+  <Target Name="CandidateFody" BeforeTargets="CopyFilesToOutputDirectory"
+          Condition="Exists('$(MSBuildProjectDirectory)/FodyWeavers.xml') or '$(ReleaseWoven)' == 'true'">
+    <Exec Command="dotnet &quot;$(ReleaseInspector)&quot; --normalize-fody-codeview &quot;@(IntermediateAssembly->'%(FullPath)')&quot; &quot;$(IntermediateOutputPath)$(TargetName).pdb&quot;" />
+  </Target>
+  <Target Name="CandidateApi" AfterTargets="Build" DependsOnTargets="CollectApiCompatInputs">
+    <Microsoft.DotNet.ApiCompat.Task.ValidateAssembliesTask
+        LeftAssemblies="$(ReleaseInputs)/previous/$(TargetFileName)" RightAssemblies="$(TargetPath)"
+        RoslynAssembliesPath="$(RoslynAssembliesPath)"
+        EnableRuleCannotChangeParameterName="true" EnableStrictMode="true" />
+    <WriteLinesToFile File="$(ReleaseInputs)/api.txt" Lines="$(TargetFramework)|$(TargetFileName)" Overwrite="true" />
+  </Target>
+</Project>

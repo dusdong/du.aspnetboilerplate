@@ -14,6 +14,7 @@ try:
     import release_daily as daily
     import release_publish as publisher
     import release_version as version
+    import release_scenarios as scenarios
     from release_contract import Blocked, InvalidInput, encode
     import test_release_progress as fixtures
     import test_release_publish as samples
@@ -667,6 +668,50 @@ class MainVersionTests(unittest.TestCase):
         inputs, pins = graphs.sample_inputs(docs)
         options.setdefault("confirm_plan", pins["plan"])
         return version.prepare_main(inputs, pins, roots=self.roots, work=self.work, **options)
+
+    def test_signed_plan_passes_registered_projects_to_preparation_scope(self):
+        docs = self.group.signed_documents()
+        docs["plan"] = self.group.main_plan(docs)
+        _, pins = graphs.sample_inputs(docs)
+        rows = version._main_rows(docs, pins, self.roots)
+        self.assertEqual(set(rows), set(graphs.GRAPH))
+        self.assertEqual(rows[graphs.LEAF]["version"], "2.3.0")
+        self.assertEqual(rows[graphs.BASE]["frameworks"], ["net9.0"])
+        with self.assertRaisesRegex(Blocked, "preparation.scenarios"):
+            self.prepare(docs)
+        self.build.assert_not_called()
+        for key, wrong in (("project", "src/unapproved.csproj"), ("frameworks", ["net10.0"]),
+                           ("repository", "other"), ("version", "9.1.1")):
+            bad = deepcopy(docs)
+            bad["versions"]["packages"][0][key] = wrong
+            with self.subTest(key=key), self.assertRaises(Blocked):
+                version.local.check_scope(bad, docs["plan"])
+        self.assertFalse(self.work.exists())
+
+    def test_evaluated_tool_pins_and_scenario_coverage_precede_reservation(self):
+        docs = self.group.signed_documents()
+        self.assertEqual(version.main_tools(), version.EVALUATED_TOOLS | version.prepare.PACK_TOOLS
+                         | scenarios.SCENARIO_TOOLS | {"eng/release_freeze.py"})
+        tools = docs["toolchain"]["tools"]
+        for name in version.main_tools() - tools.keys():
+            path = self.roots["source"] / name
+            path.parent.mkdir(exist_ok=True, parents=True)
+            path.write_bytes(b"sample")
+            tools[name] = version.digest(b"sample")
+        docs["plan"] = self.group.main_plan(docs)
+        for missing in version.main_tools() - version.TOOLS:
+            bad = deepcopy(docs)
+            del bad["toolchain"]["tools"][missing]
+            with self.subTest(missing=missing), self.assertRaisesRegex(Blocked, "scenarios.tools"):
+                version._check_build_topology(bad)
+        # 已通过选件的合成 net9.0 组合没有受信消费程序集，不能留下制备目录。
+        with self.assertRaisesRegex(Blocked, "net9.0.*scenario"):
+            self.prepare(docs)
+        (self.roots["source"] / "eng/release-probe/scenarios.json").write_bytes(b"changed")
+        with self.assertRaisesRegex(Blocked, "toolchain.tools.sha256"):
+            self.prepare(docs)
+        self.build.assert_not_called()
+        self.assertFalse(self.work.exists())
 
     def test_zero_skips_build_and_writes(self):
         result = self.prepare(self.documents(change=False))

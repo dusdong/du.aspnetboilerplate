@@ -15,6 +15,8 @@ try:
     import observe_106_inspect as tools
     import publish_106_stable as stable
     import release_consumption as consumer
+    import release_main_debug as debug
+    import release_scenarios as scenarios
     import release_readiness as readiness
     from existing_106_proof import write
     from verify import VerificationError, require, sha256
@@ -23,6 +25,89 @@ finally:
 
 
 class ConsumptionTests(unittest.TestCase):
+    def test_evaluated_driver_bytes_source_and_direct_reference(self):
+        root = Path(__file__).resolve().parents[2]
+        work = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        targets = [dict(packageId="Du." + a, assembly=a) for a in ("Abp", "Abp.OpenTelemetry")]
+        (work / "Program.cs").write_bytes(scenarios.probe(root, targets))
+        lock, refs = scenarios.drivers(root, targets, {})
+        (name, version), = refs.items()
+        key = name + "/" + version
+        row = dict(source="drivers", sha256=lock[(name + "." + version + ".nupkg").lower()])
+        project = work / "Probe.csproj"
+        reference = f'<PackageReference Include="{name}" Version="[{version}]" />'
+        proof = dict(graph={key: row})
+        project.write_text(f"<Project>{reference}</Project>")
+        consumer._probe_inputs(work, proof, targets)
+        for change in (dict(source="external"), dict(sha256="0" * 64)):
+            with self.assertRaises(VerificationError):
+                consumer._probe_inputs(work, dict(graph={key: row | change}), targets)
+        for bad in ("", reference * 2, reference.replace(version, "9.9.9")):
+            project.write_text(f"<Project>{bad}</Project>")
+            with self.assertRaises(VerificationError):
+                consumer._probe_inputs(work, proof, targets)
+        (work / "Program.cs").write_bytes(b"changed")
+        with self.assertRaisesRegex(VerificationError, "受信探针"):
+            consumer._probe_inputs(work, proof, targets)
+
+    def test_runtime_conflict_must_bind_exact_restored_asset(self):
+        work = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        cli = SimpleNamespace(work=work, cache=work / "cache")
+        (work / "Probe.csproj").write_text('<Project><PackageReference Include="A" Version="[1]" /></Project>')
+        node = dict(type="package", runtime={"lib/B.dll": {}})
+        target = {"A/1": dict(type="package", dependencies={"B": "2"}), "B/2": node}
+        refs = {"A": dict(target="Package", version="[1, 1]")}
+        libraries = {key: dict(type="package", path=key.lower(), sha512="pin") for key in target}
+        assets = dict(project=dict(frameworks={"net10.0": dict(dependencies=refs)}),
+                      libraries=libraries, targets={"net10.0": target})
+        deps = dict(libraries={"A/1": dict(sha512="sha512-pin")})
+        frozen = {"A/1": dict(inDeps=True), "B/2": dict(inDeps=False)}
+        args = cli, assets, deps, frozen, "net10.0"
+        conflicts = work / "conflicts.txt"
+        conflicts.write_text(str(cli.cache / "b/1/lib/B.dll"))
+        with self.assertRaisesRegex(VerificationError, "冲突记录"):
+            consumer._resolved_assets(*args)
+        conflicts.write_text(str(cli.cache / "b/2/lib/B.dll"))
+        consumer._resolved_assets(*args)
+        libraries["A/1"]["sha512"] = "other"
+        with self.assertRaisesRegex(VerificationError, "摘要"):
+            consumer._resolved_assets(*args)
+
+    def test_debug_replay_binds_both_processes_to_module_document_and_line(self):
+        work = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        app = work / "app"
+        app.mkdir()
+        for file in ("Abp.dll", "Abp.pdb", "Probe.dll"):
+            (app / file).write_bytes(file.encode())
+        expected = {p.stem: sha256(p) for p in app.glob("*.dll")}
+        loaded = [dict(name=n, standard=True, sha256=h, path=str(app / (n + ".dll"))) for n, h in expected.items()]
+        points = {"Abp": dict(document="/_/src/Abp/Check.cs", line=29, sha256="a" * 64)}
+        module = dict(id="m1", path=str(app / "Abp.dll"), symbolStatus="Symbols loaded.")
+        frame = dict(moduleId="m1", line=29, source=dict(path=points["Abp"]["document"]))
+
+        def session(label, pid, top, *, process=None):
+            messages = [dict(event="process", body=dict(systemProcessId=process or pid)),
+                        dict(event="module", body=dict(module=module)), dict(event="stopped", body=dict(reason="breakpoint")),
+                        dict(type="response", command="stackTrace", body=dict(stackFrames=[top])),
+                        dict(event="exited", body=dict(exitCode=0))]
+            trace = work / (label + ".jsonl")
+            trace.write_text("\n".join(map(json.dumps, messages)))
+            receipt = work / ("runtime.json" if label == "warm" else "cold.json")
+            receipt.write_text(json.dumps(dict(pid=pid, loaded=loaded, completed=1, lines=[])))
+            return dict(session=label, pid=pid, hits=["Abp"], modules=debug._modules(app, messages, points, ["Abp"], True),
+                        traceSha256=sha256(trace), runtimeSha256=sha256(receipt))
+
+        warm = session("warm", 2, frame)
+        cold = session("cold", 1, frame)
+        consumer._debug_receipts(work, [cold, warm], expected, points, True)
+        with self.assertRaises(VerificationError):
+            consumer._debug_receipts(work, [warm], expected, points, True)
+        for top, process in ((frame, 2), (frame | dict(moduleId="other"), 1), (frame | dict(line=3), 1),
+                             (frame | dict(source=dict(path="other.cs")), 1)):
+            with self.assertRaises(VerificationError):
+                cold = session("cold", 1, top, process=process)
+                consumer._debug_receipts(work, [cold, warm], expected, points, True)
+
     def test_only_exact_target_index_lag(self):
         raw = (b"Probe.csproj : error NU1102: Unable to find package Du.Abp.MailKit with version (= 0.2.0)\n"
                b"Probe.csproj : error NU1102:   - Found 1 version(s) in nuget.org [ Nearest version: 0.2.0-preview.1 ]")

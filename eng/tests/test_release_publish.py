@@ -811,6 +811,16 @@ class MainPushTests(unittest.TestCase):
     def results(self, event="start"):
         return [e for e in main.events(self.state) if e["event"] == event]
 
+    def test_missing_tail_reserves_only_possible_remaining_launches(self):
+        rows = [dict(runId="101", event="open", selected=[1, 2, 3]),
+                dict(runId="101", event="start", sequence=1, attempt=1),
+                dict(runId="101", event="result", sequence=1, outcome="accepted"),
+                dict(runId="101", event="start", sequence=2, attempt=1)]
+        self.assertEqual(main.unobserved(rows), {"101": {2: 3, 3: 4}})
+        self.assertEqual(main.unobserved(rows, retry=False), {"101": {3: 1}})
+        rows.append(dict(runId="101", event="stop"))
+        self.assertEqual(main.unobserved(rows), {})
+
     def test_accepted_prerequisite_and_cli(self):
         with patch.object(self.port, "process", wraps=self.port.process) as cli:
             rows = self.send()

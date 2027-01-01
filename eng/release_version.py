@@ -24,6 +24,14 @@ from release_publish import subset
 PLAN = topology.ROLES | {"plan"}
 FROZEN = PLAN | {"candidate", "manifest"}
 TOOLS = topology.TOOLS | local.LOCAL_TOOLS | daily.DAILY_TOOLS | {"eng/release_version.py", verifier.VERSION_PROBE}
+EVALUATED_TOOLS = TOOLS | {"eng/release_evaluated.py"}
+FREEZE_TOOLS = {"eng/release_freeze.py"}
+
+
+def main_tools():
+    """仅求值拓扑的制备与复验加载扩展工具，旧入口仍用原工具集。"""
+    from release_scenarios import SCENARIO_TOOLS
+    return EVALUATED_TOOLS | prepare.PACK_TOOLS | SCENARIO_TOOLS | FREEZE_TOOLS
 
 
 def _preflight(inputs, pins, roots, *, candidate=False):
@@ -62,9 +70,11 @@ def _main_rows(docs, pins, roots, *, candidate=False):
             and docs["policy"]["symbols"] == prepare.MAIN_SYMBOLS
             and plan["bindings"] == subset(pins, topology.ROLES), "main.contract")
     checked_roots(roots, candidate=candidate)
-    mapping.check_sources(roots["source"], docs["source"], docs["policy"]["repositories"])
+    mapping.check_sources(roots["source"], docs["source"], docs["policy"]["repositories"],
+                          production_releases=docs["topology"].get("productionReleases"))
     mapping.check_tools(roots["source"], docs["toolchain"])
-    require(TOOLS <= docs["toolchain"]["tools"].keys(), "toolchain.version")
+    tools = EVALUATED_TOOLS if docs["topology"]["schemaVersion"] == topology.MAIN_VERSION else TOOLS
+    require(tools <= docs["toolchain"]["tools"].keys(), "toolchain.version")
     selected = local.check_scope(docs, plan)
     rows = {r["packageId"]: r for r in docs["versions"]["packages"] if r["packageId"] in selected}
     scope = plan["upload"] + plan["reuse"]
@@ -87,13 +97,24 @@ def _main_rows(docs, pins, roots, *, candidate=False):
     return rows
 
 
+def _check_build_topology(docs):
+    if docs["topology"]["schemaVersion"] == topology.VERSION_2:
+        return
+    require(docs["topology"]["schemaVersion"] == topology.MAIN_VERSION
+            and main_tools() <= docs["toolchain"]["tools"].keys(), "main.preparation.scenarios.tools")
+    import release_scenarios
+    release_scenarios.select(docs["plan"])
+
+
 def build_main(docs, pins, *, roots, work):
     rows = _main_rows(docs, pins, roots)
+    _check_build_topology(docs)
     return prepare._build(docs, rows, pins, roots, work, main=True)
 
 
 def verify_main(docs, pins, *, roots, work):
     rows = _main_rows(docs, pins, roots, candidate=True)
+    _check_build_topology(docs)
     return verifier._verify({"candidate": encode(docs["candidate"])}, pins, roots, work, docs, rows,
                             freeze=None, main=True)
 
@@ -130,10 +151,10 @@ def _manifest_main(docs, pins):
                 **subset(docs, {"request", "policy", "source", "toolchain", "versions"}))
 
 
-def _main_assets(raw, row, item):
+def _main_assets(raw, row, item, *, evaluated=False):
     name = row["packageId"]
     expected = {(tfm, row["assemblyName"]) for tfm in row["frameworks"]}
-    assets = verifier.main_payload(raw, row, item["sourceCommit"], item["repository"], expected)
+    assets = verifier.main_payload(raw, row, item["sourceCommit"], item["repository"], expected, evaluated=evaluated)
     targets = item["targets"]
     valid(isinstance(targets, list) and len(targets) == len(expected), name + ".targets")
     for (tfm, assembly), target in zip(sorted(expected), targets):
@@ -189,6 +210,24 @@ def _read_main(manifest, candidate):
     require(TOOLS <= manifest["toolchain"]["tools"].keys() and manifest["toolchain"]["dotnet"] == daily.oidc.SDK,
             "manifest.tools")
     rows = selection._table(manifest["versions"], names, baseline=False)
+    schema = manifest["topology"].get("schemaVersion")
+    valid(type(schema) is int and schema in (topology.VERSION_2, topology.MAIN_VERSION), "manifest.topology.version")
+    signed = schema == topology.MAIN_VERSION
+    if signed:
+        registration = {k: v for k, v in manifest["topology"].items() if k != "propagated"}
+        require(digest(encode(registration)) == pins["topology"]
+                and main_tools() <= manifest["toolchain"]["tools"].keys(), "manifest.topology")
+        releases = registration["productionReleases"]
+        require(source["productionCommits"] == source["gitlinks"]
+                and releases.keys() == source["gitlinks"].keys() == policy["repositories"].keys()
+                and source["releaseCommit"] in releases.values(), "manifest.production")
+        for repo, release in releases.items():
+            match(release, mapping.COMMIT, repo + ".productionRelease")
+            match(source["productionCommits"][repo], mapping.COMMIT, repo + ".productionCommit")
+        import release_evaluated as evaluated
+        topology._registration(registration, names, main=True)
+        for name, row in rows.items():
+            evaluated.check_identity(row, registration["projects"][name])
     graph = selection._graph(rows)
     ordered = list(selection._order(graph))
     packages = manifest["packages"]
@@ -197,6 +236,8 @@ def _read_main(manifest, candidate):
     plan = dict(schemaVersion=prepare.MAIN_VERSION, bindings=subset(pins, topology.ROLES), upload=upload,
                 **subset(manifest, _MAIN_PLAN_FIELDS))
     require(digest(encode(plan)) == pins["plan"], "manifest.plan")
+    if signed:
+        _check_build_topology(dict(topology=registration, toolchain=manifest["toolchain"], plan=plan))
     selected = {p["packageId"] for p in packages}
     require([p["packageId"] for p in packages] == [n for n in ordered if n in selected], "manifest.order")
     available = set()
@@ -208,6 +249,9 @@ def _read_main(manifest, candidate):
                 name + ".reuse")
         match(item["sourceCommit"], mapping.COMMIT, name + ".sourceCommit")
         match(item["sha256"], SHA, name + ".sha256")
+        if signed:
+            require(item["sourceCommit"] == source["productionCommits"][rows[name]["repository"]],
+                    name + ".reuse.production")
         if item["delivery"] == "in-package":
             match(item["frozenSha256"], SHA, name + ".frozenSha256")
         available.add(name)
@@ -237,16 +281,21 @@ def _read_main(manifest, candidate):
         data = read(candidate, item["path"], name)
         require(type(item["bytes"]) is int and len(data) == item["bytes"] and digest(data) == item["sha256"],
                 name + ".archive")
-        _main_assets(data, row, item)
+        _main_assets(data, row, item, evaluated=signed)
 
 
 def _proof_main(inputs, docs, pins, roots):
     plan, proof, root = docs["plan"], docs["evidence"], roots["evidence"]
     selected = local.check_scope(docs, plan)
     candidate = subset(pins, PLAN | {"candidate"})
-    pairs, _ = verifier.candidate_files(roots, inputs, docs, candidate, main=True)
+    pairs, build = verifier.candidate_files(roots, inputs, docs, candidate, main=True)
     fields(proof, "schemaVersion bindings checks consumption observedAt", "preflight")
     require(proof["bindings"] == candidate, "preflight.binding")
+    if docs["topology"]["schemaVersion"] == topology.MAIN_VERSION:
+        import release_freeze
+        rows = {p["packageId"]: p for p in docs["versions"]["packages"] if p["packageId"] in selected}
+        release_freeze.replay(roots, docs, rows, pairs, build)
+        return
     checks, consumption = proof["checks"], proof["consumption"]
     fields(checks, "packages commands signature publicSignature accountPolicy remoteSource authorized", "checks")
     require(checks["packages"].keys() == selected and checks["signature"] == "unsigned-local"
@@ -324,7 +373,7 @@ def _checked_main(inputs, pins, docs, roots):
     try:
         _proof_main(inputs, docs, pins, roots)
         daily.same(manifest, _manifest_main(docs, pins), "manifest")
-    except (KeyError, TypeError, AttributeError, IndexError, BadZipFile, OSError) as error:
+    except (KeyError, TypeError, AttributeError, IndexError, BadZipFile, OSError, ValueError, ET.ParseError) as error:
         raise Blocked("第三版冻结依据或原件不完整") from error
     return manifest
 
@@ -339,6 +388,7 @@ def prepare_main(inputs, pins, *, roots, work, confirm_plan, existing=None):
     valid(isinstance(work, Path) and work.is_absolute(), "main.work")
     folders = roots | {"candidate": work / "candidate", "evidence": work / "verify"}
     if existing is None:
+        _check_build_topology(docs)
         local.reserve(work, roots)
         prepared = build_main(docs, pins, roots=roots, work=folders["candidate"])
         docs = docs | dict(candidate=prepared["candidate"])

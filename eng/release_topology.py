@@ -26,7 +26,7 @@ PROBE_TARGETS = {
 
 
 def checked_inputs(inputs, pins, *, required, optional=(), main=False):
-    """拓扑登记仍为第二版。第三版显式区分计划、候选、验收及冻结。"""
+    """旧拓扑仍走第二版。第三版可显式选择已发组合的实际求值登记。"""
     valid(isinstance(inputs, dict) and isinstance(pins, dict), "inputs")
     versions = {"topology": VERSION_2, "plan": VERSION_2}
     if main:
@@ -43,7 +43,8 @@ def checked_inputs(inputs, pins, *, required, optional=(), main=False):
         valid(isinstance(raw, bytes), role)
         require(digest(raw) == match(pins[role], SHA, role), role)
         doc = mapping._json(raw, role)
-        valid(doc.get("schemaVersion") == versions[role], role + ".schemaVersion")
+        allowed = (VERSION_2, MAIN_VERSION) if main and role == "topology" else (versions[role],)
+        valid(type(doc.get("schemaVersion")) is int and doc["schemaVersion"] in allowed, role + ".schemaVersion")
         docs[role] = doc
     if main:
         for role, doc in docs.items():
@@ -51,7 +52,10 @@ def checked_inputs(inputs, pins, *, required, optional=(), main=False):
     return docs
 
 
-def _registration(topology, names):
+def _registration(topology, names, *, main=False):
+    if main and topology.get("schemaVersion") == MAIN_VERSION:
+        import release_evaluated as evaluated
+        return evaluated.registration(topology, names)
     fields(topology, "schemaVersion firstRelease changes probes", "topology")
     valid(type(topology["schemaVersion"]) is int and topology["schemaVersion"] == VERSION_2, "topology.version")
     first = topology["firstRelease"]
@@ -144,15 +148,17 @@ def project_tables(*, roots, source, policy, baseline_id, manifest_sha256, proje
     """给定独立核准范围，复读项目、锁、两种归档和来源，形成待登记投影。"""
     mapping.checked_roots(roots)
     root = roots["source"]
-    mapping.check_sources(root, source, policy["repositories"])
+    names = selection._names(policy["packageIds"], "policy.packageIds")
+    first = _registration(topology, names, main=main)
+    mapping.check_sources(root, source, policy["repositories"], production_releases=topology.get("productionReleases"))
     lock = mapping._feed(roots["feed"], source)
     raw = read(roots["baseline"], "manifest.json", "baseline.manifest")
     require(digest(raw) == match(manifest_sha256, SHA, "baseline.manifestSha256"), "baseline.manifestSha256")
     manifest = mapping._json(raw, "baseline.manifest")
     modern = main and manifest.get("schemaVersion") == MAIN_VERSION
     fields(manifest, "schemaVersion inputs packages" if modern else "inputs packages", "baseline.manifest")
-    names = selection._names(policy["packageIds"], "policy.packageIds")
-    first = _registration(topology, names)
+    if missing := sorted(names - targets.keys()):
+        raise Blocked("plan 缺少目标版本 " + "、".join(missing))
     require(projects.keys() == targets.keys() == names, "versions.packages")
     require(isinstance(manifest["packages"], dict) and manifest["packages"].keys() == names - first,
             "baseline.packages")
@@ -173,6 +179,10 @@ def project_tables(*, roots, source, policy, baseline_id, manifest_sha256, proje
         if modern:
             fields(original, "files binaries external", "baseline.inputs")
         require(original["external"] == lock, "baseline.external")
+        if topology["schemaVersion"] == MAIN_VERSION:
+            import release_evaluated as evaluated
+            return evaluated.project_tables(roots, source, policy, topology, manifest, baseline, versions,
+                                            projects, targets)
         for name in sorted(projects):
             repo, project = projects[name]
             folder = root / repo
@@ -204,7 +214,7 @@ def project_tables(*, roots, source, policy, baseline_id, manifest_sha256, proje
             require(read(folder, project, name + ".project").rstrip(b"\n") == project_raw, name + ".project")
             declarations = _declarations(ET.fromstring(project_raw), repo, project, paths, targets, previous, old_xml)
             versions["packages"].append(mapped | current | dict(version=targets[name], dependencies=declarations))
-    except (KeyError, TypeError, AttributeError, ET.ParseError, BadZipFile, OSError):
+    except (KeyError, TypeError, AttributeError, ET.ParseError, BadZipFile, UnicodeError, OSError):
         raise Blocked("plan 基线、工程引用或实物不完整") from None
     return baseline, versions
 
@@ -215,6 +225,7 @@ def _select(previous, packages, request, scenarios, pins, topology, *, main=Fals
     graph = selection._graph(packages)
     ordered = list(selection._order(graph))
     changed = {}
+    missing = []
     changes, propagated = [], {}
     for name in ordered:
         row = packages[name]
@@ -235,7 +246,13 @@ def _select(previous, packages, request, scenarios, pins, topology, *, main=Fals
             changes.append(dict(packageId=name, added=sorted(added), removed=sorted(removed)))
         causes = graph[name] & changed.keys()
         if row["version"] == old["version"]:
-            require(not causes and not added and not removed, name + ".version")
+            require(not added and not removed, name + ".version")
+            if causes:
+                for dep in sorted(causes):
+                    target = packages[dep]["version"] if changed[dep] else "待补"
+                    missing.append(f"{name}.version ← {dep} [{previous[dep]['version']}] → [{target}]")
+                changed[name] = None
+                continue
             for key in ("dependencies", "inputSha256"):
                 require(row[key] == old[key], name + "." + key)
             continue
@@ -244,6 +261,8 @@ def _select(previous, packages, request, scenarios, pins, topology, *, main=Fals
         if causes:
             propagated[name] = sorted(causes)
         changed[name] = "dependency-change" if added or removed else "requested" if proposed else "exact-dependency"
+    if missing:
+        raise Blocked("plan 缺少联动版本 " + "、".join(missing))
     changes.sort(key=lambda row: row["packageId"])
     require(encode(changes) == encode(topology["changes"]), "topology.changes")
     plan = selection._partition(previous, packages, graph, ordered, changed, scenarios, pins, main=main)
@@ -260,15 +279,18 @@ def _plan(inputs, pins, *, roots, main):
     docs = checked_inputs(inputs, pins, required=ROLES, main=main)
     policy, request, baseline = docs["policy"], docs["request"], docs["baseline"]
     names = selection._policy(policy, request, baseline, main=main)
-    first = _registration(docs["topology"], names)
-    previous = selection._table(baseline, names - first, baseline=True, main=main)
+    mapping.checked_roots(roots)
+    mapping.check_tools(roots["source"], docs["toolchain"])
+    require(TOOLS <= docs["toolchain"]["tools"].keys(), "toolchain.topology")
+    signed = main and docs["topology"]["schemaVersion"] == MAIN_VERSION
+    if signed:
+        require("eng/release_evaluated.py" in docs["toolchain"]["tools"], "toolchain.evaluated")
+    first = _registration(docs["topology"], names, main=main)
+    previous = selection._table(baseline, names - first, baseline=True, main=main, signed=signed)
     packages = selection._table(docs["versions"], names, baseline=False)
     scenarios = selection._scenarios(docs["scenarios"], request, policy, packages)
     if policy["product"] in packages:
         require(packages[policy["product"]]["version"].startswith(policy["releaseLine"] + "."), "versions.releaseLine")
-    mapping.checked_roots(roots)
-    mapping.check_tools(roots["source"], docs["toolchain"])
-    require(TOOLS <= docs["toolchain"]["tools"].keys(), "toolchain.topology")
     projects = {name: (row["repository"], row["project"]) for name, row in packages.items()}
     expected = project_tables(roots=roots, source=docs["source"], policy=policy, baseline_id=baseline["baselineId"],
                               manifest_sha256=baseline["manifestSha256"], projects=projects,

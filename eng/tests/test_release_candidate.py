@@ -3,10 +3,13 @@
 from copy import deepcopy
 from io import BytesIO
 from pathlib import Path
+from subprocess import CompletedProcess
 import sys
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
+from xml.etree import ElementTree as ET
 from zipfile import ZipFile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -14,6 +17,7 @@ try:
     import release_contract as contract
     import release_local as local
     import release_prepare as prepare
+    import release_pack as pack
     import release_verify as verify
     import release_version as version
 finally:
@@ -140,6 +144,152 @@ class CandidateTests(unittest.TestCase):
                 check(members | {path: ""})
         with self.assertRaisesRegex(contract.Blocked, "targets"):
             check(members, {("net9.0", "Abp")})
+
+    def test_evaluated_pack_requires_tools_before_export(self):
+        self.docs.update(topology=dict(schemaVersion=3))
+        for tool in prepare.PACK_TOOLS:
+            self.docs["toolchain"]["tools"] = dict.fromkeys(prepare.PACK_TOOLS - {tool})
+            with self.subTest(missing=tool), self.assertRaisesRegex(contract.Blocked, "toolchain.pack"):
+                prepare._build(self.docs, self.rows, {}, {}, self.root / "work", main=True)
+            self.assertFalse((self.root / "work").exists())
+
+    def test_evaluated_linked_source_must_be_exported(self):
+        source = "src/Shared/Shared.cs"
+        row = self.rows[local.LOG]
+        xml = ET.fromstring('<Project><ItemGroup><Compile Include="../Shared/Shared.cs" Link="Shared.cs"/>'
+                            '</ItemGroup></Project>')
+        commit = "a" * 40
+        mapping = pack.source_map(row, commit, {source: "a" * 64}, xml)
+        self.assertEqual(mapping["documents"], {"/_/" + source:
+                         f"https://raw.githubusercontent.com/dusdong/{local.CLASSIC}/{commit}/{source}"})
+        with self.assertRaisesRegex(contract.Blocked, "linkedSource"):
+            pack.source_map(row, commit, {}, xml)
+
+    def test_evaluated_preview_requires_same_approved_declaration_and_exact_pack_warning(self):
+        dep = "OpenTelemetry.Instrumentation.Hangfire"
+        row = dict(packageId="Du.Abp.OpenTelemetry", dependencies=[dict(id=dep, range="1.22.0-beta.1")])
+        pinned = pack._preview(row, row)
+        self.assertEqual(pinned, (dep + " [1.22.0-beta.1, )",))
+        for change in (dict(packageId=local.LOG), dict(dependencies=[]),
+                       dict(dependencies=[dict(id=dep, range="1.17.0-beta.1")])):
+            self.assertEqual(pack._preview(row | change, row), ())
+            self.assertEqual(pack._preview(row, row | change), ())
+            self.assertEqual(pack._preview(row | change, row | change), ())
+
+        cli = object.__new__(local.Dotnet)
+        cli.dotnet, cli.work, cli.env, cli.commands = "dotnet", self.root, {}, {}
+        (self.root / "logs").mkdir()
+        project = "/src/Abp.OpenTelemetry.csproj"
+        warning = ("/sdk/NuGet.Build.Tasks.Pack.targets(226,5): warning NU5104: A stable release of a "
+                   "package should not have a prerelease dependency. Either modify the version spec of "
+                   f'dependency "{pinned[0]}" or update the version field in the nuspec. [{project}]')
+
+        def run(message, args="pack", approved=pinned):
+            def fake(command, **kwargs):
+                kwargs["stdout"].write((message + "\n").encode())
+                return CompletedProcess(command, 0)
+            with patch.object(local.subprocess, "run", side_effect=fake):
+                return cli.run(str(len(cli.commands)), args, project, pinned_preview=approved)
+
+        self.assertEqual(run(warning).read_text(), warning + "\n")
+        for message in (warning.replace("1.22", "1.21"), warning.replace(dep, "Other"), warning + " extra",
+                        warning.replace(project, "/another"), warning + "\nwarning NU5128: additional"):
+            with self.subTest(message=message), self.assertRaisesRegex(contract.Blocked, "dotnet"):
+                run(message)
+        with self.assertRaisesRegex(contract.Blocked, "dotnet"):
+            run(warning, "build")
+        with self.assertRaisesRegex(contract.Blocked, "dotnet"):
+            run(warning, approved=())
+
+    def test_evaluated_restore_checks_origin_exact_edge_and_selected_mapping_asset(self):
+        dep, version = "Du.AutoMapper", "14.0.2"
+        name, tfm = local.LOG, local.TFM
+        row = self.rows[name] | dict(dependencies=[dict(id=dep, range="[14.0.2]")])
+        rows = {name: row, dep: dict(version=version, frameworks=["net8.0"], assemblyName="AutoMapper", dependencies=[])}
+        cache, feed, config = self.root / "cache", self.root / "feed", self.root / "NuGet.Config"
+        cli = SimpleNamespace(cache=cache, sources=dict(feed=feed), config=config)
+        key, filename = f"{dep}/{version}", f"{dep}.{version}.nupkg"
+        asset = "lib/net8.0/AutoMapper.dll"
+        folder = cache / key.lower()
+        (folder / asset).parent.mkdir(parents=True)
+        (folder / asset).write_bytes(b"mapped")
+        feed.mkdir()
+        with ZipFile(feed / filename, "w") as archive:
+            archive.writestr(asset, b"mapped")
+        (folder / filename.lower()).write_bytes((feed / filename).read_bytes())
+        metadata = folder / ".nupkg.metadata"
+        metadata.write_bytes(contract.encode(dict(source=str(feed), contentHash="pin")))
+        node = dict(type="package", compile={asset: {}}, runtime={asset: {}})
+        reference = dict(target="Package", version="[14.0.2, 14.0.2]")
+        restore = dict(packagesPath=str(cache), sources={str(feed): {}}, frameworks={tfm: {}},
+                       configFilePaths=[str(config)])
+        data = dict(project=dict(restore=restore, frameworks={tfm: dict(dependencies={dep: reference})}),
+                    targets={tfm: {key: node}}, packageFolders={str(cache): {}}, libraries={key: dict(sha512="pin")})
+        approved = {filename: verify.sha256(feed / filename)}
+
+        def check():
+            path = self.root / "project.assets.json"
+            path.write_bytes(contract.encode(data))
+            return pack._restore(cli, path, row, rows, approved, {dep: version})
+
+        self.assertEqual(check()[key]["source"], "feed")
+        with patch.dict(reference, version="[14.0.2, )"), self.assertRaisesRegex(contract.Blocked, "restore"):
+            check()
+        with patch.dict(node, dependencies={name: "[1.2.3]"}), self.assertRaisesRegex(contract.Blocked, "edges"):
+            check()
+        with patch.dict(node, runtime={}), self.assertRaisesRegex(contract.Blocked, "asset"):
+            check()
+        (folder / asset).write_bytes(b"changed")
+        with self.assertRaisesRegex(contract.Blocked, "asset"):
+            check()
+        metadata.write_bytes(contract.encode(dict(source=str(self.root / "outside"), contentHash="pin")))
+        with self.assertRaisesRegex(contract.Blocked, "cache"):
+            check()
+
+    def test_evaluated_archive_requires_each_binary_and_original_license(self):
+        row = self.rows[local.LOG] | dict(frameworks=["net8.0", "net10.0"])
+        commit, url = "c" * 40, "https://example.org/repo.git"
+        groups = "".join(f'<group targetFramework="{tfm}"/>' for tfm in row["frameworks"])
+        spec = f"""<package><metadata><id>{local.LOG}</id><version>1.2.3</version>
+            <repository type="git" commit="{commit}" url="{url}"/>
+            <authors>A</authors><projectUrl>https://example.org/repo</projectUrl>
+            <license type="expression">MIT</license><readme>README.md</readme>
+            <dependencies>{groups}</dependencies></metadata></package>"""
+        meta = ET.fromstring(spec).find("metadata")
+        materials = {"README.md": b"readme", "LICENSE.md": b"license", "licenses/ThirdParty": b"permission"}
+        members = materials | {local.LOG + ".nuspec": spec.encode()}
+        targets = []
+        for tfm in row["frameworks"]:
+            target = dict(tfm=tfm, assembly=dict(name=row["assemblyName"]))
+            for ext in ("dll", "pdb"):
+                path = f"lib/{tfm}/{row['assemblyName']}.{ext}"
+                members[path] = path.encode()
+                target[ext] = dict(path=path, sha256=verify.digest(members[path]), bytes=len(members[path]))
+            targets.append(target)
+
+        def check(contents, chosen=targets):
+            stream = BytesIO()
+            with ZipFile(stream, "w") as archive:
+                for key, data in contents.items():
+                    archive.writestr(key, data)
+            pack.check_archive(stream.getvalue(), row, commit, url, materials, meta, chosen)
+
+        check(members)
+        with self.assertRaisesRegex(contract.Blocked, "targets"):
+            check(members, targets[:1])
+        for target in targets:
+            for ext in ("dll", "pdb"):
+                path = target[ext]["path"]
+                with self.subTest(missing=path), self.assertRaisesRegex(contract.Blocked, "payload"):
+                    check({key: data for key, data in members.items() if key != path})
+                with self.subTest(modified=path), self.assertRaisesRegex(contract.Blocked, "binary"):
+                    check(members | {path: b"modified"})
+        with self.assertRaisesRegex(contract.Blocked, "license"):
+            check(members | {local.LOG + ".nuspec": spec.replace("MIT", "Apache-2.0").encode()})
+        with self.assertRaisesRegex(contract.Blocked, "materials"):
+            check(members | {"licenses/ThirdParty": b"changed"})
+        with self.assertRaisesRegex(contract.Blocked, "payload"):
+            check(members | {"licenses/THIRDPARTY": b"permission"})
 
     def test_main_debug_identity_and_source_binding(self):
         row = self.rows[local.CORE]

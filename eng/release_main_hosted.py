@@ -14,8 +14,8 @@ import r5_oidc as oidc
 import release_hosted as host
 import release_main_push as push
 import stable_106_issuer as issuer
-from release_contract import API_VERSION, encode
-from release_mapping import SHA, _json, digest, fields, match, read, require
+from release_contract import API_VERSION, Blocked, encode
+from release_mapping import COMMIT, ID, SHA, _json, digest, fields, match, read, require
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = "actions/workflows/" + Path(push.WORKFLOW).name
@@ -65,32 +65,116 @@ def _head(head):
     require(workflow["path"] == push.WORKFLOW and workflow["state"] == "active", "main.workflow")
 
 
-def _run(number, head, title):
+def _selection(raw):
+    require(isinstance(raw, str), "main.selection")
+    selected = _json(raw.encode(), "main.selection")
+    fields(selected, "manifest_sha256 selected verified conflicts rerun history_sha256", "main.selection")
+    return push.Selection(**{k: tuple(v) if isinstance(v, list) else v for k, v in selected.items()})
+
+
+def _round(batch, state, draft, round_id):
+    """只认本地原派发参数，筛选来自该轮，不能套用本次重跑的选择。"""
+    match(round_id, "[0-9a-f]{32}", "main.round")
+    raw = read(state, round_id + ".json", "main.round")
+    inputs = _json(raw, "main.round")
+    fields(inputs, INPUTS, "main.round")
+    selection = _selection(inputs["selection"])
+    selection.check(batch.scope)
+    require(set(selection.selected) - set(selection.verified) - set(selection.conflicts), "main.selection")
+    expected = _inputs(batch, draft, round_id)
+    expected["selection"] = push._line(asdict(selection))
+    require(raw == encode(expected), "main.inputs")
+    return selection, digest(raw)
+
+
+def _binding(batch, round_id):
+    return dict(head=batch.scope["executionCommit"],
+                title="Main NuGet " + batch.binding["authorizationSha256"] + " " + round_id)
+
+
+class Inspection:
+    """控制端只读动作。原许可只提供历史身份，另行检查的范围及时窗独立核准。"""
+
+    def __init__(self, batch, *, state, draft, round_id, action, recheck, permit=None, permit_sha256=None):
+        require(isinstance(batch, push.Batch) and action in ("collect", "verify") and callable(recheck),
+                "inspect.action")
+        push.daily.directories(dict(state=state, candidate=batch.candidate))
+        self.selection, self.input_pin = _round(batch, state, draft, round_id)
+        self.state, self.round_id, self.action = state, round_id, action
+        self.binding = _binding(batch, round_id)
+        self.manifest, self.expected_scope = batch.manifest, batch.scope
+        self.scope = batch.binding.copy()
+        self.recheck = recheck
+        original = push.check_grant(batch.authorization, self.scope["authorizationSha256"], batch.scope)
+        self.original_begin = push.daily.timestamp(original["startsAt"]).timestamp()
+        if permit is None:
+            require(permit_sha256 is None and "inspect" in original["actions"], "inspect.action")
+            self.pin = self.scope["authorizationSha256"]
+            grant = original
+        else:
+            require(isinstance(permit, bytes) and digest(permit) == match(permit_sha256, SHA, "inspect.pin"),
+                    "inspect.pin")
+            self.pin = permit_sha256
+            grant = _json(permit, "inspect.permit")
+            fields(grant, "schemaVersion target batchId manifestSha256 authorizationSha256 roundId "
+                          "actions startsAt expiresAt", "inspect.permit")
+            require(type(grant["schemaVersion"]) is int and grant["schemaVersion"] == 1
+                    and grant["roundId"] == round_id and all(grant[k] == self.scope[k] for k in
+                        ("target", "batchId", "manifestSha256", "authorizationSha256")), "inspect.scope")
+            actions = grant["actions"]
+            require(isinstance(actions, list) and action in actions
+                    and all(a in ("collect", "verify") for a in actions)
+                    and len(set(actions)) == len(actions), "inspect.action")
+        self.begin, self.end = (push.daily.timestamp(grant[k]).timestamp() for k in ("startsAt", "expiresAt"))
+
+    def check(self, action, manifest_sha256):
+        require(self.action == action and self.scope["manifestSha256"] == manifest_sha256, "inspect.scope")
+        require(self.begin <= time.time() < self.end, "inspect.expired")
+        require(digest(read(self.state, self.round_id + ".json", "main.round")) == self.input_pin,
+                "inspect.round")
+        require(self.recheck(action) == self.pin, "inspect.revoked")
+        require(self.begin <= time.time() < self.end, "inspect.expired")
+
+
+def _get(path, check):
+    if check:
+        check()
+    return oidc.github(path, include_status=True)
+
+
+def _run(number, head, title, *, check=None):
     path = "actions/runs/" + oidc.github_id(number)
-    first = oidc.github(path + "/attempts/1", include_status=True)
-    current = oidc.github(path, include_status=True)
+    first = _get(path + "/attempts/1", check)
+    current = _get(path, check)
     return issuer.checked_run(first, current, number, head, title, path=push.WORKFLOW)
 
 
-def read_run(number, head, title, *, hosted=False):
-    """终态按实际首次作业和上传步骤读取。保留缺 stop 的可证前缀。"""
-    run = _run(number, head, title)
+def _events(number, head, title, run, *, hosted=False, check=None):
+    """仅在首次尝试已终止后核实步骤。缺日志不等于步骤被跳过。"""
     identity = re.fullmatch(r"Main NuGet ([0-9a-f]{64}) ([0-9a-f]{32})", title)
-    require(identity and run["status"] == "completed", "main.run")
-    jobs = oidc.github(f"actions/runs/{number}/attempts/1/jobs", include_status=True)
+    require(identity and run["status"] == "completed", "main.inflight")
+    jobs = _get(f"actions/runs/{number}/attempts/1/jobs", check)
     require(jobs["total_count"] == len(jobs["jobs"]) == 1, "main.jobs")
     job, = jobs["jobs"]
     require(job["name"] == push.JOB and job["head_sha"] == head and job["run_id"] == int(number)
             and job.get("run_attempt", 1) == 1 and job["status"] == "completed", "main.job")
-    steps = [s for s in job["steps"] if s["name"] == STEP]
-    if not steps or steps[0]["conclusion"] == "skipped":
-        return []
+    steps = [s for s in job.get("steps", []) if s["name"] == STEP]
+    if not steps:
+        return [], "step-missing"
     require(len(steps) == 1, "main.step")
     step, = steps
+    require(step.get("status", "completed") == "completed", "main.step")
+    if step["conclusion"] == "skipped":
+        return [], "step-skipped"
     job_id = oidc.github_id(job["id"])
-    body = issuer.hosted_log(job_id) if hosted else issuer.local_log(job_id)
+    if check:
+        check()
+    try:
+        body = issuer.hosted_log(job_id) if hosted else issuer.local_log(job_id)
+    except host.VerificationError:
+        return [], "log-unavailable"
     rows = []
-    for line in body.splitlines():
+    for line in body.replace(b"\r\n", b"\n").split(b"\n"):
         if MARKER.encode() not in line:
             continue
         stamp, _, payload = line.partition(b" ")
@@ -99,40 +183,103 @@ def read_run(number, head, title, *, hosted=False):
                 and at.timestamp() < issuer.utc(step["completed_at"]).timestamp() + 1,
                 "main.stepTime")
         event = _json(payload[len(MARKER):], "main.event")
-        require(event["authorizationSha256"] == identity[1] and event["runId"] == str(number)
+        require(event["event"] != "inspection" and event["authorizationSha256"] == identity[1]
+                and event["runId"] == str(number)
                 and event["target"] == push.PUBLIC and event["publisher"] == oidc.OWNER
                 and event["index"] == len(rows) and event["executionCommit"] == head, "main.event")
         rows.append(event)
-    if not rows:
-        raise host.VerificationError("已运行上传步骤缺少逐件日志")
-    return rows
+    return rows, None if rows else "events-missing"
 
 
-def _history(batch, *, current=None, state=None):
-    # 查询整个发布身份，覆盖授权期间和滚动窗口。运行可以在窗口之前启动。
-    now = int(time.time())
-    since = min(batch.begin, now - push.WINDOW)
+def _runs(since, *, check=None):
     start = datetime.fromtimestamp(since - 6 * 3600, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     query = f"actions/runs?created=%3E%3D{start}&per_page=100"
-    page = oidc.github(query, include_status=True)
+    page = _get(query, check)
     runs = page["workflow_runs"]
     total = page["total_count"]
     for n in range(2, math.ceil(total / 100) + 1):
-        more = oidc.github(f"{query}&page={n}", include_status=True)
+        more = _get(f"{query}&page={n}", check)
         require(more["total_count"] == total, "main.history")
         runs.extend(more["workflow_runs"])
     require(len({r["id"] for r in runs}) == len(runs) == total, "main.history")
+    return runs
+
+
+def collect_round(inspection, *, expected=None):
+    """只补存已核唯一终态运行的绑定，调用方另行固定返回的脱敏事件及其摘要。"""
+    import release_main_progress as progress
+
+    require(isinstance(inspection, Inspection), "inspect.required")
+    access = inspection
+    state, round_id = access.state, access.round_id
+
+    def check():
+        access.check("collect", access.scope["manifestSha256"])
+
+    with push.publish.exclusive(state):
+        check()
+        title, head = access.binding["title"], access.binding["head"]
+        matches = [r for r in _runs(access.original_begin, check=check) if r["display_title"] == title]
+        require(matches, "main.noMatch")
+        require(len(matches) == 1, "main.ambiguous")
+        row, = matches
+        number = oidc.github_id(row["id"])
+        binding = access.binding | dict(runId=number)
+        if expected is not None:
+            push.daily.same(binding, expected, "main.binding")
+        file = state / (round_id + "-run.json")
+        exists = os.path.lexists(file)
+        if exists:
+            require(read(state, file.name, "main.binding") == encode(binding), "main.binding")
+        issuer.checked_run(row, row, number, head, title, path=push.WORKFLOW)
+        run = _run(number, head, title, check=check)
+        require(row["workflow_id"] == run["workflow_id"], "main.identity")
+        require(row["status"] == run["status"] == "completed", "main.inflight")
+        require(row["conclusion"] == run["conclusion"], "main.conclusion")
+        events, stage = _events(number, head, title, run, check=check)
+        selection = access.selection
+        if stage:
+            # 仅保存控制端观察，不伪造 open、start、result 或 stop。
+            events = [access.scope | dict(event="inspection", stage=stage, runId=number, index=0,
+                      executionCommit=head, at=int(issuer.utc(run["updated_at"]).timestamp()),
+                      selected=list(selection.selected), rerun=selection.rerun)]
+        require(events[0]["selected"] == list(selection.selected) and events[0]["rerun"] is selection.rerun,
+                "main.selection")
+        progress._replay(access.manifest, access.expected_scope, events)
+        check()
+        if not exists:
+            push.publish.durable(file, encode(binding))
+        return dict(binding=binding, events=events)
+
+
+def read_run(number, head, title, *, inspection=None):
+    """已知绑定的控制端读取同样要求显式检查许可。"""
+    return collect_round(inspection, expected=dict(runId=number, head=head, title=title))["events"]
+
+
+def _history(batch, *, current=None, state=None, draft=None):
+    # 查询整个发布身份，覆盖授权期间和滚动窗口。运行可以在窗口之前启动。
+    since = min(batch.begin, int(time.time()) - push.WINDOW)
+    runs = _runs(since)
     history, resume = [], 0
-    # 派发响应丢失时仍有本地轮次。平台尚未显示该轮完成前，不能把查无运行当作空闲。
-    pending = set()
+    pending = {}
+    pin = batch.binding["authorizationSha256"]
     if state is not None:
         for path in state.glob("*.json"):
             if re.fullmatch("[0-9a-f]{32}", path.stem):
                 inputs = _json(read(state, path.name, "main.round"), "main.round")
                 fields(inputs, INPUTS, "main.round")
                 require(inputs["round_id"] == path.stem, "main.round")
-                if inputs["authorization_sha256"] == batch.binding["authorizationSha256"]:
-                    pending.add("Main NuGet " + inputs["authorization_sha256"] + " " + path.stem)
+                if inputs["authorization_sha256"] == pin:
+                    selection, _ = _round(batch, state, draft, path.stem)
+                    file = state / (path.stem + "-run.json")
+                    require(os.path.lexists(file), "main.inflight")
+                    raw = read(state, file.name, "main.binding")
+                    binding = _json(raw, "main.binding")
+                    require(raw == encode(_binding(batch, path.stem) | dict(runId=oidc.github_id(binding["runId"]))),
+                            "main.binding")
+                    pending[binding["title"]] = binding["runId"], selection
+    seen = {r["display_title"] for r in runs if oidc.github_id(r["id"]) == current}
     for run in runs:
         number = oidc.github_id(run["id"])
         if number == current or not run["path"].startswith(".github/workflows/publish-"):
@@ -143,13 +290,35 @@ def _history(batch, *, current=None, state=None):
             continue
         rows = []
         if run["path"] == push.WORKFLOW:
+            head, title = run["head_sha"], run["display_title"]
+            ours = pin in title
+            if ours:
+                require(title not in seen, "main.ambiguous")
+                seen.add(title)
+                require(head == batch.scope["executionCommit"], "main.head")
+                if state is not None:
+                    require(title in pending and pending[title][0] == number, "main.binding")
+                    _, selection = pending.pop(title)
             try:
-                rows = read_run(number, run["head_sha"], run["display_title"], hosted=current is not None)
+                first = _run(number, head, title)
+                rows, stage = _events(number, head, title, first, hosted=current is not None)
             except host.VerificationError:
-                # 缺失其他许可的历史不能清零限流。同一许可缺预算依据时禁止续用。
-                require(batch.binding["authorizationSha256"] not in run["display_title"], "main.history")
-            history.extend(rows)
-            pending.discard(run["display_title"])
+                require(not ours, "main.history")
+            else:
+                if stage == "step-skipped":
+                    require(not ours or batch.selection.rerun, "main.explicitRerun")
+                    continue
+                if ours:
+                    import release_main_progress as progress
+
+                    require(rows, "main.history")
+                    progress._replay(batch.manifest, batch.scope, rows)
+                    if state is not None:
+                        require(rows[0]["selected"] == list(selection.selected)
+                                and rows[0]["rerun"] is selection.rerun, "main.selection")
+                elif rows:
+                    require(rows[0]["manifestSha256"] != batch.binding["manifestSha256"], "main.authorization")
+                history.extend(rows)
         if not rows or rows[-1]["event"] != "stop":
             # 其他发行入口或日志尾部缺失时不假定零次，等该运行整体移出窗口。
             resume = max(resume, end + push.WINDOW)
@@ -172,7 +341,7 @@ def dispatch(batch, *, state, draft, recheck):
         host.account()
         host.idle()
         _head(inputs["workflow_commit"])
-        history, _ = _history(batch, state=state)
+        history, _ = _history(batch, state=state, draft=draft)
         if not batch.plan(history):
             return None
         _assets(inputs["draft_id"], _pins(batch.manifest, batch.binding["manifestSha256"]))
@@ -210,12 +379,53 @@ def _download(work, inputs):
     for name in pins.keys() - {"manifest.json"}:
         match(name, r"[A-Za-z0-9_.-]+\.nupkg", "main.filename")
         oidc.github("releases/assets/" + assets[name], download=feed / name)
-    selected = _json(inputs["selection"].encode(), "main.selection")
-    selection = push.Selection(**{k: tuple(v) if isinstance(v, list) else v for k, v in selected.items()})
+    selection = _selection(inputs["selection"])
     batch = push.Batch(raw, manifest_pin, candidate=work, authorization=grant, authorization_sha256=pin,
                        selection=selection)
     push.daily.same(inputs, _inputs(batch, draft, inputs["round_id"]), "main.inputs")
     return batch, pins, assets
+
+
+def _gitlinks(batch, head):
+    """受信作业只有发行仓，分别核准生产树和执行树，不依赖检出组件。"""
+    manifest = batch.manifest
+    source, topology = manifest["source"], manifest["topology"]
+    commits = batch.scope["productionCommits"]
+    require(head == batch.scope["executionCommit"] == source["executionCommit"]
+            and commits == source["productionCommits"], "main.source")
+    version = topology["schemaVersion"]
+    require(type(version) is int and version in (2, 3), "main.topology")
+    git = host.preflight.command
+    if version == 2:
+        require("productionReleases" not in topology, "main.topology")
+        for repo, commit in commits.items():
+            require(git("git", "ls-tree", "HEAD", "--", repo) == f"160000 commit {commit}\t{repo}", "main.gitlink")
+        return
+
+    # propagated 是计划输出，其余字段必须还原独立登记的原拓扑。
+    original = {key: value for key, value in topology.items() if key != "propagated"}
+    require(digest(encode(original)) == manifest["bindings"]["topology"], "main.topology")
+    releases = topology.get("productionReleases")
+    repositories = manifest["policy"]["repositories"]
+    require(isinstance(releases, dict) and releases.keys() == repositories.keys() == commits.keys()
+            and commits == source["gitlinks"] and source["releaseCommit"] in releases.values(), "main.sources")
+    try:
+        for release in sorted({match(ref, COMMIT, "main.productionRelease") for ref in releases.values()}):
+            require(git("git", "cat-file", "-t", release) == "commit", "main.productionRelease")
+            git("git", "merge-base", "--is-ancestor", release, head)
+        for repo, url in repositories.items():
+            match(repo, ID, "main.repository")
+            commit = match(commits[repo], COMMIT, "main.productionCommit")
+            release = releases[repo]
+            require(git("git", "ls-tree", release, "--", repo) == f"160000 commit {commit}\t{repo}", "main.gitlink")
+            current = git("git", "ls-tree", head, "--", repo)
+            require(re.fullmatch(rf"160000 commit {COMMIT}\t{re.escape(repo)}", current), "main.executionLink")
+            for ref in (release, head):
+                for field, expected in (("path", repo), ("url", url)):
+                    require(git("git", "config", "--blob", ref + ":.gitmodules", "--get-all",
+                                f"submodule.{repo}.{field}") == expected, "main.repository")
+    except (subprocess.SubprocessError, OSError) as exc:
+        raise Blocked("plan main.productionRelease 无法核对生产提交或仓库来源") from exc
 
 
 class Runner:
@@ -277,9 +487,7 @@ class Runner:
             manifest = self.batch.manifest
             for name, pin in manifest["toolchain"]["tools"].items():
                 require(name.startswith("eng/") and digest(read(ROOT, name, "main.tool")) == pin, "main.tools")
-            for repo, commit in self.batch.scope["productionCommits"].items():
-                require(host.preflight.command("git", "ls-tree", "HEAD", "--", repo)
-                        == f"160000 commit {commit}\t{repo}", "main.gitlink")
+            _gitlinks(self.batch, self.head)
             feed = self.work / "feed"
             (feed / "global.json").write_bytes(encode(oidc.SDK_CONFIG))
             (feed / "NuGet.Config").write_text(

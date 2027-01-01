@@ -97,6 +97,16 @@ def consume(work, roots, docs, rows, archives, external, lock, *, rollback=False
     deps = read_json(deps_path)
     target = deps["targets"][deps["runtimeTarget"]["name"]]
     records = graph(cli, assets, rows, direct, approved, deps=deps["libraries"])
+    expected, symbols = outputs(cli, output, target, rows, archives, main=main, copy_symbols=copy_symbols)
+    cli.run("run", output / "Probe.dll")
+    return dict(**({"symbols": symbols} if main else {}), graph=records, commands=cli.commands,
+                assetsSha256=sha256(assets), depsSha256=sha256(deps_path),
+                conflictsSha256=sha256(work / "conflicts.txt"), projectSha256=sha256(project_file), probeSha256=digest(code), runtimeSha256=sha256(work / "runtime.json"),
+                runtime=runtime(work, output, expected, signalr, logging=LOG in rows))
+
+
+def outputs(cli, output, target, rows, archives, *, main, copy_symbols):
+    """逐件核对缓存、运行声明和输出字节。"""
     expected = {"Probe": sha256(output / "Probe.dll")}
     symbols = {}
     for name, row in rows.items():
@@ -114,11 +124,7 @@ def consume(work, roots, docs, rows, archives, external, lock, *, rollback=False
         require(dll in target[key]["runtime"] and pin == sha256(cli.cache / key.lower() / dll)
                 == sha256(output / Path(dll).name), key + ".output")
         expected[row["assemblyName"]] = pin
-    cli.run("run", output / "Probe.dll")
-    return dict(**({"symbols": symbols} if main else {}), graph=records, commands=cli.commands,
-                assetsSha256=sha256(assets), depsSha256=sha256(deps_path),
-                conflictsSha256=sha256(work / "conflicts.txt"), projectSha256=sha256(project_file), probeSha256=digest(code), runtimeSha256=sha256(work / "runtime.json"),
-                runtime=runtime(work, output, expected, signalr, logging=LOG in rows))
+    return expected, symbols
 
 
 def candidate_files(roots, inputs, docs, pins, *, main=False):
@@ -201,7 +207,7 @@ def payload(data, row, kind, commit, url):
         return package.read(member)
 
 
-def main_payload(data, row, commit, url, expected):
+def main_payload(data, row, commit, url, expected, *, evaluated=False):
     """只按登记的 (TFM, 程序集名) 提取成对资产，不从包内文件反推应验范围。"""
     name = row["packageId"]
     require(_declarations(data, name, row["version"], commit, url, row["frameworks"]) == row["dependencies"],
@@ -218,20 +224,22 @@ def main_payload(data, row, commit, url, expected):
                 and {n for n in names if n.lower().endswith((".dll", ".pdb", ".snupkg"))}
                 == {path for pair in paths.values() for path in pair}, name + ".payload")
         meta = ET.fromstring(package.read(name + ".nuspec")).find("{*}metadata")
+        license_node = meta.find("{*}license")
+        expression = evaluated and license_node is not None and license_node.get("type") == "expression"
         for field, value in (("projectUrl", url.removesuffix(".git")), ("readme", "README.md"),
-                             ("license", "LICENSE.md")):
+                             ("license", "MIT" if expression else "LICENSE.md")):
             nodes = meta.findall("{*}" + field)
             require(len(nodes) == 1 and nodes[0].text == value, name + "." + field)
         text = package.read("README.md").decode()
-        require(meta.find("{*}license").get("type") == "file" and meta.findtext("{*}authors")
+        require((expression or license_node.get("type") == "file") and meta.findtext("{*}authors")
                 and package.read("LICENSE.md") and url.removesuffix(".git") + "/tree/" + commit in text
                 and f"dotnet add package {name} --version {row['version']}" in text, name + ".readme")
         return {key: (package.read(dll), package.read(pdb)) for key, (dll, pdb) in paths.items()}
 
 
-def inspect_main(cli, tool, debug, data, row, commit, url, expected, sources):
+def inspect_main(cli, tool, debug, data, row, commit, url, expected, sources, *, mapping=None):
     name = row["packageId"]
-    assets = main_payload(data, row, commit, url, expected)
+    assets = main_payload(data, row, commit, url, expected, evaluated=mapping is not None)
     targets = []
     for (tfm, assembly), (image, symbols) in sorted(assets.items()):
         directory = cli.work / name / tfm
@@ -240,12 +248,12 @@ def inspect_main(cli, tool, debug, data, row, commit, url, expected, sources):
         dll.write_bytes(image)
         pdb.write_bytes(symbols)
         targets.append(inspect(cli, tool, f"{name}-{tfm}-{assembly}", row | dict(assemblyName=assembly),
-                               dll, pdb, expected[tfm, assembly], source_map(row, commit, sources), sources,
+                               dll, pdb, expected[tfm, assembly], mapping if mapping is not None else source_map(row, commit, sources), sources,
                                tfm=tfm, debug_tool=debug))
     return targets
 
 
-def compare_api(cli, name, old, current, targets):
+def compare_api(cli, name, old, current, targets, *, materials=None):
     """用固定 SDK 的严格 ApiCompat 校验已发布目标，首发没有旧程序集。"""
     project = cli.work / "Compare.csproj"
     if not project.exists():
@@ -259,7 +267,7 @@ def compare_api(cli, name, old, current, targets):
   </Target>
 </Project>""", encoding="utf-8")
     with ZipFile(BytesIO(old)) as baseline, ZipFile(BytesIO(current)) as package:
-        for file in ("LICENSE.md", "abp_nupkg.png"):
+        for file in (("LICENSE.md", "abp_nupkg.png") if materials is None else materials.keys() - {"README.md"}):
             require(package.read(file) == baseline.read(file), name + "." + file)
         for target in targets:
             path = target["dll"]["path"]
@@ -377,19 +385,24 @@ def _verify(inputs, pins, roots, work, docs, rows, freeze, *, main=False):
     try:
         pairs, proof = candidate_files(roots, inputs, docs, pins, main=main)
         reserve(work, roots)
-        checks = observe(work, roots, docs, rows, pairs, proof, main=main)
-        lock = copy_feed(work, roots, docs)
-        mains = {name: pair["main"] for name, pair in pairs.items()}
-        current = consume(work / "candidate", roots, docs, rows, mains, work / "external", lock)
-        old = rollback_rows(docs, rows)
-        original = {name: read(roots["baseline"], row["main"]["path"], name) for name, row in old.items()}
-        require(all(digest(original[name]) == row["main"]["sha256"] for name, row in old.items()), "rollback.archive")
-        previous = consume(work / "rollback", roots, docs, old, original, work / "external", lock, rollback=True)
-        consumption = dict(scope="local", candidate=current, rollback=previous)
+        if main and docs["topology"]["schemaVersion"] == MAIN_VERSION:
+            import release_freeze
+            checks, consumption = release_freeze.preflight(work, roots, docs, rows, pairs, proof)
+        else:
+            checks = observe(work, roots, docs, rows, pairs, proof, main=main)
+            lock = copy_feed(work, roots, docs)
+            mains = {name: pair["main"] for name, pair in pairs.items()}
+            current = consume(work / "candidate", roots, docs, rows, mains, work / "external", lock)
+            old = rollback_rows(docs, rows)
+            original = {name: read(roots["baseline"], row["main"]["path"], name) for name, row in old.items()}
+            require(all(digest(original[name]) == row["main"]["sha256"] for name, row in old.items()), "rollback.archive")
+            previous = consume(work / "rollback", roots, docs, old, original, work / "external", lock, rollback=True)
+            consumption = dict(scope="local", candidate=current, rollback=previous)
+            if main:
+                explicit = consume(work / "explicit", roots, docs, rows, mains, work / "external", lock, copy_symbols=True)
+                require(explicit["graph"] == current["graph"], "consumer.explicit.graph")
+                consumption.update(explicit=explicit)
         if main:
-            explicit = consume(work / "explicit", roots, docs, rows, mains, work / "external", lock, copy_symbols=True)
-            require(explicit["graph"] == current["graph"], "consumer.explicit.graph")
-            consumption.update(explicit=explicit)
             evidence = dict(schemaVersion=MAIN_VERSION, bindings=pins, checks=checks, consumption=consumption,
                             observedAt=utc())
             (work / "evidence").mkdir()
@@ -408,5 +421,5 @@ def _verify(inputs, pins, roots, work, docs, rows, freeze, *, main=False):
         save(work / (frozen["batchId"] + "-manifest.json"), frozen)
         return report(pins, checks=checks, consumption=consumption, evidence=dict(path=path, sha256=receipt),
                       manifest=frozen, manifestSha256=pin)
-    except (OSError, KeyError, TypeError, BadZipFile, ET.ParseError) as error:
+    except (OSError, KeyError, TypeError, ValueError, BadZipFile, ET.ParseError) as error:
         raise Blocked("本地候选、制备证据或实测结果不完整") from error

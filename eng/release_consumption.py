@@ -11,7 +11,7 @@ from consume_106_ready import SQLITE, TEST_INPUTS
 from existing_106_proof import now, write
 from publish_106_stable import encoded
 from verify import require, sha256
-from verify_unified_consumer import check_graph, closure, exact_range
+from verify_unified_consumer import check_graph, check_reachable, closure, exact_range
 
 
 SCENARIOS = {
@@ -205,7 +205,157 @@ def _main_graph(cli, expected, signed):
     return result
 
 
-def _main_probe(root, proof, work, source, signed, *, explicit=False):
+def _probe_inputs(work, proof, targets):
+    """预检固定工程与选择范围，受信探针和测试驱动另行绑定。"""
+    import release_scenarios as scenarios
+
+    root = Path(__file__).resolve().parents[1]
+    require((work / "Program.cs").read_bytes() == scenarios.probe(root, targets), "消费场景与受信探针不符")
+    sources = {"external": {}, "drivers": {}, "feed": {}}
+    for key, row in proof["graph"].items():
+        sources[row["source"]][(key.replace("/", ".") + ".nupkg").lower()] = row["sha256"]
+    drivers, refs = scenarios.drivers(root, targets, sources["external"])
+    require(drivers == sources["drivers"], "测试驱动来源或摘要不符")
+    project = ET.parse(work / "Probe.csproj")
+    references = project.findall(".//PackageReference")
+    direct = {item.get("Include"): item.get("Version") for item in references}
+    require(len(direct) == len(references), "消费工程重复引用")
+    controlled = {t["packageId"] for t in targets}
+    require({k: v for k, v in direct.items() if k not in controlled} == {k: f"[{v}]" for k, v in refs.items()},
+            "测试驱动直接引用不符")
+
+
+def _resolved_assets(cli, assets, deps, frozen, tfm):
+    """核对实际直接引用和依赖路径。共享框架消解的运行资产必须有本次构建冲突记录。"""
+    project = ET.parse(cli.work / "Probe.csproj")
+    direct = {r.get("Include"): r.get("Version") for r in project.iter("PackageReference")}
+    refs = assets["project"]["frameworks"][tfm]["dependencies"]
+    nodes = assets["targets"][tfm]
+    check_reachable(assets, nodes, refs)
+    require(refs.keys() == direct.keys(), "消费还原入口不符")
+    conflicts = (cli.work / "conflicts.txt").read_text().splitlines()
+    for key, row in frozen.items():
+        name, version = key.split("/")
+        if name in direct:
+            require(direct[name] == f"[{version}]" and refs[name]["target"] == "Package"
+                    and refs[name]["version"] == f"[{version}, {version}]", name + " 消费引用版本不符")
+        if row["inDeps"]:
+            require(deps["libraries"][key]["sha512"] == "sha512-" + assets["libraries"][key]["sha512"],
+                    key + " 运行依赖摘要不符")
+        else:
+            paths = nodes[key].get("runtime", {})
+            require(paths and all(str(cli.cache / key.lower() / p) in conflicts for p in paths),
+                    key + " 缺少运行资产冲突记录")
+
+
+def _evaluated_run(cli, output, proof, targets, graph, signed, explicit, *, saved=None):
+    """签后与回退共用冻结资产身份，兼容映射资产与消费工程使用不同 TFM。"""
+    import release_scenarios as scenarios
+    from release_local import TFM, asset
+    from release_verify import outputs
+
+    work = cli.work
+    assets = json.loads((work / "obj/project.assets.json").read_bytes())
+    deps = json.loads((output / "Probe.deps.json").read_bytes())
+    require({k for k, v in deps["libraries"].items() if v["type"] == "package"}
+            == {k for k, v in proof["graph"].items() if v["inDeps"]}, "运行依赖图不符")
+    _resolved_assets(cli, assets, deps, proof["graph"], TFM)
+    versions = dict(key.split("/") for key in signed)
+    require(len(versions) == len(signed) == len(targets), "消费包版本重复或缺失")
+    rows, archives = {}, {}
+    for target in targets:
+        name = target["packageId"]
+        row = rows[name] = dict(assemblyName=target["assembly"], version=versions[name], frameworks=[target["tfm"]])
+        key = name + "/" + row["version"]
+        require(asset(row, "dll") in assets["targets"][TFM][key]["compile"], key + " 编译资产不符")
+        path = cli.cache / key.lower() / (key.replace("/", ".") + ".nupkg").lower()
+        archives[name] = path.read_bytes()
+    expected, symbols = outputs(cli, output, deps["targets"][deps["runtimeTarget"]["name"]], rows,
+                                archives, main=True, copy_symbols=explicit)
+    pins = {r["name"]: r["sha256"] for r in proof["runtime"]["loaded"] if r["name"] != "Probe"}
+    require(expected == pins | {"Probe": expected["Probe"]} and symbols == proof["symbols"],
+            "签后实载资产或符号复制与预检不符")
+    if saved is None:
+        cli.run("run", output / "Probe.dll")
+    actual = scenarios.runtime(work, output, expected)
+    details = dict(pid=actual["pid"], loaded=expected, symbols=symbols, graph=graph,
+                   commands=cli.commands if saved is None else saved["commands"], runtimeSha256=sha256(work / "runtime.json"))
+    return cli, output, expected, details
+
+
+def _debug_receipts(work, sessions, expected, points, explicit):
+    """离线复读两次 DAP 消息，按模块、文档、行及同次进程核命中。"""
+    import release_main_debug as debug
+    import release_scenarios as scenarios
+
+    app = work / "app"
+    warm = scenarios.runtime(work, app, expected)
+    loaded = json.loads((work / "runtime.json").read_bytes())["loaded"]
+    require([r["session"] for r in sessions] == ["cold", "warm"], "断点会话不完整")
+    for session in sessions:
+        label = session["session"]
+        trace = work / (label + ".jsonl")
+        receipt = work / ("cold.json" if label == "cold" else "runtime.json")
+        require(sha256(trace) == session["traceSha256"] and sha256(receipt) == session["runtimeSha256"],
+                "调试回执摘要不符")
+        messages = [json.loads(line) for line in trace.read_bytes().splitlines()]
+        actual = json.loads(receipt.read_bytes())
+        pid = session["pid"]
+        require([e["body"]["systemProcessId"] for e in messages if e.get("event") == "process"] == [pid]
+                and [e["body"]["exitCode"] for e in messages if e.get("event") == "exited"] == [0]
+                and actual["pid"] == pid and (label == "cold" or warm["pid"] == pid), "调试进程不符")
+        require(actual["loaded"] == loaded, "两次调试实载不符")
+        stops = [e["body"]["reason"] for e in messages if e.get("event") == "stopped"]
+        stacks = [e["body"]["stackFrames"] for e in messages
+                  if e.get("type") == "response" and e.get("command") == "stackTrace"]
+        require(all(stacks), "调试栈缺失")
+        frames = [s[0] for s in stacks]
+        hits = session["hits"]
+        modules = debug._modules(app, messages, points, hits, explicit)
+        require(modules == session["modules"] and len(frames) == len(hits)
+                and stops == ["breakpoint"] * len(hits), "调试命中不符")
+        for name, frame in zip(hits, frames):
+            require(frame["moduleId"] == modules[name]["moduleId"] and frame["line"] == points[name]["line"]
+                    and frame["source"]["path"] == points[name]["document"], name + " 断点来源不符")
+
+
+def replay_main(folder, proof, checks, consumer, debugger):
+    """复用签后消费的实际检查，仅从验收原件读取，不访问源或执行工具。"""
+    from types import SimpleNamespace
+    from release_local import TFM
+    from release_publish import receipts
+
+    targets = proof["checks"]["coverage"]
+    points = {name: point for row in checks for name, point in row["breakpoints"].items()}
+    require(debugger and points.keys() == {t["assembly"] for t in targets if t["point"]}, "调试工具或范围缺失")
+    signed = {r["packageId"] + "/" + r["version"]: r["downloadSha256"] for r in checks}
+    for mode in ("candidate", "explicit", "rollback"):
+        work = folder / mode
+        frozen = proof["consumption"][mode]
+        saved = consumer[mode]
+        receipts(work, saved["commands"], {"sdk", "restore", "build", "run"})
+        require(sha256(work / "Probe.csproj") == frozen["projectSha256"]
+                and sha256(work / "Program.cs") == frozen["probeSha256"], "消费工程或探针变化")
+        _probe_inputs(work, frozen, targets)
+        config = work / "NuGet.Config"
+        source, = (e.get("value") for e in ET.parse(config).findall("packageSources/add"))
+        if mode == "rollback":
+            require(source == str(folder / "baseline"), "回退源不符")
+            signed = {key: row["sha256"] for key, row in frozen["graph"].items() if row["source"] == "feed"}
+        else:
+            require(source == probe.NUGET if consumer["source"] == probe.NUGET else Path(source).is_absolute(),
+                    "公开或隔离还原源不符")
+        cli = SimpleNamespace(work=work, cache=work / "cache", config=config, sources={"only": source})
+        graph = _main_graph(cli, frozen["graph"], signed)
+        _, _, expected, details = _evaluated_run(cli, work / "bin/Release" / TFM, frozen, targets, graph,
+                                                  signed, mode == "explicit", saved=saved)
+        if mode != "rollback":
+            details["breakpoints"] = saved["breakpoints"]
+            _debug_receipts(work / "debug", saved["breakpoints"], expected, points, mode == "explicit")
+        require(details == saved, "消费回执与验收实物不符")
+
+
+def _main_probe(root, proof, work, source, signed, *, explicit=False, check=None, targets=None):
     from release_local import Dotnet, ISOLATED, TFM
     from release_verify import runtime
 
@@ -213,16 +363,23 @@ def _main_probe(root, proof, work, source, signed, *, explicit=False):
     for name, key in (("Probe.csproj", "projectSha256"), ("Program.cs", "probeSha256")):
         raw = (root / name).read_bytes()
         require(write(work / name, raw) == proof[key], "原消费探针不符")
+    if targets:
+        _probe_inputs(work, proof, targets)
     cli = Dotnet(work, probe.SDK, {"nuget.org" if source == probe.NUGET else "isolated": source})
     if source == probe.NUGET:
         cli.env["NUGET_CERT_REVOCATION_MODE"] = "online"
     require(not any(cli.cache.iterdir()), "还原缓存非空")
     project = work / "Probe.csproj"
+    if source == probe.NUGET:
+        require(callable(check), "缺少公开还原检查许可")
+        check()
     cli.restore("restore", project, ISOLATED)
     graph = _main_graph(cli, proof["graph"], signed)
     flags = ["-p:CopyDebugSymbolFilesFromPackages=true"] if explicit else []
     cli.run("build", "build", project, "-c", "Release", "--no-restore", *ISOLATED, *flags)
     output = work / "bin/Release" / TFM
+    if targets:
+        return _evaluated_run(cli, output, proof, targets, graph, signed, explicit)
     deps = json.loads((output / "Probe.deps.json").read_bytes())["libraries"]
     require({k for k, v in deps.items() if v["type"] == "package"}
             == {k for k, v in proof["graph"].items() if v["inDeps"]}, "运行依赖图不符")
@@ -247,10 +404,11 @@ def _main_probe(root, proof, work, source, signed, *, explicit=False):
     return cli, output, expected, dict(pid=actual["pid"], loaded=expected, symbols=symbols, graph=graph)
 
 
-def consume_main(evidence, preflight, work, signed, points, debugger, *, isolated=None):
+def consume_main(evidence, preflight, work, signed, points, debugger, *, isolated=None, check=None):
     """按原探针执行默认、显式复制和原验收基线回退。每次使用空缓存。"""
     import release_main_debug as debug
 
+    targets = preflight.get("checks", {}).get("coverage")
     result = {"source": "isolated" if isolated is not None else probe.NUGET}
     for mode in ("candidate", "explicit", "rollback"):
         proof = preflight["consumption"][mode]
@@ -269,9 +427,15 @@ def consume_main(evidence, preflight, work, signed, points, debugger, *, isolate
                 if entry["source"] == "feed":
                     expected[key] = entry["sha256"]
         cli, output, loaded, details = _main_probe(original, proof, work / mode, source, expected,
-                                                  explicit=mode == "explicit")
+                                                  explicit=mode == "explicit", check=check, targets=targets)
         if mode != "rollback" and debugger:
-            details["breakpoints"] = debug.check(cli, output, loaded, points, debugger, explicit=mode == "explicit")
+            options = {}
+            if targets:
+                import release_scenarios as scenarios
+                require(points.keys() == {r["assembly"] for r in targets if r["point"]}, "断点范围不符")
+                options["runtime"] = scenarios.runtime
+            details["breakpoints"] = debug.check(cli, output, loaded, points, debugger,
+                                                  explicit=mode == "explicit", **options)
         result[mode] = details
     result["rollbackSource"] = "frozen-baseline"
     result["status"] = "verified" if debugger and points else "missing-debugger"

@@ -76,7 +76,7 @@ def checked_roots(roots, *, candidate=False):
         raise Blocked("plan 根目录不可读") from None
 
 
-def _json(raw, field):
+def _json(raw, field, *, allow_duration=False):
     def unique(pairs):
         values = dict(pairs)
         valid(len(values) == len(pairs), field)
@@ -84,7 +84,7 @@ def _json(raw, field):
 
     try:
         document = json.loads(raw.decode("utf-8"), object_pairs_hook=unique,
-                              parse_float=lambda _: valid(False, field),
+                              parse_float=str if allow_duration else lambda _: valid(False, field),
                               parse_constant=lambda _: valid(False, field))
     except (ValueError, RecursionError):
         raise InvalidInput("plan " + field + " JSON 无效") from None
@@ -92,7 +92,7 @@ def _json(raw, field):
     return document
 
 
-def _git(root, *args):
+def _git(root, *args, raw=False):
     # 不继承凭据、Git 重定向或工作树设置，禁止部分克隆按需取件。
     try:
         result = subprocess.run(
@@ -103,10 +103,10 @@ def _git(root, *args):
     except OSError:
         raise Blocked("plan 本地 Git 不可用") from None
     require(result.returncode == 0, "source.git")
-    return result.stdout.rstrip(b"\n")
+    return result.stdout if raw else result.stdout.rstrip(b"\n")
 
 
-def check_sources(root, source, repositories):
+def check_sources(root, source, repositories, *, production_releases=None):
     fields(source, "schemaVersion releaseCommit executionCommit gitlinks productionCommits lockSha256 feedSha256",
            "source")
     for key in ("releaseCommit", "executionCommit"):
@@ -118,6 +118,10 @@ def check_sources(root, source, repositories):
         require(source[key].keys() == repositories.keys(), "source." + key)
     require(_git(root, "rev-parse", "--show-toplevel") == bytes(root), "source.root")
     require(_git(root, "rev-parse", "HEAD") == source["executionCommit"].encode(), "source.executionCommit")
+    if production_releases is not None:
+        valid(isinstance(production_releases, dict), "topology.productionReleases")
+        require(production_releases.keys() == repositories.keys()
+                and source["releaseCommit"] in production_releases.values(), "topology.productionReleases")
     for repo, url in repositories.items():
         match(repo, ID, "repository")
         match(url, r"https://[A-Za-z0-9.-]+/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+\.git", "repository.url")
@@ -126,9 +130,15 @@ def check_sources(root, source, repositories):
         path = root / repo
         require(path.resolve() == path and _git(path, "rev-parse", "--show-toplevel") == bytes(path),
                 "source.repository")
-        require(_git(path, "rev-parse", "HEAD") == commit.encode(), "source.gitlink.HEAD")
-        for ref in sorted({source["releaseCommit"], source["executionCommit"]}):
-            require(_git(root, "ls-tree", ref, "--", repo) == f"160000 commit {commit}\t{repo}".encode(),
+        head = _git(path, "rev-parse", "HEAD")
+        release, execution = source["releaseCommit"], source["executionCommit"]
+        # 已验归档按各自生产发行提交定位。执行仓与当前检出仍须互相一致。
+        if production_releases is None:
+            require(head == commit.encode(), "source.gitlink.HEAD")
+        else:
+            release = match(production_releases[repo], COMMIT, repo + ".productionRelease")
+        for ref, expected in ((release, commit.encode()), (execution, head)):
+            require(_git(root, "ls-tree", ref, "--", repo) == b"160000 commit " + expected + b"\t" + repo.encode(),
                     "source.gitlinks")
             require(_git(root, "config", "--blob", ref + ":.gitmodules", "submodule." + repo + ".url")
                     == url.encode(), "source.repository.url")
