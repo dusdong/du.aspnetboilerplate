@@ -147,4 +147,8 @@
 
 ## 2026-12-31 UTC 正式发行
 
-3.2、10.2 和 10.5 完成。[六项联合验收](../../../docs/maintenance/106-stable-guide.md#g6-整线消费与升级证据)通过，27 个签后主包和 25 个符号包无冲突。仅修订符号 14 获准豁免，原始状态仍为未知。执行提交 `e1434cf` 的[维护回归](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/53051115836)及[R5 匿名回归](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/53051115848)通过。已核实独立目标、唯一校验附件、正式发布、Latest 和[匿名回读](../../../docs/maintenance/106-stable-guide.md#正式发行回读)。10.3 保留默认组合及后续采用决策。
+3.2、10.2 和 10.5 完成。[六项联合验收](../../../docs/maintenance/106-stable-guide.md#g6-整线消费与升级证据)通过，27 个签后主包和 25 个符号包无冲突。仅修订符号 14 获准豁免，原始状态仍为未知。执行提交 `e1434cf` 的[维护回归](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/53051115836)及[R5 匿名回归](https://github.com/dusdong/du.aspnetboilerplate/actions/runs/53051115848)通过。已核实独立目标、唯一校验附件、正式发布、Latest 和[匿名回读](../../../docs/maintenance/106-stable-guide.md#正式发行回读)。当时 10.3 保留默认组合及后续采用决策。
+
+### 2027-01-01 生产默认组合
+
+10.3 已完成[框架生产默认切换](../../../docs/maintenance/106-stable-guide.md#生产默认组合)。新装和明确升级的 .NET 10 应用采用 `v10.6.0`，存量应用保留原锁。[新旧固定模板](../../../docs/maintenance/106-stable-guide.md#固定模板新装)均已复验双入口的公开源冷还原、锁定还原、构建、发布和实物一致性，保留 `v10.5.4` 配套回退。未部署生产。10.5.x 既有目标承诺不变，后续维护安排和下版操作手册复盘仍待确认，10.3 保持活动。

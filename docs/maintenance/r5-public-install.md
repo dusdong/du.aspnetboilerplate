@@ -1,6 +1,6 @@
 # 用 R5 公开包安装固定模板
 
-**新装请从 [`10.5.4` Webhook 出站保护安装](#webhook-出站保护安装)开始。** 本页保留 [v10.5.3 应用视图保护单包安装](#应用视图保护单包安装)和映射补丁 `v10.5.2` 的历史操作。
+**生产新装默认使用 [v10.6.0 固定模板](106-stable-guide.md#固定模板新装)。** 本页保留 [v10.5.4 的原组合与回退入口](#webhook-出站保护安装)、[v10.5.3 应用视图保护单包安装](#应用视图保护单包安装)和映射补丁 `v10.5.2` 的历史操作。
 
 新生产部署的最低运行时为 .NET 10 LTS。固定模板的源码声明为 `net9.0`。首次还原前，按指南将工作副本中的 Web.Host、Migrator 及其引用的应用项目改为 `net10.0`。部署时使用仍受支持的服务补丁。复现固定回执时使用其中登记的 SDK、运行时和包组合。[取得模板并固定引用](#取得模板并固定引用) · [R5 运行时支持政策](r5-runtime-support-policy.md)
 
@@ -17,7 +17,7 @@
 
 准备 Bash、Python 3、curl、tar、Go 版 `sqlcmd` 以及 .NET SDK `10.0.404`。该 SDK 包含 .NET 和 ASP.NET Core `10.0.15` 共享运行时。准备独立的 SQL Server 测试实例，以及有权创建数据库、执行模板迁移和访问新库的 SQL 登录。在终端启动 `bash`，并在同一会话中依次执行命令。Host 使用环回端口 `5008`，占用时将下文的 `host_port` 改为其他空闲端口。[.NET 10 下载](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) · [sqlcmd 安装](https://learn.microsoft.com/sql/tools/sqlcmd/sqlcmd-download-install)
 
-仍依赖 `net9.0` 的旧应用应固定在本指南列出的 10.5.x 逐包组合。[10.6 预发布](framework-10.6-preview-release.md)只支持 .NET 10，仅供隔离试用。历史 `11.0.0-preview.1` 已下架并弃用，仍可按精确版本还原。曾采用该批的应用可按本指南显式切回完整稳定组合。[版本选择与迁移](r5-runtime-support-policy.md#从已有组合迁移到-106) · [撤回记录](framework-preview-withdrawal.md)
+仍依赖 `net9.0` 的旧应用应固定在本指南列出的 10.5.x 逐包组合。升级到 [10.6 正式版](106-stable-guide.md#升级和回切演练)前须先迁移至 .NET 10。历史 `11.0.0-preview.1` 已下架并弃用，仍可按精确版本还原。[版本选择与迁移](r5-runtime-support-policy.md#从已有组合迁移到-106) · [撤回记录](framework-preview-withdrawal.md)
 
 ## Samples 数据库和认证复验
 

@@ -1,6 +1,12 @@
 # Du.Abp 10.6.0 正式版指南
 
-**[v10.6.0](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.6.0) 已正式发布，52 件实物及六项联合验收通过。** 生产默认仍用 [v10.5.4 完整组合](r5-public-install.md#webhook-出站保护安装)。参见[正式发行回读](#正式发行回读)与[安装示例](#最小安装复核)。包名链接只定位目标版本，能否使用取决于当次签后实物和消费结果。正式进度另查[当前结果](106-next-release-preparation.md)。MailKit 主符均已关闭，修订符号 14 已获本次豁免，**原 13、14 禁发**。
+**[v10.6.0](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.6.0) 已正式发布，52 件实物及六项联合验收通过。** 自 2027-01-01 起为[生产默认组合](#生产默认组合)。参见[正式发行回读](#正式发行回读)与[安装示例](#最小安装复核)。包名链接只定位目标版本，能否使用取决于当次签后实物和消费结果。正式进度另查[当前结果](106-next-release-preparation.md)。MailKit 主符均已关闭，修订符号 14 已获本次豁免，**原 13、14 禁发**。
+
+## 生产默认组合
+
+新建 .NET 10 应用和明确升级的项目默认采用 `v10.6.0`。直接引用的框架包固定为 `[10.6.0]`，映射引擎为 `14.0.2`、集合为 `11.0.2`，独立组件按需选 `0.2.0`。按[精确版本表](#精确版本)核对实际依赖。固定模板用[下方新装步骤](#固定模板新装)。现有应用的锁文件、数据库和部署不自动变更。
+
+暂不能迁移至 .NET 10 的应用保留原锁。若还原图、签后摘要、迁移、登录、租户隔离或关键业务校验失败，停止切换。已写入数据时先停写、保全增量，再按[升级和回切演练](#升级和回切演练)恢复匹配的程序、配置和数据。上一生产默认为 [v10.5.4 完整组合](r5-public-install.md#webhook-出站保护安装)，其中三个框架包仍为 `10.5.1`。
 
 ## 精确版本
 
@@ -92,7 +98,61 @@ dotnet build Probe.csproj -c Release --no-restore
 dotnet run --project Probe.csproj -c Release --no-build
 ```
 
-对照 `packages.lock.json`、`obj/project.assets.json` 和还原日志，受控包应仅有 Du.Abp 10.6.0。将缓存主包与独立验签的公开下载比对 SHA-256。编译引用、输出与打印的实载 Abp.dll 均应匹配索引 `packages.Du.Abp.dll` 的 SHA-256（忽略大小写）`45874e6c9244b6ce8ac57b6ab66530136d7ee0703e4ebc629d8555ad953867b7`。失败保留日志并停止。此例只检查核心还原与加载。整线公开后，最小 Web 后端可另测 `Du.Abp.AspNetCore [10.6.0]` 和 `Du.Abp.EntityFrameworkCore [10.6.0]`，应同时解析同版核心、Web.Common 和 EntityFramework.Common。
+对照 `packages.lock.json`、`obj/project.assets.json` 和还原日志，受控包应仅有 Du.Abp 10.6.0。将缓存主包与独立验签的公开下载比对 SHA-256。编译引用、输出与打印的实载 Abp.dll 均应匹配索引 `packages.Du.Abp.dll` 的 SHA-256（忽略大小写）`45874e6c9244b6ce8ac57b6ab66530136d7ee0703e4ebc629d8555ad953867b7`。失败保留日志并停止。此例只检查核心还原与加载。最小 Web 后端可另测 `Du.Abp.AspNetCore [10.6.0]` 和 `Du.Abp.EntityFrameworkCore [10.6.0]`，应同时解析同版核心、Web.Common 和 EntityFramework.Common。
+
+## 固定模板新装
+
+在已检出 `module-zero-core-template` 子模块的发行仓根运行。以下 Bash 命令从[固定提交](https://github.com/dusdong/module-zero-core-template/tree/2e9536872673a7ff1986a19e798c51684d16afe5/aspnet-core)导出干净副本，为六个项目选择 .NET 10，将七处框架直引固定为 `[10.6.0]`。无需先安装 10.5.x。SDK 和 Microsoft 依赖版本用于复现本次验证，实际部署按[运行时支持政策](r5-runtime-support-policy.md)复核。
+
+```bash
+(
+set -euo pipefail
+work=$(mktemp -d "${TMPDIR:-/tmp}/du-106.XXXXXXXX")
+printf '新装目录 %s\n' "$work"
+git -C module-zero-core-template archive 2e9536872673a7ff1986a19e798c51684d16afe5 aspnet-core | tar -x -C "$work"
+cd "$work/aspnet-core"
+echo '{"sdk":{"version":"10.0.405","rollForward":"disable"}}' > "$work/global.json"
+test "$(dotnet --version)" = 10.0.405
+python3 - <<'INSTALL'
+from pathlib import Path
+import re
+
+for role in ("Core", "Application", "EntityFrameworkCore", "Web.Core", "Web.Host", "Migrator"):
+    project = "AbpCompanyName.AbpProjectName." + role
+    path = Path("src") / project / (project + ".csproj")
+    text = path.read_text().replace("<TargetFramework>net9.0</TargetFramework>",
+                                    "<TargetFramework>net10.0</TargetFramework>")
+    text = re.sub(r'Include="(Abp[.][^"]+)" Version="10[.]2[.]0"',
+                  r'Include="Du.\1" Version="[10.6.0]"', text)
+    path.write_text(text.replace('Version="9.0.5"', 'Version="10.0.16"'))
+INSTALL
+
+cat > "$work/NuGet.Config" <<'CONFIG'
+<configuration>
+  <packageSources><clear/><add key="nuget.org" value="https://api.nuget.org/v3/index.json"/></packageSources>
+  <fallbackPackageFolders><clear/></fallbackPackageFolders>
+</configuration>
+CONFIG
+for role in Migrator Web.Host; do
+  name="AbpCompanyName.AbpProjectName.$role"
+  project="src/$name/$name.csproj"
+  cache="$work/$role"
+  export NUGET_PACKAGES="$cache/packages" NUGET_HTTP_CACHE_PATH="$cache/http"
+  restore=(dotnet restore "$project" --configfile "$work/NuGet.Config" --disable-build-servers
+           -p:Configuration=Release -p:RestoreAdditionalProjectSources= -p:RestoreFallbackFolders=
+           -p:RestoreAdditionalProjectFallbackFolders= -p:DisableImplicitNuGetFallbackFolder=true)
+  "${restore[@]}" --no-http-cache --use-lock-file
+  "${restore[@]}" --locked-mode
+  dotnet build "$project" -c Release --no-restore --disable-build-servers
+  dotnet publish "$project" -c Release --no-restore --no-build --disable-build-servers -o "$cache/publish"
+  cp "src/$name/obj/project.assets.json" "$cache/project.assets.json"
+done
+)
+```
+
+按本页[实测包图](#公开固定模板实测)和[正式校验清单](#正式发行回读)核对每个入口的包、发布目录与运行时加载情况。迁移和启动前先检查数据库、认证和外部服务配置。
+
+**2027-01-01 新旧入口复验。** macOS Arm64 上以 SDK 10.0.405 和 10.0.404 分别复跑 10.6.0 和 10.5.4。四次 nuget.org 空缓存还原、锁定复验、Release 构建和发布均通过。两版 Web.Host 的 13 件和 Migrator 的 10 件逐一匹配相应签后摘要和输出 DLL，包图与各自原验收一致。保留模板编译警告和 SDK 工作负载校验提示。数据库、宿主和回切结果沿用[原实测](#公开固定模板实测)。
 
 ## 升级和回切演练
 
@@ -138,7 +198,7 @@ Du.Abp 10.6.0 的十一款框架包仅提供 `net10.0`，保留 `Abp` / `Abp.*` 
 
 2026-12-31 22:59:45 UTC 正式发布 [Du.Abp 10.6.0](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.6.0)（Release ID `505532391`）。匿名按 ID、标签和 Latest 读取均为同一正式版。附注标签 `ff34460d` 仍指向 `c4cad97d`，七个组件指针与制包提交 `5b5ff94e` 一致。原执行草稿及其 52 件附件、11 个标记未变，未对外公开。
 
-公开正文与候选逐字节一致。27 个 NuGet 精确版本链接、指南及目标提交均可匿名访问。唯一上传附件 [SHA256SUMS.txt](https://github.com/dusdong/du.aspnetboilerplate/releases/download/v10.6.0/SHA256SUMS.txt) 共 52 行、5249 字节，匿名下载与候选一致，SHA-256 为 `cda787d67339f338c421855bbaf09baf35b2f016ae912ce800f8c90704fabdde`。本次未重新上传 NuGet 包，未切换默认版本或部署生产。
+公开正文与候选逐字节一致。27 个 NuGet 精确版本链接、指南及目标提交均可匿名访问。唯一上传附件 [SHA256SUMS.txt](https://github.com/dusdong/du.aspnetboilerplate/releases/download/v10.6.0/SHA256SUMS.txt) 共 52 行、5249 字节，匿名下载与候选一致，SHA-256 为 `cda787d67339f338c421855bbaf09baf35b2f016ae912ce800f8c90704fabdde`。发布当时未重新上传 NuGet 包、切换默认版本或部署生产。[生产默认组合](#生产默认组合)随后单独核准。
 
 ## 公开附件隔离方案
 
@@ -207,7 +267,7 @@ Du.Abp 10.6.0 的十一款框架包仅提供 `net10.0`，保留 `Abp` / `Abp.*` 
 
 ## 正式收尾条件
 
-**发行已完成，版本采用仍待决定。** 第 1、2 项已按本次范围通过，见[六项联合验收](#g6-整线消费与升级证据)与[正式发行回读](#正式发行回读)。已归档[余件验收](../../openspec/changes/archive/2027-01-01-plan-106-successor-acceptance/tasks.md)和[独立符号专项](../../openspec/changes/archive/2027-01-01-prepare-106-independent-symbol-release/tasks.md)。第 3 项及主变更的最终归档保留在[任务 10.3](../../openspec/changes/prepare-106-stable-publishing/tasks.md)。
+**发行与框架生产默认切换已完成。** 第 1、2 项已按本次范围通过，见[六项联合验收](#g6-整线消费与升级证据)与[正式发行回读](#正式发行回读)。已归档[余件验收](../../openspec/changes/archive/2027-01-01-plan-106-successor-acceptance/tasks.md)和[独立符号专项](../../openspec/changes/archive/2027-01-01-prepare-106-independent-symbol-release/tasks.md)。维护线后续安排及主变更的最终归档保留在[任务 10.3](../../openspec/changes/prepare-106-stable-publishing/tasks.md)。
 
 1. **整线公开消费。** 按有效清单确认所有必需结果、适用关闭和复用依据，零冲突、零未决。取消旧账必须连续写满 52 行的条件。按[逐件场景](106-next-release-preparation.md#剩余组件准入与场景)核 27 个主包和 25 个符号包。逐件核来源、签前摘要、签后匿名下载摘要、签名与时间戳、冻结成员，对交付的符号按同版 DLL 的 CodeView、校验和核符号归档、服务 PDB、Source Link 和源码。分入口空缓存仅用 nuget.org，合并覆盖 40 条受控边及第三方闭包。核锁、缓存主包、编译、发布与实际加载，记录平台、SDK、运行时和 Provider。复跑安装示例和两路升级回切。另以普通用户身份从公开固定模板新装，核空测试库迁移、宿主 HTTP、租户与授权、授权码和刷新、双进程及真实业务。模板、单包与整线分列，缺项停止。
 2. **标签、附件与 Release。** 按[原定稿规则](106-stable-publishing.md)核附注 `v10.6.0` 对象 `ff34460deb454d4f17b9b98e0a43a156269de783`、目标 `c4cad97d4135b82da2eafc8b6e5f55027754e58d`、生产提交和七个 gitlink，另记执行提交。草稿应为 `draft=true`、`prerelease=false`，`target_commitish` 与目标完整 SHA 相同。核原 52 件 ID、名称、字节、摘要、状态和标记。**不得直接公开含原 13、14 的草稿。** 保留原件，按[公开附件隔离方案](#公开附件隔离方案)，逐项核有效修订、校验清单及说明，禁止同名覆盖、移动标签或拿签前包冒充公开下载。无法隔离即停。标签、附件、Release 分别获准后才执行相应动作。发布后匿名回读标签目标、正文、链接、附件清单及下载摘要，记录 Release ID 和时间。响应不明先查原操作。
@@ -216,10 +276,10 @@ Du.Abp 10.6.0 的十一款框架包仅提供 `net10.0`，保留 `Abp` / `Abp.*` 
 
 ## 下版维护手册（待本轮复盘）
 
-**维护建议，尚未切换默认。** GitHub Latest 的变化不触发依赖、模板或生产切换。
+**框架生产默认已切换，应用部署独立决定。** GitHub Latest 与生产选版分别核准。
 
 - **10.6 支持范围。** 十一款框架包面向 `net10.0`。本轮[公开固定模板](#公开固定模板实测)的构建环境为 macOS Arm64，宿主和迁移器运行于 Linux x64、.NET 10.0.16 与 SQL Server 16.x。仅按实际验证的入口和升级起点声明兼容性。其他平台或数据库沿用[维护目标](fork-roadmap.md)，另列实测结果。
-- **采用顺序。** 公开回读和升级恢复通过后，建议先将新建 .NET 10 项目的框架推荐组合改为[精确稳定版](#精确版本)。模板按各自已验锁和双入口结果单独决定。未获准前保留原默认与回退入口，生产采用另决。
+- **采用范围。** 新装采用[生产默认组合](#生产默认组合)。模板依各自的已验锁和双入口结果接入。存量应用先在隔离副本完成升级与回切，再单独安排部署。
 - **10.5.x 维护。** 保留 `v10.5.4` 安装和恢复指南，遵守[既有运行时承诺](r5-runtime-support-policy.md#框架版本怎么选)。建议优先处理安全修复和阻断现有应用的回归，按影响复测后发布新补丁。新功能优先进入 10.6，旧线结束日期尚未确定。
 
 尚未冻结且采用新契约的版本按[新批 NuGet 规则](nuget-batch-policy.md)准备。主包随附 Portable PDB，批量发送后统一核验，失败按键重跑。正式验收见[当批清单](nuget-batch-policy.md#下一次真实发行验收清单)。本轮 10.6 的双归档、授权和恢复约束继续有效。

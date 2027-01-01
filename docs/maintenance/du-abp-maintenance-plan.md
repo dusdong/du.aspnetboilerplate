@@ -375,7 +375,7 @@ UI-01 全公开冻结和本地双包前端在 macOS ARM64 Chrome 完成双侧本
 | 2.3–3.2 托管发行 | 十一主包与十一符号各由一次托管运行受理。十一份签后主包和十一份公开 PDB 均通过验真。[逐件上传与回读](next-major-preview-package-readback.json) |
 | 4.1–4.3 公开消费与交付 | 仅用公开源完成最小后端、`net9.0` 对照、映射、Samples 空库安装和隔离 SQL 升级回切。独立复核后从原草稿公开校验附件。[公开安装与核验](next-major-preview-public.md) · [任务与验收条件](../../openspec/changes/archive/2026-12-11-publish-next-major-preview/tasks.md) |
 
-以上为旧编号的历史发行过程。现在按[撤回记录](framework-preview-withdrawal.md)核对状态，常规安装使用 `v10.5.4` 完整框架及后续单包说明。[稳定版安装](r5-public-install.md#webhook-出站保护安装)
+以上为旧编号的历史发行过程。现在按[撤回记录](framework-preview-withdrawal.md)核对状态，常规安装使用 [v10.6.0 生产默认组合](106-stable-guide.md#生产默认组合)。
 
 
 **R5 单独接续。** 整窗到期或收到整窗指令时，按[来源检查点](#r5-维护窗口与来源接续)并行核查三组。外部采用方可先交单入口材料。Angular、macOS 适配器、跨实例恢复和 R6 按[各自的证据或需求](#按证据或需求接续的事项)启动。本次排期沿用原回执和检查点。

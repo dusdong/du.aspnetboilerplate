@@ -2,7 +2,7 @@
 
 **[10.6 已正式发布](106-stable-guide.md#正式发行回读)，本次交付 52 件。** [正式恢复与公开验收](106-batch-publishing.md#正式恢复与公开验收)记录 15–52 的 19 对实物及独立续验结果。修订符号 14 [已获本次豁免](#第-14-位的条件分支)。
 
-2026-12-30 13:18:38 UTC 当时已验复用引擎、1–12 和有效修订主包 13。修订符号 14 待查，原 13、14 禁发。生产默认 `v10.5.4`，[正式任务 3.2](../../openspec/changes/prepare-106-stable-publishing/tasks.md)未完成。
+2026-12-30 13:18:38 UTC 当时已验复用引擎、1–12 和有效修订主包 13。修订符号 14 待查，原 13、14 禁发。当时生产默认 `v10.5.4`，[正式任务 3.2](../../openspec/changes/prepare-106-stable-publishing/tasks.md)未完成。
 
 2026-12-31，NuGet 支持已回复，未提供逐件处理记录。普通件有新的逐件受理和验收依据，首轮提交事实仍未知。修订符号仍缺可判定的处理记录。已补[已公开组件安装及调试](106-stable-guide.md#最小安装复核)、[整线消费与六项验收](106-stable-guide.md#g6-整线消费与升级证据)和[同标签隔离实测边界](106-stable-guide.md#公开附件隔离方案)。
 
@@ -176,7 +176,7 @@ python3 -ESB eng/tests/test_release_consumption.py --work "$WORK" \
 
 Du.Abp 10.6.0 的 11 款框架包面向 `net10.0`，保留 `Abp` 命名空间与程序集身份。14 款组件独立编号 0.2.0，集合包 11.0.2，映射引擎沿用 14.0.2。观测修订包含 `OpenTelemetry.Instrumentation.Hangfire 1.22.0-beta.1`。详见[修订依赖](106-open-telemetry-revision-batch.md)。
 
-27 个签后主包与 25 个符号包已验或复用。`Du.Abp.OpenTelemetry 0.2.0` 主包不含 PDB，公开调试符号未核验。[公开固定模板](106-stable-guide.md#公开固定模板实测)已验新装、标准 v10.5.4 升级和回切。另验[预览组合升级及恢复](106-stable-guide.md#预览组合升级实测)。[公开整线消费和六项验收](106-stable-guide.md#g6-整线消费与升级证据)已通过，生产默认继续使用 `v10.5.4`。
+27 个签后主包与 25 个符号包已验或复用。`Du.Abp.OpenTelemetry 0.2.0` 主包不含 PDB，公开调试符号未核验。[公开固定模板](106-stable-guide.md#公开固定模板实测)已验新装、标准 v10.5.4 升级和回切。另验[预览组合升级及恢复](106-stable-guide.md#预览组合升级实测)。[公开整线消费和六项验收](106-stable-guide.md#g6-整线消费与升级证据)已通过，[生产默认组合](106-stable-guide.md#生产默认组合)已切换至 `v10.6.0`。
 
 [匿名回读](106-stable-guide.md#正式发行回读)确认 `v10.6.0` 已成为 GitHub Latest。[公开目标隔离](106-stable-guide.md#公开附件隔离方案)、发布、默认版本与生产切换分别核准。
 

@@ -1,6 +1,6 @@
 # Mit14 预览 10.6.0-preview.2 的接收与放行
 
-**[10.6.0-preview.2](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.6.0-preview.2) 已于 2026-12-22 公开。** .NET 10 隔离试用请看[安装与回退](#安装与回退)，生产环境及旧目标继续选[稳定组合](r5-public-install.md)。[公开验收记录](../../openspec/changes/archive/2026-12-22-prepare-mit14-public-preview/evidence.md#公开验收)列出 27 个签后主包和公开 PDB 的核验范围及附件摘要。
+**[10.6.0-preview.2](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.6.0-preview.2) 已于 2026-12-22 公开。** .NET 10 隔离试用请看[安装与回退](#安装与回退)，生产默认使用 [v10.6.0 正式版](106-stable-guide.md#生产默认组合)，旧目标保留[原组合](r5-public-install.md#webhook-出站保护安装)。[公开验收记录](../../openspec/changes/archive/2026-12-22-prepare-mit14-public-preview/evidence.md#公开验收)列出 27 个签后主包和公开 PDB 的核验范围及附件摘要。
 
 [标签固定提交](https://github.com/dusdong/du.aspnetboilerplate/commit/a8c8a99753772d579d267a7e923fc0f5f7578817)保留发行时的指南与工作流。维护分支的[发行入口](../../eng/next_major_hosted.py)、[运行身份核对](../../eng/r5_oidc.py)和[符号复取](../../eng/next_major_public.py)包含标签之后的修复。集合单次续作许可已用完。以下登录和上传命令仅用于说明发行流程，本批已完成，禁止重复派发。
 

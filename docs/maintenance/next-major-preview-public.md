@@ -1,6 +1,6 @@
 # 历史预发布 `11.0.0-preview.1` 安装与核验
 
-本页保留原批次的实测方法。其框架生产提交为 `42f4ecca481971d0d76009064ab235b77ed48ee2`，SimpleTaskSystem 为 `19de4d9f0c2caaeb69af31a52fe3633d37750c15`。原 GitHub Release 与 tag 已撤下，十一款框架包已下架并弃用，仍可按原提交和精确包版本复现。当前生产使用 `v10.5.4` 完整组合。[撤回记录](framework-preview-withdrawal.md) · [历史发行回执](next-major-preview-release.md) · [现行稳定安装](r5-public-install.md)
+本页保留原批次的实测方法。其框架生产提交为 `42f4ecca481971d0d76009064ab235b77ed48ee2`，SimpleTaskSystem 为 `19de4d9f0c2caaeb69af31a52fe3633d37750c15`。原 GitHub Release 与 tag 已撤下，十一款框架包已下架并弃用，仍可按原提交和精确包版本复现。当前生产默认使用 `v10.6.0`。[撤回记录](framework-preview-withdrawal.md) · [历史发行回执](next-major-preview-release.md) · [现行稳定安装](106-stable-guide.md#生产默认组合)
 
 ## 精确引用和普通克隆
 

@@ -8,7 +8,7 @@
 | --- | --- |
 | 准备正式 NuGet 新批 | [随包 PDB、一次授权、批量推送与失败重跑](maintenance/nuget-batch-policy.md)（已通过本地隔离验收，正式验收待授权） |
 | 复核批量发行检查 | [检查时点、离线对照与回退](maintenance/batch-release-checks.md) · [归档任务](../openspec/changes/archive/2026-12-31-simplify-batch-release-checks/tasks.md) |
-| 核对 10.6 正式版 | [精确清单、安装、两路升级回退、Release Notes 与收尾检查](maintenance/106-stable-guide.md) · [正式发行](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.6.0)（默认仍为 v10.5.4） |
+| 安装生产默认版 `v10.6.0` | [固定模板新装](maintenance/106-stable-guide.md#固定模板新装) · [精确清单、安装、两路升级回退、Release Notes 与收尾检查](maintenance/106-stable-guide.md) · [正式发行](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.6.0) |
 | 核对 10.6 余件 | [普通范围与隔离复验](maintenance/106-batch-publishing.md) · [当前进度和修订分支](maintenance/106-next-release-preparation.md) · [第 9 件独立例外与后件续接](maintenance/106-component-acceptance.md#原批限定续接) · [凭据证据与准入](maintenance/release-credential-evidence.md) |
 | 核对 10.6 普通组件原流程 | [逐件询问](maintenance/106-release-approvals.md) · [第 9–12 件验收](maintenance/106-component-acceptance.md) · [续验与报告](maintenance/106-item-verification.md) |
 | 复核原主符隔离演练 | [离线操作与停写](maintenance/dual-release-paths.md) · [日常进度](maintenance/release-daily.md) · [旧账与恢复](maintenance/release-recovery.md) · [普通主符对隔离验收](maintenance/release-daily.md#普通日志补丁的一对隔离验收) |
@@ -39,7 +39,7 @@
 | 修复预发布消费依赖、核对运行时并重新冻结 | [四入口审计](maintenance/next-major-preview-inventory.md#相关依赖审计) · [八项修订任务](../openspec/changes/archive/2026-12-11-remediate-next-major-preview-dependencies/tasks.md) |
 | 核对历史预发布 `11.0.0-preview.1` 的撤回结果 | [撤回记录](maintenance/framework-preview-withdrawal.md) · [历史发行回执](maintenance/next-major-preview-release.md) · [校验附件](maintenance/next-major-preview-public-checks.json) |
 | 复核历史 .NET 10 单目标候选包、消费和回切 | [本地候选回执](../openspec/changes/archive/2026-12-11-target-next-major-core-net10-only/receipt.md) · [Samples 升级与回切](maintenance/next-major-samples.md) · [最小后端](../validation/minimal-backend/README.md#下一主版本候选) · [已完成的九项验收](../openspec/changes/archive/2026-12-11-target-next-major-core-net10-only/tasks.md) · [签后基线与引用图](../openspec/changes/archive/2026-12-11-target-next-major-core-net10-only/inventory.md) · [单目标提案](../openspec/changes/archive/2026-12-11-target-next-major-core-net10-only/proposal.md) · [现有工具如何复用](../openspec/changes/archive/2026-12-11-target-next-major-core-net10-only/design.md#既有入口如何接续) |
-| 用 `v10.5.4` 公开包将固定模板切到 `net10.0`，完成新库安装或存量升级 | [当前安装指南](maintenance/r5-public-install.md#webhook-出站保护安装) · [已验收的固定指南](https://github.com/dusdong/du.aspnetboilerplate/blob/cfb78d3f6dda8b209ad1f86193cfabb06c227a0f/docs/maintenance/r5-public-install.md#webhook-出站保护安装) · [签后包与符号校验](https://github.com/dusdong/du.aspnetboilerplate/blob/cfb78d3f6dda8b209ad1f86193cfabb06c227a0f/docs/maintenance/r5-webhook-public-evidence/README.md) |
+| 用 `v10.5.4` 公开包将固定模板切到 `net10.0`，完成新库安装或存量升级 | [旧版安装与回退](maintenance/r5-public-install.md#webhook-出站保护安装) · [已验收的固定指南](https://github.com/dusdong/du.aspnetboilerplate/blob/cfb78d3f6dda8b209ad1f86193cfabb06c227a0f/docs/maintenance/r5-public-install.md#webhook-出站保护安装) · [签后包与符号校验](https://github.com/dusdong/du.aspnetboilerplate/blob/cfb78d3f6dda8b209ad1f86193cfabb06c227a0f/docs/maintenance/r5-webhook-public-evidence/README.md) |
 | 回顾 R0–R5，判断哪些结论可用于实际部署 | [阶段回顾与四条实现路径](maintenance/r0-r5-retrospective-2026-12-07.md) · [问题优先级与验收条件](maintenance/r0-r5-review-findings-2026-12-07.md) |
 | 用自己的 Web.Host 或 Migrator 预检公开维护包和发布 DLL | [还原图预检](maintenance/r5-site-runtime-migration.md#预检一个入口的还原图) · [发布目录与留存清单核对](maintenance/r5-site-runtime-migration.md#预检同一入口的发布资产) |
 | 在构建机回收前移交预检材料，供接手方断网复核 | [构建侧采集与交接](maintenance/r5-site-runtime-migration.md#构建侧采集与交接) · [单入口留存复核](maintenance/r5-site-runtime-migration.md#接收侧留存复核) · [两代 Web.Host 和 Migrator 四入口复核](maintenance/r5-site-runtime-migration.md#两代四入口接收复核) |
@@ -169,7 +169,7 @@ git submodule status
 
 主仓使用 `openspec-cn` 的 `spec-driven` 工作流。项目约束见 [OpenSpec 配置](../openspec/config.yaml)。
 
-[第 9 件离线复核](../openspec/changes/archive/2026-12-28-gate-release-on-item-acceptance/tasks.md)保留原汇总缺证，仅按[限定历史例外](maintenance/106-component-acceptance.md#第-9-件独立历史例外)关闭，两次凭据的实际处置仍未知。第 10 件[恢复及关闭](maintenance/106-component-acceptance.md#原第十件恢复关闭)已核实。第 11、12 件均已关闭。[当前进度](maintenance/106-next-release-preparation.md)保留 53 个冻结位置，本次已验收 52 件。15–52 的[普通 19 对](maintenance/106-batch-publishing.md#正式恢复与公开验收)均已验，禁止重发。原 13、14 禁发，修订符号 14 已获本次豁免，未计为通过。见[公开组合实测](maintenance/106-stable-guide.md#公开固定模板实测)。默认组合仍为 `v10.5.4`。
+[第 9 件离线复核](../openspec/changes/archive/2026-12-28-gate-release-on-item-acceptance/tasks.md)保留原汇总缺证，仅按[限定历史例外](maintenance/106-component-acceptance.md#第-9-件独立历史例外)关闭，两次凭据的实际处置仍未知。第 10 件[恢复及关闭](maintenance/106-component-acceptance.md#原第十件恢复关闭)已核实。第 11、12 件均已关闭。[当前进度](maintenance/106-next-release-preparation.md)保留 53 个冻结位置，本次已验收 52 件。15–52 的[普通 19 对](maintenance/106-batch-publishing.md#正式恢复与公开验收)均已验，禁止重发。原 13、14 禁发，修订符号 14 已获本次豁免，未计为通过。见[公开组合实测](maintenance/106-stable-guide.md#公开固定模板实测)和[生产默认组合](maintenance/106-stable-guide.md#生产默认组合)。
 
 [独立符号专项](../openspec/changes/archive/2027-01-01-prepare-106-independent-symbol-release/proposal.md)已按本次豁免归档，未执行补传。
 
@@ -198,7 +198,7 @@ git submodule status
 
 2026-12-23，10.6 的[同步工作者来源与专项决定](../openspec/changes/archive/2026-12-23-resolve-106-worker-provenance/tasks.md)、[签前输入冻结](../openspec/changes/archive/2026-12-23-prepare-106-stable-packages/tasks.md#2026-12-23-正式候选签前冻结)和[隔离签名与消费](../openspec/changes/archive/2026-12-23-verify-106-signed-consumption/tasks.md#冻结后新批结果)已同步规范并归档。冻结后新批的 26 个主包副本已在隔离环境验证临时作者签名和包内时间戳。测试件禁止上传。正式发行须另获授权，公开签后消费仍待验证。
 
-2026-12-23，[10.6 源码依赖与维护样例](../openspec/changes/archive/2026-12-23-prepare-106-stable-dependencies/evidence.md)、[本机源码验证](../openspec/changes/archive/2026-12-23-enable-local-106-validation/evidence.md)、[发行准备预演](../openspec/changes/archive/2026-12-23-plan-local-release-rehearsal/evidence.md)和[账本离线审阅](../openspec/changes/archive/2026-12-23-inspect-release-ledger/evidence.md)已同步规范并归档。按[本机预演规范](../openspec/specs/local-release-rehearsal/spec.md)区分当前检出与历史冻结输入。默认组合仍为 `v10.5.4`。
+2026-12-23，[10.6 源码依赖与维护样例](../openspec/changes/archive/2026-12-23-prepare-106-stable-dependencies/evidence.md)、[本机源码验证](../openspec/changes/archive/2026-12-23-enable-local-106-validation/evidence.md)、[发行准备预演](../openspec/changes/archive/2026-12-23-plan-local-release-rehearsal/evidence.md)和[账本离线审阅](../openspec/changes/archive/2026-12-23-inspect-release-ledger/evidence.md)已同步规范并归档。按[本机预演规范](../openspec/specs/local-release-rehearsal/spec.md)区分当前检出与历史冻结输入。当时默认组合为 `v10.5.4`。
 
 2026-12-14，[源码覆盖与自研接入](../openspec/changes/archive/2026-12-14-ensure-zero-abp-source-coverage/adoption.md)和[NuGet 服务补丁](../openspec/changes/archive/2026-12-14-update-dotnet10-servicing-packages/tasks.md)均已同步稳定规范并归档。本地候选详见[实测范围与试用条件](validation/dotnet10-nuget-servicing.md)。
 

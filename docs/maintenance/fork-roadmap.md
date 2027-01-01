@@ -10,7 +10,7 @@
 
 [新批 NuGet 规则](nuget-batch-policy.md)已选定随主包交付 Portable PDB 和 Source Link，按冻结清单批量推送，失败按键重跑。已通过本地隔离验收，正式验收待授权。原[隔离演练](dual-release-paths.md)和[符号对照](release-symbols.md)按原样本复核，不改变 10.6 的主符要求与授权。
 
-R5 的 .NET 10 框架沿 10.x 发行。当前稳定组合为 `v10.5.4`。`10.6.0` 系列从首个预发布起仅面向 `net10.0`。11.x 预留给 .NET 11，短期无发行排期。此前编号为 `11.0.0-preview.1` 的 .NET 10 批次已撤回。[运行时支持政策](r5-runtime-support-policy.md) · [撤回记录](framework-preview-withdrawal.md) · [下一轮 R5 工作计划](du-abp-maintenance-plan.md#下一轮-r5-工作计划)
+R5 的 .NET 10 框架沿 10.x 发行。[生产默认组合](106-stable-guide.md#生产默认组合)为 `v10.6.0`，保留 [v10.5.4 回退入口](r5-public-install.md#webhook-出站保护安装)。`10.6.0` 系列从首个预发布起仅面向 `net10.0`。11.x 预留给 .NET 11，短期无发行排期。此前编号为 `11.0.0-preview.1` 的 .NET 10 批次已撤回。[运行时支持政策](r5-runtime-support-policy.md) · [撤回记录](framework-preview-withdrawal.md) · [下一轮 R5 工作计划](du-abp-maintenance-plan.md#下一轮-r5-工作计划)
 
 ## R5 历史回顾（含 2026-12-05 维护窗口）
 

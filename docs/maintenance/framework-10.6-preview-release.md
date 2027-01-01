@@ -1,6 +1,6 @@
 # 10.6.0-preview.1 公开验收回执
 
-2026-12-13，nuget.org 已受理十一份主包及十一份符号包。十一份签后主包及对应公开 PDB 均可匿名取得，四个入口的冷还原、业务验证及样例回切通过。[GitHub 预发布](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.6.0-preview.1)已公开，仅供 `net10.0` 隔离试用。生产和 .NET 9 继续使用 [v10.5.4 稳定组合](r5-public-install.md#webhook-出站保护安装)。4.1 公开验收时尚未执行具名应用试用。后续隔离试用通过，见[4.2 验收决定](../../openspec/changes/archive/2026-12-13-align-framework-runtime-version-lines/tasks.md#42-验收决定)。
+2026-12-13，nuget.org 已受理十一份主包及十一份符号包。十一份签后主包及对应公开 PDB 均可匿名取得，四个入口的冷还原、业务验证及样例回切通过。[GitHub 预发布](https://github.com/dusdong/du.aspnetboilerplate/releases/tag/v10.6.0-preview.1)已公开，仅供 `net10.0` 隔离试用。当前生产默认使用 [v10.6.0 正式版](106-stable-guide.md#生产默认组合)，.NET 9 存量应用仍使用 [v10.5.4 稳定组合](r5-public-install.md#webhook-出站保护安装)。4.1 公开验收时尚未执行具名应用试用。后续隔离试用通过，见[4.2 验收决定](../../openspec/changes/archive/2026-12-13-align-framework-runtime-version-lines/tasks.md#42-验收决定)。
 
 [固定安装与核验指南](https://github.com/dusdong/du.aspnetboilerplate/blob/571f274e2b3ed1928091c3753a2506cba7099d82/docs/maintenance/framework-10.6-preview-public.md) · [公开校验附件](https://github.com/dusdong/du.aspnetboilerplate/releases/download/v10.6.0-preview.1/framework-10.6-preview-public-checks.json) · [同字节仓内副本](framework-10.6-preview-public-checks.json)（SHA-256 `e71d5c03ccbf8ce731e58e3d6f79edc698d1b034175f21a79dd39fec28aed244`）。文件中的 `beforePublication` 记录公开 GitHub Release 前的快照。
 

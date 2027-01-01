@@ -1,6 +1,6 @@
 # 撤回历史框架预发布 `11.0.0-preview.1`
 
-该批十一款框架包实际面向 .NET 10。版本线调整后，10.x 承载 .NET 10，11.x 预留给未来的 .NET 11，短期无 .NET 11 发行计划。常规安装使用 `v10.5.4` 完整框架组合。[`10.6.0-preview.1`](framework-10.6-preview-release.md) 已公开预发布，仅供隔离试用。[稳定安装](r5-public-install.md#webhook-出站保护安装) · [版本选择与迁移](r5-runtime-support-policy.md)
+该批十一款框架包实际面向 .NET 10。版本线调整后，10.x 承载 .NET 10，11.x 预留给未来的 .NET 11，短期无 .NET 11 发行计划。常规安装使用 `v10.6.0` 完整框架组合。[`10.6.0-preview.1`](framework-10.6-preview-release.md) 已公开预发布，仅供隔离试用。[稳定安装](106-stable-guide.md#生产默认组合) · [版本选择与迁移](r5-runtime-support-policy.md)
 
 ## GitHub 撤回结果
 
